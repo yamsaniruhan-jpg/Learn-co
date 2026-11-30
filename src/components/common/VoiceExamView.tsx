@@ -528,9 +528,9 @@ export const VoiceExamView: React.FC<VoiceExamViewProps> = ({ onNavigateToTab })
   return (
     <div className="max-w-6xl mx-auto space-y-6 animate-in fade-in duration-200 pb-16">
       {/* Header Banner */}
-      <div className="rounded-3xl bg-[#2D2A4A] dark:bg-[#24203E] text-white p-6 sm:p-8 shadow-xl border border-[#3D3861] flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+      <div className="rounded-3xl bg-[#191536] dark:bg-[#111114] text-white p-6 sm:p-8 shadow-[0_6px_0_#4B3CC4] dark:shadow-[0_6px_0_#252530] border-2 border-[#6C5CE7] dark:border-[#2C2C38] flex flex-col lg:flex-row lg:items-center justify-between gap-6">
         <div className="space-y-2 max-w-2xl">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-xs font-bold text-[#8577ED] border border-white/15">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#2A2452] text-xs font-bold text-[#8577ED] border border-[#463E80]">
             <Mic className="w-3.5 h-3.5 text-[#00B8A9]" />
             <span>Voiceover Talent &amp; Live Speech Recorder</span>
           </div>
@@ -548,7 +548,7 @@ export const VoiceExamView: React.FC<VoiceExamViewProps> = ({ onNavigateToTab })
             variant="outline"
             size="md"
             onClick={() => onNavigateToTab('practice')}
-            className="border-white/20 text-white hover:bg-white/10"
+            className="border-[#524894] text-white hover:bg-[#362E69]"
           >
             Practice Arena
           </Button>
@@ -564,7 +564,7 @@ export const VoiceExamView: React.FC<VoiceExamViewProps> = ({ onNavigateToTab })
       </div>
 
       {/* Subject Filter & Question Selector Bar */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#2A2647] border border-[#E3DFF5] dark:border-[#3D3861] shadow-sm space-y-4">
+      <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#111114] border border-[#C8BFEB] dark:border-[#2C2C38] shadow-sm space-y-4">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
           <div className="flex items-center gap-2 w-full sm:w-auto overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
             {allSubjects.map((sub) => (
@@ -578,7 +578,7 @@ export const VoiceExamView: React.FC<VoiceExamViewProps> = ({ onNavigateToTab })
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
                   selectedSubject === sub
                     ? 'bg-[#6C5CE7] text-white shadow-xs'
-                    : 'bg-[#F7F5FF] dark:bg-[#1E1B33] text-[#6B6890] dark:text-[#B4B0D5] hover:text-[#2D2A4A] dark:hover:text-white'
+                    : 'bg-[#F3F0FF] dark:bg-[#18181F] text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-white'
                 }`}
               >
                 {sub}
@@ -587,7 +587,7 @@ export const VoiceExamView: React.FC<VoiceExamViewProps> = ({ onNavigateToTab })
           </div>
 
           <div className="relative w-full sm:w-64 shrink-0">
-            <Search className="w-4 h-4 text-[#8E8BAF] absolute left-3 top-2.5" />
+            <Search className="w-4 h-4 text-[#5F5A88] absolute left-3 top-2.5" />
             <input
               type="text"
               placeholder="Search questions..."
@@ -596,19 +596,19 @@ export const VoiceExamView: React.FC<VoiceExamViewProps> = ({ onNavigateToTab })
                 setSearchQuery(e.target.value);
                 setCurrentQIndex(0);
               }}
-              className="w-full pl-9 pr-3 py-1.5 text-xs rounded-xl border border-[#E3DFF5] dark:border-[#3D3861] bg-[#F7F5FF] dark:bg-[#1E1B33] text-[#2D2A4A] dark:text-[#F1EFFF] focus:outline-none focus:ring-2 focus:ring-[#6C5CE7]"
+              className="w-full pl-9 pr-3 py-1.5 text-xs rounded-xl border border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F3F0FF] dark:bg-[#18181F] text-[#191536] dark:text-[#FFFFFF] focus:outline-none focus:ring-2 focus:ring-[#6C5CE7]"
             />
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs pt-2 border-t border-[#E3DFF5] dark:border-[#3D3861]">
-          <span className="font-semibold text-[#6B6890] dark:text-[#B4B0D5] tabular-nums">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs pt-2 border-t border-[#C8BFEB] dark:border-[#2C2C38]">
+          <span className="font-semibold text-[#48436E] dark:text-[#B8B8C6] tabular-nums">
             {hasFilteredQuestions && activeQuestion
               ? `Question ${safeQIndex + 1} of ${filteredQuestions.length} (${activeQuestion.subject})`
               : '0 matching questions'}
           </span>
           <div className="flex items-center gap-2">
-            <label className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#6B6890] dark:text-[#B4B0D5] cursor-pointer mr-2">
+            <label className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#48436E] dark:text-[#B8B8C6] cursor-pointer mr-2">
               <input
                 type="checkbox"
                 checked={autoReadQuestions}
@@ -621,7 +621,7 @@ export const VoiceExamView: React.FC<VoiceExamViewProps> = ({ onNavigateToTab })
               type="button"
               disabled={!hasFilteredQuestions || filteredQuestions.length <= 1}
               onClick={() => handleSelectQuestion((safeQIndex - 1 + filteredQuestions.length) % filteredQuestions.length)}
-              className="px-2.5 py-1 rounded-lg border border-[#E3DFF5] dark:border-[#3D3861] text-[#2D2A4A] dark:text-[#F1EFFF] hover:bg-[#F7F5FF] dark:hover:bg-[#1E1B33] disabled:opacity-40 text-[11px] font-bold cursor-pointer"
+              className="px-2.5 py-1 rounded-lg border border-[#C8BFEB] dark:border-[#2C2C38] text-[#191536] dark:text-[#FFFFFF] hover:bg-[#F3F0FF] dark:hover:bg-[#18181F] disabled:opacity-40 text-[11px] font-bold cursor-pointer"
             >
               Previous
             </button>
@@ -629,7 +629,7 @@ export const VoiceExamView: React.FC<VoiceExamViewProps> = ({ onNavigateToTab })
               type="button"
               disabled={!hasFilteredQuestions || filteredQuestions.length <= 1}
               onClick={() => handleSelectQuestion(Math.floor(Math.random() * filteredQuestions.length))}
-              className="px-2.5 py-1 rounded-lg bg-[#F0EDFA] dark:bg-[#1E1B33] text-[#6C5CE7] dark:text-[#8577ED] disabled:opacity-40 font-bold text-[11px] cursor-pointer"
+              className="px-2.5 py-1 rounded-lg bg-[#EAE5FC] dark:bg-[#18181F] text-[#6C5CE7] dark:text-[#8577ED] disabled:opacity-40 font-bold text-[11px] cursor-pointer"
             >
               Random
             </button>
@@ -637,7 +637,7 @@ export const VoiceExamView: React.FC<VoiceExamViewProps> = ({ onNavigateToTab })
               type="button"
               disabled={!hasFilteredQuestions || filteredQuestions.length <= 1}
               onClick={() => handleSelectQuestion((safeQIndex + 1) % filteredQuestions.length)}
-              className="px-2.5 py-1 rounded-lg border border-[#E3DFF5] dark:border-[#3D3861] text-[#2D2A4A] dark:text-[#F1EFFF] hover:bg-[#F7F5FF] dark:hover:bg-[#1E1B33] disabled:opacity-40 text-[11px] font-bold cursor-pointer"
+              className="px-2.5 py-1 rounded-lg border border-[#C8BFEB] dark:border-[#2C2C38] text-[#191536] dark:text-[#FFFFFF] hover:bg-[#F3F0FF] dark:hover:bg-[#18181F] disabled:opacity-40 text-[11px] font-bold cursor-pointer"
             >
               Next
             </button>
@@ -670,29 +670,29 @@ export const VoiceExamView: React.FC<VoiceExamViewProps> = ({ onNavigateToTab })
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left Column: Examiner Prompt & Microphone Recorder Station */}
         <div className="space-y-4">
-          <div className="p-5 sm:p-6 rounded-3xl bg-white dark:bg-[#2A2647] border border-[#E3DFF5] dark:border-[#3D3861] shadow-md space-y-4">
+          <div className="p-5 sm:p-6 rounded-3xl bg-white dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] shadow-md space-y-4">
             <div className="flex items-center justify-between">
-              <span className="px-2.5 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider bg-[#F0EDFA] dark:bg-[#1E1B33] text-[#6C5CE7] dark:text-[#8577ED]">
+              <span className="px-2.5 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider bg-[#EAE5FC] dark:bg-[#18181F] text-[#6C5CE7] dark:text-[#8577ED]">
                 {activeQuestion.subject} Exam
               </span>
-              <span className="text-[11px] font-mono text-[#8E8BAF] tabular-nums">ID #{activeQuestion.id}</span>
+              <span className="text-[11px] font-mono text-[#5F5A88] tabular-nums">ID #{activeQuestion.id}</span>
             </div>
 
-            <h2 className="text-base sm:text-lg font-black text-[#2D2A4A] dark:text-[#F1EFFF] leading-snug">
+            <h2 className="text-base sm:text-lg font-black text-[#191536] dark:text-[#FFFFFF] leading-snug">
               {activeQuestion.question}
             </h2>
 
             {/* Voiceover Talent Narrator Settings */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <div className="sm:col-span-2">
-                <label className="block text-[10px] font-bold uppercase tracking-wider text-[#6B6890] dark:text-[#B4B0D5] mb-1">
+                <label className="block text-[10px] font-bold uppercase tracking-wider text-[#48436E] dark:text-[#B8B8C6] mb-1">
                   Voiceover Talent
                 </label>
                 <select
                   aria-label="Select voiceover talent voice"
                   value={selectedVoiceUri}
                   onChange={(e) => setSelectedVoiceUri(e.target.value)}
-                  className="w-full min-h-[38px] px-2.5 py-1.5 rounded-xl border border-[#E3DFF5] dark:border-[#3D3861] bg-[#F7F5FF] dark:bg-[#1E1B33] text-xs font-semibold text-[#2D2A4A] dark:text-[#F1EFFF]"
+                  className="w-full min-h-[38px] px-2.5 py-1.5 rounded-xl border border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F3F0FF] dark:bg-[#18181F] text-xs font-semibold text-[#191536] dark:text-[#FFFFFF]"
                 >
                   {availableVoices.length === 0 ? (
                     <option value="">Default System Voice</option>
@@ -706,14 +706,14 @@ export const VoiceExamView: React.FC<VoiceExamViewProps> = ({ onNavigateToTab })
                 </select>
               </div>
               <div>
-                <label className="block text-[10px] font-bold uppercase tracking-wider text-[#6B6890] dark:text-[#B4B0D5] mb-1">
+                <label className="block text-[10px] font-bold uppercase tracking-wider text-[#48436E] dark:text-[#B8B8C6] mb-1">
                   Pace
                 </label>
                 <select
                   aria-label="Select voiceover speed"
                   value={speechRate}
                   onChange={(e) => setSpeechRate(Number(e.target.value))}
-                  className="w-full min-h-[38px] px-2.5 py-1.5 rounded-xl border border-[#E3DFF5] dark:border-[#3D3861] bg-[#F7F5FF] dark:bg-[#1E1B33] text-xs font-semibold text-[#2D2A4A] dark:text-[#F1EFFF]"
+                  className="w-full min-h-[38px] px-2.5 py-1.5 rounded-xl border border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F3F0FF] dark:bg-[#18181F] text-xs font-semibold text-[#191536] dark:text-[#FFFFFF]"
                 >
                   <option value={0.85}>0.85x Slow</option>
                   <option value={0.98}>1.0x Clear</option>
@@ -726,18 +726,18 @@ export const VoiceExamView: React.FC<VoiceExamViewProps> = ({ onNavigateToTab })
             <button
               type="button"
               onClick={() => (isReadingAloud ? stopSpeechSynthesis() : readQuestionAloud(activeQuestion.question))}
-              className="w-full min-h-[44px] px-4 py-2 rounded-2xl bg-[#F0EDFA] dark:bg-[#1E1B33] border border-[#E3DFF5] dark:border-[#3D3861] text-[#6C5CE7] dark:text-[#8577ED] text-xs font-bold flex items-center justify-center gap-2 hover:border-[#6C5CE7] cursor-pointer transition"
+              className="w-full min-h-[44px] px-4 py-2 rounded-2xl bg-[#EAE5FC] dark:bg-[#18181F] border border-[#C8BFEB] dark:border-[#2C2C38] text-[#6C5CE7] dark:text-[#8577ED] text-xs font-bold flex items-center justify-center gap-2 hover:border-[#6C5CE7] cursor-pointer transition"
             >
               {isReadingAloud ? <VolumeX className="w-4 h-4" /> : <Headphones className="w-4 h-4" />}
               <span>{isReadingAloud ? 'Stop Question Audio' : 'Read Question Aloud'}</span>
             </button>
 
-            <div className="p-4 rounded-2xl bg-[#F7F5FF] dark:bg-[#1E1B33] border border-[#E3DFF5] dark:border-[#3D3861] space-y-1.5">
+            <div className="p-4 rounded-2xl bg-[#F3F0FF] dark:bg-[#18181F] border border-[#C8BFEB] dark:border-[#2C2C38] space-y-1.5">
               <div className="flex items-center gap-1.5 text-xs font-bold text-[#6C5CE7] dark:text-[#8577ED] uppercase tracking-wider">
                 <FileText className="w-3.5 h-3.5" />
                 <span>Reference Rubric Benchmark</span>
               </div>
-              <p className="text-xs text-[#6B6890] dark:text-[#B4B0D5] leading-relaxed italic">
+              <p className="text-xs text-[#48436E] dark:text-[#B8B8C6] leading-relaxed italic">
                 "{activeQuestion.rubric}"
               </p>
             </div>
@@ -746,16 +746,16 @@ export const VoiceExamView: React.FC<VoiceExamViewProps> = ({ onNavigateToTab })
 
         {/* Right Columns: Voice-First Microphone Reading, Recording & Free Evaluation */}
         <div className="lg:col-span-2 space-y-4">
-          <div className="p-5 sm:p-7 rounded-3xl bg-white dark:bg-[#2A2647] border border-[#E3DFF5] dark:border-[#3D3861] shadow-xl space-y-5">
+          <div className="p-5 sm:p-7 rounded-3xl bg-white dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] shadow-xl space-y-5">
             {/* Primary Microphone Reading & Recording Control */}
-            <div className="p-5 rounded-2xl bg-[#F7F5FF] dark:bg-[#1E1B33] border border-[#E3DFF5] dark:border-[#3D3861] space-y-4">
+            <div className="p-5 rounded-2xl bg-[#F3F0FF] dark:bg-[#18181F] border border-[#C8BFEB] dark:border-[#2C2C38] space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <h3 className="font-black text-[#2D2A4A] dark:text-[#F1EFFF] text-base flex items-center gap-2">
+                  <h3 className="font-black text-[#191536] dark:text-[#FFFFFF] text-base flex items-center gap-2">
                     <Volume2 className="w-5 h-5 text-[#6C5CE7]" />
                     <span>Microphone Reading & Voice Recorder</span>
                   </h3>
-                  <p className="text-xs text-[#6B6890] dark:text-[#B4B0D5] mt-0.5">
+                  <p className="text-xs text-[#48436E] dark:text-[#B8B8C6] mt-0.5">
                     Press Start, speak your full theorem explanation naturally, and your voice is recorded + read live. Say "next section" to advance sections hands-free.
                   </p>
                 </div>
@@ -787,7 +787,7 @@ export const VoiceExamView: React.FC<VoiceExamViewProps> = ({ onNavigateToTab })
                   <a
                     href={recordedAudioUrl}
                     download={`learnco-oral-${activeQuestion.id}.webm`}
-                    className="min-h-[44px] px-4 py-2 rounded-xl border border-[#E3DFF5] dark:border-[#3D3861] bg-white dark:bg-[#2A2647] text-xs font-bold text-[#2D2A4A] dark:text-[#F1EFFF] flex items-center gap-1.5 hover:border-[#6C5CE7]"
+                    className="min-h-[44px] px-4 py-2 rounded-xl border border-[#C8BFEB] dark:border-[#2C2C38] bg-white dark:bg-[#111114] text-xs font-bold text-[#191536] dark:text-[#FFFFFF] flex items-center gap-1.5 hover:border-[#6C5CE7]"
                   >
                     <Download className="w-4 h-4 text-[#6C5CE7]" />
                     Save Recording (.webm)
@@ -797,11 +797,11 @@ export const VoiceExamView: React.FC<VoiceExamViewProps> = ({ onNavigateToTab })
 
               {isListening && (
                 <div className="space-y-1.5">
-                  <div className="flex justify-between text-[11px] text-[#6B6890] dark:text-[#B4B0D5] font-mono tabular-nums">
+                  <div className="flex justify-between text-[11px] text-[#48436E] dark:text-[#B8B8C6] font-mono tabular-nums">
                     <span>{isSpeechDetected ? 'Microphone Reading Active' : 'Listening for Speech...'}</span>
                     <span>Input Level: {audioVolumeLevel}%</span>
                   </div>
-                  <div className="w-full bg-[#E3DFF5] dark:bg-[#2A2647] h-2.5 rounded-full overflow-hidden">
+                  <div className="w-full bg-[#E3DFF5] dark:bg-[#111114] h-2.5 rounded-full overflow-hidden">
                     <div
                       className="bg-[#6C5CE7] h-full transition-all duration-75"
                       style={{ width: `${Math.max(6, audioVolumeLevel)}%` }}
@@ -816,8 +816,8 @@ export const VoiceExamView: React.FC<VoiceExamViewProps> = ({ onNavigateToTab })
               )}
 
               {recordedAudioUrl && (
-                <div className="space-y-1.5 pt-2 border-t border-[#E3DFF5] dark:border-[#3D3861]">
-                  <span className="text-xs font-bold text-[#2D2A4A] dark:text-[#F1EFFF]">
+                <div className="space-y-1.5 pt-2 border-t border-[#C8BFEB] dark:border-[#2C2C38]">
+                  <span className="text-xs font-bold text-[#191536] dark:text-[#FFFFFF]">
                     Recorded Voice Playback:
                   </span>
                   <audio controls src={recordedAudioUrl} className="w-full h-10" />
@@ -825,7 +825,7 @@ export const VoiceExamView: React.FC<VoiceExamViewProps> = ({ onNavigateToTab })
               )}
 
               {speechError && (
-                <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-xs text-amber-900 dark:text-amber-200 flex items-start gap-2">
+                <div className="p-3 rounded-xl bg-amber-50 dark:bg-[#2F2107] border border-amber-200 dark:border-amber-800 text-xs text-amber-900 dark:text-amber-200 flex items-start gap-2">
                   <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                   <span>{speechError}</span>
                 </div>
@@ -835,7 +835,7 @@ export const VoiceExamView: React.FC<VoiceExamViewProps> = ({ onNavigateToTab })
             {/* Target Routing Switcher */}
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-1.5 text-xs">
-                <span className="text-[11px] font-bold text-[#6B6890] dark:text-[#B4B0D5] mr-1">
+                <span className="text-[11px] font-bold text-[#48436E] dark:text-[#B8B8C6] mr-1">
                   Stream Voice Into:
                 </span>
                 {(
@@ -853,21 +853,21 @@ export const VoiceExamView: React.FC<VoiceExamViewProps> = ({ onNavigateToTab })
                     className={`px-3 py-1.5 rounded-xl font-bold transition cursor-pointer ${
                       activeTargetField === item.id
                         ? 'bg-[#6C5CE7] text-white'
-                        : 'bg-[#F7F5FF] dark:bg-[#1E1B33] text-[#6B6890] dark:text-[#B4B0D5] hover:text-[#2D2A4A]'
+                        : 'bg-[#F3F0FF] dark:bg-[#18181F] text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536]'
                     }`}
                   >
                     {item.label}
                   </button>
                 ))}
               </div>
-              <span className="text-xs font-bold text-[#6B6890] dark:text-[#B4B0D5] tabular-nums">
+              <span className="text-xs font-bold text-[#48436E] dark:text-[#B8B8C6] tabular-nums">
                 {wordCount} words spoken
               </span>
             </div>
 
             {/* Live Captured Spoken Transcript Display */}
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-[#2D2A4A] dark:text-[#F1EFFF] block">
+              <label className="text-xs font-bold text-[#191536] dark:text-[#FFFFFF] block">
                 Live Captured Voice Transcript (Editable if corrections needed)
               </label>
               <textarea
@@ -875,12 +875,12 @@ export const VoiceExamView: React.FC<VoiceExamViewProps> = ({ onNavigateToTab })
                 value={spokenTranscript}
                 onChange={(e) => setSpokenTranscript(e.target.value)}
                 placeholder="Click 'Start Microphone Reading & Recording' above and speak your oral defense aloud..."
-                className="w-full p-3.5 rounded-2xl border border-[#E3DFF5] dark:border-[#3D3861] text-xs sm:text-sm text-[#2D2A4A] dark:text-[#F1EFFF] bg-[#FAF9FF] dark:bg-[#1E1B33] focus:outline-none focus:ring-2 focus:ring-[#6C5CE7]"
+                className="w-full p-3.5 rounded-2xl border border-[#C8BFEB] dark:border-[#2C2C38] text-xs sm:text-sm text-[#191536] dark:text-[#FFFFFF] bg-[#FAF9FF] dark:bg-[#18181F] focus:outline-none focus:ring-2 focus:ring-[#6C5CE7]"
               />
             </div>
 
             {/* Optional Section Breakdown */}
-            <details className="rounded-2xl border border-[#E3DFF5] dark:border-[#3D3861] bg-[#FAF9FF] dark:bg-[#1E1B33] p-4">
+            <details className="rounded-2xl border border-[#C8BFEB] dark:border-[#2C2C38] bg-[#FAF9FF] dark:bg-[#18181F] p-4">
               <summary className="text-xs font-bold text-[#6C5CE7] dark:text-[#8577ED] cursor-pointer flex items-center gap-1.5">
                 <ChevronRight className="w-4 h-4" />
                 Optional Structured Oral Breakdown (Definition / Derivation / Constraints)
@@ -892,7 +892,7 @@ export const VoiceExamView: React.FC<VoiceExamViewProps> = ({ onNavigateToTab })
                   onFocus={() => setActiveTargetField('thesis')}
                   onChange={(e) => setThesisText(e.target.value)}
                   placeholder="1. Core Theorem / Definition..."
-                  className="w-full p-3 rounded-xl border border-[#E3DFF5] dark:border-[#3D3861] text-xs bg-white dark:bg-[#2A2647] text-[#2D2A4A] dark:text-[#F1EFFF]"
+                  className="w-full p-3 rounded-xl border border-[#C8BFEB] dark:border-[#2C2C38] text-xs bg-white dark:bg-[#111114] text-[#191536] dark:text-[#FFFFFF]"
                 />
                 <textarea
                   rows={2}
@@ -900,7 +900,7 @@ export const VoiceExamView: React.FC<VoiceExamViewProps> = ({ onNavigateToTab })
                   onFocus={() => setActiveTargetField('derivation')}
                   onChange={(e) => setDerivationText(e.target.value)}
                   placeholder="2. Step-by-Step Derivation..."
-                  className="w-full p-3 rounded-xl border border-[#E3DFF5] dark:border-[#3D3861] text-xs bg-white dark:bg-[#2A2647] text-[#2D2A4A] dark:text-[#F1EFFF]"
+                  className="w-full p-3 rounded-xl border border-[#C8BFEB] dark:border-[#2C2C38] text-xs bg-white dark:bg-[#111114] text-[#191536] dark:text-[#FFFFFF]"
                 />
                 <textarea
                   rows={2}
@@ -908,13 +908,13 @@ export const VoiceExamView: React.FC<VoiceExamViewProps> = ({ onNavigateToTab })
                   onFocus={() => setActiveTargetField('constraints')}
                   onChange={(e) => setConstraintsText(e.target.value)}
                   placeholder="3. Invariants & Edge-Case Boundaries..."
-                  className="w-full p-3 rounded-xl border border-[#E3DFF5] dark:border-[#3D3861] text-xs bg-white dark:bg-[#2A2647] text-[#2D2A4A] dark:text-[#F1EFFF]"
+                  className="w-full p-3 rounded-xl border border-[#C8BFEB] dark:border-[#2C2C38] text-xs bg-white dark:bg-[#111114] text-[#191536] dark:text-[#FFFFFF]"
                 />
               </div>
             </details>
 
             {/* Rubric Grading Action Bar */}
-            <div className="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-[#E3DFF5] dark:border-[#3D3861]">
+            <div className="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-[#C8BFEB] dark:border-[#2C2C38]">
               <Button
                 type="button"
                 variant="primary"
@@ -952,11 +952,11 @@ export const VoiceExamView: React.FC<VoiceExamViewProps> = ({ onNavigateToTab })
             <div
               className={`p-6 sm:p-7 rounded-3xl border shadow-xl space-y-4 animate-in fade-in duration-200 ${
                 evaluation.verdict === 'PASS'
-                  ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-[#2D2A4A] dark:text-[#F1EFFF]'
-                  : 'bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800 text-[#2D2A4A] dark:text-[#F1EFFF]'
+                  ? 'bg-emerald-50 dark:bg-[#0D2E23] border-emerald-200 dark:border-emerald-800 text-[#191536] dark:text-[#FFFFFF]'
+                  : 'bg-amber-50 dark:bg-[#2F2107] border-amber-200 dark:border-amber-800 text-[#191536] dark:text-[#FFFFFF]'
               }`}
             >
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-current/15 pb-3">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-current pb-3">
                 <div className="flex items-center gap-2.5">
                   {evaluation.verdict === 'PASS' ? (
                     <CheckCircle2 className="w-6 h-6 text-emerald-600 dark:text-emerald-400 shrink-0" />
@@ -974,7 +974,7 @@ export const VoiceExamView: React.FC<VoiceExamViewProps> = ({ onNavigateToTab })
                 </div>
 
                 <div className="flex items-center gap-2 tabular-nums">
-                  <div className="px-3.5 py-1.5 rounded-xl bg-white dark:bg-[#2A2647] border border-current/20 font-mono font-black text-lg">
+                  <div className="px-3.5 py-1.5 rounded-xl bg-white dark:bg-[#111114] border border-current font-mono font-black text-lg">
                     {evaluation.score} / 100
                   </div>
                   {evaluation.score >= 70 && (
@@ -986,32 +986,32 @@ export const VoiceExamView: React.FC<VoiceExamViewProps> = ({ onNavigateToTab })
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1 tabular-nums">
-                <div className="p-3 rounded-2xl bg-white dark:bg-[#2A2647] border border-[#E3DFF5] dark:border-[#3D3861] space-y-1">
+                <div className="p-3 rounded-2xl bg-white dark:bg-[#111114] border border-[#C8BFEB] dark:border-[#2C2C38] space-y-1">
                   <div className="flex justify-between text-xs font-bold">
                     <span>Concept Definition</span>
                     <span className="font-mono">{evaluation.rubricBreakdown.thesisScore} / 30</span>
                   </div>
-                  <div className="w-full bg-[#E3DFF5] dark:bg-[#1E1B33] h-1.5 rounded-full overflow-hidden">
+                  <div className="w-full bg-[#E3DFF5] dark:bg-[#18181F] h-1.5 rounded-full overflow-hidden">
                     <div className="bg-[#6C5CE7] h-full" style={{ width: `${(evaluation.rubricBreakdown.thesisScore / 30) * 100}%` }} />
                   </div>
                 </div>
 
-                <div className="p-3 rounded-2xl bg-white dark:bg-[#2A2647] border border-[#E3DFF5] dark:border-[#3D3861] space-y-1">
+                <div className="p-3 rounded-2xl bg-white dark:bg-[#111114] border border-[#C8BFEB] dark:border-[#2C2C38] space-y-1">
                   <div className="flex justify-between text-xs font-bold">
                     <span>Mechanism & Rigor</span>
                     <span className="font-mono">{evaluation.rubricBreakdown.derivationScore} / 45</span>
                   </div>
-                  <div className="w-full bg-[#E3DFF5] dark:bg-[#1E1B33] h-1.5 rounded-full overflow-hidden">
+                  <div className="w-full bg-[#E3DFF5] dark:bg-[#18181F] h-1.5 rounded-full overflow-hidden">
                     <div className="bg-[#00B8A9] h-full" style={{ width: `${(evaluation.rubricBreakdown.derivationScore / 45) * 100}%` }} />
                   </div>
                 </div>
 
-                <div className="p-3 rounded-2xl bg-white dark:bg-[#2A2647] border border-[#E3DFF5] dark:border-[#3D3861] space-y-1">
+                <div className="p-3 rounded-2xl bg-white dark:bg-[#111114] border border-[#C8BFEB] dark:border-[#2C2C38] space-y-1">
                   <div className="flex justify-between text-xs font-bold">
                     <span>Invariants & Bounds</span>
                     <span className="font-mono">{evaluation.rubricBreakdown.boundaryScore} / 25</span>
                   </div>
-                  <div className="w-full bg-[#E3DFF5] dark:bg-[#1E1B33] h-1.5 rounded-full overflow-hidden">
+                  <div className="w-full bg-[#E3DFF5] dark:bg-[#18181F] h-1.5 rounded-full overflow-hidden">
                     <div className="bg-emerald-600 h-full" style={{ width: `${(evaluation.rubricBreakdown.boundaryScore / 25) * 100}%` }} />
                   </div>
                 </div>

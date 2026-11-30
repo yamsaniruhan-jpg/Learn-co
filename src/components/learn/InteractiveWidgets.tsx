@@ -46,10 +46,10 @@ const SignChartWidget: React.FC = () => {
         <span
           className={`text-xs px-2.5 py-1 rounded-full font-mono font-medium ${
             isIncreasing
-              ? 'bg-emerald-950/80 text-emerald-400 border border-emerald-800/50'
+              ? 'bg-[#0D2E23] text-emerald-400 border border-[#1E6F54]'
               : isDecreasing
-              ? 'bg-rose-950/80 text-rose-400 border border-rose-800/50'
-              : 'bg-amber-950/80 text-amber-400 border border-amber-800/50'
+              ? 'bg-[#361116] text-rose-400 border border-[#8F2833]'
+              : 'bg-[#2F2107] text-amber-400 border border-[#996B15]'
           }`}
         >
           {isIncreasing ? 'Strictly Increasing (Slope > 0)' : isDecreasing ? 'Strictly Decreasing (Slope < 0)' : 'Critical Point (Slope = 0)'}
@@ -105,17 +105,17 @@ const SignChartWidget: React.FC = () => {
 
         {/* Intervals Legend */}
         <div className="grid grid-cols-3 gap-2 mt-8 text-center text-xs">
-          <div className="p-2 rounded bg-emerald-950/30 border border-emerald-900/40 text-emerald-300">
+          <div className="p-2 rounded bg-[#0D2E23] border border-[#1E6F54] text-emerald-300">
             <span className="font-semibold">$(-\\infty, 1)$</span>
-            <div className="text-[10px] text-emerald-400/80">Sign: $(+) \implies$ Inc</div>
+            <div className="text-[10px] text-emerald-400">Sign: $(+) \implies$ Inc</div>
           </div>
-          <div className="p-2 rounded bg-rose-950/30 border border-rose-900/40 text-rose-300">
+          <div className="p-2 rounded bg-[#361116] border border-[#8F2833] text-rose-300">
             <span className="font-semibold">$(1, 2)$</span>
-            <div className="text-[10px] text-rose-400/80">Sign: $(-) \implies$ Dec</div>
+            <div className="text-[10px] text-rose-400">Sign: $(-) \implies$ Dec</div>
           </div>
-          <div className="p-2 rounded bg-emerald-950/30 border border-emerald-900/40 text-emerald-300">
+          <div className="p-2 rounded bg-[#0D2E23] border border-[#1E6F54] text-emerald-300">
             <span className="font-semibold">$(2, \\infty)$</span>
-            <div className="text-[10px] text-emerald-400/80">Sign: $(+) \implies$ Inc</div>
+            <div className="text-[10px] text-emerald-400">Sign: $(+) \implies$ Inc</div>
           </div>
         </div>
       </div>
@@ -218,7 +218,7 @@ const GradientDescentWidget: React.FC = () => {
       </div>
 
       {/* Visual representation */}
-      <div className="bg-slate-950/80 p-3 rounded border border-slate-800 text-xs">
+      <div className="bg-[#0E0E12] p-3 rounded border border-slate-800 text-xs">
         <div className="text-slate-400 mb-2 flex items-center justify-between">
           <span>Convergence Path:</span>
           {isOptimal && (
@@ -267,7 +267,7 @@ const EnergyConservationWidget: React.FC = () => {
           <h4 className="text-sm font-semibold text-sky-400">Vertical Spring Energy Invariant</h4>
           <p className="text-xs text-slate-400">Total Mechanical Energy E = K + Ug + Uspring = Constant</p>
         </div>
-        <span className="text-xs px-2 py-1 rounded bg-sky-950 text-sky-300 border border-sky-800/60 font-mono">
+        <span className="text-xs px-2 py-1 rounded bg-sky-950 text-sky-300 border border-[#2B5AA6] font-mono">
           k = 400 N/m, m = 2 kg
         </span>
       </div>
@@ -326,7 +326,7 @@ const SN2InversionWidget: React.FC = () => {
           <h4 className="text-sm font-semibold text-emerald-400">SN2 Concerted Walden Inversion Simulator</h4>
           <p className="text-xs text-slate-400">Concerted single-step backside orbital attack</p>
         </div>
-        <span className="text-xs px-2.5 py-1 rounded bg-emerald-950 text-emerald-300 border border-emerald-800/50">
+        <span className="text-xs px-2.5 py-1 rounded bg-emerald-950 text-emerald-300 border border-[#1E6F54]">
           {progress === 100 ? '100% Inversion Complete' : 'Reaction in Progress'}
         </span>
       </div>
@@ -349,7 +349,7 @@ const SN2InversionWidget: React.FC = () => {
       {/* Visual Umbrella Representation */}
       <div className="bg-slate-950 p-4 rounded border border-slate-800 flex items-center justify-around text-center text-xs">
         <div className={`p-3 rounded border transition-all ${
-          progress < 40 ? 'border-emerald-500 bg-emerald-950/40 text-emerald-300' : 'border-slate-800 text-slate-500'
+          progress < 40 ? 'border-emerald-500 bg-[#0D2E23] text-emerald-300' : 'border-slate-800 text-slate-500'
         }`}>
           <div className="font-bold text-sm">(R) Geometry</div>
           <div className="text-[11px]">Leaving group at front</div>
@@ -358,7 +358,7 @@ const SN2InversionWidget: React.FC = () => {
         <ArrowRight className="w-5 h-5 text-slate-600" />
 
         <div className={`p-3 rounded border transition-all ${
-          progress >= 40 && progress <= 70 ? 'border-amber-500 bg-amber-950/40 text-amber-300' : 'border-slate-800 text-slate-500'
+          progress >= 40 && progress <= 70 ? 'border-amber-500 bg-[#2F2107] text-amber-300' : 'border-slate-800 text-slate-500'
         }`}>
           <div className="font-bold text-sm">[NC···C···Br]‡</div>
           <div className="text-[11px]">Planar Transition State</div>
@@ -367,7 +367,7 @@ const SN2InversionWidget: React.FC = () => {
         <ArrowRight className="w-5 h-5 text-slate-600" />
 
         <div className={`p-3 rounded border transition-all ${
-          progress > 70 ? 'border-emerald-500 bg-emerald-950/40 text-emerald-300' : 'border-slate-800 text-slate-500'
+          progress > 70 ? 'border-emerald-500 bg-[#0D2E23] text-emerald-300' : 'border-slate-800 text-slate-500'
         }`}>
           <div className="font-bold text-sm">(S) Inverted</div>
           <div className="text-[11px]">100% Walden Inversion</div>
@@ -393,7 +393,7 @@ const DNATranscriptionWidget: React.FC = () => {
         </div>
         <button
           onClick={() => setIsTranscribed(!isTranscribed)}
-          className="px-2.5 py-1 bg-rose-950 hover:bg-rose-900 text-rose-300 border border-rose-800/60 rounded text-xs transition-colors"
+          className="px-2.5 py-1 bg-rose-950 hover:bg-rose-900 text-rose-300 border border-[#8F2833] rounded text-xs transition-colors"
         >
           {isTranscribed ? 'Reset' : 'Transcribe Strand'}
         </button>
@@ -406,14 +406,14 @@ const DNATranscriptionWidget: React.FC = () => {
         </div>
 
         {isTranscribed && (
-          <div className="p-2.5 rounded bg-rose-950/30 border border-rose-900/40">
+          <div className="p-2.5 rounded bg-[#361116] border border-[#8F2833]">
             <div className="text-[10px] text-rose-400 uppercase font-sans mb-0.5">Synthesized mRNA Transcript ($5\' \to 3\'$)</div>
             <div className="text-sm text-rose-300 tracking-wider">5'- AUG CCG AAU UAA - 3'</div>
           </div>
         )}
 
         {isTranscribed && (
-          <div className="p-2.5 rounded bg-emerald-950/30 border border-emerald-900/40">
+          <div className="p-2.5 rounded bg-[#0D2E23] border border-[#1E6F54]">
             <div className="text-[10px] text-emerald-400 uppercase font-sans mb-0.5">Translated Amino Acid Polypeptide ($N \to C$)</div>
             <div className="text-sm text-emerald-300 tracking-wider">Met — Pro — Asn — [STOP]</div>
           </div>

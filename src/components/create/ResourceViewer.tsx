@@ -163,7 +163,7 @@ export const ResourceViewer: React.FC<ResourceViewerProps> = ({
     <div className="space-y-6">
       {copyError && <p role="alert" className="text-sm text-rose-600 dark:text-rose-400">{copyError}</p>}
       {resource.tags?.includes('template-generated') && (
-        <div role="status" className="rounded-xl border border-amber-200 bg-amber-50 dark:border-amber-800 dark:bg-amber-950/30 px-4 py-3 text-sm text-amber-900 dark:text-amber-200">
+        <div role="status" className="rounded-xl border border-amber-200 bg-amber-50 dark:border-amber-800 dark:bg-[#2F2107] px-4 py-3 text-sm text-amber-900 dark:text-amber-200">
           AI synthesis was unavailable. This is a template-based draft, not an AI-verified resource; check it against your source before studying or sharing.
         </div>
       )}
@@ -262,7 +262,7 @@ export const ResourceViewer: React.FC<ResourceViewerProps> = ({
                 size="sm"
                 onClick={() => onDelete(resource.id)}
                 leftIcon={<Trash2 className="w-3.5 h-3.5 text-rose-500" />}
-                className="text-xs text-rose-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30"
+                className="text-xs text-rose-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-[#361116]"
               >
                 Delete
               </Button>

@@ -170,9 +170,9 @@ export const FlashCheckModal: React.FC<FlashCheckModalProps> = ({
   const timerPercent = Math.max(0, (timeLeft / 60) * 100);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#2D2A4A]/80 dark:bg-[#100E1C]/90 animate-in fade-in duration-150">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#16132A] dark:bg-[#050507] animate-in fade-in duration-150">
       <div
-        className="relative w-full max-w-xl bg-[#FFFFFF] dark:bg-[#2A2647] rounded-3xl border border-[#E3DFF5] dark:border-[#3D3861] shadow-[0_12px_36px_rgba(45,42,74,0.18)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.6)] overflow-hidden flex flex-col"
+        className="relative w-full max-w-xl bg-[#FFFFFF] dark:bg-[#111114] rounded-3xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] shadow-[0_6px_0_#C4B9EE] dark:shadow-[0_6px_0_#252530] overflow-hidden flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Progress & Timer Bar */}
@@ -186,7 +186,7 @@ export const FlashCheckModal: React.FC<FlashCheckModalProps> = ({
         </div>
 
         {/* Header */}
-        <div className="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50/70 dark:bg-slate-900/60">
+        <div className="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-[#F3F0FF] dark:bg-[#0E0E12]">
           <div className="flex items-center gap-2">
             <div className="w-7 h-7 rounded-lg bg-amber-500 text-white flex items-center justify-center shadow-xs">
               <Zap className="w-4 h-4 fill-white" />
@@ -227,7 +227,7 @@ export const FlashCheckModal: React.FC<FlashCheckModalProps> = ({
         {!isFinished ? (
           <div className="p-5 space-y-4">
             {/* Question Card */}
-            <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 text-sm font-medium leading-relaxed">
+            <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#18181F] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 text-sm font-medium leading-relaxed">
               <FormattedMathText text={currentQ.questionText} />
             </div>
 
@@ -237,15 +237,15 @@ export const FlashCheckModal: React.FC<FlashCheckModalProps> = ({
                 const isSelected = selectedOption === opt;
                 const isCorrect = opt === currentQ.correctAnswer;
 
-                let btnStyle = 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-indigo-400 text-slate-800 dark:text-slate-200';
+                let btnStyle = 'border-[#C8BFEB] dark:border-[#2C2C38] bg-white dark:bg-[#111114] hover:border-[#6C5CE7] text-[#191536] dark:text-[#FFFFFF]';
 
                 if (isAnswered) {
                   if (isCorrect) {
-                    btnStyle = 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200 font-bold';
+                    btnStyle = 'border-emerald-500 bg-emerald-50 dark:bg-[#0D2E23] text-emerald-800 dark:text-emerald-200 font-bold';
                   } else if (isSelected && !isCorrect) {
-                    btnStyle = 'border-rose-500 bg-rose-50 dark:bg-rose-950/60 text-rose-800 dark:text-rose-200 font-bold';
+                    btnStyle = 'border-rose-500 bg-rose-50 dark:bg-[#361116] text-rose-800 dark:text-rose-200 font-bold';
                   } else {
-                    btnStyle = 'opacity-50 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-400';
+                    btnStyle = 'border-[#C8BFEB] dark:border-[#2C2C38] bg-[#EAE5FC] dark:bg-[#18181F] text-[#5F5A88] dark:text-[#9494A3]';
                   }
                 }
 
@@ -254,7 +254,7 @@ export const FlashCheckModal: React.FC<FlashCheckModalProps> = ({
                     key={i}
                     onClick={() => handleSelectOption(opt)}
                     disabled={isAnswered}
-                    className={`w-full p-3 rounded-xl border text-left text-xs sm:text-sm flex items-center justify-between transition-all cursor-pointer ${btnStyle}`}
+                    className={`w-full p-3 rounded-xl border-2 text-left text-xs sm:text-sm flex items-center justify-between transition-all cursor-pointer ${btnStyle}`}
                   >
                     <div className="flex items-center gap-2.5">
                       <span className="w-5 h-5 rounded-md flex items-center justify-center font-mono text-[11px] font-bold bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 shrink-0">
@@ -276,7 +276,7 @@ export const FlashCheckModal: React.FC<FlashCheckModalProps> = ({
 
             {/* Explanation & Invariant Tip after answering */}
             {isAnswered && (
-              <div className="p-3.5 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-900 space-y-2 text-xs animate-in fade-in">
+              <div className="p-3.5 rounded-xl bg-[#ECE8FF] dark:bg-[#1E193A] border border-indigo-200 dark:border-indigo-900 space-y-2 text-xs animate-in fade-in">
                 <div className="space-y-1">
                   <span className="text-[10px] font-bold text-indigo-700 dark:text-indigo-300 uppercase tracking-wider block">
                     Step-by-Step Reason
@@ -286,7 +286,7 @@ export const FlashCheckModal: React.FC<FlashCheckModalProps> = ({
                   </div>
                 </div>
 
-                <div className="pt-1.5 border-t border-indigo-200/60 dark:border-indigo-900/60 flex items-start gap-1.5 text-indigo-900 dark:text-indigo-200">
+                <div className="pt-1.5 border-t border-[#8C7DF2] dark:border-[#5547B8] flex items-start gap-1.5 text-indigo-900 dark:text-indigo-200">
                   <Sparkles className="w-3.5 h-3.5 text-indigo-500 shrink-0 mt-0.5" />
                   <span className="text-[11px] font-medium">
                     <strong>Invariant Insight:</strong> {currentQ.invariantTip}
@@ -319,7 +319,7 @@ export const FlashCheckModal: React.FC<FlashCheckModalProps> = ({
         )}
 
         {/* Footer Navigation */}
-        <div className="px-5 py-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-slate-900/50">
+        <div className="px-5 py-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-[#0E0E12]">
           {!isFinished ? (
             <>
               {onAskCopilot && isAnswered ? (

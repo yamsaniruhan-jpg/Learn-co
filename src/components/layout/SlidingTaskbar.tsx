@@ -75,7 +75,7 @@ export const SlidingTaskbar: React.FC<SlidingTaskbarProps> = ({ activeTab, setAc
   return (
     <nav
       aria-label="Quick tab switcher"
-      className="w-full bg-[#FFFFFF] dark:bg-[#2A2647] border-b border-[#E3DFF5] dark:border-[#3D3861] py-1 px-2.5 sm:px-6 sticky top-14 sm:top-16 z-20"
+      className="w-full bg-[#FFFFFF] dark:bg-[#111114] border-b-2 border-[#C8BFEB] dark:border-[#2C2C38] py-1.5 px-2.5 sm:px-6 sticky top-14 sm:top-16 z-20"
     >
       <div className="max-w-[1600px] mx-auto flex items-center gap-1.5">
         {/* Left Scroll Button */}
@@ -83,34 +83,21 @@ export const SlidingTaskbar: React.FC<SlidingTaskbarProps> = ({ activeTab, setAc
           type="button"
           onClick={() => scrollBy(-260)}
           disabled={!canScrollLeft}
-          className="hidden sm:flex h-8 w-8 items-center justify-center rounded-lg bg-[#F7F5FF] dark:bg-[#1E1B33] border border-[#E3DFF5] dark:border-[#3D3861] text-[#6B6890] dark:text-[#B4B0D5] hover:text-[#2D2A4A] dark:hover:text-[#F1EFFF] disabled:opacity-35 disabled:cursor-default transition-colors shrink-0 cursor-pointer"
+          className="hidden sm:flex h-8 w-8 items-center justify-center rounded-lg bg-[#F3F0FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#FFFFFF] disabled:opacity-35 disabled:cursor-default transition-colors shrink-0 cursor-pointer"
           aria-label="Scroll tabs left"
         >
           <ChevronLeft className="w-4 h-4" />
         </button>
 
-        {/* Scrollable wrapper with overflow edge fade gradients */}
+        {/* Scrollable tab container */}
         <div className="relative flex-1 min-w-0">
-          {canScrollLeft && (
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 left-0 w-5 bg-gradient-to-r from-[#FFFFFF] dark:from-[#2A2647] to-transparent z-10"
-            />
-          )}
-          {canScrollRight && (
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 right-0 w-5 bg-gradient-to-l from-[#FFFFFF] dark:from-[#2A2647] to-transparent z-10"
-            />
-          )}
-
           {/* Sliding Horizontally Scrollable Container */}
           <div
             ref={scrollContainerRef}
             onScroll={updateScrollEdges}
             role="tablist"
             aria-label="Application sections"
-            className="w-full overflow-x-auto flex items-center gap-1 py-0.5 scroll-smooth [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+            className="w-full overflow-x-auto flex items-center gap-1.5 py-0.5 scroll-smooth [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
           >
             {visibleFeatures.map((feat, idx) => {
               const Icon = feat.icon;
@@ -129,13 +116,13 @@ export const SlidingTaskbar: React.FC<SlidingTaskbarProps> = ({ activeTab, setAc
                   aria-current={isActive ? 'page' : undefined}
                   onKeyDown={(e) => handleTabKeyDown(e, idx)}
                   onClick={() => setActiveTab(feat.id)}
-                  className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors shrink-0 cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6C5CE7] ${
+                  className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs transition-colors shrink-0 cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6C5CE7] ${
                     isActive
-                      ? 'bg-[#6C5CE7] text-white font-bold shadow-xs'
-                      : 'bg-transparent hover:bg-[#F7F5FF] dark:hover:bg-[#1E1B33] text-[#6B6890] dark:text-[#B4B0D5] hover:text-[#2D2A4A] dark:hover:text-[#F1EFFF]'
+                      ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B] border-2 border-[#4B3CC4] dark:border-[#CCFF00] font-extrabold shadow-[0_2px_0_#4B3CC4] dark:shadow-[0_2px_0_#85AD00]'
+                      : 'bg-transparent border-2 border-transparent hover:bg-[#F3F0FF] dark:hover:bg-[#18181F] text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#FFFFFF] font-bold'
                   }`}
                 >
-                  <Icon className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-white' : 'text-[#6C5CE7] dark:text-[#8577ED]'}`} />
+                  <Icon className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-white dark:text-[#09090B]' : 'text-[#6C5CE7] dark:text-[#8577ED]'}`} />
                   <span className="whitespace-nowrap">{feat.shortLabel || feat.label}</span>
                 </button>
               );
@@ -148,7 +135,7 @@ export const SlidingTaskbar: React.FC<SlidingTaskbarProps> = ({ activeTab, setAc
           type="button"
           onClick={() => scrollBy(260)}
           disabled={!canScrollRight}
-          className="hidden sm:flex h-8 w-8 items-center justify-center rounded-lg bg-[#F7F5FF] dark:bg-[#1E1B33] border border-[#E3DFF5] dark:border-[#3D3861] text-[#6B6890] dark:text-[#B4B0D5] hover:text-[#2D2A4A] dark:hover:text-[#F1EFFF] disabled:opacity-35 disabled:cursor-default transition-colors shrink-0 cursor-pointer"
+          className="hidden sm:flex h-8 w-8 items-center justify-center rounded-lg bg-[#F3F0FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#FFFFFF] disabled:opacity-35 disabled:cursor-default transition-colors shrink-0 cursor-pointer"
           aria-label="Scroll tabs right"
         >
           <ChevronRight className="w-4 h-4" />

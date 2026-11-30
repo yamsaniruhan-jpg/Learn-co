@@ -523,7 +523,7 @@ export const CreatorStudioView: React.FC<CreatorStudioViewProps> = ({
   return (
     <div className="max-w-6xl mx-auto space-y-6 animate-in fade-in duration-200">
       {storageStatus && (
-        <div role="status" className="p-4 rounded-2xl border border-[#E3DFF5] dark:border-[#3D3861] bg-[#FFFFFF] dark:bg-[#2A2647] text-xs text-[#2D2A4A] dark:text-[#F1EFFF] flex items-center justify-between gap-2">
+        <div role="status" className="p-4 rounded-2xl border border-[#C8BFEB] dark:border-[#2C2C38] bg-[#FFFFFF] dark:bg-[#111114] text-xs text-[#191536] dark:text-[#FFFFFF] flex items-center justify-between gap-2">
           <span>{storageStatus} Firebase copies are retained separately when a local source is deleted.</span>
           <button type="button" onClick={() => setStorageStatus('')} className="min-h-[44px] px-3 underline cursor-pointer">Dismiss</button>
         </div>
@@ -545,7 +545,7 @@ export const CreatorStudioView: React.FC<CreatorStudioViewProps> = ({
             )}
             <span>{toastMessage.text}</span>
           </div>
-          <button onClick={() => setToastMessage(null)} className="min-h-[44px] px-2 text-white/90 hover:text-white cursor-pointer">
+          <button onClick={() => setToastMessage(null)} className="min-h-[44px] px-2 text-[#FFFFFF] hover:text-white cursor-pointer">
             Dismiss
           </button>
         </div>
@@ -565,23 +565,23 @@ export const CreatorStudioView: React.FC<CreatorStudioViewProps> = ({
               </Badge>
             )}
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black text-[#2D2A4A] dark:text-[#F1EFFF] font-display">
+          <h1 className="text-2xl sm:text-3xl font-black text-[#191536] dark:text-[#FFFFFF] font-display">
             Create
           </h1>
-          <p className="text-xs sm:text-sm text-[#6B6890] dark:text-[#B4B0D5]">
+          <p className="text-xs sm:text-sm text-[#48436E] dark:text-[#B8B8C6]">
             Turn syllabus PDFs, links, or study notes into flashcards, summaries, and practice quizzes.
           </p>
         </div>
 
         {/* Studio Sub-Navigation Tabs */}
-        <div className="flex bg-[#FFFFFF] dark:bg-[#111114] p-1 rounded-2xl border border-[#E3DFF5] dark:border-[#232329] overflow-x-auto max-w-full scrollbar-none w-full sm:w-auto shrink-0">
+        <div className="flex bg-[#FFFFFF] dark:bg-[#111114] p-1 rounded-2xl border border-[#C8BFEB] dark:border-[#232329] overflow-x-auto max-w-full scrollbar-none w-full sm:w-auto shrink-0">
           <button
             type="button"
             onClick={() => setActiveTab('synthesizer')}
             className={`min-h-[44px] flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
               activeTab === 'synthesizer'
                 ? 'bg-[#6C5CE7] text-white shadow-xs'
-                : 'text-[#6B6890] dark:text-[#9D9BB8] hover:text-[#2D2A4A] dark:hover:text-white'
+                : 'text-[#48436E] dark:text-[#9D9BB8] hover:text-[#191536] dark:hover:text-white'
             }`}
           >
             <Sparkles className="w-3.5 h-3.5" />
@@ -594,7 +594,7 @@ export const CreatorStudioView: React.FC<CreatorStudioViewProps> = ({
             className={`min-h-[44px] flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
               activeTab === 'library'
                 ? 'bg-[#6C5CE7] text-white shadow-xs'
-                : 'text-[#6B6890] dark:text-[#9D9BB8] hover:text-[#2D2A4A] dark:hover:text-white'
+                : 'text-[#48436E] dark:text-[#9D9BB8] hover:text-[#191536] dark:hover:text-white'
             }`}
           >
             <Layers className="w-3.5 h-3.5" />
@@ -607,7 +607,7 @@ export const CreatorStudioView: React.FC<CreatorStudioViewProps> = ({
             className={`min-h-[44px] flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
               activeTab === 'sources'
                 ? 'bg-[#6C5CE7] text-white shadow-xs'
-                : 'text-[#6B6890] dark:text-[#9D9BB8] hover:text-[#2D2A4A] dark:hover:text-white'
+                : 'text-[#48436E] dark:text-[#9D9BB8] hover:text-[#191536] dark:hover:text-white'
             }`}
           >
             <FolderTree className="w-3.5 h-3.5" />
@@ -619,7 +619,7 @@ export const CreatorStudioView: React.FC<CreatorStudioViewProps> = ({
       {creationAuthError && (
         <div
           role="alert"
-          className="p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/70 flex flex-wrap items-center justify-between gap-3 text-xs text-rose-700 dark:text-rose-200 font-semibold"
+          className="p-4 rounded-2xl bg-rose-50 dark:bg-[#361116] border border-rose-200 dark:border-[#8F2833] flex flex-wrap items-center justify-between gap-3 text-xs text-rose-700 dark:text-rose-200 font-semibold"
         >
           <span>{creationAuthError}</span>
           {pendingRetryRequest && (
@@ -667,7 +667,7 @@ export const CreatorStudioView: React.FC<CreatorStudioViewProps> = ({
                       New Synthesis
                     </Button>
 
-                    <span className="text-xs text-[#6B6890] dark:text-[#9D9BB8]">
+                    <span className="text-xs text-[#48436E] dark:text-[#9D9BB8]">
                       Viewing Active Synthesized Artifact
                     </span>
                   </div>
@@ -758,12 +758,12 @@ export const CreatorStudioView: React.FC<CreatorStudioViewProps> = ({
       )}
 
       {pendingDeleteTarget && (
-        <div className="fixed inset-0 z-50 bg-[#09090B]/70 flex items-center justify-center p-4 animate-in fade-in duration-150">
-          <div className="w-full max-w-sm rounded-2xl bg-white dark:bg-[#111114] border border-[#E3DFF5] dark:border-[#232329] p-6 shadow-2xl space-y-4">
-            <h3 className="text-base font-black text-[#2D2A4A] dark:text-white">
+        <div className="fixed inset-0 z-50 bg-[#09090B] flex items-center justify-center p-4 animate-in fade-in duration-150">
+          <div className="w-full max-w-sm rounded-2xl bg-white dark:bg-[#111114] border border-[#C8BFEB] dark:border-[#232329] p-6 shadow-2xl space-y-4">
+            <h3 className="text-base font-black text-[#191536] dark:text-white">
               {pendingDeleteTarget.type === 'resource' ? 'Delete Resource Artifact?' : 'Delete Source Document?'}
             </h3>
-            <p className="text-xs text-[#6B6890] dark:text-[#9D9BB8] leading-relaxed">
+            <p className="text-xs text-[#48436E] dark:text-[#9D9BB8] leading-relaxed">
               This action permanently removes the selected {pendingDeleteTarget.type} from your studio library.
             </p>
             <div className="flex justify-end gap-2 pt-2">

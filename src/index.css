@@ -31,7 +31,7 @@
   --color-accent-foreground: hsl(var(--accent-foreground));
   --color-destructive: hsl(var(--destructive));
   --color-destructive-foreground: hsl(var(--destructive-foreground));
-  --color-border: var(--landing-border, #E3DFF5);
+  --color-border: var(--landing-border, #C8BFEB);
   --color-input: hsl(var(--input));
   --color-ring: hsl(var(--ring));
   --font-display: var(--landing-font-display, 'Poppins', 'Nunito', system-ui, -apple-system, sans-serif);
@@ -41,60 +41,60 @@
 
 @layer base {
   :root {
-    /* Required Design Palette Variables */
-    --color-bg-canvas: #F7F5FF;
+    /* Bold Solid Opaque Design Palette */
+    --color-bg-canvas: #F3F0FF;
     --color-bg-surface: #FFFFFF;
     --color-primary: #6C5CE7;
     --color-secondary: #00B8A9;
     --color-accent: #FFB84D;
-    --color-success: #4CAF8E;
-    --color-error: #F25F5C;
-    --color-text-primary: #2D2A4A;
-    --color-text-secondary: #6B6890;
-    --color-border: #E3DFF5;
+    --color-success: #2FA87A;
+    --color-error: #E53935;
+    --color-text-primary: #191536;
+    --color-text-secondary: #48436E;
+    --color-border: #C8BFEB;
 
-    /* Theme Aliases & Imaginative Classic Accents */
-    --color-bg-subtle: #F0EDFA;
-    --color-border-subtle: #E3DFF5;
-    --color-border-strong: #CEC8EC;
-    --color-text-muted: #8E8BAF;
+    /* Theme Aliases & Solid Architectural Surfaces */
+    --color-bg-subtle: #EAE5FC;
+    --color-border-subtle: #D8D1F5;
+    --color-border-strong: #9D91DB;
+    --color-text-muted: #5F5A88;
     --color-purple-deep: #2A2447;
     --color-violet-electric: #7C3AED;
     --color-teal-celestial: #00B8A9;
     --color-gold-solar: #FFB84D;
 
-    /* Solid Soft Shadows (No blur-glass) */
-    --shadow-soft-sm: 0 1px 2px rgba(45, 42, 74, 0.05);
-    --shadow-soft-md: 0 4px 12px rgba(45, 42, 74, 0.08);
-    --shadow-soft-lg: 0 10px 24px rgba(45, 42, 74, 0.12);
+    /* Solid Architectural Offset Shadows (Zero blur/translucency) */
+    --shadow-soft-sm: 0 2px 0 #D8D0F5;
+    --shadow-soft-md: 0 4px 0 #D0C6F2;
+    --shadow-soft-lg: 0 6px 0 #C4B9EE;
   }
 
   .dark {
-    --color-bg-canvas: #09090b;
+    --color-bg-canvas: #09090B;
     --color-bg-surface: #111114;
-    --color-primary: #8577ed;
-    --color-secondary: #00d1c1;
-    --color-accent: #ffb84d;
-    --color-volt: #ccff00;
-    --color-volt-ink: #09090b;
-    --color-success: #4caf8e;
-    --color-error: #fa7270;
-    --color-text-primary: #f4f4f6;
-    --color-text-secondary: #9e9ea9;
-    --color-border: #232329;
+    --color-primary: #8577ED;
+    --color-secondary: #00D1C1;
+    --color-accent: #FFB84D;
+    --color-volt: #CCFF00;
+    --color-volt-ink: #09090B;
+    --color-success: #34D399;
+    --color-error: #FF6B6B;
+    --color-text-primary: #FFFFFF;
+    --color-text-secondary: #B8B8C6;
+    --color-border: #2C2C38;
 
-    --color-bg-subtle: #16161c;
-    --color-border-subtle: #1f1f25;
-    --color-border-strong: #32323b;
-    --color-text-muted: #71717a;
+    --color-bg-subtle: #18181F;
+    --color-border-subtle: #24242E;
+    --color-border-strong: #444456;
+    --color-text-muted: #9494A3;
     --color-purple-deep: #16132D;
     --color-violet-electric: #9333EA;
-    --color-teal-celestial: #00d1c1;
-    --color-gold-solar: #ffb84d;
+    --color-teal-celestial: #00D1C1;
+    --color-gold-solar: #FFB84D;
 
-    --shadow-soft-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
-    --shadow-soft-md: 0 4px 12px rgba(0, 0, 0, 0.45);
-    --shadow-soft-lg: 0 10px 24px rgba(0, 0, 0, 0.55);
+    --shadow-soft-sm: 0 2px 0 #1C1C24;
+    --shadow-soft-md: 0 4px 0 #1D1D26;
+    --shadow-soft-lg: 0 6px 0 #252530;
   }
 
   html {
@@ -117,7 +117,7 @@
     font-family: 'Poppins', 'Nunito', system-ui, -apple-system, sans-serif;
   }
 
-  /* Strict Surface Rule: No blur filters or translucent backgrounds on containers */
+  /* Strict Surface Rule: No blur filters anywhere */
   * {
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
@@ -145,7 +145,7 @@
   }
 }
 
-/* Crisp solid scrollbars (No semi-transparency) */
+/* Crisp solid scrollbars (Zero translucency) */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -156,7 +156,7 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--color-border);
+  background: var(--color-border-strong);
   border-radius: 9999px;
   border: 2px solid var(--color-bg-canvas);
 }
@@ -166,7 +166,7 @@
 }
 
 .dark ::-webkit-scrollbar-thumb {
-  background: var(--color-border);
+  background: var(--color-border-strong);
   border: 2px solid var(--color-bg-canvas);
 }
 
@@ -174,32 +174,32 @@
   background: var(--color-volt);
 }
 
-/* Landing Site Theme Scope (Obsidian editorial studio shared across outside & inside surfaces) */
+/* Landing Site Theme Scope (Bold Solid Obsidian Studio) */
 .landing-site {
   --background: 240 6% 4%;
-  --foreground: 210 17% 98%;
-  --card: 240 5% 7%;
-  --card-foreground: 210 17% 98%;
-  --popover: 240 5% 6%;
-  --popover-foreground: 210 17% 98%;
+  --foreground: 0 0% 100%;
+  --card: 240 6% 8%;
+  --card-foreground: 0 0% 100%;
+  --popover: 240 6% 7%;
+  --popover-foreground: 0 0% 100%;
   --primary: 72 100% 50%;
   --primary-foreground: 240 6% 4%;
-  --secondary: 240 5% 12%;
-  --secondary-foreground: 210 17% 98%;
-  --muted: 240 5% 12%;
-  --muted-foreground: 240 5% 62%;
+  --secondary: 240 6% 14%;
+  --secondary-foreground: 0 0% 100%;
+  --muted: 240 6% 14%;
+  --muted-foreground: 240 5% 74%;
   --accent: 72 100% 50%;
   --accent-foreground: 240 6% 4%;
-  --destructive: 0 72% 51%;
+  --destructive: 0 76% 52%;
   --destructive-foreground: 0 0% 100%;
-  --border: 240 5% 15%;
-  --input: 240 5% 15%;
+  --border: 240 6% 22%;
+  --input: 240 6% 20%;
   --ring: 72 100% 50%;
   --radius: 0.25rem;
   --landing-primary: hsl(72 100% 50%);
-  --landing-secondary: hsl(240 5% 12%);
+  --landing-secondary: hsl(240 6% 14%);
   --landing-accent: hsl(72 100% 50%);
-  --landing-border: hsl(240 5% 15%);
+  --landing-border: hsl(240 6% 22%);
   --landing-font-display: "Inter Tight", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Inter Tight", ui-sans-serif, system-ui, sans-serif;
   --font-heading: "Inter Tight", ui-sans-serif, system-ui, sans-serif;
@@ -233,8 +233,8 @@
   }
   .grid-field {
     background-image:
-      linear-gradient(to right, rgba(35, 35, 41, 0.55) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(35, 35, 41, 0.55) 1px, transparent 1px);
+      linear-gradient(to right, #1B1B22 1px, transparent 1px),
+      linear-gradient(to bottom, #1B1B22 1px, transparent 1px);
     background-size: 88px 88px;
     background-position: center;
   }
@@ -246,4 +246,3 @@
     background-position: center;
   }
 }
-

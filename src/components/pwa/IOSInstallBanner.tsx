@@ -60,7 +60,7 @@ export const IOSInstallBanner: React.FC = () => {
             <img
               src="/icons/icon-192.png"
               alt="LearnCo Home Screen Icon"
-              className="w-9 h-9 rounded-xl border border-[#6C5CE7]/50 shrink-0 object-cover"
+              className="w-9 h-9 rounded-xl border border-[#6C5CE7] shrink-0 object-cover"
             />
             <div className="min-w-0">
               <div className="text-xs font-bold truncate">Add LearnCo to Home Screen</div>
@@ -94,7 +94,7 @@ export const IOSInstallBanner: React.FC = () => {
               type="button"
               onClick={handleDismiss}
               aria-label="Dismiss Home Screen install hint"
-              className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-slate-300 hover:text-white hover:bg-white/10 cursor-pointer"
+              className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-slate-300 hover:text-white hover:bg-[#362E69] cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -107,17 +107,17 @@ export const IOSInstallBanner: React.FC = () => {
           role="dialog"
           aria-modal="true"
           aria-label="Mobile Home Screen Install Instructions"
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/70 p-4"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#0E0E12] p-4"
         >
-          <div className="w-full max-w-sm rounded-3xl bg-white dark:bg-[#2A2647] border border-[#E3DFF5] dark:border-[#3D3861] p-5 space-y-4 shadow-2xl">
+          <div className="w-full max-w-sm rounded-3xl bg-white dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] p-5 space-y-4 shadow-2xl">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
                 <img
                   src="/icons/icon-192.png"
                   alt="LearnCo Home Screen Icon"
-                  className="w-9 h-9 rounded-xl border border-[#6C5CE7]/40 shrink-0 object-cover"
+                  className="w-9 h-9 rounded-xl border border-[#6C5CE7] shrink-0 object-cover"
                 />
-                <h3 className="text-sm font-black text-[#2D2A4A] dark:text-[#F1EFFF]">
+                <h3 className="text-sm font-black text-[#191536] dark:text-[#FFFFFF]">
                   {isIOS ? 'Install on iPhone & iPad' : 'Install on Android Phone'}
                 </h3>
               </div>
@@ -131,7 +131,7 @@ export const IOSInstallBanner: React.FC = () => {
               </button>
             </div>
             {isIOS ? (
-              <ol className="text-xs text-[#2D2A4A] dark:text-[#F1EFFF] space-y-3">
+              <ol className="text-xs text-[#191536] dark:text-[#FFFFFF] space-y-3">
                 <li className="flex items-start gap-2.5">
                   <Share className="w-4 h-4 text-[#6C5CE7] shrink-0 mt-0.5" />
                   <span>
@@ -152,7 +152,7 @@ export const IOSInstallBanner: React.FC = () => {
                 </li>
               </ol>
             ) : (
-              <ol className="text-xs text-[#2D2A4A] dark:text-[#F1EFFF] space-y-3">
+              <ol className="text-xs text-[#191536] dark:text-[#FFFFFF] space-y-3">
                 <li className="flex items-start gap-2.5">
                   <MoreVertical className="w-4 h-4 text-[#6C5CE7] shrink-0 mt-0.5" />
                   <span>

@@ -7,7 +7,7 @@ interface SkeletonProps {
 export const Skeleton: React.FC<SkeletonProps> = ({ className = '' }) => (
   <div
     aria-hidden="true"
-    className={`animate-pulse rounded-xl bg-[#E3DFF5]/70 dark:bg-[#3D3861]/70 ${className}`}
+    className={`animate-pulse rounded-xl bg-[#D8D0F5] dark:bg-[#24242E] ${className}`}
   />
 );
 
@@ -18,7 +18,7 @@ export const CardSkeleton: React.FC<{ lines?: number; className?: string }> = ({
   <div
     role="status"
     aria-label="Loading content"
-    className={`rounded-2xl border border-[#E3DFF5] dark:border-[#3D3861] bg-[#FFFFFF] dark:bg-[#2A2647] p-5 space-y-3 ${className}`}
+    className={`rounded-2xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#FFFFFF] dark:bg-[#111114] p-5 space-y-3 ${className}`}
   >
     <div className="flex items-center justify-between gap-3">
       <Skeleton className="h-4 w-1/3 rounded-lg" />
@@ -47,7 +47,7 @@ export const ChartSkeleton: React.FC<{ label?: string }> = ({
         <CardSkeleton key={idx} lines={2} />
       ))}
     </div>
-    <div className="rounded-2xl border border-[#E3DFF5] dark:border-[#3D3861] bg-[#FFFFFF] dark:bg-[#2A2647] p-6 space-y-4">
+    <div className="rounded-2xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#FFFFFF] dark:bg-[#111114] p-6 space-y-4">
       <div className="flex items-center justify-between">
         <Skeleton className="h-5 w-48" />
         <Skeleton className="h-4 w-24" />
@@ -56,13 +56,13 @@ export const ChartSkeleton: React.FC<{ label?: string }> = ({
         {[45, 72, 58, 88, 64, 92, 52].map((pct, i) => (
           <div key={i} className="flex-1 flex flex-col justify-end h-full">
             <div
-              className="animate-pulse w-full rounded-t-lg bg-[#E3DFF5]/70 dark:bg-[#3D3861]/70"
+              className="animate-pulse w-full rounded-t-lg bg-[#D8D0F5] dark:bg-[#24242E]"
               style={{ height: `${pct}%` }}
             />
           </div>
         ))}
       </div>
-      <p className="text-xs text-[#6B6890] dark:text-[#B4B0D5] text-center">{label}</p>
+      <p className="text-xs font-semibold text-[#48436E] dark:text-[#B8B8C6] text-center">{label}</p>
     </div>
   </div>
 );
@@ -73,12 +73,12 @@ export const CanvasSkeleton: React.FC<{ label?: string }> = ({
   <div
     role="status"
     aria-label={label}
-    className="relative aspect-[16/9] w-full rounded-2xl border border-[#E3DFF5] dark:border-[#3D3861] bg-[#F7F5FF] dark:bg-[#1E1B33] overflow-hidden flex flex-col items-center justify-center p-6 gap-4"
+    className="relative aspect-[16/9] w-full rounded-2xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#EAE5FC] dark:bg-[#18181F] overflow-hidden flex flex-col items-center justify-center p-6 gap-4"
   >
     <Skeleton className="w-16 h-16 rounded-2xl" />
     <Skeleton className="h-4 w-56 rounded-lg" />
     <Skeleton className="h-3 w-40 rounded-lg" />
-    <p className="text-xs font-medium text-[#6B6890] dark:text-[#B4B0D5]">{label}</p>
+    <p className="text-xs font-bold text-[#48436E] dark:text-[#B8B8C6]">{label}</p>
   </div>
 );
 

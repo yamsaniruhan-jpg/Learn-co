@@ -32,7 +32,7 @@ export const NotesViewer: React.FC<NotesViewerProps> = ({
   const renderFormulaBlock = (formula: string) => {
     if (readerMode === 'normal') {
       return (
-        <div className="p-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 text-xs sm:text-sm font-semibold text-indigo-950 dark:text-indigo-200 text-center font-sans shadow-2xs">
+        <div className="p-3 rounded-xl bg-indigo-50 dark:bg-[#1E193A] border border-indigo-200 dark:border-indigo-800 text-xs sm:text-sm font-semibold text-indigo-950 dark:text-indigo-200 text-center font-sans shadow-2xs">
           <span className="text-[10px] font-bold text-indigo-500 block uppercase tracking-wider mb-0.5">
             Equation (Reader Format)
           </span>
@@ -150,7 +150,7 @@ export const NotesViewer: React.FC<NotesViewerProps> = ({
             {notes.keyDerivations.map((d, idx) => (
               <div
                 key={idx}
-                className="p-5 rounded-xl border border-indigo-200 dark:border-indigo-900 bg-indigo-50/30 dark:bg-indigo-950/20 space-y-3"
+                className="p-5 rounded-xl border border-indigo-200 dark:border-indigo-900 bg-[#ECE8FF] dark:bg-[#1E193A] space-y-3"
               >
                 <h5 className="text-xs sm:text-sm font-bold text-indigo-950 dark:text-indigo-200">
                   {renderMathContent(d.name)}

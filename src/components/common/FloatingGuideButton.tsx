@@ -136,12 +136,12 @@ export const FloatingGuideButton: React.FC<FloatingGuideButtonProps> = ({
     : 'bottom-20 md:bottom-6 right-4 md:right-6';
 
   const quickDestinations = [
-    { id: 'learn', label: 'Learn', icon: BookOpen, tint: 'bg-[#F0EDFA] text-[#6C5CE7] dark:bg-[#1E1B33] dark:text-[#8577ED]' },
-    { id: 'practice', label: 'Practice', icon: Target, tint: 'bg-amber-50 text-amber-600 dark:bg-amber-950/40 dark:text-amber-300' },
-    { id: 'create', label: 'Creator', icon: Sparkles, tint: 'bg-teal-50 text-teal-600 dark:bg-teal-950/40 dark:text-teal-300' },
-    { id: 'intelligence', label: 'Mistakes', icon: AlertTriangle, tint: 'bg-rose-50 text-rose-600 dark:bg-rose-950/40 dark:text-rose-300' },
-    { id: 'simulations', label: '3D Labs', icon: FlaskConical, tint: 'bg-sky-50 text-sky-600 dark:bg-sky-950/40 dark:text-sky-300' },
-    { id: 'marketplace', label: 'Courses', icon: ShoppingBag, tint: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-300' },
+    { id: 'learn', label: 'Learn', icon: BookOpen, tint: 'bg-[#EAE5FC] text-[#6C5CE7] dark:bg-[#18181F] dark:text-[#8577ED]' },
+    { id: 'practice', label: 'Practice', icon: Target, tint: 'bg-amber-50 text-amber-600 dark:bg-[#2F2107] dark:text-amber-300' },
+    { id: 'create', label: 'Creator', icon: Sparkles, tint: 'bg-teal-50 text-teal-600 dark:bg-[#0B2C2A] dark:text-teal-300' },
+    { id: 'intelligence', label: 'Mistakes', icon: AlertTriangle, tint: 'bg-rose-50 text-rose-600 dark:bg-[#361116] dark:text-rose-300' },
+    { id: 'simulations', label: '3D Labs', icon: FlaskConical, tint: 'bg-sky-50 text-sky-600 dark:bg-[#102442] dark:text-sky-300' },
+    { id: 'marketplace', label: 'Courses', icon: ShoppingBag, tint: 'bg-emerald-50 text-emerald-600 dark:bg-[#0D2E23] dark:text-emerald-300' },
   ];
 
   return (
@@ -149,12 +149,12 @@ export const FloatingGuideButton: React.FC<FloatingGuideButtonProps> = ({
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
-        className={`fixed ${buttonPositionClass} h-14 px-3.5 rounded-full bg-white dark:bg-[#2A2647] hover:bg-[#F7F5FF] dark:hover:bg-[#342F56] text-[#6C5CE7] dark:text-[#F1EFFF] border-2 border-[#6C5CE7]/35 hover:border-[#6C5CE7] shadow-[0_8px_24px_rgba(45,42,74,0.16)] flex items-center justify-center gap-2 z-40 transition-all hover:scale-105 cursor-pointer`}
+        className={`fixed ${buttonPositionClass} h-14 px-3.5 rounded-full bg-white dark:bg-[#111114] hover:bg-[#F3F0FF] dark:hover:bg-[#1D1D24] text-[#6C5CE7] dark:text-[#FFFFFF] border-2 border-[#8C7DF2] hover:border-[#6C5CE7] shadow-[0_4px_0_#6C5CE7] dark:shadow-[0_4px_0_#CCFF00] flex items-center justify-center gap-2 z-40 transition-all hover:scale-105 cursor-pointer`}
         aria-label="Open Next-Step Guide"
         aria-expanded={isOpen}
         title="Step-by-step Guide: What to do next"
       >
-        <div className="w-8 h-8 rounded-full bg-[#6C5CE7]/12 dark:bg-[#6C5CE7]/30 flex items-center justify-center shrink-0">
+        <div className="w-8 h-8 rounded-full bg-[#ECE8FF] dark:bg-[#26204A] flex items-center justify-center shrink-0">
           <Compass className="w-5 h-5 text-[#6C5CE7] dark:text-[#A598FF]" />
         </div>
         <span className="hidden sm:inline text-xs font-extrabold tracking-tight pr-0.5">
@@ -164,14 +164,14 @@ export const FloatingGuideButton: React.FC<FloatingGuideButtonProps> = ({
 
       {isOpen && (
         <div
-          className="fixed bottom-36 md:bottom-24 right-4 md:right-6 w-[calc(100vw-2rem)] sm:w-96 rounded-3xl bg-white dark:bg-[#2A2647] border border-[#E3DFF5] dark:border-[#3D3861] shadow-[0_18px_48px_rgba(45,42,74,0.22)] dark:shadow-[0_18px_48px_rgba(0,0,0,0.65)] z-50 overflow-hidden animate-in fade-in slide-in-from-bottom-3 duration-150"
+          className="fixed bottom-36 md:bottom-24 right-4 md:right-6 w-[calc(100vw-2rem)] sm:w-96 rounded-3xl bg-white dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] shadow-[0_6px_0_#C4B9EE] dark:shadow-[0_6px_0_#252530] z-50 overflow-hidden animate-in fade-in slide-in-from-bottom-3 duration-150"
           role="dialog"
           aria-label="What to Do Next Guide"
         >
           {/* Branded Header */}
           <div className="bg-gradient-to-r from-[#00B8A9] to-[#6C5CE7] text-white p-4 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-[#01000E] p-1 border border-white/30 shadow-xs shrink-0">
+              <div className="w-10 h-10 rounded-2xl bg-[#01000E] p-1 border border-[#6C5CE7] shadow-xs shrink-0">
                 <img
                   src="/logo-mark.png"
                   alt="LearnCo"
@@ -180,7 +180,7 @@ export const FloatingGuideButton: React.FC<FloatingGuideButtonProps> = ({
               </div>
               <div>
                 <h3 className="font-black text-sm leading-tight">{guide.heading}</h3>
-                <p className="text-[11px] text-white/85 font-medium">
+                <p className="text-[11px] text-[#F3F0FF] font-medium">
                   Clear next steps for this screen
                 </p>
               </div>
@@ -188,7 +188,7 @@ export const FloatingGuideButton: React.FC<FloatingGuideButtonProps> = ({
             <button
               type="button"
               onClick={() => setIsOpen(false)}
-              className="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition cursor-pointer"
+              className="w-8 h-8 rounded-full bg-[#312A60] hover:bg-[#5645D4] flex items-center justify-center text-white transition cursor-pointer"
               aria-label="Close guide"
             >
               <X className="w-4 h-4" />
@@ -197,7 +197,7 @@ export const FloatingGuideButton: React.FC<FloatingGuideButtonProps> = ({
 
           {/* Body */}
           <div className="p-4 space-y-4">
-            <p className="text-xs text-[#6B6890] dark:text-[#B4B0D5] leading-relaxed">
+            <p className="text-xs text-[#48436E] dark:text-[#B8B8C6] leading-relaxed">
               {guide.summary}
             </p>
 
@@ -206,12 +206,12 @@ export const FloatingGuideButton: React.FC<FloatingGuideButtonProps> = ({
               {guide.steps.map((stepText, idx) => (
                 <div
                   key={idx}
-                  className="flex items-start gap-2.5 p-2.5 rounded-2xl bg-[#F7F5FF] dark:bg-[#1E1B33] border border-[#E3DFF5] dark:border-[#3D3861]"
+                  className="flex items-start gap-2.5 p-2.5 rounded-2xl bg-[#F3F0FF] dark:bg-[#18181F] border border-[#C8BFEB] dark:border-[#2C2C38]"
                 >
                   <span className="w-6 h-6 rounded-full bg-[#6C5CE7] text-white text-[11px] font-black flex items-center justify-center shrink-0 mt-0.5">
                     {idx + 1}
                   </span>
-                  <span className="text-xs text-[#2D2A4A] dark:text-[#F1EFFF] font-medium leading-snug">
+                  <span className="text-xs text-[#191536] dark:text-[#FFFFFF] font-medium leading-snug">
                     {stepText.replace(/^\d+\.\s*/, '')}
                   </span>
                 </div>
@@ -220,7 +220,7 @@ export const FloatingGuideButton: React.FC<FloatingGuideButtonProps> = ({
 
             {/* Quick Symbol Buttons */}
             <div className="space-y-1.5">
-              <span className="text-[10px] font-black uppercase tracking-wider text-[#6B6890] dark:text-[#B4B0D5] px-1">
+              <span className="text-[10px] font-black uppercase tracking-wider text-[#48436E] dark:text-[#B8B8C6] px-1">
                 Quick Jump Symbols
               </span>
               <div className="grid grid-cols-3 gap-2">
@@ -237,14 +237,14 @@ export const FloatingGuideButton: React.FC<FloatingGuideButtonProps> = ({
                       }}
                       className={`p-2.5 rounded-2xl border flex flex-col items-center justify-center gap-1.5 transition cursor-pointer ${
                         isCurrent
-                          ? 'border-[#6C5CE7] bg-[#F0EDFA] dark:bg-[#6C5CE7]/25'
-                          : 'border-[#E3DFF5] dark:border-[#3D3861] hover:border-[#6C5CE7]/60 bg-white dark:bg-[#1E1B33]'
+                          ? 'border-[#6C5CE7] bg-[#EAE5FC] dark:bg-[#26204A]'
+                          : 'border-[#C8BFEB] dark:border-[#2C2C38] hover:border-[#6C5CE7] bg-white dark:bg-[#18181F]'
                       }`}
                     >
                       <div className={`w-8 h-8 rounded-full flex items-center justify-center ${dest.tint}`}>
                         <Icon className="w-4 h-4" />
                       </div>
-                      <span className="text-[11px] font-bold text-[#2D2A4A] dark:text-[#F1EFFF]">
+                      <span className="text-[11px] font-bold text-[#191536] dark:text-[#FFFFFF]">
                         {dest.label}
                       </span>
                     </button>
@@ -273,7 +273,7 @@ export const FloatingGuideButton: React.FC<FloatingGuideButtonProps> = ({
                   onNavigate('user-guide');
                   setIsOpen(false);
                 }}
-                className="py-2.5 px-3.5 rounded-full bg-[#F7F5FF] dark:bg-[#1E1B33] hover:bg-[#EAE5FF] dark:hover:bg-[#342F56] border border-[#E3DFF5] dark:border-[#3D3861] text-[#6C5CE7] dark:text-[#A598FF] text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer"
+                className="py-2.5 px-3.5 rounded-full bg-[#F3F0FF] dark:bg-[#18181F] hover:bg-[#EAE5FF] dark:hover:bg-[#1D1D24] border border-[#C8BFEB] dark:border-[#2C2C38] text-[#6C5CE7] dark:text-[#A598FF] text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer"
                 title="Open the complete interactive platform manual"
               >
                 <HelpCircle className="w-4 h-4" />

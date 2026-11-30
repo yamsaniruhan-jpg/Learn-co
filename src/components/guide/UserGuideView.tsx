@@ -466,7 +466,7 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
   return (
     <div className="max-w-7xl mx-auto space-y-6 sm:space-y-8 animate-in fade-in duration-200 pb-16">
       {/* Hero Welcome Banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-[#2D2A4A] dark:bg-[#1E1B33] text-white p-6 sm:p-8 lg:p-10 shadow-[0_8px_24px_rgba(45,42,74,0.14)] border border-[#E3DFF5] dark:border-[#3D3861]">
+      <div className="relative overflow-hidden rounded-3xl bg-[#191536] dark:bg-[#111114] text-white border-2 border-[#6C5CE7] dark:border-[#2C2C38] p-6 sm:p-8 lg:p-10 shadow-[0_4px_0_#191536] dark:shadow-[0_4px_0_#252530] border border-[#C8BFEB] dark:border-[#2C2C38]">
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
           <div className="space-y-3 max-w-2xl">
             <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#6C5CE7] text-xs font-black text-white shadow-xs">
@@ -476,7 +476,7 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
             <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black font-display tracking-tight text-white">
               Learn.co Mastery Guide & Feature Manual
             </h1>
-            <p className="text-sm sm:text-base text-[#F1EFFF]/90 leading-relaxed font-medium">
+            <p className="text-sm sm:text-base text-[#FFFFFF] leading-relaxed font-medium">
               Everything you need to master Learn.co: detailed walkthroughs for all 12 modules, daily quota limits for Creator Studio, Gemini Socratic Copilot, practice questions, and how to navigate every feature efficiently.
             </p>
           </div>
@@ -491,7 +491,7 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
             </button>
             <button
               onClick={() => onNavigateToTab('practice')}
-              className="px-4 py-2.5 rounded-xl bg-indigo-600/40 hover:bg-indigo-600/60 border border-indigo-400/30 text-white text-xs sm:text-sm font-bold transition-colors cursor-pointer flex items-center gap-1.5"
+              className="px-4 py-2.5 rounded-xl bg-[#ECE8FF] hover:bg-[#ECE8FF] border border-[#8C7DF2] text-white text-xs sm:text-sm font-bold transition-colors cursor-pointer flex items-center gap-1.5"
             >
               <Target className="w-4 h-4" />
               <span>Practice Arena (25/Day)</span>
@@ -500,19 +500,19 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
         </div>
 
         {/* Global Search & Navigation Tabs Inside Hero Header */}
-        <div className="relative z-10 mt-8 pt-6 border-t border-white/10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="relative z-10 mt-8 pt-6 border-t border-[#3D3670] flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={() => setActiveTab('limits')}
               className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-2 ${
                 activeTab === 'limits'
                   ? 'bg-indigo-500 text-white shadow-md'
-                  : 'bg-white/10 hover:bg-white/15 text-indigo-200'
+                  : 'bg-[#2A2452] hover:bg-[#3B3273] text-indigo-200'
               }`}
             >
               <Gauge className="w-4 h-4 text-amber-300" />
               <span>Daily Quota & Limits</span>
-              <span className="text-[10px] bg-amber-400/20 text-amber-200 px-1.5 py-0.2 rounded-full border border-amber-300/30">
+              <span className="text-[10px] bg-[#FFF0C7] text-amber-200 px-1.5 py-0.2 rounded-full border border-[#E5A93B]">
                 Essential
               </span>
             </button>
@@ -522,7 +522,7 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
               className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-2 ${
                 activeTab === 'features'
                   ? 'bg-indigo-500 text-white shadow-md'
-                  : 'bg-white/10 hover:bg-white/15 text-indigo-200'
+                  : 'bg-[#2A2452] hover:bg-[#3B3273] text-indigo-200'
               }`}
             >
               <Layers className="w-4 h-4 text-purple-300" />
@@ -534,7 +534,7 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
               className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-2 ${
                 activeTab === 'quickstart'
                   ? 'bg-indigo-500 text-white shadow-md'
-                  : 'bg-white/10 hover:bg-white/15 text-indigo-200'
+                  : 'bg-[#2A2452] hover:bg-[#3B3273] text-indigo-200'
               }`}
             >
               <Zap className="w-4 h-4 text-emerald-300" />
@@ -546,7 +546,7 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
               className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-2 ${
                 activeTab === 'workflows'
                   ? 'bg-indigo-500 text-white shadow-md'
-                  : 'bg-white/10 hover:bg-white/15 text-indigo-200'
+                  : 'bg-[#2A2452] hover:bg-[#3B3273] text-indigo-200'
               }`}
             >
               <Lightbulb className="w-4 h-4 text-amber-300" />
@@ -558,7 +558,7 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
               className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-2 ${
                 activeTab === 'faq'
                   ? 'bg-indigo-500 text-white shadow-md'
-                  : 'bg-white/10 hover:bg-white/15 text-indigo-200'
+                  : 'bg-[#2A2452] hover:bg-[#3B3273] text-indigo-200'
               }`}
             >
               <HelpCircle className="w-4 h-4 text-sky-300" />
@@ -573,7 +573,7 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
               placeholder="Search features, limits, or shortcuts..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 rounded-xl bg-white/10 border border-white/15 text-xs text-white placeholder-indigo-200/60 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:bg-white/15 transition-all"
+              className="w-full pl-9 pr-4 py-2 rounded-xl bg-[#2A2452] border border-[#463E80] text-xs text-white placeholder-[#B9B0FA] focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:bg-[#312A60] transition-all"
             />
             {searchQuery && (
               <button
@@ -614,7 +614,7 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
 
             {/* Quotas Summary Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="p-4 rounded-xl bg-gradient-to-br from-purple-500/10 to-indigo-500/5 border border-purple-200 dark:border-purple-800/60 space-y-2">
+              <div className="p-4 rounded-xl bg-gradient-to-br from-purple-500 to-indigo-500 border border-purple-200 dark:border-[#5547B8] space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-purple-700 dark:text-purple-300">Creator Studio</span>
                   <Sparkles className="w-4 h-4 text-purple-600 dark:text-purple-400" />
@@ -628,7 +628,7 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
                 </Button>
               </div>
 
-              <div className="p-4 rounded-xl bg-gradient-to-br from-indigo-500/10 to-blue-500/5 border border-indigo-200 dark:border-indigo-800/60 space-y-2">
+              <div className="p-4 rounded-xl bg-gradient-to-br from-indigo-500 to-blue-500 border border-indigo-200 dark:border-[#5547B8] space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-indigo-700 dark:text-indigo-300">Gemini Socratic Copilot</span>
                   <Bot className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
@@ -642,7 +642,7 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
                 </Button>
               </div>
 
-              <div className="p-4 rounded-xl bg-gradient-to-br from-emerald-500/10 to-teal-500/5 border border-emerald-200 dark:border-emerald-800/60 space-y-2">
+              <div className="p-4 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-500 border border-emerald-200 dark:border-[#1E6F54] space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-emerald-700 dark:text-emerald-300">Practice Arena</span>
                   <Target className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
@@ -656,7 +656,7 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
                 </Button>
               </div>
 
-              <div className="p-4 rounded-xl bg-gradient-to-br from-amber-500/10 to-rose-500/5 border border-amber-200 dark:border-amber-800/60 space-y-2">
+              <div className="p-4 rounded-xl bg-gradient-to-br from-amber-500 to-rose-500 border border-amber-200 dark:border-[#996B15] space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-amber-700 dark:text-amber-300">Flash Check & Streak</span>
                   <Zap className="w-4 h-4 text-amber-600 dark:text-amber-400" />
@@ -674,7 +674,7 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
             {/* Comprehensive Quota Details Table */}
             <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
               <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300 font-bold uppercase tracking-wider text-[11px] border-b border-slate-200 dark:border-slate-800">
+                <thead className="bg-slate-50 dark:bg-[#18181F] text-slate-600 dark:text-slate-300 font-bold uppercase tracking-wider text-[11px] border-b border-slate-200 dark:border-slate-800">
                   <tr>
                     <th className="p-3.5">Feature & System</th>
                     <th className="p-3.5">Daily Quota Limit</th>
@@ -685,7 +685,7 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-600 dark:text-slate-300">
                   {QUOTA_LIMITS.map((q, idx) => (
-                    <tr key={idx} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors">
+                    <tr key={idx} className="hover:bg-[#F3F0FF] dark:hover:bg-[#18181F] transition-colors">
                       <td className="p-3.5 font-bold text-slate-900 dark:text-slate-100 flex flex-col gap-0.5">
                         <span className="text-sm">{q.feature}</span>
                         <span className="text-[10px] text-slate-400 font-normal">{q.category}</span>
@@ -714,7 +714,7 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
             </div>
 
             {/* Architecture note about Firebase and Leaderboard sync */}
-            <div className="p-4 rounded-xl bg-sky-50 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-800/80 flex items-start gap-3">
+            <div className="p-4 rounded-xl bg-sky-50 dark:bg-[#102442] border border-sky-200 dark:border-[#2B5AA6] flex items-start gap-3">
               <Database className="w-5 h-5 text-sky-600 dark:text-sky-400 shrink-0 mt-0.5" />
               <div className="space-y-1 text-xs">
                 <h4 className="font-bold text-sky-950 dark:text-sky-200">
@@ -766,14 +766,14 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
                   key={feat.id}
                   className={`p-5 rounded-2xl bg-white dark:bg-slate-900 border transition-all duration-200 ${
                     isExpanded
-                      ? 'border-indigo-400 dark:border-indigo-600 shadow-md ring-1 ring-indigo-400/20'
+                      ? 'border-indigo-400 dark:border-indigo-600 shadow-md ring-1 ring-indigo-400'
                       : 'border-slate-200 dark:border-slate-800 shadow-xs hover:border-indigo-200'
                   }`}
                 >
                   <div className="space-y-3">
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-100 dark:border-indigo-800/80 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
+                        <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-[#1E193A] border border-indigo-100 dark:border-[#5547B8] flex items-center justify-center text-indigo-600 dark:text-indigo-400">
                           <Icon className="w-5 h-5" />
                         </div>
                         <div>
@@ -799,7 +799,7 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
                     </p>
 
                     {/* Daily Quota Tag */}
-                    <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 flex items-center gap-2 text-xs">
+                    <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-[#18181F] border border-slate-200 dark:border-[#2C2C38] flex items-center gap-2 text-xs">
                       <Gauge className="w-3.5 h-3.5 text-amber-500 shrink-0" />
                       <span className="font-bold text-slate-800 dark:text-slate-200">Daily Quota:</span>
                       <span className="text-slate-600 dark:text-slate-400 truncate">{feat.dailyQuota}</span>
@@ -921,7 +921,7 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
             </div>
 
             {/* Keyboard Shortcuts Matrix */}
-            <div className="p-5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 space-y-3">
+            <div className="p-5 rounded-xl bg-slate-50 dark:bg-[#18181F] border border-slate-200 dark:border-[#2C2C38] space-y-3">
               <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
                 <Sliders className="w-4 h-4 text-indigo-500" />
                 <span>Scholar Power Shortcuts</span>
@@ -965,7 +965,7 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               {/* Routine 1 */}
-              <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-3">
+              <div className="p-5 rounded-2xl bg-slate-50 dark:bg-[#18181F] border border-slate-200 dark:border-slate-700 space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 uppercase">
                     Objective A
@@ -987,7 +987,7 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
               </div>
 
               {/* Routine 2 */}
-              <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-3">
+              <div className="p-5 rounded-2xl bg-slate-50 dark:bg-[#18181F] border border-slate-200 dark:border-slate-700 space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300 uppercase">
                     Objective B
@@ -1009,7 +1009,7 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
               </div>
 
               {/* Routine 3 */}
-              <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-3">
+              <div className="p-5 rounded-2xl bg-slate-50 dark:bg-[#18181F] border border-slate-200 dark:border-slate-700 space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 uppercase">
                     Objective C
@@ -1031,7 +1031,7 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
               </div>
 
               {/* Routine 4 */}
-              <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-3">
+              <div className="p-5 rounded-2xl bg-slate-50 dark:bg-[#18181F] border border-slate-200 dark:border-slate-700 space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300 uppercase">
                     Objective D
@@ -1071,7 +1071,7 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
             </div>
 
             <div className="space-y-4">
-              <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 space-y-2">
+              <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#18181F] border border-slate-200 dark:border-[#2C2C38] space-y-2">
                 <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
                   <Check className="w-4 h-4 text-emerald-500" />
                   <span>Why is there a limit of 25 practice questions and 3 Creator Studio artifacts per day?</span>
@@ -1081,7 +1081,7 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
                 </p>
               </div>
 
-              <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 space-y-2">
+              <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#18181F] border border-slate-200 dark:border-[#2C2C38] space-y-2">
                 <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
                   <Check className="w-4 h-4 text-emerald-500" />
                   <span>How does my name appear on the Leaderboard?</span>
@@ -1091,7 +1091,7 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
                 </p>
               </div>
 
-              <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 space-y-2">
+              <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#18181F] border border-slate-200 dark:border-[#2C2C38] space-y-2">
                 <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
                   <Check className="w-4 h-4 text-emerald-500" />
                   <span>How does mentor application acceptance work?</span>
@@ -1101,7 +1101,7 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
                 </p>
               </div>
 
-              <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 space-y-2">
+              <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#18181F] border border-slate-200 dark:border-[#2C2C38] space-y-2">
                 <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
                   <Check className="w-4 h-4 text-emerald-500" />
                   <span>What is "LaTeX Free Text Mode" in Creator Studio?</span>
@@ -1111,7 +1111,7 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
                 </p>
               </div>
 
-              <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 space-y-2">
+              <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#18181F] border border-slate-200 dark:border-[#2C2C38] space-y-2">
                 <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
                   <Check className="w-4 h-4 text-emerald-500" />
                   <span>How can I delete my conversation history with Omni Copilot?</span>
@@ -1121,7 +1121,7 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
                 </p>
               </div>
 
-              <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 space-y-2">
+              <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#18181F] border border-slate-200 dark:border-[#2C2C38] space-y-2">
                 <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
                   <Check className="w-4 h-4 text-emerald-500" />
                   <span>Can I use Learn.co when I am offline or traveling?</span>

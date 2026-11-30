@@ -149,7 +149,7 @@ export const ActiveMentorshipHub: React.FC<ActiveMentorshipHubProps> = ({
       <Card
         variant="default"
         padding="md"
-        className="bg-gradient-to-r from-emerald-500/5 via-teal-500/5 to-slate-500/5 border-emerald-500/30 dark:border-emerald-500/20"
+        className="bg-gradient-to-r from-emerald-500 via-teal-500 to-slate-100 border-[#34B88A] dark:border-[#1E6F54]"
       >
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-start gap-4">
@@ -157,7 +157,7 @@ export const ActiveMentorshipHub: React.FC<ActiveMentorshipHubProps> = ({
               <img
                 src={relationship.mentorAvatar}
                 alt={relationship.mentorName}
-                className="w-16 h-16 rounded-2xl object-cover ring-2 ring-emerald-500/30 shadow-md"
+                className="w-16 h-16 rounded-2xl object-cover ring-2 ring-emerald-500 shadow-md"
               />
               <span className="absolute -bottom-1 -right-1 p-0.5 bg-emerald-500 text-white rounded-full ring-2 ring-white dark:ring-slate-900 shadow-sm">
                 <ShieldCheck className="w-4 h-4" />
@@ -306,7 +306,7 @@ export const ActiveMentorshipHub: React.FC<ActiveMentorshipHubProps> = ({
         <div className="space-y-6">
           {/* Upcoming Session Banner if present */}
           {nextSession && (
-            <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-in fade-in">
+            <div className="p-4 rounded-2xl bg-[#DDF7ED] border border-[#34B88A] flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-in fade-in">
               <div className="flex items-center gap-3.5">
                 <div className="p-3 rounded-xl bg-emerald-500 text-white shadow-sm shrink-0">
                   <Calendar className="w-5 h-5" />
@@ -331,7 +331,7 @@ export const ActiveMentorshipHub: React.FC<ActiveMentorshipHubProps> = ({
                   id="btn-prep-copilot-banner"
                   variant="outline"
                   size="sm"
-                  className="text-xs border-emerald-500/30 text-emerald-700 dark:text-emerald-300"
+                  className="text-xs border-[#34B88A] text-emerald-700 dark:text-emerald-300"
                   onClick={() => onPrepareWithCopilot(nextSession.title)}
                 >
                   <Sparkles className="w-3.5 h-3.5 text-emerald-500" />
@@ -394,7 +394,7 @@ export const ActiveMentorshipHub: React.FC<ActiveMentorshipHubProps> = ({
 
             {/* New Goal Form Inline */}
             {showNewGoalForm && (
-              <form onSubmit={handleCreateGoalSubmit} className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3 animate-in fade-in">
+              <form onSubmit={handleCreateGoalSubmit} className="p-4 rounded-xl bg-slate-50 dark:bg-[#18181F] border border-slate-200 dark:border-slate-700 space-y-3 animate-in fade-in">
                 <h4 className="text-xs font-bold text-slate-800 dark:text-slate-200">
                   Create New Mentorship Milestone
                 </h4>
@@ -448,8 +448,8 @@ export const ActiveMentorshipHub: React.FC<ActiveMentorshipHubProps> = ({
                     </h4>
                     <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
                       goal.status === 'COMPLETED'
-                        ? 'bg-emerald-500/10 text-emerald-600'
-                        : 'bg-blue-500/10 text-blue-600'
+                        ? 'bg-[#DDF7ED] text-emerald-600'
+                        : 'bg-[#E2EEFF] text-blue-600'
                     }`}>
                       {goal.status}
                     </span>
@@ -511,7 +511,7 @@ export const ActiveMentorshipHub: React.FC<ActiveMentorshipHubProps> = ({
             </div>
 
             {showNewTaskForm && (
-              <form onSubmit={handleCreateTaskSubmit} className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3 animate-in fade-in">
+              <form onSubmit={handleCreateTaskSubmit} className="p-4 rounded-xl bg-slate-50 dark:bg-[#18181F] border border-slate-200 dark:border-slate-700 space-y-3 animate-in fade-in">
                 <h4 className="text-xs font-bold text-slate-800 dark:text-slate-200">
                   Assign Practice Drill / Action Item
                 </h4>
@@ -550,7 +550,7 @@ export const ActiveMentorshipHub: React.FC<ActiveMentorshipHubProps> = ({
 
             <div className="space-y-2">
               {tasks.length === 0 ? (
-                <div className="p-6 text-center text-xs text-slate-400 bg-slate-50 dark:bg-slate-800/40 rounded-xl">
+                <div className="p-6 text-center text-xs text-slate-400 bg-slate-50 dark:bg-[#18181F] rounded-xl">
                   No pending action items assigned.
                 </div>
               ) : (
@@ -558,7 +558,7 @@ export const ActiveMentorshipHub: React.FC<ActiveMentorshipHubProps> = ({
                   <div
                     key={task.id}
                     id={`task-row-${task.id}`}
-                    className="p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 flex items-start justify-between gap-3 shadow-xs"
+                    className="p-3 rounded-xl bg-white dark:bg-slate-800 border border-[#C8BFEB] dark:border-slate-700 flex items-start justify-between gap-3 shadow-xs"
                   >
                     <div className="flex items-start gap-3">
                       <button
@@ -643,7 +643,7 @@ export const ActiveMentorshipHub: React.FC<ActiveMentorshipHubProps> = ({
 
           {/* Schedule Session Form Inline */}
           {showNewSessionForm && (
-            <form onSubmit={handleCreateSessionSubmit} className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3 animate-in fade-in">
+            <form onSubmit={handleCreateSessionSubmit} className="p-4 rounded-xl bg-slate-50 dark:bg-[#18181F] border border-slate-200 dark:border-slate-700 space-y-3 animate-in fade-in">
               <h4 className="text-xs font-bold text-slate-800 dark:text-slate-200">
                 Schedule 1-on-1 Study Session
               </h4>
@@ -713,7 +713,7 @@ export const ActiveMentorshipHub: React.FC<ActiveMentorshipHubProps> = ({
                         </h4>
                         <span className={`text-[10px] font-bold px-2 py-0.2 rounded-full ${
                           sess.status === 'SCHEDULED'
-                            ? 'bg-emerald-500/10 text-emerald-600'
+                            ? 'bg-[#DDF7ED] text-emerald-600'
                             : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
                         }`}>
                           {sess.status}
@@ -750,7 +750,7 @@ export const ActiveMentorshipHub: React.FC<ActiveMentorshipHubProps> = ({
                 </div>
 
                 {/* Topics & Shared Notes Snippet */}
-                <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800 text-xs space-y-1.5">
+                <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#18181F] border border-slate-100 dark:border-slate-800 text-xs space-y-1.5">
                   <div className="flex flex-wrap gap-1">
                     {sess.topicsCovered.map((t, i) => (
                       <span key={i} className="text-[10px] bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 px-2 py-0.5 rounded font-medium">
@@ -803,7 +803,7 @@ export const ActiveMentorshipHub: React.FC<ActiveMentorshipHubProps> = ({
                 </span>
                 <div className="space-y-2">
                   {insights.masteryHighlights.strongConcepts.map((c) => (
-                    <div key={c.id} className="flex items-center justify-between text-xs p-2 rounded-lg bg-emerald-500/5">
+                    <div key={c.id} className="flex items-center justify-between text-xs p-2 rounded-lg bg-[#DDF7ED]">
                       <span className="font-medium text-slate-800 dark:text-slate-200">{c.title}</span>
                       <span className="font-bold text-emerald-600">{c.score}%</span>
                     </div>
@@ -818,7 +818,7 @@ export const ActiveMentorshipHub: React.FC<ActiveMentorshipHubProps> = ({
                 </span>
                 <div className="space-y-2">
                   {insights.masteryHighlights.weakConcepts.map((c) => (
-                    <div key={c.id} className="flex items-center justify-between text-xs p-2 rounded-lg bg-amber-500/5">
+                    <div key={c.id} className="flex items-center justify-between text-xs p-2 rounded-lg bg-[#FFF0C7]">
                       <span className="font-medium text-slate-800 dark:text-slate-200">{c.title}</span>
                       <span className="font-bold text-amber-600">{c.score}%</span>
                     </div>
@@ -827,7 +827,7 @@ export const ActiveMentorshipHub: React.FC<ActiveMentorshipHubProps> = ({
               </Card>
             </div>
           ) : (
-            <div className="p-6 text-center text-xs text-slate-500 bg-slate-50 dark:bg-slate-800/40 rounded-xl">
+            <div className="p-6 text-center text-xs text-slate-500 bg-slate-50 dark:bg-[#18181F] rounded-xl">
               Mastery progress sharing is currently disabled in your privacy settings.
             </div>
           )}

@@ -332,7 +332,7 @@ export const Calculus3DLab: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Top Controls Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-slate-50 dark:bg-[#18181F] border border-slate-200 dark:border-slate-700">
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs font-bold text-slate-500 dark:text-slate-400 mr-1 flex items-center gap-1">
             <Compass className="w-3.5 h-3.5 text-indigo-500" />
@@ -363,7 +363,7 @@ export const Calculus3DLab: React.FC = () => {
             onClick={() => setIsAutoRotating(!isAutoRotating)}
             className={`p-2 rounded-xl text-xs font-bold flex items-center gap-1 border transition-all cursor-pointer ${
               isAutoRotating
-                ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border-emerald-500/40'
+                ? 'bg-[#DDF7ED] text-emerald-600 dark:text-emerald-400 border-[#34B88A]'
                 : 'bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-600'
             }`}
             title="Toggle 3D Auto-Rotation"
@@ -389,17 +389,17 @@ export const Calculus3DLab: React.FC = () => {
 
         {/* 3D HUD Overlay: Navigation Help */}
         <div className="absolute top-4 left-4 z-10 pointer-events-none flex flex-col gap-1.5">
-          <div className="px-3.5 py-2 rounded-xl bg-[#2D2A4A] border border-[#3D3861] text-white text-[11px] font-mono flex items-center gap-2 shadow-lg">
+          <div className="px-3.5 py-2 rounded-xl bg-[#111114] border-2 border-[#2C2C38] text-white text-[11px] font-mono flex items-center gap-2 shadow-lg">
             <span className="w-2 h-2 rounded-full bg-[#4CAF8E] animate-pulse" />
             <span>WebGL 3D Surface Engine • Left-Click + Drag to Rotate</span>
           </div>
-          <div className="px-3 py-1 rounded-lg bg-[#1E1B33] text-[10px] text-[#B4B0D5] font-mono border border-[#3D3861]">
+          <div className="px-3 py-1 rounded-lg bg-[#18181F] text-[10px] text-[#B8B8C6] font-mono border-2 border-[#2C2C38]">
             Scroll to Zoom • Right-Click + Drag to Pan
           </div>
         </div>
 
         {/* 3D HUD Overlay: Coordinate Axes Legend */}
-        <div className="absolute top-4 right-4 z-10 pointer-events-none px-3.5 py-2.5 rounded-xl bg-[#2D2A4A] border border-[#3D3861] text-white text-[10px] font-mono space-y-1 shadow-lg">
+        <div className="absolute top-4 right-4 z-10 pointer-events-none px-3.5 py-2.5 rounded-xl bg-[#111114] border-2 border-[#2C2C38] text-white text-[10px] font-mono space-y-1 shadow-lg">
           <div className="font-bold text-[#FFB84D] uppercase tracking-wider text-[9px]">Axes Orientation</div>
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-[#F25F5C]" />
@@ -417,7 +417,7 @@ export const Calculus3DLab: React.FC = () => {
 
         {/* 3D HUD Overlay: Live Derivative & Tangent Readout */}
         <div className="absolute bottom-4 left-4 right-4 z-10 pointer-events-none flex flex-wrap items-center justify-between gap-3">
-          <div className="px-4 py-2.5 rounded-2xl bg-[#2D2A4A] border border-[#3D3861] text-white shadow-xl flex items-center gap-4">
+          <div className="px-4 py-2.5 rounded-2xl bg-[#111114] border-2 border-[#2C2C38] text-white shadow-xl flex items-center gap-4">
             <div className="space-y-0.5">
               <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Probe Coordinates</span>
               <span className="text-xs font-mono font-black text-amber-400">
@@ -501,7 +501,7 @@ export const Calculus3DLab: React.FC = () => {
           </h4>
 
           <div className="space-y-2">
-            <label className="flex items-center justify-between p-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 cursor-pointer">
+            <label className="flex items-center justify-between p-2 rounded-xl bg-slate-50 dark:bg-[#18181F] cursor-pointer">
               <span className="text-xs font-medium text-slate-700 dark:text-slate-300">Show 3D Tangent Plane (Green)</span>
               <input
                 type="checkbox"
@@ -511,7 +511,7 @@ export const Calculus3DLab: React.FC = () => {
               />
             </label>
 
-            <label className="flex items-center justify-between p-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 cursor-pointer">
+            <label className="flex items-center justify-between p-2 rounded-xl bg-slate-50 dark:bg-[#18181F] cursor-pointer">
               <span className="text-xs font-medium text-slate-700 dark:text-slate-300">Show Gradient Vector ∇f (Red Arrow)</span>
               <input
                 type="checkbox"
@@ -521,7 +521,7 @@ export const Calculus3DLab: React.FC = () => {
               />
             </label>
 
-            <label className="flex items-center justify-between p-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 cursor-pointer">
+            <label className="flex items-center justify-between p-2 rounded-xl bg-slate-50 dark:bg-[#18181F] cursor-pointer">
               <span className="text-xs font-medium text-slate-700 dark:text-slate-300">Show Surface Wireframe Grid</span>
               <input
                 type="checkbox"
@@ -535,7 +535,7 @@ export const Calculus3DLab: React.FC = () => {
       </div>
 
       {/* KaTeX Formatted Mathematical Derivation Note */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200/80 dark:border-indigo-800/60 space-y-2">
+      <div className="p-4 sm:p-5 rounded-2xl bg-[#ECE8FF] dark:bg-[#1E193A] border border-[#8C7DF2] dark:border-[#5547B8] space-y-2">
         <div className="flex items-center gap-2 text-indigo-700 dark:text-indigo-300 font-bold text-xs uppercase tracking-wider">
           <Sparkles className="w-4 h-4" />
           <span>Multivariable Analytical Invariants</span>

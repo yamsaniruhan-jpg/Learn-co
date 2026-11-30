@@ -844,18 +844,18 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
   return (
     <div className="max-w-7xl mx-auto space-y-6 animate-in fade-in duration-200 pb-12">
       {/* Header Banner */}
-      <div className="rounded-3xl bg-[#2D2A4A] dark:bg-[#24203E] text-white p-6 sm:p-8 shadow-xl border border-[#3D3861] flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+      <div className="rounded-3xl bg-[#191536] dark:bg-[#111114] text-white p-6 sm:p-8 shadow-[0_6px_0_#4B3CC4] dark:shadow-[0_6px_0_#252530] border-2 border-[#6C5CE7] dark:border-[#2C2C38] flex flex-col lg:flex-row lg:items-center justify-between gap-6">
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-xs font-bold text-[#8577ED] border border-white/15">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#2A2452] text-xs font-bold text-[#8577ED] border border-[#463E80]">
               <Users className="w-3.5 h-3.5 text-[#00B8A9]" />
               <span>Public & Private Study Rooms • Firebase Synced</span>
             </div>
             <div
               className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${
                 connectionState === 'connected'
-                  ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30'
-                  : 'bg-amber-500/20 text-amber-300 border-amber-400/30'
+                  ? 'bg-[#DDF7ED] text-emerald-300 border-[#34B88A]'
+                  : 'bg-[#FFF0C7] text-amber-300 border-[#E5A93B]'
               }`}
             >
               {connectionState === 'connected' ? <Wifi className="w-3.5 h-3.5" /> : <WifiOff className="w-3.5 h-3.5" />}
@@ -883,7 +883,7 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
               setIsJoinPrivateModalOpen(true);
             }}
             leftIcon={<KeyRound className="w-4 h-4" />}
-            className="min-h-[44px] border-white/25 text-white hover:bg-white/10 font-bold"
+            className="min-h-[44px] border-[#5D52A6] text-white hover:bg-[#362E69] font-bold"
           >
             Join Private Room
           </Button>
@@ -907,7 +907,7 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
         {/* Rooms Sidebar */}
         <div className="space-y-3">
           <div className="flex items-center justify-between gap-2 px-1">
-            <div className="flex items-center gap-1 p-1 rounded-xl bg-[#F0EDFA] dark:bg-[#2A2647] border border-[#E3DFF5] dark:border-[#3D3861]">
+            <div className="flex items-center gap-1 p-1 rounded-xl bg-[#EAE5FC] dark:bg-[#111114] border border-[#C8BFEB] dark:border-[#2C2C38]">
               {(['all', 'public', 'private'] as const).map((filter) => (
                 <button
                   key={filter}
@@ -916,7 +916,7 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
                   className={`px-2.5 py-1 rounded-lg text-[11px] font-bold capitalize cursor-pointer transition ${
                     visibilityFilter === filter
                       ? 'bg-[#6C5CE7] text-white'
-                      : 'text-[#6B6890] dark:text-[#B4B0D5] hover:text-[#2D2A4A]'
+                      : 'text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536]'
                   }`}
                 >
                   {filter}
@@ -947,7 +947,7 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
                   className={`w-full rounded-2xl border transition-all flex items-stretch gap-1 ${
                     isActive
                       ? 'bg-[#6C5CE7] text-white border-[#6C5CE7] shadow-md'
-                      : 'bg-white dark:bg-[#2A2647] border-[#E3DFF5] dark:border-[#3D3861] text-[#2D2A4A] dark:text-[#F1EFFF] hover:border-[#6C5CE7]'
+                      : 'bg-white dark:bg-[#111114] border-[#C8BFEB] dark:border-[#2C2C38] text-[#191536] dark:text-[#FFFFFF] hover:border-[#6C5CE7]'
                   }`}
                 >
                   <button
@@ -964,15 +964,15 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
                         )}
                         <h4 className="font-bold text-sm truncate">{room.title}</h4>
                       </div>
-                      <p className={`text-[11px] truncate ${isActive ? 'text-white/80' : 'text-[#6B6890] dark:text-[#B4B0D5]'}`}>
+                      <p className={`text-[11px] truncate ${isActive ? 'text-[#ECE8FF]' : 'text-[#48436E] dark:text-[#B8B8C6]'}`}>
                         Topic: {room.topic}
                       </p>
                     </div>
                     <div
                       className={`px-2.5 py-1 rounded-xl text-[11px] font-bold shrink-0 tabular-nums ${
                         isActive
-                          ? 'bg-white/20 text-white'
-                          : 'bg-[#F7F5FF] dark:bg-[#1E1B33] text-[#6B6890] dark:text-[#B4B0D5]'
+                          ? 'bg-[#4737C9] text-white'
+                          : 'bg-[#F3F0FF] dark:bg-[#18181F] text-[#48436E] dark:text-[#B8B8C6]'
                       }`}
                     >
                       {isLocked ? 'Locked' : `${room.peerCount} Online`}
@@ -989,8 +989,8 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
                       title="Delete your study room"
                       className={`px-3 flex items-center justify-center rounded-r-2xl transition cursor-pointer shrink-0 ${
                         isActive
-                          ? 'text-white/85 hover:text-white hover:bg-rose-500/40'
-                          : 'text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40'
+                          ? 'text-[#F3F0FF] hover:text-white hover:bg-[#FFE0E2]'
+                          : 'text-rose-500 hover:bg-rose-50 dark:hover:bg-[#361116]'
                       }`}
                     >
                       <Trash2 className="w-4 h-4" />
@@ -1006,11 +1006,11 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
         <div className="lg:col-span-2 space-y-4">
           {/* Private Room Invite Code Banner */}
           {activeRoom?.visibility === 'private' && activeRoom.roomCode && (
-            <div className="p-3.5 rounded-2xl bg-[#F0EDFA] dark:bg-[#2A2647] border border-[#6C5CE7]/35 flex flex-wrap items-center justify-between gap-3">
+            <div className="p-3.5 rounded-2xl bg-[#EAE5FC] dark:bg-[#111114] border border-[#8C7DF2] flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2 text-xs">
                 <Lock className="w-4 h-4 text-[#6C5CE7]" />
-                <span className="font-bold text-[#2D2A4A] dark:text-[#F1EFFF]">Private Room Invite Code:</span>
-                <code className="px-2.5 py-0.5 rounded-lg bg-white dark:bg-[#1E1B33] font-mono font-black text-[#6C5CE7] dark:text-[#8577ED] border border-[#E3DFF5] dark:border-[#3D3861]">
+                <span className="font-bold text-[#191536] dark:text-[#FFFFFF]">Private Room Invite Code:</span>
+                <code className="px-2.5 py-0.5 rounded-lg bg-white dark:bg-[#18181F] font-mono font-black text-[#6C5CE7] dark:text-[#8577ED] border border-[#C8BFEB] dark:border-[#2C2C38]">
                   {activeRoom.roomCode}
                 </code>
               </div>
@@ -1030,17 +1030,17 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
           )}
 
           {/* Synchronized Group Pomodoro Timer */}
-          <div className="rounded-3xl bg-white dark:bg-[#2A2647] border border-[#E3DFF5] dark:border-[#3D3861] p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="rounded-3xl bg-white dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-2xl bg-[#F0EDFA] dark:bg-[#1E1B33] border border-[#E3DFF5] dark:border-[#3D3861] flex items-center justify-center text-[#6C5CE7] shrink-0">
+              <div className="w-11 h-11 rounded-2xl bg-[#EAE5FC] dark:bg-[#18181F] border border-[#C8BFEB] dark:border-[#2C2C38] flex items-center justify-center text-[#6C5CE7] shrink-0">
                 <Timer className="w-5 h-5" />
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold uppercase tracking-wider text-[#6B6890] dark:text-[#B4B0D5]">
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#48436E] dark:text-[#B8B8C6]">
                     Synced Room Timer
                   </span>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F0EDFA] dark:bg-[#1E1B33] text-[#6C5CE7] dark:text-[#8577ED]">
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EAE5FC] dark:bg-[#18181F] text-[#6C5CE7] dark:text-[#8577ED]">
                     {timer?.mode === 'short_break'
                       ? 'Short Break'
                       : timer?.mode === 'long_break'
@@ -1049,10 +1049,10 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
                   </span>
                 </div>
                 <div className="flex items-baseline gap-2.5 mt-0.5">
-                  <span className="text-2xl font-black font-mono tabular-nums text-[#2D2A4A] dark:text-white">
+                  <span className="text-2xl font-black font-mono tabular-nums text-[#191536] dark:text-white">
                     {formatMMSS(displaySec)}
                   </span>
-                  <span className="text-[11px] text-[#6B6890] dark:text-[#B4B0D5]">
+                  <span className="text-[11px] text-[#48436E] dark:text-[#B8B8C6]">
                     Updated by {timer?.updatedBy || 'Room Timer'}
                   </span>
                 </div>
@@ -1068,7 +1068,7 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
                   className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition cursor-pointer ${
                     timer?.mode === mode
                       ? 'bg-[#6C5CE7] text-white'
-                      : 'bg-[#F7F5FF] dark:bg-[#1E1B33] text-[#6B6890] dark:text-[#B4B0D5]'
+                      : 'bg-[#F3F0FF] dark:bg-[#18181F] text-[#48436E] dark:text-[#B8B8C6]'
                   }`}
                 >
                   {mode === 'focus' ? '25m' : mode === 'short_break' ? '5m' : '15m'}
@@ -1086,7 +1086,7 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
                 type="button"
                 onClick={() => handleTimerControl('reset')}
                 aria-label="Reset synchronized timer"
-                className="p-1.5 rounded-xl border border-[#E3DFF5] dark:border-[#3D3861] text-[#6B6890] hover:text-[#2D2A4A] dark:hover:text-white cursor-pointer"
+                className="p-1.5 rounded-xl border border-[#C8BFEB] dark:border-[#2C2C38] text-[#48436E] hover:text-[#191536] dark:hover:text-white cursor-pointer"
               >
                 <RotateCcw className="w-4 h-4" />
               </button>
@@ -1095,9 +1095,9 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
 
           {/* Live Room Poll */}
           {activePoll && (
-            <div className="rounded-2xl bg-[#F0EDFA] dark:bg-[#2A2647] border border-[#E3DFF5] dark:border-[#3D3861] p-4 space-y-2.5">
+            <div className="rounded-2xl bg-[#EAE5FC] dark:bg-[#111114] border border-[#C8BFEB] dark:border-[#2C2C38] p-4 space-y-2.5">
               <div className="flex items-center justify-between gap-2">
-                <div className="text-xs font-black text-[#2D2A4A] dark:text-[#F1EFFF] flex items-center gap-1.5">
+                <div className="text-xs font-black text-[#191536] dark:text-[#FFFFFF] flex items-center gap-1.5">
                   <BarChart3 className="w-4 h-4 text-[#6C5CE7]" />
                   <span>Live Room Poll: {activePoll.question}</span>
                 </div>
@@ -1117,8 +1117,8 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
                       onClick={() => handleVotePoll(idx)}
                       className={`relative overflow-hidden text-left p-2.5 rounded-xl border text-xs font-semibold transition cursor-pointer ${
                         votedHere
-                          ? 'border-[#6C5CE7] bg-white dark:bg-[#1E1B33] text-[#6C5CE7] dark:text-[#8577ED] ring-1 ring-[#6C5CE7]'
-                          : 'border-[#E3DFF5] dark:border-[#3D3861] bg-white dark:bg-[#1E1B33] text-[#2D2A4A] dark:text-[#F1EFFF]'
+                          ? 'border-[#6C5CE7] bg-white dark:bg-[#18181F] text-[#6C5CE7] dark:text-[#8577ED] ring-1 ring-[#6C5CE7]'
+                          : 'border-[#C8BFEB] dark:border-[#2C2C38] bg-white dark:bg-[#18181F] text-[#191536] dark:text-[#FFFFFF]'
                       }`}
                     >
                       <div className="relative flex items-center justify-between gap-2">
@@ -1133,22 +1133,22 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
           )}
 
           {/* Chat Container */}
-          <div className="rounded-3xl bg-white dark:bg-[#2A2647] border border-[#E3DFF5] dark:border-[#3D3861] shadow-xl flex flex-col h-[460px]">
-            <div className="p-4 sm:p-5 border-b border-[#E3DFF5] dark:border-[#3D3861] flex flex-wrap items-center justify-between gap-3">
+          <div className="rounded-3xl bg-white dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] shadow-xl flex flex-col h-[460px]">
+            <div className="p-4 sm:p-5 border-b border-[#C8BFEB] dark:border-[#2C2C38] flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2.5 min-w-0">
                 <span className="w-3 h-3 rounded-full bg-emerald-500 shrink-0" />
                 <div className="min-w-0">
-                  <h3 className="font-black text-[#2D2A4A] dark:text-[#F1EFFF] text-sm sm:text-base truncate">
+                  <h3 className="font-black text-[#191536] dark:text-[#FFFFFF] text-sm sm:text-base truncate">
                     {activeRoom?.title || 'Study Room'}
                   </h3>
                   <div className="flex flex-wrap items-center gap-1.5 mt-1">
                     {activePeers.length === 0 ? (
-                      <span className="text-[11px] text-[#6B6890] dark:text-[#B4B0D5]">Ready for peer collaboration</span>
+                      <span className="text-[11px] text-[#48436E] dark:text-[#B8B8C6]">Ready for peer collaboration</span>
                     ) : (
                       activePeers.slice(0, 6).map((p) => (
                         <span
                           key={p.peerId}
-                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#F7F5FF] dark:bg-[#1E1B33] text-[#2D2A4A] dark:text-[#F1EFFF]"
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#F3F0FF] dark:bg-[#18181F] text-[#191536] dark:text-[#FFFFFF]"
                         >
                           <span className="w-2 h-2 rounded-full" style={{ backgroundColor: p.color }} />
                           <span>{p.displayName}</span>
@@ -1163,7 +1163,7 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
                 <button
                   type="button"
                   onClick={() => setIsPollModalOpen(true)}
-                  className="px-3 py-1.5 rounded-xl bg-[#F0EDFA] dark:bg-[#1E1B33] text-[#6C5CE7] dark:text-[#8577ED] text-xs font-bold flex items-center gap-1.5 border border-[#E3DFF5] dark:border-[#3D3861] cursor-pointer shrink-0"
+                  className="px-3 py-1.5 rounded-xl bg-[#EAE5FC] dark:bg-[#18181F] text-[#6C5CE7] dark:text-[#8577ED] text-xs font-bold flex items-center gap-1.5 border border-[#C8BFEB] dark:border-[#2C2C38] cursor-pointer shrink-0"
                 >
                   <BarChart3 className="w-3.5 h-3.5" />
                   <span>Launch Poll</span>
@@ -1175,7 +1175,7 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
                       setDeleteError(null);
                       setDeleteConfirmRoom(activeRoom);
                     }}
-                    className="px-3 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-300 text-xs font-bold flex items-center gap-1.5 border border-rose-200 dark:border-rose-800/60 hover:bg-rose-100 dark:hover:bg-rose-900/50 cursor-pointer shrink-0"
+                    className="px-3 py-1.5 rounded-xl bg-rose-50 dark:bg-[#361116] text-rose-600 dark:text-rose-300 text-xs font-bold flex items-center gap-1.5 border border-rose-200 dark:border-[#8F2833] hover:bg-rose-100 dark:hover:bg-[#361116] cursor-pointer shrink-0"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                     <span>Delete Room</span>
@@ -1186,7 +1186,7 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
 
             <div className="flex-1 p-4 overflow-y-auto space-y-3">
               {currentMessages.length === 0 ? (
-                <div className="h-full flex flex-col items-center justify-center text-center text-[#8E8BAF] space-y-2">
+                <div className="h-full flex flex-col items-center justify-center text-center text-[#5F5A88] space-y-2">
                   <Users className="w-8 h-8 opacity-40" />
                   <p className="text-xs">No messages in this room yet. Say hello or share a derivation!</p>
                 </div>
@@ -1196,29 +1196,29 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
                     key={m.id}
                     className={`p-3 rounded-2xl border space-y-1 ${
                       m.peerId === peerIdRef.current
-                        ? 'bg-[#F0EDFA] dark:bg-[#1E1B33] border-[#6C5CE7]/40'
-                        : 'bg-[#FAF9FF] dark:bg-[#1E1B33] border-[#E3DFF5] dark:border-[#3D3861]'
+                        ? 'bg-[#EAE5FC] dark:bg-[#18181F] border-[#6C5CE7]'
+                        : 'bg-[#FAF9FF] dark:bg-[#18181F] border-[#C8BFEB] dark:border-[#2C2C38]'
                     }`}
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-[#2D2A4A] dark:text-[#F1EFFF]">{m.user}</span>
-                      <span className="text-[10px] text-[#8E8BAF] font-mono tabular-nums">{m.time}</span>
+                      <span className="text-xs font-bold text-[#191536] dark:text-[#FFFFFF]">{m.user}</span>
+                      <span className="text-[10px] text-[#5F5A88] font-mono tabular-nums">{m.time}</span>
                     </div>
-                    <p className="text-xs text-[#6B6890] dark:text-[#B4B0D5] leading-relaxed">{m.text}</p>
+                    <p className="text-xs text-[#48436E] dark:text-[#B8B8C6] leading-relaxed">{m.text}</p>
                   </div>
                 ))
               )}
               <div ref={messagesEndRef} />
             </div>
 
-            <form onSubmit={handleSend} className="p-4 border-t border-[#E3DFF5] dark:border-[#3D3861] flex gap-2">
+            <form onSubmit={handleSend} className="p-4 border-t border-[#C8BFEB] dark:border-[#2C2C38] flex gap-2">
               <input
                 type="text"
                 placeholder={`Chat in ${activeRoom?.title || 'Study Room'}...`}
                 value={inputMsg}
                 onChange={(e) => setInputMsg(e.target.value)}
                 disabled={Boolean(activeRoom?.isLocked)}
-                className="flex-1 px-4 py-2.5 rounded-xl border border-[#E3DFF5] dark:border-[#3D3861] bg-[#FAF9FF] dark:bg-[#1E1B33] text-xs text-[#2D2A4A] dark:text-[#F1EFFF] focus:outline-none focus:ring-2 focus:ring-[#6C5CE7] disabled:opacity-60"
+                className="flex-1 px-4 py-2.5 rounded-xl border border-[#C8BFEB] dark:border-[#2C2C38] bg-[#FAF9FF] dark:bg-[#18181F] text-xs text-[#191536] dark:text-[#FFFFFF] focus:outline-none focus:ring-2 focus:ring-[#6C5CE7] disabled:opacity-60"
               />
               <Button
                 type="submit"
@@ -1237,17 +1237,17 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
 
       {/* Create Room Modal (Public or Private with Room Code & Password) */}
       {isCreateModalOpen && (
-        <div className="fixed inset-0 z-50 bg-[#2D2A4A]/80 dark:bg-[#100E1C]/90 flex items-center justify-center p-4 animate-in fade-in">
-          <div className="w-full max-w-md rounded-3xl bg-[#FFFFFF] dark:bg-[#2A2647] border border-[#E3DFF5] dark:border-[#3D3861] shadow-2xl p-6 sm:p-8 space-y-5 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-[#E3DFF5] dark:border-[#3D3861] pb-4">
-              <h3 className="text-base font-black text-[#2D2A4A] dark:text-[#F1EFFF] flex items-center gap-2">
+        <div className="fixed inset-0 z-50 bg-[#16132A] dark:bg-[#050507] flex items-center justify-center p-4 animate-in fade-in">
+          <div className="w-full max-w-md rounded-3xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] shadow-2xl p-6 sm:p-8 space-y-5 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between border-b border-[#C8BFEB] dark:border-[#2C2C38] pb-4">
+              <h3 className="text-base font-black text-[#191536] dark:text-[#FFFFFF] flex items-center gap-2">
                 <Users className="w-5 h-5 text-[#6C5CE7]" />
                 <span>Create Collaborative Study Room</span>
               </h3>
               <button
                 type="button"
                 onClick={() => setIsCreateModalOpen(false)}
-                className="p-1.5 rounded-xl text-[#6B6890] hover:bg-[#F7F5FF] dark:hover:bg-[#1E1B33] cursor-pointer"
+                className="p-1.5 rounded-xl text-[#48436E] hover:bg-[#F3F0FF] dark:hover:bg-[#18181F] cursor-pointer"
                 aria-label="Close create room dialog"
               >
                 <X className="w-4 h-4" />
@@ -1256,7 +1256,7 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
 
             <form onSubmit={handleCreateRoom} className="space-y-4">
               {createError && (
-                <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-xs text-rose-600 dark:text-rose-300 font-semibold">
+                <div className="p-3 rounded-xl bg-rose-50 dark:bg-[#361116] text-xs text-rose-600 dark:text-rose-300 font-semibold">
                   {createError}
                 </div>
               )}
@@ -1269,13 +1269,13 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
                   className={`p-3 rounded-2xl border text-left transition cursor-pointer ${
                     newVisibility === 'public'
                       ? 'bg-[#6C5CE7] border-[#6C5CE7] text-white'
-                      : 'bg-[#F7F5FF] dark:bg-[#1E1B33] border-[#E3DFF5] dark:border-[#3D3861] text-[#2D2A4A] dark:text-[#F1EFFF]'
+                      : 'bg-[#F3F0FF] dark:bg-[#18181F] border-[#C8BFEB] dark:border-[#2C2C38] text-[#191536] dark:text-[#FFFFFF]'
                   }`}
                 >
                   <div className="flex items-center gap-1.5 text-xs font-black">
                     <Globe className="w-4 h-4" /> Public Room
                   </div>
-                  <p className={`text-[10px] mt-0.5 ${newVisibility === 'public' ? 'text-white/80' : 'text-[#6B6890]'}`}>
+                  <p className={`text-[10px] mt-0.5 ${newVisibility === 'public' ? 'text-[#ECE8FF]' : 'text-[#48436E]'}`}>
                     Open to all scholars
                   </p>
                 </button>
@@ -1285,20 +1285,20 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
                   className={`p-3 rounded-2xl border text-left transition cursor-pointer ${
                     newVisibility === 'private'
                       ? 'bg-[#6C5CE7] border-[#6C5CE7] text-white'
-                      : 'bg-[#F7F5FF] dark:bg-[#1E1B33] border-[#E3DFF5] dark:border-[#3D3861] text-[#2D2A4A] dark:text-[#F1EFFF]'
+                      : 'bg-[#F3F0FF] dark:bg-[#18181F] border-[#C8BFEB] dark:border-[#2C2C38] text-[#191536] dark:text-[#FFFFFF]'
                   }`}
                 >
                   <div className="flex items-center gap-1.5 text-xs font-black">
                     <Lock className="w-4 h-4" /> Private Room
                   </div>
-                  <p className={`text-[10px] mt-0.5 ${newVisibility === 'private' ? 'text-white/80' : 'text-[#6B6890]'}`}>
+                  <p className={`text-[10px] mt-0.5 ${newVisibility === 'private' ? 'text-[#ECE8FF]' : 'text-[#48436E]'}`}>
                     Code & password locked
                   </p>
                 </button>
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-[#2D2A4A] dark:text-[#F1EFFF]">Room Title</label>
+                <label className="text-xs font-bold text-[#191536] dark:text-[#FFFFFF]">Room Title</label>
                 <input
                   type="text"
                   required
@@ -1306,12 +1306,12 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
                   placeholder="e.g., Quantum Physics & Wave Packets"
                   value={newTitle}
                   onChange={(e) => setNewTitle(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-xl border border-[#E3DFF5] dark:border-[#3D3861] bg-[#FAF9FF] dark:bg-[#1E1B33] text-xs text-[#2D2A4A] dark:text-[#F1EFFF]"
+                  className="w-full px-4 py-2.5 rounded-xl border border-[#C8BFEB] dark:border-[#2C2C38] bg-[#FAF9FF] dark:bg-[#18181F] text-xs text-[#191536] dark:text-[#FFFFFF]"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-[#2D2A4A] dark:text-[#F1EFFF]">Subject / Focus Topic</label>
+                <label className="text-xs font-bold text-[#191536] dark:text-[#FFFFFF]">Subject / Focus Topic</label>
                 <input
                   type="text"
                   required
@@ -1319,14 +1319,14 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
                   placeholder="e.g., Schrodinger Equation Derivation"
                   value={newTopic}
                   onChange={(e) => setNewTopic(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-xl border border-[#E3DFF5] dark:border-[#3D3861] bg-[#FAF9FF] dark:bg-[#1E1B33] text-xs text-[#2D2A4A] dark:text-[#F1EFFF]"
+                  className="w-full px-4 py-2.5 rounded-xl border border-[#C8BFEB] dark:border-[#2C2C38] bg-[#FAF9FF] dark:bg-[#18181F] text-xs text-[#191536] dark:text-[#FFFFFF]"
                 />
               </div>
 
               {newVisibility === 'private' && (
-                <div className="p-4 rounded-2xl bg-[#F7F5FF] dark:bg-[#1E1B33] border border-[#E3DFF5] dark:border-[#3D3861] space-y-3">
+                <div className="p-4 rounded-2xl bg-[#F3F0FF] dark:bg-[#18181F] border border-[#C8BFEB] dark:border-[#2C2C38] space-y-3">
                   <div>
-                    <label className="text-xs font-bold text-[#2D2A4A] dark:text-[#F1EFFF] block mb-1">
+                    <label className="text-xs font-bold text-[#191536] dark:text-[#FFFFFF] block mb-1">
                       Room Access Code
                     </label>
                     <input
@@ -1335,11 +1335,11 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
                       maxLength={16}
                       value={newRoomCode}
                       onChange={(e) => setNewRoomCode(normalizeRoomCode(e.target.value))}
-                      className="w-full px-3 py-2 rounded-xl border border-[#E3DFF5] dark:border-[#3D3861] bg-white dark:bg-[#2A2647] font-mono text-xs font-bold text-[#6C5CE7]"
+                      className="w-full px-3 py-2 rounded-xl border border-[#C8BFEB] dark:border-[#2C2C38] bg-white dark:bg-[#111114] font-mono text-xs font-bold text-[#6C5CE7]"
                     />
                   </div>
                   <div>
-                    <label className="text-xs font-bold text-[#2D2A4A] dark:text-[#F1EFFF] block mb-1">
+                    <label className="text-xs font-bold text-[#191536] dark:text-[#FFFFFF] block mb-1">
                       Private Room Password (min 4 chars)
                     </label>
                     <input
@@ -1350,7 +1350,7 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
                       placeholder="Set secret passphrase..."
                       value={newPassword}
                       onChange={(e) => setNewPassword(e.target.value)}
-                      className="w-full px-3 py-2 rounded-xl border border-[#E3DFF5] dark:border-[#3D3861] bg-white dark:bg-[#2A2647] text-xs text-[#2D2A4A] dark:text-[#F1EFFF]"
+                      className="w-full px-3 py-2 rounded-xl border border-[#C8BFEB] dark:border-[#2C2C38] bg-white dark:bg-[#111114] text-xs text-[#191536] dark:text-[#FFFFFF]"
                     />
                   </div>
                 </div>
@@ -1371,17 +1371,17 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
 
       {/* Join Private Room Modal */}
       {isJoinPrivateModalOpen && (
-        <div className="fixed inset-0 z-50 bg-[#2D2A4A]/80 dark:bg-[#100E1C]/90 flex items-center justify-center p-4 animate-in fade-in">
-          <div className="w-full max-w-md rounded-3xl bg-[#FFFFFF] dark:bg-[#2A2647] border border-[#E3DFF5] dark:border-[#3D3861] shadow-2xl p-6 space-y-5">
-            <div className="flex items-center justify-between border-b border-[#E3DFF5] dark:border-[#3D3861] pb-3">
-              <h3 className="text-base font-black text-[#2D2A4A] dark:text-[#F1EFFF] flex items-center gap-2">
+        <div className="fixed inset-0 z-50 bg-[#16132A] dark:bg-[#050507] flex items-center justify-center p-4 animate-in fade-in">
+          <div className="w-full max-w-md rounded-3xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] shadow-2xl p-6 space-y-5">
+            <div className="flex items-center justify-between border-b border-[#C8BFEB] dark:border-[#2C2C38] pb-3">
+              <h3 className="text-base font-black text-[#191536] dark:text-[#FFFFFF] flex items-center gap-2">
                 <KeyRound className="w-5 h-5 text-[#6C5CE7]" />
                 <span>Unlock Private Study Room</span>
               </h3>
               <button
                 type="button"
                 onClick={() => setIsJoinPrivateModalOpen(false)}
-                className="p-1.5 rounded-xl text-[#6B6890] hover:bg-[#F7F5FF] dark:hover:bg-[#1E1B33] cursor-pointer"
+                className="p-1.5 rounded-xl text-[#48436E] hover:bg-[#F3F0FF] dark:hover:bg-[#18181F] cursor-pointer"
                 aria-label="Close join private room modal"
               >
                 <X className="w-4 h-4" />
@@ -1390,30 +1390,30 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
 
             <form onSubmit={handleJoinPrivateRoom} className="space-y-4">
               {joinError && (
-                <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-xs text-rose-600 dark:text-rose-300 font-semibold">
+                <div className="p-3 rounded-xl bg-rose-50 dark:bg-[#361116] text-xs text-rose-600 dark:text-rose-300 font-semibold">
                   {joinError}
                 </div>
               )}
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-[#2D2A4A] dark:text-[#F1EFFF]">Room Code</label>
+                <label className="text-xs font-bold text-[#191536] dark:text-[#FFFFFF]">Room Code</label>
                 <input
                   type="text"
                   required
                   placeholder="e.g., LC-8F2K9P"
                   value={joinCode}
                   onChange={(e) => setJoinCode(normalizeRoomCode(e.target.value))}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E3DFF5] dark:border-[#3D3861] bg-[#FAF9FF] dark:bg-[#1E1B33] font-mono text-xs font-bold text-[#2D2A4A] dark:text-[#F1EFFF]"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#C8BFEB] dark:border-[#2C2C38] bg-[#FAF9FF] dark:bg-[#18181F] font-mono text-xs font-bold text-[#191536] dark:text-[#FFFFFF]"
                 />
               </div>
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-[#2D2A4A] dark:text-[#F1EFFF]">Password</label>
+                <label className="text-xs font-bold text-[#191536] dark:text-[#FFFFFF]">Password</label>
                 <input
                   type="password"
                   required
                   placeholder="Enter room password..."
                   value={joinPassword}
                   onChange={(e) => setJoinPassword(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E3DFF5] dark:border-[#3D3861] bg-[#FAF9FF] dark:bg-[#1E1B33] text-xs text-[#2D2A4A] dark:text-[#F1EFFF]"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#C8BFEB] dark:border-[#2C2C38] bg-[#FAF9FF] dark:bg-[#18181F] text-xs text-[#191536] dark:text-[#FFFFFF]"
                 />
               </div>
               <div className="flex justify-end gap-2">
@@ -1431,17 +1431,17 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
 
       {/* Launch Live Poll Modal */}
       {isPollModalOpen && (
-        <div className="fixed inset-0 z-50 bg-[#2D2A4A]/80 dark:bg-[#100E1C]/90 flex items-center justify-center p-4 animate-in fade-in">
-          <div className="w-full max-w-md rounded-3xl bg-[#FFFFFF] dark:bg-[#2A2647] border border-[#E3DFF5] dark:border-[#3D3861] shadow-2xl p-6 space-y-5">
-            <div className="flex items-center justify-between border-b border-[#E3DFF5] dark:border-[#3D3861] pb-3">
-              <h3 className="text-base font-black text-[#2D2A4A] dark:text-[#F1EFFF] flex items-center gap-2">
+        <div className="fixed inset-0 z-50 bg-[#16132A] dark:bg-[#050507] flex items-center justify-center p-4 animate-in fade-in">
+          <div className="w-full max-w-md rounded-3xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] shadow-2xl p-6 space-y-5">
+            <div className="flex items-center justify-between border-b border-[#C8BFEB] dark:border-[#2C2C38] pb-3">
+              <h3 className="text-base font-black text-[#191536] dark:text-[#FFFFFF] flex items-center gap-2">
                 <BarChart3 className="w-5 h-5 text-[#6C5CE7]" />
                 <span>Launch Room Poll</span>
               </h3>
               <button
                 type="button"
                 onClick={() => setIsPollModalOpen(false)}
-                className="p-1.5 rounded-xl text-[#6B6890] hover:bg-[#F7F5FF] dark:hover:bg-[#1E1B33] cursor-pointer"
+                className="p-1.5 rounded-xl text-[#48436E] hover:bg-[#F3F0FF] dark:hover:bg-[#18181F] cursor-pointer"
                 aria-label="Close poll modal"
               >
                 <X className="w-4 h-4" />
@@ -1449,7 +1449,7 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
             </div>
             <form onSubmit={handleCreatePoll} className="space-y-4">
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-[#2D2A4A] dark:text-[#F1EFFF]">Question or Quick Check</label>
+                <label className="text-xs font-bold text-[#191536] dark:text-[#FFFFFF]">Question or Quick Check</label>
                 <input
                   type="text"
                   required
@@ -1457,17 +1457,17 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
                   placeholder="e.g., What is the time complexity of HeapSort?"
                   value={pollQuestion}
                   onChange={(e) => setPollQuestion(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E3DFF5] dark:border-[#3D3861] bg-[#FAF9FF] dark:bg-[#1E1B33] text-xs text-[#2D2A4A] dark:text-[#F1EFFF]"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#C8BFEB] dark:border-[#2C2C38] bg-[#FAF9FF] dark:bg-[#18181F] text-xs text-[#191536] dark:text-[#FFFFFF]"
                 />
               </div>
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-[#2D2A4A] dark:text-[#F1EFFF]">Options (one per line, up to 4)</label>
+                <label className="text-xs font-bold text-[#191536] dark:text-[#FFFFFF]">Options (one per line, up to 4)</label>
                 <textarea
                   rows={4}
                   required
                   value={pollOptionsText}
                   onChange={(e) => setPollOptionsText(e.target.value)}
-                  className="w-full px-3.5 py-2 rounded-xl border border-[#E3DFF5] dark:border-[#3D3861] bg-[#FAF9FF] dark:bg-[#1E1B33] text-xs text-[#2D2A4A] dark:text-[#F1EFFF]"
+                  className="w-full px-3.5 py-2 rounded-xl border border-[#C8BFEB] dark:border-[#2C2C38] bg-[#FAF9FF] dark:bg-[#18181F] text-xs text-[#191536] dark:text-[#FFFFFF]"
                 />
               </div>
               <div className="flex justify-end gap-2">
@@ -1484,10 +1484,10 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
       )}
       {/* Delete Room Confirmation Modal */}
       {deleteConfirmRoom && (
-        <div className="fixed inset-0 z-50 bg-[#2D2A4A]/80 dark:bg-[#100E1C]/90 flex items-center justify-center p-4 animate-in fade-in">
-          <div className="w-full max-w-md rounded-3xl bg-[#FFFFFF] dark:bg-[#2A2647] border border-[#E3DFF5] dark:border-[#3D3861] shadow-2xl p-6 space-y-5">
-            <div className="flex items-center justify-between border-b border-[#E3DFF5] dark:border-[#3D3861] pb-3">
-              <h3 className="text-base font-black text-[#2D2A4A] dark:text-[#F1EFFF] flex items-center gap-2">
+        <div className="fixed inset-0 z-50 bg-[#16132A] dark:bg-[#050507] flex items-center justify-center p-4 animate-in fade-in">
+          <div className="w-full max-w-md rounded-3xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] shadow-2xl p-6 space-y-5">
+            <div className="flex items-center justify-between border-b border-[#C8BFEB] dark:border-[#2C2C38] pb-3">
+              <h3 className="text-base font-black text-[#191536] dark:text-[#FFFFFF] flex items-center gap-2">
                 <Trash2 className="w-5 h-5 text-rose-500" />
                 <span>Delete Study Room?</span>
               </h3>
@@ -1495,7 +1495,7 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
                 type="button"
                 onClick={() => setDeleteConfirmRoom(null)}
                 disabled={deletingRoom}
-                className="p-1.5 rounded-xl text-[#6B6890] hover:bg-[#F7F5FF] dark:hover:bg-[#1E1B33] cursor-pointer"
+                className="p-1.5 rounded-xl text-[#48436E] hover:bg-[#F3F0FF] dark:hover:bg-[#18181F] cursor-pointer"
                 aria-label="Close delete room confirmation"
               >
                 <X className="w-4 h-4" />
@@ -1503,13 +1503,13 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
             </div>
             <div className="space-y-3">
               {deleteError && (
-                <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-xs text-rose-600 dark:text-rose-300 font-semibold">
+                <div className="p-3 rounded-xl bg-rose-50 dark:bg-[#361116] text-xs text-rose-600 dark:text-rose-300 font-semibold">
                   {deleteError}
                 </div>
               )}
-              <p className="text-xs text-[#6B6890] dark:text-[#B4B0D5] leading-relaxed">
+              <p className="text-xs text-[#48436E] dark:text-[#B8B8C6] leading-relaxed">
                 This will permanently close{' '}
-                <strong className="text-[#2D2A4A] dark:text-[#F1EFFF]">{deleteConfirmRoom.title}</strong>, disconnect active participants, and remove it from the study room catalog.
+                <strong className="text-[#191536] dark:text-[#FFFFFF]">{deleteConfirmRoom.title}</strong>, disconnect active participants, and remove it from the study room catalog.
               </p>
             </div>
             <div className="flex justify-end gap-2">

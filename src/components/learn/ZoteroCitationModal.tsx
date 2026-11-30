@@ -220,12 +220,12 @@ export const ZoteroCitationModal: React.FC<ZoteroCitationModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#2D2A4A]/80 dark:bg-[#100E1C]/90 animate-in fade-in duration-200">
-      <div className="relative w-full max-w-3xl bg-[#FFFFFF] dark:bg-[#2A2647] border border-[#E3DFF5] dark:border-[#3D3861] rounded-3xl shadow-[0_12px_36px_rgba(45,42,74,0.18)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.6)] overflow-hidden flex flex-col max-h-[90vh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#16132A] dark:bg-[#050507] animate-in fade-in duration-200">
+      <div className="relative w-full max-w-3xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] rounded-3xl shadow-[0_6px_0_#C4B9EE] dark:shadow-[0_6px_0_#252530] overflow-hidden flex flex-col max-h-[90vh]">
         {/* Header */}
-        <div className="p-6 border-b border-slate-100 dark:border-slate-800 flex items-start justify-between gap-4 bg-gradient-to-r from-indigo-50/50 via-white to-purple-50/50 dark:from-indigo-950/30 dark:via-slate-900 dark:to-purple-950/30">
+        <div className="p-6 border-b border-slate-100 dark:border-slate-800 flex items-start justify-between gap-4 bg-gradient-to-r from-indigo-100 via-white to-purple-100 dark:from-indigo-950 dark:via-slate-900 dark:to-purple-950">
           <div className="flex items-start gap-3.5">
-            <div className="p-3 rounded-2xl bg-indigo-600 text-white shadow-md shadow-indigo-600/20 shrink-0">
+            <div className="p-3 rounded-2xl bg-indigo-600 text-white shadow-[0_3px_0_#4B3CC4] shrink-0">
               <Bookmark className="w-6 h-6" />
             </div>
             <div>
@@ -255,7 +255,7 @@ export const ZoteroCitationModal: React.FC<ZoteroCitationModalProps> = ({
         </div>
 
         {/* Tab Navigation */}
-        <div className="flex items-center gap-1.5 px-6 pt-3 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 overflow-x-auto">
+        <div className="flex items-center gap-1.5 px-6 pt-3 border-b border-slate-100 dark:border-slate-800 bg-[#F3F0FF] dark:bg-[#0E0E12] overflow-x-auto">
           {[
             { id: 'standard', label: 'Standard Citations', icon: FileText },
             { id: 'bibtex', label: 'BibTeX / LaTeX', icon: FileCode },
@@ -304,7 +304,7 @@ export const ZoteroCitationModal: React.FC<ZoteroCitationModalProps> = ({
               ].map((style) => (
                 <div
                   key={style.key}
-                  className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 space-y-2 group hover:border-indigo-300 dark:hover:border-indigo-700 transition-colors"
+                  className="p-4 rounded-2xl bg-slate-50 dark:bg-[#18181F] border border-[#C8BFEB] dark:border-[#2C2C38] space-y-2 group hover:border-indigo-300 dark:hover:border-indigo-700 transition-colors"
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-indigo-600 dark:text-indigo-400">
@@ -312,7 +312,7 @@ export const ZoteroCitationModal: React.FC<ZoteroCitationModalProps> = ({
                     </span>
                     <button
                       onClick={() => handleCopy(style.text, style.key)}
-                      className="flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 hover:text-indigo-600 text-slate-700 dark:text-slate-200 transition-all shadow-xs cursor-pointer"
+                      className="flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-indigo-50 dark:hover:bg-[#1E193A] hover:text-indigo-600 text-slate-700 dark:text-slate-200 transition-all shadow-xs cursor-pointer"
                     >
                       {copiedKey === style.key ? (
                         <>
@@ -334,7 +334,7 @@ export const ZoteroCitationModal: React.FC<ZoteroCitationModalProps> = ({
               ))}
 
               {onAskCopilotToSynthesize && (
-                <div className="p-4 rounded-2xl bg-gradient-to-r from-purple-500/10 via-indigo-500/10 to-transparent border border-purple-500/20 flex items-center justify-between gap-4">
+                <div className="p-4 rounded-2xl bg-gradient-to-r from-purple-500 via-indigo-500 to-transparent border border-[#8C7DF2] flex items-center justify-between gap-4">
                   <div className="flex items-center gap-3">
                     <Sparkles className="w-5 h-5 text-purple-600 dark:text-purple-400 shrink-0" />
                     <div>
@@ -408,7 +408,7 @@ export const ZoteroCitationModal: React.FC<ZoteroCitationModalProps> = ({
                 {bibtex}
               </pre>
 
-              <div className="text-xs text-slate-500 dark:text-slate-400 space-y-1 bg-slate-50 dark:bg-slate-800/50 p-3.5 rounded-xl border border-slate-200/60 dark:border-slate-700/60">
+              <div className="text-xs text-slate-500 dark:text-slate-400 space-y-1 bg-slate-50 dark:bg-[#18181F] p-3.5 rounded-xl border border-[#C8BFEB] dark:border-[#2C2C38]">
                 <p className="font-semibold text-slate-800 dark:text-slate-200">
                   LaTeX Usage Guide:
                 </p>
@@ -468,7 +468,7 @@ export const ZoteroCitationModal: React.FC<ZoteroCitationModalProps> = ({
           {/* TAB 4: Zotero Cloud Sync & Collection Subfolders */}
           {activeTab === 'zotero_sync' && (
             <div className="space-y-5">
-              <div className="p-4 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-900/60 space-y-2">
+              <div className="p-4 rounded-2xl bg-[#ECE8FF] dark:bg-[#1E193A] border border-indigo-200 dark:border-[#5547B8] space-y-2">
                 <div className="flex items-center gap-2 text-indigo-700 dark:text-indigo-300 font-bold text-xs">
                   <Share2 className="w-4 h-4" />
                   <span>Direct Zotero Web API v3 Integration with Collection Subfolders</span>
@@ -491,8 +491,8 @@ export const ZoteroCitationModal: React.FC<ZoteroCitationModalProps> = ({
                 <div
                   className={`p-3.5 rounded-xl border flex items-start gap-2.5 text-xs ${
                     syncStatus.success
-                      ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200'
-                      : 'bg-rose-50 dark:bg-rose-950/50 border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200'
+                      ? 'bg-emerald-50 dark:bg-[#0D2E23] border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200'
+                      : 'bg-rose-50 dark:bg-[#361116] border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200'
                   }`}
                 >
                   {syncStatus.success ? (
@@ -623,7 +623,7 @@ export const ZoteroCitationModal: React.FC<ZoteroCitationModalProps> = ({
           {/* TAB 5: Batch Export Full Curriculum */}
           {activeTab === 'batch' && (
             <div className="space-y-4">
-              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 space-y-2">
+              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-[#18181F] border border-[#C8BFEB] dark:border-[#2C2C38] space-y-2">
                 <div className="flex items-center gap-2 text-slate-900 dark:text-slate-100 font-bold text-xs">
                   <Database className="w-4 h-4 text-indigo-500" />
                   <span>Curated STEM Reference Library ({DIGITAL_ARCHIVE_RESOURCES.length} Chapters)</span>

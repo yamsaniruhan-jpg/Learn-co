@@ -78,30 +78,30 @@ export const SavedView: React.FC<SavedViewProps> = ({ onNavigate }) => {
   return (
     <div className="max-w-5xl mx-auto space-y-6 pb-12 animate-in fade-in duration-200">
       {/* Header */}
-      <div className="bg-white dark:bg-[#2A2647] rounded-2xl p-6 border border-[#E3DFF5] dark:border-[#3D3861] shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      <div className="bg-white dark:bg-[#111114] rounded-2xl p-6 border border-[#C8BFEB] dark:border-[#2C2C38] shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="p-2 rounded-xl bg-[#6C5CE7]/10 text-[#6C5CE7] dark:text-[#8577ED]">
+            <span className="p-2 rounded-xl bg-[#ECE8FF] text-[#6C5CE7] dark:text-[#8577ED]">
               <BookMarked className="w-5 h-5" />
             </span>
-            <h1 className="text-xl sm:text-2xl font-black text-[#2D2A4A] dark:text-[#F1EFFF] font-display">
+            <h1 className="text-xl sm:text-2xl font-black text-[#191536] dark:text-[#FFFFFF] font-display">
               Saved
             </h1>
           </div>
-          <p className="text-xs sm:text-sm text-[#6B6890] dark:text-[#B4B0D5]">
+          <p className="text-xs sm:text-sm text-[#48436E] dark:text-[#B8B8C6]">
             Your bookmarked concepts, Q&A summaries, and study modules
           </p>
         </div>
 
         {/* Search Bar */}
         <div className="relative w-full md:w-72">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6B6890]" />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#48436E]" />
           <input
             type="text"
             placeholder="Search saved items..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 text-xs rounded-xl border border-[#E3DFF5] dark:border-[#3D3861] bg-[#F7F5FF] dark:bg-[#1E1B33] text-[#2D2A4A] dark:text-[#F1EFFF] focus:outline-2 focus:outline-[#6C5CE7]"
+            className="w-full pl-10 pr-4 py-2 text-xs rounded-xl border border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F3F0FF] dark:bg-[#18181F] text-[#191536] dark:text-[#FFFFFF] focus:outline-2 focus:outline-[#6C5CE7]"
           />
         </div>
       </div>
@@ -115,7 +115,7 @@ export const SavedView: React.FC<SavedViewProps> = ({ onNavigate }) => {
             className={`px-4 py-2 rounded-xl text-xs font-bold capitalize transition-all cursor-pointer min-h-[40px] ${
               filterType === type
                 ? 'bg-[#6C5CE7] text-white shadow-xs'
-                : 'bg-white dark:bg-[#2A2647] text-[#6B6890] dark:text-[#B4B0D5] border border-[#E3DFF5] dark:border-[#3D3861] hover:text-[#2D2A4A]'
+                : 'bg-white dark:bg-[#111114] text-[#48436E] dark:text-[#B8B8C6] border border-[#C8BFEB] dark:border-[#2C2C38] hover:text-[#191536]'
             }`}
           >
             {type === 'all' ? 'All Saved' : type}
@@ -125,10 +125,10 @@ export const SavedView: React.FC<SavedViewProps> = ({ onNavigate }) => {
 
       {/* Grid of Saved Items */}
       {filtered.length === 0 ? (
-        <div className="bg-white dark:bg-[#2A2647] rounded-2xl p-12 text-center border border-[#E3DFF5] dark:border-[#3D3861]">
-          <BookMarked className="w-12 h-12 text-[#6B6890] mx-auto mb-3 opacity-50" />
-          <h3 className="text-base font-bold text-[#2D2A4A] dark:text-[#F1EFFF] mb-1">No Saved Items Found</h3>
-          <p className="text-xs text-[#6B6890] dark:text-[#B4B0D5] mb-4">
+        <div className="bg-white dark:bg-[#111114] rounded-2xl p-12 text-center border border-[#C8BFEB] dark:border-[#2C2C38]">
+          <BookMarked className="w-12 h-12 text-[#48436E] mx-auto mb-3 opacity-50" />
+          <h3 className="text-base font-bold text-[#191536] dark:text-[#FFFFFF] mb-1">No Saved Items Found</h3>
+          <p className="text-xs text-[#48436E] dark:text-[#B8B8C6] mb-4">
             Bookmark lessons, AI answers, or courses while studying to see them here.
           </p>
           <button
@@ -143,33 +143,33 @@ export const SavedView: React.FC<SavedViewProps> = ({ onNavigate }) => {
           {filtered.map((item) => (
             <div
               key={item.id}
-              className="bg-white dark:bg-[#2A2647] rounded-2xl p-5 border border-[#E3DFF5] dark:border-[#3D3861] shadow-xs hover:border-[#6C5CE7] transition-all flex flex-col justify-between"
+              className="bg-white dark:bg-[#111114] rounded-2xl p-5 border border-[#C8BFEB] dark:border-[#2C2C38] shadow-xs hover:border-[#6C5CE7] transition-all flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-center justify-between gap-2 mb-2">
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#F7F5FF] dark:bg-[#1E1B33] text-[#6C5CE7] dark:text-[#8577ED] border border-[#E3DFF5] dark:border-[#3D3861]">
+                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#F3F0FF] dark:bg-[#18181F] text-[#6C5CE7] dark:text-[#8577ED] border border-[#C8BFEB] dark:border-[#2C2C38]">
                     {item.type}
                   </span>
-                  <span className="text-[11px] text-[#6B6890] dark:text-[#B4B0D5]">
+                  <span className="text-[11px] text-[#48436E] dark:text-[#B8B8C6]">
                     {item.timestamp}
                   </span>
                 </div>
-                <h3 className="text-sm font-bold text-[#2D2A4A] dark:text-[#F1EFFF] mb-1.5 line-clamp-1">
+                <h3 className="text-sm font-bold text-[#191536] dark:text-[#FFFFFF] mb-1.5 line-clamp-1">
                   {item.title}
                 </h3>
-                <p className="text-xs text-[#6B6890] dark:text-[#B4B0D5] mb-4 line-clamp-2">
+                <p className="text-xs text-[#48436E] dark:text-[#B8B8C6] mb-4 line-clamp-2">
                   {item.preview}
                 </p>
               </div>
 
-              <div className="flex items-center justify-between pt-3 border-t border-[#E3DFF5] dark:border-[#3D3861]">
+              <div className="flex items-center justify-between pt-3 border-t border-[#C8BFEB] dark:border-[#2C2C38]">
                 <span className="text-xs font-bold text-[#6C5CE7] dark:text-[#8577ED]">
                   {item.subject || 'General'}
                 </span>
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => handleRemove(item.id)}
-                    className="p-2 rounded-xl text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors cursor-pointer"
+                    className="p-2 rounded-xl text-rose-500 hover:bg-rose-50 dark:hover:bg-[#361116] transition-colors cursor-pointer"
                     title="Remove from saved"
                     aria-label="Remove"
                   >

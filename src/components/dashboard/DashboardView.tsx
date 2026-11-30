@@ -46,6 +46,8 @@ import { usePWAInstall } from '../../hooks/usePWAInstall';
 import { PWAInstallButton } from '../pwa/PWAInstallButton';
 import { syncClientToFirestore } from '../../services/clientFirestoreSync';
 import { PlannerClient } from '../../services/plannerClient';
+import { AuthClient } from '../../services/authClient';
+import { buildGuestPlannerOverview } from '../../utils/guestMode';
 import { StudyTask } from '../../types/planner';
 import {
   getDueReviewQueue,
@@ -156,6 +158,15 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const loadPlannerOverview = useCallback(async () => {
     setIsOverviewLoading(true);
     setOverviewError(null);
+    if (!AuthClient.hasSession()) {
+      const guestOverview = buildGuestPlannerOverview();
+      const pending = guestOverview.tasks
+        .filter((t) => t.status !== 'COMPLETED' && t.status !== 'SKIPPED')
+        .slice(0, 3);
+      setUpcomingTasks(pending);
+      setIsOverviewLoading(false);
+      return;
+    }
     try {
       const res = await PlannerClient.getOverview();
       const pending = (res.tasks || [])
@@ -302,9 +313,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       <Card
         variant="elevated"
         padding="md"
-        className="relative overflow-hidden space-y-5 sm:p-7 bg-[#FFFFFF] dark:bg-[#111114] border-[#E3DFF5] dark:border-[#232329]"
+        className="relative overflow-hidden space-y-5 sm:p-7 bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#2D2A4A] dark:border-[#3A3A4A]"
       >
-        <div className="pointer-events-none absolute inset-0 grid-field-subtle opacity-60 dark:opacity-35" />
+        <div className="pointer-events-none absolute inset-0 grid-field-subtle" />
 
         <div className="relative grid grid-cols-1 lg:grid-cols-[1.2fr_0.8fr] gap-5 lg:gap-7 items-center">
           <div className="space-y-3 min-w-0">
@@ -312,19 +323,19 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <Badge
                 variant="primary"
                 size="sm"
-                className="bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B] border-transparent font-extrabold tracking-wide"
+                className="font-black tracking-wide"
               >
                 Level {xpProgress.level}
               </Badge>
-              <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#6B6890] dark:text-[#9E9EA9] truncate">
+              <span className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#48436E] dark:text-[#B8B8C6] truncate">
                 {user.targetExam || 'Daily STEM Mastery'}
               </span>
             </div>
 
-            <h1 className="text-2xl sm:text-3xl font-black font-display tracking-tight text-[#2D2A4A] dark:text-[#F4F4F6] truncate">
+            <h1 className="text-2xl sm:text-3xl font-black font-display tracking-tight text-[#191536] dark:text-[#FFFFFF] truncate">
               Welcome back, {user.fullName.split(' ')[0]}
             </h1>
-            <p className="text-xs sm:text-sm font-medium text-[#6B6890] dark:text-[#9E9EA9] max-w-xl leading-relaxed">
+            <p className="text-xs sm:text-sm font-semibold text-[#48436E] dark:text-[#B8B8C6] max-w-xl leading-relaxed">
               Your personalized AI study headquarters — unified from raw concepts and simulations to active exam calibration.
             </p>
 
@@ -352,13 +363,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </div>
           </div>
 
-          {/* Fig. 04 — Precision STEM workspace visual plate */}
+          {/* Fig. 04 — Solid Architectural STEM Workspace Frame */}
           <button
             type="button"
             onClick={() => onNavigate(STUDIO_FIGURES.workspace.targetTab)}
-            className="group relative overflow-hidden rounded-lg border border-[#E3DFF5] dark:border-[#232329] bg-[#09090B] text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6C5CE7] dark:focus-visible:outline-[#CCFF00]"
+            className="group overflow-hidden rounded-xl border-2 border-[#2D2A4A] dark:border-[#3A3A4A] bg-[#09090B] text-left cursor-pointer shadow-[0_4px_0_#2D2A4A] dark:shadow-[0_4px_0_#1D1D26] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6C5CE7] dark:focus-visible:outline-[#CCFF00]"
           >
-            <div className="aspect-[16/9] w-full overflow-hidden">
+            <div className="aspect-[16/9] w-full overflow-hidden border-b-2 border-[#232329]">
               <img
                 src={STUDIO_FIGURES.workspace.src}
                 alt={STUDIO_FIGURES.workspace.alt}
@@ -366,17 +377,16 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
               />
             </div>
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#09090B] via-[#09090B]/35 to-transparent" />
-            <div className="absolute inset-x-3 bottom-2.5 flex items-end justify-between gap-3">
+            <div className="flex items-center justify-between gap-3 bg-[#111114] px-3.5 py-2.5">
               <div className="min-w-0">
-                <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#CCFF00]">
+                <p className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#CCFF00]">
                   {STUDIO_FIGURES.workspace.code} — {STUDIO_FIGURES.workspace.title}
                 </p>
-                <p className="text-[11px] font-medium text-[#D4D4D8] truncate mt-0.5">
+                <p className="text-[11px] font-semibold text-[#D4D4D8] truncate mt-0.5">
                   {STUDIO_FIGURES.workspace.subtitle}
                 </p>
               </div>
-              <span className="shrink-0 inline-flex items-center gap-1 rounded border border-[#232329] bg-[#111114]/90 px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[#F4F4F6] group-hover:border-[#CCFF00]/60">
+              <span className="shrink-0 inline-flex items-center gap-1 rounded border-2 border-[#3A3A4A] bg-[#18181F] px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-[#FFFFFF] group-hover:border-[#CCFF00] group-hover:text-[#CCFF00]">
                 Open
                 <ArrowRight className="w-3 h-3 text-[#CCFF00]" />
               </span>
@@ -385,18 +395,18 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
 
         {/* Three Architectural Metrics: Daily Goal, Streak, Experience */}
-        <div className="relative grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3.5 pt-4 border-t border-[#E3DFF5] dark:border-[#232329]">
+        <div className="relative grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3.5 pt-4 border-t border-[#C8BFEB] dark:border-[#232329]">
           {/* Daily Goal */}
-          <div className="p-3.5 sm:p-4 rounded-xl bg-[#F7F5FF] dark:bg-[#09090B] border border-[#E3DFF5] dark:border-[#232329] space-y-2">
-            <div className="flex items-center justify-between text-xs font-bold text-[#6B6890] dark:text-[#9E9EA9]">
+          <div className="p-3.5 sm:p-4 rounded-xl bg-[#F3F0FF] dark:bg-[#09090B] border border-[#C8BFEB] dark:border-[#232329] space-y-2">
+            <div className="flex items-center justify-between text-xs font-bold text-[#48436E] dark:text-[#9E9EA9]">
               <span className="font-mono uppercase tracking-[0.1em] text-[10px]">Daily Goal</span>
-              <span className="tabular-nums font-bold text-[#2D2A4A] dark:text-[#F4F4F6]">
+              <span className="tabular-nums font-bold text-[#191536] dark:text-[#F4F4F6]">
                 {solvedToday}/{dailyGoalTarget} Qs
               </span>
             </div>
             <div className="flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-[#00B8A9] dark:text-[#CCFF00] shrink-0" />
-              <span className="text-lg sm:text-xl font-black text-[#2D2A4A] dark:text-[#F4F4F6] tabular-nums">
+              <span className="text-lg sm:text-xl font-black text-[#191536] dark:text-[#F4F4F6] tabular-nums">
                 {dailyGoalPercent}%
               </span>
             </div>
@@ -407,9 +417,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <button
             type="button"
             onClick={() => setShowStreakModal(true)}
-            className="p-3.5 sm:p-4 rounded-xl bg-[#F7F5FF] dark:bg-[#09090B] border border-[#E3DFF5] dark:border-[#232329] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00]/60 text-left space-y-1.5 sm:space-y-2 transition-colors cursor-pointer min-h-[44px]"
+            className="p-3.5 sm:p-4 rounded-xl bg-[#F3F0FF] dark:bg-[#09090B] border border-[#C8BFEB] dark:border-[#232329] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] text-left space-y-1.5 sm:space-y-2 transition-colors cursor-pointer min-h-[44px]"
           >
-            <div className="flex items-center justify-between text-xs font-bold text-[#6B6890] dark:text-[#9E9EA9]">
+            <div className="flex items-center justify-between text-xs font-bold text-[#48436E] dark:text-[#9E9EA9]">
               <span className="font-mono uppercase tracking-[0.1em] text-[10px]">Streak</span>
               <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#6C5CE7] dark:text-[#CCFF00] font-bold">
                 Log
@@ -417,26 +427,26 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </div>
             <div className="flex items-center gap-2">
               <Flame className="w-4.5 h-4.5 text-[#FFB84D] fill-[#FFB84D] shrink-0" />
-              <span className="text-lg sm:text-xl font-black text-[#2D2A4A] dark:text-[#F4F4F6] tabular-nums">
+              <span className="text-lg sm:text-xl font-black text-[#191536] dark:text-[#F4F4F6] tabular-nums">
                 {currentStreakDays} day{currentStreakDays === 1 ? '' : 's'}
               </span>
             </div>
-            <p className="text-[11px] sm:text-xs font-semibold text-[#6B6890] dark:text-[#9E9EA9]">
+            <p className="text-[11px] sm:text-xs font-semibold text-[#48436E] dark:text-[#9E9EA9]">
               Best: {longestStreakDays} days
             </p>
           </button>
 
           {/* Experience */}
-          <div className="p-3.5 sm:p-4 rounded-xl bg-[#F7F5FF] dark:bg-[#09090B] border border-[#E3DFF5] dark:border-[#232329] space-y-2">
-            <div className="flex items-center justify-between text-xs font-bold text-[#6B6890] dark:text-[#9E9EA9]">
+          <div className="p-3.5 sm:p-4 rounded-xl bg-[#F3F0FF] dark:bg-[#09090B] border border-[#C8BFEB] dark:border-[#232329] space-y-2">
+            <div className="flex items-center justify-between text-xs font-bold text-[#48436E] dark:text-[#9E9EA9]">
               <span className="font-mono uppercase tracking-[0.1em] text-[10px]">Experience</span>
-              <span className="tabular-nums font-bold text-[#2D2A4A] dark:text-[#F4F4F6]">
+              <span className="tabular-nums font-bold text-[#191536] dark:text-[#F4F4F6]">
                 Lv {xpProgress.level}
               </span>
             </div>
             <div className="flex items-center gap-2">
               <Zap className="w-4 h-4 text-[#6C5CE7] dark:text-[#CCFF00] shrink-0" />
-              <span className="text-lg sm:text-xl font-black text-[#2D2A4A] dark:text-[#F4F4F6] tabular-nums">
+              <span className="text-lg sm:text-xl font-black text-[#191536] dark:text-[#F4F4F6] tabular-nums">
                 {totalUserXp.toLocaleString()} XP
               </span>
             </div>
@@ -449,18 +459,18 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       <Card
         variant="default"
         padding="md"
-        className="space-y-3.5 sm:space-y-4 sm:p-6 bg-[#FFFFFF] dark:bg-[#111114] border-[#E3DFF5] dark:border-[#232329]"
+        className="space-y-3.5 sm:space-y-4 sm:p-6 bg-[#FFFFFF] dark:bg-[#111114] border-[#C8BFEB] dark:border-[#232329]"
       >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-lg border border-[#E3DFF5] dark:border-[#232329] bg-[#F7F5FF] dark:bg-[#09090B] flex items-center justify-center text-[#6C5CE7] dark:text-[#CCFF00]">
+            <div className="w-9 h-9 rounded-lg border border-[#C8BFEB] dark:border-[#232329] bg-[#F3F0FF] dark:bg-[#09090B] flex items-center justify-center text-[#6C5CE7] dark:text-[#CCFF00]">
               <Layers className="w-4.5 h-4.5" />
             </div>
             <div>
-              <h2 className="text-base sm:text-lg font-black text-[#2D2A4A] dark:text-[#F4F4F6] font-display tracking-tight">
+              <h2 className="text-base sm:text-lg font-black text-[#191536] dark:text-[#F4F4F6] font-display tracking-tight">
                 Workspace Hub
               </h2>
-              <p className="text-[11px] sm:text-xs font-medium text-[#6B6890] dark:text-[#9E9EA9]">
+              <p className="text-[11px] sm:text-xs font-medium text-[#48436E] dark:text-[#9E9EA9]">
                 Direct access across all study, practice, and AI studios.
               </p>
             </div>
@@ -486,10 +496,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 role="tab"
                 aria-selected={navGroup === tab.id}
                 onClick={() => setNavGroup(tab.id)}
-                className={`min-h-[36px] sm:min-h-[38px] px-3 sm:px-3.5 py-1 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 transition-all cursor-pointer border ${
+                className={`min-h-[36px] sm:min-h-[38px] px-3 sm:px-3.5 py-1 rounded-lg text-xs font-extrabold whitespace-nowrap shrink-0 transition-all cursor-pointer border-2 ${
                   navGroup === tab.id
-                    ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B] border-transparent'
-                    : 'bg-[#F7F5FF] dark:bg-[#09090B] text-[#6B6890] dark:text-[#9E9EA9] border-[#E3DFF5] dark:border-[#232329] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00]/50 hover:text-[#2D2A4A] dark:hover:text-[#F4F4F6]'
+                    ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B] border-[#4737C9] dark:border-[#99BF00]'
+                    : 'bg-[#EAE5FC] dark:bg-[#18181F] text-[#48436E] dark:text-[#B8B8C6] border-[#C8BFEB] dark:border-[#2C2C38] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] hover:text-[#191536] dark:hover:text-[#FFFFFF]'
                 }`}
               >
                 {tab.label}
@@ -507,16 +517,16 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 key={dest.id}
                 type="button"
                 onClick={() => onNavigate(dest.id)}
-                className="group min-h-[54px] sm:min-h-[60px] p-2.5 rounded-xl border border-[#E3DFF5] dark:border-[#232329] bg-[#F7F5FF] dark:bg-[#09090B] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00]/60 hover:bg-[#FFFFFF] dark:hover:bg-[#16161C] text-left flex items-center gap-2.5 transition-all cursor-pointer min-w-0"
+                className="group min-h-[54px] sm:min-h-[60px] p-2.5 rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F3F0FF] dark:bg-[#0E0E12] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] hover:bg-[#FFFFFF] dark:hover:bg-[#18181F] text-left flex items-center gap-2.5 transition-all cursor-pointer min-w-0"
               >
-                <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg border border-[#E3DFF5] dark:border-[#232329] bg-[#FFFFFF] dark:bg-[#111114] flex items-center justify-center shrink-0 text-[#6C5CE7] dark:text-[#CCFF00] transition-transform group-hover:scale-105">
+                <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#FFFFFF] dark:bg-[#18181F] flex items-center justify-center shrink-0 text-[#6C5CE7] dark:text-[#CCFF00] transition-transform group-hover:scale-105">
                   <Icon className="w-4 h-4" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <div className="text-xs font-black text-[#2D2A4A] dark:text-[#F4F4F6] truncate">
+                  <div className="text-xs font-black text-[#191536] dark:text-[#FFFFFF] truncate">
                     {dest.label}
                   </div>
-                  <div className="text-[10px] font-medium text-[#6B6890] dark:text-[#9E9EA9] truncate">
+                  <div className="text-[10px] font-semibold text-[#48436E] dark:text-[#B8B8C6] truncate">
                     {dest.brief}
                   </div>
                 </div>
@@ -526,16 +536,16 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
       </Card>
 
-      {/* 3. Studio Visual Plates (Fig. 01 - Fig. 03 matching Landing & Inside Studio) */}
+      {/* 3. Studio Visual Plates (Fig. 01 - Fig. 03) */}
       <section aria-label="Featured studio environments" className="space-y-3">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <span className="h-1.5 w-1.5 shrink-0 bg-[#6C5CE7] dark:bg-[#CCFF00]" />
-            <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#6B6890] dark:text-[#9E9EA9]">
+            <span className="h-2 w-2 shrink-0 bg-[#6C5CE7] dark:bg-[#CCFF00]" />
+            <span className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[#48436E] dark:text-[#B8B8C6]">
               Studio plates · Fig. 01 — 03
             </span>
           </div>
-          <span className="hidden sm:inline font-mono text-[10px] uppercase tracking-[0.14em] text-[#6B6890] dark:text-[#71717A]">
+          <span className="hidden sm:inline font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[#48436E] dark:text-[#9494A3]">
             Click any module plate to launch
           </span>
         </div>
@@ -546,36 +556,35 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               key={fig.id}
               type="button"
               onClick={() => onNavigate(fig.targetTab)}
-              className="group relative overflow-hidden rounded-xl border border-[#E3DFF5] dark:border-[#232329] bg-[#FFFFFF] dark:bg-[#111114] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00]/60 text-left transition-all cursor-pointer flex flex-col"
+              className="group overflow-hidden rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#FFFFFF] dark:bg-[#111114] shadow-[0_3px_0_#D8D0F5] dark:shadow-[0_3px_0_#1D1D24] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] hover:-translate-y-0.5 text-left transition-all cursor-pointer flex flex-col"
             >
-              <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#09090B] border-b border-[#E3DFF5] dark:border-[#232329]">
+              <div className="flex items-center justify-between bg-[#09090B] px-3 py-2 border-b-2 border-[#232329]">
+                <span className="font-mono text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#CCFF00]">
+                  {fig.code}
+                </span>
+                <span className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[#FFFFFF]">
+                  {fig.badge}
+                </span>
+              </div>
+              <div className="aspect-[16/10] w-full overflow-hidden bg-[#09090B] border-b-2 border-[#C8BFEB] dark:border-[#2C2C38]">
                 <img
                   src={fig.src}
                   alt={fig.alt}
                   referrerPolicy="no-referrer"
                   className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
                 />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#09090B]/85 via-transparent to-transparent" />
-                <div className="absolute inset-x-3 top-2.5 flex items-center justify-between">
-                  <span className="rounded border border-[#232329] bg-[#09090B]/90 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[#CCFF00]">
-                    {fig.code}
-                  </span>
-                  <span className="rounded border border-[#232329] bg-[#09090B]/90 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[#F4F4F6]">
-                    {fig.badge}
-                  </span>
-                </div>
               </div>
               <div className="p-3.5 flex-1 flex flex-col justify-between gap-2">
                 <div>
-                  <h3 className="text-sm font-black text-[#2D2A4A] dark:text-[#F4F4F6] font-display flex items-center justify-between gap-2">
+                  <h3 className="text-sm font-black text-[#191536] dark:text-[#FFFFFF] font-display flex items-center justify-between gap-2">
                     <span className="truncate">{fig.title}</span>
-                    <ArrowRight className="w-3.5 h-3.5 shrink-0 text-[#6B6890] dark:text-[#9E9EA9] group-hover:text-[#6C5CE7] dark:group-hover:text-[#CCFF00] transition-colors" />
+                    <ArrowRight className="w-3.5 h-3.5 shrink-0 text-[#48436E] dark:text-[#B8B8C6] group-hover:text-[#6C5CE7] dark:group-hover:text-[#CCFF00] transition-colors" />
                   </h3>
-                  <p className="text-[11px] font-medium text-[#6B6890] dark:text-[#9E9EA9] mt-1 line-clamp-2">
+                  <p className="text-[11px] font-semibold text-[#48436E] dark:text-[#B8B8C6] mt-1 line-clamp-2">
                     {fig.caption}
                   </p>
                 </div>
-                <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#6B6890] dark:text-[#71717A] truncate">
+                <span className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-[#5F5A88] dark:text-[#9494A3] truncate">
                   {fig.subtitle}
                 </span>
               </div>
@@ -590,14 +599,14 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <Card
             variant="default"
             padding="md"
-            className="space-y-3 sm:space-y-4 sm:p-6 bg-[#FFFFFF] dark:bg-[#111114] border-[#E3DFF5] dark:border-[#232329]"
+            className="space-y-3 sm:space-y-4 sm:p-6 bg-[#FFFFFF] dark:bg-[#111114] border-[#C8BFEB] dark:border-[#232329]"
           >
             <div className="flex items-center justify-between gap-2">
               <div>
-                <h2 className="text-sm sm:text-base font-black text-[#2D2A4A] dark:text-[#F4F4F6] font-display">
+                <h2 className="text-sm sm:text-base font-black text-[#191536] dark:text-[#F4F4F6] font-display">
                   Next Scheduled Lesson
                 </h2>
-                <p className="text-[11px] sm:text-xs font-medium text-[#6B6890] dark:text-[#9E9EA9]">
+                <p className="text-[11px] sm:text-xs font-medium text-[#48436E] dark:text-[#9E9EA9]">
                   Stay on track with your personalized curriculum roadmap
                 </p>
               </div>
@@ -625,12 +634,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 }
               />
             ) : (
-              <div className="p-3.5 sm:p-4 rounded-xl bg-[#F7F5FF] dark:bg-[#09090B] border border-[#E3DFF5] dark:border-[#232329] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="p-3.5 sm:p-4 rounded-xl bg-[#F3F0FF] dark:bg-[#09090B] border border-[#C8BFEB] dark:border-[#232329] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="space-y-1 min-w-0">
-                  <div className="text-sm sm:text-base font-black text-[#2D2A4A] dark:text-[#F4F4F6] truncate">
+                  <div className="text-sm sm:text-base font-black text-[#191536] dark:text-[#F4F4F6] truncate">
                     {nextLesson.title}
                   </div>
-                  <p className="text-xs font-semibold text-[#6B6890] dark:text-[#9E9EA9]">
+                  <p className="text-xs font-semibold text-[#48436E] dark:text-[#9E9EA9]">
                     {nextLesson.subtitle}
                   </p>
                 </div>
@@ -663,10 +672,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <Card
             variant="default"
             padding="md"
-            className="space-y-2.5 sm:space-y-3 bg-[#FFFFFF] dark:bg-[#111114] border-[#E3DFF5] dark:border-[#232329]"
+            className="space-y-2.5 sm:space-y-3 bg-[#FFFFFF] dark:bg-[#111114] border-[#C8BFEB] dark:border-[#232329]"
           >
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-xs sm:text-sm font-black text-[#2D2A4A] dark:text-[#F4F4F6] font-display flex items-center gap-1.5">
+              <h2 className="text-xs sm:text-sm font-black text-[#191536] dark:text-[#F4F4F6] font-display flex items-center gap-1.5">
                 <Clock className="w-4 h-4 text-[#6C5CE7] dark:text-[#CCFF00]" />
                 <span>Spaced Review ({totalDueCount} due)</span>
               </h2>
@@ -694,14 +703,14 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 {dueCards.map((card) => (
                   <div
                     key={card.conceptId}
-                    className="p-3 rounded-xl bg-[#F7F5FF] dark:bg-[#09090B] border border-[#E3DFF5] dark:border-[#232329] space-y-2"
+                    className="p-3 rounded-xl bg-[#F3F0FF] dark:bg-[#09090B] border border-[#C8BFEB] dark:border-[#232329] space-y-2"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
                         <span className="font-mono text-[10px] font-bold text-[#6C5CE7] dark:text-[#CCFF00] uppercase">
                           {card.subjectId}
                         </span>
-                        <h3 className="text-xs font-black text-[#2D2A4A] dark:text-[#F4F4F6] truncate">
+                        <h3 className="text-xs font-black text-[#191536] dark:text-[#F4F4F6] truncate">
                           {card.conceptTitle}
                         </h3>
                       </div>
@@ -719,7 +728,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         Drill
                       </Button>
                     </div>
-                    <div className="flex items-center gap-1 pt-1.5 border-t border-[#E3DFF5] dark:border-[#232329]">
+                    <div className="flex items-center gap-1 pt-1.5 border-t border-[#C8BFEB] dark:border-[#232329]">
                       {(
                         [
                           { label: 'Again', quality: 0, tone: 'text-[#F25F5C]' },
@@ -732,7 +741,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                           key={opt.label}
                           type="button"
                           onClick={() => handleSM2Grade(card, opt.quality)}
-                          className={`flex-1 min-h-[32px] rounded-md bg-[#FFFFFF] dark:bg-[#111114] border border-[#E3DFF5] dark:border-[#232329] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00]/50 text-[10px] font-extrabold transition-colors cursor-pointer ${opt.tone}`}
+                          className={`flex-1 min-h-[32px] rounded-md bg-[#FFFFFF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] text-[10px] font-black transition-colors cursor-pointer ${opt.tone}`}
                         >
                           {opt.label}
                         </button>
@@ -751,10 +760,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <Card
             variant="default"
             padding="md"
-            className="space-y-2 bg-[#FFFFFF] dark:bg-[#111114] border-[#E3DFF5] dark:border-[#232329]"
+            className="space-y-2 bg-[#FFFFFF] dark:bg-[#111114] border-[#C8BFEB] dark:border-[#232329]"
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-xs font-black text-[#2D2A4A] dark:text-[#F4F4F6] flex items-center gap-1.5">
+              <h3 className="text-xs font-black text-[#191536] dark:text-[#F4F4F6] flex items-center gap-1.5">
                 <Trophy className="w-3.5 h-3.5 text-[#FFB84D]" />
                 <span>Cohort Standings</span>
               </h3>
@@ -776,10 +785,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <Card
             variant="subtle"
             padding="md"
-            className="space-y-2.5 bg-[#FFFFFF] dark:bg-[#111114] border-[#E3DFF5] dark:border-[#232329]"
+            className="space-y-2.5 bg-[#FFFFFF] dark:bg-[#111114] border-[#C8BFEB] dark:border-[#232329]"
           >
             <div className="flex items-center justify-between gap-2">
-              <h3 className="text-xs font-black text-[#2D2A4A] dark:text-[#F4F4F6] flex items-center gap-1.5">
+              <h3 className="text-xs font-black text-[#191536] dark:text-[#F4F4F6] flex items-center gap-1.5">
                 <Smartphone className="w-3.5 h-3.5 text-[#00B8A9] dark:text-[#CCFF00]" />
                 <span>Offline &amp; App</span>
               </h3>
@@ -788,7 +797,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 {olympiadPack ? `${olympiadPack.questions.length} Qs` : 'Ready'}
               </Badge>
             </div>
-            <div className="text-[10px] sm:text-[11px] font-semibold text-[#6B6890] dark:text-[#9E9EA9]">
+            <div className="text-[10px] sm:text-[11px] font-semibold text-[#48436E] dark:text-[#9E9EA9]">
               {pendingOfflineCount} queued ·{' '}
               {lastSyncedAt
                 ? `Synced ${new Date(lastSyncedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`

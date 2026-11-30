@@ -15,32 +15,32 @@ const FEATURES = [
 
 export default function Features() {
   return (
-    <section id="ecosystem" className="relative border-b border-border/70 py-20 lg:py-28">
+    <section id="ecosystem" className="relative border-b-2 border-border py-20 lg:py-28">
       <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-10">
         <Reveal>
           <SectionLabel index="01">Ecosystem highlights</SectionLabel>
-          <h2 className="mt-8 max-w-3xl font-display text-3xl font-semibold leading-[1.1] tracking-tight sm:text-4xl lg:text-5xl">
+          <h2 className="mt-8 max-w-3xl font-display text-3xl font-extrabold leading-[1.1] tracking-tight sm:text-4xl lg:text-5xl">
             Eight tools built to reduce the friction in how you learn.
           </h2>
-          <p className="mt-5 max-w-2xl text-[15px] leading-relaxed text-muted-foreground">
+          <p className="mt-5 max-w-2xl text-[15px] leading-relaxed text-muted-foreground font-medium">
             Every part of LearnCo is engineered to remove cognitive friction, deepen conceptual
             understanding and keep your study routine in one place.
           </p>
         </Reveal>
 
-        <div className="mt-14 grid gap-px overflow-hidden border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-14 grid gap-px overflow-hidden border-2 border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
           {FEATURES.map((feature, i) => (
             <Reveal key={feature.title} delay={(i % 4) * 0.06} className="group bg-background">
-              <div className="flex h-full flex-col justify-between gap-10 p-6 transition-colors duration-500 group-hover:bg-card/70">
+              <div className="flex h-full flex-col justify-between gap-10 p-6 transition-colors duration-200 group-hover:bg-card">
                 <div>
                   <div className="flex items-start justify-between">
-                    <feature.icon className="h-5 w-5 text-primary" strokeWidth={1.5} />
-                    <span className="micro text-muted-foreground/50">{String(i + 1).padStart(2, "0")}</span>
+                    <feature.icon className="h-5 w-5 text-primary" strokeWidth={2} />
+                    <span className="micro font-bold text-muted-foreground">{String(i + 1).padStart(2, "0")}</span>
                   </div>
-                  <h3 className="mt-6 font-display text-lg font-medium tracking-tight">{feature.title}</h3>
+                  <h3 className="mt-6 font-display text-lg font-bold tracking-tight">{feature.title}</h3>
                   <p className="mt-3 text-[13.5px] leading-relaxed text-muted-foreground">{feature.desc}</p>
                 </div>
-                <span className="micro text-muted-foreground/70">{feature.badge}</span>
+                <span className="micro font-bold text-primary">{feature.badge}</span>
               </div>
             </Reveal>
           ))}

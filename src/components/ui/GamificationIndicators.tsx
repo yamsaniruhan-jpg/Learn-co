@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Zap, Flame, ShieldCheck, Sparkles, Award } from 'lucide-react';
+import { Zap, Flame, ShieldCheck } from 'lucide-react';
 import { DifficultyLevel } from '../../types';
 import { StreakModal } from '../common/StreakModal';
 
@@ -17,9 +17,9 @@ export const XPIndicator: React.FC<{ xp: number; showIcon?: boolean; className?:
 
   return (
     <div
-      className={`inline-flex items-center rounded-xl bg-[#FFB84D] border border-[#e09d3b] text-[#2D2A4A] font-black shadow-[0_2px_4px_rgba(255,184,77,0.2)] select-none ${sizeStyles[size]} ${className}`}
+      className={`inline-flex items-center rounded-xl bg-[#FFB84D] border-2 border-[#D4830D] text-[#191536] font-black shadow-[0_2px_0_#D4830D] select-none ${sizeStyles[size]} ${className}`}
     >
-      {showIcon && <Zap className="w-4 h-4 fill-[#2D2A4A] text-[#2D2A4A] shrink-0" />}
+      {showIcon && <Zap className="w-4 h-4 fill-[#191536] text-[#191536] shrink-0" />}
       <span>{xp.toLocaleString()} XP</span>
     </div>
   );
@@ -60,7 +60,7 @@ export const StreakIndicator: React.FC<{
         type="button"
         onClick={handleClick}
         title="Click to view daily streak details & rules"
-        className={`inline-flex items-center rounded-xl bg-[#FFFFFF] dark:bg-[#2A2647] border border-[#FFB84D] text-[#2D2A4A] dark:text-[#F1EFFF] font-black shadow-[0_2px_4px_rgba(45,42,74,0.06)] select-none transition-transform hover:scale-105 active:scale-95 cursor-pointer ${sizeStyles[size]} ${className}`}
+        className={`inline-flex items-center rounded-xl bg-[#FFFFFF] dark:bg-[#18181F] border-2 border-[#FFB84D] text-[#191536] dark:text-[#FFFFFF] font-black shadow-[0_2px_0_#D4830D] select-none transition-transform hover:-translate-y-0.5 active:translate-y-0.5 cursor-pointer ${sizeStyles[size]} ${className}`}
       >
         <Flame className="w-4 h-4 fill-[#FF9F43] text-[#FF9F43] shrink-0" />
         <span>{streak}d Streak</span>
@@ -76,27 +76,27 @@ export const MasteryIndicator: React.FC<{ score: number; className?: string; sho
   className = '',
   showLabel = true,
 }) => {
-  let color = 'text-white bg-[#F25F5C] border-[#d64a47]';
+  let color = 'text-white bg-[#E53935] border-[#B71C1C]';
   let label = 'Developing';
 
   if (score >= 80) {
-    color = 'text-white bg-[#4CAF8E] border-[#3e9375]';
+    color = 'text-white bg-[#2FA87A] border-[#1E7A57]';
     label = 'Mastered';
   } else if (score >= 60) {
-    color = 'text-white bg-[#6C5CE7] border-[#5b4bc4]';
+    color = 'text-white bg-[#6C5CE7] border-[#4737C9]';
     label = 'Proficient';
   } else if (score >= 40) {
-    color = 'text-[#2D2A4A] bg-[#FFB84D] border-[#e09d3b]';
+    color = 'text-[#191536] bg-[#FFB84D] border-[#D4830D]';
     label = 'Practicing';
   }
 
   return (
     <div
-      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-bold border shadow-xs ${color} ${className}`}
+      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-extrabold border-2 ${color} ${className}`}
     >
       <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
       <span>{score}%</span>
-      {showLabel && <span className="opacity-90">• {label}</span>}
+      {showLabel && <span>• {label}</span>}
     </div>
   );
 };
@@ -106,18 +106,18 @@ export const DifficultyBadge: React.FC<{ difficulty: DifficultyLevel; className?
   className = '',
 }) => {
   const config = {
-    easy: { label: 'Easy', bg: 'bg-[#4CAF8E] text-white border-[#3e9375]' },
-    easy_medium: { label: 'Easy-Med', bg: 'bg-[#00B8A9] text-white border-[#009b8e]' },
-    medium: { label: 'Medium', bg: 'bg-[#6C5CE7] text-white border-[#5b4bc4]' },
-    medium_hard: { label: 'Med-Hard', bg: 'bg-[#FFB84D] text-[#2D2A4A] border-[#e09d3b]' },
-    hard: { label: 'Hard', bg: 'bg-[#F25F5C] text-white border-[#d64a47]' },
+    easy: { label: 'Easy', bg: 'bg-[#2FA87A] text-white border-[#1E7A57]' },
+    easy_medium: { label: 'Easy-Med', bg: 'bg-[#00B8A9] text-white border-[#007D73]' },
+    medium: { label: 'Medium', bg: 'bg-[#6C5CE7] text-white border-[#4737C9]' },
+    medium_hard: { label: 'Med-Hard', bg: 'bg-[#FFB84D] text-[#191536] border-[#D4830D]' },
+    hard: { label: 'Hard', bg: 'bg-[#E53935] text-white border-[#B71C1C]' },
   };
 
   const item = config[difficulty] || config.medium;
 
   return (
     <span
-      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-black border shadow-xs ${item.bg} ${className}`}
+      className={`inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-black border-2 ${item.bg} ${className}`}
     >
       {item.label}
     </span>

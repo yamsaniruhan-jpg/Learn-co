@@ -14,6 +14,7 @@ import {
 import { UserProfile, SubjectId } from '../../types';
 import { MentorApplicationRecord } from '../../types/mentorship';
 import { MentorshipClient } from '../../services/mentorshipClient';
+import { AuthClient } from '../../services/authClient';
 import {
   syncMentorApplicationToFirestore,
   fetchMyMentorApplicationsFromFirestore,
@@ -54,8 +55,9 @@ export const MentorAccessPanel: React.FC<MentorAccessPanelProps> = ({
   } | null>(null);
   const [mailRelayConfigured, setMailRelayConfigured] = useState<boolean | null>(null);
 
+  const isGuestSession = !AuthClient.hasSession();
   const [myApplications, setMyApplications] = useState<MentorApplicationRecord[]>([]);
-  const [isLoadingMine, setIsLoadingMine] = useState(true);
+  const [isLoadingMine, setIsLoadingMine] = useState(!isGuestSession);
   const [routedToEmail, setRoutedToEmail] = useState('yamsaniruhan@gmail.com');
 
   useEffect(() => {
@@ -65,6 +67,11 @@ export const MentorAccessPanel: React.FC<MentorAccessPanelProps> = ({
   }, [user.fullName]);
 
   const loadMyApplications = useCallback(async () => {
+    if (!AuthClient.hasSession()) {
+      setMyApplications([]);
+      setIsLoadingMine(false);
+      return;
+    }
     setIsLoadingMine(true);
     try {
       const [data, fsApps, mailStatus] = await Promise.all([
@@ -96,6 +103,11 @@ export const MentorAccessPanel: React.FC<MentorAccessPanelProps> = ({
     e.preventDefault();
     setSubmitError(null);
     setSubmitBanner(null);
+
+    if (!AuthClient.hasSession()) {
+      setSubmitError('Please sign in or create an account first to submit a formal mentor application.');
+      return;
+    }
 
     const cleanName = fullName.trim();
     const cleanDegree = degree.trim();
@@ -162,33 +174,37 @@ export const MentorAccessPanel: React.FC<MentorAccessPanelProps> = ({
   return (
     <div className="space-y-8 animate-in fade-in duration-200">
       {/* 1. Header Banner */}
-      <div className="bg-gradient-to-r from-slate-900 via-emerald-950 to-slate-900 p-6 sm:p-8 rounded-3xl border border-emerald-900/40 text-white shadow-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+      <div className="bg-[#FFFFFF] dark:bg-[#111114] p-6 sm:p-8 rounded-3xl border border-[#C8BFEB] dark:border-[#232329] text-[#191536] dark:text-[#F4F4F6] shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+            <span className="px-3 py-1 rounded-lg text-xs font-bold uppercase tracking-wider bg-[#ECE8FF] dark:bg-[#1A2107] text-[#6C5CE7] dark:text-[#CCFF00] border border-[#A99DF5] dark:border-[#6A8500] flex items-center gap-1.5">
+              <ShieldCheck className="w-3.5 h-3.5" />
               <span>Mentor Accreditation</span>
             </span>
-            {isOwnerOrAdmin ? (
-              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-500 text-white">
+            {isGuestSession ? (
+              <span className="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-[#F3F0FF] dark:bg-[#16161C] border border-[#C8BFEB] dark:border-[#232329] text-[#48436E] dark:text-[#A1A1AA]">
+                Status: Guest Preview
+              </span>
+            ) : isOwnerOrAdmin ? (
+              <span className="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-[#6C5CE7] text-white">
                 Platform Owner / Reviewer
               </span>
             ) : isMentor ? (
-              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500 text-white">
+              <span className="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-emerald-600 text-white">
                 Status: Accredited Mentor
               </span>
             ) : (
-              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-700 text-slate-300">
+              <span className="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-[#F3F0FF] dark:bg-[#16161C] border border-[#C8BFEB] dark:border-[#232329] text-[#48436E] dark:text-[#A1A1AA]">
                 Status: Learner Account
               </span>
             )}
           </div>
-          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight font-display">
             {isOwnerOrAdmin
               ? 'Mentor Applications & Owner Review'
               : 'Mentor Accreditation & Application'}
           </h2>
-          <p className="text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed">
+          <p className="text-xs sm:text-sm text-[#48436E] dark:text-[#A1A1AA] max-w-2xl leading-relaxed">
             {isOwnerOrAdmin
               ? `All mentor applications submitted across Learn.co are saved in PostgreSQL & Firestore and routed directly to ${routedToEmail} for approval.`
               : `Apply to join the Learn.co accredited mentor roster. Your application is saved permanently and delivered directly to ${routedToEmail} for review.`}
@@ -199,7 +215,7 @@ export const MentorAccessPanel: React.FC<MentorAccessPanelProps> = ({
           <button
             type="button"
             onClick={onOpenPortal}
-            className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-lg hover:shadow-emerald-500/25 transition-all flex items-center gap-2 cursor-pointer shrink-0"
+            className="px-5 py-2.5 rounded-xl bg-[#6C5CE7] hover:bg-[#5B4BC4] text-white font-bold text-xs shadow-sm transition-all flex items-center gap-2 cursor-pointer shrink-0"
           >
             <span>Open Educator Portal</span>
             <ArrowRight className="w-4 h-4" />
@@ -214,7 +230,7 @@ export const MentorAccessPanel: React.FC<MentorAccessPanelProps> = ({
 
       {/* 3. Applicant's Submitted Application Status Tracker */}
       {!isLoadingMine && myApplications.length > 0 && (
-        <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-4">
+        <div className="p-6 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border border-[#C8BFEB] dark:border-[#232329] shadow-xs space-y-4">
           <div className="flex items-center justify-between gap-3">
             <div>
               <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
@@ -242,10 +258,10 @@ export const MentorAccessPanel: React.FC<MentorAccessPanelProps> = ({
                 key={app.id}
                 className={`p-4 rounded-xl border text-xs space-y-2 ${
                   app.status === 'APPROVED'
-                    ? 'bg-emerald-50/70 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-800/60'
+                    ? 'bg-[#DDF7ED] dark:bg-[#0D2E23] border-emerald-200 dark:border-[#1E6F54]'
                     : app.status === 'REJECTED'
-                    ? 'bg-rose-50/70 dark:bg-rose-950/20 border-rose-200 dark:border-rose-800/60'
-                    : 'bg-amber-50/70 dark:bg-amber-950/20 border-amber-200 dark:border-amber-800/60'
+                    ? 'bg-[#FFE0E2] dark:bg-[#361116] border-rose-200 dark:border-[#8F2833]'
+                    : 'bg-[#FFF0C7] dark:bg-[#2F2107] border-amber-200 dark:border-[#996B15]'
                 }`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -289,26 +305,35 @@ export const MentorAccessPanel: React.FC<MentorAccessPanelProps> = ({
       )}
 
       {/* 4. Formal Mentor Application Form */}
-      <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-6">
+      <div className="p-6 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border border-[#C8BFEB] dark:border-[#232329] shadow-xs space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-              <GraduationCap className="w-5 h-5 text-emerald-600" />
+            <h3 className="text-base font-bold text-[#191536] dark:text-[#F4F4F6] flex items-center gap-2">
+              <GraduationCap className="w-5 h-5 text-[#6C5CE7] dark:text-[#CCFF00]" />
               <span>Formal Mentor Application Form</span>
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+            <p className="text-xs text-[#48436E] dark:text-[#A1A1AA] mt-1">
               Complete your credentials below. Applications are stored in Firestore &amp; the Learn.co queue and require explicit approval from{' '}
-              <strong className="text-slate-700 dark:text-slate-300">{routedToEmail}</strong> before you can join as a mentor.
+              <strong className="text-[#191536] dark:text-[#F4F4F6]">{routedToEmail}</strong> before you can join as a mentor.
             </p>
           </div>
-          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-[11px] font-semibold text-slate-600 dark:text-slate-300 shrink-0">
-            <Mail className="w-3.5 h-3.5 text-emerald-500" />
+          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F3F0FF] dark:bg-[#16161C] border border-[#C8BFEB] dark:border-[#232329] text-[11px] font-semibold text-[#5B5882] dark:text-[#A1A1AA] shrink-0">
+            <Mail className="w-3.5 h-3.5 text-[#6C5CE7] dark:text-[#CCFF00]" />
             <span>Owner Approver: {routedToEmail}</span>
           </div>
         </div>
 
-        {mailRelayConfigured === false && !submitBanner && (
-          <div className="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200 text-xs flex items-start gap-2">
+        {isGuestSession && (
+          <div className="p-3.5 rounded-xl bg-[#F3F0FF] dark:bg-[#16161C] border border-[#A99DF5] dark:border-[#6A8500] text-[#191536] dark:text-[#F4F4F6] text-xs flex items-start gap-2">
+            <AlertCircle className="w-4 h-4 text-[#6C5CE7] dark:text-[#CCFF00] shrink-0 mt-0.5" />
+            <span>
+              <strong>Guest Mode Preview:</strong> You can inspect the mentor accreditation requirements and application fields here. Sign in or create an account when you are ready to submit an application for owner review.
+            </span>
+          </div>
+        )}
+
+        {!isGuestSession && mailRelayConfigured === false && !submitBanner && (
+          <div className="p-3.5 rounded-xl bg-amber-50 dark:bg-[#2F2107] border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200 text-xs flex items-start gap-2">
             <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
             <span>
               Notice: No server email relay (<code>RESEND_API_KEY</code>, <code>GMAIL_USER</code> + <code>GMAIL_APP_PASSWORD</code>, or <code>SMTP_URL</code>) is configured yet. Your application will still be saved in Firestore and the Owner Queue, and we will give you a one-click <strong>Send Copy via Email App</strong> button right after submission.
@@ -341,7 +366,7 @@ export const MentorAccessPanel: React.FC<MentorAccessPanelProps> = ({
         )}
 
         {submitError && (
-          <div className="p-4 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs font-semibold flex items-center gap-2">
+          <div className="p-4 rounded-xl bg-rose-50 dark:bg-[#361116] border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs font-semibold flex items-center gap-2">
             <AlertCircle className="w-4 h-4 shrink-0" />
             <span>{submitError}</span>
           </div>
@@ -469,13 +494,17 @@ export const MentorAccessPanel: React.FC<MentorAccessPanelProps> = ({
           </div>
 
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
-            <span className="text-[11px] text-slate-500 dark:text-slate-400">
-              Submitting as <strong>{user.email}</strong>
+            <span className="text-[11px] text-[#48436E] dark:text-[#A1A1AA]">
+              {isGuestSession ? (
+                <span>Guest Preview Mode — sign in to submit your application</span>
+              ) : (
+                <>Submitting as <strong>{user.email}</strong></>
+              )}
             </span>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-6 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold hover:bg-slate-800 dark:hover:bg-slate-100 transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm disabled:opacity-50"
+              className="px-6 py-2.5 rounded-xl bg-[#6C5CE7] hover:bg-[#5B4BC4] text-white text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm disabled:opacity-50"
             >
               <Send className="w-3.5 h-3.5" />
               <span>{isSubmitting ? 'Submitting Application...' : 'Submit Application to Owner'}</span>

@@ -32,21 +32,21 @@ export default function LandingSite({ authSlot, pwaInstallSlot, onOpenAuth, onEx
         <Mentorship />
         <FinalCta onLaunchApp={handleLaunchApp} />
         {authSlot ? (
-          <section id="auth-portal" className="border-t border-border/70 bg-card/30 py-20 lg:py-24">
+          <section id="auth-portal" className="border-t-2 border-border bg-[#0D0D12] py-20 lg:py-24">
             <div className="mx-auto max-w-5xl px-5 sm:px-6 lg:px-10">
               <div className="mb-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                 <div>
                   <div className="flex items-center gap-3">
-                    <span className="h-1.5 w-1.5 shrink-0 bg-primary" />
-                    <span className="micro text-muted-foreground">Workspace access</span>
+                    <span className="h-2 w-2 shrink-0 bg-primary" />
+                    <span className="micro font-bold text-muted-foreground">Workspace access</span>
                   </div>
-                  <h2 className="mt-4 font-display text-2xl font-semibold tracking-tight sm:text-3xl">
+                  <h2 className="mt-4 font-display text-2xl font-bold tracking-tight sm:text-3xl">
                     Start your first session — sign in or create a LearnCo account.
                   </h2>
                 </div>
                 {pwaInstallSlot ? <div className="shrink-0">{pwaInstallSlot}</div> : null}
               </div>
-              <div className="border border-border bg-[#FFFFFF] dark:bg-[#111114] text-[#2D2A4A] dark:text-[#F4F4F6] p-4 sm:p-8 shadow-sm">
+              <div className="border-2 border-border bg-[#FFFFFF] dark:bg-[#111114] text-[#191536] dark:text-[#FFFFFF] p-4 sm:p-8 shadow-[0_6px_0_#1D1D26]">
                 {authSlot}
               </div>
             </div>

@@ -351,29 +351,29 @@ export const SourceIntakePanel: React.FC<SourceIntakePanelProps> = ({
   return (
     <form onSubmit={handleSubmit} className="space-y-8">
       {/* 1. SOURCE INTAKE SELECTOR */}
-      <div className="p-6 rounded-2xl bg-white dark:bg-[#111114] border border-[#E3DFF5] dark:border-[#232329] space-y-5 shadow-xs">
+      <div className="p-6 rounded-2xl bg-white dark:bg-[#111114] border border-[#C8BFEB] dark:border-[#232329] space-y-5 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-base font-bold text-[#2D2A4A] dark:text-white flex items-center gap-2">
+            <h2 className="text-base font-bold text-[#191536] dark:text-white flex items-center gap-2">
               <span className="w-6 h-6 rounded-lg bg-[#6C5CE7] text-white flex items-center justify-center text-xs">
                 1
               </span>
               <span>Intake Source Material</span>
             </h2>
-            <p className="text-xs text-[#6B6890] dark:text-[#9D9BB8] mt-0.5">
+            <p className="text-xs text-[#48436E] dark:text-[#9D9BB8] mt-0.5">
               Upload documents, paste lecture notes, or scrape STEM articles to synthesize.
             </p>
           </div>
 
           {/* Intake Mode Switcher */}
-          <div className="flex bg-[#F7F5FF] dark:bg-[#16161C] p-1 rounded-xl border border-[#E3DFF5] dark:border-[#232329] overflow-x-auto max-w-full scrollbar-none w-full sm:w-auto">
+          <div className="flex bg-[#F3F0FF] dark:bg-[#16161C] p-1 rounded-xl border border-[#C8BFEB] dark:border-[#232329] overflow-x-auto max-w-full scrollbar-none w-full sm:w-auto">
             <button
               type="button"
               onClick={() => setSourceType('text')}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                 sourceType === 'text'
                   ? 'bg-white dark:bg-[#232329] text-[#6C5CE7] dark:text-[#CCFF00] shadow-xs'
-                  : 'text-[#6B6890] dark:text-[#9D9BB8] hover:text-[#2D2A4A] dark:hover:text-white'
+                  : 'text-[#48436E] dark:text-[#9D9BB8] hover:text-[#191536] dark:hover:text-white'
               }`}
             >
               <FileText className="w-3.5 h-3.5" />
@@ -386,7 +386,7 @@ export const SourceIntakePanel: React.FC<SourceIntakePanelProps> = ({
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                 sourceType === 'pdf'
                   ? 'bg-white dark:bg-[#232329] text-[#6C5CE7] dark:text-[#CCFF00] shadow-xs'
-                  : 'text-[#6B6890] dark:text-[#9D9BB8] hover:text-[#2D2A4A] dark:hover:text-white'
+                  : 'text-[#48436E] dark:text-[#9D9BB8] hover:text-[#191536] dark:hover:text-white'
               }`}
             >
               <UploadCloud className="w-3.5 h-3.5" />
@@ -399,7 +399,7 @@ export const SourceIntakePanel: React.FC<SourceIntakePanelProps> = ({
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                 sourceType === 'url'
                   ? 'bg-white dark:bg-[#232329] text-[#6C5CE7] dark:text-[#CCFF00] shadow-xs'
-                  : 'text-[#6B6890] dark:text-[#9D9BB8] hover:text-[#2D2A4A] dark:hover:text-white'
+                  : 'text-[#48436E] dark:text-[#9D9BB8] hover:text-[#191536] dark:hover:text-white'
               }`}
             >
               <Globe className="w-3.5 h-3.5" />
@@ -416,9 +416,9 @@ export const SourceIntakePanel: React.FC<SourceIntakePanelProps> = ({
               value={textContent}
               onChange={(e) => setTextContent(e.target.value)}
               placeholder="Paste raw lecture text, textbook excerpts, problem sets, or mathematical proofs..."
-              className="w-full p-4 rounded-xl border border-[#E3DFF5] dark:border-[#232329] bg-[#F7F5FF]/60 dark:bg-[#16161C] text-xs sm:text-sm text-[#2D2A4A] dark:text-white placeholder:text-[#6B6890] focus:outline-none focus:ring-2 focus:ring-[#6C5CE7]"
+              className="w-full p-4 rounded-xl border border-[#C8BFEB] dark:border-[#232329] bg-[#EAE5FC] dark:bg-[#16161C] text-xs sm:text-sm text-[#191536] dark:text-white placeholder:text-[#48436E] focus:outline-none focus:ring-2 focus:ring-[#6C5CE7]"
             />
-            <div className="flex items-center justify-between text-[11px] text-[#6B6890] dark:text-[#9D9BB8]">
+            <div className="flex items-center justify-between text-[11px] text-[#48436E] dark:text-[#9D9BB8]">
               <span>Supports LaTeX mathematical equations ($x^2$, $\nabla f$)</span>
               <span>{textContent.split(/\s+/).filter(Boolean).length} words</span>
             </div>
@@ -444,26 +444,26 @@ export const SourceIntakePanel: React.FC<SourceIntakePanelProps> = ({
                 className={`p-8 border-2 border-dashed rounded-2xl text-center cursor-pointer transition-all ${
                   isDragging
                     ? 'border-[#6C5CE7] bg-[#F3F0FF] dark:bg-[#1C1A2E]'
-                    : 'border-[#E3DFF5] dark:border-[#2E2D3D] hover:border-[#6C5CE7] hover:bg-[#F7F5FF] dark:hover:bg-[#16161C]'
+                    : 'border-[#C8BFEB] dark:border-[#2E2D3D] hover:border-[#6C5CE7] hover:bg-[#F3F0FF] dark:hover:bg-[#16161C]'
                 }`}
               >
                 <UploadCloud className="w-10 h-10 text-[#6C5CE7] dark:text-[#A594FF] mx-auto mb-2" />
-                <p className="text-sm font-bold text-[#2D2A4A] dark:text-white">
+                <p className="text-sm font-bold text-[#191536] dark:text-white">
                   Drop your PDF, TXT, Markdown, or CSV lecture notes here
                 </p>
-                <p className="text-xs text-[#6B6890] dark:text-[#9D9BB8] mt-1">
+                <p className="text-xs text-[#48436E] dark:text-[#9D9BB8] mt-1">
                   or click to browse from device (up to 7 MB)
                 </p>
               </div>
             ) : (
-              <div className="p-4 rounded-xl border border-[#6C5CE7]/30 bg-[#F3F0FF]/60 dark:bg-[#16161C] flex flex-wrap items-center justify-between gap-3">
+              <div className="p-4 rounded-xl border border-[#9D91DB] bg-[#EAE5FC] dark:bg-[#16161C] flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="p-2.5 bg-[#6C5CE7] text-white rounded-lg shrink-0">
                     <File className="w-5 h-5" />
                   </div>
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <h4 className="text-xs font-bold text-[#2D2A4A] dark:text-white truncate">
+                      <h4 className="text-xs font-bold text-[#191536] dark:text-white truncate">
                         {uploadedFile.name}
                       </h4>
                       {savedSourceId && (
@@ -472,7 +472,7 @@ export const SourceIntakePanel: React.FC<SourceIntakePanelProps> = ({
                         </Badge>
                       )}
                     </div>
-                    <p className="text-[11px] text-[#6B6890] dark:text-[#9D9BB8]">
+                    <p className="text-[11px] text-[#48436E] dark:text-[#9D9BB8]">
                       {(uploadedFile.size / 1024).toFixed(1)} KB • {savedSourceId ? 'Uploaded & ready for synthesis' : 'Ready to upload & synthesize'}
                     </p>
                   </div>
@@ -499,7 +499,7 @@ export const SourceIntakePanel: React.FC<SourceIntakePanelProps> = ({
                   <button
                     type="button"
                     onClick={() => { setUploadedFile(null); setSavedSourceId(null); onStorageStatus(''); if (fileInputRef.current) fileInputRef.current.value = ''; }}
-                    className="p-1.5 rounded-lg hover:bg-[#EDE9FE] dark:hover:bg-[#232329] text-[#6B6890]"
+                    className="p-1.5 rounded-lg hover:bg-[#EDE9FE] dark:hover:bg-[#232329] text-[#48436E]"
                     aria-label="Remove selected file"
                   >
                     <X className="w-4 h-4" />
@@ -518,17 +518,17 @@ export const SourceIntakePanel: React.FC<SourceIntakePanelProps> = ({
                 value={urlInput}
                 onChange={(e) => setUrlInput(e.target.value)}
                 placeholder="https://en.wikipedia.org/wiki/Euler%27s_formula or textbook URL..."
-                className="flex-1 p-3.5 rounded-xl border border-[#E3DFF5] dark:border-[#232329] bg-[#F7F5FF]/60 dark:bg-[#16161C] text-xs sm:text-sm text-[#2D2A4A] dark:text-white placeholder:text-[#6B6890] focus:outline-none focus:ring-2 focus:ring-[#6C5CE7]"
+                className="flex-1 p-3.5 rounded-xl border border-[#C8BFEB] dark:border-[#232329] bg-[#EAE5FC] dark:bg-[#16161C] text-xs sm:text-sm text-[#191536] dark:text-white placeholder:text-[#48436E] focus:outline-none focus:ring-2 focus:ring-[#6C5CE7]"
               />
             </div>
-            <p className="text-[11px] text-[#6B6890] dark:text-[#9D9BB8]">
+            <p className="text-[11px] text-[#48436E] dark:text-[#9D9BB8]">
               The AI Engine cleans HTML boilerplate, strips ads, and extracts core principles.
             </p>
           </div>
         )}
 
         {intakeError && (
-          <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 flex flex-wrap items-center justify-between gap-2">
+          <div className="p-3 rounded-xl bg-rose-50 dark:bg-[#361116] border border-rose-200 dark:border-[#8F2833] flex flex-wrap items-center justify-between gap-2">
             <p role="alert" className="text-xs text-rose-700 dark:text-rose-200 font-semibold">
               {intakeError}
             </p>
@@ -546,9 +546,9 @@ export const SourceIntakePanel: React.FC<SourceIntakePanelProps> = ({
         )}
 
         {/* Resource Title & Domain Config */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-[#E3DFF5] dark:border-[#232329]">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-[#C8BFEB] dark:border-[#232329]">
           <div className="sm:col-span-1 space-y-1">
-            <label className="text-xs font-bold text-[#2D2A4A] dark:text-[#D4D2E8]">
+            <label className="text-xs font-bold text-[#191536] dark:text-[#D4D2E8]">
               Artifact Title
             </label>
             <input
@@ -556,18 +556,18 @@ export const SourceIntakePanel: React.FC<SourceIntakePanelProps> = ({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g. Lagrangian Mechanics Mastery"
-              className="w-full p-2.5 rounded-lg border border-[#E3DFF5] dark:border-[#232329] bg-[#F7F5FF]/60 dark:bg-[#16161C] text-xs text-[#2D2A4A] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#6C5CE7]"
+              className="w-full p-2.5 rounded-lg border border-[#C8BFEB] dark:border-[#232329] bg-[#EAE5FC] dark:bg-[#16161C] text-xs text-[#191536] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#6C5CE7]"
             />
           </div>
 
           <div className="space-y-1">
-            <label className="text-xs font-bold text-[#2D2A4A] dark:text-[#D4D2E8]">
+            <label className="text-xs font-bold text-[#191536] dark:text-[#D4D2E8]">
               Subject Pillar
             </label>
             <select
               value={subjectId}
               onChange={(e) => setSubjectId(e.target.value as SubjectId)}
-              className="w-full p-2.5 rounded-lg border border-[#E3DFF5] dark:border-[#232329] bg-[#F7F5FF]/60 dark:bg-[#16161C] text-xs text-[#2D2A4A] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#6C5CE7] font-semibold"
+              className="w-full p-2.5 rounded-lg border border-[#C8BFEB] dark:border-[#232329] bg-[#EAE5FC] dark:bg-[#16161C] text-xs text-[#191536] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#6C5CE7] font-semibold"
             >
               <option value="math">Mathematics (Pure & Applied)</option>
               <option value="physics">Physics & Mechanics</option>
@@ -578,13 +578,13 @@ export const SourceIntakePanel: React.FC<SourceIntakePanelProps> = ({
           </div>
 
           <div className="space-y-1">
-            <label className="text-xs font-bold text-[#2D2A4A] dark:text-[#D4D2E8]">
+            <label className="text-xs font-bold text-[#191536] dark:text-[#D4D2E8]">
               Target Difficulty
             </label>
             <select
               value={difficulty}
               onChange={(e) => setDifficulty(e.target.value as DifficultyLevel)}
-              className="w-full p-2.5 rounded-lg border border-[#E3DFF5] dark:border-[#232329] bg-[#F7F5FF]/60 dark:bg-[#16161C] text-xs text-[#2D2A4A] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#6C5CE7] font-semibold"
+              className="w-full p-2.5 rounded-lg border border-[#C8BFEB] dark:border-[#232329] bg-[#EAE5FC] dark:bg-[#16161C] text-xs text-[#191536] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#6C5CE7] font-semibold"
             >
               <option value="easy">Introductory / Foundational</option>
               <option value="medium">Intermediate Undergraduate</option>
@@ -595,15 +595,15 @@ export const SourceIntakePanel: React.FC<SourceIntakePanelProps> = ({
       </div>
 
       {/* 2. TARGET SYNTHESIS ARTIFACT PICKER (8 Types) */}
-      <div className="p-6 rounded-2xl bg-white dark:bg-[#111114] border border-[#E3DFF5] dark:border-[#232329] space-y-5 shadow-xs">
+      <div className="p-6 rounded-2xl bg-white dark:bg-[#111114] border border-[#C8BFEB] dark:border-[#232329] space-y-5 shadow-xs">
         <div>
-          <h2 className="text-base font-bold text-[#2D2A4A] dark:text-white flex items-center gap-2">
+          <h2 className="text-base font-bold text-[#191536] dark:text-white flex items-center gap-2">
             <span className="w-6 h-6 rounded-lg bg-[#6C5CE7] text-white flex items-center justify-center text-xs">
               2
             </span>
             <span>Select Output Pedagogical Format</span>
           </h2>
-          <p className="text-xs text-[#6B6890] dark:text-[#9D9BB8] mt-0.5">
+          <p className="text-xs text-[#48436E] dark:text-[#9D9BB8] mt-0.5">
             Choose how you want this knowledge structured for active retention.
           </p>
         </div>
@@ -617,32 +617,32 @@ export const SourceIntakePanel: React.FC<SourceIntakePanelProps> = ({
                 onClick={() => setSelectedResourceType(item.type)}
                 className={`p-4 rounded-xl border transition-all cursor-pointer flex flex-col justify-between space-y-3 ${
                   isSelected
-                    ? 'border-[#6C5CE7] bg-[#F3F0FF] dark:bg-[#1C1A2E] ring-2 ring-[#6C5CE7]/20 shadow-xs'
-                    : 'border-[#E3DFF5] dark:border-[#232329] bg-white dark:bg-[#16161C] hover:border-[#6C5CE7]/60'
+                    ? 'border-[#6C5CE7] bg-[#F3F0FF] dark:bg-[#1C1A2E] ring-2 ring-[#6C5CE7] shadow-xs'
+                    : 'border-[#C8BFEB] dark:border-[#232329] bg-white dark:bg-[#16161C] hover:border-[#6C5CE7]'
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <div className="p-2 rounded-lg bg-[#F7F5FF] dark:bg-[#111114]">
+                  <div className="p-2 rounded-lg bg-[#F3F0FF] dark:bg-[#111114]">
                     {item.icon}
                   </div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#6B6890] dark:text-[#9D9BB8]">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#48436E] dark:text-[#9D9BB8]">
                     {item.badge}
                   </span>
                 </div>
 
                 <div>
-                  <h3 className="text-xs sm:text-sm font-bold text-[#2D2A4A] dark:text-white">
+                  <h3 className="text-xs sm:text-sm font-bold text-[#191536] dark:text-white">
                     {item.name}
                   </h3>
-                  <p className="text-[11px] text-[#6B6890] dark:text-[#9D9BB8] mt-1 line-clamp-2">
+                  <p className="text-[11px] text-[#48436E] dark:text-[#9D9BB8] mt-1 line-clamp-2">
                     {item.desc}
                   </p>
                 </div>
 
-                <div className="pt-2 border-t border-[#E3DFF5] dark:border-[#232329] flex items-center justify-between text-[11px]">
+                <div className="pt-2 border-t border-[#C8BFEB] dark:border-[#232329] flex items-center justify-between text-[11px]">
                   <span
                     className={`font-bold ${
-                      isSelected ? 'text-[#6C5CE7] dark:text-[#CCFF00]' : 'text-[#6B6890] dark:text-[#9D9BB8]'
+                      isSelected ? 'text-[#6C5CE7] dark:text-[#CCFF00]' : 'text-[#48436E] dark:text-[#9D9BB8]'
                     }`}
                   >
                     {isSelected ? 'Selected' : 'Select'}
@@ -659,22 +659,22 @@ export const SourceIntakePanel: React.FC<SourceIntakePanelProps> = ({
           <button
             type="button"
             onClick={() => setShowAdvanced(!showAdvanced)}
-            className="flex items-center gap-1.5 text-xs font-bold text-[#6B6890] dark:text-[#9D9BB8] hover:text-[#6C5CE7] cursor-pointer"
+            className="flex items-center gap-1.5 text-xs font-bold text-[#48436E] dark:text-[#9D9BB8] hover:text-[#6C5CE7] cursor-pointer"
           >
             <span>Advanced Pedagogical Parameters</span>
             {showAdvanced ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
           </button>
 
           {showAdvanced && (
-            <div className="mt-3 p-4 rounded-xl bg-[#F7F5FF] dark:bg-[#16161C] border border-[#E3DFF5] dark:border-[#232329] grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs animate-in fade-in duration-150">
+            <div className="mt-3 p-4 rounded-xl bg-[#F3F0FF] dark:bg-[#16161C] border border-[#C8BFEB] dark:border-[#232329] grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs animate-in fade-in duration-150">
               <div>
-                <label className="font-bold text-[#2D2A4A] dark:text-[#D4D2E8] block mb-1">
+                <label className="font-bold text-[#191536] dark:text-[#D4D2E8] block mb-1">
                   Analytical Rigor
                 </label>
                 <select
                   value={depthLevel}
                   onChange={(e) => setDepthLevel(e.target.value as any)}
-                  className="w-full p-2 rounded-lg border border-[#E3DFF5] dark:border-[#232329] bg-white dark:bg-[#111114] text-xs font-semibold text-[#2D2A4A] dark:text-white"
+                  className="w-full p-2 rounded-lg border border-[#C8BFEB] dark:border-[#232329] bg-white dark:bg-[#111114] text-xs font-semibold text-[#191536] dark:text-white"
                 >
                   <option value="simplified">Simplified / Intuitive</option>
                   <option value="standard">Standard Undergraduate</option>
@@ -688,9 +688,9 @@ export const SourceIntakePanel: React.FC<SourceIntakePanelProps> = ({
                   id="includeFormulas"
                   checked={includeFormulas}
                   onChange={(e) => setIncludeFormulas(e.target.checked)}
-                  className="rounded border-[#E3DFF5] text-[#6C5CE7] focus:ring-[#6C5CE7]"
+                  className="rounded border-[#C8BFEB] text-[#6C5CE7] focus:ring-[#6C5CE7]"
                 />
-                <label htmlFor="includeFormulas" className="font-semibold text-[#2D2A4A] dark:text-[#D4D2E8]">
+                <label htmlFor="includeFormulas" className="font-semibold text-[#191536] dark:text-[#D4D2E8]">
                   Force LaTeX Equation Derivations
                 </label>
               </div>
@@ -701,9 +701,9 @@ export const SourceIntakePanel: React.FC<SourceIntakePanelProps> = ({
                   id="includeBloomTaxonomy"
                   checked={includeBloomTaxonomy}
                   onChange={(e) => setIncludeBloomTaxonomy(e.target.checked)}
-                  className="rounded border-[#E3DFF5] text-[#6C5CE7] focus:ring-[#6C5CE7]"
+                  className="rounded border-[#C8BFEB] text-[#6C5CE7] focus:ring-[#6C5CE7]"
                 />
-                <label htmlFor="includeBloomTaxonomy" className="font-semibold text-[#2D2A4A] dark:text-[#D4D2E8]">
+                <label htmlFor="includeBloomTaxonomy" className="font-semibold text-[#191536] dark:text-[#D4D2E8]">
                   Tag Bloom Taxonomy Cognitive Levels
                 </label>
               </div>

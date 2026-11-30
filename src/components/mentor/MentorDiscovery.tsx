@@ -85,7 +85,7 @@ export const MentorDiscovery: React.FC<MentorDiscoveryProps> = ({
     <div className="space-y-6 animate-in fade-in duration-200">
       {/* Top Banner with AI Match Recommendations */}
       {recommendations.length > 0 && (
-        <div className="p-5 rounded-2xl bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-indigo-500/10 border border-emerald-500/20 space-y-4">
+        <div className="p-5 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-500 to-indigo-500 border border-[#34B88A] space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <div className="p-2 rounded-xl bg-emerald-500 text-white shadow-xs">
@@ -119,7 +119,7 @@ export const MentorDiscovery: React.FC<MentorDiscoveryProps> = ({
 
       {/* Pending Requests Alert if any exist */}
       {pendingRequests.length > 0 && (
-        <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/20 space-y-2">
+        <div className="p-4 rounded-xl bg-[#FFF0C7] border border-[#E5A93B] space-y-2">
           <div className="flex items-center gap-2 text-xs font-bold text-amber-700 dark:text-amber-300">
             <Clock className="w-4 h-4" />
             <span>You have {pendingRequests.length} pending mentorship application(s)</span>
@@ -128,14 +128,14 @@ export const MentorDiscovery: React.FC<MentorDiscoveryProps> = ({
             {pendingRequests.map((req) => (
               <div
                 key={req.id}
-                className="flex items-center justify-between text-xs p-2.5 rounded-lg bg-white dark:bg-slate-800 border border-amber-200 dark:border-amber-900/40"
+                className="flex items-center justify-between text-xs p-2.5 rounded-lg bg-white dark:bg-slate-800 border border-amber-200 dark:border-[#996B15]"
               >
                 <div>
                   <span className="font-bold text-slate-800 dark:text-slate-200">{req.mentorName}</span>
                   <span className="text-slate-500 text-[11px] ml-2">({req.subjectId.toUpperCase()} • {req.targetTrack})</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] bg-amber-500/10 text-amber-600 font-bold px-2 py-0.5 rounded-full">
+                  <span className="text-[10px] bg-[#FFF0C7] text-amber-600 font-bold px-2 py-0.5 rounded-full">
                     Under Review
                   </span>
                   <button
@@ -162,7 +162,7 @@ export const MentorDiscovery: React.FC<MentorDiscoveryProps> = ({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search mentors by name, research topic, university, or concept..."
-              className="w-full text-xs pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
+              className="w-full text-xs pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-[#18181F] border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500"
             />
           </div>
 
@@ -218,7 +218,7 @@ export const MentorDiscovery: React.FC<MentorDiscoveryProps> = ({
         </div>
 
         {sortedMentors.length === 0 ? (
-          <div className="p-12 text-center text-slate-400 bg-slate-50 dark:bg-slate-800/30 rounded-2xl border border-slate-200 dark:border-slate-800">
+          <div className="p-12 text-center text-slate-400 bg-slate-50 dark:bg-[#18181F] rounded-2xl border border-slate-200 dark:border-slate-800">
             <GraduationCap className="w-12 h-12 stroke-1 mx-auto mb-2 text-slate-300 dark:text-slate-600" />
             <p className="text-sm font-bold text-slate-700 dark:text-slate-300">No mentors match your filters</p>
             <p className="text-xs text-slate-400 mt-1">Try clearing search filters or selecting another subject.</p>

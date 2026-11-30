@@ -104,15 +104,15 @@ export const PrivacySettingsModal: React.FC<PrivacySettingsModalProps> = ({
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#2D2A4A]/80 dark:bg-[#100E1C]/90 animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#16132A] dark:bg-[#050507] animate-in fade-in duration-200">
       <div
         id="modal-privacy-settings"
-        className="bg-[#FFFFFF] dark:bg-[#2A2647] border border-[#E3DFF5] dark:border-[#3D3861] rounded-3xl w-full max-w-xl max-h-[85vh] flex flex-col shadow-[0_12px_36px_rgba(45,42,74,0.18)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.6)] overflow-hidden animate-in zoom-in-95"
+        className="bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] rounded-3xl w-full max-w-xl max-h-[85vh] flex flex-col shadow-[0_6px_0_#C4B9EE] dark:shadow-[0_6px_0_#252530] overflow-hidden animate-in zoom-in-95"
       >
         {/* Header */}
-        <div className="p-4 sm:p-6 border-b border-slate-100 dark:border-slate-800 flex items-start justify-between gap-4 bg-slate-50/50 dark:bg-slate-800/30">
+        <div className="p-4 sm:p-6 border-b border-slate-100 dark:border-slate-800 flex items-start justify-between gap-4 bg-[#F3F0FF] dark:bg-[#18181F]">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+            <div className="p-2.5 rounded-xl bg-[#DDF7ED] text-emerald-600 dark:text-emerald-400">
               <ShieldCheck className="w-6 h-6" />
             </div>
             <div>
@@ -136,7 +136,7 @@ export const PrivacySettingsModal: React.FC<PrivacySettingsModalProps> = ({
 
         {/* Body Toggles */}
         <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
-          <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/50 text-xs text-slate-600 dark:text-slate-300 flex items-start gap-2.5">
+          <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#18181F] border border-[#C8BFEB] dark:border-[#2C2C38] text-xs text-slate-600 dark:text-slate-300 flex items-start gap-2.5">
             <Lock className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
             <span>
               You maintain full sovereignty over your learning data. Changing permissions takes effect immediately and restricts what {mentorName} can access during sessions.
@@ -150,10 +150,10 @@ export const PrivacySettingsModal: React.FC<PrivacySettingsModalProps> = ({
                 <div
                   key={opt.key}
                   id={`privacy-row-${opt.key}`}
-                  className={`p-3.5 rounded-xl border transition-all flex items-start justify-between gap-3 ${
+                  className={`p-3.5 rounded-xl border-2 transition-all flex items-start justify-between gap-3 ${
                     enabled
-                      ? 'bg-emerald-500/5 border-emerald-500/20 dark:bg-emerald-950/10'
-                      : 'bg-white dark:bg-slate-800/40 border-slate-200/80 dark:border-slate-800 opacity-80'
+                      ? 'bg-[#DDF7ED] border-[#34B88A] dark:bg-[#0D2E23]'
+                      : 'bg-[#F3F0FF] dark:bg-[#18181F] border-[#C8BFEB] dark:border-[#2C2C38]'
                   }`}
                 >
                   <div className="space-y-1">
@@ -162,11 +162,11 @@ export const PrivacySettingsModal: React.FC<PrivacySettingsModalProps> = ({
                         {opt.title}
                       </span>
                       {opt.isSensitive ? (
-                        <span className="text-[10px] bg-rose-500/10 text-rose-600 dark:text-rose-400 font-semibold px-1.5 py-0.2 rounded">
+                        <span className="text-[10px] bg-[#FFE0E2] text-rose-600 dark:text-rose-400 font-semibold px-1.5 py-0.2 rounded">
                           Strictly Private
                         </span>
                       ) : (
-                        <span className="text-[10px] bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-semibold px-1.5 py-0.2 rounded">
+                        <span className="text-[10px] bg-[#DDF7ED] text-emerald-600 dark:text-emerald-400 font-semibold px-1.5 py-0.2 rounded">
                           Learning Insight
                         </span>
                       )}
@@ -180,7 +180,7 @@ export const PrivacySettingsModal: React.FC<PrivacySettingsModalProps> = ({
                     type="button"
                     id={`toggle-${opt.key}`}
                     onClick={() => handleToggle(opt.key)}
-                    className={`shrink-0 relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500/30 ${
+                    className={`shrink-0 relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500 ${
                       enabled ? 'bg-emerald-600' : 'bg-slate-300 dark:bg-slate-700'
                     }`}
                   >
@@ -197,7 +197,7 @@ export const PrivacySettingsModal: React.FC<PrivacySettingsModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="p-4 sm:p-6 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 flex items-center justify-between">
+        <div className="p-4 sm:p-6 border-t border-slate-100 dark:border-slate-800 bg-[#F3F0FF] dark:bg-[#18181F] flex items-center justify-between">
           <Button
             id="btn-cancel-privacy"
             variant="outline"

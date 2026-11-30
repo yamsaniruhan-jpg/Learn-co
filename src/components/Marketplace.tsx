@@ -543,16 +543,16 @@ export default function Marketplace() {
 
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-4xl font-black text-[#2D2A4A] dark:text-[#F1EFFF] font-display flex items-center gap-3">
+          <h1 className="text-2xl sm:text-4xl font-black text-[#191536] dark:text-[#FFFFFF] font-display flex items-center gap-3">
             <Sparkles className="w-8 h-8 text-[#6C5CE7]" />
             Course Marketplace
           </h1>
-          <p className="text-sm sm:text-base text-[#6B6890] dark:text-[#B4B0D5] mt-1">
+          <p className="text-sm sm:text-base text-[#48436E] dark:text-[#B8B8C6] mt-1">
             Interactive STEM masterclasses with structured lessons, formula breakdowns, and live concept checks.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5 text-xs font-bold">
-          <span className="px-3 py-2 rounded-xl bg-[#F0EDFA] dark:bg-[#2A2647] border border-[#E3DFF5] dark:border-[#3D3861] text-[#6B6890] dark:text-[#B4B0D5] tabular-nums">
+          <span className="px-3 py-2 rounded-xl bg-[#EAE5FC] dark:bg-[#111114] border border-[#C8BFEB] dark:border-[#2C2C38] text-[#48436E] dark:text-[#B8B8C6] tabular-nums">
             {courses.length} Course{courses.length === 1 ? '' : 's'}{catalogSource === 'sample' ? ' (sample)' : ''}
           </span>
           {isAuthenticated && (
@@ -569,23 +569,23 @@ export default function Marketplace() {
       </div>
 
       {catalogSource === 'sample' && (
-        <div role="status" className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-200">
+        <div role="status" className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-[#2F2107] dark:text-amber-200">
           Showing sample courses while the live catalog is unavailable. Names, ratings and enrollment counts are illustrative.
         </div>
       )}
 
       {/* Search Bar & Filters */}
-      <div className="bg-white dark:bg-[#2A2647] p-4 sm:p-6 rounded-3xl border border-[#E3DFF5] dark:border-[#3D3861] shadow-sm space-y-4">
+      <div className="bg-white dark:bg-[#111114] p-4 sm:p-6 rounded-3xl border border-[#C8BFEB] dark:border-[#2C2C38] shadow-sm space-y-4">
         <div className="flex flex-col sm:flex-row gap-3">
           <div className="relative flex-1">
-            <Search className="absolute left-4 top-3.5 w-5 h-5 text-[#8E8BAF]" />
+            <Search className="absolute left-4 top-3.5 w-5 h-5 text-[#5F5A88]" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && search()}
               placeholder="Search courses by title, topic, instructor, or skill..."
-              className="w-full pl-12 pr-4 border border-[#E3DFF5] dark:border-[#3D3861] rounded-2xl py-3 focus:ring-2 focus:ring-[#6C5CE7] focus:outline-none bg-white dark:bg-[#1E1B33] text-[#2D2A4A] dark:text-[#F1EFFF] placeholder:text-[#8E8BAF] text-sm font-medium"
+              className="w-full pl-12 pr-4 border border-[#C8BFEB] dark:border-[#2C2C38] rounded-2xl py-3 focus:ring-2 focus:ring-[#6C5CE7] focus:outline-none bg-white dark:bg-[#18181F] text-[#191536] dark:text-[#FFFFFF] placeholder:text-[#5F5A88] text-sm font-medium"
             />
           </div>
           <button
@@ -598,15 +598,15 @@ export default function Marketplace() {
           </button>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-[#E3DFF5] dark:border-[#3D3861]">
-          <div className="flex items-center gap-2 text-xs font-bold text-[#6B6890] dark:text-[#B4B0D5]">
+        <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-[#C8BFEB] dark:border-[#2C2C38]">
+          <div className="flex items-center gap-2 text-xs font-bold text-[#48436E] dark:text-[#B8B8C6]">
             <Filter className="w-3.5 h-3.5" />
             <span>Filters:</span>
           </div>
           <select
             value={subject}
             onChange={(e) => setSubject(e.target.value)}
-            className="min-h-[40px] border border-[#E3DFF5] dark:border-[#3D3861] rounded-xl px-3 py-2 text-xs font-semibold bg-white dark:bg-[#1E1B33] text-[#2D2A4A] dark:text-[#F1EFFF] cursor-pointer"
+            className="min-h-[40px] border border-[#C8BFEB] dark:border-[#2C2C38] rounded-xl px-3 py-2 text-xs font-semibold bg-white dark:bg-[#18181F] text-[#191536] dark:text-[#FFFFFF] cursor-pointer"
           >
             <option value="">All Subjects</option>
             {SUBJECTS.map((s) => (
@@ -618,7 +618,7 @@ export default function Marketplace() {
           <select
             value={difficulty}
             onChange={(e) => setDifficulty(e.target.value)}
-            className="min-h-[40px] border border-[#E3DFF5] dark:border-[#3D3861] rounded-xl px-3 py-2 text-xs font-semibold bg-white dark:bg-[#1E1B33] text-[#2D2A4A] dark:text-[#F1EFFF] cursor-pointer"
+            className="min-h-[40px] border border-[#C8BFEB] dark:border-[#2C2C38] rounded-xl px-3 py-2 text-xs font-semibold bg-white dark:bg-[#18181F] text-[#191536] dark:text-[#FFFFFF] cursor-pointer"
           >
             <option value="">All Levels</option>
             {DIFFICULTIES.map((d) => (
@@ -634,7 +634,7 @@ export default function Marketplace() {
               className={`min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
                 onlyEnrolled
                   ? 'bg-[#6C5CE7] border-[#6C5CE7] text-white'
-                  : 'bg-[#F7F5FF] dark:bg-[#1E1B33] border-[#E3DFF5] dark:border-[#3D3861] text-[#6B6890] dark:text-[#B4B0D5]'
+                  : 'bg-[#F3F0FF] dark:bg-[#18181F] border-[#C8BFEB] dark:border-[#2C2C38] text-[#48436E] dark:text-[#B8B8C6]'
               }`}
             >
               My Enrolled ({Object.values(enrolledCourses).filter(Boolean).length})
@@ -657,7 +657,7 @@ export default function Marketplace() {
           <select
             value={sort}
             onChange={(e) => setSort(e.target.value)}
-            className="min-h-[40px] border border-[#E3DFF5] dark:border-[#3D3861] rounded-xl px-3 py-2 text-xs font-semibold bg-white dark:bg-[#1E1B33] text-[#2D2A4A] dark:text-[#F1EFFF] cursor-pointer ml-auto"
+            className="min-h-[40px] border border-[#C8BFEB] dark:border-[#2C2C38] rounded-xl px-3 py-2 text-xs font-semibold bg-white dark:bg-[#18181F] text-[#191536] dark:text-[#FFFFFF] cursor-pointer ml-auto"
           >
             <option value="newest">Newest First</option>
             <option value="popular">Most Popular</option>
@@ -670,11 +670,11 @@ export default function Marketplace() {
       {loading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="h-80 rounded-3xl bg-white dark:bg-[#2A2647] border border-[#E3DFF5] dark:border-[#3D3861] p-5 flex flex-col justify-between">
-              <div className="h-36 rounded-2xl bg-[#F0EDFA] dark:bg-[#1E1B33]" />
+            <div key={i} className="h-80 rounded-3xl bg-white dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] p-5 flex flex-col justify-between">
+              <div className="h-36 rounded-2xl bg-[#EAE5FC] dark:bg-[#18181F]" />
               <div className="space-y-2">
-                <div className="h-4 w-2/3 rounded bg-[#F0EDFA] dark:bg-[#1E1B33]" />
-                <div className="h-3 w-full rounded bg-[#F7F5FF] dark:bg-[#1E1B33]" />
+                <div className="h-4 w-2/3 rounded bg-[#EAE5FC] dark:bg-[#18181F]" />
+                <div className="h-3 w-full rounded bg-[#F3F0FF] dark:bg-[#18181F]" />
               </div>
             </div>
           ))}
@@ -695,11 +695,11 @@ export default function Marketplace() {
             />
           ))}
           {displayedCourses.length === 0 && (
-            <div className="col-span-full text-center py-20 rounded-3xl bg-white dark:bg-[#2A2647] border border-[#E3DFF5] dark:border-[#3D3861] p-8 space-y-2">
-              <p className="text-base font-bold text-[#2D2A4A] dark:text-[#F1EFFF]">
+            <div className="col-span-full text-center py-20 rounded-3xl bg-white dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] p-8 space-y-2">
+              <p className="text-base font-bold text-[#191536] dark:text-[#FFFFFF]">
                 {onlyEnrolled ? 'You have not enrolled in any courses yet' : 'No courses found'}
               </p>
-              <p className="text-xs text-[#6B6890] dark:text-[#B4B0D5]">
+              <p className="text-xs text-[#48436E] dark:text-[#B8B8C6]">
                 {onlyEnrolled
                   ? 'Clear "My Enrolled" to browse and launch free interactive STEM masterclasses.'
                   : 'Try adjusting your search query or subject filters.'}
@@ -711,29 +711,29 @@ export default function Marketplace() {
 
       {/* Course Details Modal */}
       {selectedCourse && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 animate-in fade-in">
-          <div className="w-full max-w-2xl rounded-3xl bg-white dark:bg-[#2A2647] p-6 sm:p-8 shadow-2xl border border-[#E3DFF5] dark:border-[#3D3861] space-y-6 max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#16132A] p-4 animate-in fade-in">
+          <div className="w-full max-w-2xl rounded-3xl bg-white dark:bg-[#111114] p-6 sm:p-8 shadow-2xl border border-[#C8BFEB] dark:border-[#2C2C38] space-y-6 max-h-[90vh] overflow-y-auto">
             <div className="flex items-start justify-between">
               <div>
                 <div className="flex items-center gap-2 mb-2">
-                  <span className="text-xs font-bold bg-[#F0EDFA] dark:bg-[#1E1B33] text-[#6C5CE7] dark:text-[#8577ED] px-3 py-1 rounded-full uppercase tracking-wider">
+                  <span className="text-xs font-bold bg-[#EAE5FC] dark:bg-[#18181F] text-[#6C5CE7] dark:text-[#8577ED] px-3 py-1 rounded-full uppercase tracking-wider">
                     {selectedCourse.subject || 'General'}
                   </span>
-                  <span className="text-xs font-semibold text-[#6B6890] dark:text-[#B4B0D5] capitalize">
+                  <span className="text-xs font-semibold text-[#48436E] dark:text-[#B8B8C6] capitalize">
                     {selectedCourse.difficulty || 'Beginner'}
                   </span>
                 </div>
-                <h2 className="text-xl sm:text-2xl font-black text-[#2D2A4A] dark:text-[#F1EFFF]">
+                <h2 className="text-xl sm:text-2xl font-black text-[#191536] dark:text-[#FFFFFF]">
                   {selectedCourse.title}
                 </h2>
-                <p className="text-xs text-[#6B6890] dark:text-[#B4B0D5] mt-1">
-                  Created by <strong className="text-[#2D2A4A] dark:text-white">{selectedCourse.creatorName || 'Expert Faculty'}</strong>
+                <p className="text-xs text-[#48436E] dark:text-[#B8B8C6] mt-1">
+                  Created by <strong className="text-[#191536] dark:text-white">{selectedCourse.creatorName || 'Expert Faculty'}</strong>
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setSelectedCourse(null)}
-                className="p-2 rounded-xl text-[#6B6890] hover:bg-[#F7F5FF] dark:hover:bg-[#1E1B33] transition-colors cursor-pointer"
+                className="p-2 rounded-xl text-[#48436E] hover:bg-[#F3F0FF] dark:hover:bg-[#18181F] transition-colors cursor-pointer"
                 aria-label="Close course overview"
               >
                 <X className="w-6 h-6" />
@@ -741,21 +741,21 @@ export default function Marketplace() {
             </div>
 
             {selectedCourse.thumbnailUrl && (
-              <div className="h-44 w-full rounded-2xl overflow-hidden border border-[#E3DFF5] dark:border-[#3D3861]">
+              <div className="h-44 w-full rounded-2xl overflow-hidden border border-[#C8BFEB] dark:border-[#2C2C38]">
                 <img src={selectedCourse.thumbnailUrl} alt={selectedCourse.title} className="w-full h-full object-cover" />
               </div>
             )}
 
             <div className="space-y-2">
-              <h4 className="text-xs font-black text-[#6B6890] dark:text-[#B4B0D5] uppercase tracking-wider">About Course</h4>
-              <p className="text-sm text-[#2D2A4A] dark:text-[#F1EFFF] leading-relaxed">
+              <h4 className="text-xs font-black text-[#48436E] dark:text-[#B8B8C6] uppercase tracking-wider">About Course</h4>
+              <p className="text-sm text-[#191536] dark:text-[#FFFFFF] leading-relaxed">
                 {selectedCourse.description}
               </p>
             </div>
 
             {selectedCourse.lessons && selectedCourse.lessons.length > 0 && (
               <div className="space-y-2">
-                <h4 className="text-xs font-black text-[#6B6890] dark:text-[#B4B0D5] uppercase tracking-wider flex items-center gap-1.5">
+                <h4 className="text-xs font-black text-[#48436E] dark:text-[#B8B8C6] uppercase tracking-wider flex items-center gap-1.5">
                   <ListChecks className="w-4 h-4 text-[#6C5CE7]" />
                   <span>Interactive Lessons ({selectedCourse.lessons.length})</span>
                 </h4>
@@ -765,7 +765,7 @@ export default function Marketplace() {
                     return (
                       <div
                         key={lesson.id || idx}
-                        className="p-3 rounded-xl bg-[#F7F5FF] dark:bg-[#1E1B33] border border-[#E3DFF5] dark:border-[#3D3861] text-xs font-semibold text-[#2D2A4A] dark:text-[#F1EFFF] flex items-center justify-between gap-2"
+                        className="p-3 rounded-xl bg-[#F3F0FF] dark:bg-[#18181F] border border-[#C8BFEB] dark:border-[#2C2C38] text-xs font-semibold text-[#191536] dark:text-[#FFFFFF] flex items-center justify-between gap-2"
                       >
                         <div className="flex items-center gap-2 min-w-0">
                           <span
@@ -777,7 +777,7 @@ export default function Marketplace() {
                           </span>
                           <span className="truncate">{lesson.title}</span>
                         </div>
-                        <span className="text-[10px] text-[#6B6890] dark:text-[#B4B0D5] shrink-0 tabular-nums">
+                        <span className="text-[10px] text-[#48436E] dark:text-[#B8B8C6] shrink-0 tabular-nums">
                           {lesson.durationMinutes || 25}m
                         </span>
                       </div>
@@ -787,49 +787,49 @@ export default function Marketplace() {
               </div>
             )}
 
-            <div className="grid grid-cols-3 gap-4 py-4 border-y border-[#E3DFF5] dark:border-[#3D3861] text-center tabular-nums">
+            <div className="grid grid-cols-3 gap-4 py-4 border-y border-[#C8BFEB] dark:border-[#2C2C38] text-center tabular-nums">
               <div>
-                <p className="text-[10px] uppercase font-black text-[#6B6890] dark:text-[#B4B0D5]">Lessons</p>
-                <p className="text-lg font-black text-[#2D2A4A] dark:text-[#F1EFFF] mt-0.5">
+                <p className="text-[10px] uppercase font-black text-[#48436E] dark:text-[#B8B8C6]">Lessons</p>
+                <p className="text-lg font-black text-[#191536] dark:text-[#FFFFFF] mt-0.5">
                   {selectedCourse.lessons?.length || selectedCourse.totalLessons || 4}
                 </p>
               </div>
               <div>
-                <p className="text-[10px] uppercase font-black text-[#6B6890] dark:text-[#B4B0D5]">Est. Effort</p>
-                <p className="text-lg font-black text-[#2D2A4A] dark:text-[#F1EFFF] mt-0.5">{selectedCourse.estimatedHours || 10} hrs</p>
+                <p className="text-[10px] uppercase font-black text-[#48436E] dark:text-[#B8B8C6]">Est. Effort</p>
+                <p className="text-lg font-black text-[#191536] dark:text-[#FFFFFF] mt-0.5">{selectedCourse.estimatedHours || 10} hrs</p>
               </div>
               <div>
-                <p className="text-[10px] uppercase font-black text-[#6B6890] dark:text-[#B4B0D5]">Enrolled</p>
-                <p className="text-lg font-black text-[#2D2A4A] dark:text-[#F1EFFF] mt-0.5">{selectedCourse.enrolledCount ?? 0}</p>
+                <p className="text-[10px] uppercase font-black text-[#48436E] dark:text-[#B8B8C6]">Enrolled</p>
+                <p className="text-lg font-black text-[#191536] dark:text-[#FFFFFF] mt-0.5">{selectedCourse.enrolledCount ?? 0}</p>
               </div>
             </div>
 
             {/* Course Reviews */}
             <div className="space-y-3">
-              <h4 className="text-xs font-black text-[#6B6890] dark:text-[#B4B0D5] uppercase tracking-wider flex items-center gap-1.5">
+              <h4 className="text-xs font-black text-[#48436E] dark:text-[#B8B8C6] uppercase tracking-wider flex items-center gap-1.5">
                 <MessageSquare className="w-4 h-4 text-[#00B8A9]" />
                 <span>Scholar Reviews ({reviews.length})</span>
               </h4>
 
               {loadingReviews ? (
-                <p className="text-xs text-[#6B6890]">Loading reviews...</p>
+                <p className="text-xs text-[#48436E]">Loading reviews...</p>
               ) : reviews.length > 0 ? (
                 <div className="space-y-2 max-h-40 overflow-y-auto pr-1">
                   {reviews.map((rev) => (
                     <div
                       key={rev.id}
-                      className="p-3 rounded-xl bg-[#F7F5FF] dark:bg-[#1E1B33] border border-[#E3DFF5] dark:border-[#3D3861] space-y-1"
+                      className="p-3 rounded-xl bg-[#F3F0FF] dark:bg-[#18181F] border border-[#C8BFEB] dark:border-[#2C2C38] space-y-1"
                     >
                       <div className="flex items-center justify-between text-xs">
-                        <span className="font-bold text-[#2D2A4A] dark:text-[#F1EFFF]">{rev.userName || 'Scholar'}</span>
+                        <span className="font-bold text-[#191536] dark:text-[#FFFFFF]">{rev.userName || 'Scholar'}</span>
                         <span className="text-amber-500 font-bold">{'★'.repeat(rev.rating || 5)}</span>
                       </div>
-                      <p className="text-xs text-[#6B6890] dark:text-[#B4B0D5]">{rev.comment}</p>
+                      <p className="text-xs text-[#48436E] dark:text-[#B8B8C6]">{rev.comment}</p>
                     </div>
                   ))}
                 </div>
               ) : (
-                <p className="text-xs text-[#6B6890] dark:text-[#B4B0D5]">No reviews yet. Be the first scholar to review this course.</p>
+                <p className="text-xs text-[#48436E] dark:text-[#B8B8C6]">No reviews yet. Be the first scholar to review this course.</p>
               )}
 
               {isAuthenticated && (
@@ -837,7 +837,7 @@ export default function Marketplace() {
                   <select
                     value={reviewRating}
                     onChange={(e) => setReviewRating(Number(e.target.value))}
-                    className="border border-[#E3DFF5] dark:border-[#3D3861] rounded-xl px-2.5 py-2 text-xs font-bold bg-white dark:bg-[#1E1B33] text-[#2D2A4A] dark:text-[#F1EFFF]"
+                    className="border border-[#C8BFEB] dark:border-[#2C2C38] rounded-xl px-2.5 py-2 text-xs font-bold bg-white dark:bg-[#18181F] text-[#191536] dark:text-[#FFFFFF]"
                   >
                     {[5, 4, 3, 2, 1].map((n) => (
                       <option key={n} value={n}>
@@ -850,7 +850,7 @@ export default function Marketplace() {
                     value={reviewComment}
                     onChange={(e) => setReviewComment(e.target.value)}
                     placeholder="Share your review of this course..."
-                    className="flex-1 border border-[#E3DFF5] dark:border-[#3D3861] rounded-xl px-3 py-2 text-xs bg-white dark:bg-[#1E1B33] text-[#2D2A4A] dark:text-[#F1EFFF]"
+                    className="flex-1 border border-[#C8BFEB] dark:border-[#2C2C38] rounded-xl px-3 py-2 text-xs bg-white dark:bg-[#18181F] text-[#191536] dark:text-[#FFFFFF]"
                   />
                   <button
                     type="submit"
@@ -865,7 +865,7 @@ export default function Marketplace() {
 
             <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
               <div>
-                <span className="text-xs text-[#6B6890] dark:text-[#B4B0D5] block">Price</span>
+                <span className="text-xs text-[#48436E] dark:text-[#B8B8C6] block">Price</span>
                 <span className="text-2xl font-black text-[#6C5CE7] dark:text-[#8577ED]">
                   {!selectedCourse.price || selectedCourse.price === 0 ? 'Free' : `$${selectedCourse.price}`}
                 </span>
@@ -874,7 +874,7 @@ export default function Marketplace() {
                 <button
                   type="button"
                   onClick={() => setSelectedCourse(null)}
-                  className="min-h-[44px] px-5 py-2.5 rounded-2xl border border-[#E3DFF5] dark:border-[#3D3861] text-[#2D2A4A] dark:text-[#F1EFFF] font-bold text-sm hover:bg-[#F7F5FF] dark:hover:bg-[#1E1B33] transition cursor-pointer"
+                  className="min-h-[44px] px-5 py-2.5 rounded-2xl border border-[#C8BFEB] dark:border-[#2C2C38] text-[#191536] dark:text-[#FFFFFF] font-bold text-sm hover:bg-[#F3F0FF] dark:hover:bg-[#18181F] transition cursor-pointer"
                 >
                   Close
                 </button>
@@ -907,24 +907,24 @@ export default function Marketplace() {
 
       {/* Interactive Course Classroom / Player Modal */}
       {activePlayerCourse && currentLesson && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-2 sm:p-4 animate-in fade-in">
-          <div className="w-full max-w-5xl h-[92vh] rounded-3xl bg-white dark:bg-[#1E1B33] border border-[#E3DFF5] dark:border-[#3D3861] shadow-2xl flex flex-col overflow-hidden">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#09090B] p-2 sm:p-4 animate-in fade-in">
+          <div className="w-full max-w-5xl h-[92vh] rounded-3xl bg-white dark:bg-[#18181F] border border-[#C8BFEB] dark:border-[#2C2C38] shadow-2xl flex flex-col overflow-hidden">
             {/* Top Bar */}
-            <div className="px-4 sm:px-6 py-4 border-b border-[#E3DFF5] dark:border-[#3D3861] bg-[#F7F5FF] dark:bg-[#2A2647] flex items-center justify-between gap-4">
+            <div className="px-4 sm:px-6 py-4 border-b border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F3F0FF] dark:bg-[#111114] flex items-center justify-between gap-4">
               <div className="min-w-0">
                 <p className="text-[11px] font-black uppercase tracking-wider text-[#6C5CE7] dark:text-[#8577ED]">
                   {activePlayerCourse.subject} • Course Classroom
                 </p>
-                <h2 className="text-base sm:text-lg font-black text-[#2D2A4A] dark:text-[#F1EFFF] truncate">
+                <h2 className="text-base sm:text-lg font-black text-[#191536] dark:text-[#FFFFFF] truncate">
                   {activePlayerCourse.title}
                 </h2>
               </div>
               <div className="flex items-center gap-4 shrink-0">
                 <div className="hidden sm:block text-right">
-                  <p className="text-[11px] font-bold text-[#6B6890] dark:text-[#B4B0D5] tabular-nums">
+                  <p className="text-[11px] font-bold text-[#48436E] dark:text-[#B8B8C6] tabular-nums">
                     {completedIds.size}/{activeLessons.length} Lessons ({courseCompletionPct}%)
                   </p>
-                  <div className="w-36 h-2 rounded-full bg-[#E3DFF5] dark:bg-[#1E1B33] overflow-hidden mt-1">
+                  <div className="w-36 h-2 rounded-full bg-[#E3DFF5] dark:bg-[#18181F] overflow-hidden mt-1">
                     <div
                       className="h-full bg-emerald-500 transition-all duration-300"
                       style={{ width: `${courseCompletionPct}%` }}
@@ -934,7 +934,7 @@ export default function Marketplace() {
                 <button
                   type="button"
                   onClick={() => setActivePlayerCourse(null)}
-                  className="p-2 rounded-xl border border-[#E3DFF5] dark:border-[#3D3861] text-[#2D2A4A] dark:text-[#F1EFFF] hover:bg-white dark:hover:bg-[#1E1B33] cursor-pointer"
+                  className="p-2 rounded-xl border border-[#C8BFEB] dark:border-[#2C2C38] text-[#191536] dark:text-[#FFFFFF] hover:bg-white dark:hover:bg-[#18181F] cursor-pointer"
                   aria-label="Exit course classroom"
                 >
                   <X className="w-5 h-5" />
@@ -945,8 +945,8 @@ export default function Marketplace() {
             {/* Body: Sidebar + Lesson Content */}
             <div className="flex-1 overflow-hidden flex flex-col md:flex-row">
               {/* Curriculum Sidebar */}
-              <aside className="md:w-72 border-b md:border-b-0 md:border-r border-[#E3DFF5] dark:border-[#3D3861] bg-[#FAF9FF] dark:bg-[#24203E] p-3 sm:p-4 overflow-y-auto space-y-2 max-h-44 md:max-h-none">
-                <p className="text-[11px] font-black uppercase tracking-wider text-[#6B6890] dark:text-[#B4B0D5] px-1">
+              <aside className="md:w-72 border-b md:border-b-0 md:border-r border-[#C8BFEB] dark:border-[#2C2C38] bg-[#FAF9FF] dark:bg-[#18181F] p-3 sm:p-4 overflow-y-auto space-y-2 max-h-44 md:max-h-none">
+                <p className="text-[11px] font-black uppercase tracking-wider text-[#48436E] dark:text-[#B8B8C6] px-1">
                   Curriculum
                 </p>
                 {activeLessons.map((lesson, idx) => {
@@ -964,7 +964,7 @@ export default function Marketplace() {
                       className={`w-full text-left p-3 rounded-2xl border transition cursor-pointer flex items-start gap-2.5 ${
                         isCurrent
                           ? 'bg-[#6C5CE7] border-[#6C5CE7] text-white shadow-sm'
-                          : 'bg-white dark:bg-[#2A2647] border-[#E3DFF5] dark:border-[#3D3861] text-[#2D2A4A] dark:text-[#F1EFFF] hover:border-[#6C5CE7]'
+                          : 'bg-white dark:bg-[#111114] border-[#C8BFEB] dark:border-[#2C2C38] text-[#191536] dark:text-[#FFFFFF] hover:border-[#6C5CE7]'
                       }`}
                     >
                       <span
@@ -973,13 +973,13 @@ export default function Marketplace() {
                             ? 'bg-emerald-500 text-white'
                             : isCurrent
                             ? 'bg-white text-[#6C5CE7]'
-                            : 'bg-[#F0EDFA] dark:bg-[#1E1B33] text-[#6C5CE7]'
+                            : 'bg-[#EAE5FC] dark:bg-[#18181F] text-[#6C5CE7]'
                         }`}
                       >
                         {isDone ? '✓' : idx + 1}
                       </span>
                       <div className="min-w-0">
-                        <p className={`text-[10px] font-bold uppercase ${isCurrent ? 'text-white/80' : 'text-[#6B6890] dark:text-[#B4B0D5]'}`}>
+                        <p className={`text-[10px] font-bold uppercase ${isCurrent ? 'text-[#ECE8FF]' : 'text-[#48436E] dark:text-[#B8B8C6]'}`}>
                           {lesson.moduleTitle}
                         </p>
                         <p className="text-xs font-bold leading-snug">{lesson.title}</p>
@@ -992,33 +992,33 @@ export default function Marketplace() {
               {/* Main Lesson Area */}
               <main className="flex-1 overflow-y-auto p-5 sm:p-8 space-y-6">
                 <div className="space-y-2">
-                  <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-[#6B6890] dark:text-[#B4B0D5]">
-                    <span className="px-2.5 py-1 rounded-lg bg-[#F0EDFA] dark:bg-[#2A2647] text-[#6C5CE7] dark:text-[#8577ED]">
+                  <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-[#48436E] dark:text-[#B8B8C6]">
+                    <span className="px-2.5 py-1 rounded-lg bg-[#EAE5FC] dark:bg-[#111114] text-[#6C5CE7] dark:text-[#8577ED]">
                       Module {currentLesson.moduleIndex + 1}: {currentLesson.moduleTitle}
                     </span>
                     <span className="tabular-nums flex items-center gap-1">
                       <Clock className="w-3.5 h-3.5" /> {currentLesson.durationMinutes} min
                     </span>
                     {completedIds.has(currentLesson.id) && (
-                      <span className="px-2.5 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 flex items-center gap-1">
+                      <span className="px-2.5 py-1 rounded-lg bg-emerald-100 dark:bg-[#0D2E23] text-emerald-700 dark:text-emerald-300 flex items-center gap-1">
                         <CheckCircle className="w-3.5 h-3.5" /> Completed
                       </span>
                     )}
                   </div>
-                  <h3 className="text-xl sm:text-2xl font-black text-[#2D2A4A] dark:text-[#F1EFFF]">
+                  <h3 className="text-xl sm:text-2xl font-black text-[#191536] dark:text-[#FFFFFF]">
                     {currentLesson.title}
                   </h3>
-                  <div className="text-sm font-medium text-[#6B6890] dark:text-[#B4B0D5]">
+                  <div className="text-sm font-medium text-[#48436E] dark:text-[#B8B8C6]">
                     <FormattedMathText text={currentLesson.summary} />
                   </div>
                 </div>
 
                 {/* Deep Explanation */}
-                <div className="p-5 rounded-2xl bg-[#F7F5FF] dark:bg-[#2A2647] border border-[#E3DFF5] dark:border-[#3D3861] space-y-3">
+                <div className="p-5 rounded-2xl bg-[#F3F0FF] dark:bg-[#111114] border border-[#C8BFEB] dark:border-[#2C2C38] space-y-3">
                   <h4 className="text-xs font-black uppercase tracking-wider text-[#6C5CE7] dark:text-[#8577ED]">
                     First-Principles Lesson Notes
                   </h4>
-                  <div className="text-sm sm:text-base leading-relaxed text-[#2D2A4A] dark:text-[#F1EFFF]">
+                  <div className="text-sm sm:text-base leading-relaxed text-[#191536] dark:text-[#FFFFFF]">
                     <FormattedMathText text={currentLesson.contentMarkdown} />
                   </div>
                 </div>
@@ -1026,14 +1026,14 @@ export default function Marketplace() {
                 {/* Key Formulas */}
                 {currentLesson.keyFormulas && currentLesson.keyFormulas.length > 0 && (
                   <div className="space-y-2">
-                    <h4 className="text-xs font-black uppercase tracking-wider text-[#6B6890] dark:text-[#B4B0D5]">
+                    <h4 className="text-xs font-black uppercase tracking-wider text-[#48436E] dark:text-[#B8B8C6]">
                       Key Formulas & Invariants
                     </h4>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       {currentLesson.keyFormulas.map((formula, idx) => (
                         <div
                           key={idx}
-                          className="p-3.5 rounded-2xl bg-white dark:bg-[#2A2647] border border-[#E3DFF5] dark:border-[#3D3861] text-sm font-semibold text-[#2D2A4A] dark:text-[#F1EFFF]"
+                          className="p-3.5 rounded-2xl bg-white dark:bg-[#111114] border border-[#C8BFEB] dark:border-[#2C2C38] text-sm font-semibold text-[#191536] dark:text-[#FFFFFF]"
                         >
                           <FormattedMathText text={formula} />
                         </div>
@@ -1044,12 +1044,12 @@ export default function Marketplace() {
 
                 {/* Interactive Concept Check */}
                 {currentLesson.quiz && (
-                  <div className="p-5 rounded-2xl bg-white dark:bg-[#2A2647] border-2 border-[#6C5CE7]/25 space-y-4">
+                  <div className="p-5 rounded-2xl bg-white dark:bg-[#111114] border-2 border-[#A99DF5] space-y-4">
                     <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-[#6C5CE7] dark:text-[#8577ED]">
                       <HelpCircle className="w-4 h-4" />
                       <span>Interactive Mastery Check</span>
                     </div>
-                    <div className="text-sm font-bold text-[#2D2A4A] dark:text-[#F1EFFF]">
+                    <div className="text-sm font-bold text-[#191536] dark:text-[#FFFFFF]">
                       <FormattedMathText text={currentLesson.quiz.question} />
                     </div>
                     <div className="space-y-2">
@@ -1067,13 +1067,13 @@ export default function Marketplace() {
                             }}
                             className={`w-full text-left p-3.5 rounded-xl border text-xs sm:text-sm font-medium transition cursor-pointer flex items-center gap-3 ${
                               isSelected
-                                ? 'bg-[#6C5CE7]/10 border-[#6C5CE7] text-[#2D2A4A] dark:text-[#F1EFFF]'
-                                : 'bg-[#FAF9FF] dark:bg-[#1E1B33] border-[#E3DFF5] dark:border-[#3D3861] text-[#2D2A4A] dark:text-[#F1EFFF] hover:border-[#6C5CE7]'
+                                ? 'bg-[#ECE8FF] border-[#6C5CE7] text-[#191536] dark:text-[#FFFFFF]'
+                                : 'bg-[#FAF9FF] dark:bg-[#18181F] border-[#C8BFEB] dark:border-[#2C2C38] text-[#191536] dark:text-[#FFFFFF] hover:border-[#6C5CE7]'
                             }`}
                           >
                             <span
                               className={`w-6 h-6 rounded-full text-xs font-black flex items-center justify-center shrink-0 ${
-                                isSelected ? 'bg-[#6C5CE7] text-white' : 'bg-[#E3DFF5] dark:bg-[#2A2647] text-[#6B6890]'
+                                isSelected ? 'bg-[#6C5CE7] text-white' : 'bg-[#E3DFF5] dark:bg-[#111114] text-[#48436E]'
                               }`}
                             >
                               {String.fromCharCode(65 + idx)}
@@ -1100,7 +1100,7 @@ export default function Marketplace() {
                           type="button"
                           disabled={savingProgress}
                           onClick={() => void handleSaveLessonAction(currentLesson.id, true, null)}
-                          className="min-h-[44px] px-4 py-2 rounded-xl border border-[#E3DFF5] dark:border-[#3D3861] text-xs font-bold text-[#2D2A4A] dark:text-[#F1EFFF] hover:bg-[#F7F5FF] dark:hover:bg-[#1E1B33] cursor-pointer"
+                          className="min-h-[44px] px-4 py-2 rounded-xl border border-[#C8BFEB] dark:border-[#2C2C38] text-xs font-bold text-[#191536] dark:text-[#FFFFFF] hover:bg-[#F3F0FF] dark:hover:bg-[#18181F] cursor-pointer"
                         >
                           Mark Complete
                         </button>
@@ -1111,8 +1111,8 @@ export default function Marketplace() {
                       <div
                         className={`p-3.5 rounded-xl border text-xs leading-relaxed ${
                           quizFeedback.correct
-                            ? 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-300 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200'
-                            : 'bg-rose-50 dark:bg-rose-950/30 border-rose-300 dark:border-rose-700 text-rose-900 dark:text-rose-200'
+                            ? 'bg-emerald-50 dark:bg-[#0D2E23] border-emerald-300 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200'
+                            : 'bg-rose-50 dark:bg-[#361116] border-rose-300 dark:border-rose-700 text-rose-900 dark:text-rose-200'
                         }`}
                       >
                         <p className="font-black mb-1">{quizFeedback.correct ? 'Correct!' : 'Not quite — review and retry:'}</p>
@@ -1123,7 +1123,7 @@ export default function Marketplace() {
                 )}
 
                 {courseCompletionPct === 100 && (
-                  <div className="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-300 dark:border-emerald-700 flex items-center gap-3 text-emerald-900 dark:text-emerald-200">
+                  <div className="p-4 rounded-2xl bg-emerald-50 dark:bg-[#0D2E23] border border-emerald-300 dark:border-emerald-700 flex items-center gap-3 text-emerald-900 dark:text-emerald-200">
                     <Award className="w-6 h-6 shrink-0 text-emerald-600" />
                     <div className="text-xs">
                       <p className="font-black">Course Mastered (100% Complete)</p>
@@ -1133,7 +1133,7 @@ export default function Marketplace() {
                 )}
 
                 {/* Lesson Footer Navigation */}
-                <div className="flex items-center justify-between pt-4 border-t border-[#E3DFF5] dark:border-[#3D3861]">
+                <div className="flex items-center justify-between pt-4 border-t border-[#C8BFEB] dark:border-[#2C2C38]">
                   <button
                     type="button"
                     disabled={activeLessonIndex === 0}
@@ -1142,7 +1142,7 @@ export default function Marketplace() {
                       setSelectedQuizChoice(null);
                       setQuizFeedback(null);
                     }}
-                    className="min-h-[44px] px-4 py-2 rounded-xl border border-[#E3DFF5] dark:border-[#3D3861] text-xs font-bold text-[#2D2A4A] dark:text-[#F1EFFF] disabled:opacity-40 flex items-center gap-1.5 cursor-pointer"
+                    className="min-h-[44px] px-4 py-2 rounded-xl border border-[#C8BFEB] dark:border-[#2C2C38] text-xs font-bold text-[#191536] dark:text-[#FFFFFF] disabled:opacity-40 flex items-center gap-1.5 cursor-pointer"
                   >
                     <ChevronLeft className="w-4 h-4" /> Previous Lesson
                   </button>
@@ -1167,19 +1167,19 @@ export default function Marketplace() {
 
       {/* Publish New Course Modal */}
       {showPublishModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 animate-in fade-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#16132A] p-4 animate-in fade-in">
           <form
             onSubmit={handlePublishCourse}
-            className="w-full max-w-xl rounded-3xl bg-white dark:bg-[#2A2647] border border-[#E3DFF5] dark:border-[#3D3861] p-6 sm:p-7 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto"
+            className="w-full max-w-xl rounded-3xl bg-white dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] p-6 sm:p-7 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto"
           >
             <div className="flex items-center justify-between">
-              <h2 className="text-lg sm:text-xl font-black text-[#2D2A4A] dark:text-[#F1EFFF]">
+              <h2 className="text-lg sm:text-xl font-black text-[#191536] dark:text-[#FFFFFF]">
                 Publish Live Marketplace Course
               </h2>
               <button
                 type="button"
                 onClick={() => setShowPublishModal(false)}
-                className="p-2 rounded-xl text-[#6B6890] hover:bg-[#F7F5FF] dark:hover:bg-[#1E1B33] cursor-pointer"
+                className="p-2 rounded-xl text-[#48436E] hover:bg-[#F3F0FF] dark:hover:bg-[#18181F] cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1187,23 +1187,23 @@ export default function Marketplace() {
 
             <div className="space-y-3 text-xs">
               <div>
-                <label className="block font-bold text-[#2D2A4A] dark:text-[#F1EFFF] mb-1">Course Title *</label>
+                <label className="block font-bold text-[#191536] dark:text-[#FFFFFF] mb-1">Course Title *</label>
                 <input
                   required
                   value={pubTitle}
                   onChange={(e) => setPubTitle(e.target.value)}
                   placeholder="e.g., Electromagnetism & Maxwell Equations"
-                  className="w-full border border-[#E3DFF5] dark:border-[#3D3861] rounded-xl px-3 py-2.5 bg-white dark:bg-[#1E1B33] text-[#2D2A4A] dark:text-[#F1EFFF]"
+                  className="w-full border border-[#C8BFEB] dark:border-[#2C2C38] rounded-xl px-3 py-2.5 bg-white dark:bg-[#18181F] text-[#191536] dark:text-[#FFFFFF]"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-bold text-[#2D2A4A] dark:text-[#F1EFFF] mb-1">Subject</label>
+                  <label className="block font-bold text-[#191536] dark:text-[#FFFFFF] mb-1">Subject</label>
                   <select
                     value={pubSubject}
                     onChange={(e) => setPubSubject(e.target.value)}
-                    className="w-full border border-[#E3DFF5] dark:border-[#3D3861] rounded-xl px-3 py-2.5 bg-white dark:bg-[#1E1B33] text-[#2D2A4A] dark:text-[#F1EFFF]"
+                    className="w-full border border-[#C8BFEB] dark:border-[#2C2C38] rounded-xl px-3 py-2.5 bg-white dark:bg-[#18181F] text-[#191536] dark:text-[#FFFFFF]"
                   >
                     {SUBJECTS.map((s) => (
                       <option key={s.value} value={s.value}>
@@ -1213,11 +1213,11 @@ export default function Marketplace() {
                   </select>
                 </div>
                 <div>
-                  <label className="block font-bold text-[#2D2A4A] dark:text-[#F1EFFF] mb-1">Difficulty</label>
+                  <label className="block font-bold text-[#191536] dark:text-[#FFFFFF] mb-1">Difficulty</label>
                   <select
                     value={pubDifficulty}
                     onChange={(e) => setPubDifficulty(e.target.value)}
-                    className="w-full border border-[#E3DFF5] dark:border-[#3D3861] rounded-xl px-3 py-2.5 bg-white dark:bg-[#1E1B33] text-[#2D2A4A] dark:text-[#F1EFFF]"
+                    className="w-full border border-[#C8BFEB] dark:border-[#2C2C38] rounded-xl px-3 py-2.5 bg-white dark:bg-[#18181F] text-[#191536] dark:text-[#FFFFFF]"
                   >
                     {DIFFICULTIES.map((d) => (
                       <option key={d} value={d}>
@@ -1229,68 +1229,68 @@ export default function Marketplace() {
               </div>
 
               <div>
-                <label className="block font-bold text-[#2D2A4A] dark:text-[#F1EFFF] mb-1">Course Description *</label>
+                <label className="block font-bold text-[#191536] dark:text-[#FFFFFF] mb-1">Course Description *</label>
                 <textarea
                   required
                   rows={2}
                   value={pubDescription}
                   onChange={(e) => setPubDescription(e.target.value)}
                   placeholder="Describe the learning objectives and core intuitions..."
-                  className="w-full border border-[#E3DFF5] dark:border-[#3D3861] rounded-xl px-3 py-2 bg-white dark:bg-[#1E1B33] text-[#2D2A4A] dark:text-[#F1EFFF]"
+                  className="w-full border border-[#C8BFEB] dark:border-[#2C2C38] rounded-xl px-3 py-2 bg-white dark:bg-[#18181F] text-[#191536] dark:text-[#FFFFFF]"
                 />
               </div>
 
               <div>
-                <label className="block font-bold text-[#2D2A4A] dark:text-[#F1EFFF] mb-1">Module 1 Lesson Title</label>
+                <label className="block font-bold text-[#191536] dark:text-[#FFFFFF] mb-1">Module 1 Lesson Title</label>
                 <input
                   value={pubLessonTitle}
                   onChange={(e) => setPubLessonTitle(e.target.value)}
                   placeholder="e.g., Gauss Law & Flux Symmetry"
-                  className="w-full border border-[#E3DFF5] dark:border-[#3D3861] rounded-xl px-3 py-2.5 bg-white dark:bg-[#1E1B33] text-[#2D2A4A] dark:text-[#F1EFFF]"
+                  className="w-full border border-[#C8BFEB] dark:border-[#2C2C38] rounded-xl px-3 py-2.5 bg-white dark:bg-[#18181F] text-[#191536] dark:text-[#FFFFFF]"
                 />
               </div>
 
               <div>
-                <label className="block font-bold text-[#2D2A4A] dark:text-[#F1EFFF] mb-1">Lesson Content (LaTeX $...$ supported)</label>
+                <label className="block font-bold text-[#191536] dark:text-[#FFFFFF] mb-1">Lesson Content (LaTeX $...$ supported)</label>
                 <textarea
                   rows={3}
                   value={pubLessonContent}
                   onChange={(e) => setPubLessonContent(e.target.value)}
                   placeholder="Explain the core mechanism, equations, and edge cases..."
-                  className="w-full border border-[#E3DFF5] dark:border-[#3D3861] rounded-xl px-3 py-2 bg-white dark:bg-[#1E1B33] text-[#2D2A4A] dark:text-[#F1EFFF]"
+                  className="w-full border border-[#C8BFEB] dark:border-[#2C2C38] rounded-xl px-3 py-2 bg-white dark:bg-[#18181F] text-[#191536] dark:text-[#FFFFFF]"
                 />
               </div>
 
               <div>
-                <label className="block font-bold text-[#2D2A4A] dark:text-[#F1EFFF] mb-1">Key Formula (optional)</label>
+                <label className="block font-bold text-[#191536] dark:text-[#FFFFFF] mb-1">Key Formula (optional)</label>
                 <input
                   value={pubFormula}
                   onChange={(e) => setPubFormula(e.target.value)}
                   placeholder="e.g., $\\oint \\mathbf{E}\\cdot d\\mathbf{A} = Q_{enc} / \\varepsilon_0$"
-                  className="w-full border border-[#E3DFF5] dark:border-[#3D3861] rounded-xl px-3 py-2 bg-white dark:bg-[#1E1B33] text-[#2D2A4A] dark:text-[#F1EFFF]"
+                  className="w-full border border-[#C8BFEB] dark:border-[#2C2C38] rounded-xl px-3 py-2 bg-white dark:bg-[#18181F] text-[#191536] dark:text-[#FFFFFF]"
                 />
               </div>
 
-              <div className="p-3 rounded-2xl bg-[#F7F5FF] dark:bg-[#1E1B33] border border-[#E3DFF5] dark:border-[#3D3861] space-y-2">
+              <div className="p-3 rounded-2xl bg-[#F3F0FF] dark:bg-[#18181F] border border-[#C8BFEB] dark:border-[#2C2C38] space-y-2">
                 <p className="font-black text-[#6C5CE7] dark:text-[#8577ED]">Concept Check Question (Optional)</p>
                 <input
                   value={pubQuizQuestion}
                   onChange={(e) => setPubQuizQuestion(e.target.value)}
                   placeholder="Concept check question..."
-                  className="w-full border border-[#E3DFF5] dark:border-[#3D3861] rounded-xl px-3 py-2 bg-white dark:bg-[#2A2647] text-[#2D2A4A] dark:text-[#F1EFFF]"
+                  className="w-full border border-[#C8BFEB] dark:border-[#2C2C38] rounded-xl px-3 py-2 bg-white dark:bg-[#111114] text-[#191536] dark:text-[#FFFFFF]"
                 />
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <input
                     value={pubQuizCorrect}
                     onChange={(e) => setPubQuizCorrect(e.target.value)}
                     placeholder="Correct answer option"
-                    className="w-full border border-emerald-300 dark:border-emerald-700 rounded-xl px-3 py-2 bg-white dark:bg-[#2A2647] text-[#2D2A4A] dark:text-[#F1EFFF]"
+                    className="w-full border border-emerald-300 dark:border-emerald-700 rounded-xl px-3 py-2 bg-white dark:bg-[#111114] text-[#191536] dark:text-[#FFFFFF]"
                   />
                   <input
                     value={pubQuizDistractor}
                     onChange={(e) => setPubQuizDistractor(e.target.value)}
                     placeholder="Distractor option"
-                    className="w-full border border-[#E3DFF5] dark:border-[#3D3861] rounded-xl px-3 py-2 bg-white dark:bg-[#2A2647] text-[#2D2A4A] dark:text-[#F1EFFF]"
+                    className="w-full border border-[#C8BFEB] dark:border-[#2C2C38] rounded-xl px-3 py-2 bg-white dark:bg-[#111114] text-[#191536] dark:text-[#FFFFFF]"
                   />
                 </div>
               </div>
@@ -1300,7 +1300,7 @@ export default function Marketplace() {
               <button
                 type="button"
                 onClick={() => setShowPublishModal(false)}
-                className="min-h-[44px] px-4 py-2 rounded-xl border border-[#E3DFF5] dark:border-[#3D3861] text-xs font-bold text-[#2D2A4A] dark:text-[#F1EFFF] cursor-pointer"
+                className="min-h-[44px] px-4 py-2 rounded-xl border border-[#C8BFEB] dark:border-[#2C2C38] text-xs font-bold text-[#191536] dark:text-[#FFFFFF] cursor-pointer"
               >
                 Cancel
               </button>
@@ -1344,9 +1344,9 @@ function CourseCard({
   return (
     <div
       onClick={onSelect}
-      className="bg-white dark:bg-[#2A2647] rounded-3xl border border-[#E3DFF5] dark:border-[#3D3861] shadow-sm hover:shadow-xl hover:border-[#6C5CE7] transition-all overflow-hidden flex flex-col cursor-pointer group"
+      className="bg-white dark:bg-[#111114] rounded-3xl border border-[#C8BFEB] dark:border-[#2C2C38] shadow-sm hover:shadow-xl hover:border-[#6C5CE7] transition-all overflow-hidden flex flex-col cursor-pointer group"
     >
-      <div className="h-40 w-full relative overflow-hidden bg-gradient-to-br from-[#6C5CE7]/25 via-[#8577ED]/15 to-[#00B8A9]/20 flex items-center justify-center">
+      <div className="h-40 w-full relative overflow-hidden bg-gradient-to-br from-[#ECE8FF] dark:from-[#1E193A] via-[#EAE5FC] dark:via-[#221D42] to-[#D7F5F2] dark:to-[#0B2C2A] flex items-center justify-center">
         {course.thumbnailUrl ? (
           <img src={course.thumbnailUrl} alt={course.title} className="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
         ) : (
@@ -1361,36 +1361,36 @@ function CourseCard({
       <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
         <div className="space-y-2">
           <div className="flex justify-between items-center">
-            <span className="text-[11px] font-black bg-[#F0EDFA] dark:bg-[#1E1B33] text-[#6C5CE7] dark:text-[#8577ED] px-2.5 py-0.5 rounded-full uppercase tracking-wider">
+            <span className="text-[11px] font-black bg-[#EAE5FC] dark:bg-[#18181F] text-[#6C5CE7] dark:text-[#8577ED] px-2.5 py-0.5 rounded-full uppercase tracking-wider">
               {course.subject || 'General'}
             </span>
-            <span className="text-xs font-bold text-[#6B6890] dark:text-[#B4B0D5] capitalize">
+            <span className="text-xs font-bold text-[#48436E] dark:text-[#B8B8C6] capitalize">
               {course.difficulty || 'Beginner'}
             </span>
           </div>
-          <h3 className="font-black text-base text-[#2D2A4A] dark:text-[#F1EFFF] line-clamp-2 group-hover:text-[#6C5CE7] transition-colors">
+          <h3 className="font-black text-base text-[#191536] dark:text-[#FFFFFF] line-clamp-2 group-hover:text-[#6C5CE7] transition-colors">
             {course.title}
           </h3>
-          <p className="text-xs text-[#6B6890] dark:text-[#B4B0D5] line-clamp-2 leading-relaxed">
+          <p className="text-xs text-[#48436E] dark:text-[#B8B8C6] line-clamp-2 leading-relaxed">
             {course.description}
           </p>
         </div>
-        <div className="space-y-3 pt-3 border-t border-[#E3DFF5] dark:border-[#3D3861]">
+        <div className="space-y-3 pt-3 border-t border-[#C8BFEB] dark:border-[#2C2C38]">
           {isEnrolled && (
-            <div className="w-full h-1.5 rounded-full bg-[#F0EDFA] dark:bg-[#1E1B33] overflow-hidden">
+            <div className="w-full h-1.5 rounded-full bg-[#EAE5FC] dark:bg-[#18181F] overflow-hidden">
               <div className="h-full bg-emerald-500 transition-all" style={{ width: `${pct}%` }} />
             </div>
           )}
           <div className="flex items-center gap-2 text-xs tabular-nums">
             <span className="text-amber-500 font-bold">{stars}</span>
-            <span className="text-[#6B6890] dark:text-[#B4B0D5]">({course.ratingCount || 42})</span>
-            <span className="text-[#E3DFF5] dark:text-[#3D3861]">·</span>
-            <span className="text-[#6B6890] dark:text-[#B4B0D5] flex items-center gap-1">
+            <span className="text-[#48436E] dark:text-[#B8B8C6]">({course.ratingCount || 42})</span>
+            <span className="text-[#C8BFEB] dark:text-[#2C2C38]">·</span>
+            <span className="text-[#48436E] dark:text-[#B8B8C6] flex items-center gap-1">
               <Users className="w-3 h-3" /> {course.enrolledCount ?? 0}
             </span>
           </div>
           <div className="flex justify-between items-center gap-2">
-            <span className="text-xs text-[#6B6890] dark:text-[#B4B0D5] font-semibold flex items-center gap-1 tabular-nums">
+            <span className="text-xs text-[#48436E] dark:text-[#B8B8C6] font-semibold flex items-center gap-1 tabular-nums">
               <Clock className="w-3.5 h-3.5" /> {lessonsCount} lessons · {course.estimatedHours || 10}h
             </span>
             {isEnrolled ? (

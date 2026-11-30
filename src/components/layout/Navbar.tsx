@@ -86,7 +86,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     : guestPracticeRemaining;
 
   return (
-    <header className="sticky top-0 z-30 w-full bg-[#FFFFFF] dark:bg-[#111114] border-b border-[#E3DFF5] dark:border-[#232329] transition-colors">
+    <header className="sticky top-0 z-30 w-full bg-[#FFFFFF] dark:bg-[#111114] border-b-2 border-[#C8BFEB] dark:border-[#2C2C38] transition-colors">
       <div className="max-w-[1600px] mx-auto px-2.5 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2">
         {/* Left: Brand Logo */}
         <div className="flex items-center gap-2 sm:gap-5 shrink-0">
@@ -94,7 +94,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             type="button"
             onClick={() => setActiveTab('dashboard')}
             aria-label="Go to dashboard"
-            className="cursor-pointer hover:opacity-90 transition-opacity rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6C5CE7] dark:focus-visible:outline-[#CCFF00]"
+            className="cursor-pointer rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6C5CE7] dark:focus-visible:outline-[#CCFF00]"
           >
             <BrandLogo size="sm" className="sm:hidden" />
             <BrandLogo size="md" className="hidden sm:flex" />
@@ -103,13 +103,13 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Quick Command Palette Button on Desktop */}
           <button
             onClick={onOpenSearch}
-            className="hidden md:flex items-center gap-2 px-3.5 py-2 rounded-lg border border-[#E3DFF5] dark:border-[#232329] bg-[#F7F5FF] dark:bg-[#09090B] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00]/60 text-[#6B6890] dark:text-[#9E9EA9] hover:text-[#2D2A4A] dark:hover:text-[#F4F4F6] transition-all text-xs w-52 lg:w-64 justify-between cursor-pointer min-h-[42px]"
+            className="hidden md:flex items-center gap-2 px-3.5 py-2 rounded-lg border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F3F0FF] dark:bg-[#09090B] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#FFFFFF] transition-all text-xs font-bold w-52 lg:w-64 justify-between cursor-pointer min-h-[42px]"
           >
             <span className="flex items-center gap-2 truncate">
-              <Search className="w-4 h-4 text-[#6B6890] dark:text-[#71717A] shrink-0" />
+              <Search className="w-4 h-4 text-[#48436E] dark:text-[#9494A3] shrink-0" />
               <span className="truncate">Search modules...</span>
             </span>
-            <kbd className="px-1.5 py-0.5 text-[10px] font-mono font-bold bg-[#FFFFFF] dark:bg-[#16161C] rounded border border-[#E3DFF5] dark:border-[#232329] text-[#2D2A4A] dark:text-[#F4F4F6]">
+            <kbd className="px-1.5 py-0.5 text-[10px] font-mono font-extrabold bg-[#FFFFFF] dark:bg-[#18181F] rounded border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-[#191536] dark:text-[#FFFFFF]">
               ⌘K
             </kbd>
           </button>
@@ -120,7 +120,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Mobile Search Icon Trigger */}
           <button
             onClick={onOpenSearch}
-            className="md:hidden h-11 w-11 flex items-center justify-center rounded-lg text-[#6B6890] dark:text-[#9E9EA9] hover:bg-[#F7F5FF] dark:hover:bg-[#16161C] shrink-0 cursor-pointer"
+            className="md:hidden h-11 w-11 flex items-center justify-center rounded-lg text-[#48436E] dark:text-[#9E9EA9] hover:bg-[#F3F0FF] dark:hover:bg-[#16161C] shrink-0 cursor-pointer"
             aria-label="Open Search"
           >
             <Search className="w-4.5 h-4.5" />
@@ -141,7 +141,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           {onOpenFlashCheck && (
             <button
               onClick={onOpenFlashCheck}
-              className="hidden 2xl:flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#FFFFFF] dark:bg-[#16161C] hover:bg-[#F7F5FF] dark:hover:bg-[#1E1E26] border border-[#FFB84D]/70 text-[#2D2A4A] dark:text-[#F4F4F6] text-xs font-bold transition-all cursor-pointer min-h-[40px]"
+              className="hidden 2xl:flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#FFFFFF] dark:bg-[#18181F] hover:bg-[#EAE5FC] dark:hover:bg-[#22222C] border-2 border-[#D4830D] text-[#191536] dark:text-[#FFFFFF] text-xs font-extrabold transition-all cursor-pointer min-h-[40px]"
               title="Start 60-second Spaced Retention Flash Check (+15 XP)"
             >
               <Zap className="w-4 h-4 fill-[#FFB84D] text-[#FFB84D]" />
@@ -152,10 +152,10 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Quick Zen Focus Timer Button */}
           <button
             onClick={() => setActiveTab('focus')}
-            className={`hidden 2xl:flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer min-h-[40px] ${
+            className={`hidden 2xl:flex items-center gap-1.5 px-3.5 py-2 rounded-lg border-2 text-xs font-extrabold transition-all cursor-pointer min-h-[40px] ${
               activeTab === 'focus'
-                ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B]'
-                : 'bg-[#FFFFFF] dark:bg-[#16161C] text-[#2D2A4A] dark:text-[#F4F4F6] hover:bg-[#F7F5FF] dark:hover:bg-[#1E1E26] border border-[#E3DFF5] dark:border-[#232329]'
+                ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] border-[#4737C9] dark:border-[#99BF00] text-white dark:text-[#09090B]'
+                : 'bg-[#FFFFFF] dark:bg-[#18181F] text-[#191536] dark:text-[#FFFFFF] hover:bg-[#EAE5FC] dark:hover:bg-[#22222C] border-[#C8BFEB] dark:border-[#2C2C38]'
             }`}
             title="Open Zen Focus Timer Workspace"
           >
@@ -166,10 +166,10 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Quick User Guide Button */}
           <button
             onClick={() => setActiveTab('user-guide')}
-            className={`hidden 2xl:flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer min-h-[40px] ${
+            className={`hidden 2xl:flex items-center gap-1.5 px-3.5 py-2 rounded-lg border-2 text-xs font-extrabold transition-all cursor-pointer min-h-[40px] ${
               activeTab === 'user-guide' || activeTab === 'guide'
-                ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B]'
-                : 'bg-[#FFFFFF] dark:bg-[#16161C] text-[#2D2A4A] dark:text-[#F4F4F6] hover:bg-[#F7F5FF] dark:hover:bg-[#1E1E26] border border-[#E3DFF5] dark:border-[#232329]'
+                ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] border-[#4737C9] dark:border-[#99BF00] text-white dark:text-[#09090B]'
+                : 'bg-[#FFFFFF] dark:bg-[#18181F] text-[#191536] dark:text-[#FFFFFF] hover:bg-[#EAE5FC] dark:hover:bg-[#22222C] border-[#C8BFEB] dark:border-[#2C2C38]'
             }`}
             title="Open Platform User Guide & Manual"
           >
@@ -181,7 +181,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           {onToggleZenMode && (
             <button
               onClick={onToggleZenMode}
-              className="hidden sm:flex p-2 min-h-[40px] min-w-[40px] items-center justify-center rounded-lg text-[#6B6890] dark:text-[#9E9EA9] hover:text-[#6C5CE7] dark:hover:text-[#CCFF00] hover:bg-[#F7F5FF] dark:hover:bg-[#16161C] transition-colors cursor-pointer"
+              className="hidden sm:flex p-2 min-h-[40px] min-w-[40px] items-center justify-center rounded-lg text-[#48436E] dark:text-[#B8B8C6] hover:text-[#6C5CE7] dark:hover:text-[#CCFF00] hover:bg-[#EAE5FC] dark:hover:bg-[#18181F] transition-colors cursor-pointer"
               title={isZenMode ? "Exit Zen Mode" : "Enter Distraction-Free Zen Study Canvas (Esc to exit)"}
               aria-label="Toggle Zen Focus Mode"
             >
@@ -190,8 +190,8 @@ export const Navbar: React.FC<NavbarProps> = ({
           )}
 
           {/* Daily Allowance Quota Readout */}
-          <div className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F0EDFA] dark:bg-[#16161C] text-[#2D2A4A] dark:text-[#F4F4F6] text-xs font-bold border border-[#E3DFF5] dark:border-[#232329] min-h-[38px] tabular-nums font-mono">
-            <span className="text-[10px] uppercase tracking-wider text-[#6B6890] dark:text-[#9E9EA9]">Quota</span>
+          <div className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#EAE5FC] dark:bg-[#18181F] text-[#191536] dark:text-[#FFFFFF] text-xs font-extrabold border-2 border-[#C8BFEB] dark:border-[#2C2C38] min-h-[38px] tabular-nums font-mono">
+            <span className="text-[10px] uppercase tracking-wider text-[#48436E] dark:text-[#B8B8C6]">Quota</span>
             <span className="text-[#6C5CE7] dark:text-[#CCFF00] font-black">
               {allowanceRemaining}/{activeLimit}
             </span>
@@ -226,7 +226,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Notification Bell */}
           <button
             onClick={onOpenNotifications}
-            className="relative h-11 w-11 flex items-center justify-center rounded-lg text-[#6B6890] dark:text-[#9E9EA9] hover:text-[#2D2A4A] dark:hover:text-[#F4F4F6] hover:bg-[#F7F5FF] dark:hover:bg-[#16161C] transition-colors cursor-pointer shrink-0"
+            className="relative h-11 w-11 flex items-center justify-center rounded-lg text-[#48436E] dark:text-[#9E9EA9] hover:text-[#191536] dark:hover:text-[#F4F4F6] hover:bg-[#F3F0FF] dark:hover:bg-[#16161C] transition-colors cursor-pointer shrink-0"
             aria-label="Notifications"
           >
             <Bell className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
@@ -238,13 +238,13 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Theme Toggle (Dark/Light) */}
           <button
             onClick={onToggleTheme}
-            className="flex h-11 w-11 items-center justify-center rounded-lg text-[#6B6890] dark:text-[#9E9EA9] hover:text-[#2D2A4A] dark:hover:text-[#F4F4F6] hover:bg-[#F7F5FF] dark:hover:bg-[#16161C] transition-colors cursor-pointer shrink-0"
+            className="flex h-11 w-11 items-center justify-center rounded-lg text-[#48436E] dark:text-[#9E9EA9] hover:text-[#191536] dark:hover:text-[#F4F4F6] hover:bg-[#F3F0FF] dark:hover:bg-[#16161C] transition-colors cursor-pointer shrink-0"
             aria-label="Toggle theme"
           >
             {isDarkMode ? (
               <Sun className="w-4.5 h-4.5 sm:w-5 sm:h-5 text-[#FFB84D]" />
             ) : (
-              <Moon className="w-4.5 h-4.5 sm:w-5 sm:h-5 text-[#6B6890]" />
+              <Moon className="w-4.5 h-4.5 sm:w-5 sm:h-5 text-[#48436E]" />
             )}
           </button>
 
@@ -252,7 +252,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           {onToggleContextPanel && (
             <button
               onClick={onToggleContextPanel}
-              className="hidden lg:flex p-2.5 min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-[#6B6890] dark:text-[#9E9EA9] hover:text-[#6C5CE7] dark:hover:text-[#CCFF00] hover:bg-[#F7F5FF] dark:hover:bg-[#16161C] transition-colors cursor-pointer"
+              className="hidden lg:flex p-2.5 min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-[#48436E] dark:text-[#9E9EA9] hover:text-[#6C5CE7] dark:hover:text-[#CCFF00] hover:bg-[#F3F0FF] dark:hover:bg-[#16161C] transition-colors cursor-pointer"
               title="Toggle Study Companion"
             >
               <PanelRight className="w-5 h-5" />
@@ -279,22 +279,22 @@ export const Navbar: React.FC<NavbarProps> = ({
               {showUserDropdown && (
                 <>
                   <div
-                    className="fixed inset-0 z-40 bg-black/40"
+                    className="fixed inset-0 z-40 bg-transparent"
                     onClick={() => setShowUserDropdown(false)}
                   />
-                  <div className="absolute right-0 mt-2 w-64 bg-[#FFFFFF] dark:bg-[#111114] rounded-xl border border-[#E3DFF5] dark:border-[#232329] shadow-[0_12px_32px_rgba(0,0,0,0.45)] py-2 z-50 animate-in fade-in-50 zoom-in-95">
-                    <div className="px-4 py-2.5 border-b border-[#E3DFF5] dark:border-[#232329]">
-                      <p className="text-xs font-black text-[#2D2A4A] dark:text-[#F4F4F6] truncate">
+                  <div className="absolute right-0 mt-2 w-64 bg-[#FFFFFF] dark:bg-[#111114] rounded-xl border-2 border-[#2D2A4A] dark:border-[#3A3A4A] shadow-[0_6px_0_#D0C6F2] dark:shadow-[0_6px_0_#000000] py-2 z-50 animate-in fade-in-50 zoom-in-95">
+                    <div className="px-4 py-2.5 border-b-2 border-[#EAE5FC] dark:border-[#24242E]">
+                      <p className="text-xs font-black text-[#191536] dark:text-[#FFFFFF] truncate">
                         {profile.displayName || profile.fullName}
                       </p>
-                      <p className="text-[11px] text-[#6B6890] dark:text-[#9E9EA9] truncate">
+                      <p className="text-[11px] text-[#48436E] dark:text-[#B8B8C6] truncate">
                         {profile.email}
                       </p>
                       <div className="mt-2 flex items-center justify-between">
-                        <span className="text-[10px] uppercase font-mono font-bold px-2 py-0.5 rounded bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B]">
+                        <span className="text-[10px] uppercase font-mono font-extrabold px-2 py-0.5 rounded bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B]">
                           Level {gamification?.level || 1} Scholar
                         </span>
-                        <span className="text-[10px] font-mono font-extrabold text-[#FFB84D]">
+                        <span className="text-[10px] font-mono font-black text-[#D4830D] dark:text-[#FFB84D]">
                           {gamification?.xp || 0} XP
                         </span>
                       </div>
@@ -306,7 +306,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                           setShowUserDropdown(false);
                           onOpenProfile();
                         }}
-                        className="w-full text-left px-4 py-2.5 text-xs font-bold text-[#2D2A4A] dark:text-[#F4F4F6] hover:bg-[#F7F5FF] dark:hover:bg-[#16161C] flex items-center gap-2 cursor-pointer min-h-[40px]"
+                        className="w-full text-left px-4 py-2.5 text-xs font-extrabold text-[#191536] dark:text-[#FFFFFF] hover:bg-[#EAE5FC] dark:hover:bg-[#18181F] flex items-center gap-2 cursor-pointer min-h-[40px]"
                       >
                         <User className="w-4 h-4 text-[#6C5CE7] dark:text-[#CCFF00]" />
                         Profile & Performance
@@ -316,7 +316,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                           setShowUserDropdown(false);
                           setActiveTab('gamification');
                         }}
-                        className="w-full text-left px-4 py-2.5 text-xs font-bold text-[#2D2A4A] dark:text-[#F4F4F6] hover:bg-[#F7F5FF] dark:hover:bg-[#16161C] flex items-center gap-2 cursor-pointer min-h-[40px]"
+                        className="w-full text-left px-4 py-2.5 text-xs font-extrabold text-[#191536] dark:text-[#FFFFFF] hover:bg-[#EAE5FC] dark:hover:bg-[#18181F] flex items-center gap-2 cursor-pointer min-h-[40px]"
                       >
                         <Zap className="w-4 h-4 text-[#FFB84D]" />
                         Leaderboard & XP
@@ -326,7 +326,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                           setShowUserDropdown(false);
                           setActiveTab('user-guide');
                         }}
-                        className="w-full text-left px-4 py-2.5 text-xs font-bold text-[#2D2A4A] dark:text-[#F4F4F6] hover:bg-[#F7F5FF] dark:hover:bg-[#16161C] flex items-center gap-2 cursor-pointer min-h-[40px]"
+                        className="w-full text-left px-4 py-2.5 text-xs font-extrabold text-[#191536] dark:text-[#FFFFFF] hover:bg-[#EAE5FC] dark:hover:bg-[#18181F] flex items-center gap-2 cursor-pointer min-h-[40px]"
                       >
                         <HelpCircle className="w-4 h-4 text-[#00B8A9]" />
                         User Guide & Quotas
@@ -336,9 +336,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                           setShowUserDropdown(false);
                           onOpenAuthModal();
                         }}
-                        className="w-full text-left px-4 py-2.5 text-xs font-bold text-[#2D2A4A] dark:text-[#F4F4F6] hover:bg-[#F7F5FF] dark:hover:bg-[#16161C] flex items-center gap-2 cursor-pointer min-h-[40px]"
+                        className="w-full text-left px-4 py-2.5 text-xs font-extrabold text-[#191536] dark:text-[#FFFFFF] hover:bg-[#EAE5FC] dark:hover:bg-[#18181F] flex items-center gap-2 cursor-pointer min-h-[40px]"
                       >
-                        <LogIn className="w-4 h-4 text-[#6B6890] dark:text-[#9E9EA9]" />
+                        <LogIn className="w-4 h-4 text-[#48436E] dark:text-[#B8B8C6]" />
                         Switch / Sign In Account
                       </button>
                       <button
@@ -346,7 +346,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                           setShowUserDropdown(false);
                           signOut();
                         }}
-                        className="w-full text-left px-4 py-2.5 text-xs font-bold text-[#F25F5C] hover:bg-[#F25F5C]/10 flex items-center gap-2 cursor-pointer border-t border-[#E3DFF5] dark:border-[#232329] mt-1 min-h-[40px]"
+                        className="w-full text-left px-4 py-2.5 text-xs font-extrabold text-[#E53935] dark:text-[#FF8A8A] hover:bg-[#FFE0E2] dark:hover:bg-[#361116] flex items-center gap-2 cursor-pointer border-t-2 border-[#EAE5FC] dark:border-[#24242E] mt-1 min-h-[40px]"
                       >
                         <LogOut className="w-4 h-4" />
                         Sign Out
@@ -359,7 +359,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           ) : (
             <button
               onClick={onOpenAuthModal}
-              className="px-4 py-2.5 min-h-[44px] rounded-lg bg-[#6C5CE7] hover:bg-[#5b4bc4] dark:bg-[#CCFF00] dark:hover:bg-[#b8e600] text-white dark:text-[#09090B] font-extrabold text-xs transition-colors flex items-center gap-2 cursor-pointer"
+              className="px-4 py-2.5 min-h-[44px] rounded-lg border-2 border-[#4737C9] dark:border-[#99BF00] bg-[#6C5CE7] hover:bg-[#5645D4] dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] text-white dark:text-[#09090B] font-black text-xs shadow-[0_2px_0_#4737C9] dark:shadow-[0_2px_0_#80A300] transition-colors flex items-center gap-2 cursor-pointer"
             >
               <LogIn className="w-4 h-4" />
               <span>Sign In</span>

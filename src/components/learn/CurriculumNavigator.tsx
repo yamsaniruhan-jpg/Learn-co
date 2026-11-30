@@ -118,20 +118,20 @@ export const CurriculumNavigator: React.FC<CurriculumNavigatorProps> = ({
               onClick={() => onSelectSubject(subject.id)}
               className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between min-h-[44px] ${
                 isSelected
-                  ? 'bg-indigo-600 text-white border-indigo-600 shadow-md shadow-indigo-600/10'
+                  ? 'bg-indigo-600 text-white border-indigo-600 shadow-[0_3px_0_#4B3CC4]'
                   : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:border-slate-300 dark:hover:border-slate-700'
               }`}
             >
               <div className="flex items-center justify-between mb-2">
                 <div
                   className={`p-2 rounded-lg ${
-                    isSelected ? 'bg-white/20 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                    isSelected ? 'bg-[#4737C9] text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
                   }`}
                 >
                   {getSubjectIcon(subject.iconName)}
                 </div>
                 <span className={`text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full ${
-                  isSelected ? 'bg-white/20 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'
+                  isSelected ? 'bg-[#4737C9] text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'
                 }`}>
                   {chapterCount} Ch
                 </span>
@@ -196,7 +196,7 @@ export const CurriculumNavigator: React.FC<CurriculumNavigatorProps> = ({
                 {/* Chapter Header Accordion */}
                 <button
                   onClick={() => toggleChapter(chapter.id)}
-                  className="w-full p-4 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors cursor-pointer border-b border-slate-100 dark:border-slate-800/80"
+                  className="w-full p-4 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-[#18181F] transition-colors cursor-pointer border-b border-slate-100 dark:border-[#2C2C38]"
                 >
                   <div className="flex items-center gap-3">
                     <div className="w-7 h-7 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-xs font-bold font-mono">
@@ -226,13 +226,13 @@ export const CurriculumNavigator: React.FC<CurriculumNavigatorProps> = ({
 
                 {/* Chapter Topics */}
                 {isExpanded && (
-                  <div className="p-4 space-y-4 bg-slate-50/50 dark:bg-slate-950/40">
+                  <div className="p-4 space-y-4 bg-[#F3F0FF] dark:bg-[#0E0E12]">
                     {chapter.topics.map((topic) => (
                       <div
                         key={topic.id}
                         className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3"
                       >
-                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800/80 pb-2.5">
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-[#2C2C38] pb-2.5">
                           <div>
                             <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
                               <BookOpen className="w-3.5 h-3.5 text-indigo-500" />
@@ -245,7 +245,7 @@ export const CurriculumNavigator: React.FC<CurriculumNavigatorProps> = ({
 
                           <button
                             onClick={() => onStartTopicPractice(activeSubjectData.id, topic.id, topic.title)}
-                            className="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/60 text-indigo-600 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/60 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                            className="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 dark:bg-[#1E193A] dark:hover:bg-[#1E193A] text-indigo-600 dark:text-indigo-300 border border-indigo-200 dark:border-[#5547B8] rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
                           >
                             <Zap className="w-3 h-3 fill-current text-amber-500" />
                             <span>Practice Topic</span>
@@ -272,7 +272,7 @@ export const CurriculumNavigator: React.FC<CurriculumNavigatorProps> = ({
                                         subtopic.title
                                       )
                                     }
-                                    className="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/50 dark:hover:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 text-[11px] font-bold flex items-center gap-1 transition-colors cursor-pointer"
+                                    className="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 dark:bg-[#0D2E23] dark:hover:bg-[#0D2E23] text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-[#1E6F54] text-[11px] font-bold flex items-center gap-1 transition-colors cursor-pointer"
                                   >
                                     <Sparkles className="w-3 h-3" />
                                     <span>Create Sub-Questions</span>
@@ -284,7 +284,7 @@ export const CurriculumNavigator: React.FC<CurriculumNavigatorProps> = ({
                                 {subtopic.concepts.map((concept) => (
                                   <div
                                     key={concept.id}
-                                    className="p-3 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800/80 hover:border-indigo-400 dark:hover:border-indigo-500 transition-all flex flex-col justify-between"
+                                    className="p-3 rounded-lg bg-slate-50 dark:bg-slate-950 border border-[#C8BFEB] dark:border-[#2C2C38] hover:border-indigo-400 dark:hover:border-indigo-500 transition-all flex flex-col justify-between"
                                   >
                                     <div className="mb-2">
                                       <div className="flex items-center justify-between gap-1 mb-1">
@@ -300,7 +300,7 @@ export const CurriculumNavigator: React.FC<CurriculumNavigatorProps> = ({
                                       </div>
                                     </div>
 
-                                    <div className="flex items-center justify-between pt-2 border-t border-slate-200/50 dark:border-slate-800/50 text-[11px]">
+                                    <div className="flex items-center justify-between pt-2 border-t border-[#C8BFEB] dark:border-[#2C2C38] text-[11px]">
                                       <div className="flex items-center gap-1.5 text-slate-400">
                                         <Clock className="w-3 h-3" />
                                         <span>{concept.estimatedMinutes}m</span>

@@ -86,8 +86,8 @@ export const PracticeConfigModal: React.FC<PracticeConfigModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#2D2A4A]/80 dark:bg-[#100E1C]/90 p-4 animate-in fade-in duration-150">
-      <div className="bg-[#FFFFFF] dark:bg-[#2A2647] border border-[#E3DFF5] dark:border-[#3D3861] rounded-3xl max-w-lg w-full p-6 shadow-[0_12px_36px_rgba(45,42,74,0.18)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.6)] space-y-5">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#16132A] dark:bg-[#050507] p-4 animate-in fade-in duration-150">
+      <div className="bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] rounded-3xl max-w-lg w-full p-6 shadow-[0_6px_0_#C4B9EE] dark:shadow-[0_6px_0_#252530] space-y-5">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
           <div className="flex items-center gap-2">
@@ -144,7 +144,7 @@ export const PracticeConfigModal: React.FC<PracticeConfigModalProps> = ({
               onClick={() => setDifficultyMode('calibrated_ladder')}
               className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
                 difficultyMode === 'calibrated_ladder'
-                  ? 'border-indigo-600 bg-indigo-50/50 dark:bg-indigo-950/40 text-indigo-900 dark:text-indigo-200 shadow-sm'
+                  ? 'border-indigo-600 bg-[#ECE8FF] dark:bg-[#1E193A] text-indigo-900 dark:text-indigo-200 shadow-sm'
                   : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 text-slate-700 dark:text-slate-300'
               }`}
             >
@@ -161,7 +161,7 @@ export const PracticeConfigModal: React.FC<PracticeConfigModalProps> = ({
               onClick={() => setDifficultyMode('medium')}
               className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
                 difficultyMode === 'medium'
-                  ? 'border-indigo-600 bg-indigo-50/50 dark:bg-indigo-950/40 text-indigo-900 dark:text-indigo-200 shadow-sm'
+                  ? 'border-indigo-600 bg-[#ECE8FF] dark:bg-[#1E193A] text-indigo-900 dark:text-indigo-200 shadow-sm'
                   : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 text-slate-700 dark:text-slate-300'
               }`}
             >
@@ -237,7 +237,7 @@ export const PracticeConfigModal: React.FC<PracticeConfigModalProps> = ({
                   onClick={() => toggleType(type.id as QuestionTypeId)}
                   className={`p-2 rounded-lg border text-left flex items-center justify-between text-[11px] transition-colors cursor-pointer ${
                     isChecked
-                      ? 'border-indigo-500/50 bg-indigo-50/50 dark:bg-indigo-950/30 text-indigo-900 dark:text-indigo-200'
+                      ? 'border-[#8C7DF2] bg-[#ECE8FF] dark:bg-[#1E193A] text-indigo-900 dark:text-indigo-200'
                       : 'border-slate-200 dark:border-slate-800 text-slate-500'
                   }`}
                 >

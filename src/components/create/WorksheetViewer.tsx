@@ -110,7 +110,7 @@ export const WorksheetViewer: React.FC<WorksheetViewerProps> = ({ worksheet, tit
 
               {/* Hint Box */}
               {showHnt && problem.hints && (
-                <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-900 dark:text-amber-200 space-y-1">
+                <div className="p-3 rounded-xl bg-[#FFF0C7] border border-[#E5A93B] text-xs text-amber-900 dark:text-amber-200 space-y-1">
                   <strong>Socratic Hint:</strong>
                   <ul className="list-disc list-inside space-y-1 pl-1">
                     {problem.hints.map((h, hIdx) => (
@@ -122,7 +122,7 @@ export const WorksheetViewer: React.FC<WorksheetViewerProps> = ({ worksheet, tit
 
               {/* Verified Solution Steps & Boxed Final Answer */}
               {showSol && (
-                <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-xs space-y-3 animate-in fade-in duration-150">
+                <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#18181F] border border-slate-200 dark:border-slate-700 text-xs space-y-3 animate-in fade-in duration-150">
                   <div className="font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
                     <CheckCircle2 className="w-4 h-4 text-emerald-500" />
                     <span>Step-by-Step Derivation:</span>
@@ -136,7 +136,7 @@ export const WorksheetViewer: React.FC<WorksheetViewerProps> = ({ worksheet, tit
                     ))}
                   </ol>
 
-                  <div className="p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-950 dark:text-emerald-200 font-bold">
+                  <div className="p-3 rounded-lg bg-[#DDF7ED] border border-[#34B88A] text-emerald-950 dark:text-emerald-200 font-bold">
                     <strong>Final Answer:</strong> {latexToPlainText(problem.finalAnswer)}
                   </div>
                 </div>

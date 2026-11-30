@@ -132,7 +132,7 @@ export const OnboardingWizard: React.FC = () => {
       <div className="w-full max-w-2xl space-y-6">
         {/* Top Logo & Stepper Bar */}
         <div className="text-center space-y-2">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800 text-indigo-600 dark:text-indigo-400 text-xs font-semibold">
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-indigo-50 dark:bg-[#1E193A] border border-indigo-200 dark:border-indigo-800 text-indigo-600 dark:text-indigo-400 text-xs font-semibold">
             <Sparkles className="w-3.5 h-3.5" />
             <span>Welcome to Learn.co Initial Setup</span>
           </div>
@@ -179,7 +179,7 @@ export const OnboardingWizard: React.FC = () => {
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
                   placeholder="e.g. Alex Vance"
-                  className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600"
+                  className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-600"
                 />
               </div>
 
@@ -195,7 +195,7 @@ export const OnboardingWizard: React.FC = () => {
                       onClick={() => setEducationLevel(level)}
                       className={`p-3 rounded-xl border text-left text-xs font-semibold transition-all cursor-pointer ${
                         educationLevel === level
-                          ? 'border-indigo-600 bg-indigo-50 dark:bg-indigo-950/50 text-indigo-900 dark:text-indigo-200 ring-2 ring-indigo-500/20'
+                          ? 'border-indigo-600 bg-indigo-50 dark:bg-[#1E193A] text-indigo-900 dark:text-indigo-200 ring-2 ring-indigo-500'
                           : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:border-slate-300'
                       }`}
                     >
@@ -231,7 +231,7 @@ export const OnboardingWizard: React.FC = () => {
                       onClick={() => setTargetExam(exam)}
                       className={`w-full p-3 rounded-xl border text-left text-xs font-semibold transition-all cursor-pointer flex items-center justify-between ${
                         targetExam === exam
-                          ? 'border-indigo-600 bg-indigo-50 dark:bg-indigo-950/50 text-indigo-900 dark:text-indigo-200 ring-2 ring-indigo-500/20'
+                          ? 'border-indigo-600 bg-indigo-50 dark:bg-[#1E193A] text-indigo-900 dark:text-indigo-200 ring-2 ring-indigo-500'
                           : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:border-slate-300'
                       }`}
                     >
@@ -279,7 +279,7 @@ export const OnboardingWizard: React.FC = () => {
                       onClick={() => toggleSubject(sub.id)}
                       className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer flex items-start gap-3 ${
                         isSelected
-                          ? 'border-indigo-600 bg-indigo-50/70 dark:bg-indigo-950/40 text-slate-900 dark:text-slate-100 ring-2 ring-indigo-500/20'
+                          ? 'border-indigo-600 bg-[#ECE8FF] dark:bg-[#1E193A] text-slate-900 dark:text-slate-100 ring-2 ring-indigo-500'
                           : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300'
                       }`}
                     >
@@ -311,7 +311,7 @@ export const OnboardingWizard: React.FC = () => {
               </div>
 
               {/* Study Time Slider */}
-              <div className="space-y-2 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+              <div className="space-y-2 p-3.5 rounded-xl bg-slate-50 dark:bg-[#18181F] border border-slate-200 dark:border-slate-700">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-semibold text-slate-700 dark:text-slate-300">
                     Daily Targeted Study Session
@@ -344,7 +344,7 @@ export const OnboardingWizard: React.FC = () => {
                       onClick={() => setSocraticLevel(lvl)}
                       className={`p-2.5 rounded-xl border text-center text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
                         socraticLevel === lvl
-                          ? 'border-indigo-600 bg-indigo-50 dark:bg-indigo-950/50 text-indigo-900 dark:text-indigo-200 ring-2 ring-indigo-500/20'
+                          ? 'border-indigo-600 bg-indigo-50 dark:bg-[#1E193A] text-indigo-900 dark:text-indigo-200 ring-2 ring-indigo-500'
                           : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400'
                       }`}
                     >
@@ -399,7 +399,7 @@ export const OnboardingWizard: React.FC = () => {
           )}
 
           {saveError && (
-            <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm font-semibold text-rose-800 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-200">
+            <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm font-semibold text-rose-800 dark:border-rose-800 dark:bg-[#361116] dark:text-rose-200">
               {saveError}
             </p>
           )}

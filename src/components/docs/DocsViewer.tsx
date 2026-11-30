@@ -146,7 +146,7 @@ export const DocsViewer: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="p-1 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-bold text-xs flex items-center gap-1">
+            <span className="p-1 rounded-lg bg-[#ECE8FF] text-indigo-600 dark:text-indigo-400 font-bold text-xs flex items-center gap-1">
               <FileCode2 className="w-3.5 h-3.5" />
               <span>Architectural Specifications</span>
             </span>
@@ -182,7 +182,7 @@ export const DocsViewer: React.FC = () => {
                 onClick={() => setSelectedDocId(doc.id)}
                 className={`transition-all ${
                   selectedDocId === doc.id
-                    ? 'border-indigo-600 ring-1 ring-indigo-500/30'
+                    ? 'border-indigo-600 ring-1 ring-indigo-500'
                     : ''
                 }`}
               >

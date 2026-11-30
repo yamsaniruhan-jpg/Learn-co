@@ -40,11 +40,11 @@ interface TodayTasksViewProps {
 }
 
 const SUBJECT_COLORS: Record<string, { bg: string; text: string; border: string }> = {
-  math: { bg: 'bg-[#6C5CE7]/10', text: 'text-[#6C5CE7] dark:text-[#A99DF5]', border: 'border-[#6C5CE7]/25' },
-  cs: { bg: 'bg-[#00B8A9]/10', text: 'text-[#008C80] dark:text-[#4DE0D3]', border: 'border-[#00B8A9]/25' },
-  physics: { bg: 'bg-[#FFB84D]/15', text: 'text-[#9A6300] dark:text-[#FFD68A]', border: 'border-[#FFB84D]/35' },
-  chemistry: { bg: 'bg-[#4CAF8E]/15', text: 'text-[#247A5E] dark:text-[#7ADEC0]', border: 'border-[#4CAF8E]/35' },
-  biology: { bg: 'bg-rose-500/10', text: 'text-rose-700 dark:text-rose-300', border: 'border-rose-500/25' },
+  math: { bg: 'bg-[#ECE8FF]', text: 'text-[#6C5CE7] dark:text-[#A99DF5]', border: 'border-[#A99DF5]' },
+  cs: { bg: 'bg-[#D7F5F2]', text: 'text-[#008C80] dark:text-[#4DE0D3]', border: 'border-[#26B5A8]' },
+  physics: { bg: 'bg-[#FFF0C7]', text: 'text-[#9A6300] dark:text-[#FFD68A]', border: 'border-[#E5A93B]' },
+  chemistry: { bg: 'bg-[#DDF7ED]', text: 'text-[#247A5E] dark:text-[#7ADEC0]', border: 'border-[#34B88A]' },
+  biology: { bg: 'bg-[#FFE0E2]', text: 'text-rose-700 dark:text-rose-300', border: 'border-[#E86D72]' },
 };
 
 export const TodayTasksView: React.FC<TodayTasksViewProps> = ({
@@ -106,16 +106,16 @@ export const TodayTasksView: React.FC<TodayTasksViewProps> = ({
     <div className="space-y-6">
       {/* Overdue / Missed Tasks Alert Banner */}
       {overdueTasks.length > 0 && (
-        <div className="p-4 rounded-2xl bg-[#FFF8EB] dark:bg-[#2F281D] border border-[#FFB84D]/45 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="p-4 rounded-2xl bg-[#FFF8EB] dark:bg-[#2F281D] border border-[#D4830D] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-start sm:items-center gap-3">
-            <div className="p-2 rounded-xl bg-[#FFB84D]/20 text-[#9A6300] dark:text-[#FFD68A] shrink-0">
+            <div className="p-2 rounded-xl bg-[#FFF0C7] text-[#9A6300] dark:text-[#FFD68A] shrink-0">
               <AlertCircle className="w-5 h-5" />
             </div>
             <div>
-              <h4 className="text-sm font-semibold text-[#2D2A4A] dark:text-[#F1EFFF]">
+              <h4 className="text-sm font-semibold text-[#191536] dark:text-[#FFFFFF]">
                 {overdueTasks.length} Missed Study Task{overdueTasks.length > 1 ? 's' : ''} Detected
               </h4>
-              <p className="text-xs text-[#6B6890] dark:text-[#B4B0D5] mt-0.5">
+              <p className="text-xs text-[#48436E] dark:text-[#B8B8C6] mt-0.5">
                 Past uncompleted sessions can be batch-rescheduled forward to keep your target exam
                 pacing intact without streak penalty.
               </p>
@@ -124,7 +124,7 @@ export const TodayTasksView: React.FC<TodayTasksViewProps> = ({
           <button
             id="btn-batch-reschedule-overdue"
             onClick={onBatchRescheduleMissed}
-            className="min-h-[44px] flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl bg-[#FFB84D] hover:bg-[#F0A432] text-[#2D2A4A] shadow-sm transition-all shrink-0 cursor-pointer"
+            className="min-h-[44px] flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl bg-[#FFB84D] hover:bg-[#F0A432] text-[#191536] shadow-sm transition-all shrink-0 cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>Reschedule to Tomorrow</span>
@@ -134,19 +134,19 @@ export const TodayTasksView: React.FC<TodayTasksViewProps> = ({
 
       {/* Daily Progress & Metric Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="p-4 rounded-2xl bg-[#FFFFFF] dark:bg-[#2A2647] border border-[#E3DFF5] dark:border-[#3D3861] shadow-sm">
-          <div className="flex items-center justify-between text-xs text-[#6B6890] dark:text-[#B4B0D5] mb-1">
+        <div className="p-4 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] shadow-sm">
+          <div className="flex items-center justify-between text-xs text-[#48436E] dark:text-[#B8B8C6] mb-1">
             <span>Today&apos;s Task Completion</span>
-            <span className="font-semibold text-[#2D2A4A] dark:text-[#F1EFFF]">
+            <span className="font-semibold text-[#191536] dark:text-[#FFFFFF]">
               {completedCount}/{todayTasks.length} Done
             </span>
           </div>
-          <div className="text-2xl font-bold text-[#2D2A4A] dark:text-[#F1EFFF] mb-2">
+          <div className="text-2xl font-bold text-[#191536] dark:text-[#FFFFFF] mb-2">
             {todayTasks.length > 0
               ? `${Math.round((completedCount / todayTasks.length) * 100)}%`
               : '0%'}
           </div>
-          <div className="w-full bg-[#E3DFF5] dark:bg-[#3D3861] h-2 rounded-full overflow-hidden">
+          <div className="w-full bg-[#C8BFEB] dark:bg-[#2C2C38] h-2 rounded-full overflow-hidden">
             <div
               className="bg-[#4CAF8E] h-full rounded-full transition-all duration-500"
               style={{
@@ -156,17 +156,17 @@ export const TodayTasksView: React.FC<TodayTasksViewProps> = ({
           </div>
         </div>
 
-        <div className="p-4 rounded-2xl bg-[#FFFFFF] dark:bg-[#2A2647] border border-[#E3DFF5] dark:border-[#3D3861] shadow-sm">
-          <div className="flex items-center justify-between text-xs text-[#6B6890] dark:text-[#B4B0D5] mb-1">
+        <div className="p-4 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] shadow-sm">
+          <div className="flex items-center justify-between text-xs text-[#48436E] dark:text-[#B8B8C6] mb-1">
             <span>Planned Workload</span>
-            <span className="font-semibold text-[#2D2A4A] dark:text-[#F1EFFF]">
+            <span className="font-semibold text-[#191536] dark:text-[#FFFFFF]">
               {plannedMinutes}m / {settings.dailyAvailableMinutes || 120}m Limit
             </span>
           </div>
           <div className="text-2xl font-bold text-[#6C5CE7] dark:text-[#A99DF5] mb-2">
             {Math.floor(plannedMinutes / 60)}h {plannedMinutes % 60}m
           </div>
-          <div className="w-full bg-[#E3DFF5] dark:bg-[#3D3861] h-2 rounded-full overflow-hidden">
+          <div className="w-full bg-[#C8BFEB] dark:bg-[#2C2C38] h-2 rounded-full overflow-hidden">
             <div
               className={`h-full rounded-full transition-all duration-500 ${
                 capacityPercent > 100 ? 'bg-rose-500' : 'bg-[#6C5CE7]'
@@ -178,13 +178,13 @@ export const TodayTasksView: React.FC<TodayTasksViewProps> = ({
 
         <div
           onClick={() => setShowStreakModal(true)}
-          className="p-4 rounded-2xl bg-[#FFFFFF] dark:bg-[#2A2647] border border-[#E3DFF5] dark:border-[#3D3861] shadow-sm flex items-center justify-between cursor-pointer hover:border-[#FFB84D]/60 transition-colors group"
+          className="p-4 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] shadow-sm flex items-center justify-between cursor-pointer hover:border-[#D4830D] transition-colors group"
           title="Click to view daily streak breakdown"
         >
           <div>
             <div className="flex items-center gap-1.5">
-              <span className="text-xs text-[#6B6890] dark:text-[#B4B0D5]">Current Study Streak</span>
-              <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#FFB84D]/15 text-[#9A6300] dark:text-[#FFD68A]">
+              <span className="text-xs text-[#48436E] dark:text-[#B8B8C6]">Current Study Streak</span>
+              <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#FFF0C7] text-[#9A6300] dark:text-[#FFD68A]">
                 ACTIVE
               </span>
             </div>
@@ -192,7 +192,7 @@ export const TodayTasksView: React.FC<TodayTasksViewProps> = ({
               <Flame className="w-6 h-6 fill-current group-hover:scale-110 transition-transform" />
               <span>{activeStreak} {activeStreak === 1 ? 'Day' : 'Days'}</span>
             </div>
-            <p className="text-[11px] text-[#6B6890] dark:text-[#B4B0D5] mt-1">
+            <p className="text-[11px] text-[#48436E] dark:text-[#B8B8C6] mt-1">
               {activeStreak === 1 ? 'Streak started today! Keep it going.' : 'Consecutive daily momentum'}
             </p>
           </div>
@@ -202,7 +202,7 @@ export const TodayTasksView: React.FC<TodayTasksViewProps> = ({
               e.stopPropagation();
               onOpenNewTask();
             }}
-            className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#F7F5FF] dark:bg-[#1E1B33] hover:bg-[#EDE9FE] dark:hover:bg-[#353059] text-xs font-semibold text-[#2D2A4A] dark:text-[#F1EFFF] border border-[#E3DFF5] dark:border-[#3D3861] transition-all cursor-pointer"
+            className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#F3F0FF] dark:bg-[#18181F] hover:bg-[#EDE9FE] dark:hover:bg-[#1D1D24] text-xs font-semibold text-[#191536] dark:text-[#FFFFFF] border border-[#C8BFEB] dark:border-[#2C2C38] transition-all cursor-pointer"
           >
             + Add Task
           </button>
@@ -215,7 +215,7 @@ export const TodayTasksView: React.FC<TodayTasksViewProps> = ({
 
       {/* Filter and Tab Filter Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
-        <div className="flex items-center gap-1.5 p-1 bg-[#FFFFFF] dark:bg-[#2A2647] border border-[#E3DFF5] dark:border-[#3D3861] rounded-xl">
+        <div className="flex items-center gap-1.5 p-1 bg-[#FFFFFF] dark:bg-[#111114] border border-[#C8BFEB] dark:border-[#2C2C38] rounded-xl">
           {(['ALL', 'PENDING', 'COMPLETED'] as const).map((filter) => (
             <button
               key={filter}
@@ -224,7 +224,7 @@ export const TodayTasksView: React.FC<TodayTasksViewProps> = ({
               className={`min-h-[44px] px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
                 selectedFilter === filter
                   ? 'bg-[#6C5CE7] text-white shadow-sm'
-                  : 'text-[#6B6890] dark:text-[#B4B0D5] hover:text-[#2D2A4A] dark:hover:text-[#F1EFFF]'
+                  : 'text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#F1EFFF]'
               }`}
             >
               {filter === 'ALL' ? 'All Tasks' : filter === 'PENDING' ? 'Pending' : 'Completed'}
@@ -237,7 +237,7 @@ export const TodayTasksView: React.FC<TodayTasksViewProps> = ({
             value={subjectFilter}
             onChange={(e) => setSubjectFilter(e.target.value)}
             aria-label="Filter today's tasks by subject"
-            className="min-h-[44px] px-3.5 py-2 bg-[#FFFFFF] dark:bg-[#2A2647] border border-[#E3DFF5] dark:border-[#3D3861] rounded-xl text-[#2D2A4A] dark:text-[#F1EFFF] text-xs font-medium"
+            className="min-h-[44px] px-3.5 py-2 bg-[#FFFFFF] dark:bg-[#111114] border border-[#C8BFEB] dark:border-[#2C2C38] rounded-xl text-[#191536] dark:text-[#FFFFFF] text-xs font-medium"
           >
             <option value="ALL">All Subjects</option>
             <option value="math">Mathematics</option>
@@ -270,10 +270,10 @@ export const TodayTasksView: React.FC<TodayTasksViewProps> = ({
             return (
               <div
                 key={task.id}
-                className={`group p-4 rounded-2xl border transition-all ${
+                className={`group p-4 rounded-2xl border-2 transition-all ${
                   isDone
-                    ? 'bg-[#FFFFFF]/70 dark:bg-[#2A2647]/60 border-[#E3DFF5]/70 dark:border-[#3D3861]/70 opacity-80'
-                    : 'bg-[#FFFFFF] dark:bg-[#2A2647] border-[#E3DFF5] dark:border-[#3D3861] hover:border-[#6C5CE7]/40 shadow-sm'
+                    ? 'bg-[#EAE5FC] dark:bg-[#18181F] border-[#C8BFEB] dark:border-[#323240]'
+                    : 'bg-[#FFFFFF] dark:bg-[#111114] border-[#C8BFEB] dark:border-[#2C2C38] hover:border-[#6C5CE7] shadow-sm'
                 }`}
               >
                 <div className="flex items-start justify-between gap-3">
@@ -283,10 +283,10 @@ export const TodayTasksView: React.FC<TodayTasksViewProps> = ({
                       id={`btn-toggle-task-${task.id}`}
                       onClick={() => onToggleTaskStatus(task.id, task.status)}
                       aria-label={isDone ? 'Mark task incomplete' : 'Mark task complete'}
-                      className="min-w-[44px] min-h-[44px] -ml-2 -mt-2 flex items-center justify-center text-[#6B6890] hover:text-[#4CAF8E] transition-colors shrink-0 cursor-pointer"
+                      className="min-w-[44px] min-h-[44px] -ml-2 -mt-2 flex items-center justify-center text-[#48436E] hover:text-[#4CAF8E] transition-colors shrink-0 cursor-pointer"
                     >
                       {isDone ? (
-                        <CheckCircle2 className="w-5 h-5 text-[#4CAF8E] fill-[#4CAF8E]/15" />
+                        <CheckCircle2 className="w-5 h-5 text-[#4CAF8E] fill-[#DDF7ED] dark:fill-[#0D2E23]" />
                       ) : (
                         <Circle className="w-5 h-5 hover:stroke-[#4CAF8E]" />
                       )}
@@ -301,44 +301,44 @@ export const TodayTasksView: React.FC<TodayTasksViewProps> = ({
                           {task.subjectId}
                         </span>
 
-                        <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-[#F7F5FF] dark:bg-[#1E1B33] text-[#6B6890] dark:text-[#B4B0D5] border border-[#E3DFF5] dark:border-[#3D3861]">
+                        <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-[#F3F0FF] dark:bg-[#18181F] text-[#48436E] dark:text-[#B8B8C6] border border-[#C8BFEB] dark:border-[#2C2C38]">
                           {task.taskType.replace(/_/g, ' ')}
                         </span>
 
                         {task.isSpacedRevision && (
-                          <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-[#6C5CE7]/10 text-[#6C5CE7] dark:text-[#A99DF5]">
+                          <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-[#ECE8FF] text-[#6C5CE7] dark:text-[#A99DF5]">
                             Spaced Repetition (Cycle {task.revisionCycle || 1})
                           </span>
                         )}
 
                         {task.priority === 'CRITICAL' && (
-                          <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-500/15 text-rose-700 dark:text-rose-300">
+                          <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#FFE0E2] text-rose-700 dark:text-rose-300">
                             Critical Priority
                           </span>
                         )}
                         {task.priority === 'HIGH' && (
-                          <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#FFB84D]/20 text-[#9A6300] dark:text-[#FFD68A]">
+                          <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#FFF0C7] text-[#9A6300] dark:text-[#FFD68A]">
                             High Priority
                           </span>
                         )}
                       </div>
 
                       <h3
-                        className={`text-sm font-semibold text-[#2D2A4A] dark:text-[#F1EFFF] line-clamp-1 ${
-                          isDone ? 'line-through opacity-60' : ''
+                        className={`text-sm font-semibold line-clamp-1 ${
+                          isDone ? 'line-through text-[#5F5A88] dark:text-[#9494A3]' : 'text-[#191536] dark:text-[#FFFFFF]'
                         }`}
                       >
                         <FormattedMathText text={task.title} inline />
                       </h3>
 
                       {task.description && (
-                        <div className="text-xs text-[#6B6890] dark:text-[#B4B0D5] mt-1 line-clamp-2">
+                        <div className="text-xs text-[#48436E] dark:text-[#B8B8C6] mt-1 line-clamp-2">
                           <FormattedMathText text={task.description} />
                         </div>
                       )}
 
                       {/* Time, Practice questions info */}
-                      <div className="flex flex-wrap items-center gap-3 mt-2.5 text-[11px] text-[#6B6890] dark:text-[#B4B0D5]">
+                      <div className="flex flex-wrap items-center gap-3 mt-2.5 text-[11px] text-[#48436E] dark:text-[#B8B8C6]">
                         <span className="flex items-center gap-1">
                           <Clock className="w-3.5 h-3.5" />
                           {task.scheduledStartTime
@@ -362,7 +362,7 @@ export const TodayTasksView: React.FC<TodayTasksViewProps> = ({
                       <button
                         id={`btn-start-focus-${task.id}`}
                         onClick={() => onStartFocusSession(task)}
-                        className="min-h-[44px] flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#6C5CE7]/10 hover:bg-[#6C5CE7] text-[#6C5CE7] dark:text-[#A99DF5] hover:text-white border border-[#6C5CE7]/25 text-xs font-semibold transition-all cursor-pointer"
+                        className="min-h-[44px] flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#ECE8FF] hover:bg-[#6C5CE7] text-[#6C5CE7] dark:text-[#A99DF5] hover:text-white border border-[#A99DF5] text-xs font-semibold transition-all cursor-pointer"
                         title="Start Focus Study Mode"
                       >
                         <Play className="w-3.5 h-3.5 fill-current" />
@@ -373,7 +373,7 @@ export const TodayTasksView: React.FC<TodayTasksViewProps> = ({
                     <button
                       id={`btn-edit-task-${task.id}`}
                       onClick={() => onEditTask(task)}
-                      className="min-w-[44px] min-h-[44px] flex items-center justify-center text-[#6B6890] dark:text-[#B4B0D5] hover:text-[#2D2A4A] dark:hover:text-[#F1EFFF] hover:bg-[#F7F5FF] dark:hover:bg-[#1E1B33] rounded-xl transition-colors cursor-pointer"
+                      className="min-w-[44px] min-h-[44px] flex items-center justify-center text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#F1EFFF] hover:bg-[#F3F0FF] dark:hover:bg-[#18181F] rounded-xl transition-colors cursor-pointer"
                       title="Edit Task"
                       aria-label="Edit Task"
                     >
@@ -383,7 +383,7 @@ export const TodayTasksView: React.FC<TodayTasksViewProps> = ({
                     <button
                       id={`btn-delete-task-${task.id}`}
                       onClick={() => onDeleteTask(task.id)}
-                      className="min-w-[44px] min-h-[44px] flex items-center justify-center text-[#6B6890] dark:text-[#B4B0D5] hover:text-rose-600 hover:bg-rose-500/10 rounded-xl transition-colors cursor-pointer"
+                      className="min-w-[44px] min-h-[44px] flex items-center justify-center text-[#48436E] dark:text-[#B8B8C6] hover:text-rose-600 hover:bg-[#FFE0E2] rounded-xl transition-colors cursor-pointer"
                       title="Delete Task"
                       aria-label="Delete Task"
                     >

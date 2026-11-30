@@ -142,19 +142,19 @@ export const FormulaInspectorModal: React.FC<FormulaInspectorModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#2D2A4A]/80 dark:bg-[#100E1C]/90 animate-in fade-in duration-150">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#16132A] dark:bg-[#050507] animate-in fade-in duration-150">
       <div
-        className="relative w-full max-w-lg bg-[#FFFFFF] dark:bg-[#2A2647] rounded-3xl border border-[#E3DFF5] dark:border-[#3D3861] shadow-[0_12px_36px_rgba(45,42,74,0.18)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.6)] overflow-hidden flex flex-col max-h-[90vh]"
+        className="relative w-full max-w-lg bg-[#FFFFFF] dark:bg-[#111114] rounded-3xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] shadow-[0_6px_0_#C4B9EE] dark:shadow-[0_6px_0_#252530] overflow-hidden flex flex-col max-h-[90vh]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="px-6 py-4.5 border-b border-[#E3DFF5] dark:border-[#3D3861] flex items-center justify-between bg-[#F7F5FF] dark:bg-[#1E1B33]">
+        <div className="px-6 py-4.5 border-b border-[#C8BFEB] dark:border-[#2C2C38] flex items-center justify-between bg-[#F3F0FF] dark:bg-[#18181F]">
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-xl bg-[#6C5CE7] text-white flex items-center justify-center shadow-xs">
               <Sparkles className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-sm font-black text-[#2D2A4A] dark:text-[#F1EFFF] flex items-center gap-1.5 font-display">
+              <h3 className="text-sm font-black text-[#191536] dark:text-[#FFFFFF] flex items-center gap-1.5 font-display">
                 <span>{meta.name}</span>
               </h3>
               <p className="text-[11px] text-[#6C5CE7] dark:text-[#8577ED] font-bold">
@@ -173,7 +173,7 @@ export const FormulaInspectorModal: React.FC<FormulaInspectorModalProps> = ({
         {/* Content Body */}
         <div className="p-5 space-y-4 overflow-y-auto">
           {/* Main Equation Visual Showcase */}
-          <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 text-center space-y-2">
+          <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#18181F] border border-[#C8BFEB] dark:border-[#2C2C38] text-center space-y-2">
             <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
               Symbolic Equation
             </span>
@@ -201,7 +201,7 @@ export const FormulaInspectorModal: React.FC<FormulaInspectorModalProps> = ({
 
           {/* Core Invariant & Dimensional Analysis */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-            <div className="p-3 rounded-xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-900 space-y-1">
+            <div className="p-3 rounded-xl bg-[#ECE8FF] dark:bg-[#1E193A] border border-purple-200 dark:border-purple-900 space-y-1">
               <span className="text-[10px] font-bold text-purple-700 dark:text-purple-300 uppercase tracking-wider block">
                 Governing Invariant
               </span>
@@ -210,7 +210,7 @@ export const FormulaInspectorModal: React.FC<FormulaInspectorModalProps> = ({
               </p>
             </div>
 
-            <div className="p-3 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-900 space-y-1">
+            <div className="p-3 rounded-xl bg-[#ECE8FF] dark:bg-[#1E193A] border border-indigo-200 dark:border-indigo-900 space-y-1">
               <span className="text-[10px] font-bold text-indigo-700 dark:text-indigo-300 uppercase tracking-wider block">
                 Dimensional Units
               </span>
@@ -238,7 +238,7 @@ export const FormulaInspectorModal: React.FC<FormulaInspectorModalProps> = ({
           </div>
 
           {/* Key Pedagogical Takeaway */}
-          <div className="p-3 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 text-xs space-y-1">
+          <div className="p-3 rounded-xl bg-[#DDF7ED] dark:bg-[#0D2E23] border border-emerald-200 dark:border-emerald-800 text-xs space-y-1">
             <span className="text-[10px] font-bold text-emerald-800 dark:text-emerald-300 uppercase tracking-wider block">
               First-Principles Takeaway
             </span>
@@ -249,7 +249,7 @@ export const FormulaInspectorModal: React.FC<FormulaInspectorModalProps> = ({
         </div>
 
         {/* Footer Actions */}
-        <div className="px-5 py-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-slate-900/50">
+        <div className="px-5 py-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-[#0E0E12]">
           <button
             onClick={onClose}
             className="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors cursor-pointer"

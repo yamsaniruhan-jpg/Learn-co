@@ -15,29 +15,29 @@ export const Badge: React.FC<BadgeProps> = ({
   ...props
 }) => {
   const sizeStyles = {
-    sm: 'text-[11px] px-2.5 py-0.5 font-bold',
-    md: 'text-xs px-3 py-1 font-bold',
-    lg: 'text-sm px-3.5 py-1.5 font-extrabold',
+    sm: 'text-[11px] px-2.5 py-0.5 font-extrabold',
+    md: 'text-xs px-3 py-1 font-extrabold',
+    lg: 'text-sm px-3.5 py-1.5 font-black',
   };
 
-  // Crisp opaque backgrounds with high-contrast architectural hairline borders
+  // 100% opaque high-contrast badges with bold border-2 borders
   const variantStyles = {
-    default: 'bg-[#F0EDFA] dark:bg-[#16161C] text-[#2D2A4A] dark:text-[#F4F4F6] border border-[#E3DFF5] dark:border-[#232329]',
-    primary: 'bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B] border border-[#5b4bc4] dark:border-[#b8e600]',
-    success: 'bg-[#4CAF8E] text-white border border-[#3e9375]',
-    warning: 'bg-[#FFB84D] text-[#09090B] border border-[#e09d3b]',
-    error: 'bg-[#F25F5C] text-white border border-[#d64a47]',
-    outline: 'bg-[#FFFFFF] dark:bg-[#111114] border border-[#E3DFF5] dark:border-[#232329] text-[#2D2A4A] dark:text-[#F4F4F6]',
-    xp: 'bg-[#FFB84D] text-[#09090B] border border-[#e09d3b] font-black',
-    streak: 'bg-[#FF9F43] text-[#09090B] border border-[#e08630] font-black',
-    math: 'bg-[#6C5CE7] text-white border border-[#5b4bc4]',
-    cs: 'bg-[#00B8A9] text-white border border-[#009b8e]',
-    physics: 'bg-[#3867D6] text-white border border-[#2b53b0]',
-    chemistry: 'bg-[#20BF6B] text-white border border-[#199955]',
-    biology: 'bg-[#E056FD] text-white border border-[#b83acc]',
-    english: 'bg-[#8854D0] text-white border border-[#6f3fb0]',
-    data_science: 'bg-[#00D2D3] text-[#09090B] border border-[#00abab]',
-    secondary: 'bg-[#F7F5FF] dark:bg-[#16161C] text-[#2D2A4A] dark:text-[#F4F4F6] border border-[#E3DFF5] dark:border-[#232329]',
+    default: 'bg-[#EAE5FC] dark:bg-[#18181F] text-[#191536] dark:text-[#FFFFFF] border-2 border-[#C8BFEB] dark:border-[#323240]',
+    primary: 'bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B] border-2 border-[#4737C9] dark:border-[#99BF00]',
+    success: 'bg-[#2FA87A] text-white border-2 border-[#1E7A57]',
+    warning: 'bg-[#FFB84D] text-[#191536] border-2 border-[#D4830D]',
+    error: 'bg-[#E53935] text-white border-2 border-[#B71C1C]',
+    outline: 'bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#323240] text-[#191536] dark:text-[#FFFFFF]',
+    xp: 'bg-[#FFB84D] text-[#191536] border-2 border-[#D4830D] font-black',
+    streak: 'bg-[#FF9F43] text-[#191536] border-2 border-[#D47316] font-black',
+    math: 'bg-[#6C5CE7] text-white border-2 border-[#4737C9]',
+    cs: 'bg-[#00B8A9] text-white border-2 border-[#007D73]',
+    physics: 'bg-[#2B59C3] text-white border-2 border-[#1D3E8A]',
+    chemistry: 'bg-[#1D9A58] text-white border-2 border-[#136E3E]',
+    biology: 'bg-[#C026D3] text-white border-2 border-[#86198F]',
+    english: 'bg-[#7C3AED] text-white border-2 border-[#5B21B6]',
+    data_science: 'bg-[#00B8D4] text-[#09090B] border-2 border-[#008399]',
+    secondary: 'bg-[#F3F0FF] dark:bg-[#18181F] text-[#191536] dark:text-[#FFFFFF] border-2 border-[#C8BFEB] dark:border-[#323240]',
   };
 
   return (
@@ -46,7 +46,7 @@ export const Badge: React.FC<BadgeProps> = ({
       {...props}
     >
       {dot && (
-        <span className="w-1.5 h-1.5 rounded-full bg-current shrink-0" />
+        <span className="w-1.5 h-1.5 bg-current shrink-0" />
       )}
       {children}
     </span>

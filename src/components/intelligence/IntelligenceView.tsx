@@ -252,7 +252,7 @@ export const IntelligenceView: React.FC<IntelligenceViewProps> = ({
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="p-1 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-bold text-xs flex items-center gap-1">
+            <span className="p-1 rounded-lg bg-[#ECE8FF] text-indigo-600 dark:text-indigo-400 font-bold text-xs flex items-center gap-1">
               <Brain className="w-3.5 h-3.5" />
               <span>Volume 9 Adaptive Analytics Engine</span>
             </span>
@@ -291,7 +291,7 @@ export const IntelligenceView: React.FC<IntelligenceViewProps> = ({
 
       {/* Analytics Fetch Error Banner */}
       {loadError && (
-        <div className="p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="p-4 rounded-2xl bg-rose-50 dark:bg-[#361116] border border-rose-200 dark:border-rose-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-xs text-rose-700 dark:text-rose-300 font-semibold">
             <AlertTriangle className="w-4 h-4 shrink-0" />
             <span>{loadError}</span>
@@ -472,7 +472,7 @@ export const IntelligenceView: React.FC<IntelligenceViewProps> = ({
                   </div>
 
                   {s.weakTopics.length > 0 && (
-                    <div className="text-[10px] text-rose-600 dark:text-rose-400 bg-rose-50/60 dark:bg-rose-950/30 px-2 py-1 rounded-lg">
+                    <div className="text-[10px] text-rose-600 dark:text-rose-400 bg-[#FFE0E2] dark:bg-[#361116] px-2 py-1 rounded-lg">
                       <span className="font-bold">Focus: </span>
                       {s.weakTopics.slice(0, 2).join(', ')}
                     </div>
@@ -616,25 +616,25 @@ export const IntelligenceView: React.FC<IntelligenceViewProps> = ({
 
                 {/* 4 Factor Sub-metrics */}
                 <div className="grid grid-cols-4 gap-1 text-[10px] pt-1 border-t border-slate-100 dark:border-slate-800 text-center">
-                  <div className="bg-slate-50 dark:bg-slate-900/60 p-1.5 rounded-lg">
+                  <div className="bg-slate-50 dark:bg-[#0E0E12] p-1.5 rounded-lg">
                     <span className="text-slate-400 block">Accuracy</span>
                     <span className="font-bold text-slate-700 dark:text-slate-200">
                       {m.accuracy}%
                     </span>
                   </div>
-                  <div className="bg-slate-50 dark:bg-slate-900/60 p-1.5 rounded-lg">
+                  <div className="bg-slate-50 dark:bg-[#0E0E12] p-1.5 rounded-lg">
                     <span className="text-slate-400 block">Diff. Res.</span>
                     <span className="font-bold text-slate-700 dark:text-slate-200">
                       {m.difficultyResilience}%
                     </span>
                   </div>
-                  <div className="bg-slate-50 dark:bg-slate-900/60 p-1.5 rounded-lg">
+                  <div className="bg-slate-50 dark:bg-[#0E0E12] p-1.5 rounded-lg">
                     <span className="text-slate-400 block">Retention</span>
                     <span className="font-bold text-slate-700 dark:text-slate-200">
                       {m.retentionStrength}%
                     </span>
                   </div>
-                  <div className="bg-slate-50 dark:bg-slate-900/60 p-1.5 rounded-lg">
+                  <div className="bg-slate-50 dark:bg-[#0E0E12] p-1.5 rounded-lg">
                     <span className="text-slate-400 block">Recency</span>
                     <span className="font-bold text-slate-700 dark:text-slate-200">
                       {m.recencyFactor}%

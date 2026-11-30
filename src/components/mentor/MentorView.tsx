@@ -33,6 +33,8 @@ import {
   MentorshipPrivacySettings,
 } from '../../types/mentorship';
 import { MentorshipClient } from '../../services/mentorshipClient';
+import { AuthClient } from '../../services/authClient';
+import { buildGuestMentorshipState } from '../../utils/guestMode';
 import { MentorDiscovery } from './MentorDiscovery';
 import { ActiveMentorshipHub } from './ActiveMentorshipHub';
 import { MentorProfileModal } from './MentorProfileModal';
@@ -65,9 +67,10 @@ export const MentorView: React.FC<MentorViewProps> = ({
   onNavigateToCopilot,
 }) => {
   const [activeMainTab, setActiveMainTab] = useState<'my_mentorship' | 'discover' | 'sessions' | 'portal' | 'diagnostics' | 'mentor_access'>('my_mentorship');
-  const isOwnerOrAdmin = user.role === 'admin';
+  const isGuestSession = !AuthClient.hasSession();
+  const isOwnerOrAdmin = !isGuestSession && user.role === 'admin';
   const [isMentorRole, setIsMentorRole] = useState(
-    user.role === 'educator' || user.role === 'admin'
+    !isGuestSession && (user.role === 'educator' || user.role === 'admin')
   );
 
   // Core Data State
@@ -148,6 +151,35 @@ export const MentorView: React.FC<MentorViewProps> = ({
       setLoadError(null);
     }
     try {
+      if (!AuthClient.hasSession()) {
+        const mentorRes = await MentorshipClient.getMentors({ limit: 12 }).catch(() => ({
+          mentors: [],
+          total: 0,
+          page: 1,
+          totalPages: 1,
+        }));
+        const guestState = buildGuestMentorshipState(mentorRes.mentors);
+        setMentors(guestState.mentors);
+        setRecommendations(guestState.recommendations);
+        setRelationships(guestState.relationships);
+        setSelectedRelationship((prev) => prev || guestState.relationships[0] || null);
+        setRequests({ sent: [], received: [] });
+        setPortalData({
+          mentorProfile: null,
+          activeMentees: [],
+          pendingRequests: [],
+          upcomingSessions: [],
+        });
+        setGoals((prev) => (prev.length > 0 ? prev : guestState.goals));
+        setTasks((prev) => (prev.length > 0 ? prev : guestState.tasks));
+        setSessions((prev) => (prev.length > 0 ? prev : guestState.sessions));
+        setMessages((prev) => (prev.length > 0 ? prev : guestState.messages));
+        setInsights(guestState.insights);
+        setLoadError(null);
+        setLastSyncedAt('Guest Preview');
+        return;
+      }
+
       const [mentorRes, recs, rels, reqs, port] = await Promise.all([
         MentorshipClient.getMentors({ limit: 12 }),
         MentorshipClient.getRecommendations(),
@@ -189,6 +221,9 @@ export const MentorView: React.FC<MentorViewProps> = ({
   }, []);
 
   const syncRelationshipDetails = useCallback(async (relationshipId: string) => {
+    if (!AuthClient.hasSession() || relationshipId.startsWith('guest-')) {
+      return;
+    }
     try {
       const [g, t, s, m, ins] = await Promise.all([
         MentorshipClient.getGoals(relationshipId),
@@ -217,6 +252,10 @@ export const MentorView: React.FC<MentorViewProps> = ({
   }, [syncOverviewData]);
 
   useEffect(() => {
+    if (!AuthClient.hasSession()) {
+      setIsMentorRole(false);
+      return;
+    }
     setIsMentorRole(
       user.role === 'educator' ||
         user.role === 'admin' ||
@@ -234,12 +273,19 @@ export const MentorView: React.FC<MentorViewProps> = ({
       setInsights(null);
       return;
     }
+    if (!AuthClient.hasSession() || selectedRelationship.id.startsWith('guest-')) {
+      return;
+    }
 
     syncRelationshipDetails(selectedRelationship.id);
   }, [selectedRelationship?.id, syncRelationshipDetails]);
 
   // Live background synchronization (active chat/sessions + directory/requests + window focus)
   useEffect(() => {
+    if (!AuthClient.hasSession()) {
+      return;
+    }
+
     const overviewTimer = window.setInterval(() => {
       if (document.visibilityState === 'visible') {
         syncOverviewData(true);
@@ -277,6 +323,25 @@ export const MentorView: React.FC<MentorViewProps> = ({
   // Handlers
   const handleSendMessage = async (content: string, attachedResource?: any) => {
     if (!selectedRelationship) return;
+    if (!AuthClient.hasSession()) {
+      const now = new Date().toISOString();
+      const ephemeralMsg: MentorshipMessage = {
+        id: `guest-mmsg-${Date.now()}`,
+        mentorshipId: selectedRelationship.id,
+        senderId: user.id || 'guest_scholar_id',
+        senderRole: 'learner',
+        senderName: user.fullName || 'Guest Explorer',
+        senderAvatar: user.avatarUrl || '',
+        recipientId: selectedRelationship.mentorId,
+        content,
+        attachedResource,
+        isRead: true,
+        createdAt: now,
+      };
+      setMessages((prev) => [...prev, ephemeralMsg]);
+      notifyAction('Guest Preview: message shown locally only (not saved). Sign in to chat with mentors.');
+      return;
+    }
     try {
       const newMsg = await MentorshipClient.sendMessage(selectedRelationship.id, content, attachedResource);
       setMessages((prev) => [...prev, newMsg]);
@@ -288,6 +353,27 @@ export const MentorView: React.FC<MentorViewProps> = ({
 
   const handleCreateGoal = async (goalData: any) => {
     if (!selectedRelationship) return;
+    if (!AuthClient.hasSession()) {
+      const now = new Date().toISOString();
+      const newGoal: MentorshipGoal = {
+        id: `guest-mgoal-${Date.now()}`,
+        mentorshipId: selectedRelationship.id,
+        learnerId: user.id || 'guest_scholar_id',
+        mentorId: selectedRelationship.mentorId,
+        subjectId: goalData.subjectId || selectedRelationship.subjectId,
+        title: goalData.title,
+        description: goalData.description || '',
+        targetDate: goalData.targetDate,
+        status: 'IN_PROGRESS',
+        progressPercent: 0,
+        establishedBy: 'learner',
+        createdAt: now,
+        updatedAt: now,
+      };
+      setGoals((prev) => [...prev, newGoal]);
+      notifyAction('Guest Preview: milestone added temporarily (not saved).');
+      return;
+    }
     try {
       const newGoal = await MentorshipClient.createGoal(selectedRelationship.id, goalData);
       setGoals((prev) => [...prev, newGoal]);
@@ -298,6 +384,21 @@ export const MentorView: React.FC<MentorViewProps> = ({
   };
 
   const handleUpdateGoal = async (goalId: string, updates: Partial<MentorshipGoal>) => {
+    if (!AuthClient.hasSession()) {
+      setGoals((prev) =>
+        prev.map((g) => {
+          if (g.id !== goalId) return g;
+          const nextPercent = updates.progressPercent ?? g.progressPercent;
+          return {
+            ...g,
+            ...updates,
+            status: nextPercent === 100 ? 'COMPLETED' : updates.status || 'IN_PROGRESS',
+            updatedAt: new Date().toISOString(),
+          };
+        })
+      );
+      return;
+    }
     try {
       const updated = await MentorshipClient.updateGoal(goalId, updates);
       setGoals((prev) => prev.map((g) => (g.id === goalId ? updated : g)));
@@ -308,6 +409,24 @@ export const MentorView: React.FC<MentorViewProps> = ({
 
   const handleCreateTask = async (taskData: any) => {
     if (!selectedRelationship) return;
+    if (!AuthClient.hasSession()) {
+      const now = new Date().toISOString();
+      const newTask: MentorshipTask = {
+        id: `guest-mtask-${Date.now()}`,
+        mentorshipId: selectedRelationship.id,
+        learnerId: user.id || 'guest_scholar_id',
+        mentorId: selectedRelationship.mentorId,
+        title: taskData.title,
+        description: taskData.description || '',
+        dueDate: taskData.dueDate,
+        status: 'TODO',
+        subjectId: selectedRelationship.subjectId,
+        createdAt: now,
+      };
+      setTasks((prev) => [...prev, newTask]);
+      notifyAction('Guest Preview: task added temporarily (not saved).');
+      return;
+    }
     try {
       const newTask = await MentorshipClient.createTask(selectedRelationship.id, taskData);
       setTasks((prev) => [...prev, newTask]);
@@ -317,6 +436,10 @@ export const MentorView: React.FC<MentorViewProps> = ({
   };
 
   const handleUpdateTask = async (taskId: string, updates: Partial<MentorshipTask>) => {
+    if (!AuthClient.hasSession()) {
+      setTasks((prev) => prev.map((t) => (t.id === taskId ? { ...t, ...updates } : t)));
+      return;
+    }
     try {
       const updated = await MentorshipClient.updateTask(taskId, updates);
       setTasks((prev) => prev.map((t) => (t.id === taskId ? updated : t)));
@@ -326,6 +449,30 @@ export const MentorView: React.FC<MentorViewProps> = ({
   };
 
   const handleScheduleSession = async (sessionData: any) => {
+    if (!AuthClient.hasSession()) {
+      const now = new Date().toISOString();
+      const newSession: MentorshipSession = {
+        id: `guest-msess-${Date.now()}`,
+        mentorshipId: sessionData.mentorshipId || selectedRelationship?.id || 'guest-rel-preview',
+        learnerId: user.id || 'guest_scholar_id',
+        mentorId: selectedRelationship?.mentorId || 'guest-mentor-1',
+        title: sessionData.title,
+        scheduledDate: sessionData.scheduledDate,
+        startTime: sessionData.startTime || '16:00',
+        durationMinutes: sessionData.durationMinutes || 45,
+        status: 'SCHEDULED',
+        topicsCovered: sessionData.topicsCovered || [sessionData.title],
+        inPlatformMeetingId: `guest-room-${Date.now()}`,
+        sharedNotes: '',
+        privateMentorNotes: '',
+        actionItemsCount: 0,
+        createdAt: now,
+        updatedAt: now,
+      };
+      setSessions((prev) => [...prev, newSession]);
+      notifyAction('Guest Preview: study session scheduled locally (not saved).');
+      return;
+    }
     try {
       const newSession = await MentorshipClient.scheduleSession(sessionData);
       setSessions((prev) => [...prev, newSession]);
@@ -336,6 +483,18 @@ export const MentorView: React.FC<MentorViewProps> = ({
   };
 
   const handleUpdateSession = async (sessionId: string, updates: Partial<MentorshipSession>) => {
+    if (!AuthClient.hasSession()) {
+      setSessions((prev) =>
+        prev.map((s) => (s.id === sessionId ? { ...s, ...updates, updatedAt: new Date().toISOString() } : s))
+      );
+      if (activeSessionForRoom?.id === sessionId) {
+        setActiveSessionForRoom((prev) =>
+          prev ? { ...prev, ...updates, updatedAt: new Date().toISOString() } : null
+        );
+      }
+      notifyAction('Guest Preview: session notes updated locally (not saved).');
+      return;
+    }
     try {
       const updated = await MentorshipClient.updateSession(sessionId, updates);
       setSessions((prev) => prev.map((s) => (s.id === sessionId ? updated : s)));
@@ -348,11 +507,20 @@ export const MentorView: React.FC<MentorViewProps> = ({
   };
 
   const handleSubmitFeedback = async (feedbackData: any) => {
+    if (!AuthClient.hasSession()) {
+      notifyAction('Guest Preview: session feedback previewed locally (not saved).');
+      return;
+    }
     await MentorshipClient.submitFeedback(feedbackData);
     notifyAction('Session feedback recorded.');
   };
 
   const handleSubmitRequest = async (requestData: any) => {
+    if (!AuthClient.hasSession()) {
+      const msg = 'Sign in or create an account to send real mentorship requests.';
+      notifyAction(msg, 'error');
+      throw new Error(msg);
+    }
     const res = await MentorshipClient.createRequest(requestData);
     setRequests((prev) => ({
       ...prev,
@@ -375,6 +543,7 @@ export const MentorView: React.FC<MentorViewProps> = ({
   };
 
   const handleCancelRequest = async (requestId: string) => {
+    if (!AuthClient.hasSession()) return;
     try {
       await MentorshipClient.cancelRequest(requestId);
       setRequests((prev) => ({
@@ -388,6 +557,10 @@ export const MentorView: React.FC<MentorViewProps> = ({
   };
 
   const handleRespondRequest = async (requestId: string, action: 'ACCEPT' | 'DECLINE', note?: string) => {
+    if (!AuthClient.hasSession()) {
+      notifyAction('Sign in or create an account to respond to mentorship requests.', 'error');
+      return;
+    }
     try {
       const result = await MentorshipClient.respondToRequest(requestId, action, note);
       setPortalData((prev) => ({
@@ -414,6 +587,12 @@ export const MentorView: React.FC<MentorViewProps> = ({
 
   const handleSavePrivacySettings = async (settings: Partial<MentorshipPrivacySettings>) => {
     if (!selectedRelationship) return;
+    if (!AuthClient.hasSession()) {
+      const merged = { ...selectedRelationship.privacySettings, ...settings };
+      setSelectedRelationship((prev) => (prev ? { ...prev, privacySettings: merged } : null));
+      notifyAction('Guest Preview: privacy preferences updated locally (not saved).');
+      return;
+    }
     const updated = await MentorshipClient.updatePrivacySettings(selectedRelationship.id, settings);
     setSelectedRelationship((prev) => (prev ? { ...prev, privacySettings: updated } : null));
     notifyAction('Privacy controls updated.');
@@ -422,6 +601,13 @@ export const MentorView: React.FC<MentorViewProps> = ({
   const handleTogglePause = async () => {
     if (!selectedRelationship) return;
     const nextStatus = selectedRelationship.status === 'ACTIVE' ? 'PAUSED' : 'ACTIVE';
+    if (!AuthClient.hasSession()) {
+      const updated: MentorshipRelationship = { ...selectedRelationship, status: nextStatus };
+      setSelectedRelationship(updated);
+      setRelationships((prev) => prev.map((r) => (r.id === updated.id ? updated : r)));
+      notifyAction('Guest Preview: mentorship status toggled locally (not saved).');
+      return;
+    }
     const updated = await MentorshipClient.updateRelationshipStatus(selectedRelationship.id, nextStatus);
     setSelectedRelationship(updated);
     setRelationships((prev) => prev.map((r) => (r.id === updated.id ? updated : r)));
@@ -478,8 +664,8 @@ export const MentorView: React.FC<MentorViewProps> = ({
           role="status"
           className={`p-3.5 rounded-xl border text-xs font-semibold flex flex-wrap items-center justify-between gap-2 ${
             actionFeedback.type === 'error'
-              ? 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300'
-              : 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300'
+              ? 'bg-rose-50 dark:bg-[#361116] border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300'
+              : 'bg-emerald-50 dark:bg-[#0D2E23] border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300'
           }`}
         >
           <span>{actionFeedback.message}</span>
@@ -503,28 +689,29 @@ export const MentorView: React.FC<MentorViewProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-2 mb-1">
-            <span className="p-1.5 rounded-lg bg-[#00B8A9]/12 text-[#008C80] dark:text-[#4DE0D3] font-bold text-xs flex items-center gap-1">
+            <span className="p-1.5 rounded-lg bg-[#ECE8FF] dark:bg-[#1A2107] text-[#6C5CE7] dark:text-[#CCFF00] font-bold text-xs flex items-center gap-1">
               <Compass className="w-3.5 h-3.5" />
               <span>STEM Mentorship Network</span>
             </span>
-            <span className="px-2 py-0.5 rounded-md bg-[#4CAF8E]/15 text-[#247A5E] dark:text-[#7ADEC0] text-[11px] font-bold flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-[#4CAF8E]" />
-              <span>Live Sync{lastSyncedAt ? ` • ${lastSyncedAt}` : ''}</span>
+            <span className="px-2 py-0.5 rounded-md bg-[#D8D0F5] dark:bg-[#16161C] border border-[#C8BFEB] dark:border-[#232329] text-[#5B5882] dark:text-[#A1A1AA] text-[11px] font-semibold">
+              {isGuestSession
+                ? 'Guest Preview Mode (Not Saved)'
+                : `Synced${lastSyncedAt ? ` • ${lastSyncedAt}` : ''}`}
             </span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black text-[#2D2A4A] dark:text-[#F1EFFF] font-display">
+          <h1 className="text-2xl sm:text-3xl font-black text-[#191536] dark:text-[#F4F4F6] font-display">
             Mentor &amp; Diagnostics
           </h1>
-          <p className="text-xs sm:text-sm text-[#6B6890] dark:text-[#B4B0D5]">
+          <p className="text-xs sm:text-sm text-[#48436E] dark:text-[#A1A1AA]">
             Connect with verified STEM mentors, schedule 1-on-1 study rooms, and review retention forecasts.
           </p>
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
           {relationships.length > 0 && (
-            <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#00B8A9]/12 text-[#008C80] dark:text-[#4DE0D3] text-xs font-bold border border-[#00B8A9]/25">
+            <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#ECE8FF] dark:bg-[#1A2107] text-[#6C5CE7] dark:text-[#CCFF00] text-xs font-bold border border-[#A99DF5] dark:border-[#6A8500]">
               <ShieldCheck className="w-4 h-4" />
-              <span>{relationships.length} Active Mentor(s)</span>
+              <span className="tabular-nums">{relationships.length} Active Mentor(s)</span>
             </div>
           )}
           <Button
@@ -543,15 +730,32 @@ export const MentorView: React.FC<MentorViewProps> = ({
         </div>
       </div>
 
+      {isGuestSession && (
+        <div
+          role="note"
+          className="p-3.5 rounded-xl bg-[#FFFFFF] dark:bg-[#111114] border border-[#9D91DB] dark:border-[#7A9900] text-xs text-[#191536] dark:text-[#F4F4F6] flex flex-wrap items-center justify-between gap-2 shadow-xs"
+        >
+          <div className="flex items-center gap-2.5">
+            <Compass className="w-4 h-4 text-[#6C5CE7] dark:text-[#CCFF00] shrink-0" />
+            <span>
+              <strong>Guest Mode Preview:</strong> Explore 1-on-1 Mentorship, Discover Verified Mentors, Study Rooms, Cognitive Forecasts, and Mentor Accreditation. Changes are temporary and nothing is saved.
+            </span>
+          </div>
+          <span className="text-[11px] font-semibold text-[#48436E] dark:text-[#A1A1AA]">
+            Sign in anytime to connect with a real mentor
+          </span>
+        </div>
+      )}
+
       {/* Main Tab Navigation */}
-      <div className="flex border-b border-[#E3DFF5] dark:border-[#3D3861] space-x-2 overflow-x-auto pb-0.5">
+      <div className="flex border-b border-[#C8BFEB] dark:border-[#232329] space-x-2 overflow-x-auto pb-0.5">
         <button
           id="main-tab-my-mentorship"
           onClick={() => setActiveMainTab('my_mentorship')}
           className={`min-h-[44px] py-3 px-4 text-xs font-bold border-b-2 transition-all flex items-center gap-2 shrink-0 cursor-pointer ${
             activeMainTab === 'my_mentorship'
-              ? 'border-[#00B8A9] text-[#008C80] dark:text-[#4DE0D3]'
-              : 'border-transparent text-[#6B6890] dark:text-[#B4B0D5] hover:text-[#2D2A4A] dark:hover:text-[#F1EFFF]'
+              ? 'border-[#6C5CE7] dark:border-[#CCFF00] text-[#6C5CE7] dark:text-[#CCFF00]'
+              : 'border-transparent text-[#48436E] dark:text-[#A1A1AA] hover:text-[#191536] dark:hover:text-[#F4F4F6]'
           }`}
         >
           <Users className="w-4 h-4" />
@@ -563,12 +767,12 @@ export const MentorView: React.FC<MentorViewProps> = ({
           onClick={() => setActiveMainTab('discover')}
           className={`min-h-[44px] py-3 px-4 text-xs font-bold border-b-2 transition-all flex items-center gap-2 shrink-0 cursor-pointer ${
             activeMainTab === 'discover'
-              ? 'border-[#00B8A9] text-[#008C80] dark:text-[#4DE0D3]'
-              : 'border-transparent text-[#6B6890] dark:text-[#B4B0D5] hover:text-[#2D2A4A] dark:hover:text-[#F1EFFF]'
+              ? 'border-[#6C5CE7] dark:border-[#CCFF00] text-[#6C5CE7] dark:text-[#CCFF00]'
+              : 'border-transparent text-[#48436E] dark:text-[#A1A1AA] hover:text-[#191536] dark:hover:text-[#F4F4F6]'
           }`}
         >
           <Search className="w-4 h-4" />
-          <span>Discover Mentors ({mentors.length})</span>
+          <span className="tabular-nums">Discover Mentors ({mentors.length})</span>
         </button>
 
         <button
@@ -576,8 +780,8 @@ export const MentorView: React.FC<MentorViewProps> = ({
           onClick={() => setActiveMainTab('sessions')}
           className={`min-h-[44px] py-3 px-4 text-xs font-bold border-b-2 transition-all flex items-center gap-2 shrink-0 cursor-pointer ${
             activeMainTab === 'sessions'
-              ? 'border-[#00B8A9] text-[#008C80] dark:text-[#4DE0D3]'
-              : 'border-transparent text-[#6B6890] dark:text-[#B4B0D5] hover:text-[#2D2A4A] dark:hover:text-[#F1EFFF]'
+              ? 'border-[#6C5CE7] dark:border-[#CCFF00] text-[#6C5CE7] dark:text-[#CCFF00]'
+              : 'border-transparent text-[#48436E] dark:text-[#A1A1AA] hover:text-[#191536] dark:hover:text-[#F4F4F6]'
           }`}
         >
           <Calendar className="w-4 h-4" />
@@ -589,14 +793,14 @@ export const MentorView: React.FC<MentorViewProps> = ({
           onClick={() => setActiveMainTab('portal')}
           className={`min-h-[44px] py-3 px-4 text-xs font-bold border-b-2 transition-all flex items-center gap-2 shrink-0 cursor-pointer ${
             activeMainTab === 'portal'
-              ? 'border-[#00B8A9] text-[#008C80] dark:text-[#4DE0D3]'
-              : 'border-transparent text-[#6B6890] dark:text-[#B4B0D5] hover:text-[#2D2A4A] dark:hover:text-[#F1EFFF]'
+              ? 'border-[#6C5CE7] dark:border-[#CCFF00] text-[#6C5CE7] dark:text-[#CCFF00]'
+              : 'border-transparent text-[#48436E] dark:text-[#A1A1AA] hover:text-[#191536] dark:hover:text-[#F4F4F6]'
           }`}
         >
           <ShieldCheck className="w-4 h-4" />
           <span>Educator Portal</span>
           {portalData.pendingRequests.length > 0 && (
-            <span className="w-4 h-4 rounded-full bg-[#FFB84D] text-[#2D2A4A] text-[10px] font-bold flex items-center justify-center">
+            <span className="w-4 h-4 rounded-full bg-[#FFB84D] text-[#191536] text-[10px] font-bold flex items-center justify-center tabular-nums">
               {portalData.pendingRequests.length}
             </span>
           )}
@@ -607,8 +811,8 @@ export const MentorView: React.FC<MentorViewProps> = ({
           onClick={() => setActiveMainTab('diagnostics')}
           className={`min-h-[44px] py-3 px-4 text-xs font-bold border-b-2 transition-all flex items-center gap-2 shrink-0 cursor-pointer ${
             activeMainTab === 'diagnostics'
-              ? 'border-[#00B8A9] text-[#008C80] dark:text-[#4DE0D3]'
-              : 'border-transparent text-[#6B6890] dark:text-[#B4B0D5] hover:text-[#2D2A4A] dark:hover:text-[#F1EFFF]'
+              ? 'border-[#6C5CE7] dark:border-[#CCFF00] text-[#6C5CE7] dark:text-[#CCFF00]'
+              : 'border-transparent text-[#48436E] dark:text-[#A1A1AA] hover:text-[#191536] dark:hover:text-[#F4F4F6]'
           }`}
         >
           <Compass className="w-4 h-4" />
@@ -620,19 +824,19 @@ export const MentorView: React.FC<MentorViewProps> = ({
           onClick={() => setActiveMainTab('mentor_access')}
           className={`min-h-[44px] py-3 px-4 text-xs font-bold border-b-2 transition-all flex items-center gap-2 shrink-0 cursor-pointer ${
             activeMainTab === 'mentor_access'
-              ? 'border-[#00B8A9] text-[#008C80] dark:text-[#4DE0D3]'
-              : 'border-transparent text-[#6B6890] dark:text-[#B4B0D5] hover:text-[#2D2A4A] dark:hover:text-[#F1EFFF]'
+              ? 'border-[#6C5CE7] dark:border-[#CCFF00] text-[#6C5CE7] dark:text-[#CCFF00]'
+              : 'border-transparent text-[#48436E] dark:text-[#A1A1AA] hover:text-[#191536] dark:hover:text-[#F4F4F6]'
           }`}
         >
           <Lock className="w-4 h-4" />
           <span>Mentor Access &amp; Approvals</span>
           {isOwnerOrAdmin ? (
-            <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#6C5CE7]/15 text-[#6C5CE7] dark:text-[#A99DF5]">
+            <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#E2DCFF] text-[#6C5CE7] dark:text-[#A99DF5]">
               Owner Queue
             </span>
           ) : (
             !isMentorRole && (
-              <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#FFB84D]/20 text-[#9A6300] dark:text-[#FFD68A]">
+              <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#FFF0C7] text-[#9A6300] dark:text-[#FFD68A]">
                 Apply
               </span>
             )
@@ -666,14 +870,14 @@ export const MentorView: React.FC<MentorViewProps> = ({
           {relationships.length === 0 ? (
             <div className="space-y-6">
               {/* Onboarding Empty State */}
-              <div className="p-8 sm:p-12 rounded-3xl bg-[#FFFFFF] dark:bg-[#2A2647] border border-[#E3DFF5] dark:border-[#3D3861] text-center space-y-4">
-                <div className="w-16 h-16 rounded-2xl bg-[#00B8A9] text-white flex items-center justify-center mx-auto shadow-sm">
+              <div className="p-8 sm:p-12 rounded-3xl bg-[#FFFFFF] dark:bg-[#111114] border border-[#C8BFEB] dark:border-[#232329] text-center space-y-4">
+                <div className="w-16 h-16 rounded-2xl bg-[#6C5CE7] text-white flex items-center justify-center mx-auto shadow-sm">
                   <Compass className="w-8 h-8" />
                 </div>
-                <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 font-display">
+                <h2 className="text-xl sm:text-2xl font-bold text-[#191536] dark:text-[#F4F4F6] font-display">
                   Elevate Your Understanding with 1-on-1 Mentorship
                 </h2>
-                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-xl mx-auto leading-relaxed">
+                <p className="text-xs sm:text-sm text-[#48436E] dark:text-[#A1A1AA] max-w-xl mx-auto leading-relaxed">
                   Work directly with accredited STEM mentors to solve difficult invariant proofs, prepare for competitive exams, and receive personalized study agendas.
                 </p>
                 <div className="pt-2">
@@ -681,7 +885,7 @@ export const MentorView: React.FC<MentorViewProps> = ({
                     id="btn-discover-mentors-cta"
                     variant="primary"
                     size="md"
-                    className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-6 shadow-sm"
+                    className="bg-[#6C5CE7] hover:bg-[#5B4BC4] text-white font-bold px-6 shadow-sm"
                     onClick={() => setActiveMainTab('discover')}
                   >
                     <span>Browse Verified Mentors</span>
@@ -867,7 +1071,7 @@ export const MentorView: React.FC<MentorViewProps> = ({
                   </div>
 
                   {sess.sharedNotes && (
-                    <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/60 font-mono text-[11px] text-slate-600 dark:text-slate-400 line-clamp-2">
+                    <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-[#18181F] font-mono text-[11px] text-slate-600 dark:text-slate-400 line-clamp-2">
                       {sess.sharedNotes}
                     </div>
                   )}
@@ -926,7 +1130,7 @@ export const MentorView: React.FC<MentorViewProps> = ({
           />
         ) : (
           <Card variant="default" padding="lg" className="text-center space-y-4 max-w-2xl mx-auto">
-            <div className="w-14 h-14 rounded-2xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center mx-auto">
+            <div className="w-14 h-14 rounded-2xl bg-[#FFF0C7] text-amber-600 dark:text-amber-400 flex items-center justify-center mx-auto">
               <Lock className="w-7 h-7" />
             </div>
             <div className="space-y-1.5">
@@ -958,39 +1162,39 @@ export const MentorView: React.FC<MentorViewProps> = ({
         <div className="space-y-8 animate-in fade-in">
           {/* Top 3 Diagnostic Metric Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <Card variant="default" padding="md" className="space-y-2">
-              <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block">
+            <Card variant="default" padding="md" className="space-y-2 bg-[#FFFFFF] dark:bg-[#111114] border-[#C8BFEB] dark:border-[#232329]">
+              <span className="text-xs font-bold text-[#48436E] dark:text-[#A1A1AA] uppercase tracking-wider block">
                 Mean Memory Stability
               </span>
               <div className="flex items-baseline gap-2">
-                <span className="text-3xl font-black text-emerald-500">{averageRetention}%</span>
-                <span className="text-xs text-slate-400">composite retention</span>
+                <span className="text-3xl font-black text-emerald-500 tabular-nums">{averageRetention}%</span>
+                <span className="text-xs text-[#48436E] dark:text-[#A1A1AA]">composite retention</span>
               </div>
               <Progress value={averageRetention} variant="success" size="sm" />
             </Card>
 
-            <Card variant="default" padding="md" className="space-y-2">
-              <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block">
+            <Card variant="default" padding="md" className="space-y-2 bg-[#FFFFFF] dark:bg-[#111114] border-[#C8BFEB] dark:border-[#232329]">
+              <span className="text-xs font-bold text-[#48436E] dark:text-[#A1A1AA] uppercase tracking-wider block">
                 At-Risk Concepts
               </span>
               <div className="flex items-baseline gap-2">
-                <span className="text-3xl font-black text-rose-500">{atRiskConcepts.length}</span>
-                <span className="text-xs text-slate-400">decaying past threshold</span>
+                <span className="text-3xl font-black text-rose-500 tabular-nums">{atRiskConcepts.length}</span>
+                <span className="text-xs text-[#48436E] dark:text-[#A1A1AA]">decaying past threshold</span>
               </div>
-              <p className="text-[11px] text-slate-500">Scheduled for spaced repetition</p>
+              <p className="text-[11px] text-[#48436E] dark:text-[#A1A1AA]">Scheduled for spaced repetition</p>
             </Card>
 
-            <Card variant="default" padding="md" className="space-y-2">
-              <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block">
+            <Card variant="default" padding="md" className="space-y-2 bg-[#FFFFFF] dark:bg-[#111114] border-[#C8BFEB] dark:border-[#232329]">
+              <span className="text-xs font-bold text-[#48436E] dark:text-[#A1A1AA] uppercase tracking-wider block">
                 Total Mastered Nodes
               </span>
               <div className="flex items-baseline gap-2">
-                <span className="text-3xl font-black text-indigo-500">
+                <span className="text-3xl font-black text-[#6C5CE7] dark:text-[#CCFF00] tabular-nums">
                   {masteries.filter((m) => m.retentionStrength >= 85).length}
                 </span>
-                <span className="text-xs text-slate-400">above 85% retention</span>
+                <span className="text-xs text-[#48436E] dark:text-[#A1A1AA]">above 85% retention</span>
               </div>
-              <p className="text-[11px] text-slate-500">Solidified long-term memory</p>
+              <p className="text-[11px] text-[#48436E] dark:text-[#A1A1AA]">Solidified long-term memory</p>
             </Card>
           </div>
 
@@ -998,10 +1202,10 @@ export const MentorView: React.FC<MentorViewProps> = ({
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100">
+                <h3 className="text-base sm:text-lg font-bold text-[#191536] dark:text-[#F4F4F6]">
                   Targeted Adaptive Prescriptions
                 </h3>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-[#48436E] dark:text-[#A1A1AA]">
                   Recommended recall sessions generated from your diagnostic failure patterns.
                 </p>
               </div>
@@ -1011,19 +1215,19 @@ export const MentorView: React.FC<MentorViewProps> = ({
               {weeklyPrescriptions.map((rx) => (
                 <div
                   key={rx.id}
-                  className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                  className="p-4 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border border-[#C8BFEB] dark:border-[#232329] shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                 >
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
                       <Badge variant="outline" size="sm" className="text-[11px] font-bold">
                         {rx.subject}
                       </Badge>
-                      <span className="text-xs text-slate-400">Due {rx.dueIn} • {rx.estimatedMinutes} mins</span>
+                      <span className="text-xs text-[#48436E] dark:text-[#A1A1AA] tabular-nums">Due {rx.dueIn} • {rx.estimatedMinutes} mins</span>
                     </div>
-                    <h4 className="font-bold text-sm text-slate-800 dark:text-slate-200">
+                    <h4 className="font-bold text-sm text-[#191536] dark:text-[#F4F4F6]">
                       {rx.title}
                     </h4>
-                    <p className="text-xs text-slate-500 leading-relaxed">
+                    <p className="text-xs text-[#48436E] dark:text-[#A1A1AA] leading-relaxed">
                       {rx.description}
                     </p>
                   </div>
@@ -1031,7 +1235,7 @@ export const MentorView: React.FC<MentorViewProps> = ({
                   <Button
                     variant="primary"
                     size="sm"
-                    className="bg-emerald-600 hover:bg-emerald-500 text-white text-xs shrink-0"
+                    className="bg-[#6C5CE7] hover:bg-[#5B4BC4] text-white text-xs shrink-0"
                     onClick={() => onStartRevision(rx.id)}
                   >
                     <span>Start Drill</span>
@@ -1103,6 +1307,9 @@ export const MentorView: React.FC<MentorViewProps> = ({
           reportedUserId={reportedUser.id}
           mentorshipId={selectedRelationship?.id}
           onSubmitReport={async (report) => {
+            if (!AuthClient.hasSession()) {
+              throw new Error('Sign in or create an account to submit a safety report.');
+            }
             await MentorshipClient.submitReport(report);
           }}
         />

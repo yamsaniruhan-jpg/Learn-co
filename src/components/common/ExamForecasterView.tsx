@@ -41,9 +41,9 @@ export const ExamForecasterView: React.FC<ExamForecasterViewProps> = ({ onNaviga
 
   return (
     <div className="max-w-6xl mx-auto space-y-6 animate-in fade-in duration-200 pb-12">
-      <div className="rounded-3xl bg-gradient-to-r from-[#2D2A4A] via-[#262340] to-[#3B3278] text-white p-6 sm:p-8 shadow-xl border border-[#3D3861] flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+      <div className="rounded-3xl bg-[#191536] dark:bg-[#111114] text-white p-6 sm:p-8 shadow-[0_6px_0_#4B3CC4] dark:shadow-[0_6px_0_#252530] border-2 border-[#6C5CE7] dark:border-[#2C2C38] flex flex-col sm:flex-row sm:items-center justify-between gap-6">
         <div className="space-y-2">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-xs font-bold text-[#A598FF] border border-white/15">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#2A2452] text-xs font-bold text-[#A598FF] border border-[#463E80]">
             <BarChart3 className="w-3.5 h-3.5 text-[#A598FF]" />
             <span>Predictive Grade Forecasting & Readiness Intelligence</span>
           </div>
@@ -86,7 +86,7 @@ export const ExamForecasterView: React.FC<ExamForecasterViewProps> = ({ onNaviga
         </div>
       ) : isColdStart || !readiness ? (
         <div className="p-8 sm:p-10 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm text-center space-y-4">
-          <div className="w-12 h-12 rounded-2xl bg-[#6C5CE7]/10 text-[#6C5CE7] flex items-center justify-center mx-auto">
+          <div className="w-12 h-12 rounded-2xl bg-[#ECE8FF] text-[#6C5CE7] flex items-center justify-center mx-auto">
             <Target className="w-6 h-6" />
           </div>
           <div className="space-y-1 max-w-md mx-auto">
@@ -145,7 +145,7 @@ export const ExamForecasterView: React.FC<ExamForecasterViewProps> = ({ onNaviga
           </div>
 
           {readiness.summaryNarrative && (
-            <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+            <div className="p-5 rounded-2xl bg-slate-50 dark:bg-[#0E0E12] border border-slate-200 dark:border-slate-800 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
               <span className="font-bold text-slate-900 dark:text-slate-100 mr-1.5">Readiness Brief:</span>
               {readiness.summaryNarrative}
             </div>

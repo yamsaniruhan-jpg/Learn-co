@@ -81,7 +81,7 @@ export const TopicAnalyticsTree: React.FC<TopicAnalyticsTreeProps> = ({
   return (
     <div className="space-y-6">
       {/* Subject Pill Selector */}
-      <div className="flex gap-2 overflow-x-auto p-1 bg-slate-100 dark:bg-slate-800/80 rounded-2xl border border-slate-200 dark:border-slate-700/60">
+      <div className="flex gap-2 overflow-x-auto p-1 bg-slate-100 dark:bg-[#18181F] rounded-2xl border border-slate-200 dark:border-[#2C2C38]">
         {subjects.map((sub) => (
           <button
             key={sub.id}
@@ -154,7 +154,7 @@ export const TopicAnalyticsTree: React.FC<TopicAnalyticsTreeProps> = ({
                   {topic.concepts.map((concept) => (
                     <div
                       key={concept.conceptId}
-                      className="p-3 rounded-xl bg-slate-50/70 dark:bg-slate-900/50 border border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                      className="p-3 rounded-xl bg-[#F3F0FF] dark:bg-[#0E0E12] border border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                     >
                       <div className="space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
@@ -215,7 +215,7 @@ export const TopicAnalyticsTree: React.FC<TopicAnalyticsTreeProps> = ({
                               });
                             }
                           }}
-                          className="text-xs text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 py-1 px-2.5"
+                          className="text-xs text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-[#1E193A] py-1 px-2.5"
                         >
                           <span>Practice</span>
                           <ArrowRight className="w-3 h-3 ml-1" />

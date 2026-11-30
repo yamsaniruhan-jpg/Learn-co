@@ -149,7 +149,7 @@ export const MistakeNotebookView: React.FC<MistakeNotebookViewProps> = ({
 
       {/* Repeated Mistake Clusters (if any) */}
       {summary.repeatedMistakeConcepts && summary.repeatedMistakeConcepts.length > 0 && (
-        <Card variant="default" padding="md" className="space-y-3 bg-amber-50/40 dark:bg-amber-950/20 border-amber-200/60 dark:border-amber-900/40">
+        <Card variant="default" padding="md" className="space-y-3 bg-[#FFF0C7] dark:bg-[#2F2107] border-[#E5A93B] dark:border-[#996B15]">
           <div className="flex items-center gap-2">
             <Flame className="w-4 h-4 text-amber-600 dark:text-amber-400" />
             <h4 className="text-xs font-bold text-amber-900 dark:text-amber-200 uppercase tracking-wider">
@@ -160,7 +160,7 @@ export const MistakeNotebookView: React.FC<MistakeNotebookViewProps> = ({
             {summary.repeatedMistakeConcepts.map((item, idx) => (
               <div
                 key={idx}
-                className="p-3 rounded-2xl bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-900/60 flex items-center justify-between gap-2"
+                className="p-3 rounded-2xl bg-white dark:bg-slate-900 border border-amber-200 dark:border-[#996B15] flex items-center justify-between gap-2"
               >
                 <div>
                   <span className="text-xs font-bold text-slate-900 dark:text-slate-100 block">
@@ -195,7 +195,7 @@ export const MistakeNotebookView: React.FC<MistakeNotebookViewProps> = ({
       {/* Filter, Reader Format & PDF Export Bar */}
       <div className="flex flex-col gap-3 bg-white dark:bg-slate-900 p-4 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 w-full md:w-80 px-3.5 py-2 rounded-full bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+          <div className="flex items-center gap-2.5 w-full md:w-80 px-3.5 py-2 rounded-full bg-slate-50 dark:bg-[#18181F] border border-slate-200 dark:border-slate-700">
             <Search className="w-4 h-4 text-slate-400 shrink-0" />
             <input
               type="text"
@@ -293,7 +293,7 @@ export const MistakeNotebookView: React.FC<MistakeNotebookViewProps> = ({
       {/* Mistake Items List */}
       {filteredMistakes.length === 0 ? (
         <Card variant="default" padding="lg" className="text-center py-10">
-          <div className="w-12 h-12 rounded-full bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto mb-3">
+          <div className="w-12 h-12 rounded-full bg-emerald-50 dark:bg-[#0D2E23] text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto mb-3">
             <CheckCircle2 className="w-6 h-6" />
           </div>
           <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
@@ -318,8 +318,8 @@ export const MistakeNotebookView: React.FC<MistakeNotebookViewProps> = ({
                 padding="md"
                 className={`transition-all space-y-3.5 ${
                   mistake.resolved
-                    ? 'opacity-80 border-emerald-200/60 dark:border-emerald-950/40 bg-emerald-50/10'
-                    : 'hover:border-rose-200 dark:hover:border-rose-900/60'
+                    ? 'border-2 border-[#34B88A] dark:border-[#1E6F54] bg-[#DDF7ED] dark:bg-[#0D2E23]'
+                    : 'hover:border-rose-300 dark:hover:border-[#8F2833]'
                 }`}
               >
                 {/* Header */}
@@ -350,7 +350,7 @@ export const MistakeNotebookView: React.FC<MistakeNotebookViewProps> = ({
                 </div>
 
                 {/* Question Statement */}
-                <div className="bg-slate-50 dark:bg-slate-900/60 p-3.5 rounded-2xl border border-slate-100 dark:border-slate-800">
+                <div className="bg-slate-50 dark:bg-[#0E0E12] p-3.5 rounded-2xl border border-slate-100 dark:border-slate-800">
                   <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
                     Problem Statement
                   </span>
@@ -362,7 +362,7 @@ export const MistakeNotebookView: React.FC<MistakeNotebookViewProps> = ({
                 {/* Answers Comparison */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {/* Your Answer */}
-                  <div className="p-3.5 rounded-2xl bg-rose-50/60 dark:bg-rose-950/20 border border-rose-100 dark:border-rose-900/30">
+                  <div className="p-3.5 rounded-2xl bg-[#FFE0E2] dark:bg-[#361116] border border-rose-100 dark:border-[#8F2833]">
                     <span className="text-[10px] font-bold text-rose-600 dark:text-rose-400 uppercase tracking-wider block mb-1">
                       Your Answer (Trap / Misconception)
                     </span>
@@ -376,7 +376,7 @@ export const MistakeNotebookView: React.FC<MistakeNotebookViewProps> = ({
                   </div>
 
                   {/* Correct Invariant */}
-                  <div className="p-3.5 rounded-2xl bg-emerald-50/60 dark:bg-emerald-950/20 border border-emerald-100 dark:border-emerald-900/30">
+                  <div className="p-3.5 rounded-2xl bg-[#DDF7ED] dark:bg-[#0D2E23] border border-emerald-100 dark:border-[#1E6F54]">
                     <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider block mb-1">
                       Correct Invariant / Solution
                     </span>
@@ -392,7 +392,7 @@ export const MistakeNotebookView: React.FC<MistakeNotebookViewProps> = ({
 
                 {/* Invariant Explanation */}
                 {mistake.explanation && (
-                  <div className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed bg-slate-50/50 dark:bg-slate-900/40 p-3.5 rounded-2xl border border-slate-100 dark:border-slate-800/60">
+                  <div className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed bg-[#F3F0FF] dark:bg-[#0E0E12] p-3.5 rounded-2xl border border-slate-100 dark:border-[#2C2C38]">
                     <span className="font-semibold text-slate-900 dark:text-slate-100 block mb-1">
                       Derivation Invariant:{' '}
                     </span>

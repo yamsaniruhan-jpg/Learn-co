@@ -9,6 +9,10 @@ import {
   generateGuestPracticeQuestions,
   generateGuestDoubtReply,
   generateGuestCreatorResource,
+  buildGuestPlannerOverview,
+  identifyGuestTopics,
+  generateGuestStudyPlan,
+  buildGuestMentorshipState,
 } from '../src/utils/guestMode';
 import {
   DAILY_COPILOT_PHOTO_LIMIT,
@@ -97,5 +101,43 @@ describe('Guest mode exploration limits and ephemeral synthesis', () => {
     expect(getTodayPhotoUploadsUsed()).toBe(3);
     expect(getTodayPhotoUploadsRemaining()).toBe(0);
     expect(canUploadPhotoToday()).toBe(false);
+  });
+
+  it('builds complete ephemeral Planner and Mentor preview state without touching localStorage', () => {
+    const overview = buildGuestPlannerOverview();
+    expect(overview.plan.id).toBe('guest-plan-1');
+    expect(overview.tasks.length).toBeGreaterThanOrEqual(3);
+    expect(overview.goals.length).toBeGreaterThanOrEqual(2);
+    expect(overview.analytics.plannedTasksCount).toBe(overview.tasks.length);
+    expect(overview.analytics.dailyWorkloadForecast).toHaveLength(7);
+
+    const topicRes = identifyGuestTopics({ subjects: ['math', 'physics'], targetExamTrack: 'AP STEM' });
+    expect(topicRes.topics.length).toBeGreaterThanOrEqual(2);
+
+    const genPlan = generateGuestStudyPlan({
+      goalTitle: 'Guest Calculus Sprint',
+      subjects: ['math'],
+      targetDate: overview.plan.targetEndDate,
+      targetExamTrack: 'AP Calculus BC',
+      dailyAvailableMinutes: 90,
+      availableDays: ['mon', 'wed', 'fri'],
+      preferredStartTime: '17:30',
+      preferredSessionLength: 45,
+      includeSpacedRevision: true,
+      includeWeakMistakeRemediation: true,
+      priorityTopics: ['Chain Rule', 'Mean Value Theorem'],
+    });
+    expect(genPlan.plan.id).toMatch(/^guest-plan-/);
+    expect(genPlan.tasks).toHaveLength(2);
+
+    const mentorState = buildGuestMentorshipState([]);
+    expect(mentorState.mentors.length).toBeGreaterThanOrEqual(2);
+    expect(mentorState.mentors[0].avatarUrl.startsWith('data:image/svg+xml')).toBe(true);
+    expect(mentorState.relationships).toHaveLength(1);
+    expect(mentorState.sessions.length).toBeGreaterThanOrEqual(1);
+    expect(mentorState.messages.length).toBeGreaterThanOrEqual(1);
+    expect(mentorState.insights.masteryHighlights?.strongConcepts.length).toBeGreaterThanOrEqual(1);
+
+    expect(localStorage.length).toBe(0);
   });
 });

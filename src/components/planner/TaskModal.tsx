@@ -120,16 +120,16 @@ export const TaskModal: React.FC<TaskModalProps> = ({
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#2D2A4A]/80 dark:bg-[#100E1C]/90">
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#16132A] dark:bg-[#050507]">
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.95 }}
-          className="relative w-full max-w-lg bg-[#FFFFFF] dark:bg-[#2A2647] border border-[#E3DFF5] dark:border-[#3D3861] rounded-3xl shadow-[0_12px_36px_rgba(45,42,74,0.18)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.6)] p-6 text-[#2D2A4A] dark:text-[#F1EFFF] overflow-hidden max-h-[90vh] flex flex-col"
+          className="relative w-full max-w-lg bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] rounded-3xl shadow-[0_6px_0_#C4B9EE] dark:shadow-[0_6px_0_#252530] p-6 text-[#191536] dark:text-[#FFFFFF] overflow-hidden max-h-[90vh] flex flex-col"
         >
           {/* Header */}
-          <div className="flex items-center justify-between pb-4 border-b border-[#E3DFF5] dark:border-[#3D3861] shrink-0">
-            <h3 className="font-black text-[#2D2A4A] dark:text-[#F1EFFF] text-base font-display">
+          <div className="flex items-center justify-between pb-4 border-b border-[#C8BFEB] dark:border-[#2C2C38] shrink-0">
+            <h3 className="font-black text-[#191536] dark:text-[#FFFFFF] text-base font-display">
               {task ? 'Edit Study Task' : 'Create New Study Task'}
             </h3>
             <button
@@ -153,7 +153,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="e.g. Master Chain Rule Proof & Derivations"
-                className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-slate-100 placeholder-slate-500 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-slate-100 placeholder-slate-500 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
 
@@ -166,7 +166,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                   id="select-task-subject"
                   value={subjectId}
                   onChange={(e) => setSubjectId(e.target.value as SubjectId)}
-                  className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-slate-100 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                  className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-slate-100 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 >
                   {SUBJECTS.map((s) => (
                     <option key={s.id} value={s.id}>
@@ -184,7 +184,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                   id="select-task-type"
                   value={taskType}
                   onChange={(e) => setTaskType(e.target.value as StudyTaskType)}
-                  className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-slate-100 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                  className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-slate-100 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 >
                   {TASK_TYPES.map((t) => (
                     <option key={t.id} value={t.id}>
@@ -206,7 +206,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                   required
                   value={scheduledDate}
                   onChange={(e) => setScheduledDate(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-slate-100 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                  className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-slate-100 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
               </div>
 
@@ -219,7 +219,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                   type="time"
                   value={scheduledStartTime}
                   onChange={(e) => setScheduledStartTime(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-slate-100 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                  className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-slate-100 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
               </div>
 
@@ -231,7 +231,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                   id="select-task-duration"
                   value={estimatedDurationMinutes}
                   onChange={(e) => setEstimatedDurationMinutes(Number(e.target.value))}
-                  className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-slate-100 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                  className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-slate-100 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 >
                   <option value={20}>20 mins</option>
                   <option value={30}>30 mins</option>
@@ -260,7 +260,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                             : p === 'HIGH'
                               ? 'bg-amber-600 border-amber-500 text-white'
                               : 'bg-indigo-600 border-indigo-500 text-white'
-                          : 'bg-slate-800/80 border-slate-700 text-slate-400'
+                          : 'bg-[#18181F] border-slate-700 text-slate-400'
                       }`}
                     >
                       {p}
@@ -281,7 +281,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                   value={practiceQuestionCount}
                   onChange={(e) => setPracticeQuestionCount(Number(e.target.value))}
                   placeholder="0 (max 10 questions/task)"
-                  className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-slate-100 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                  className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-slate-100 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
               </div>
             </div>
@@ -296,7 +296,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Key concepts to review, derivation goals, or textbook problems..."
                 rows={2}
-                className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-slate-200 placeholder-slate-500 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/50 resize-none"
+                className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-slate-200 placeholder-slate-500 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"
               />
             </div>
 
@@ -305,7 +305,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                 <button
                   type="button"
                   onClick={() => onDelete(task.id)}
-                  className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 rounded-lg transition-colors"
+                  className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-rose-400 hover:text-rose-300 hover:bg-[#FFE0E2] rounded-lg transition-colors"
                 >
                   <Trash2 className="w-4 h-4" /> Delete Task
                 </button>
@@ -325,7 +325,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                   id="btn-save-study-task"
                   type="submit"
                   disabled={isSubmitting}
-                  className="flex items-center gap-1.5 px-5 py-2 text-xs font-semibold rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-900/30 transition-all disabled:opacity-50"
+                  className="flex items-center gap-1.5 px-5 py-2 text-xs font-semibold rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white shadow-[0_3px_0_#4B3CC4] transition-all disabled:opacity-50"
                 >
                   <CheckCircle2 className="w-4 h-4" /> {task ? 'Save Changes' : 'Create Task'}
                 </button>

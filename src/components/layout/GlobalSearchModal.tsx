@@ -229,34 +229,34 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 px-4">
-      {/* Solid Backdrop */}
+      {/* 100% Solid Opaque Backdrop */}
       <div
-        className="fixed inset-0 bg-[#2D2A4A]/80 dark:bg-[#100E1C]/90 transition-opacity"
+        className="fixed inset-0 bg-[#16132A] dark:bg-[#050507]"
         onClick={onClose}
       />
 
       {/* Palette Container */}
-      <div className="relative w-full max-w-xl bg-[#FFFFFF] dark:bg-[#2A2647] rounded-3xl border border-[#E3DFF5] dark:border-[#3D3861] shadow-[0_12px_36px_rgba(45,42,74,0.18)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.6)] overflow-hidden z-10 animate-in fade-in zoom-in-95 duration-150">
+      <div className="relative w-full max-w-xl bg-[#FFFFFF] dark:bg-[#111114] rounded-2xl border-2 border-[#2D2A4A] dark:border-[#3A3A4A] shadow-[0_8px_0_#0B0914] dark:shadow-[0_8px_0_#000000] overflow-hidden z-10 animate-in fade-in zoom-in-95 duration-150">
         {/* Search Input Bar */}
-        <div className="flex items-center px-4.5 py-4 border-b border-[#E3DFF5] dark:border-[#3D3861] gap-3">
-          <Search className="w-5 h-5 text-[#6B6890] dark:text-[#B4B0D5] shrink-0" />
+        <div className="flex items-center px-4.5 py-4 border-b-2 border-[#EAE5FC] dark:border-[#24242E] gap-3">
+          <Search className="w-5 h-5 text-[#48436E] dark:text-[#B8B8C6] shrink-0" />
           <input
             autoFocus
             type="text"
             placeholder="Search STEM tracks, practice ladders, AI tools, or study planner... (⌘K)"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            className="w-full bg-transparent text-sm font-semibold text-[#2D2A4A] dark:text-[#F1EFFF] placeholder:text-[#8E8BAF] focus:outline-none min-h-[38px]"
+            className="w-full bg-transparent text-sm font-bold text-[#191536] dark:text-[#FFFFFF] placeholder:text-[#5F5A88] dark:placeholder:text-[#9494A3] focus:outline-none min-h-[38px]"
           />
-          <kbd className="hidden sm:inline-block px-2.5 py-1 text-[10px] font-mono font-bold text-[#6B6890] dark:text-[#B4B0D5] bg-[#F7F5FF] dark:bg-[#1E1B33] rounded-lg border border-[#E3DFF5] dark:border-[#3D3861]">
+          <kbd className="hidden sm:inline-block px-2.5 py-1 text-[10px] font-mono font-extrabold text-[#48436E] dark:text-[#B8B8C6] bg-[#EAE5FC] dark:bg-[#18181F] rounded-lg border-2 border-[#C8BFEB] dark:border-[#2C2C38]">
             ESC
           </kbd>
         </div>
 
         {/* Results List */}
-        <div className="max-h-80 overflow-y-auto p-2 divide-y divide-slate-100/50 dark:divide-slate-800/50">
+        <div className="max-h-80 overflow-y-auto p-2 divide-y-2 divide-[#F3F0FF] dark:divide-[#1D1D26]">
           {filteredItems.length === 0 ? (
-            <div className="py-8 text-center text-xs text-slate-500 dark:text-slate-400">
+            <div className="py-8 text-center text-xs font-semibold text-[#48436E] dark:text-[#B8B8C6]">
               No matching modules or concepts found for "{query}".
             </div>
           ) : (
@@ -272,30 +272,30 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
                   onMouseEnter={() => setSelectedIndex(idx)}
                   className={`flex items-center justify-between p-2.5 rounded-xl cursor-pointer transition-colors ${
                     isSelected
-                      ? 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-900 dark:text-indigo-200'
-                      : 'hover:bg-slate-50 dark:hover:bg-slate-800/60 text-slate-700 dark:text-slate-300'
+                      ? 'bg-[#ECE8FF] dark:bg-[#1E193A] text-[#191536] dark:text-[#FFFFFF]'
+                      : 'hover:bg-[#F3F0FF] dark:hover:bg-[#18181F] text-[#191536] dark:text-[#FFFFFF]'
                   }`}
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="p-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shrink-0">
+                    <div className="p-2 rounded-lg bg-[#FFFFFF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] shrink-0">
                       {item.icon}
                     </div>
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <p className="text-xs sm:text-sm font-bold truncate">{item.title}</p>
-                        <span className="text-[10px] px-1.5 py-0.2 rounded-full font-semibold bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
+                        <p className="text-xs sm:text-sm font-extrabold truncate">{item.title}</p>
+                        <span className="text-[10px] px-2 py-0.5 rounded-md font-extrabold bg-[#EAE5FC] dark:bg-[#24242E] text-[#48436E] dark:text-[#B8B8C6]">
                           {item.category}
                         </span>
                       </div>
                       {item.detail && (
-                        <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                        <p className="text-[11px] font-medium text-[#48436E] dark:text-[#B8B8C6] truncate mt-0.5">
                           {item.detail}
                         </p>
                       )}
                     </div>
                   </div>
                   {isSelected && (
-                    <ArrowRight className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0 ml-2" />
+                    <ArrowRight className="w-4 h-4 text-[#6C5CE7] dark:text-[#CCFF00] shrink-0 ml-2" />
                   )}
                 </div>
               );
@@ -304,12 +304,12 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
         </div>
 
         {/* Footer shortcuts */}
-        <div className="px-4 py-2.5 bg-slate-50 dark:bg-slate-950 border-t border-slate-100 dark:border-slate-800 flex justify-between items-center text-[11px] text-slate-400">
+        <div className="px-4 py-2.5 bg-[#EAE5FC] dark:bg-[#18181F] border-t-2 border-[#C8BFEB] dark:border-[#2C2C38] flex justify-between items-center text-[11px] font-bold text-[#48436E] dark:text-[#B8B8C6]">
           <div className="flex items-center gap-3">
             <span>↑↓ Navigate</span>
             <span>↵ Select</span>
           </div>
-          <span>Learn.co Omni Search</span>
+          <span>LearnCo Omni Search</span>
         </div>
       </div>
     </div>

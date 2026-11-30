@@ -49,7 +49,7 @@ export const SummaryViewer: React.FC<SummaryViewerProps> = ({
   const renderFormulaBlock = (formula: string) => {
     if (readerMode === 'normal') {
       return (
-        <div className="p-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 text-xs font-semibold text-indigo-950 dark:text-indigo-200 text-center font-sans">
+        <div className="p-3 rounded-xl bg-indigo-50 dark:bg-[#1E193A] border border-indigo-200 dark:border-indigo-800 text-xs font-semibold text-indigo-950 dark:text-indigo-200 text-center font-sans">
           <span className="text-[10px] font-bold text-indigo-500 block uppercase tracking-wider mb-0.5">
             Equation (Reader Mode)
           </span>
@@ -102,7 +102,7 @@ export const SummaryViewer: React.FC<SummaryViewerProps> = ({
       </div>
 
       {/* Executive Summary Card */}
-      <div className="p-6 rounded-2xl border border-indigo-200 dark:border-indigo-900/60 bg-gradient-to-br from-indigo-50/50 via-white to-indigo-50/20 dark:from-indigo-950/20 dark:via-slate-900 dark:to-indigo-950/10 space-y-3">
+      <div className="p-6 rounded-2xl border border-indigo-200 dark:border-[#5547B8] bg-gradient-to-br from-indigo-100 via-white to-indigo-100 dark:from-indigo-950 dark:via-slate-900 dark:to-indigo-950 space-y-3">
         <div className="flex items-center gap-2 text-indigo-600 dark:text-indigo-400">
           <Sparkles className="w-4 h-4" />
           <h3 className="text-xs font-bold uppercase tracking-wider">
@@ -214,7 +214,7 @@ export const SummaryViewer: React.FC<SummaryViewerProps> = ({
 
       {/* Actionable Takeaways */}
       {summary.actionableTakeaways && summary.actionableTakeaways.length > 0 && (
-        <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 space-y-2">
+        <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#18181F] border border-slate-200 dark:border-slate-800 space-y-2">
           <div className="flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-300">
             <ListChecks className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
             <span>Mastery Next Steps</span>

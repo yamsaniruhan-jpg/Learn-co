@@ -15,35 +15,35 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
     return (
       <div className="w-full space-y-1.5">
         {label && (
-          <label htmlFor={inputId} className="block text-xs font-bold uppercase tracking-wider text-[#2D2A4A] dark:text-[#F1EFFF]">
+          <label htmlFor={inputId} className="block text-xs font-extrabold uppercase tracking-wider text-[#191536] dark:text-[#FFFFFF]">
             {label}
           </label>
         )}
         <div className="relative flex items-center">
           {leftIcon && (
-            <div className="absolute left-3.5 text-[#6B6890] dark:text-[#B4B0D5] pointer-events-none flex items-center">
+            <div className="absolute left-3.5 text-[#48436E] dark:text-[#B8B8C6] pointer-events-none flex items-center">
               {leftIcon}
             </div>
           )}
           <input
             id={inputId}
             ref={ref}
-            className={`w-full min-h-[44px] rounded-xl border bg-[#FFFFFF] dark:bg-[#2A2647] px-4 py-2.5 text-sm text-[#2D2A4A] dark:text-[#F1EFFF] transition-all placeholder:text-[#8E8BAF] focus:outline-none focus:ring-2 focus:ring-[#6C5CE7] focus:border-[#6C5CE7] disabled:opacity-50 disabled:bg-[#F7F5FF] dark:disabled:bg-[#1E1B33] ${
+            className={`w-full min-h-[44px] rounded-xl border-2 bg-[#FFFFFF] dark:bg-[#18181F] px-4 py-2.5 text-sm font-semibold text-[#191536] dark:text-[#FFFFFF] transition-all placeholder:text-[#5F5A88] dark:placeholder:text-[#9494A3] focus:outline-none focus:ring-2 focus:ring-[#6C5CE7] dark:focus:ring-[#CCFF00] focus:border-[#6C5CE7] dark:focus:border-[#CCFF00] disabled:opacity-50 disabled:bg-[#EAE5FC] dark:disabled:bg-[#111114] ${
               leftIcon ? 'pl-10' : ''
             } ${rightIcon ? 'pr-10' : ''} ${
               error
-                ? 'border-[#F25F5C] focus:border-[#F25F5C] focus:ring-[#F25F5C]'
-                : 'border-[#E3DFF5] dark:border-[#3D3861]'
+                ? 'border-[#E53935] focus:border-[#E53935] focus:ring-[#E53935]'
+                : 'border-[#C8BFEB] dark:border-[#323240]'
             } ${className}`}
             {...props}
           />
           {rightIcon && (
-            <div className="absolute right-3.5 text-[#6B6890] dark:text-[#B4B0D5] flex items-center">{rightIcon}</div>
+            <div className="absolute right-3.5 text-[#48436E] dark:text-[#B8B8C6] flex items-center">{rightIcon}</div>
           )}
         </div>
-        {error && <p className="text-xs text-[#F25F5C] font-bold">{error}</p>}
+        {error && <p className="text-xs text-[#E53935] dark:text-[#FF6B6B] font-extrabold">{error}</p>}
         {!error && helperText && (
-          <p className="text-xs text-[#6B6890] dark:text-[#B4B0D5] font-medium">{helperText}</p>
+          <p className="text-xs text-[#48436E] dark:text-[#B8B8C6] font-semibold">{helperText}</p>
         )}
       </div>
     );
@@ -64,23 +64,23 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
     return (
       <div className="w-full space-y-1.5">
         {label && (
-          <label htmlFor={inputId} className="block text-xs font-bold uppercase tracking-wider text-[#2D2A4A] dark:text-[#F1EFFF]">
+          <label htmlFor={inputId} className="block text-xs font-extrabold uppercase tracking-wider text-[#191536] dark:text-[#FFFFFF]">
             {label}
           </label>
         )}
         <textarea
           id={inputId}
           ref={ref}
-          className={`w-full min-h-[96px] rounded-xl border bg-[#FFFFFF] dark:bg-[#2A2647] p-3.5 text-sm text-[#2D2A4A] dark:text-[#F1EFFF] transition-all placeholder:text-[#8E8BAF] focus:outline-none focus:ring-2 focus:ring-[#6C5CE7] focus:border-[#6C5CE7] disabled:opacity-50 disabled:bg-[#F7F5FF] dark:disabled:bg-[#1E1B33] ${
+          className={`w-full min-h-[96px] rounded-xl border-2 bg-[#FFFFFF] dark:bg-[#18181F] p-3.5 text-sm font-semibold text-[#191536] dark:text-[#FFFFFF] transition-all placeholder:text-[#5F5A88] dark:placeholder:text-[#9494A3] focus:outline-none focus:ring-2 focus:ring-[#6C5CE7] dark:focus:ring-[#CCFF00] focus:border-[#6C5CE7] dark:focus:border-[#CCFF00] disabled:opacity-50 disabled:bg-[#EAE5FC] dark:disabled:bg-[#111114] ${
             error
-              ? 'border-[#F25F5C] focus:border-[#F25F5C] focus:ring-[#F25F5C]'
-              : 'border-[#E3DFF5] dark:border-[#3D3861]'
+              ? 'border-[#E53935] focus:border-[#E53935] focus:ring-[#E53935]'
+              : 'border-[#C8BFEB] dark:border-[#323240]'
           } ${className}`}
           {...props}
         />
-        {error && <p className="text-xs text-[#F25F5C] font-bold">{error}</p>}
+        {error && <p className="text-xs text-[#E53935] dark:text-[#FF6B6B] font-extrabold">{error}</p>}
         {!error && helperText && (
-          <p className="text-xs text-[#6B6890] dark:text-[#B4B0D5] font-medium">{helperText}</p>
+          <p className="text-xs text-[#48436E] dark:text-[#B8B8C6] font-semibold">{helperText}</p>
         )}
       </div>
     );

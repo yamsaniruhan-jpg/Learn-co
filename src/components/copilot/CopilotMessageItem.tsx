@@ -65,16 +65,16 @@ const FallbackQuestionCard: React.FC<{ q: CopilotFallbackQuestion; index: number
   const isRight = chosen !== null && chosen.trim().toLowerCase() === String(expected).trim().toLowerCase();
 
   return (
-    <div className="p-3.5 rounded-xl bg-[#FFFFFF] dark:bg-[#111114] border border-[#E3DFF5] dark:border-[#232329] space-y-2.5">
+    <div className="p-3.5 rounded-xl bg-[#FFFFFF] dark:bg-[#111114] border border-[#C8BFEB] dark:border-[#232329] space-y-2.5">
       <div className="flex items-center justify-between gap-2 text-[11px]">
         <span className="font-bold text-[#6C5CE7] dark:text-[#CCFF00] uppercase tracking-wide">
           Topic Practice #{index + 1} · {q.subjectId.toUpperCase()}
         </span>
-        <span className="px-2 py-0.5 rounded-md bg-[#F7F5FF] dark:bg-[#16161C] text-[#6B6890] dark:text-[#9E9EA9] font-medium capitalize">
+        <span className="px-2 py-0.5 rounded-md bg-[#F3F0FF] dark:bg-[#16161C] text-[#48436E] dark:text-[#9E9EA9] font-medium capitalize">
           {q.difficulty.replace('_', ' ')}
         </span>
       </div>
-      <div className="text-xs sm:text-sm font-medium text-[#2D2A4A] dark:text-[#F1EFFF]">
+      <div className="text-xs sm:text-sm font-medium text-[#191536] dark:text-[#FFFFFF]">
         <FormattedMathText text={q.questionText} preferNormalText />
       </div>
       <div className="grid grid-cols-1 gap-1.5">
@@ -82,12 +82,12 @@ const FallbackQuestionCard: React.FC<{ q: CopilotFallbackQuestion; index: number
           const picked = chosen === opt;
           const correctOpt = opt.trim().toLowerCase() === String(expected).trim().toLowerCase();
           let style =
-            'bg-slate-50 dark:bg-slate-800/80 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-[#6C5CE7]';
+            'bg-slate-50 dark:bg-[#18181F] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-[#6C5CE7]';
           if (chosen !== null) {
             if (correctOpt) {
-              style = 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-500 text-emerald-900 dark:text-emerald-200 font-semibold';
+              style = 'bg-emerald-50 dark:bg-[#0D2E23] border-emerald-500 text-emerald-900 dark:text-emerald-200 font-semibold';
             } else if (picked) {
-              style = 'bg-rose-50 dark:bg-rose-950/60 border-rose-500 text-rose-900 dark:text-rose-200';
+              style = 'bg-rose-50 dark:bg-[#361116] border-rose-500 text-rose-900 dark:text-rose-200';
             }
           }
           return (
@@ -109,8 +109,8 @@ const FallbackQuestionCard: React.FC<{ q: CopilotFallbackQuestion; index: number
         <div
           className={`p-2.5 rounded-lg text-xs border ${
             isRight
-              ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200'
-              : 'bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800 text-amber-950 dark:text-amber-200'
+              ? 'bg-emerald-50 dark:bg-[#0D2E23] border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200'
+              : 'bg-amber-50 dark:bg-[#2F2107] border-amber-200 dark:border-amber-800 text-amber-950 dark:text-amber-200'
           }`}
         >
           <p className="font-bold mb-1">{isRight ? 'Correct!' : `Answer: ${expected}`}</p>
@@ -193,7 +193,7 @@ export const CopilotMessageItem: React.FC<CopilotMessageItemProps> = ({
           className={`w-8 h-8 rounded-xl flex items-center justify-center font-bold text-xs shrink-0 mt-0.5 ${
             isUser
               ? 'bg-[#6C5CE7] text-white'
-              : 'bg-[#F0EDFA] dark:bg-[#16161C] text-[#6C5CE7] dark:text-[#CCFF00] border border-[#E3DFF5] dark:border-[#232329]'
+              : 'bg-[#EAE5FC] dark:bg-[#16161C] text-[#6C5CE7] dark:text-[#CCFF00] border border-[#C8BFEB] dark:border-[#232329]'
           }`}
         >
           {isUser ? userFullName[0]?.toUpperCase() || 'U' : <Sparkles className="w-4 h-4" />}
@@ -203,23 +203,23 @@ export const CopilotMessageItem: React.FC<CopilotMessageItemProps> = ({
         <div className="space-y-2 max-w-[88%] sm:max-w-[92%] flex-1 min-w-0">
           {/* Header Metadata */}
           <div
-            className={`flex flex-wrap items-center gap-2 text-[11px] text-[#6B6890] dark:text-[#9E9EA9] px-1 ${
+            className={`flex flex-wrap items-center gap-2 text-[11px] text-[#48436E] dark:text-[#9E9EA9] px-1 ${
               isUser ? 'justify-end' : 'justify-start'
             }`}
           >
-            <span className="font-semibold text-[#2D2A4A] dark:text-[#F4F4F6]">
+            <span className="font-semibold text-[#191536] dark:text-[#F4F4F6]">
               {isUser ? userFullName : 'Omni Copilot'}
             </span>
             {!isUser && message.modelUsed && (
               <span
                 data-testid="copilot-model-badge"
-                className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-[#F0EDFA] dark:bg-[#16161C] text-[#5B4BC4] dark:text-[#C2BAFF] border border-[#E3DFF5] dark:border-[#232329]"
+                className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-[#EAE5FC] dark:bg-[#16161C] text-[#5B4BC4] dark:text-[#C2BAFF] border border-[#C8BFEB] dark:border-[#232329]"
               >
                 Model: {message.modelUsed.replace(' (⚡ Zero-Cost Cache)', '')}
               </span>
             )}
             {message.hintOnly && (
-              <span className="px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-200 border border-amber-200 dark:border-amber-800 text-[10px] font-semibold">
+              <span className="px-2 py-0.5 rounded-md bg-amber-50 dark:bg-[#2F2107] text-amber-800 dark:text-amber-200 border border-amber-200 dark:border-amber-800 text-[10px] font-semibold">
                 Hint first
               </span>
             )}
@@ -232,8 +232,8 @@ export const CopilotMessageItem: React.FC<CopilotMessageItemProps> = ({
               isUser
                 ? 'bg-[#6C5CE7] text-white rounded-tr-xs'
                 : isUnavailable
-                ? 'bg-amber-50/70 dark:bg-amber-950/30 text-[#2D2A4A] dark:text-[#F4F4F6] rounded-tl-xs border border-amber-200 dark:border-amber-800'
-                : 'bg-[#FFFFFF] dark:bg-[#16161C] text-[#2D2A4A] dark:text-[#F4F4F6] rounded-tl-xs border border-[#E3DFF5] dark:border-[#232329]'
+                ? 'bg-[#FFF0C7] dark:bg-[#2F2107] text-[#191536] dark:text-[#F4F4F6] rounded-tl-xs border border-amber-200 dark:border-amber-800'
+                : 'bg-[#FFFFFF] dark:bg-[#16161C] text-[#191536] dark:text-[#F4F4F6] rounded-tl-xs border border-[#C8BFEB] dark:border-[#232329]'
             }`}
           >
           {isUser ? (
@@ -242,7 +242,7 @@ export const CopilotMessageItem: React.FC<CopilotMessageItemProps> = ({
                 <img
                   src={message.imageDataUrl}
                   alt="Uploaded question screenshot"
-                  className="max-h-48 rounded-xl border border-white/25 object-contain bg-black/10"
+                  className="max-h-48 rounded-xl border border-[#5D52A6] object-contain bg-[#18181F]"
                 />
               )}
               <p className="whitespace-pre-wrap">{message.content}</p>
@@ -253,7 +253,7 @@ export const CopilotMessageItem: React.FC<CopilotMessageItemProps> = ({
                 <AlertCircle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
                 <div className="space-y-1">
                   <p className="font-semibold text-xs sm:text-sm">{message.content}</p>
-                  <p className="text-[11px] text-[#6B6890] dark:text-[#B4B0D5]">
+                  <p className="text-[11px] text-[#48436E] dark:text-[#B8B8C6]">
                     You can retry once ready or practice curated questions on the same topic right below.
                   </p>
                 </div>
@@ -271,7 +271,7 @@ export const CopilotMessageItem: React.FC<CopilotMessageItemProps> = ({
               )}
 
               {message.fallbackPracticeQuestions && message.fallbackPracticeQuestions.length > 0 && (
-                <div className="pt-2 space-y-2.5 border-t border-amber-200/70 dark:border-amber-800/60">
+                <div className="pt-2 space-y-2.5 border-t border-[#E5A93B] dark:border-[#996B15]">
                   <p className="text-[11px] font-bold uppercase tracking-wider text-amber-900 dark:text-amber-200">
                     Practice questions on this topic
                   </p>
@@ -286,7 +286,7 @@ export const CopilotMessageItem: React.FC<CopilotMessageItemProps> = ({
           ) : parsed ? (
             <div className="space-y-3">
               {parsed.hint && (
-                <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 space-y-1">
+                <div className="p-3 rounded-xl bg-amber-50 dark:bg-[#2F2107] border border-amber-200 dark:border-amber-800 space-y-1">
                   <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">
                     <Lightbulb className="w-3.5 h-3.5" />
                     <span>Hint</span>
@@ -298,7 +298,7 @@ export const CopilotMessageItem: React.FC<CopilotMessageItemProps> = ({
               )}
 
               {parsed.answer && (
-                <div className="p-3 rounded-xl bg-[#F7F5FF] dark:bg-[#1E1B33] border border-[#E3DFF5] dark:border-[#3D3861] space-y-1">
+                <div className="p-3 rounded-xl bg-[#F3F0FF] dark:bg-[#18181F] border border-[#C8BFEB] dark:border-[#2C2C38] space-y-1">
                   <div className="text-[11px] font-bold uppercase tracking-wider text-[#6C5CE7] dark:text-[#A598FF]">
                     Answer
                   </div>
@@ -310,7 +310,7 @@ export const CopilotMessageItem: React.FC<CopilotMessageItemProps> = ({
 
               {parsed.steps && (
                 <div className="space-y-1">
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-[#6B6890] dark:text-[#B4B0D5]">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-[#48436E] dark:text-[#B8B8C6]">
                     Step-by-step
                   </div>
                   <div className="prose prose-sm dark:prose-invert max-w-none text-xs sm:text-sm">
@@ -320,7 +320,7 @@ export const CopilotMessageItem: React.FC<CopilotMessageItemProps> = ({
               )}
 
               {parsed.checkYourself && (
-                <div className="p-3 rounded-xl bg-teal-50/70 dark:bg-teal-950/30 border border-teal-200 dark:border-teal-800 space-y-1">
+                <div className="p-3 rounded-xl bg-[#D7F5F2] dark:bg-[#0B2C2A] border border-teal-200 dark:border-teal-800 space-y-1">
                   <div className="text-[11px] font-bold uppercase tracking-wider text-teal-800 dark:text-teal-300">
                     Check yourself
                   </div>
@@ -361,7 +361,7 @@ export const CopilotMessageItem: React.FC<CopilotMessageItemProps> = ({
 
           {/* Clear "AI can be wrong" verification disclaimer on AI replies */}
           {!isUser && !isUnavailable && message.modelUsed && (
-            <p className="mt-3 pt-2 border-t border-[#E3DFF5] dark:border-[#3D3861] text-[11px] text-[#6B6890] dark:text-[#B4B0D5]">
+            <p className="mt-3 pt-2 border-t border-[#C8BFEB] dark:border-[#2C2C38] text-[11px] text-[#48436E] dark:text-[#B8B8C6]">
               AI can be wrong — double-check equations, units, and boundary cases.
             </p>
           )}
@@ -369,12 +369,12 @@ export const CopilotMessageItem: React.FC<CopilotMessageItemProps> = ({
 
         {/* Citations & Source Attribution */}
         {!isUser && message.citations && message.citations.length > 0 && (
-          <div className="bg-[#F7F5FF] dark:bg-[#111114] border border-[#E3DFF5] dark:border-[#232329] rounded-xl p-2.5 space-y-1.5 text-xs">
+          <div className="bg-[#F3F0FF] dark:bg-[#111114] border border-[#C8BFEB] dark:border-[#232329] rounded-xl p-2.5 space-y-1.5 text-xs">
             <button
               type="button"
               onClick={() => setShowCitations((prev) => !prev)}
               aria-expanded={showCitations}
-              className="min-h-[44px] w-full flex items-center justify-between font-semibold text-[#2D2A4A] dark:text-[#F4F4F6] hover:text-[#6C5CE7] dark:hover:text-[#CCFF00] text-[11px] cursor-pointer px-1"
+              className="min-h-[44px] w-full flex items-center justify-between font-semibold text-[#191536] dark:text-[#F4F4F6] hover:text-[#6C5CE7] dark:hover:text-[#CCFF00] text-[11px] cursor-pointer px-1"
             >
               <div className="flex items-center gap-1.5">
                 <Bookmark className="w-3.5 h-3.5 text-[#6C5CE7] dark:text-[#CCFF00]" />
@@ -385,24 +385,24 @@ export const CopilotMessageItem: React.FC<CopilotMessageItemProps> = ({
 
             {showCitations && (
               <div>
-                <p className="text-[11px] text-[#6B6890] dark:text-[#9E9EA9]">
+                <p className="text-[11px] text-[#48436E] dark:text-[#9E9EA9]">
                   Retrieved as context; verify claims directly against source notes.
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1">
                   {message.citations.map((cit, idx) => (
                     <div
                       key={idx}
-                      className="p-2 rounded-lg bg-white dark:bg-[#16161C] border border-[#E3DFF5] dark:border-[#232329] text-[11px] space-y-0.5"
+                      className="p-2 rounded-lg bg-white dark:bg-[#16161C] border border-[#C8BFEB] dark:border-[#232329] text-[11px] space-y-0.5"
                     >
                       <div className="flex items-center justify-between">
-                        <span className="font-bold text-[#2D2A4A] dark:text-[#F4F4F6] truncate">
+                        <span className="font-bold text-[#191536] dark:text-[#F4F4F6] truncate">
                           {cit.title}
                         </span>
-                        <span className="text-[9px] px-1.5 py-0.5 rounded bg-[#F0EDFA] dark:bg-[#111114] text-[#6C5CE7] dark:text-[#CCFF00] uppercase font-mono">
+                        <span className="text-[9px] px-1.5 py-0.5 rounded bg-[#EAE5FC] dark:bg-[#111114] text-[#6C5CE7] dark:text-[#CCFF00] uppercase font-mono">
                           {cit.sourceType.replace('_', ' ')}
                         </span>
                       </div>
-                      <p className="text-[#6B6890] dark:text-[#9E9EA9] line-clamp-2 text-[10px]">
+                      <p className="text-[#48436E] dark:text-[#9E9EA9] line-clamp-2 text-[10px]">
                         "{cit.snippet}"
                       </p>
                     </div>
@@ -415,7 +415,7 @@ export const CopilotMessageItem: React.FC<CopilotMessageItemProps> = ({
 
         {/* Embedded Practice Question Artifact */}
         {!isUser && message.artifact?.type === 'practice_question' && (
-          <div className="p-4 rounded-2xl bg-[#F7F5FF] dark:bg-[#16161C] border border-[#E3DFF5] dark:border-[#232329] space-y-3">
+          <div className="p-4 rounded-2xl bg-[#F3F0FF] dark:bg-[#16161C] border border-[#C8BFEB] dark:border-[#232329] space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <div className="p-1.5 rounded-lg bg-[#6C5CE7] text-white">
@@ -430,7 +430,7 @@ export const CopilotMessageItem: React.FC<CopilotMessageItemProps> = ({
                   </span>
                 </div>
               </div>
-              <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#F0EDFA] dark:bg-indigo-950 text-[#5B4BC4] dark:text-indigo-300 uppercase">
+              <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#EAE5FC] dark:bg-indigo-950 text-[#5B4BC4] dark:text-indigo-300 uppercase">
                 {message.artifact.data.difficulty || 'Medium'}
               </span>
             </div>
@@ -451,12 +451,12 @@ export const CopilotMessageItem: React.FC<CopilotMessageItemProps> = ({
 
                 if (isSubmitted) {
                   if (isCorrectAnswer) {
-                    btnStyles = 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-500 text-emerald-800 dark:text-emerald-200 font-semibold';
+                    btnStyles = 'bg-emerald-50 dark:bg-[#0D2E23] border-emerald-500 text-emerald-800 dark:text-emerald-200 font-semibold';
                   } else if (isSelected && !isCorrectAnswer) {
-                    btnStyles = 'bg-rose-50 dark:bg-rose-950/60 border-rose-500 text-rose-800 dark:text-rose-200';
+                    btnStyles = 'bg-rose-50 dark:bg-[#361116] border-rose-500 text-rose-800 dark:text-rose-200';
                   }
                 } else if (isSelected) {
-                  btnStyles = 'bg-indigo-50 dark:bg-indigo-950/70 border-indigo-500 text-indigo-900 dark:text-indigo-200 font-semibold';
+                  btnStyles = 'bg-indigo-50 dark:bg-[#1E193A] border-indigo-500 text-indigo-900 dark:text-indigo-200 font-semibold';
                 }
 
                 return (
@@ -485,8 +485,8 @@ export const CopilotMessageItem: React.FC<CopilotMessageItemProps> = ({
               <div
                 className={`p-3 rounded-xl text-xs space-y-1 ${
                   isCorrect
-                    ? 'bg-emerald-100/70 dark:bg-emerald-950/50 text-emerald-900 dark:text-emerald-200 border border-emerald-300 dark:border-emerald-800'
-                    : 'bg-rose-100/70 dark:bg-rose-950/50 text-rose-900 dark:text-rose-200 border border-rose-300 dark:border-rose-800'
+                    ? 'bg-[#DDF7ED] dark:bg-[#0D2E23] text-emerald-900 dark:text-emerald-200 border border-emerald-300 dark:border-emerald-800'
+                    : 'bg-[#FFE0E2] dark:bg-[#361116] text-rose-900 dark:text-rose-200 border border-rose-300 dark:border-rose-800'
                 }`}
               >
                 <div className="flex items-center gap-1.5 font-bold">
@@ -494,7 +494,7 @@ export const CopilotMessageItem: React.FC<CopilotMessageItemProps> = ({
                   <span>{feedbackMsg}</span>
                 </div>
                 {message.artifact.data.explanation && (
-                  <div className="text-[11px] opacity-90 pt-1 border-t border-black/10 dark:border-white/10">
+                  <div className="text-[11px] opacity-90 pt-1 border-t border-[#C8BFEB] dark:border-[#2C2C38]">
                     <strong>Invariant Explanation:</strong> <FormattedMathText text={message.artifact.data.explanation} inline preferNormalText />
                   </div>
                 )}
@@ -505,7 +505,7 @@ export const CopilotMessageItem: React.FC<CopilotMessageItemProps> = ({
 
         {/* Embedded Flashcard Deck Artifact */}
         {!isUser && message.artifact?.type === 'flashcards' && (
-          <div className="p-3.5 rounded-2xl bg-indigo-50/70 dark:bg-slate-800/80 border border-indigo-200 dark:border-indigo-800 space-y-2 text-xs">
+          <div className="p-3.5 rounded-2xl bg-[#ECE8FF] dark:bg-[#18181F] border border-indigo-200 dark:border-indigo-800 space-y-2 text-xs">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5 font-bold text-indigo-950 dark:text-indigo-200">
                 <FileText className="w-4 h-4 text-indigo-600" />
@@ -530,7 +530,7 @@ export const CopilotMessageItem: React.FC<CopilotMessageItemProps> = ({
 
         {/* Embedded Summary Note Artifact */}
         {!isUser && message.artifact?.type === 'summary' && (
-          <div className="p-3.5 rounded-2xl bg-emerald-50/70 dark:bg-slate-800/80 border border-emerald-200 dark:border-emerald-800 space-y-2 text-xs">
+          <div className="p-3.5 rounded-2xl bg-[#DDF7ED] dark:bg-[#18181F] border border-emerald-200 dark:border-emerald-800 space-y-2 text-xs">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5 font-bold text-emerald-950 dark:text-emerald-200">
                 <Check className="w-4 h-4 text-emerald-600" />
@@ -552,11 +552,11 @@ export const CopilotMessageItem: React.FC<CopilotMessageItemProps> = ({
 
         {/* Action Toolbar */}
         {!isUser && (
-          <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#6B6890] dark:text-[#B4B0D5] px-1 pt-0.5">
+          <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#48436E] dark:text-[#B8B8C6] px-1 pt-0.5">
             <button
               type="button"
               onClick={handleCopy}
-              className="min-h-[44px] px-2 flex items-center gap-1 hover:text-[#2D2A4A] dark:hover:text-white transition-colors cursor-pointer"
+              className="min-h-[44px] px-2 flex items-center gap-1 hover:text-[#191536] dark:hover:text-white transition-colors cursor-pointer"
             >
               {copied ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
               <span>{copied ? 'Copied' : 'Copy'}</span>
@@ -566,7 +566,7 @@ export const CopilotMessageItem: React.FC<CopilotMessageItemProps> = ({
               <button
                 type="button"
                 onClick={onRegenerate}
-                className="min-h-[44px] px-2 flex items-center gap-1 hover:text-[#2D2A4A] dark:hover:text-white transition-colors cursor-pointer"
+                className="min-h-[44px] px-2 flex items-center gap-1 hover:text-[#191536] dark:hover:text-white transition-colors cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>Regenerate</span>
@@ -578,14 +578,14 @@ export const CopilotMessageItem: React.FC<CopilotMessageItemProps> = ({
                 <button
                   type="button"
                   onClick={() => onQuickAction('Explain that simpler with a quick intuition check.')}
-                  className="min-h-[44px] px-3 py-1 rounded-lg bg-[#F0EDFA] dark:bg-[#16161C] hover:bg-[#E3DFF5] dark:hover:bg-[#232329] text-[#5B4BC4] dark:text-[#C2BAFF] text-[11px] font-semibold transition-colors cursor-pointer"
+                  className="min-h-[44px] px-3 py-1 rounded-lg bg-[#EAE5FC] dark:bg-[#16161C] hover:bg-[#E3DFF5] dark:hover:bg-[#232329] text-[#5B4BC4] dark:text-[#C2BAFF] text-[11px] font-semibold transition-colors cursor-pointer"
                 >
                   Simpler
                 </button>
                 <button
                   type="button"
                   onClick={() => onQuickAction('Show a full rigorous proof and check boundary cases.')}
-                  className="min-h-[44px] px-3 py-1 rounded-lg bg-[#F0EDFA] dark:bg-[#16161C] hover:bg-[#E3DFF5] dark:hover:bg-[#232329] text-[#5B4BC4] dark:text-[#C2BAFF] text-[11px] font-semibold transition-colors cursor-pointer"
+                  className="min-h-[44px] px-3 py-1 rounded-lg bg-[#EAE5FC] dark:bg-[#16161C] hover:bg-[#E3DFF5] dark:hover:bg-[#232329] text-[#5B4BC4] dark:text-[#C2BAFF] text-[11px] font-semibold transition-colors cursor-pointer"
                 >
                   Deeper proof
                 </button>

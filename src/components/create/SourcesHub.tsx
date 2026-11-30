@@ -83,7 +83,7 @@ export const SourcesHub: React.FC<SourcesHubProps> = ({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search ingested source documents, PDFs or lecture notes..."
-            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-xs sm:text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#18181F] text-xs sm:text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
           />
         </div>
 
@@ -144,7 +144,7 @@ export const SourcesHub: React.FC<SourcesHubProps> = ({
                   {source.title}
                 </h3>
 
-                <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-3 bg-slate-50 dark:bg-slate-800/40 p-2.5 rounded-lg font-mono text-[11px]">
+                <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-3 bg-slate-50 dark:bg-[#18181F] p-2.5 rounded-lg font-mono text-[11px]">
                   {source.extractedText}
                 </p>
               </div>
@@ -164,7 +164,7 @@ export const SourcesHub: React.FC<SourcesHubProps> = ({
                 <div className="flex items-center gap-1.5">
                   <button
                     onClick={() => handleCopyBibtex(source)}
-                    className="p-1.5 rounded-md hover:bg-indigo-50 dark:hover:bg-indigo-950/60 text-slate-400 hover:text-indigo-600 transition-colors"
+                    className="p-1.5 rounded-md hover:bg-indigo-50 dark:hover:bg-[#1E193A] text-slate-400 hover:text-indigo-600 transition-colors"
                     title="Copy BibTeX Citation"
                   >
                     {copiedId === source.id ? (

@@ -73,18 +73,18 @@ export class ErrorBoundary extends Component<Props, State> {
         return this.props.fallback;
       }
       return (
-        <div className="p-6 my-4 rounded-3xl bg-[#FFFFFF] dark:bg-[#2A2647] border-2 border-[#F25F5C] text-[#2D2A4A] dark:text-[#F1EFFF] shadow-[0_4px_16px_rgba(242,95,92,0.12)] animate-in fade-in duration-200">
+        <div className="p-6 my-4 rounded-3xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#F25F5C] text-[#191536] dark:text-[#FFFFFF] shadow-[0_4px_0_#F25F5C] animate-in fade-in duration-200">
           <div className="flex items-start gap-4">
             <div className="p-3 rounded-2xl bg-[#F25F5C] text-white shrink-0 shadow-xs">
               <AlertTriangle className="w-6 h-6" />
             </div>
             <div className="flex-1 min-w-0">
-              <h3 className="text-base font-black text-[#2D2A4A] dark:text-[#F1EFFF] font-display">
+              <h3 className="text-base font-black text-[#191536] dark:text-[#FFFFFF] font-display">
                 {this.state.isChunkError
                   ? 'Module Refresh Needed'
                   : this.props.fallbackTitle || 'Component Rendering Recovered'}
               </h3>
-              <p className="text-xs text-[#6B6890] dark:text-[#B4B0D5] mt-1 leading-relaxed font-medium">
+              <p className="text-xs text-[#48436E] dark:text-[#B8B8C6] mt-1 leading-relaxed font-medium">
                 {this.state.isChunkError
                   ? 'A newer version of this workspace module is available after a server update. Refreshing reloads the updated bundle without losing your saved progress.'
                   : this.props.fallbackMessage ||
@@ -105,7 +105,7 @@ export class ErrorBoundary extends Component<Props, State> {
                   <button
                     type="button"
                     onClick={() => window.location.reload()}
-                    className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#F7F5FF] dark:bg-[#1E1B33] text-[#2D2A4A] dark:text-[#F1EFFF] text-xs font-semibold border border-[#E3DFF5] dark:border-[#3D3861] hover:opacity-90 transition cursor-pointer"
+                    className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#F3F0FF] dark:bg-[#18181F] text-[#191536] dark:text-[#FFFFFF] text-xs font-semibold border border-[#C8BFEB] dark:border-[#2C2C38] hover:opacity-90 transition cursor-pointer"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     <span>Full Reload</span>
@@ -115,7 +115,7 @@ export class ErrorBoundary extends Component<Props, State> {
                 <button
                   type="button"
                   onClick={() => this.setState((prev) => ({ showDetails: !prev.showDetails }))}
-                  className="flex items-center gap-1 px-3 py-2 rounded-xl bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/60 transition-colors cursor-pointer"
+                  className="flex items-center gap-1 px-3 py-2 rounded-xl bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-[#24242E] transition-colors cursor-pointer"
                 >
                   <span>{this.state.showDetails ? 'Hide Error Details' : 'View Error Details'}</span>
                   {this.state.showDetails ? (

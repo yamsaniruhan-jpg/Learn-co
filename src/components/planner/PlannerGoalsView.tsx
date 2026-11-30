@@ -105,13 +105,13 @@ export const PlannerGoalsView: React.FC<PlannerGoalsViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Top Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl bg-[#FFFFFF] dark:bg-[#2A2647] border border-[#E3DFF5] dark:border-[#3D3861] shadow-sm">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] shadow-sm">
         <div>
           <div className="flex items-center gap-2 mb-1">
             <Target className="w-5 h-5 text-[#6C5CE7] dark:text-[#A99DF5]" />
-            <h3 className="font-bold text-[#2D2A4A] dark:text-[#F1EFFF] text-base">Milestone Goals &amp; Exam Targets</h3>
+            <h3 className="font-bold text-[#191536] dark:text-[#FFFFFF] text-base">Milestone Goals &amp; Exam Targets</h3>
           </div>
-          <p className="text-xs text-[#6B6890] dark:text-[#B4B0D5]">
+          <p className="text-xs text-[#48436E] dark:text-[#B8B8C6]">
             Define high-impact milestones. Your study plan automatically tracks completion
             percentages from scheduled tasks.
           </p>
@@ -148,28 +148,28 @@ export const PlannerGoalsView: React.FC<PlannerGoalsViewProps> = ({
             return (
               <div
                 key={g.id}
-                className="p-5 rounded-2xl bg-[#FFFFFF] dark:bg-[#2A2647] border border-[#E3DFF5] dark:border-[#3D3861] hover:border-[#6C5CE7]/40 transition-all shadow-sm flex flex-col justify-between"
+                className="p-5 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] hover:border-[#6C5CE7] transition-all shadow-sm flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#6C5CE7]/12 text-[#6C5CE7] dark:text-[#A99DF5]">
+                      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#ECE8FF] text-[#6C5CE7] dark:text-[#A99DF5]">
                         {g.targetExam || 'STEM Mastery'}
                       </span>
-                      <h4 className="text-base font-bold text-[#2D2A4A] dark:text-[#F1EFFF] mt-1.5">{g.title}</h4>
+                      <h4 className="text-base font-bold text-[#191536] dark:text-[#FFFFFF] mt-1.5">{g.title}</h4>
                     </div>
                     <div className="flex items-center gap-1">
                       <button
                         onClick={() => openEditModal(g)}
                         aria-label="Edit goal"
-                        className="min-w-[44px] min-h-[44px] flex items-center justify-center text-[#6B6890] dark:text-[#B4B0D5] hover:text-[#2D2A4A] dark:hover:text-[#F1EFFF] rounded-xl cursor-pointer"
+                        className="min-w-[44px] min-h-[44px] flex items-center justify-center text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#F1EFFF] rounded-xl cursor-pointer"
                       >
                         <Edit2 className="w-4 h-4" />
                       </button>
                       <button
                         onClick={() => onDeleteGoal(g.id)}
                         aria-label="Delete goal"
-                        className="min-w-[44px] min-h-[44px] flex items-center justify-center text-[#6B6890] dark:text-[#B4B0D5] hover:text-rose-600 rounded-xl cursor-pointer"
+                        className="min-w-[44px] min-h-[44px] flex items-center justify-center text-[#48436E] dark:text-[#B8B8C6] hover:text-rose-600 rounded-xl cursor-pointer"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -177,14 +177,14 @@ export const PlannerGoalsView: React.FC<PlannerGoalsViewProps> = ({
                   </div>
 
                   {g.description && (
-                    <p className="text-xs text-[#6B6890] dark:text-[#B4B0D5] mt-2 line-clamp-2">{g.description}</p>
+                    <p className="text-xs text-[#48436E] dark:text-[#B8B8C6] mt-2 line-clamp-2">{g.description}</p>
                   )}
 
                   <div className="flex flex-wrap gap-1.5 mt-3">
                     {g.subjects.map((sub) => (
                       <span
                         key={sub}
-                        className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-[#F7F5FF] dark:bg-[#1E1B33] text-[#2D2A4A] dark:text-[#F1EFFF] border border-[#E3DFF5] dark:border-[#3D3861] uppercase"
+                        className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-[#F3F0FF] dark:bg-[#18181F] text-[#191536] dark:text-[#FFFFFF] border border-[#C8BFEB] dark:border-[#2C2C38] uppercase"
                       >
                         {sub}
                       </span>
@@ -192,19 +192,19 @@ export const PlannerGoalsView: React.FC<PlannerGoalsViewProps> = ({
                   </div>
                 </div>
 
-                <div className="mt-5 pt-4 border-t border-[#E3DFF5] dark:border-[#3D3861]">
+                <div className="mt-5 pt-4 border-t border-[#C8BFEB] dark:border-[#2C2C38]">
                   <div className="flex items-center justify-between text-xs mb-1.5">
-                    <span className="text-[#6B6890] dark:text-[#B4B0D5]">Target Progress</span>
+                    <span className="text-[#48436E] dark:text-[#B8B8C6]">Target Progress</span>
                     <span className="font-bold text-[#6C5CE7] dark:text-[#A99DF5]">{g.progressPercent}%</span>
                   </div>
-                  <div className="w-full bg-[#E3DFF5] dark:bg-[#3D3861] h-2 rounded-full overflow-hidden mb-3">
+                  <div className="w-full bg-[#C8BFEB] dark:bg-[#2C2C38] h-2 rounded-full overflow-hidden mb-3">
                     <div
                       className="bg-[#6C5CE7] h-full rounded-full transition-all duration-500"
                       style={{ width: `${g.progressPercent}%` }}
                     />
                   </div>
 
-                  <div className="flex items-center justify-between text-[11px] text-[#6B6890] dark:text-[#B4B0D5]">
+                  <div className="flex items-center justify-between text-[11px] text-[#48436E] dark:text-[#B8B8C6]">
                     <span>Deadline: {g.deadline}</span>
                     <span className={daysLeft < 7 ? 'text-[#D98200] dark:text-[#FFB84D] font-semibold' : ''}>
                       {daysLeft > 0 ? `${daysLeft} days remaining` : 'Target reached'}
@@ -219,16 +219,16 @@ export const PlannerGoalsView: React.FC<PlannerGoalsViewProps> = ({
 
       {/* Goal Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#2D2A4A]/80 dark:bg-[#100E1C]/90">
-          <div className="relative w-full max-w-md bg-[#FFFFFF] dark:bg-[#2A2647] border border-[#E3DFF5] dark:border-[#3D3861] rounded-3xl shadow-[0_12px_36px_rgba(45,42,74,0.18)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.6)] p-6 text-[#2D2A4A] dark:text-[#F1EFFF]">
-            <div className="flex items-center justify-between pb-3 border-b border-[#E3DFF5] dark:border-[#3D3861]">
-              <h3 className="font-semibold text-[#2D2A4A] dark:text-[#F1EFFF] text-base">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#16132A] dark:bg-[#050507]">
+          <div className="relative w-full max-w-md bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] rounded-3xl shadow-[0_6px_0_#C4B9EE] dark:shadow-[0_6px_0_#252530] p-6 text-[#191536] dark:text-[#FFFFFF]">
+            <div className="flex items-center justify-between pb-3 border-b border-[#C8BFEB] dark:border-[#2C2C38]">
+              <h3 className="font-semibold text-[#191536] dark:text-[#FFFFFF] text-base">
                 {editingGoal ? 'Edit Milestone Goal' : 'Create Milestone Goal'}
               </h3>
               <button
                 onClick={() => setIsModalOpen(false)}
                 aria-label="Close goal modal"
-                className="min-w-[44px] min-h-[44px] flex items-center justify-center text-[#6B6890] dark:text-[#B4B0D5] hover:text-[#2D2A4A] dark:hover:text-[#F1EFFF] cursor-pointer"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#F1EFFF] cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -236,7 +236,7 @@ export const PlannerGoalsView: React.FC<PlannerGoalsViewProps> = ({
 
             <form onSubmit={handleSubmit} className="space-y-4 py-4">
               <div>
-                <label className="block text-xs font-semibold text-[#2D2A4A] dark:text-[#F1EFFF] mb-1.5">
+                <label className="block text-xs font-semibold text-[#191536] dark:text-[#FFFFFF] mb-1.5">
                   Goal Title *
                 </label>
                 <input
@@ -245,13 +245,13 @@ export const PlannerGoalsView: React.FC<PlannerGoalsViewProps> = ({
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="e.g. Master Multivariable Calculus & Linear Algebra"
-                  className="w-full min-h-[44px] px-3 py-2 bg-[#F7F5FF] dark:bg-[#1E1B33] border border-[#E3DFF5] dark:border-[#3D3861] rounded-xl text-[#2D2A4A] dark:text-[#F1EFFF] text-xs"
+                  className="w-full min-h-[44px] px-3 py-2 bg-[#F3F0FF] dark:bg-[#18181F] border border-[#C8BFEB] dark:border-[#2C2C38] rounded-xl text-[#191536] dark:text-[#FFFFFF] text-xs"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-[#2D2A4A] dark:text-[#F1EFFF] mb-1.5">
+                  <label className="block text-xs font-semibold text-[#191536] dark:text-[#FFFFFF] mb-1.5">
                     Target Exam / Focus
                   </label>
                   <input
@@ -259,11 +259,11 @@ export const PlannerGoalsView: React.FC<PlannerGoalsViewProps> = ({
                     value={targetExam}
                     onChange={(e) => setTargetExam(e.target.value)}
                     placeholder="e.g. JEE Advanced"
-                    className="w-full min-h-[44px] px-3 py-2 bg-[#F7F5FF] dark:bg-[#1E1B33] border border-[#E3DFF5] dark:border-[#3D3861] rounded-xl text-[#2D2A4A] dark:text-[#F1EFFF] text-xs"
+                    className="w-full min-h-[44px] px-3 py-2 bg-[#F3F0FF] dark:bg-[#18181F] border border-[#C8BFEB] dark:border-[#2C2C38] rounded-xl text-[#191536] dark:text-[#FFFFFF] text-xs"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#2D2A4A] dark:text-[#F1EFFF] mb-1.5">
+                  <label className="block text-xs font-semibold text-[#191536] dark:text-[#FFFFFF] mb-1.5">
                     Target Score / Grade
                   </label>
                   <input
@@ -271,13 +271,13 @@ export const PlannerGoalsView: React.FC<PlannerGoalsViewProps> = ({
                     value={targetScore}
                     onChange={(e) => setTargetScore(e.target.value)}
                     placeholder="e.g. 95% / 5.0"
-                    className="w-full min-h-[44px] px-3 py-2 bg-[#F7F5FF] dark:bg-[#1E1B33] border border-[#E3DFF5] dark:border-[#3D3861] rounded-xl text-[#2D2A4A] dark:text-[#F1EFFF] text-xs"
+                    className="w-full min-h-[44px] px-3 py-2 bg-[#F3F0FF] dark:bg-[#18181F] border border-[#C8BFEB] dark:border-[#2C2C38] rounded-xl text-[#191536] dark:text-[#FFFFFF] text-xs"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#2D2A4A] dark:text-[#F1EFFF] mb-1.5">
+                <label className="block text-xs font-semibold text-[#191536] dark:text-[#FFFFFF] mb-1.5">
                   Target Deadline
                 </label>
                 <input
@@ -285,12 +285,12 @@ export const PlannerGoalsView: React.FC<PlannerGoalsViewProps> = ({
                   required
                   value={deadline}
                   onChange={(e) => setDeadline(e.target.value)}
-                  className="w-full min-h-[44px] px-3 py-2 bg-[#F7F5FF] dark:bg-[#1E1B33] border border-[#E3DFF5] dark:border-[#3D3861] rounded-xl text-[#2D2A4A] dark:text-[#F1EFFF] text-xs"
+                  className="w-full min-h-[44px] px-3 py-2 bg-[#F3F0FF] dark:bg-[#18181F] border border-[#C8BFEB] dark:border-[#2C2C38] rounded-xl text-[#191536] dark:text-[#FFFFFF] text-xs"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#2D2A4A] dark:text-[#F1EFFF] mb-1.5">
+                <label className="block text-xs font-semibold text-[#191536] dark:text-[#FFFFFF] mb-1.5">
                   Associated Subjects
                 </label>
                 <div className="flex flex-wrap gap-1.5">
@@ -304,7 +304,7 @@ export const PlannerGoalsView: React.FC<PlannerGoalsViewProps> = ({
                         className={`min-h-[44px] px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all cursor-pointer ${
                           isSelected
                             ? 'bg-[#6C5CE7] text-white border-[#6C5CE7]'
-                            : 'bg-[#F7F5FF] dark:bg-[#1E1B33] border-[#E3DFF5] dark:border-[#3D3861] text-[#6B6890] dark:text-[#B4B0D5]'
+                            : 'bg-[#F3F0FF] dark:bg-[#18181F] border-[#C8BFEB] dark:border-[#2C2C38] text-[#48436E] dark:text-[#B8B8C6]'
                         }`}
                       >
                         {sub.name}
@@ -315,7 +315,7 @@ export const PlannerGoalsView: React.FC<PlannerGoalsViewProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#2D2A4A] dark:text-[#F1EFFF] mb-1.5">
+                <label className="block text-xs font-semibold text-[#191536] dark:text-[#FFFFFF] mb-1.5">
                   Description
                 </label>
                 <textarea
@@ -323,15 +323,15 @@ export const PlannerGoalsView: React.FC<PlannerGoalsViewProps> = ({
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Key milestones, textbook chapters, or target mastery areas..."
                   rows={2}
-                  className="w-full px-3 py-2 bg-[#F7F5FF] dark:bg-[#1E1B33] border border-[#E3DFF5] dark:border-[#3D3861] rounded-xl text-[#2D2A4A] dark:text-[#F1EFFF] text-xs resize-none"
+                  className="w-full px-3 py-2 bg-[#F3F0FF] dark:bg-[#18181F] border border-[#C8BFEB] dark:border-[#2C2C38] rounded-xl text-[#191536] dark:text-[#FFFFFF] text-xs resize-none"
                 />
               </div>
 
-              <div className="flex justify-end gap-2 pt-3 border-t border-[#E3DFF5] dark:border-[#3D3861]">
+              <div className="flex justify-end gap-2 pt-3 border-t border-[#C8BFEB] dark:border-[#2C2C38]">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="min-h-[44px] px-4 py-2 text-xs font-semibold text-[#6B6890] dark:text-[#B4B0D5] hover:text-[#2D2A4A] dark:hover:text-[#F1EFFF] cursor-pointer"
+                  className="min-h-[44px] px-4 py-2 text-xs font-semibold text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#F1EFFF] cursor-pointer"
                 >
                   Cancel
                 </button>

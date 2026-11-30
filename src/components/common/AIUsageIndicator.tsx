@@ -58,11 +58,11 @@ export const AIUsageIndicator: React.FC<AIUsageIndicatorProps> = ({
 
   return (
     <div
-      className={`ai-usage-badge inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold text-xs transition-all shadow-[0_1px_3px_rgba(45,42,74,0.06)] min-h-[36px] select-none ${
+      className={`ai-usage-badge inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold text-xs transition-all shadow-[0_2px_0_#D8D0F5] dark:shadow-[0_2px_0_#1C1C24] min-h-[36px] select-none ${
         isCritical
           ? 'bg-[#F25F5C] text-white'
           : isWarning
-          ? 'bg-[#FFB84D] text-[#2D2A4A]'
+          ? 'bg-[#FFB84D] text-[#191536]'
           : 'bg-[#4CAF8E] text-white'
       } ${className}`}
       title={`AI Hourly Quota: ${used} used of ${limit} limit (${remaining} remaining)`}

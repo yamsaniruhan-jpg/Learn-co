@@ -8,6 +8,29 @@ import {
   QuestionBankItem,
   SubjectId,
 } from '../types/curriculum';
+import {
+  DayOfWeek,
+  PlanGenerationInput,
+  PlanGenerationResult,
+  PlannerAdaptationRecommendation,
+  PlannerAnalytics,
+  ScheduleConflict,
+  StudyGoal,
+  StudyPlan,
+  StudyScheduleSettings,
+  StudyTask,
+  TopicSubtopicGroup,
+} from '../types/planner';
+import {
+  AuthorizedLearnerInsights,
+  MentorMatchRecommendation,
+  MentorProfile,
+  MentorshipGoal,
+  MentorshipMessage,
+  MentorshipRelationship,
+  MentorshipSession,
+  MentorshipTask,
+} from '../types/mentorship';
 import { loadSubjectCurriculum } from '../data/curriculumLoader';
 import { AuthClient } from '../services/authClient';
 
@@ -655,5 +678,644 @@ export function generateGuestCreatorResource(req: GenerateResourceRequest): Crea
     content,
     createdAt: now,
     updatedAt: now,
+  };
+}
+
+function isoDateOffset(offsetDays: number): string {
+  const d = new Date(Date.now() + offsetDays * 86400000);
+  return d.toISOString().split('T')[0];
+}
+
+function svgMonogramAvatar(initials: string, bgHex: string, fgHex = '#FFFFFF'): string {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96"><rect width="96" height="96" rx="20" fill="${bgHex}"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-family="system-ui,sans-serif" font-size="32" font-weight="700" fill="${fgHex}">${initials}</text></svg>`;
+  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+}
+
+export function computeGuestPlannerAnalytics(
+  tasks: StudyTask[],
+  settings: StudyScheduleSettings
+): PlannerAnalytics {
+  const todayStr = isoDateOffset(0);
+  const subjectBreakdown: PlannerAnalytics['subjectBreakdown'] = {
+    math: { plannedMinutes: 0, completedMinutes: 0, tasksCount: 0 },
+    cs: { plannedMinutes: 0, completedMinutes: 0, tasksCount: 0 },
+    physics: { plannedMinutes: 0, completedMinutes: 0, tasksCount: 0 },
+    chemistry: { plannedMinutes: 0, completedMinutes: 0, tasksCount: 0 },
+    biology: { plannedMinutes: 0, completedMinutes: 0, tasksCount: 0 },
+    english: { plannedMinutes: 0, completedMinutes: 0, tasksCount: 0 },
+    data_science: { plannedMinutes: 0, completedMinutes: 0, tasksCount: 0 },
+  };
+
+  let totalPlannedMinutes = 0;
+  let completedMinutes = 0;
+  let completedTasksCount = 0;
+  let overdueTasksCount = 0;
+  let weakAreaTasksCount = 0;
+  let spacedRevisionTasksCount = 0;
+
+  const dailyMap: Record<string, { totalMinutes: number; tasksCount: number }> = {};
+
+  for (const t of tasks) {
+    const mins = t.estimatedDurationMinutes || 30;
+    totalPlannedMinutes += mins;
+    if (t.status === 'COMPLETED') {
+      completedTasksCount += 1;
+      completedMinutes += t.actualDurationMinutes || mins;
+    } else if (t.status !== 'SKIPPED' && t.scheduledDate < todayStr) {
+      overdueTasksCount += 1;
+    }
+    if (t.taskType === 'REVIEW_MISTAKES') weakAreaTasksCount += 1;
+    if (t.isSpacedRevision || t.taskType === 'REVISION') spacedRevisionTasksCount += 1;
+
+    if (subjectBreakdown[t.subjectId]) {
+      subjectBreakdown[t.subjectId].plannedMinutes += mins;
+      subjectBreakdown[t.subjectId].tasksCount += 1;
+      if (t.status === 'COMPLETED') {
+        subjectBreakdown[t.subjectId].completedMinutes += t.actualDurationMinutes || mins;
+      }
+    }
+
+    if (!dailyMap[t.scheduledDate]) {
+      dailyMap[t.scheduledDate] = { totalMinutes: 0, tasksCount: 0 };
+    }
+    dailyMap[t.scheduledDate].totalMinutes += mins;
+    dailyMap[t.scheduledDate].tasksCount += 1;
+  }
+
+  const dailyLimit = settings.dailyAvailableMinutes || 120;
+  const dailyWorkloadForecast = Array.from({ length: 7 }, (_, i) => {
+    const date = isoDateOffset(i);
+    const entry = dailyMap[date] || { totalMinutes: 0, tasksCount: 0 };
+    return {
+      date,
+      totalMinutes: entry.totalMinutes,
+      tasksCount: entry.tasksCount,
+      isOverloaded: entry.totalMinutes > dailyLimit,
+    };
+  });
+
+  const plannedTasksCount = tasks.length;
+  const completionRatePercent =
+    plannedTasksCount > 0 ? Math.round((completedTasksCount / plannedTasksCount) * 100) : 0;
+
+  return {
+    totalPlannedMinutes,
+    completedMinutes,
+    plannedTasksCount,
+    completedTasksCount,
+    completionRatePercent,
+    consistencyStreakDays: 3,
+    overdueTasksCount,
+    weakAreaTasksCount,
+    spacedRevisionTasksCount,
+    subjectBreakdown,
+    dailyWorkloadForecast,
+  };
+}
+
+export function buildGuestPlannerOverview(): {
+  plan: StudyPlan;
+  tasks: StudyTask[];
+  goals: StudyGoal[];
+  settings: StudyScheduleSettings;
+  analytics: PlannerAnalytics;
+  conflicts: ScheduleConflict[];
+  recommendations: PlannerAdaptationRecommendation[];
+} {
+  const now = new Date().toISOString();
+  const todayStr = isoDateOffset(0);
+  const tomorrowStr = isoDateOffset(1);
+  const day2Str = isoDateOffset(2);
+  const targetEndStr = isoDateOffset(21);
+
+  const settings: StudyScheduleSettings = {
+    userId: 'guest_scholar_id',
+    availableDays: ['mon', 'tue', 'wed', 'thu', 'fri', 'sat'],
+    dailyAvailableMinutes: 120,
+    preferredStartTime: '17:30',
+    preferredEndTime: '20:00',
+    preferredSessionLength: 45,
+    breakDurationMinutes: 10,
+    unavailablePeriods: [],
+    autoRescheduleMissed: true,
+    reminderNotifications: true,
+    reminderMinutesBefore: 15,
+    targetExamTrack: 'Advanced STEM Mastery',
+  };
+
+  const goals: StudyGoal[] = [
+    {
+      id: 'guest-goal-1',
+      userId: 'guest_scholar_id',
+      title: 'Differential Calculus & Optimization Mastery',
+      description: 'Complete chain-rule, L’Hôpital limits, and boundary extrema drills.',
+      targetExam: 'AP Calculus BC / JEE Prep',
+      targetScore: '92%',
+      startDate: todayStr,
+      deadline: targetEndStr,
+      subjects: ['math', 'physics'],
+      topics: ['Derivatives & Chain Rule', 'Conservation of Mechanical Energy'],
+      progressPercent: 45,
+      status: 'ACTIVE',
+      createdAt: now,
+      updatedAt: now,
+    },
+    {
+      id: 'guest-goal-2',
+      userId: 'guest_scholar_id',
+      title: 'Organic Stereochemistry & Algorithms',
+      description: 'Review SN2 Walden inversion conditions and binary search complexity.',
+      targetExam: 'STEM Olympiad Core',
+      targetScore: '90%',
+      startDate: todayStr,
+      deadline: isoDateOffset(28),
+      subjects: ['chemistry', 'cs'],
+      topics: ['SN2 Substitution', 'Asymptotic Complexity'],
+      progressPercent: 30,
+      status: 'ACTIVE',
+      createdAt: now,
+      updatedAt: now,
+    },
+  ];
+
+  const tasks: StudyTask[] = [
+    {
+      id: 'guest-task-1',
+      planId: 'guest-plan-1',
+      userId: 'guest_scholar_id',
+      goalId: 'guest-goal-1',
+      title: 'Derivatives: Chain Rule & Composite Functions',
+      description: 'Walk through first-principles proof and solve 3 composite differentiation checkpoints.',
+      taskType: 'LEARN_CONCEPT',
+      subjectId: 'math',
+      conceptTitle: 'Chain Rule',
+      scheduledDate: todayStr,
+      scheduledStartTime: '17:30',
+      scheduledEndTime: '18:15',
+      estimatedDurationMinutes: 45,
+      priority: 'HIGH',
+      status: 'COMPLETED',
+      completedAt: now,
+      orderIndex: 0,
+      createdAt: now,
+      updatedAt: now,
+    },
+    {
+      id: 'guest-task-2',
+      planId: 'guest-plan-1',
+      userId: 'guest_scholar_id',
+      goalId: 'guest-goal-1',
+      title: 'Kinematics & Mechanical Energy Conservation',
+      description: 'Timed active-recall set connecting gravitational potential energy to exit velocity.',
+      taskType: 'PRACTICE_QUESTIONS',
+      subjectId: 'physics',
+      conceptTitle: 'Conservation of Energy',
+      scheduledDate: todayStr,
+      scheduledStartTime: '18:25',
+      scheduledEndTime: '19:10',
+      estimatedDurationMinutes: 45,
+      priority: 'HIGH',
+      status: 'IN_PROGRESS',
+      orderIndex: 1,
+      createdAt: now,
+      updatedAt: now,
+    },
+    {
+      id: 'guest-task-3',
+      planId: 'guest-plan-1',
+      userId: 'guest_scholar_id',
+      goalId: 'guest-goal-2',
+      title: 'SN2 Backside Attack & Walden Inversion Review',
+      description: 'Spaced repetition flashcards covering polar aprotic solvents and leaving groups.',
+      taskType: 'REVISION',
+      subjectId: 'chemistry',
+      conceptTitle: 'Nucleophilic Substitution',
+      scheduledDate: tomorrowStr,
+      scheduledStartTime: '17:30',
+      scheduledEndTime: '18:15',
+      estimatedDurationMinutes: 45,
+      priority: 'NORMAL',
+      status: 'NOT_STARTED',
+      isSpacedRevision: true,
+      revisionCycle: 2,
+      orderIndex: 2,
+      createdAt: now,
+      updatedAt: now,
+    },
+    {
+      id: 'guest-task-4',
+      planId: 'guest-plan-1',
+      userId: 'guest_scholar_id',
+      goalId: 'guest-goal-2',
+      title: 'Binary Search Invariants & Log-Time Proofs',
+      description: 'Verify loop termination conditions and worst-case comparison bounds.',
+      taskType: 'PRACTICE_QUESTIONS',
+      subjectId: 'cs',
+      conceptTitle: 'Binary Search',
+      scheduledDate: day2Str,
+      scheduledStartTime: '17:30',
+      scheduledEndTime: '18:15',
+      estimatedDurationMinutes: 45,
+      priority: 'NORMAL',
+      status: 'NOT_STARTED',
+      orderIndex: 3,
+      createdAt: now,
+      updatedAt: now,
+    },
+  ];
+
+  const plan: StudyPlan = {
+    id: 'guest-plan-1',
+    userId: 'guest_scholar_id',
+    title: 'Guest Preview: 21-Day STEM Mastery Sprint',
+    description:
+      'Interactive Guest Mode schedule preview combining concept mastery, spaced revision, and daily practice blocks (nothing saved).',
+    goalIds: goals.map((g) => g.id),
+    subjects: ['math', 'physics', 'chemistry', 'cs'],
+    startDate: todayStr,
+    targetEndDate: targetEndStr,
+    status: 'ACTIVE',
+    version: 1,
+    totalTasksCount: tasks.length,
+    completedTasksCount: 1,
+    totalEstimatedHours: 3,
+    completedHours: 0.75,
+    aiGenerated: true,
+    createdAt: now,
+    updatedAt: now,
+  };
+
+  const analytics = computeGuestPlannerAnalytics(tasks, settings);
+  const recommendations: PlannerAdaptationRecommendation[] = [
+    {
+      id: 'guest-rec-1',
+      title: 'Reinforce SN2 Stereochemistry Retention',
+      reason: 'Preview adaptive rule: schedule a 15-minute recall check 24 hours after initial derivation.',
+      type: 'REINFORCE_WEAK_AREA',
+      impactDescription: 'Projects +14% recall stability across reaction mechanism questions.',
+      suggestedAction: {},
+    },
+  ];
+
+  return {
+    plan,
+    tasks,
+    goals,
+    settings,
+    analytics,
+    conflicts: [],
+    recommendations,
+  };
+}
+
+const GUEST_TOPIC_BANK: Record<SubjectId, { topic: string; subtopics: string[] }[]> = {
+  math: [
+    { topic: 'Differential Calculus', subtopics: ['Chain Rule & Implicit Differentiation', 'Mean Value Theorem & Extrema', 'L’Hôpital Indeterminate Limits'] },
+    { topic: 'Linear Algebra', subtopics: ['Eigenvalues & Eigenvectors', 'Orthogonal Projections'] },
+  ],
+  physics: [
+    { topic: 'Classical Mechanics', subtopics: ['Conservation of Mechanical Energy', 'Rotational Inertia & Torque', 'Oscillations & Resonance'] },
+    { topic: 'Electromagnetism', subtopics: ['Gauss’s Law Symmetry', 'Faraday Induction & Lenz’s Law'] },
+  ],
+  chemistry: [
+    { topic: 'Organic Reaction Mechanisms', subtopics: ['SN1 vs SN2 Kinetics & Stereochemistry', 'E1/E2 Elimination Competition'] },
+    { topic: 'Chemical Equilibrium & Thermo', subtopics: ['Gibbs Free Energy & spontaneity', 'Acid-Base Buffer Equilibria'] },
+  ],
+  cs: [
+    { topic: 'Algorithms & Complexity', subtopics: ['Binary Search Invariants', 'Graph Traversal (BFS/DFS)', 'Dynamic Programming Recurrences'] },
+  ],
+  biology: [
+    { topic: 'Molecular Genetics', subtopics: ['CRISPR-Cas9 PAM Recognition', 'Transcription Regulation & Operons'] },
+  ],
+  english: [
+    { topic: 'Analytical Rhetoric', subtopics: ['Parallelism & Syntax Precision', 'Evidence Synthesis'] },
+  ],
+  data_science: [
+    { topic: 'Statistical Learning', subtopics: ['Bias-Variance Tradeoff', 'L1 vs L2 Regularization'] },
+  ],
+};
+
+export function identifyGuestTopics(input: {
+  subjects: SubjectId[];
+  targetExamTrack?: string;
+}): { topics: TopicSubtopicGroup[]; source: 'curated' } {
+  const topics: TopicSubtopicGroup[] = [];
+  for (const subj of input.subjects) {
+    const list = GUEST_TOPIC_BANK[subj] || GUEST_TOPIC_BANK.math;
+    list.forEach((grp, idx) => {
+      topics.push({
+        subjectId: subj,
+        topic: grp.topic,
+        weight: idx === 0 ? 'HIGH' : 'CORE',
+        subtopics: grp.subtopics,
+      });
+    });
+  }
+  return { topics, source: 'curated' };
+}
+
+export function generateGuestStudyPlan(input: PlanGenerationInput): PlanGenerationResult {
+  const now = new Date().toISOString();
+  const todayStr = isoDateOffset(0);
+  const subjects = input.subjects.length > 0 ? input.subjects : (['math'] as SubjectId[]);
+  const topicLabels =
+    input.priorityTopics && input.priorityTopics.length > 0
+      ? input.priorityTopics.slice(0, 6)
+      : subjects.map((s) => `${s.toUpperCase()} Core Foundations`);
+
+  const sessionLen = input.preferredSessionLength || 45;
+  const tasks: Partial<StudyTask>[] = topicLabels.map((label, idx) => ({
+    id: `guest-gen-task-${Date.now()}-${idx}`,
+    userId: 'guest_scholar_id',
+    title: label,
+    description: `Guest Mode preview session (${input.targetExamTrack}) · Not permanently saved.`,
+    taskType: idx % 2 === 0 ? 'LEARN_CONCEPT' : 'PRACTICE_QUESTIONS',
+    subjectId: subjects[idx % subjects.length],
+    scheduledDate: isoDateOffset(Math.floor(idx / 2)),
+    scheduledStartTime: input.preferredStartTime || '17:30',
+    estimatedDurationMinutes: sessionLen,
+    priority: idx === 0 ? 'HIGH' : 'NORMAL',
+    status: 'NOT_STARTED',
+    isSpacedRevision: Boolean(input.includeSpacedRevision && idx % 3 === 2),
+    orderIndex: idx,
+    createdAt: now,
+    updatedAt: now,
+  }));
+
+  const totalHours = Math.round(((tasks.length * sessionLen) / 60) * 10) / 10;
+
+  return {
+    plan: {
+      id: `guest-plan-${Date.now()}`,
+      userId: 'guest_scholar_id',
+      title: input.goalTitle || 'Guest Preview Study Plan',
+      description: `Temporary Guest Mode plan (${input.targetExamTrack}) · Sign in to persist and sync across devices.`,
+      subjects,
+      startDate: todayStr,
+      targetEndDate: input.targetDate || isoDateOffset(21),
+      status: 'ACTIVE',
+      version: 1,
+      totalTasksCount: tasks.length,
+      completedTasksCount: 0,
+      totalEstimatedHours: totalHours,
+      completedHours: 0,
+      aiGenerated: true,
+      createdAt: now,
+      updatedAt: now,
+    },
+    tasks,
+    goal: {
+      id: `guest-gen-goal-${Date.now()}`,
+      userId: 'guest_scholar_id',
+      title: input.goalTitle || 'Guest Study Goal',
+      targetExam: input.targetExamTrack,
+      startDate: todayStr,
+      deadline: input.targetDate || isoDateOffset(21),
+      subjects,
+      topics: topicLabels,
+      progressPercent: 0,
+      status: 'ACTIVE',
+    },
+    summaryText: `Generated ${tasks.length} temporary preview sessions in Guest Mode (nothing saved).`,
+  };
+}
+
+export function buildGuestMentorshipState(publicMentors: MentorProfile[]): {
+  mentors: MentorProfile[];
+  recommendations: MentorMatchRecommendation[];
+  relationships: MentorshipRelationship[];
+  goals: MentorshipGoal[];
+  tasks: MentorshipTask[];
+  sessions: MentorshipSession[];
+  messages: MentorshipMessage[];
+  insights: AuthorizedLearnerInsights;
+} {
+  const now = new Date().toISOString();
+  const fallbackMentors: MentorProfile[] =
+    publicMentors.length > 0
+      ? publicMentors
+      : [
+          {
+            id: 'guest-mentor-1',
+            userId: 'mentor-preview-1',
+            name: 'Dr. Elena Rostova',
+            avatarUrl: svgMonogramAvatar('ER', '#6C5CE7'),
+            headline: 'Applied Mathematics & Olympiad Proofs Mentor',
+            bio: 'Specializes in first-principles calculus, invariant methods, and structured problem-solving critiques.',
+            subjects: ['math', 'physics'],
+            areasOfExpertise: ['Multivariable Calculus', 'Classical Mechanics', 'Proof Strategy'],
+            teachingExperienceYears: 8,
+            education: 'Ph.D. Applied Mathematics',
+            credentials: ['MIT Putnam Seminar Lead', 'Verified STEM Educator'],
+            supportedTracks: ['Advanced STEM Mastery & JEE/AP', 'College Calculus & Analysis'],
+            availability: {
+              days: ['Saturday', 'Sunday'],
+              timeSlots: ['16:00 UTC', '18:00 UTC'],
+              timezone: 'UTC',
+              cadence: 'weekly',
+            },
+            mentoringStyle: 'Socratic questioning paired with concise post-session drill prescriptions.',
+            languages: ['English'],
+            isVerified: true,
+            acceptingNewMentees: true,
+            maxMentees: 8,
+            activeMenteesCount: 5,
+            rating: 4.94,
+            reviewCount: 42,
+            sessionsCompleted: 186,
+            responseRatePercent: 98,
+            format: ['one_on_one', 'weekly_checkin'],
+            pricingType: 'free_community',
+            createdAt: now,
+            updatedAt: now,
+          },
+          {
+            id: 'guest-mentor-2',
+            userId: 'mentor-preview-2',
+            name: 'Prof. Marcus Chen',
+            avatarUrl: svgMonogramAvatar('MC', '#008C80'),
+            headline: 'Algorithms, Systems & Organic Synthesis Coach',
+            bio: 'Guides learners through asymptotic proof structure, DP transitions, and stereochemical mechanisms.',
+            subjects: ['cs', 'chemistry'],
+            areasOfExpertise: ['Algorithms & Complexity', 'SN1/SN2 Kinetics', 'Graph Theory'],
+            teachingExperienceYears: 6,
+            education: 'M.S. Computer Science & Chemical Engineering',
+            credentials: ['ICPC Regional Coach', 'Verified STEM Educator'],
+            supportedTracks: ['Research & Olympiad Preparation', 'Organic Synthesis & Mechanisms'],
+            availability: {
+              days: ['Saturday', 'Sunday'],
+              timeSlots: ['14:00 UTC', '20:00 UTC'],
+              timezone: 'UTC',
+              cadence: 'biweekly',
+            },
+            mentoringStyle: 'Stepwise invariant debugging with targeted active-recall checkpoints.',
+            languages: ['English'],
+            isVerified: true,
+            acceptingNewMentees: true,
+            maxMentees: 6,
+            activeMenteesCount: 3,
+            rating: 4.89,
+            reviewCount: 29,
+            sessionsCompleted: 112,
+            responseRatePercent: 96,
+            format: ['one_on_one', 'async_review'],
+            pricingType: 'free_community',
+            createdAt: now,
+            updatedAt: now,
+          },
+        ];
+
+  const primaryMentor = fallbackMentors[0];
+  const relationshipId = 'guest-rel-preview';
+
+  const recommendations: MentorMatchRecommendation[] = fallbackMentors.slice(0, 2).map((m, idx) => ({
+    mentor: m,
+    matchScore: idx === 0 ? 96 : 91,
+    matchReasons: [
+      `Aligned with ${m.subjects.map((s) => s.toUpperCase()).join(' & ')} curriculum tracks`,
+      'Active weekend live mentorship availability',
+    ],
+    sharedSubjects: m.subjects,
+    matchingTargetTrack: true,
+    availabilityAlignment: 'Weekend slots match your study window',
+  }));
+
+  const relationship: MentorshipRelationship = {
+    id: relationshipId,
+    learnerId: 'guest_scholar_id',
+    learnerName: 'Guest Explorer',
+    learnerAvatar: svgMonogramAvatar('GE', '#2D2A4A'),
+    mentorId: primaryMentor.id,
+    mentorName: primaryMentor.name,
+    mentorAvatar: primaryMentor.avatarUrl,
+    mentorHeadline: primaryMentor.headline,
+    status: 'ACTIVE',
+    subjectId: primaryMentor.subjects[0] || 'math',
+    targetTrack: primaryMentor.supportedTracks[0] || 'Advanced STEM Mastery',
+    startDate: isoDateOffset(-7),
+    lastInteractionDate: isoDateOffset(0),
+    agreedCadence: 'weekly',
+    privacySettings: {
+      shareMasteryProgress: true,
+      sharePracticeActivity: true,
+      shareMistakesAndMisconceptions: true,
+      shareActiveGoals: true,
+      shareCreatorStudioNotebooks: false,
+      shareCopilotSessions: false,
+    },
+    notesCount: 2,
+    sessionsCount: 1,
+    goalsCount: 2,
+    createdAt: now,
+    updatedAt: now,
+  };
+
+  const goals: MentorshipGoal[] = [
+    {
+      id: 'guest-mgoal-1',
+      mentorshipId: relationshipId,
+      learnerId: 'guest_scholar_id',
+      mentorId: primaryMentor.id,
+      subjectId: relationship.subjectId,
+      title: 'Master Chain Rule & Indeterminate Limit Proofs',
+      description: 'Complete 3 timed proof breakdowns and review boundary conditions with mentor.',
+      targetDate: isoDateOffset(14),
+      status: 'IN_PROGRESS',
+      progressPercent: 60,
+      establishedBy: 'mentor',
+      createdAt: now,
+      updatedAt: now,
+    },
+  ];
+
+  const tasks: MentorshipTask[] = [
+    {
+      id: 'guest-mtask-1',
+      mentorshipId: relationshipId,
+      learnerId: 'guest_scholar_id',
+      mentorId: primaryMentor.id,
+      title: 'Derive d/dx[sin(3x^2)] and verify critical points',
+      description: 'Bring worked steps to our next 1-on-1 study room session.',
+      dueDate: isoDateOffset(2),
+      status: 'TODO',
+      subjectId: relationship.subjectId,
+      createdAt: now,
+    },
+  ];
+
+  const sessions: MentorshipSession[] = [
+    {
+      id: 'guest-msess-1',
+      mentorshipId: relationshipId,
+      learnerId: 'guest_scholar_id',
+      mentorId: primaryMentor.id,
+      title: '1-on-1 Calculus Invariants & Exam Strategy (Preview)',
+      scheduledDate: isoDateOffset(2),
+      startTime: '17:00',
+      durationMinutes: 45,
+      status: 'SCHEDULED',
+      topicsCovered: ['Chain Rule', 'Boundary Extrema'],
+      inPlatformMeetingId: 'guest-room-preview',
+      sharedNotes: 'Preview room notes: bring 2 tricky derivative questions to walk through live.',
+      privateMentorNotes: '',
+      actionItemsCount: 2,
+      createdAt: now,
+      updatedAt: now,
+    },
+  ];
+
+  const messages: MentorshipMessage[] = [
+    {
+      id: 'guest-mmsg-1',
+      mentorshipId: relationshipId,
+      senderId: primaryMentor.id,
+      senderRole: 'mentor',
+      senderName: primaryMentor.name,
+      senderAvatar: primaryMentor.avatarUrl,
+      recipientId: 'guest_scholar_id',
+      content:
+        'Welcome to Guest Preview! Here you can explore the mentorship workspace, review shared goals, and preview 1-on-1 study rooms. Sign in anytime to connect with a real mentor.',
+      isRead: true,
+      createdAt: now,
+    },
+  ];
+
+  const insights: AuthorizedLearnerInsights = {
+    learnerId: 'guest_scholar_id',
+    learnerName: 'Guest Explorer',
+    learnerAvatar: svgMonogramAvatar('GE', '#2D2A4A'),
+    targetExam: 'Advanced STEM Mastery',
+    targetScore: '92%',
+    studyTimeThisWeek: 180,
+    currentStreak: 3,
+    privacy: relationship.privacySettings,
+    masteryHighlights: {
+      strongConcepts: [
+        { id: 'c1', title: 'Chain Rule Differentiation', score: 88, subjectId: 'math' },
+        { id: 'c2', title: 'Binary Search Bounds', score: 84, subjectId: 'cs' },
+      ],
+      weakConcepts: [
+        { id: 'c3', title: 'SN2 Stereochemical Inversion', score: 62, subjectId: 'chemistry' },
+      ],
+      averageRetention: 78,
+    },
+    practiceActivity: {
+      totalAttempted: 12,
+      accuracyPercentage: 83,
+      dailyStreak: 3,
+      recentAccuracyTrend: [70, 75, 80, 83],
+    },
+    activeGoals: goals,
+  };
+
+  return {
+    mentors: fallbackMentors,
+    recommendations,
+    relationships: [relationship],
+    goals,
+    tasks,
+    sessions,
+    messages,
+    insights,
   };
 }

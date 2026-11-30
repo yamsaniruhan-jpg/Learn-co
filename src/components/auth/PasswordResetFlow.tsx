@@ -141,7 +141,7 @@ export const PasswordResetFlow: React.FC<PasswordResetFlowProps> = ({
   const errorBox = error && (
     <div
       role="alert"
-      className="flex items-start gap-2 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs"
+      className="flex items-start gap-2 p-3 rounded-xl bg-rose-50 dark:bg-[#361116] border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs"
     >
       <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
       <span>{error}</span>
@@ -160,7 +160,7 @@ export const PasswordResetFlow: React.FC<PasswordResetFlowProps> = ({
   if (step === 'done') {
     return (
       <div className="p-6 space-y-4 text-center">
-        <div className="mx-auto w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 flex items-center justify-center">
+        <div className="mx-auto w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-[#0D2E23] border border-emerald-200 dark:border-emerald-800 flex items-center justify-center">
           <CheckCircle2 className="w-6 h-6 text-emerald-600 dark:text-emerald-400" />
         </div>
         <div className="space-y-1">
@@ -207,7 +207,7 @@ export const PasswordResetFlow: React.FC<PasswordResetFlowProps> = ({
               onChange={(e) => setPassword(e.target.value)}
               autoComplete="new-password"
               required
-              className="w-full px-3 py-2.5 pr-10 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+              className="w-full px-3 py-2.5 pr-10 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
             <button
               type="button"
@@ -231,7 +231,7 @@ export const PasswordResetFlow: React.FC<PasswordResetFlowProps> = ({
             onChange={(e) => setConfirm(e.target.value)}
             autoComplete="new-password"
             required
-            className="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+            className="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
           />
         </div>
 
@@ -266,7 +266,7 @@ export const PasswordResetFlow: React.FC<PasswordResetFlowProps> = ({
       {mailStatus && !mailStatus.configured && !notice && (
         <div
           role="status"
-          className="flex items-start gap-2 p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300 text-xs"
+          className="flex items-start gap-2 p-3 rounded-xl bg-amber-50 dark:bg-[#2F2107] border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300 text-xs"
         >
           <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
           <span>
@@ -278,7 +278,7 @@ export const PasswordResetFlow: React.FC<PasswordResetFlowProps> = ({
       {notice && (
         <div
           role="status"
-          className="flex items-start gap-2 p-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300 text-xs"
+          className="flex items-start gap-2 p-3 rounded-xl bg-indigo-50 dark:bg-[#1E193A] border border-indigo-200 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300 text-xs"
         >
           <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
           <span>{notice}</span>
@@ -297,7 +297,7 @@ export const PasswordResetFlow: React.FC<PasswordResetFlowProps> = ({
           autoComplete="email"
           required
           placeholder="you@example.com"
-          className="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+          className="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
         />
       </div>
 

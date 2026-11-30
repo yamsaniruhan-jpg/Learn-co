@@ -22,6 +22,8 @@ import {
   TopicSubtopicGroup,
 } from '../../types/planner';
 import { PlannerClient } from '../../services/plannerClient';
+import { AuthClient } from '../../services/authClient';
+import { identifyGuestTopics, generateGuestStudyPlan } from '../../utils/guestMode';
 
 interface AiPlanWizardModalProps {
   isOpen: boolean;
@@ -112,6 +114,24 @@ export const AiPlanWizardModal: React.FC<AiPlanWizardModalProps> = ({
       const targetSubjects = subjectsOverride || selectedSubjects;
       setIsIdentifyingTopics(true);
       setTopicIdentifyError(null);
+      if (!AuthClient.hasSession()) {
+        const res = identifyGuestTopics({
+          subjects: targetSubjects,
+          targetExamTrack,
+        });
+        const groups = res.topics || [];
+        setTopicGroups(groups);
+        setTopicSource(res.source);
+        const initialSelection: Record<string, boolean> = {};
+        groups.forEach((grp) => {
+          grp.subtopics.forEach((sub) => {
+            initialSelection[subKey(grp.subjectId, grp.topic, sub)] = true;
+          });
+        });
+        setSelectedSubtopics(initialSelection);
+        setIsIdentifyingTopics(false);
+        return;
+      }
       try {
         const res = await PlannerClient.identifyTopTopics({
           subjects: targetSubjects,
@@ -223,7 +243,7 @@ export const AiPlanWizardModal: React.FC<AiPlanWizardModalProps> = ({
 
   const totalSelectedSubtopicsCount = Object.values(selectedSubtopics).filter(Boolean).length;
 
-  const handleGeneratePlan = async () => {
+  const handleGeneratePlan = async (allowGuestFallback = false) => {
     setIsGenerating(true);
     setError(null);
     setStep(4);
@@ -249,6 +269,22 @@ export const AiPlanWizardModal: React.FC<AiPlanWizardModalProps> = ({
       customPrompt: customPrompt.trim() || undefined,
     };
 
+    if (!AuthClient.hasSession()) {
+      if (!allowGuestFallback) {
+        setError(
+          'Authentication required to save AI study plans. Sign in, or press Retry to generate a temporary preview plan in Guest Mode.'
+        );
+        setIsGenerating(false);
+        return;
+      }
+      const guestData = generateGuestStudyPlan(payload);
+      setPreviewPlan(guestData.plan);
+      setPreviewTasks(guestData.tasks || []);
+      setPreviewGoal(guestData.goal ?? null);
+      setIsGenerating(false);
+      return;
+    }
+
     try {
       const data = await PlannerClient.generateAiPlan(payload);
       setPreviewPlan(data.plan);
@@ -265,6 +301,13 @@ export const AiPlanWizardModal: React.FC<AiPlanWizardModalProps> = ({
     if (!previewPlan) return;
     setIsApplying(true);
     setError(null);
+
+    if (!AuthClient.hasSession()) {
+      onPlanGeneratedAndApplied(previewPlan as StudyPlan, (previewTasks as StudyTask[]) || []);
+      setIsApplying(false);
+      onClose();
+      return;
+    }
 
     try {
       const data = await PlannerClient.applyGeneratedPlan({
@@ -288,24 +331,24 @@ export const AiPlanWizardModal: React.FC<AiPlanWizardModalProps> = ({
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#2D2A4A]/75 dark:bg-[#100E1C]/90">
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#09090B] dark:bg-[#09090B]">
         <motion.div
           initial={{ opacity: 0, scale: 0.96 }}
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.96 }}
-          className="relative w-full max-w-3xl bg-[#FFFFFF] dark:bg-[#2A2647] border border-[#E3DFF5] dark:border-[#3D3861] rounded-3xl shadow-[0_12px_36px_rgba(45,42,74,0.18)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.6)] p-5 sm:p-7 text-[#2D2A4A] dark:text-[#F1EFFF] overflow-hidden max-h-[92vh] flex flex-col"
+          className="relative w-full max-w-3xl bg-[#FFFFFF] dark:bg-[#111114] border border-[#C8BFEB] dark:border-[#232329] rounded-3xl shadow-[0_6px_0_#C4B9EE] dark:shadow-[0_6px_0_#252530] p-5 sm:p-7 text-[#191536] dark:text-[#F4F4F6] overflow-hidden max-h-[92vh] flex flex-col"
         >
           {/* Header */}
-          <div className="flex items-center justify-between pb-3.5 border-b border-[#E3DFF5] dark:border-[#3D3861] shrink-0">
+          <div className="flex items-center justify-between pb-3.5 border-b border-[#C8BFEB] dark:border-[#2C2C38] shrink-0">
             <div className="flex items-center gap-3">
-              <div className="p-2 rounded-xl bg-[#6C5CE7]/15 dark:bg-indigo-500/20 border border-[#6C5CE7]/30 text-[#6C5CE7] dark:text-[#A598FF]">
+              <div className="p-2 rounded-xl bg-[#E2DCFF] dark:bg-[#1E193A] border border-[#9D91DB] text-[#6C5CE7] dark:text-[#A598FF]">
                 <Sparkles className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="font-black text-[#2D2A4A] dark:text-[#F1EFFF] text-base sm:text-lg font-display">
+                <h3 className="font-black text-[#191536] dark:text-[#FFFFFF] text-base sm:text-lg font-display">
                   AI Study Plan Generator
                 </h3>
-                <p className="text-xs text-[#6B6890] dark:text-[#B4B0D5]">
+                <p className="text-xs text-[#48436E] dark:text-[#B8B8C6]">
                   Step {step} of 4 •{' '}
                   {step === 1
                     ? 'Subjects & Goal'
@@ -322,7 +365,7 @@ export const AiPlanWizardModal: React.FC<AiPlanWizardModalProps> = ({
               type="button"
               onClick={onClose}
               aria-label="Close AI plan generator"
-              className="p-2 rounded-xl text-[#6B6890] dark:text-[#B4B0D5] hover:text-[#2D2A4A] dark:hover:text-white hover:bg-[#F7F5FF] dark:hover:bg-[#1E1B33] transition-colors cursor-pointer"
+              className="p-2 rounded-xl text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-white hover:bg-[#F3F0FF] dark:hover:bg-[#18181F] transition-colors cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
@@ -338,7 +381,7 @@ export const AiPlanWizardModal: React.FC<AiPlanWizardModalProps> = ({
                     ? 'bg-[#6C5CE7] dark:bg-indigo-500'
                     : s < step
                     ? 'bg-emerald-500'
-                    : 'bg-[#E3DFF5] dark:bg-[#1E1B33]'
+                    : 'bg-[#E3DFF5] dark:bg-[#18181F]'
                 }`}
               />
             ))}
@@ -354,7 +397,7 @@ export const AiPlanWizardModal: React.FC<AiPlanWizardModalProps> = ({
                 className="space-y-4"
               >
                 <div>
-                  <label className="block text-xs font-bold text-[#6B6890] dark:text-[#B4B0D5] uppercase tracking-wider mb-1.5">
+                  <label className="block text-xs font-bold text-[#48436E] dark:text-[#B8B8C6] uppercase tracking-wider mb-1.5">
                     1. Study Goal Title
                   </label>
                   <input
@@ -363,12 +406,12 @@ export const AiPlanWizardModal: React.FC<AiPlanWizardModalProps> = ({
                     value={goalTitle}
                     onChange={(e) => setGoalTitle(e.target.value)}
                     placeholder="e.g. Chemistry (Organic/Inorganic/Physical) & Calculus Mastery"
-                    className="w-full px-3.5 py-2.5 bg-[#F7F5FF] dark:bg-[#1E1B33] border border-[#E3DFF5] dark:border-[#3D3861] rounded-xl text-[#2D2A4A] dark:text-[#F1EFFF] placeholder-[#8E8BAF] text-sm focus:outline-none focus:ring-2 focus:ring-[#6C5CE7]/40"
+                    className="w-full px-3.5 py-2.5 bg-[#F3F0FF] dark:bg-[#18181F] border border-[#C8BFEB] dark:border-[#2C2C38] rounded-xl text-[#191536] dark:text-[#FFFFFF] placeholder-[#8E8BAF] text-sm focus:outline-none focus:ring-2 focus:ring-[#6C5CE7]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#6B6890] dark:text-[#B4B0D5] uppercase tracking-wider mb-1.5">
+                  <label className="block text-xs font-bold text-[#48436E] dark:text-[#B8B8C6] uppercase tracking-wider mb-1.5">
                     2. Target Exam Track / Curriculum Focus
                   </label>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -379,8 +422,8 @@ export const AiPlanWizardModal: React.FC<AiPlanWizardModalProps> = ({
                         onClick={() => setTargetExamTrack(track)}
                         className={`text-left px-3.5 py-2.5 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
                           targetExamTrack === track
-                            ? 'bg-[#6C5CE7]/15 border-[#6C5CE7] text-[#6C5CE7] dark:bg-indigo-600/25 dark:text-indigo-200'
-                            : 'bg-[#F7F5FF] dark:bg-[#1E1B33] border-[#E3DFF5] dark:border-[#3D3861] text-[#2D2A4A] dark:text-[#B4B0D5] hover:border-[#6C5CE7]/60'
+                            ? 'bg-[#E2DCFF] border-[#6C5CE7] text-[#6C5CE7] dark:bg-[#1E193A] dark:text-indigo-200'
+                            : 'bg-[#F3F0FF] dark:bg-[#18181F] border-[#C8BFEB] dark:border-[#2C2C38] text-[#191536] dark:text-[#B8B8C6] hover:border-[#6C5CE7]'
                         }`}
                       >
                         {track}
@@ -391,7 +434,7 @@ export const AiPlanWizardModal: React.FC<AiPlanWizardModalProps> = ({
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-bold text-[#6B6890] dark:text-[#B4B0D5] uppercase tracking-wider mb-1.5">
+                    <label className="block text-xs font-bold text-[#48436E] dark:text-[#B8B8C6] uppercase tracking-wider mb-1.5">
                       Target Milestone Date
                     </label>
                     <input
@@ -399,11 +442,11 @@ export const AiPlanWizardModal: React.FC<AiPlanWizardModalProps> = ({
                       type="date"
                       value={targetDate}
                       onChange={(e) => setTargetDate(e.target.value)}
-                      className="w-full px-3.5 py-2 bg-[#F7F5FF] dark:bg-[#1E1B33] border border-[#E3DFF5] dark:border-[#3D3861] rounded-xl text-[#2D2A4A] dark:text-[#F1EFFF] text-sm focus:outline-none focus:ring-2 focus:ring-[#6C5CE7]/40"
+                      className="w-full px-3.5 py-2 bg-[#F3F0FF] dark:bg-[#18181F] border border-[#C8BFEB] dark:border-[#2C2C38] rounded-xl text-[#191536] dark:text-[#FFFFFF] text-sm focus:outline-none focus:ring-2 focus:ring-[#6C5CE7]"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-[#6B6890] dark:text-[#B4B0D5] uppercase tracking-wider mb-1.5">
+                    <label className="block text-xs font-bold text-[#48436E] dark:text-[#B8B8C6] uppercase tracking-wider mb-1.5">
                       Target Subjects
                     </label>
                     <div className="flex flex-wrap gap-1.5">
@@ -417,7 +460,7 @@ export const AiPlanWizardModal: React.FC<AiPlanWizardModalProps> = ({
                             className={`px-3 py-1.5 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
                               isSelected
                                 ? 'bg-[#6C5CE7] text-white border-[#6C5CE7] shadow-xs'
-                                : 'bg-[#F7F5FF] dark:bg-[#1E1B33] text-[#6B6890] dark:text-[#B4B0D5] border-[#E3DFF5] dark:border-[#3D3861] hover:text-[#2D2A4A] dark:hover:text-white'
+                                : 'bg-[#F3F0FF] dark:bg-[#18181F] text-[#48436E] dark:text-[#B8B8C6] border-[#C8BFEB] dark:border-[#2C2C38] hover:text-[#191536] dark:hover:text-white'
                             }`}
                           >
                             <span className="mr-1">{sub.icon}</span> {sub.name}
@@ -437,18 +480,18 @@ export const AiPlanWizardModal: React.FC<AiPlanWizardModalProps> = ({
                 animate={{ opacity: 1, x: 0 }}
                 className="space-y-4"
               >
-                <div className="p-3.5 rounded-2xl bg-[#F7F5FF] dark:bg-[#1E1B33] border border-[#E3DFF5] dark:border-[#3D3861] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="p-3.5 rounded-2xl bg-[#F3F0FF] dark:bg-[#18181F] border border-[#C8BFEB] dark:border-[#2C2C38] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="space-y-0.5">
-                    <div className="flex items-center gap-2 text-xs font-black text-[#2D2A4A] dark:text-[#F1EFFF]">
+                    <div className="flex items-center gap-2 text-xs font-black text-[#191536] dark:text-[#FFFFFF]">
                       <Layers className="w-4 h-4 text-[#6C5CE7] dark:text-[#A598FF]" />
                       <span>Identified Top Topics &amp; Subtopics</span>
                       {topicSource && (
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#00B8A9]/15 text-[#00897B] dark:text-[#2DD4BF]">
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#D7F5F2] text-[#00897B] dark:text-[#2DD4BF]">
                           {topicSource === 'ai' ? 'AI Generated' : 'Syllabus Map'}
                         </span>
                       )}
                     </div>
-                    <p className="text-[11px] text-[#6B6890] dark:text-[#B4B0D5]">
+                    <p className="text-[11px] text-[#48436E] dark:text-[#B8B8C6]">
                       Select the Chemistry branches (Organic, Inorganic, Physical) &amp; Math Calculus topics (Limits, Continuity, Differentiability, Differentiation, Integration, Applications) to build your plan.
                     </p>
                   </div>
@@ -464,7 +507,7 @@ export const AiPlanWizardModal: React.FC<AiPlanWizardModalProps> = ({
                 </div>
 
                 {topicIdentifyError && (
-                  <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-xs text-rose-700 dark:text-rose-300 flex items-center justify-between gap-2">
+                  <div className="p-3 rounded-xl bg-rose-50 dark:bg-[#361116] border border-rose-200 dark:border-rose-800 text-xs text-rose-700 dark:text-rose-300 flex items-center justify-between gap-2">
                     <span>{topicIdentifyError}</span>
                     <button
                       type="button"
@@ -478,8 +521,8 @@ export const AiPlanWizardModal: React.FC<AiPlanWizardModalProps> = ({
 
                 {isIdentifyingTopics ? (
                   <div className="py-10 flex flex-col items-center justify-center text-center space-y-2">
-                    <div className="w-9 h-9 rounded-full border-4 border-[#6C5CE7]/25 border-t-[#6C5CE7] animate-spin" />
-                    <p className="text-xs font-bold text-[#2D2A4A] dark:text-[#F1EFFF]">
+                    <div className="w-9 h-9 rounded-full border-4 border-[#A99DF5] border-t-[#6C5CE7] animate-spin" />
+                    <p className="text-xs font-bold text-[#191536] dark:text-[#FFFFFF]">
                       Asking AI to map top topics and subtopics for {selectedSubjects.join(', ').toUpperCase()}...
                     </p>
                   </div>
@@ -493,22 +536,22 @@ export const AiPlanWizardModal: React.FC<AiPlanWizardModalProps> = ({
                       return (
                         <div
                           key={`${grp.subjectId}-${grp.topic}-${grpIdx}`}
-                          className="p-3.5 rounded-2xl bg-[#F7F5FF] dark:bg-[#1E1B33] border border-[#E3DFF5] dark:border-[#3D3861] space-y-2.5"
+                          className="p-3.5 rounded-2xl bg-[#F3F0FF] dark:bg-[#18181F] border border-[#C8BFEB] dark:border-[#2C2C38] space-y-2.5"
                         >
                           <div className="flex items-center justify-between gap-2">
                             <div className="flex items-center gap-2 min-w-0">
                               <span
                                 className={`px-2 py-0.5 rounded-md text-[10px] font-black uppercase ${
                                   grp.subjectId === 'chemistry'
-                                    ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                                    ? 'bg-[#DDF7ED] text-emerald-700 dark:text-emerald-300'
                                     : grp.subjectId === 'math'
-                                    ? 'bg-sky-500/15 text-sky-700 dark:text-sky-300'
-                                    : 'bg-[#6C5CE7]/15 text-[#6C5CE7] dark:text-[#A598FF]'
+                                    ? 'bg-[#E2EEFF] text-sky-700 dark:text-sky-300'
+                                    : 'bg-[#E2DCFF] text-[#6C5CE7] dark:text-[#A598FF]'
                                 }`}
                               >
                                 {grp.subjectId}
                               </span>
-                              <h4 className="text-xs sm:text-sm font-black text-[#2D2A4A] dark:text-[#F1EFFF] truncate">
+                              <h4 className="text-xs sm:text-sm font-black text-[#191536] dark:text-[#FFFFFF] truncate">
                                 {grp.topic}
                               </h4>
                               {grp.weight && (
@@ -540,7 +583,7 @@ export const AiPlanWizardModal: React.FC<AiPlanWizardModalProps> = ({
                                   className={`px-2.5 py-1.5 rounded-xl border text-[11px] font-semibold transition-all text-left cursor-pointer ${
                                     checked
                                       ? 'bg-[#6C5CE7] text-white border-[#6C5CE7] shadow-2xs'
-                                      : 'bg-white dark:bg-[#2A2647] text-[#6B6890] dark:text-[#B4B0D5] border-[#E3DFF5] dark:border-[#3D3861] hover:border-[#6C5CE7]'
+                                      : 'bg-white dark:bg-[#111114] text-[#48436E] dark:text-[#B8B8C6] border-[#C8BFEB] dark:border-[#2C2C38] hover:border-[#6C5CE7]'
                                   }`}
                                 >
                                   {sub}
@@ -566,12 +609,12 @@ export const AiPlanWizardModal: React.FC<AiPlanWizardModalProps> = ({
                                 }
                               }}
                               placeholder={`Add custom ${grp.topic} subtopic...`}
-                              className="flex-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#2A2647] border border-[#E3DFF5] dark:border-[#3D3861] text-[11px] text-[#2D2A4A] dark:text-[#F1EFFF] placeholder-[#8E8BAF]"
+                              className="flex-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#111114] border border-[#C8BFEB] dark:border-[#2C2C38] text-[11px] text-[#191536] dark:text-[#FFFFFF] placeholder-[#8E8BAF]"
                             />
                             <button
                               type="button"
                               onClick={() => handleAddCustomSubtopic(grpIdx)}
-                              className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#2A2647] border border-[#E3DFF5] dark:border-[#3D3861] hover:border-[#6C5CE7] text-[11px] font-bold text-[#6C5CE7] dark:text-[#A598FF] inline-flex items-center gap-1 cursor-pointer"
+                              className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#111114] border border-[#C8BFEB] dark:border-[#2C2C38] hover:border-[#6C5CE7] text-[11px] font-bold text-[#6C5CE7] dark:text-[#A598FF] inline-flex items-center gap-1 cursor-pointer"
                             >
                               <Plus className="w-3 h-3" />
                               <span>Add</span>
@@ -593,7 +636,7 @@ export const AiPlanWizardModal: React.FC<AiPlanWizardModalProps> = ({
                 className="space-y-4"
               >
                 <div>
-                  <label className="block text-xs font-bold text-[#6B6890] dark:text-[#B4B0D5] uppercase tracking-wider mb-1.5">
+                  <label className="block text-xs font-bold text-[#48436E] dark:text-[#B8B8C6] uppercase tracking-wider mb-1.5">
                     Available Study Days
                   </label>
                   <div className="grid grid-cols-7 gap-1.5">
@@ -607,7 +650,7 @@ export const AiPlanWizardModal: React.FC<AiPlanWizardModalProps> = ({
                           className={`py-2.5 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
                             active
                               ? 'bg-[#6C5CE7] border-[#6C5CE7] text-white shadow-xs'
-                              : 'bg-[#F7F5FF] dark:bg-[#1E1B33] border-[#E3DFF5] dark:border-[#3D3861] text-[#6B6890] dark:text-[#B4B0D5]'
+                              : 'bg-[#F3F0FF] dark:bg-[#18181F] border-[#C8BFEB] dark:border-[#2C2C38] text-[#48436E] dark:text-[#B8B8C6]'
                           }`}
                         >
                           {d.label}
@@ -617,10 +660,10 @@ export const AiPlanWizardModal: React.FC<AiPlanWizardModalProps> = ({
                   </div>
                 </div>
 
-                <div className="p-4 rounded-2xl bg-[#F7F5FF] dark:bg-[#1E1B33] border border-[#E3DFF5] dark:border-[#3D3861] space-y-4">
+                <div className="p-4 rounded-2xl bg-[#F3F0FF] dark:bg-[#18181F] border border-[#C8BFEB] dark:border-[#2C2C38] space-y-4">
                   <div>
                     <div className="flex justify-between items-center mb-1.5">
-                      <label className="text-xs font-bold text-[#2D2A4A] dark:text-[#F1EFFF]">
+                      <label className="text-xs font-bold text-[#191536] dark:text-[#FFFFFF]">
                         Daily Available Study Time
                       </label>
                       <span className="text-xs font-mono font-bold text-[#6C5CE7] dark:text-[#A598FF]">
@@ -637,7 +680,7 @@ export const AiPlanWizardModal: React.FC<AiPlanWizardModalProps> = ({
                       onChange={(e) => setDailyAvailableMinutes(Number(e.target.value))}
                       className="w-full h-2 bg-[#E3DFF5] dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-[#6C5CE7]"
                     />
-                    <div className="flex justify-between text-[10px] text-[#6B6890] dark:text-[#B4B0D5] mt-1 font-mono">
+                    <div className="flex justify-between text-[10px] text-[#48436E] dark:text-[#B8B8C6] mt-1 font-mono">
                       <span>30m</span>
                       <span>1h</span>
                       <span>2h</span>
@@ -648,24 +691,24 @@ export const AiPlanWizardModal: React.FC<AiPlanWizardModalProps> = ({
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                     <div>
-                      <label className="block text-xs font-semibold text-[#2D2A4A] dark:text-[#F1EFFF] mb-1">
+                      <label className="block text-xs font-semibold text-[#191536] dark:text-[#FFFFFF] mb-1">
                         Preferred Start Time
                       </label>
                       <input
                         type="time"
                         value={preferredStartTime}
                         onChange={(e) => setPreferredStartTime(e.target.value)}
-                        className="w-full px-3 py-2 bg-white dark:bg-[#2A2647] border border-[#E3DFF5] dark:border-[#3D3861] rounded-xl text-[#2D2A4A] dark:text-[#F1EFFF] text-xs"
+                        className="w-full px-3 py-2 bg-white dark:bg-[#111114] border border-[#C8BFEB] dark:border-[#2C2C38] rounded-xl text-[#191536] dark:text-[#FFFFFF] text-xs"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-[#2D2A4A] dark:text-[#F1EFFF] mb-1">
+                      <label className="block text-xs font-semibold text-[#191536] dark:text-[#FFFFFF] mb-1">
                         Single Session Length
                       </label>
                       <select
                         value={preferredSessionLength}
                         onChange={(e) => setPreferredSessionLength(Number(e.target.value))}
-                        className="w-full px-3 py-2 bg-white dark:bg-[#2A2647] border border-[#E3DFF5] dark:border-[#3D3861] rounded-xl text-[#2D2A4A] dark:text-[#F1EFFF] text-xs"
+                        className="w-full px-3 py-2 bg-white dark:bg-[#111114] border border-[#C8BFEB] dark:border-[#2C2C38] rounded-xl text-[#191536] dark:text-[#FFFFFF] text-xs"
                       >
                         <option value={30}>30 mins (Quick Sprint)</option>
                         <option value={45}>45 mins (Balanced Focus)</option>
@@ -676,7 +719,7 @@ export const AiPlanWizardModal: React.FC<AiPlanWizardModalProps> = ({
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  <label className="flex items-start gap-2.5 p-3 rounded-xl bg-[#F7F5FF] dark:bg-[#1E1B33] border border-[#E3DFF5] dark:border-[#3D3861] cursor-pointer">
+                  <label className="flex items-start gap-2.5 p-3 rounded-xl bg-[#F3F0FF] dark:bg-[#18181F] border border-[#C8BFEB] dark:border-[#2C2C38] cursor-pointer">
                     <input
                       type="checkbox"
                       checked={includeWeakMistakeRemediation}
@@ -684,16 +727,16 @@ export const AiPlanWizardModal: React.FC<AiPlanWizardModalProps> = ({
                       className="mt-0.5 rounded text-[#6C5CE7]"
                     />
                     <div>
-                      <div className="text-xs font-bold text-[#2D2A4A] dark:text-[#F1EFFF]">
+                      <div className="text-xs font-bold text-[#191536] dark:text-[#FFFFFF]">
                         Mistake Remediation
                       </div>
-                      <div className="text-[11px] text-[#6B6890] dark:text-[#B4B0D5]">
+                      <div className="text-[11px] text-[#48436E] dark:text-[#B8B8C6]">
                         Insert drills for weak mistakes
                       </div>
                     </div>
                   </label>
 
-                  <label className="flex items-start gap-2.5 p-3 rounded-xl bg-[#F7F5FF] dark:bg-[#1E1B33] border border-[#E3DFF5] dark:border-[#3D3861] cursor-pointer">
+                  <label className="flex items-start gap-2.5 p-3 rounded-xl bg-[#F3F0FF] dark:bg-[#18181F] border border-[#C8BFEB] dark:border-[#2C2C38] cursor-pointer">
                     <input
                       type="checkbox"
                       checked={includeSpacedRevision}
@@ -701,10 +744,10 @@ export const AiPlanWizardModal: React.FC<AiPlanWizardModalProps> = ({
                       className="mt-0.5 rounded text-[#6C5CE7]"
                     />
                     <div>
-                      <div className="text-xs font-bold text-[#2D2A4A] dark:text-[#F1EFFF]">
+                      <div className="text-xs font-bold text-[#191536] dark:text-[#FFFFFF]">
                         Spaced Repetition
                       </div>
-                      <div className="text-[11px] text-[#6B6890] dark:text-[#B4B0D5]">
+                      <div className="text-[11px] text-[#48436E] dark:text-[#B8B8C6]">
                         Schedule Day 3, 7 &amp; 14 recall cycles
                       </div>
                     </div>
@@ -712,7 +755,7 @@ export const AiPlanWizardModal: React.FC<AiPlanWizardModalProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#6B6890] dark:text-[#B4B0D5] uppercase tracking-wider mb-1">
+                  <label className="block text-xs font-bold text-[#48436E] dark:text-[#B8B8C6] uppercase tracking-wider mb-1">
                     Custom Prompt or Pacing Notes
                   </label>
                   <textarea
@@ -721,11 +764,11 @@ export const AiPlanWizardModal: React.FC<AiPlanWizardModalProps> = ({
                     onChange={(e) => setCustomPrompt(e.target.value)}
                     placeholder="e.g. Prioritize Limits & Continuity before Integration; revise Organic reaction mechanisms on weekends..."
                     rows={2}
-                    className="w-full px-3 py-2 text-xs bg-[#F7F5FF] dark:bg-[#1E1B33] border border-[#E3DFF5] dark:border-[#3D3861] rounded-xl text-[#2D2A4A] dark:text-[#F1EFFF] placeholder-[#8E8BAF] resize-none"
+                    className="w-full px-3 py-2 text-xs bg-[#F3F0FF] dark:bg-[#18181F] border border-[#C8BFEB] dark:border-[#2C2C38] rounded-xl text-[#191536] dark:text-[#FFFFFF] placeholder-[#8E8BAF] resize-none"
                   />
                 </div>
 
-                <div className="flex items-center gap-2 p-3 rounded-xl bg-[#6C5CE7]/10 border border-[#6C5CE7]/25 text-[#2D2A4A] dark:text-indigo-200 text-xs">
+                <div className="flex items-center gap-2 p-3 rounded-xl bg-[#ECE8FF] border border-[#A99DF5] text-[#191536] dark:text-indigo-200 text-xs">
                   <Zap className="w-4 h-4 text-amber-500 shrink-0" />
                   <span>
                     Building from <strong>{totalSelectedSubtopicsCount} selected subtopics</strong> while respecting Learn.co&apos;s 25 questions/day practice limit.
@@ -743,56 +786,60 @@ export const AiPlanWizardModal: React.FC<AiPlanWizardModalProps> = ({
               >
                 {isGenerating ? (
                   <div className="flex flex-col items-center justify-center py-12 text-center">
-                    <div className="w-12 h-12 rounded-full border-4 border-[#6C5CE7]/30 border-t-[#6C5CE7] animate-spin mb-4" />
-                    <h4 className="text-sm font-bold text-[#2D2A4A] dark:text-[#F1EFFF]">
+                    <div className="w-12 h-12 rounded-full border-4 border-[#9D91DB] border-t-[#6C5CE7] animate-spin mb-4" />
+                    <h4 className="text-sm font-bold text-[#191536] dark:text-[#FFFFFF]">
                       Synthesizing Topic-Based Study Plan...
                     </h4>
-                    <p className="text-xs text-[#6B6890] dark:text-[#B4B0D5] mt-1 max-w-md">
+                    <p className="text-xs text-[#48436E] dark:text-[#B8B8C6] mt-1 max-w-md">
                       Scheduling {totalSelectedSubtopicsCount} Chemistry &amp; Math subtopics across {availableDays.length} weekly study days.
                     </p>
                   </div>
                 ) : error ? (
-                  <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-300 text-xs flex items-start gap-2.5">
+                  <div className="p-4 rounded-xl bg-[#FFE0E2] border border-[#E86D72] text-rose-700 dark:text-rose-300 text-xs flex items-start gap-2.5">
                     <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                     <div>
-                      <p className="font-semibold">Plan Generation Error</p>
+                      <p className="font-semibold">
+                        {!AuthClient.hasSession() ? 'Sign In Required to Save Plan' : 'Plan Generation Error'}
+                      </p>
                       <p className="mt-0.5">{error}</p>
                       <button
                         type="button"
-                        onClick={handleGeneratePlan}
-                        className="mt-2.5 px-3 py-1.5 rounded-lg bg-rose-600 text-white font-medium text-xs hover:bg-rose-500 cursor-pointer"
+                        onClick={() => handleGeneratePlan(!AuthClient.hasSession())}
+                        className="mt-2.5 px-3.5 py-1.5 rounded-lg bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B] font-bold text-xs hover:opacity-90 cursor-pointer"
                       >
-                        Retry Generation
+                        {!AuthClient.hasSession()
+                          ? 'Retry & Generate in Guest Mode (Not Saved)'
+                          : 'Retry Generation'}
                       </button>
                     </div>
                   </div>
                 ) : (
                   previewPlan && (
                     <div className="space-y-4">
-                      <div className="p-4 rounded-2xl bg-[#F7F5FF] dark:bg-[#1E1B33] border border-[#E3DFF5] dark:border-[#3D3861]">
+                      <div className="p-4 rounded-2xl bg-[#F3F0FF] dark:bg-[#18181F] border border-[#C8BFEB] dark:border-[#2C2C38]">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <h4 className="text-sm font-black text-[#2D2A4A] dark:text-[#F1EFFF]">
+                          <h4 className="text-sm font-black text-[#191536] dark:text-[#FFFFFF]">
                             {previewPlan.title}
                           </h4>
                           <div className="flex items-center gap-1.5">
                             <span
                               className={`px-2 py-0.5 text-[10px] font-bold rounded-full ${
                                 previewPlan.aiGenerated
-                                  ? 'bg-[#00B8A9]/15 text-[#00897B] dark:text-[#2DD4BF]'
-                                  : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                                  ? 'bg-[#D7F5F2] text-[#00897B] dark:text-[#2DD4BF]'
+                                  : 'bg-[#FFF0C7] text-amber-700 dark:text-amber-300'
                               }`}
                             >
                               {previewPlan.aiGenerated ? 'AI Generated' : 'Structured Fallback'}
                             </span>
-                            <span className="px-2 py-0.5 text-[11px] font-bold rounded-full bg-[#6C5CE7]/15 text-[#6C5CE7] dark:text-[#A598FF]">
+                            <span className="px-2 py-0.5 text-[11px] font-bold rounded-full bg-[#E2DCFF] text-[#6C5CE7] dark:text-[#A598FF]">
                               {previewPlan.totalTasksCount} Scheduled Tasks
                             </span>
                           </div>
                         </div>
-                        <p className="text-xs text-[#6B6890] dark:text-[#B4B0D5] mt-1">
+                        <p className="text-xs text-[#48436E] dark:text-[#B8B8C6] mt-1">
                           {previewPlan.description}
                         </p>
-                        <div className="flex items-center gap-4 mt-3 pt-3 border-t border-[#E3DFF5] dark:border-[#3D3861] text-xs text-[#2D2A4A] dark:text-[#F1EFFF]">
+                        <div className="flex items-center gap-4 mt-3 pt-3 border-t border-[#C8BFEB] dark:border-[#2C2C38] text-xs text-[#191536] dark:text-[#FFFFFF]">
                           <span>
                             Total: <strong>{previewPlan.totalEstimatedHours}h</strong>
                           </span>
@@ -803,27 +850,27 @@ export const AiPlanWizardModal: React.FC<AiPlanWizardModalProps> = ({
                       </div>
 
                       <div>
-                        <h5 className="text-xs font-bold text-[#6B6890] dark:text-[#B4B0D5] uppercase tracking-wider mb-2">
+                        <h5 className="text-xs font-bold text-[#48436E] dark:text-[#B8B8C6] uppercase tracking-wider mb-2">
                           Scheduled Tasks Preview ({previewTasks.length})
                         </h5>
                         <div className="space-y-1.5 max-h-56 overflow-y-auto pr-1">
                           {previewTasks.map((t, idx) => (
                             <div
                               key={idx}
-                              className="flex items-center justify-between p-2.5 rounded-xl bg-[#F7F5FF] dark:bg-[#1E1B33] border border-[#E3DFF5] dark:border-[#3D3861] text-xs"
+                              className="flex items-center justify-between p-2.5 rounded-xl bg-[#F3F0FF] dark:bg-[#18181F] border border-[#C8BFEB] dark:border-[#2C2C38] text-xs"
                             >
                               <div className="flex items-center gap-2 min-w-0">
-                                <span className="font-mono text-[#6B6890] dark:text-[#B4B0D5] text-[11px] shrink-0">
+                                <span className="font-mono text-[#48436E] dark:text-[#B8B8C6] text-[11px] shrink-0">
                                   {t.scheduledDate}
                                 </span>
-                                <span className="px-1.5 py-0.5 rounded text-[10px] font-black bg-[#6C5CE7]/15 text-[#6C5CE7] dark:text-[#A598FF] uppercase shrink-0">
+                                <span className="px-1.5 py-0.5 rounded text-[10px] font-black bg-[#E2DCFF] text-[#6C5CE7] dark:text-[#A598FF] uppercase shrink-0">
                                   {t.subjectId}
                                 </span>
-                                <span className="font-semibold text-[#2D2A4A] dark:text-[#F1EFFF] truncate">
+                                <span className="font-semibold text-[#191536] dark:text-[#FFFFFF] truncate">
                                   {t.title}
                                 </span>
                               </div>
-                              <span className="text-[#6B6890] dark:text-[#B4B0D5] font-mono text-[11px] shrink-0 ml-2">
+                              <span className="text-[#48436E] dark:text-[#B8B8C6] font-mono text-[11px] shrink-0 ml-2">
                                 {t.estimatedDurationMinutes}m
                               </span>
                             </div>
@@ -838,12 +885,12 @@ export const AiPlanWizardModal: React.FC<AiPlanWizardModalProps> = ({
           </div>
 
           {/* Footer Actions */}
-          <div className="flex items-center justify-between pt-4 mt-4 border-t border-[#E3DFF5] dark:border-[#3D3861] shrink-0">
+          <div className="flex items-center justify-between pt-4 mt-4 border-t border-[#C8BFEB] dark:border-[#2C2C38] shrink-0">
             {step > 1 && step < 4 ? (
               <button
                 type="button"
                 onClick={() => setStep((s) => (s - 1) as any)}
-                className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-[#2D2A4A] dark:text-[#F1EFFF] bg-[#F7F5FF] dark:bg-[#1E1B33] border border-[#E3DFF5] dark:border-[#3D3861] hover:border-[#6C5CE7] transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-[#191536] dark:text-[#FFFFFF] bg-[#F3F0FF] dark:bg-[#18181F] border border-[#C8BFEB] dark:border-[#2C2C38] hover:border-[#6C5CE7] transition-colors cursor-pointer"
               >
                 <ArrowLeft className="w-4 h-4" /> Back
               </button>
@@ -864,8 +911,8 @@ export const AiPlanWizardModal: React.FC<AiPlanWizardModalProps> = ({
               <button
                 id="btn-trigger-ai-generate"
                 type="button"
-                onClick={handleGeneratePlan}
-                className="flex items-center gap-1.5 px-6 py-2.5 rounded-xl text-xs font-bold bg-gradient-to-r from-[#6C5CE7] to-[#8577ED] hover:from-[#5B4BC4] hover:to-[#6C5CE7] text-white shadow-md transition-all cursor-pointer"
+                onClick={() => handleGeneratePlan(false)}
+                className="flex items-center gap-1.5 px-6 py-2.5 rounded-xl text-xs font-bold bg-[#6C5CE7] dark:bg-[#CCFF00] hover:bg-[#5B4BC4] dark:hover:bg-[#d8ff33] text-white dark:text-[#09090B] shadow-md transition-all cursor-pointer"
               >
                 <Sparkles className="w-4 h-4" /> Generate AI Study Plan
               </button>
@@ -874,7 +921,7 @@ export const AiPlanWizardModal: React.FC<AiPlanWizardModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setStep(2)}
-                  className="px-4 py-2 rounded-xl text-xs font-bold text-[#2D2A4A] dark:text-[#F1EFFF] bg-[#F7F5FF] dark:bg-[#1E1B33] border border-[#E3DFF5] dark:border-[#3D3861] transition-colors cursor-pointer"
+                  className="px-4 py-2 rounded-xl text-xs font-bold text-[#191536] dark:text-[#FFFFFF] bg-[#F3F0FF] dark:bg-[#18181F] border border-[#C8BFEB] dark:border-[#2C2C38] transition-colors cursor-pointer"
                 >
                   Adjust Topics
                 </button>

@@ -150,11 +150,11 @@ export const SlideDeckViewer: React.FC<SlideDeckViewerProps> = ({ slides, title 
       {/* Main 16:9 Presentation Canvas */}
       <div className="relative aspect-[16/9] w-full rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 border border-slate-800 text-white p-6 sm:p-10 flex flex-col justify-between shadow-lg overflow-hidden select-none">
         {/* Ambient background glow */}
-        <div className="absolute top-0 right-0 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute top-0 right-0 w-96 h-96 bg-[#ECE8FF] rounded-full blur-3xl pointer-events-none" />
 
         {/* Slide Top Metadata */}
         <div className="flex items-center justify-between z-10 text-xs font-semibold text-indigo-300">
-          <span className="inline-flex items-center gap-2 uppercase tracking-widest text-[10px] font-bold bg-indigo-500/20 px-3 py-1 rounded-full border border-indigo-400/20">
+          <span className="inline-flex items-center gap-2 uppercase tracking-widest text-[10px] font-bold bg-[#ECE8FF] px-3 py-1 rounded-full border border-[#8C7DF2]">
             <img src="/logo-mark.png" alt="LearnCo" className="w-4 h-4 rounded-full object-cover" />
             <span>LearnCo Lecture Series</span>
           </span>
@@ -189,8 +189,8 @@ export const SlideDeckViewer: React.FC<SlideDeckViewerProps> = ({ slides, title 
 
           {/* Clean Normal Formula Callout (no raw $$ markup) */}
           {slide.calloutFormula && (
-            <div className="mt-3 p-3.5 rounded-2xl bg-indigo-900/60 border border-indigo-500/30 text-indigo-100 text-xs font-semibold inline-flex items-center gap-2.5">
-              <span className="px-2.5 py-0.5 rounded-full bg-indigo-500/30 text-indigo-200 text-[10px] uppercase font-bold">
+            <div className="mt-3 p-3.5 rounded-2xl bg-[#1E193A] border border-[#8C7DF2] text-indigo-100 text-xs font-semibold inline-flex items-center gap-2.5">
+              <span className="px-2.5 py-0.5 rounded-full bg-[#ECE8FF] text-indigo-200 text-[10px] uppercase font-bold">
                 Formula
               </span>
               <span>{latexToPlainText(slide.calloutFormula)}</span>
@@ -199,7 +199,7 @@ export const SlideDeckViewer: React.FC<SlideDeckViewerProps> = ({ slides, title 
         </div>
 
         {/* Slide Bottom Bar */}
-        <div className="flex items-center justify-between z-10 text-[10px] text-slate-400 border-t border-white/10 pt-3">
+        <div className="flex items-center justify-between z-10 text-[10px] text-slate-400 border-t border-[#3D3670] pt-3">
           <span>{title ? latexToPlainText(title) : 'First-Principles Pedagogical Masterclass'}</span>
           <span>Press Next or arrows to advance</span>
         </div>
@@ -248,7 +248,7 @@ export const SlideDeckViewer: React.FC<SlideDeckViewerProps> = ({ slides, title 
 
       {/* Presenter Lecture Notes Box with Clean Text */}
       {showNotes && slide.speakerNotes && (
-        <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20 space-y-1.5 text-xs text-amber-900 dark:text-amber-200 animate-in fade-in duration-150">
+        <div className="p-4 rounded-2xl bg-[#FFF0C7] border border-[#E5A93B] space-y-1.5 text-xs text-amber-900 dark:text-amber-200 animate-in fade-in duration-150">
           <div className="flex items-center gap-1.5 font-bold text-amber-700 dark:text-amber-300">
             <Volume2 className="w-3.5 h-3.5" />
             <span>Speaker Script & Pedagogical Talking Points:</span>

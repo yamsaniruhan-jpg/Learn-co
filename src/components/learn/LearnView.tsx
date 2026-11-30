@@ -221,15 +221,15 @@ export const LearnView: React.FC<LearnViewProps> = ({
           <Card variant="elevated" padding="lg" className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div>
               <div className="flex flex-wrap items-center gap-2 mb-2">
-                <span className="px-3 py-1 rounded-full text-xs font-bold bg-[#F0EDFA] dark:bg-[#1E1B33] text-[#6C5CE7] dark:text-[#A594FF] border border-[#E3DFF5] dark:border-[#3D3861]">
+                <span className="px-3 py-1 rounded-full text-xs font-bold bg-[#EAE5FC] dark:bg-[#18181F] text-[#6C5CE7] dark:text-[#A594FF] border border-[#C8BFEB] dark:border-[#2C2C38]">
                   STEM Curriculum
                 </span>
                 <XPIndicator xp={gamification?.xp ?? 0} size="sm" />
               </div>
-              <h1 className="text-2xl sm:text-3xl font-black text-[#2D2A4A] dark:text-[#F1EFFF] font-display tracking-tight">
+              <h1 className="text-2xl sm:text-3xl font-black text-[#191536] dark:text-[#FFFFFF] font-display tracking-tight">
                 Learn
               </h1>
-              <p className="text-sm text-[#6B6890] dark:text-[#B4B0D5] mt-1 max-w-2xl">
+              <p className="text-sm text-[#48436E] dark:text-[#B8B8C6] mt-1 max-w-2xl">
                 Explore structured subjects, visual explanations, and topic problem ladders.
               </p>
             </div>
@@ -275,14 +275,14 @@ export const LearnView: React.FC<LearnViewProps> = ({
           </Card>
 
           {/* Mode Switcher Tabs */}
-          <div className="flex items-center gap-2 border-b border-[#E3DFF5] dark:border-[#3D3861] pb-2">
+          <div className="flex items-center gap-2 border-b border-[#C8BFEB] dark:border-[#2C2C38] pb-2">
             <button
               type="button"
               onClick={() => setActiveTabMode('curriculum')}
               className={`min-h-[44px] px-4 py-2 text-xs sm:text-sm font-bold rounded-xl flex items-center gap-2 transition-colors cursor-pointer ${
                 activeTabMode === 'curriculum'
                   ? 'bg-[#6C5CE7] dark:bg-[#8577ED] text-white shadow-xs'
-                  : 'text-[#6B6890] dark:text-[#B4B0D5] hover:text-[#2D2A4A] dark:hover:text-[#F1EFFF] hover:bg-[#FFFFFF] dark:hover:bg-[#2A2647]'
+                  : 'text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#FFFFFF] hover:bg-[#FFFFFF] dark:hover:bg-[#18181F]'
               }`}
             >
               <BookOpen className="w-4 h-4" />
@@ -295,7 +295,7 @@ export const LearnView: React.FC<LearnViewProps> = ({
               className={`min-h-[44px] px-4 py-2 text-xs sm:text-sm font-bold rounded-xl flex items-center gap-2 transition-colors cursor-pointer ${
                 activeTabMode === 'archives'
                   ? 'bg-[#6C5CE7] dark:bg-[#8577ED] text-white shadow-xs'
-                  : 'text-[#6B6890] dark:text-[#B4B0D5] hover:text-[#2D2A4A] dark:hover:text-[#F1EFFF] hover:bg-[#FFFFFF] dark:hover:bg-[#2A2647]'
+                  : 'text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#FFFFFF] hover:bg-[#FFFFFF] dark:hover:bg-[#18181F]'
               }`}
             >
               <Library className="w-4 h-4" />

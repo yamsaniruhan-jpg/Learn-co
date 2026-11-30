@@ -65,7 +65,7 @@ export const MobileAllTabsNav: React.FC<MobileAllTabsNavProps> = ({
       {/* Mobile Bottom Tab Bar (1-word calm icon labels, 44px+ tap targets) */}
       <nav
         aria-label="Mobile feature navigation"
-        className="md:hidden border-t border-[#E3DFF5] dark:border-[#232329] bg-[#FFFFFF] dark:bg-[#111114] px-1.5 pt-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom,0px))] flex items-center gap-0.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sticky bottom-0 z-40"
+        className="md:hidden border-t-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#FFFFFF] dark:bg-[#111114] px-1.5 pt-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom,0px))] flex items-center gap-0.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sticky bottom-0 z-40"
       >
         {primaryBottomTabs.map((item) => {
           const Icon = item.icon;
@@ -76,10 +76,10 @@ export const MobileAllTabsNav: React.FC<MobileAllTabsNavProps> = ({
               type="button"
               onClick={() => handleSelect(item.id)}
               aria-current={isActive ? 'page' : undefined}
-              className={`relative flex shrink-0 min-w-[58px] min-h-[46px] flex-col items-center justify-center py-1 px-1.5 rounded-lg text-[11px] font-bold transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#6C5CE7] dark:focus-visible:outline-[#CCFF00] ${
+              className={`relative flex shrink-0 min-w-[58px] min-h-[46px] flex-col items-center justify-center py-1 px-1.5 rounded-lg text-[11px] font-extrabold border-2 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#6C5CE7] dark:focus-visible:outline-[#CCFF00] ${
                 isActive
-                  ? 'bg-[#F0EDFA] dark:bg-[#16161C] text-[#6C5CE7] dark:text-[#CCFF00] font-black border border-[#E3DFF5] dark:border-[#CCFF00]/30'
-                  : 'text-[#6B6890] dark:text-[#9E9EA9] hover:text-[#2D2A4A] dark:hover:text-[#F4F4F6]'
+                  ? 'bg-[#EAE5FC] dark:bg-[#18181F] text-[#6C5CE7] dark:text-[#CCFF00] font-black border-[#6C5CE7] dark:border-[#CCFF00]'
+                  : 'border-transparent text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#FFFFFF]'
               }`}
             >
               <Icon className="w-4.5 h-4.5 mb-0.5" />
@@ -97,8 +97,8 @@ export const MobileAllTabsNav: React.FC<MobileAllTabsNavProps> = ({
           aria-expanded={isOpenAllDrawer}
           className={`flex shrink-0 min-w-[58px] min-h-[46px] flex-col items-center justify-center py-1 px-1.5 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
             isOpenAllDrawer
-              ? 'bg-[#F0EDFA] dark:bg-[#16161C] text-[#6C5CE7] dark:text-[#CCFF00] font-black'
-              : 'text-[#6B6890] dark:text-[#9E9EA9] hover:text-[#2D2A4A] dark:hover:text-[#F4F4F6]'
+              ? 'bg-[#EAE5FC] dark:bg-[#16161C] text-[#6C5CE7] dark:text-[#CCFF00] font-black'
+              : 'text-[#48436E] dark:text-[#9E9EA9] hover:text-[#191536] dark:hover:text-[#F4F4F6]'
           }`}
         >
           <Menu className="w-4.5 h-4.5 mb-0.5" />
@@ -108,22 +108,22 @@ export const MobileAllTabsNav: React.FC<MobileAllTabsNavProps> = ({
 
       {/* Full Mobile Navigation Drawer Modal */}
       {isOpenAllDrawer && (
-        <div className="fixed inset-0 z-50 md:hidden flex flex-col bg-black/80 animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-50 md:hidden flex flex-col bg-[#16132A] dark:bg-[#050507] animate-in fade-in duration-200">
           <div
             className="flex-1"
             onClick={() => setIsOpenAllDrawer(false)}
             aria-label="Close modal overlay"
           />
 
-          <div className="bg-[#FFFFFF] dark:bg-[#111114] rounded-t-2xl border-t border-[#E3DFF5] dark:border-[#232329] shadow-[0_-8px_30px_rgba(0,0,0,0.4)] max-h-[85vh] flex flex-col overflow-hidden animate-in slide-in-from-bottom duration-200">
+          <div className="bg-[#FFFFFF] dark:bg-[#111114] rounded-t-2xl border-t-2 border-[#2D2A4A] dark:border-[#3A3A4A] max-h-[85vh] flex flex-col overflow-hidden animate-in slide-in-from-bottom duration-200">
             {/* Drawer Header */}
-            <div className="p-4 sm:p-5 border-b border-[#E3DFF5] dark:border-[#232329] flex items-center justify-between gap-2">
+            <div className="p-4 sm:p-5 border-b border-[#C8BFEB] dark:border-[#232329] flex items-center justify-between gap-2">
               <div className="min-w-0">
-                <h3 className="text-base font-black text-[#2D2A4A] dark:text-[#F4F4F6] font-display flex items-center gap-2">
+                <h3 className="text-base font-black text-[#191536] dark:text-[#F4F4F6] font-display flex items-center gap-2">
                   <Menu className="w-5 h-5 text-[#6C5CE7] dark:text-[#CCFF00] shrink-0" />
                   <span className="truncate">All LearnCo Tabs &amp; Features</span>
                 </h3>
-                <p className="text-xs text-[#6B6890] dark:text-[#9E9EA9] font-medium truncate">
+                <p className="text-xs text-[#48436E] dark:text-[#9E9EA9] font-medium truncate">
                   Switch instantly to any area of the STEM platform
                 </p>
               </div>
@@ -132,7 +132,7 @@ export const MobileAllTabsNav: React.FC<MobileAllTabsNavProps> = ({
                 <PWAInstallButton />
                 <button
                   onClick={() => setIsOpenAllDrawer(false)}
-                  className="p-2 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg hover:bg-[#F7F5FF] dark:hover:bg-[#16161C] text-[#6B6890] dark:text-[#9E9EA9] cursor-pointer"
+                  className="p-2 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg hover:bg-[#F3F0FF] dark:hover:bg-[#16161C] text-[#48436E] dark:text-[#9E9EA9] cursor-pointer"
                   aria-label="Close all tabs drawer"
                 >
                   <X className="w-5 h-5" />
@@ -141,7 +141,7 @@ export const MobileAllTabsNav: React.FC<MobileAllTabsNavProps> = ({
             </div>
 
             {/* Quick Mobile Install & Offline Pack Sync Strip */}
-            <div className="px-4 py-3 bg-[#F7F5FF] dark:bg-[#09090B] border-b border-[#E3DFF5] dark:border-[#232329] flex flex-wrap items-center justify-between gap-2">
+            <div className="px-4 py-3 bg-[#F3F0FF] dark:bg-[#09090B] border-b border-[#C8BFEB] dark:border-[#232329] flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2 flex-1">
                 <button
                   type="button"
@@ -164,7 +164,7 @@ export const MobileAllTabsNav: React.FC<MobileAllTabsNavProps> = ({
                 <button
                   type="button"
                   onClick={() => handleSelect('offline-sync')}
-                  className="min-h-[44px] px-3 py-2 rounded-lg bg-[#FFFFFF] dark:bg-[#111114] border border-[#E3DFF5] dark:border-[#232329] text-[#2D2A4A] dark:text-[#F4F4F6] text-xs font-bold cursor-pointer"
+                  className="min-h-[44px] px-3 py-2 rounded-lg bg-[#FFFFFF] dark:bg-[#111114] border border-[#C8BFEB] dark:border-[#232329] text-[#191536] dark:text-[#F4F4F6] text-xs font-bold cursor-pointer"
                 >
                   Sync Center
                 </button>
@@ -175,7 +175,7 @@ export const MobileAllTabsNav: React.FC<MobileAllTabsNavProps> = ({
             <div className="p-4 overflow-y-auto space-y-5">
               {groupedFeatures.map(({ category, features }) => (
                 <section key={category}>
-                  <h3 className="px-1 mb-2 micro text-[#6B6890] dark:text-[#9E9EA9]">{category} <span>{features.length}</span></h3>
+                  <h3 className="px-1 mb-2 micro text-[#48436E] dark:text-[#9E9EA9]">{category} <span>{features.length}</span></h3>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {features.map((feat) => {
                   const Icon = feat.icon;
@@ -184,17 +184,17 @@ export const MobileAllTabsNav: React.FC<MobileAllTabsNavProps> = ({
                     <button
                       key={`drawer-${feat.id}`}
                       onClick={() => handleSelect(feat.id)}
-                      className={`min-h-[44px] flex items-start gap-3 p-3 rounded-xl text-left transition-all cursor-pointer ${
+                      className={`min-h-[44px] flex items-start gap-3 p-3 rounded-xl text-left border-2 transition-all cursor-pointer ${
                         isActive
-                          ? 'bg-[#6C5CE7]/10 dark:bg-[#CCFF00]/12 border border-[#6C5CE7]/35 dark:border-[#CCFF00]/45'
-                          : 'bg-[#F7F5FF] dark:bg-[#09090B] hover:bg-[#EDE9FE] dark:hover:bg-[#16161C] border border-[#E3DFF5]/60 dark:border-[#232329]'
+                          ? 'bg-[#ECE8FF] dark:bg-[#1E193A] border-[#6C5CE7] dark:border-[#CCFF00]'
+                          : 'bg-[#F3F0FF] dark:bg-[#0E0E12] hover:bg-[#EAE5FC] dark:hover:bg-[#18181F] border-[#C8BFEB] dark:border-[#2C2C38]'
                       }`}
                     >
                       <div
-                        className={`p-2.5 rounded-lg shrink-0 ${
+                        className={`p-2.5 rounded-lg shrink-0 border-2 ${
                           isActive
-                            ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B]'
-                            : 'bg-[#FFFFFF] dark:bg-[#111114] text-[#2D2A4A] dark:text-[#F4F4F6] border border-[#E3DFF5] dark:border-[#232329]'
+                            ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] border-[#4737C9] dark:border-[#99BF00] text-white dark:text-[#09090B]'
+                            : 'bg-[#FFFFFF] dark:bg-[#18181F] text-[#191536] dark:text-[#FFFFFF] border-[#C8BFEB] dark:border-[#2C2C38]'
                         }`}
                       >
                         <Icon className="w-4 h-4" />
@@ -203,19 +203,19 @@ export const MobileAllTabsNav: React.FC<MobileAllTabsNavProps> = ({
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between gap-1">
                           <span
-                            className={`text-sm font-bold truncate ${
+                            className={`text-sm font-extrabold truncate ${
                               isActive
                                 ? 'text-[#6C5CE7] dark:text-[#CCFF00]'
-                                : 'text-[#2D2A4A] dark:text-[#F4F4F6]'
+                                : 'text-[#191536] dark:text-[#FFFFFF]'
                             }`}
                           >
                             {feat.label}
                           </span>
-                          <span className="text-[10px] font-mono text-[#6B6890] dark:text-[#9E9EA9] shrink-0">
+                          <span className="text-[10px] font-mono font-bold text-[#48436E] dark:text-[#B8B8C6] shrink-0">
                             {feat.category}
                           </span>
                         </div>
-                        <p className="text-xs text-[#6B6890] dark:text-[#9E9EA9] line-clamp-1 mt-0.5">
+                        <p className="text-xs font-medium text-[#48436E] dark:text-[#B8B8C6] line-clamp-1 mt-0.5">
                           {feat.description}
                         </p>
                       </div>
@@ -224,7 +224,7 @@ export const MobileAllTabsNav: React.FC<MobileAllTabsNavProps> = ({
                         className={`w-4 h-4 shrink-0 mt-2 ${
                           isActive
                             ? 'text-[#6C5CE7] dark:text-[#CCFF00]'
-                            : 'text-[#6B6890] dark:text-[#71717A] opacity-60'
+                            : 'text-[#5F5A88] dark:text-[#9494A3]'
                         }`}
                       />
                     </button>

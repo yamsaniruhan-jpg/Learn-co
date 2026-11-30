@@ -90,20 +90,20 @@ export const FocusSessionModal: React.FC<FocusSessionModalProps> = ({
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#2D2A4A]/80 dark:bg-[#100E1C]/90">
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#16132A] dark:bg-[#050507]">
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.95 }}
-          className="relative w-full max-w-xl bg-[#FFFFFF] dark:bg-[#2A2647] border border-[#E3DFF5] dark:border-[#3D3861] rounded-3xl shadow-[0_12px_36px_rgba(45,42,74,0.18)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.6)] p-6 sm:p-8 text-[#2D2A4A] dark:text-[#F1EFFF] overflow-hidden"
+          className="relative w-full max-w-xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] rounded-3xl shadow-[0_6px_0_#C4B9EE] dark:shadow-[0_6px_0_#252530] p-6 sm:p-8 text-[#191536] dark:text-[#FFFFFF] overflow-hidden"
         >
           {/* Header */}
-          <div className="flex items-center justify-between pb-4 border-b border-[#E3DFF5] dark:border-[#3D3861]">
+          <div className="flex items-center justify-between pb-4 border-b border-[#C8BFEB] dark:border-[#2C2C38]">
             <div className="flex items-center gap-2.5">
               <span className="flex h-3 w-3 rounded-full bg-[#00B8A9]" />
               <div>
-                <h3 className="font-bold text-[#2D2A4A] dark:text-[#F1EFFF] text-lg">Focus Study Session</h3>
-                <p className="text-xs text-[#6B6890] dark:text-[#B4B0D5]">Deep Work &amp; Practice Conditioning</p>
+                <h3 className="font-bold text-[#191536] dark:text-[#FFFFFF] text-lg">Focus Study Session</h3>
+                <p className="text-xs text-[#48436E] dark:text-[#B8B8C6]">Deep Work &amp; Practice Conditioning</p>
               </div>
             </div>
             <button
@@ -111,27 +111,27 @@ export const FocusSessionModal: React.FC<FocusSessionModalProps> = ({
               type="button"
               onClick={() => handleFinish(false)}
               aria-label="Close focus session"
-              className="p-2 rounded-xl text-[#6B6890] dark:text-[#B4B0D5] hover:text-[#2D2A4A] dark:hover:text-white hover:bg-[#F7F5FF] dark:hover:bg-[#1E1B33] transition-colors cursor-pointer"
+              className="p-2 rounded-xl text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-white hover:bg-[#F3F0FF] dark:hover:bg-[#18181F] transition-colors cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
           </div>
 
           {/* Current Task Details */}
-          <div className="my-5 p-4 rounded-2xl bg-[#F7F5FF] dark:bg-[#1E1B33] border border-[#E3DFF5] dark:border-[#3D3861]">
+          <div className="my-5 p-4 rounded-2xl bg-[#F3F0FF] dark:bg-[#18181F] border border-[#C8BFEB] dark:border-[#2C2C38]">
             <div className="flex items-center gap-2 mb-1.5">
-              <span className="px-2 py-0.5 text-xs font-bold rounded bg-[#6C5CE7]/15 text-[#6C5CE7] dark:text-[#A598FF] border border-[#6C5CE7]/25">
+              <span className="px-2 py-0.5 text-xs font-bold rounded bg-[#E2DCFF] text-[#6C5CE7] dark:text-[#A598FF] border border-[#A99DF5]">
                 {task?.subjectId?.toUpperCase() || 'STEM'}
               </span>
-              <span className="text-xs text-[#6B6890] dark:text-[#B4B0D5]">
+              <span className="text-xs text-[#48436E] dark:text-[#B8B8C6]">
                 {task?.taskType?.replace(/_/g, ' ') || 'LEARN CONCEPT'}
               </span>
             </div>
-            <h4 className="text-base font-bold text-[#2D2A4A] dark:text-[#F1EFFF] line-clamp-1">
+            <h4 className="text-base font-bold text-[#191536] dark:text-[#FFFFFF] line-clamp-1">
               {task?.title || 'Focused Study Sprint'}
             </h4>
             {task?.description && (
-              <p className="text-xs text-[#6B6890] dark:text-[#B4B0D5] mt-1 line-clamp-2">{task.description}</p>
+              <p className="text-xs text-[#48436E] dark:text-[#B8B8C6] mt-1 line-clamp-2">{task.description}</p>
             )}
           </div>
 
@@ -146,7 +146,7 @@ export const FocusSessionModal: React.FC<FocusSessionModalProps> = ({
                   stroke="currentColor"
                   strokeWidth="8"
                   fill="transparent"
-                  className="text-[#E3DFF5] dark:text-[#1E1B33]"
+                  className="text-[#C8BFEB] dark:text-[#18181F]"
                 />
                 <circle
                   cx="104"
@@ -163,10 +163,10 @@ export const FocusSessionModal: React.FC<FocusSessionModalProps> = ({
               </svg>
 
               <div className="absolute flex flex-col items-center justify-center text-center">
-                <span className="text-4xl font-black font-mono tabular-nums text-[#2D2A4A] dark:text-white tracking-tight">
+                <span className="text-4xl font-black font-mono tabular-nums text-[#191536] dark:text-white tracking-tight">
                   {formatTime(secondsElapsed)}
                 </span>
-                <span className="text-xs text-[#6B6890] dark:text-[#B4B0D5] mt-1 tabular-nums">
+                <span className="text-xs text-[#48436E] dark:text-[#B8B8C6] mt-1 tabular-nums">
                   Target: {targetMinutes} mins ({progressPercent}%)
                 </span>
               </div>
@@ -180,7 +180,7 @@ export const FocusSessionModal: React.FC<FocusSessionModalProps> = ({
                 onClick={() => setIsActive(!isActive)}
                 className={`min-h-[44px] flex items-center gap-2 px-6 py-2.5 rounded-xl font-bold text-sm transition-all shadow-sm cursor-pointer ${
                   isActive
-                    ? 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/40 hover:bg-amber-500/25'
+                    ? 'bg-[#FFF0C7] text-amber-800 dark:text-amber-300 border border-[#E5A93B] hover:bg-[#FFF0C7]'
                     : 'bg-emerald-600 text-white hover:bg-emerald-500'
                 }`}
               >
@@ -199,7 +199,7 @@ export const FocusSessionModal: React.FC<FocusSessionModalProps> = ({
                 id="btn-reset-focus-timer"
                 type="button"
                 onClick={() => setSecondsElapsed(0)}
-                className="min-h-[44px] min-w-[44px] flex items-center justify-center p-2.5 rounded-xl bg-[#F7F5FF] dark:bg-[#1E1B33] border border-[#E3DFF5] dark:border-[#3D3861] text-[#6B6890] dark:text-[#B4B0D5] hover:text-[#2D2A4A] dark:hover:text-white transition-colors cursor-pointer"
+                className="min-h-[44px] min-w-[44px] flex items-center justify-center p-2.5 rounded-xl bg-[#F3F0FF] dark:bg-[#18181F] border border-[#C8BFEB] dark:border-[#2C2C38] text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-white transition-colors cursor-pointer"
                 title="Reset Timer"
                 aria-label="Reset Timer"
               >
@@ -210,7 +210,7 @@ export const FocusSessionModal: React.FC<FocusSessionModalProps> = ({
 
           {/* Scratchpad Notes */}
           <div className="mb-5">
-            <label className="block text-xs font-bold text-[#2D2A4A] dark:text-[#F1EFFF] mb-1.5">
+            <label className="block text-xs font-bold text-[#191536] dark:text-[#FFFFFF] mb-1.5">
               Session Insights &amp; Scratchpad Notes
             </label>
             <textarea
@@ -219,13 +219,13 @@ export const FocusSessionModal: React.FC<FocusSessionModalProps> = ({
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Record key derivations, invariant notes, or questions to ask mentor..."
               rows={2}
-              className="w-full px-3.5 py-2.5 text-sm bg-[#F7F5FF] dark:bg-[#1E1B33] border border-[#E3DFF5] dark:border-[#3D3861] rounded-xl text-[#2D2A4A] dark:text-[#F1EFFF] placeholder-[#8E8BAF] focus:outline-none focus:ring-2 focus:ring-[#6C5CE7]/40 resize-none"
+              className="w-full px-3.5 py-2.5 text-sm bg-[#F3F0FF] dark:bg-[#18181F] border border-[#C8BFEB] dark:border-[#2C2C38] rounded-xl text-[#191536] dark:text-[#FFFFFF] placeholder-[#8E8BAF] focus:outline-none focus:ring-2 focus:ring-[#6C5CE7] resize-none"
             />
           </div>
 
           {/* Bottom Action Footer */}
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[#E3DFF5] dark:border-[#3D3861]">
-            <div className="flex items-center gap-1.5 text-xs text-[#6B6890] dark:text-[#B4B0D5]">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[#C8BFEB] dark:border-[#2C2C38]">
+            <div className="flex items-center gap-1.5 text-xs text-[#48436E] dark:text-[#B8B8C6]">
               <Zap className="w-4 h-4 text-amber-500" />
               <span>Earn up to +50 XP upon completion</span>
             </div>
@@ -236,7 +236,7 @@ export const FocusSessionModal: React.FC<FocusSessionModalProps> = ({
                 type="button"
                 onClick={() => handleFinish(false)}
                 disabled={isSubmitting}
-                className="min-h-[44px] px-4 py-2 text-xs font-bold text-[#6B6890] dark:text-[#B4B0D5] hover:text-[#2D2A4A] dark:hover:text-white rounded-xl transition-colors cursor-pointer"
+                className="min-h-[44px] px-4 py-2 text-xs font-bold text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-white rounded-xl transition-colors cursor-pointer"
               >
                 Save &amp; Pause
               </button>

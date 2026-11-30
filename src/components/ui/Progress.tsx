@@ -20,18 +20,18 @@ export const Progress: React.FC<ProgressProps> = ({
   const percentage = Math.min(100, Math.max(0, (value / max) * 100));
 
   const sizeStyles = {
-    xs: 'h-1',
-    sm: 'h-1.5',
-    md: 'h-2.5',
+    xs: 'h-1.5',
+    sm: 'h-2',
+    md: 'h-3',
     lg: 'h-4',
   };
 
   const variantStyles = {
-    primary: 'bg-[#6C5CE7] dark:bg-[#8577ED]',
+    primary: 'bg-[#6C5CE7] dark:bg-[#CCFF00]',
     secondary: 'bg-[#00B8A9] dark:bg-[#00D1C1]',
     xp: 'bg-[#FFB84D] dark:bg-[#FFC066]',
     streak: 'bg-[#FFB84D] dark:bg-[#FFC066]',
-    success: 'bg-[#4CAF8E] dark:bg-[#5AC29E]',
+    success: 'bg-[#2FA87A] dark:bg-[#34D399]',
     warning: 'bg-[#FFB84D] dark:bg-[#FFC066]',
     purple: 'bg-[#6C5CE7] dark:bg-[#8577ED]',
   };
@@ -39,13 +39,13 @@ export const Progress: React.FC<ProgressProps> = ({
   return (
     <div className={`w-full ${className}`} {...props}>
       {showLabel && (
-        <div className="flex justify-between items-center text-xs font-semibold text-[#6B6890] dark:text-[#B4B0D5] mb-1">
+        <div className="flex justify-between items-center text-xs font-extrabold text-[#48436E] dark:text-[#B8B8C6] mb-1">
           <span>Progress</span>
           <span>{Math.round(percentage)}%</span>
         </div>
       )}
       <div
-        className={`w-full bg-[#E3DFF5] dark:bg-[#3D3861] rounded-full overflow-hidden ${sizeStyles[size]}`}
+        className={`w-full bg-[#D8D0F5] dark:bg-[#24242E] rounded-full overflow-hidden ${sizeStyles[size]}`}
       >
         <div
           className={`h-full transition-all duration-300 rounded-full ${variantStyles[variant]}`}

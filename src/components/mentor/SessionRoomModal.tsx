@@ -114,20 +114,20 @@ export const SessionRoomModal: React.FC<SessionRoomModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-[#2D2A4A]/80 dark:bg-[#100E1C]/90 animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-[#16132A] dark:bg-[#050507] animate-in fade-in duration-200">
       <div
         id="modal-session-room"
-        className="bg-[#FFFFFF] dark:bg-[#2A2647] border border-[#E3DFF5] dark:border-[#3D3861] rounded-3xl w-full max-w-5xl h-[92vh] flex flex-col shadow-[0_12px_36px_rgba(45,42,74,0.18)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.6)] overflow-hidden animate-in zoom-in-95"
+        className="bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] rounded-3xl w-full max-w-5xl h-[92vh] flex flex-col shadow-[0_6px_0_#C4B9EE] dark:shadow-[0_6px_0_#252530] overflow-hidden animate-in zoom-in-95"
       >
         {/* Top Room Bar */}
-        <div className="p-4 border-b border-[#E3DFF5] dark:border-[#3D3861] bg-[#F7F5FF] dark:bg-[#1E1B33] flex items-center justify-between gap-4">
+        <div className="p-4 border-b border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F3F0FF] dark:bg-[#18181F] flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-[#4CAF8E] text-white flex items-center justify-center font-black text-sm shadow-xs">
               1:1
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="font-black text-sm sm:text-base text-[#2D2A4A] dark:text-[#F1EFFF]">
+                <h3 className="font-black text-sm sm:text-base text-[#191536] dark:text-[#FFFFFF]">
                   {session.title}
                 </h3>
                 <span className="text-[11px] bg-[#4CAF8E] text-white font-black px-2.5 py-0.5 rounded-full">
@@ -186,7 +186,7 @@ export const SessionRoomModal: React.FC<SessionRoomModalProps> = ({
         <div className="flex-1 flex flex-col md:flex-row overflow-hidden">
           {/* Left Panel: Collaborative Shared Notes & Invariant Derivations */}
           <div className="flex-1 flex flex-col border-r border-slate-200 dark:border-slate-800">
-            <div className="p-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-slate-900/40">
+            <div className="p-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-[#F3F0FF] dark:bg-[#0E0E12]">
               <div className="flex items-center gap-2">
                 <FileText className="w-4 h-4 text-emerald-500" />
                 <span className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
@@ -214,7 +214,7 @@ export const SessionRoomModal: React.FC<SessionRoomModalProps> = ({
           </div>
 
           {/* Right Panel: Structured Agenda, Topics, & Quick References */}
-          <div className="w-full md:w-80 flex flex-col bg-slate-50/50 dark:bg-slate-800/30 overflow-y-auto p-4 space-y-4">
+          <div className="w-full md:w-80 flex flex-col bg-[#F3F0FF] dark:bg-[#18181F] overflow-y-auto p-4 space-y-4">
             <div>
               <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-2">
                 Session Focus Topics
@@ -223,7 +223,7 @@ export const SessionRoomModal: React.FC<SessionRoomModalProps> = ({
                 {session.topicsCovered.map((top, i) => (
                   <span
                     key={i}
-                    className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20"
+                    className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-[#DDF7ED] text-emerald-700 dark:text-emerald-300 border border-[#34B88A]"
                   >
                     {top}
                   </span>
@@ -263,10 +263,10 @@ export const SessionRoomModal: React.FC<SessionRoomModalProps> = ({
 
         {/* Feedback Modal Overlay */}
         {showFeedbackModal && (
-          <div className="absolute inset-0 bg-[#2D2A4A]/90 dark:bg-[#100E1C]/90 flex items-center justify-center p-4 z-50">
-            <div className="bg-[#FFFFFF] dark:bg-[#2A2647] border border-[#E3DFF5] dark:border-[#3D3861] rounded-3xl p-6 max-w-md w-full shadow-[0_12px_36px_rgba(45,42,74,0.18)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.6)] space-y-4">
+          <div className="absolute inset-0 bg-[#16132A] dark:bg-[#050507] flex items-center justify-center p-4 z-50">
+            <div className="bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] rounded-3xl p-6 max-w-md w-full shadow-[0_6px_0_#C4B9EE] dark:shadow-[0_6px_0_#252530] space-y-4">
               <div className="text-center space-y-1">
-                <div className="w-10 h-10 rounded-full bg-emerald-500/10 text-emerald-600 flex items-center justify-center mx-auto mb-2">
+                <div className="w-10 h-10 rounded-full bg-[#DDF7ED] text-emerald-600 flex items-center justify-center mx-auto mb-2">
                   <Star className="w-5 h-5 fill-emerald-500 text-emerald-500" />
                 </div>
                 <h4 className="text-base font-bold text-slate-900 dark:text-slate-100">

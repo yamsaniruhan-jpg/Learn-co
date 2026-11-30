@@ -32,7 +32,7 @@ export const KeyConceptsViewer: React.FC<KeyConceptsViewerProps> = ({
   const renderFormulaBlock = (formula: string) => {
     if (readerMode === 'normal') {
       return (
-        <div className="p-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 text-xs font-semibold text-indigo-950 dark:text-indigo-200 text-center font-sans">
+        <div className="p-3 rounded-xl bg-indigo-50 dark:bg-[#1E193A] border border-indigo-200 dark:border-indigo-800 text-xs font-semibold text-indigo-950 dark:text-indigo-200 text-center font-sans">
           <span className="text-[10px] font-bold text-indigo-500 block uppercase tracking-wider mb-0.5">
             Formula (Normal Reader Mode)
           </span>
@@ -110,7 +110,7 @@ export const KeyConceptsViewer: React.FC<KeyConceptsViewerProps> = ({
 
             <div className="space-y-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-[11px]">
               {item.invariant && (
-                <div className="text-indigo-900 dark:text-indigo-300 bg-indigo-50/50 dark:bg-indigo-950/30 p-2 rounded-md">
+                <div className="text-indigo-900 dark:text-indigo-300 bg-[#ECE8FF] dark:bg-[#1E193A] p-2 rounded-md">
                   <strong>Conservation Rule:</strong> {renderMathContent(item.invariant)}
                 </div>
               )}
