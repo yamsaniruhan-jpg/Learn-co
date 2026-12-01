@@ -17,6 +17,8 @@ import plannerRoutes from "./server/routes/plannerRoutes";
 import { analyticsRouter } from "./server/routes/analyticsRoutes";
 import studyRoomRoutes from "./server/routes/studyRoomRoutes";
 import { studyRoomHub } from "./server/services/studyRoomHub";
+import amiRoutes from "./server/routes/amiRoutes";
+import { amiLiveHub } from "./server/services/amiLiveHub";
 // Legacy CommonJS routers. Their folders are marked `"type": "commonjs"`, so
 // these default imports resolve in dev (ESM + tsx) and in the bundled CJS build.
 import subscriptionRoutes from "./routes/subscription";
@@ -24,6 +26,7 @@ import gamificationRoutes from "./routes/gamification";
 import marketplaceRoutes from "./routes/marketplace";
 import { setSessionResolver } from "./middleware/auth";
 import { Database, flushDb } from "./server/db";
+import { closeSqlPool } from "./src/db/index";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import securityHeaders, { cspNonceMiddleware, injectNonceIntoHtml } from "./server/middleware/securityHeaders";
@@ -124,12 +127,16 @@ export async function createApp() {
   app.post("/api/creator/sources", largeUploadJsonParser);
   app.post("/api/copilot/chat", largeUploadJsonParser);
   app.post("/api/copilot/stream", largeUploadJsonParser);
+  app.post("/api/ami/chat", largeUploadJsonParser);
+  app.post("/api/ami/vision-file", largeUploadJsonParser);
   app.use((req, res, next) => {
     if (
       req.method === "POST" &&
       (req.path === "/api/creator/sources" ||
         req.path === "/api/copilot/chat" ||
-        req.path === "/api/copilot/stream")
+        req.path === "/api/copilot/stream" ||
+        req.path === "/api/ami/chat" ||
+        req.path === "/api/ami/vision-file")
     ) {
       return next();
     }
@@ -235,6 +242,7 @@ export async function createApp() {
   app.use("/api/planner", plannerRoutes);
   app.use("/api/analytics", analyticsRouter);
   app.use("/api/study-rooms", studyRoomRoutes);
+  app.use("/api/ami", amiRoutes);
 
   // Unknown API paths must return JSON, never the SPA shell.
   app.use("/api", (_req, res) => {
@@ -327,6 +335,13 @@ export async function startServer() {
     console.log(`Learn.co Server running on http://0.0.0.0:${PORT}`);
   });
   studyRoomHub.attachWebSocketServer(server);
+  amiLiveHub.attachWebSocketServer(server);
+  server.on("upgrade", (request, socket) => {
+    const urlPath = (request.url || "").split("?")[0];
+    if (urlPath !== "/ws/study-rooms" && urlPath !== "/ws/ami-live") {
+      socket.destroy();
+    }
+  });
 
   server.on("error", (err: any) => {
     console.error(`[Server] Error on port ${PORT}:`, err);
@@ -340,6 +355,7 @@ export async function startServer() {
     server.close(async () => {
       try {
         await flushDb();
+        await closeSqlPool().catch(() => {});
         process.exit(0);
       } catch (error) {
         console.error('[Server] Failed to flush data during shutdown:', error);

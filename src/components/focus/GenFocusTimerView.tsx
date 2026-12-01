@@ -624,14 +624,14 @@ export const GenFocusTimerView: React.FC<GenFocusTimerViewProps> = ({
                       setActiveMode(mode);
                       setSessionType('focus');
                     }}
-                    className={`min-h-[44px] p-2.5 rounded-xl text-left border transition-all cursor-pointer ${
+                    className={`min-h-[44px] p-2.5 rounded-xl text-left border-2 transition-colors cursor-pointer ${
                       activeMode === mode
-                        ? 'bg-[#ECE8FF] dark:bg-[#26204A] border-[#6C5CE7] text-[#6C5CE7] dark:text-[#A99DF5]'
-                        : 'bg-[#F3F0FF] dark:bg-[#18181F] border-[#C8BFEB] dark:border-[#2C2C38] text-[#48436E] dark:text-[#B8B8C6] hover:border-[#6C5CE7]'
+                        ? 'bg-[#ECE8FF] dark:bg-[#1E1E26] border-[#6C5CE7] dark:border-[#CCFF00] text-[#5B4BC4] dark:text-[#CCFF00]'
+                        : 'bg-[#F7F5FF] dark:bg-[#18181F] border-[#C8BFEB] dark:border-[#2C2C38] text-[#48436E] dark:text-[#B8B8C6] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00]'
                     }`}
                   >
-                    <div className="text-xs font-bold">{MODE_CONFIGS[mode].label.split(' ')[0]}</div>
-                    <div className="text-[10px] opacity-80 font-mono mt-0.5">
+                    <div className="text-xs font-extrabold">{MODE_CONFIGS[mode].label.split(' ')[0]}</div>
+                    <div className="text-[10px] font-bold text-[#48436E] dark:text-[#B8B8C6] font-mono tabular-nums mt-0.5">
                       {MODE_CONFIGS[mode].focusMin}m / {MODE_CONFIGS[mode].breakMin}m
                     </div>
                   </button>

@@ -84,6 +84,10 @@ const CopilotView = lazyNamed(
   () => import('./components/copilot/CopilotView'),
   'CopilotView'
 );
+const AmiSuiteView = lazyNamed(
+  () => import('./components/ami/AmiSuiteView'),
+  'AmiSuiteView'
+);
 const PracticeView = lazyNamed(
   () => import('./components/practice/PracticeView'),
   'PracticeView'
@@ -589,11 +593,11 @@ export default function App() {
   return (
     <div className="min-h-screen bg-[#F3F0FF] dark:bg-[#09090B] text-[#191536] dark:text-[#FFFFFF] flex flex-col font-sans selection:bg-[#6C5CE7] dark:selection:bg-[#CCFF00] selection:text-white dark:selection:text-[#09090B]">
       {isGuestMode && !isAuthenticated && (
-        <div role="status" className="bg-[#5645D4] dark:bg-[#1E193A] border-b-2 border-[#3C2EB0] dark:border-[#6C5CE7] text-white px-4 py-2.5 flex items-center justify-between gap-3 text-xs font-extrabold z-40">
-          <div className="flex items-center gap-2 min-w-0">
+        <div role="status" className="bg-[#191536] dark:bg-[#18181F] border-b-2 border-[#6C5CE7] dark:border-[#CCFF00] text-white px-4 py-2 flex items-center justify-between gap-3 text-xs font-bold z-40">
+          <div className="flex items-center gap-2 min-w-0 tabular-nums">
             <Sparkles className="w-4 h-4 shrink-0 text-[#CCFF00]" />
             <span className="truncate">
-              Exploring as <strong>Guest</strong> (nothing saved) · Limits: {guestRemaining.practiceRemaining}/{GUEST_LIMITS.practiceQuestions} problems · {guestRemaining.doubtsRemaining}/{GUEST_LIMITS.doubts} doubts · {guestRemaining.creationsRemaining}/{GUEST_LIMITS.creations} PDFs
+              Guest Preview <span className="text-[#C8BFEB]">(unsaved)</span> · {guestRemaining.practiceRemaining}/{GUEST_LIMITS.practiceQuestions} problems · {guestRemaining.doubtsRemaining}/{GUEST_LIMITS.doubts} doubts · {guestRemaining.creationsRemaining}/{GUEST_LIMITS.creations} PDFs
             </span>
           </div>
           <div className="flex items-center gap-2 shrink-0">
@@ -602,7 +606,7 @@ export default function App() {
                 setAuthModalMode('signin');
                 setIsAuthModalOpen(true);
               }}
-              className="px-3.5 py-1.5 rounded-lg bg-[#191536] hover:bg-[#09090B] border-2 border-[#CCFF00] text-[#CCFF00] text-[11px] font-black cursor-pointer transition-colors"
+              className="px-3 py-1.5 rounded-lg bg-[#CCFF00] hover:bg-[#D9FF33] text-[#09090B] text-[11px] font-black cursor-pointer transition-colors whitespace-nowrap"
             >
               Sign In / Save Progress
             </button>
@@ -611,7 +615,7 @@ export default function App() {
                 clearGuestSessionData();
                 setIsGuestMode(false);
               }}
-              className="p-1.5 rounded-lg bg-[#3C2EB0] dark:bg-[#2C2554] hover:bg-[#2A1E8A] text-white cursor-pointer"
+              className="p-1.5 rounded-lg bg-[#2A2447] dark:bg-[#24242E] hover:bg-[#3A3260] text-white cursor-pointer"
               aria-label="Exit guest mode"
             >
               <X className="w-4 h-4" />
@@ -665,21 +669,21 @@ export default function App() {
               fallbackMessage="An unexpected issue occurred while rendering this tab. You can reload this view below."
             >
             {arrivalReminder && arrivalReminder.accountId === practiceAccountId && !isWalkthroughOpen && (
-              <div className="max-w-7xl mx-auto mb-6 p-4 rounded-xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] shadow-[0_3px_0_#D8D0F5] dark:shadow-[0_3px_0_#1D1D24] text-[#191536] dark:text-[#FFFFFF] flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-in fade-in slide-in-from-top-2 duration-200">
+              <div className="max-w-6xl mx-auto mb-5 p-4 rounded-xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] shadow-[0_2px_0_#D8D0F5] dark:shadow-[0_2px_0_#1C1C24] text-[#191536] dark:text-[#FFFFFF] flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-in fade-in slide-in-from-top-2 duration-200">
                 <div className="flex items-start gap-3">
-                  <div className="p-2.5 rounded-lg bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B] shrink-0 mt-0.5">
-                    <Sparkles className="w-5 h-5" />
+                  <div className="p-2 rounded-lg bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B] shrink-0 mt-0.5">
+                    <Sparkles className="w-4.5 h-4.5" />
                   </div>
                   <div>
-                    <div className="flex items-center gap-2">
-                      <h4 className="font-black text-sm text-[#191536] dark:text-[#F4F4F6]">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h4 className="font-black text-sm text-[#191536] dark:text-[#FFFFFF]">
                         {arrivalReminder.title}
                       </h4>
-                      <span className="text-[10px] font-black px-2 py-0.5 rounded bg-[#4CAF8E] text-white">
+                      <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#D9F7EA] dark:bg-[#113325] text-[#0E5E40] dark:text-[#6EE7B7] border border-[#2FA87A]">
                         0 AI Tokens · Free
                       </span>
                     </div>
-                    <p className="text-xs text-[#48436E] dark:text-[#9E9EA9] mt-0.5 font-medium">
+                    <p className="text-xs text-[#48436E] dark:text-[#B8B8C6] mt-0.5 font-medium">
                       {arrivalReminder.message}
                     </p>
                   </div>
@@ -691,13 +695,13 @@ export default function App() {
                       setActiveTab(arrivalReminder.actionUrl);
                       setArrivalReminder(null);
                     }}
-                    className="px-4 py-2 min-h-[40px] rounded-lg bg-[#6C5CE7] dark:bg-[#CCFF00] hover:bg-[#5b4bc4] dark:hover:bg-[#d9ff33] text-white dark:text-[#09090B] text-xs font-black transition-colors cursor-pointer"
+                    className="px-4 py-2 min-h-[38px] rounded-lg bg-[#6C5CE7] dark:bg-[#CCFF00] hover:bg-[#5645D4] dark:hover:bg-[#B8E600] text-white dark:text-[#09090B] text-xs font-black transition-colors cursor-pointer whitespace-nowrap"
                   >
                     {arrivalReminder.actionLabel}
                   </button>
                   <button
                     onClick={() => setArrivalReminder(null)}
-                    className="p-2 min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-[#48436E] hover:text-[#191536] dark:text-[#9E9EA9] dark:hover:text-[#F4F4F6] hover:bg-[#F3F0FF] dark:hover:bg-[#16161C] transition-colors cursor-pointer"
+                    className="p-2 min-h-[38px] min-w-[38px] flex items-center justify-center rounded-lg text-[#48436E] hover:text-[#191536] dark:text-[#B8B8C6] dark:hover:text-[#FFFFFF] hover:bg-[#EAE5FC] dark:hover:bg-[#18181F] transition-colors cursor-pointer"
                     aria-label="Dismiss smart reminder"
                   >
                     <X className="w-4 h-4" />
@@ -784,6 +788,10 @@ export default function App() {
                   initialContext={copilotContext}
                   onNavigateToTab={(tab) => setActiveTab(tab)}
                 />
+              )}
+
+              {activeTab === 'ami' && (
+                <AmiSuiteView onNavigateToTab={(tab) => setActiveTab(tab)} />
               )}
 
               {activeTab === 'simulations' && (

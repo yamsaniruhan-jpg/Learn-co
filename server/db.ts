@@ -100,8 +100,15 @@ import {
   persistMentorshipRelationshipToSql,
   persistMentorshipItemToSql,
   persistMentorshipDecisionAtomicToSql,
+  persistDomainRecordToSql,
+  deleteDomainRecordFromSql,
   hashSessionToken,
 } from '../src/db/persistence';
+import type {
+  AmiMemoryItem,
+  AmiResearchReport,
+  AmiWorkflowPlan,
+} from '../src/types/ami';
 export { hashSessionToken };
 
 export interface AuditLogEntry {
@@ -149,6 +156,9 @@ export interface DatabaseState {
   studyScheduleSettings: Record<string, StudyScheduleSettings>;
   studyPlanVersions: Record<string, StudyPlanVersion[]>; // keyed by planId
   studyActiveSessions: Record<string, StudyActiveSession>;
+  amiMemories: Record<string, AmiMemoryItem>;
+  amiResearchReports: Record<string, AmiResearchReport>;
+  amiWorkflows: Record<string, AmiWorkflowPlan>;
   auditLogs: AuditLogEntry[];
   notifications: any[];
 }
@@ -201,6 +211,9 @@ let memoryDb: DatabaseState = {
   studyScheduleSettings: {},
   studyPlanVersions: {},
   studyActiveSessions: {},
+  amiMemories: {},
+  amiResearchReports: {},
+  amiWorkflows: {},
   auditLogs: [],
   notifications: [],
 };
@@ -418,6 +431,9 @@ export function loadDbFromDisk() {
         }
         if (parsed.creatorResources) memoryDb.creatorResources = { ...memoryDb.creatorResources, ...parsed.creatorResources };
         if (parsed.creatorSources) memoryDb.creatorSources = { ...memoryDb.creatorSources, ...parsed.creatorSources };
+        if (parsed.amiMemories) memoryDb.amiMemories = { ...memoryDb.amiMemories, ...parsed.amiMemories };
+        if (parsed.amiResearchReports) memoryDb.amiResearchReports = { ...memoryDb.amiResearchReports, ...parsed.amiResearchReports };
+        if (parsed.amiWorkflows) memoryDb.amiWorkflows = { ...memoryDb.amiWorkflows, ...parsed.amiWorkflows };
 
         if (purgedLegacySessions) {
           isDirty = true;
@@ -4205,6 +4221,77 @@ export class Database {
     });
 
     return { tasksCreated, notificationsCreated, remediatedTopics };
+  }
+
+  // ==================== AMI SUITE DOMAIN STORAGE ====================
+
+  static listAmiMemories(userId: string): AmiMemoryItem[] {
+    return Object.values(memoryDb.amiMemories || {})
+      .filter((m) => m.userId === userId)
+      .sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
+  }
+
+  static saveAmiMemory(item: AmiMemoryItem): AmiMemoryItem {
+    if (!memoryDb.amiMemories) memoryDb.amiMemories = {};
+    memoryDb.amiMemories[item.id] = item;
+    saveDbToDisk();
+    void persistDomainRecordToSql('ami_memory', item.id, item.userId, item as unknown as Record<string, any>);
+    return item;
+  }
+
+  static deleteAmiMemory(userId: string, memoryId: string): boolean {
+    const existing = memoryDb.amiMemories?.[memoryId];
+    if (!existing || existing.userId !== userId) return false;
+    delete memoryDb.amiMemories[memoryId];
+    saveDbToDisk();
+    void deleteDomainRecordFromSql('ami_memory', memoryId);
+    return true;
+  }
+
+  static listAmiResearch(userId: string): AmiResearchReport[] {
+    return Object.values(memoryDb.amiResearchReports || {})
+      .filter((r) => r.userId === userId)
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  }
+
+  static saveAmiResearch(report: AmiResearchReport): AmiResearchReport {
+    if (!memoryDb.amiResearchReports) memoryDb.amiResearchReports = {};
+    memoryDb.amiResearchReports[report.id] = report;
+    saveDbToDisk();
+    void persistDomainRecordToSql('ami_research', report.id, report.userId, report as unknown as Record<string, any>);
+    return report;
+  }
+
+  static deleteAmiResearch(userId: string, reportId: string): boolean {
+    const existing = memoryDb.amiResearchReports?.[reportId];
+    if (!existing || existing.userId !== userId) return false;
+    delete memoryDb.amiResearchReports[reportId];
+    saveDbToDisk();
+    void deleteDomainRecordFromSql('ami_research', reportId);
+    return true;
+  }
+
+  static listAmiWorkflows(userId: string): AmiWorkflowPlan[] {
+    return Object.values(memoryDb.amiWorkflows || {})
+      .filter((w) => w.userId === userId)
+      .sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
+  }
+
+  static saveAmiWorkflow(workflow: AmiWorkflowPlan): AmiWorkflowPlan {
+    if (!memoryDb.amiWorkflows) memoryDb.amiWorkflows = {};
+    memoryDb.amiWorkflows[workflow.id] = workflow;
+    saveDbToDisk();
+    void persistDomainRecordToSql('ami_workflow', workflow.id, workflow.userId, workflow as unknown as Record<string, any>);
+    return workflow;
+  }
+
+  static deleteAmiWorkflow(userId: string, workflowId: string): boolean {
+    const existing = memoryDb.amiWorkflows?.[workflowId];
+    if (!existing || existing.userId !== userId) return false;
+    delete memoryDb.amiWorkflows[workflowId];
+    saveDbToDisk();
+    void deleteDomainRecordFromSql('ami_workflow', workflowId);
+    return true;
   }
 }
 

@@ -105,7 +105,7 @@ export const FormattedMathText: React.FC<FormattedMathTextProps> = ({
               onClick={() => handleFormulaClick(formula)}
               title={interactiveInspect ? 'Click to inspect formula invariants & dimensional units' : undefined}
               className={`inline-block my-1.5 max-w-full overflow-x-auto text-slate-900 dark:text-slate-100 font-serif ${
-                interactiveInspect ? 'hover:opacity-85 hover:bg-[#ECE8FF] dark:hover:bg-[#1E193A] p-1 rounded-xl transition-colors cursor-pointer' : ''
+                interactiveInspect ? 'hover:bg-[#ECE8FF] dark:hover:bg-[#1E193A] p-1 rounded-xl transition-colors cursor-pointer' : ''
               }`}
               dangerouslySetInnerHTML={{ __html: html }}
             />

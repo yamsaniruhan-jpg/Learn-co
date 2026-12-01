@@ -42,18 +42,18 @@ export const Avatar: React.FC<AvatarProps> = ({
           src={safeSrc}
           alt={name}
           onError={() => setFailedSrc(safeSrc)}
-          className={`${sizeStyles[size]} rounded-full object-cover ring-2 ring-white dark:ring-slate-800 shadow-2xs`}
+          className={`${sizeStyles[size]} rounded-full object-cover border-2 border-[#FFFFFF] dark:border-[#111114]`}
         />
       ) : (
         <div
-          className={`${sizeStyles[size]} rounded-full bg-gradient-to-tr from-indigo-600 to-cyan-500 text-white font-bold flex items-center justify-center ring-2 ring-white dark:ring-slate-800 shadow-2xs`}
+          className={`${sizeStyles[size]} rounded-full bg-[#6C5CE7] dark:bg-[#1E1E26] border-2 border-[#4737C9] dark:border-[#CCFF00] text-white dark:text-[#CCFF00] font-bold flex items-center justify-center`}
         >
           {getInitials(name)}
         </div>
       )}
       {status && (
         <span
-          className={`absolute bottom-0 right-0 block h-2.5 w-2.5 rounded-full ring-2 ring-white dark:ring-slate-900 ${
+          className={`absolute bottom-0 right-0 block h-2.5 w-2.5 rounded-full border-2 border-[#FFFFFF] dark:border-[#111114] ${
             status === 'online'
               ? 'bg-emerald-500'
               : status === 'busy'

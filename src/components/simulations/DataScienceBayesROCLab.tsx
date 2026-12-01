@@ -91,26 +91,28 @@ export const DataScienceBayesROCLab: React.FC = () => {
   }, [threshold, separation]);
 
   return (
-    <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
+    <div className="bg-[#FFFFFF] dark:bg-[#111114] rounded-2xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] p-5 sm:p-6 shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028] space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b-2 border-[#ECE8FF] dark:border-[#2C2C38] pb-4">
         <div>
-          <span className="text-[11px] font-bold uppercase tracking-wider text-teal-600 dark:text-teal-400">
+          <span className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
             Data Science &amp; Statistics Virtual Lab
           </span>
-          <h2 className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100">
+          <h2 className="text-lg sm:text-xl font-extrabold text-[#191536] dark:text-[#FFFFFF]">
             Bayesian Conjugate Updater &amp; ROC Classification Threshold Lab
           </h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-xs font-medium text-[#48436E] dark:text-[#B8B8C6] mt-1">
             Visualize conjugate Beta priors collapsing toward evidence or slide decision boundaries to inspect Confusion Matrix precision/recall tradeoffs.
           </p>
         </div>
 
-        <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 self-start sm:self-auto">
+        <div className="flex items-center gap-1 p-1 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] self-start sm:self-auto">
           <button
             type="button"
             onClick={() => setLabMode('bayes')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${
-              labMode === 'bayes' ? 'bg-teal-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-300'
+            className={`min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer transition-colors ${
+              labMode === 'bayes'
+                ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B]'
+                : 'text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#FFFFFF]'
             }`}
           >
             Bayesian Beta
@@ -118,8 +120,10 @@ export const DataScienceBayesROCLab: React.FC = () => {
           <button
             type="button"
             onClick={() => setLabMode('roc')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${
-              labMode === 'roc' ? 'bg-teal-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-300'
+            className={`min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer transition-colors ${
+              labMode === 'roc'
+                ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B]'
+                : 'text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#FFFFFF]'
             }`}
           >
             ROC &amp; Confusion Matrix
@@ -130,25 +134,25 @@ export const DataScienceBayesROCLab: React.FC = () => {
       {labMode === 'bayes' ? (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="space-y-4">
-            <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3">
+            <div className="p-4 rounded-2xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-3">
               <div>
                 <div className="flex justify-between text-xs font-bold mb-1">
-                  <span>Prior α₀</span>
-                  <span className="font-mono tabular-nums text-teal-600">{alpha0}</span>
+                  <span className="text-[#191536] dark:text-[#FFFFFF]">Prior α₀</span>
+                  <span className="font-mono tabular-nums text-[#6C5CE7] dark:text-[#CCFF00]">{alpha0}</span>
                 </div>
                 <input type="range" min="1" max="15" value={alpha0} onChange={(e) => setAlpha0(Number(e.target.value))} className="w-full h-2 accent-teal-600" />
               </div>
               <div>
                 <div className="flex justify-between text-xs font-bold mb-1">
-                  <span>Prior β₀</span>
-                  <span className="font-mono tabular-nums text-teal-600">{beta0}</span>
+                  <span className="text-[#191536] dark:text-[#FFFFFF]">Prior β₀</span>
+                  <span className="font-mono tabular-nums text-[#6C5CE7] dark:text-[#CCFF00]">{beta0}</span>
                 </div>
                 <input type="range" min="1" max="15" value={beta0} onChange={(e) => setBeta0(Number(e.target.value))} className="w-full h-2 accent-teal-600" />
               </div>
               <div>
                 <div className="flex justify-between text-xs font-bold mb-1">
-                  <span>Observed Trials (N)</span>
-                  <span className="font-mono tabular-nums text-indigo-600">{trials}</span>
+                  <span className="text-[#191536] dark:text-[#FFFFFF]">Observed Trials (N)</span>
+                  <span className="font-mono tabular-nums text-[#5B4BC4] dark:text-[#A594FF]">{trials}</span>
                 </div>
                 <input
                   type="range"
@@ -166,35 +170,35 @@ export const DataScienceBayesROCLab: React.FC = () => {
               </div>
               <div>
                 <div className="flex justify-between text-xs font-bold mb-1">
-                  <span>Successes (k)</span>
-                  <span className="font-mono tabular-nums text-indigo-600">{successes}</span>
+                  <span className="text-[#191536] dark:text-[#FFFFFF]">Successes (k)</span>
+                  <span className="font-mono tabular-nums text-[#5B4BC4] dark:text-[#A594FF]">{successes}</span>
                 </div>
                 <input type="range" min="0" max={trials} value={successes} onChange={(e) => setSuccesses(Number(e.target.value))} className="w-full h-2 accent-indigo-600" />
               </div>
             </div>
 
-            <div className="p-4 rounded-2xl bg-teal-50/70 dark:bg-teal-950/30 border border-teal-200 dark:border-teal-800/60 text-xs font-mono space-y-1.5">
+            <div className="p-4 rounded-2xl bg-[#DDF7ED] dark:bg-[#0D2E23] border-2 border-[#34B88A] dark:border-[#1E6F54] text-xs font-mono space-y-1.5">
               <div className="flex justify-between">
-                <span className="text-slate-500">Posterior Beta(α, β):</span>
-                <span className="font-bold text-teal-700 dark:text-teal-300">Beta({postAlpha}, {postBeta})</span>
+                <span className="text-[#48436E] dark:text-[#B8B8C6]">Posterior Beta(α, β):</span>
+                <span className="font-extrabold text-emerald-800 dark:text-emerald-300 tabular-nums">Beta({postAlpha}, {postBeta})</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">Posterior Mean E[θ]:</span>
-                <span className="font-bold tabular-nums">{bayesSvg.postMean.toFixed(3)}</span>
+                <span className="text-[#48436E] dark:text-[#B8B8C6]">Posterior Mean E[θ]:</span>
+                <span className="font-extrabold tabular-nums text-[#191536] dark:text-[#FFFFFF]">{bayesSvg.postMean.toFixed(3)}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">95% Credible Approx:</span>
-                <span className="font-bold tabular-nums">
+                <span className="text-[#48436E] dark:text-[#B8B8C6]">95% Credible Approx:</span>
+                <span className="font-extrabold tabular-nums text-[#191536] dark:text-[#FFFFFF]">
                   [{(bayesSvg.postMean - 1.96 * bayesSvg.std).toFixed(2)}, {(bayesSvg.postMean + 1.96 * bayesSvg.std).toFixed(2)}]
                 </span>
               </div>
             </div>
           </div>
 
-          <div className="lg:col-span-2 rounded-2xl bg-slate-950 border border-slate-800 p-5 flex flex-col justify-between text-white">
+          <div className="lg:col-span-2 rounded-2xl bg-[#09090B] border-2 border-[#2C2C38] p-5 flex flex-col justify-between text-white">
             <div className="flex items-center justify-between text-xs font-mono">
               <span className="text-teal-300">Dashed: Prior Beta(α₀, β₀) · Solid: Posterior</span>
-              <span className="text-slate-400">θ ∈ [0, 1]</span>
+              <span className="text-[#9494A3]">θ ∈ [0, 1]</span>
             </div>
             <svg viewBox="0 0 460 185" className="w-full h-56 my-2">
               <line x1="35" y1="160" x2="430" y2="160" stroke="#475569" strokeWidth="1.5" />
@@ -204,12 +208,12 @@ export const DataScienceBayesROCLab: React.FC = () => {
               <text x="225" y="176" fill="#94a3b8" fontSize="10" fontFamily="monospace">0.5</text>
               <text x="415" y="176" fill="#94a3b8" fontSize="10" fontFamily="monospace">1.0</text>
             </svg>
-            <div className="border-t border-slate-800 pt-2 flex items-center justify-between text-[11px] text-slate-400">
+            <div className="border-t-2 border-[#2C2C38] pt-2 flex items-center justify-between text-[11px] text-[#B8B8C6]">
               <FormattedMathText text="$$P(\theta \mid k, N) \propto \theta^{\alpha_0 + k - 1}(1-\theta)^{\beta_0 + N - k - 1}$$" />
               <button
                 type="button"
                 onClick={() => { setAlpha0(2); setBeta0(2); setTrials(20); setSuccesses(14); }}
-                className="text-teal-300 hover:underline flex items-center gap-1 cursor-pointer"
+                className="text-[#CCFF00] hover:underline font-bold flex items-center gap-1 cursor-pointer"
               >
                 <RotateCcw className="w-3 h-3" /> Reset
               </button>
@@ -219,44 +223,44 @@ export const DataScienceBayesROCLab: React.FC = () => {
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="space-y-4">
-            <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3">
+            <div className="p-4 rounded-2xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-3">
               <div>
                 <div className="flex justify-between text-xs font-bold mb-1">
-                  <span>Decision Threshold τ</span>
-                  <span className="font-mono tabular-nums text-teal-600">{threshold.toFixed(2)}</span>
+                  <span className="text-[#191536] dark:text-[#FFFFFF]">Decision Threshold τ</span>
+                  <span className="font-mono tabular-nums text-[#6C5CE7] dark:text-[#CCFF00]">{threshold.toFixed(2)}</span>
                 </div>
                 <input type="range" min="0.1" max="0.9" step="0.05" value={threshold} onChange={(e) => setThreshold(Number(e.target.value))} className="w-full h-2 accent-teal-600" />
               </div>
               <div>
                 <div className="flex justify-between text-xs font-bold mb-1">
-                  <span>Class Separation d&apos;</span>
-                  <span className="font-mono tabular-nums text-indigo-600">{separation.toFixed(1)} σ</span>
+                  <span className="text-[#191536] dark:text-[#FFFFFF]">Class Separation d&apos;</span>
+                  <span className="font-mono tabular-nums text-[#5B4BC4] dark:text-[#A594FF]">{separation.toFixed(1)} σ</span>
                 </div>
                 <input type="range" min="0.4" max="3.2" step="0.2" value={separation} onChange={(e) => setSeparation(Number(e.target.value))} className="w-full h-2 accent-indigo-600" />
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-2 text-xs font-mono">
-              <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800">
-                <div className="text-[10px] text-slate-500">TP (Pos Correct)</div>
-                <div className="text-lg font-black tabular-nums text-emerald-700 dark:text-emerald-300">{rocStats.tp}</div>
+              <div className="p-3 rounded-xl bg-[#DDF7ED] dark:bg-[#0D2E23] border-2 border-[#34B88A] dark:border-[#1E6F54]">
+                <div className="text-[10px] font-bold text-[#48436E] dark:text-[#B8B8C6]">TP (Pos Correct)</div>
+                <div className="text-lg font-extrabold tabular-nums text-emerald-800 dark:text-emerald-300">{rocStats.tp}</div>
               </div>
-              <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800">
-                <div className="text-[10px] text-slate-500">FP (False Alarm)</div>
-                <div className="text-lg font-black tabular-nums text-rose-700 dark:text-rose-300">{rocStats.fp}</div>
+              <div className="p-3 rounded-xl bg-[#FFE0E2] dark:bg-[#361116] border-2 border-[#E86D72] dark:border-[#8F2833]">
+                <div className="text-[10px] font-bold text-[#48436E] dark:text-[#B8B8C6]">FP (False Alarm)</div>
+                <div className="text-lg font-extrabold tabular-nums text-rose-800 dark:text-rose-300">{rocStats.fp}</div>
               </div>
-              <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800">
-                <div className="text-[10px] text-slate-500">FN (Missed Pos)</div>
-                <div className="text-lg font-black tabular-nums text-amber-700 dark:text-amber-300">{rocStats.fn}</div>
+              <div className="p-3 rounded-xl bg-[#FFF0C7] dark:bg-[#2F2107] border-2 border-[#E6B84D] dark:border-[#996B15]">
+                <div className="text-[10px] font-bold text-[#48436E] dark:text-[#B8B8C6]">FN (Missed Pos)</div>
+                <div className="text-lg font-extrabold tabular-nums text-amber-800 dark:text-amber-300">{rocStats.fn}</div>
               </div>
-              <div className="p-3 rounded-xl bg-sky-50 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-800">
-                <div className="text-[10px] text-slate-500">TN (Neg Correct)</div>
-                <div className="text-lg font-black tabular-nums text-sky-700 dark:text-sky-300">{rocStats.tn}</div>
+              <div className="p-3 rounded-xl bg-[#ECE8FF] dark:bg-[#1E1E26] border-2 border-[#C8BFEB] dark:border-[#2C2C38]">
+                <div className="text-[10px] font-bold text-[#48436E] dark:text-[#B8B8C6]">TN (Neg Correct)</div>
+                <div className="text-lg font-extrabold tabular-nums text-[#5B4BC4] dark:text-[#A594FF]">{rocStats.tn}</div>
               </div>
             </div>
           </div>
 
-          <div className="lg:col-span-2 rounded-2xl bg-slate-950 border border-slate-800 p-5 flex flex-col justify-between text-white">
+          <div className="lg:col-span-2 rounded-2xl bg-[#09090B] border-2 border-[#2C2C38] p-5 flex flex-col justify-between text-white">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
               <span className="text-teal-300">ROC Curve (AUC ≈ {rocStats.aucApprox.toFixed(3)})</span>
               <span className="text-slate-300">

@@ -43,7 +43,7 @@ const SEARCH_ITEMS: SearchItem[] = [
     category: 'Subject',
     tabId: 'learn',
     context: { subjectId: 'math' },
-    icon: <Calculator className="w-4 h-4 text-indigo-500" />,
+    icon: <Calculator className="w-4 h-4 text-[#6C5CE7] dark:text-[#CCFF00]" />,
     detail: 'Derivatives, Integrals, Linear Algebra, Optimization',
   },
   {
@@ -52,7 +52,7 @@ const SEARCH_ITEMS: SearchItem[] = [
     category: 'Subject',
     tabId: 'learn',
     context: { subjectId: 'cs' },
-    icon: <Terminal className="w-4 h-4 text-amber-500" />,
+    icon: <Terminal className="w-4 h-4 text-[#D97706] dark:text-[#FCD34D]" />,
     detail: 'Gradient Descent, Transformers, Data Structures, Complexity',
   },
   {
@@ -61,7 +61,7 @@ const SEARCH_ITEMS: SearchItem[] = [
     category: 'Subject',
     tabId: 'learn',
     context: { subjectId: 'physics' },
-    icon: <Atom className="w-4 h-4 text-sky-500" />,
+    icon: <Atom className="w-4 h-4 text-[#0E4A8A] dark:text-[#93C5FD]" />,
     detail: 'Work-Energy, Thermodynamics, Electromagnetism, Quantum',
   },
   {
@@ -70,7 +70,7 @@ const SEARCH_ITEMS: SearchItem[] = [
     category: 'Subject',
     tabId: 'learn',
     context: { subjectId: 'chemistry' },
-    icon: <FlaskConical className="w-4 h-4 text-emerald-500" />,
+    icon: <FlaskConical className="w-4 h-4 text-[#0E5E40] dark:text-[#6EE7B7]" />,
     detail: 'Reaction Kinetics, SN1/SN2 Stereochemistry, Equilibrium',
   },
   {
@@ -79,7 +79,7 @@ const SEARCH_ITEMS: SearchItem[] = [
     category: 'Subject',
     tabId: 'learn',
     context: { subjectId: 'biology' },
-    icon: <Dna className="w-4 h-4 text-rose-500" />,
+    icon: <Dna className="w-4 h-4 text-[#C62828] dark:text-[#FCA5A5]" />,
     detail: 'Cellular Respiration, CRISPR Gene Editing, Signal Pathways',
   },
   {
@@ -88,7 +88,7 @@ const SEARCH_ITEMS: SearchItem[] = [
     category: 'Subject',
     tabId: 'learn',
     context: { subjectId: 'english' },
-    icon: <BookMarked className="w-4 h-4 text-purple-500" />,
+    icon: <BookMarked className="w-4 h-4 text-[#6C5CE7] dark:text-[#C4B5FD]" />,
     detail: 'Rhetoric, Syntactic Parallelism, Literary Tropes, Etymology',
   },
   {
@@ -97,7 +97,7 @@ const SEARCH_ITEMS: SearchItem[] = [
     category: 'Subject',
     tabId: 'learn',
     context: { subjectId: 'data_science' },
-    icon: <BrainCircuit className="w-4 h-4 text-cyan-500" />,
+    icon: <BrainCircuit className="w-4 h-4 text-[#0E4A8A] dark:text-[#6EE7B7]" />,
     detail: 'Statistical Inference, L1/L2 Regularization, ROC-AUC, ML Pipelines',
   },
   {
@@ -105,7 +105,7 @@ const SEARCH_ITEMS: SearchItem[] = [
     title: 'Zen Focus Timer & Focus Pulse (+XP)',
     category: 'Tool',
     tabId: 'focus',
-    icon: <Clock className="w-4 h-4 text-indigo-500" />,
+    icon: <Clock className="w-4 h-4 text-[#6C5CE7] dark:text-[#CCFF00]" />,
     detail: 'Calibrated Pomodoro sprints, binaural 40Hz audio, focus pulse XP & scratchpad',
   },
   {
@@ -113,7 +113,7 @@ const SEARCH_ITEMS: SearchItem[] = [
     title: 'User Guide & Daily Quota Limits Manual',
     category: 'Tool',
     tabId: 'user-guide',
-    icon: <BookOpen className="w-4 h-4 text-purple-500" />,
+    icon: <BookOpen className="w-4 h-4 text-[#6C5CE7] dark:text-[#CCFF00]" />,
     detail: 'Complete guide: Creator Studio (3/day), Gemini (25/day), Practice (25/day), 12 feature walkthroughs & workflows',
   },
   {
@@ -121,7 +121,7 @@ const SEARCH_ITEMS: SearchItem[] = [
     title: 'Launch 5-Question Adaptive Practice Ladder',
     category: 'Practice',
     tabId: 'practice',
-    icon: <Target className="w-4 h-4 text-indigo-600" />,
+    icon: <Target className="w-4 h-4 text-[#0E5E40] dark:text-[#6EE7B7]" />,
     detail: 'Calibrated diagnostic ladder with progressive hints & XP',
   },
   {
@@ -129,7 +129,7 @@ const SEARCH_ITEMS: SearchItem[] = [
     title: 'STEM Concept Library & Interactive Textbooks',
     category: 'Tool',
     tabId: 'concepts',
-    icon: <BookOpen className="w-4 h-4 text-indigo-500" />,
+    icon: <BookOpen className="w-4 h-4 text-[#6C5CE7] dark:text-[#C4B5FD]" />,
     detail: 'Curated textbooks, calculus derivations, algorithms, and AI synthesis documents',
   },
   {
@@ -137,7 +137,7 @@ const SEARCH_ITEMS: SearchItem[] = [
     title: 'AI Creator Studio (PDF & Notes to Flashcards/Quizzes)',
     category: 'Tool',
     tabId: 'create',
-    icon: <Sparkles className="w-4 h-4 text-amber-500" />,
+    icon: <Sparkles className="w-4 h-4 text-[#D97706] dark:text-[#FCD34D]" />,
     detail: 'Upload course notes, syllabus, or research papers',
   },
   {
@@ -145,15 +145,23 @@ const SEARCH_ITEMS: SearchItem[] = [
     title: 'Omni Socratic AI Copilot',
     category: 'Tool',
     tabId: 'copilot',
-    icon: <Sparkles className="w-4 h-4 text-purple-500" />,
+    icon: <Sparkles className="w-4 h-4 text-[#6C5CE7] dark:text-[#C4B5FD]" />,
     detail: 'Interactive first-principles tutor and step-by-step solver',
+  },
+  {
+    id: 'ami-intelligence-suite',
+    title: 'AMI Intelligence Suite (Live Voice, Agents, Research & Vault)',
+    category: 'Tool',
+    tabId: 'ami',
+    icon: <Sparkles className="w-4 h-4 text-[#6C5CE7] dark:text-[#CCFF00]" />,
+    detail: 'Live voice & webcam vision, 11 agents, web research, memory vault, workflows & scenario sim',
   },
   {
     id: 'mentor-diag',
     title: 'Personal Mentor & Ebbinghaus Retention Forecast',
     category: 'Tool',
     tabId: 'mentor',
-    icon: <Compass className="w-4 h-4 text-emerald-500" />,
+    icon: <Compass className="w-4 h-4 text-[#0E5E40] dark:text-[#6EE7B7]" />,
     detail: 'Cognitive gap analysis & weekly study prescriptions',
   },
   {
@@ -161,7 +169,7 @@ const SEARCH_ITEMS: SearchItem[] = [
     title: 'Study Timetable & Planner',
     category: 'Tool',
     tabId: 'planner',
-    icon: <Calendar className="w-4 h-4 text-blue-500" />,
+    icon: <Calendar className="w-4 h-4 text-[#0E4A8A] dark:text-[#93C5FD]" />,
     detail: 'Manage weekly study sessions and exam preparation schedule',
   },
   {
@@ -169,7 +177,7 @@ const SEARCH_ITEMS: SearchItem[] = [
     title: 'XP Economy, Streaks & Leaderboard',
     category: 'Tool',
     tabId: 'gamification',
-    icon: <Award className="w-4 h-4 text-amber-500" />,
+    icon: <Award className="w-4 h-4 text-[#D97706] dark:text-[#FCD34D]" />,
     detail: 'View tier progression, unlocked badges, and daily study streak',
   },
   {
@@ -177,7 +185,7 @@ const SEARCH_ITEMS: SearchItem[] = [
     title: 'Course Marketplace & Structured Modules',
     category: 'Tool',
     tabId: 'marketplace',
-    icon: <ShoppingBag className="w-4 h-4 text-[#6C5CE7]" />,
+    icon: <ShoppingBag className="w-4 h-4 text-[#6C5CE7] dark:text-[#CCFF00]" />,
     detail: 'Search curated courses by subject, difficulty, and rating',
   },
 ];
@@ -238,7 +246,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
       {/* Palette Container */}
       <div className="relative w-full max-w-xl bg-[#FFFFFF] dark:bg-[#111114] rounded-2xl border-2 border-[#2D2A4A] dark:border-[#3A3A4A] shadow-[0_8px_0_#0B0914] dark:shadow-[0_8px_0_#000000] overflow-hidden z-10 animate-in fade-in zoom-in-95 duration-150">
         {/* Search Input Bar */}
-        <div className="flex items-center px-4.5 py-4 border-b-2 border-[#EAE5FC] dark:border-[#24242E] gap-3">
+        <div className="flex items-center px-4 py-3.5 border-b-2 border-[#EAE5FC] dark:border-[#24242E] gap-3">
           <Search className="w-5 h-5 text-[#48436E] dark:text-[#B8B8C6] shrink-0" />
           <input
             autoFocus

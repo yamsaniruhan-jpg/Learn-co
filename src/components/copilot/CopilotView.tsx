@@ -677,7 +677,7 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
   ];
 
   return (
-    <div className="max-w-7xl mx-auto h-[calc(100vh-7.5rem)] sm:h-[calc(100vh-6.5rem)] flex bg-[#FFFFFF] dark:bg-[#111114] rounded-2xl border border-[#C8BFEB] dark:border-[#232329] shadow-sm overflow-hidden animate-in fade-in duration-200">
+    <div className="max-w-7xl mx-auto h-[calc(100vh-7.5rem)] sm:h-[calc(100vh-6.5rem)] flex bg-[#FFFFFF] dark:bg-[#111114] rounded-2xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028] overflow-hidden animate-in fade-in duration-200">
       {/* 1. Left Session Sidebar */}
       <CopilotSidebar
         conversations={conversations}
@@ -713,15 +713,15 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
       />
 
       {/* 2. Center Main Chat Canvas */}
-      <div className="flex-1 flex flex-col h-full overflow-hidden bg-[#EAE5FC] dark:bg-[#09090B]">
+      <div className="flex-1 flex flex-col h-full overflow-hidden bg-[#F7F5FF] dark:bg-[#09090B]">
         {/* Top Control Header */}
-        <div className="min-h-[56px] px-3 sm:px-4 py-1.5 border-b border-[#C8BFEB] dark:border-[#232329] bg-[#FFFFFF] dark:bg-[#111114] flex items-center justify-between gap-2 sm:gap-3 shrink-0 shadow-xs">
+        <div className="min-h-[56px] px-3 sm:px-4 py-1.5 border-b-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#FFFFFF] dark:bg-[#111114] flex items-center justify-between gap-2 sm:gap-3 shrink-0">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             {/* Mobile Sessions Toggle Button */}
             <button
               type="button"
               onClick={() => setIsMobileSidebarOpen(true)}
-              className="md:hidden min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl bg-[#F3F0FF] dark:bg-[#16161C] text-[#6C5CE7] dark:text-[#CCFF00] border border-[#C8BFEB] dark:border-[#232329] shrink-0 cursor-pointer"
+              className="md:hidden min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] text-[#6C5CE7] dark:text-[#CCFF00] border-2 border-[#C8BFEB] dark:border-[#2C2C38] shrink-0 cursor-pointer"
               title="Open Chat Sessions & Modes"
               aria-label="Open sessions"
             >
@@ -729,14 +729,14 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
             </button>
 
             {/* Sub-Tab Switcher: Live Tutoring Chat vs Session History */}
-            <div className="flex items-center bg-[#F3F0FF] dark:bg-[#16161C] p-1 rounded-xl border border-[#C8BFEB] dark:border-[#232329]">
+            <div className="flex items-center bg-[#F7F5FF] dark:bg-[#18181F] p-1 rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38]">
               <button
                 type="button"
                 onClick={() => setCopilotViewTab('chat')}
-                className={`min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+                className={`min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
                   copilotViewTab === 'chat'
-                    ? 'bg-[#FFFFFF] dark:bg-[#111114] text-[#6C5CE7] dark:text-[#CCFF00] shadow-xs'
-                    : 'text-[#48436E] dark:text-[#9E9EA9] hover:text-[#191536] dark:hover:text-[#F4F4F6]'
+                    ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B]'
+                    : 'text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#FFFFFF]'
                 }`}
               >
                 <Bot className="w-3.5 h-3.5" />
@@ -745,10 +745,10 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
               <button
                 type="button"
                 onClick={() => setCopilotViewTab('history')}
-                className={`min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+                className={`min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap tabular-nums ${
                   copilotViewTab === 'history'
-                    ? 'bg-[#FFFFFF] dark:bg-[#111114] text-[#6C5CE7] dark:text-[#CCFF00] shadow-xs'
-                    : 'text-[#48436E] dark:text-[#9E9EA9] hover:text-[#191536] dark:hover:text-[#F4F4F6]'
+                    ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B]'
+                    : 'text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#FFFFFF]'
                 }`}
               >
                 <Bookmark className="w-3.5 h-3.5" />
@@ -757,7 +757,7 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
             </div>
 
             <div className="hidden sm:flex items-center gap-1.5 min-w-0">
-              <h2 className="text-xs sm:text-sm font-bold text-[#191536] dark:text-[#F4F4F6] truncate">
+              <h2 className="text-xs sm:text-sm font-bold text-[#191536] dark:text-[#FFFFFF] truncate">
                 {activeConversation?.title || 'Ask a Doubt'}
               </h2>
             </div>
@@ -765,18 +765,18 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
 
           <div className="flex items-center gap-2 shrink-0">
             {/* Model Selector Dropdown */}
-            <div className="flex items-center gap-1 bg-[#F3F0FF] dark:bg-[#16161C] px-2 py-1 rounded-xl border border-[#C8BFEB] dark:border-[#232329] min-h-[44px]">
-              <Cpu className="w-3.5 h-3.5 text-[#48436E] dark:text-[#9E9EA9] ml-1 shrink-0" />
+            <div className="flex items-center gap-1 bg-[#F7F5FF] dark:bg-[#18181F] px-2 py-1 rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] min-h-[44px]">
+              <Cpu className="w-3.5 h-3.5 text-[#48436E] dark:text-[#B8B8C6] ml-1 shrink-0" />
               <select
                 value={selectedModel}
                 onChange={(e) => setSelectedModel(e.target.value)}
                 aria-label="Select AI model"
-                className="bg-transparent text-xs font-semibold text-[#191536] dark:text-[#F4F4F6] outline-hidden pr-2 cursor-pointer"
+                className="bg-transparent text-xs font-semibold text-[#191536] dark:text-[#FFFFFF] outline-hidden pr-2 cursor-pointer"
               >
-                <option value="gemini-2.5-flash" className="dark:bg-[#16161C]">Gemini 2.5 Flash (Recommended)</option>
-                <option value="gemini-2.5-pro" className="dark:bg-[#16161C]">Gemini 2.5 Pro (Deep Reasoning)</option>
-                <option value="gemini-flash-latest" className="dark:bg-[#16161C]">Gemini Flash Latest</option>
-                <option value="gemini-2.5-flash-lite" className="dark:bg-[#16161C]">Gemini 2.5 Flash-Lite</option>
+                <option value="gemini-2.5-flash" className="dark:bg-[#18181F]">Gemini 2.5 Flash (Recommended)</option>
+                <option value="gemini-2.5-pro" className="dark:bg-[#18181F]">Gemini 2.5 Pro (Deep Reasoning)</option>
+                <option value="gemini-flash-latest" className="dark:bg-[#18181F]">Gemini Flash Latest</option>
+                <option value="gemini-2.5-flash-lite" className="dark:bg-[#18181F]">Gemini 2.5 Flash-Lite</option>
               </select>
             </div>
 
@@ -786,7 +786,7 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
               onClick={handleClearConversation}
               title="Clear message history in active session"
               aria-label="Clear conversation"
-              className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-[#48436E] dark:text-[#9E9EA9] hover:text-[#F25F5C] hover:bg-[#F3F0FF] dark:hover:bg-[#16161C] transition-colors cursor-pointer"
+              className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-[#48436E] dark:text-[#B8B8C6] hover:text-rose-600 dark:hover:text-rose-400 hover:bg-[#FFE0E2] dark:hover:bg-[#361116] transition-colors cursor-pointer"
             >
               <Trash2 className="w-4 h-4" />
             </button>
@@ -796,10 +796,10 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
               type="button"
               onClick={() => setIsContextDrawerOpen((prev) => !prev)}
               aria-label="Toggle study context"
-              className={`min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl transition-all cursor-pointer ${
+              className={`min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border-2 transition-colors cursor-pointer ${
                 isContextDrawerOpen
-                  ? 'bg-[#EAE5FC] dark:bg-[#16161C] text-[#6C5CE7] dark:text-[#CCFF00]'
-                  : 'text-[#48436E] dark:text-[#9E9EA9] hover:bg-[#F3F0FF] dark:hover:bg-[#16161C]'
+                  ? 'bg-[#ECE8FF] dark:bg-[#1E1E26] border-[#6C5CE7] dark:border-[#CCFF00] text-[#6C5CE7] dark:text-[#CCFF00]'
+                  : 'border-transparent text-[#48436E] dark:text-[#B8B8C6] hover:bg-[#F7F5FF] dark:hover:bg-[#18181F]'
               }`}
               title="Toggle Study Context & Knowledge Matrix"
             >
@@ -812,10 +812,10 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
         {statusNotice && (
           <div
             role={statusNotice.type === 'error' ? 'alert' : 'status'}
-            className={`px-4 py-2.5 border-b flex flex-wrap items-center justify-between gap-2 text-xs shrink-0 ${
+            className={`px-4 py-2.5 border-b-2 flex flex-wrap items-center justify-between gap-2 text-xs shrink-0 ${
               statusNotice.type === 'error'
-                ? 'bg-rose-50 dark:bg-[#361116] border-rose-200 dark:border-rose-900 text-rose-800 dark:text-rose-200'
-                : 'bg-emerald-50 dark:bg-[#0D2E23] border-emerald-200 dark:border-emerald-900 text-emerald-800 dark:text-emerald-200'
+                ? 'bg-[#FFE0E2] dark:bg-[#361116] border-[#E86D72] dark:border-[#8F2833] text-rose-800 dark:text-rose-300'
+                : 'bg-[#DDF7ED] dark:bg-[#0D2E23] border-[#34B88A] dark:border-[#1E6F54] text-emerald-800 dark:text-emerald-300'
             }`}
           >
             <div className="flex items-center gap-2 min-w-0 flex-1">
@@ -839,7 +839,7 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
               )}
               <button
                 onClick={() => setStatusNotice(null)}
-                className="p-1 rounded hover:bg-[#EAE5FC] dark:hover:bg-[#24242E] shrink-0 cursor-pointer"
+                className="p-1 rounded-lg hover:bg-[#ECE8FF] dark:hover:bg-[#2C2C38] shrink-0 cursor-pointer"
                 aria-label="Dismiss notice"
               >
                 <X className="w-3.5 h-3.5" />
@@ -850,11 +850,11 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
 
         {/* Active Study Context Banner if present */}
         {activeContextNote && (
-          <div className="px-4 py-2 bg-[#F3F0FF] dark:bg-[#16161C] border-b border-[#C8BFEB] dark:border-[#232329] flex items-center justify-between text-xs text-[#191536] dark:text-[#E2DEFF] shrink-0">
+          <div className="px-4 py-2 bg-[#ECE8FF] dark:bg-[#1E1E26] border-b-2 border-[#C8BFEB] dark:border-[#2C2C38] flex items-center justify-between text-xs text-[#191536] dark:text-[#FFFFFF] shrink-0">
             <div className="flex items-center gap-2 truncate">
-              <Info className="w-4 h-4 text-[#6C5CE7] dark:text-[#A594FF] shrink-0" />
+              <Info className="w-4 h-4 text-[#6C5CE7] dark:text-[#CCFF00] shrink-0" />
               <span className="font-semibold">Active Context:</span>
-              <span className="truncate opacity-90">{activeContextNote}</span>
+              <span className="truncate text-[#48436E] dark:text-[#B8B8C6]">{activeContextNote}</span>
             </div>
             <button
               onClick={() => setActiveContextNote('')}
@@ -869,14 +869,14 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
         {copilotViewTab === 'history' ? (
           <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
             {/* History Control Card */}
-            <div className="p-4 sm:p-6 rounded-2xl bg-white dark:bg-[#111114] border border-[#C8BFEB] dark:border-[#232329] shadow-xs space-y-4">
+            <div className="p-4 sm:p-6 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028] space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                  <h3 className="text-base sm:text-lg font-bold text-[#191536] dark:text-white flex items-center gap-2">
-                    <Bookmark className="w-5 h-5 text-[#6C5CE7] dark:text-[#A594FF]" />
+                  <h3 className="text-base sm:text-lg font-extrabold text-[#191536] dark:text-[#FFFFFF] flex items-center gap-2">
+                    <Bookmark className="w-5 h-5 text-[#6C5CE7] dark:text-[#CCFF00]" />
                     <span>Tutoring Session History & Saved Archives</span>
                   </h3>
-                  <p className="text-xs text-[#48436E] dark:text-[#9E9EA9] mt-1">
+                  <p className="text-xs font-medium text-[#48436E] dark:text-[#B8B8C6] mt-1">
                     Review past Socratic dialogues, save and export complete transcripts, or purge history.
                   </p>
                 </div>
@@ -884,7 +884,7 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
                   <button
                     onClick={handleExportHistory}
                     disabled={conversations.length === 0}
-                    className="px-3.5 py-2 rounded-xl bg-[#F3F0FF] dark:bg-[#16161C] hover:bg-[#EDE9FE] dark:hover:bg-[#1C1A2E] border border-[#C8BFEB] dark:border-[#232329] text-[#6C5CE7] dark:text-[#C5BAFF] text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-50"
+                    className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] hover:bg-[#ECE8FF] dark:hover:bg-[#1E1E26] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-[#6C5CE7] dark:text-[#C5BAFF] text-xs font-extrabold flex items-center gap-1.5 transition-colors cursor-pointer disabled:bg-[#ECE8FF] dark:disabled:bg-[#18181F] disabled:text-[#5F5A88] dark:disabled:text-[#9494A3] disabled:border-[#C8BFEB] dark:disabled:border-[#2C2C38] disabled:cursor-not-allowed"
                     title="Save & Download All History as JSON"
                   >
                     <FileText className="w-4 h-4" />
@@ -893,7 +893,7 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
                   <button
                     onClick={handleDeleteAllHistory}
                     disabled={conversations.length === 0}
-                    className="px-3.5 py-2 rounded-xl bg-rose-50 dark:bg-[#361116] hover:bg-rose-100 dark:hover:bg-rose-900 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-50"
+                    className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#FFE0E2] dark:bg-[#361116] hover:bg-[#FECDD3] dark:hover:bg-[#4A171E] border-2 border-[#E86D72] dark:border-[#8F2833] text-rose-800 dark:text-rose-300 text-xs font-extrabold flex items-center gap-1.5 transition-colors cursor-pointer disabled:bg-[#ECE8FF] dark:disabled:bg-[#18181F] disabled:text-[#5F5A88] dark:disabled:text-[#9494A3] disabled:border-[#C8BFEB] dark:disabled:border-[#2C2C38] disabled:cursor-not-allowed"
                     title="Permanently Delete All History"
                   >
                     <Trash2 className="w-4 h-4" />
@@ -912,7 +912,7 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
                     CopilotClient.listConversations(e.target.value).then(setConversations);
                   }}
                   placeholder="Filter saved sessions by title or keyword..."
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3F0FF] dark:bg-[#16161C] border border-[#C8BFEB] dark:border-[#232329] text-xs text-[#191536] dark:text-white placeholder:text-[#48436E] focus:outline-hidden focus:border-[#6C5CE7]"
+                  className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-xs font-bold text-[#191536] dark:text-[#FFFFFF] placeholder:text-[#5F5A88] dark:placeholder:text-[#9494A3] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
                 />
               </div>
             </div>
@@ -934,38 +934,38 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
                 {conversations.map((conv) => (
                   <div
                     key={conv.id}
-                    className={`p-4 rounded-xl border transition-all space-y-3 ${
+                    className={`p-4 rounded-2xl border-2 transition-colors space-y-3 ${
                       activeConversationId === conv.id
-                        ? 'bg-[#F3F0FF] dark:bg-[#16161C] border-[#6C5CE7] shadow-xs'
-                        : 'bg-white dark:bg-[#111114] border-[#C8BFEB] dark:border-[#232329] hover:border-[#6C5CE7]'
+                        ? 'bg-[#ECE8FF] dark:bg-[#1E1E26] border-[#6C5CE7] dark:border-[#CCFF00] shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028]'
+                        : 'bg-[#FFFFFF] dark:bg-[#111114] border-[#C8BFEB] dark:border-[#2C2C38] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028]'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="space-y-1 min-w-0">
-                        <h4 className="text-xs sm:text-sm font-bold text-[#191536] dark:text-white truncate">
+                        <h4 className="text-xs sm:text-sm font-extrabold text-[#191536] dark:text-[#FFFFFF] truncate">
                           {conv.title}
                         </h4>
-                        <div className="flex items-center gap-2 text-[10px] text-[#48436E] dark:text-[#9E9EA9]">
+                        <div className="flex flex-wrap items-center gap-2 text-[10px] font-semibold text-[#48436E] dark:text-[#B8B8C6] tabular-nums">
                           <span>{new Date(conv.updatedAt).toLocaleDateString()}</span>
                           <span>•</span>
-                          <span className="capitalize text-[#6C5CE7] dark:text-[#A594FF] font-semibold">
+                          <span className="capitalize text-[#6C5CE7] dark:text-[#A594FF] font-bold">
                             {conv.mode ? conv.mode.replace('_', ' ') : 'Socratic'}
                           </span>
                           <span>•</span>
-                          <span className="uppercase text-[#6C5CE7] dark:text-[#CCFF00] font-semibold">
+                          <span className="uppercase text-[#6C5CE7] dark:text-[#CCFF00] font-bold">
                             {conv.learnerLevel || 'Intermediate'}
                           </span>
                         </div>
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between pt-2 border-t border-[#C8BFEB] dark:border-[#232329] text-xs">
+                    <div className="flex items-center justify-between pt-2.5 border-t-2 border-[#ECE8FF] dark:border-[#2C2C38] text-xs gap-2">
                       <button
                         onClick={() => {
                           selectConversation(conv.id);
                           setCopilotViewTab('chat');
                         }}
-                        className="px-3 py-1.5 rounded-lg bg-[#6C5CE7] text-white font-bold hover:bg-[#5B4BD6] text-xs cursor-pointer flex items-center gap-1 shadow-2xs"
+                        className="min-h-[40px] px-3 py-1.5 rounded-lg bg-[#6C5CE7] hover:bg-[#5B4BC4] dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] text-white dark:text-[#09090B] border-2 border-[#4737C9] dark:border-[#99BF00] font-extrabold text-xs cursor-pointer flex items-center gap-1 transition-colors"
                       >
                         <span>Open in Chat</span>
                         <ChevronRight className="w-3.5 h-3.5" />
@@ -974,7 +974,7 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
                       <div className="flex items-center gap-1">
                         <button
                           onClick={() => handleExportSingleSession(conv)}
-                          className="px-2.5 py-1 rounded-lg text-[#48436E] dark:text-[#D4D2E8] hover:text-[#6C5CE7] hover:bg-[#F3F0FF] dark:hover:bg-[#16161C] text-[11px] font-semibold flex items-center gap-1 transition-colors cursor-pointer"
+                          className="min-h-[40px] px-2.5 py-1 rounded-lg border-2 border-transparent hover:border-[#C8BFEB] dark:hover:border-[#2C2C38] text-[#48436E] dark:text-[#D4D2E8] hover:text-[#6C5CE7] dark:hover:text-[#CCFF00] hover:bg-[#F7F5FF] dark:hover:bg-[#18181F] text-[11px] font-bold flex items-center gap-1 transition-colors cursor-pointer"
                           title="Save this session transcript as Markdown"
                         >
                           <FileText className="w-3.5 h-3.5" />
@@ -982,7 +982,7 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
                         </button>
                         <button
                           onClick={() => handleDeleteConversation(conv.id)}
-                          className="p-1.5 rounded-lg text-[#48436E] hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950 transition-colors cursor-pointer"
+                          className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg border-2 border-transparent hover:border-[#E86D72] dark:hover:border-[#8F2833] text-[#48436E] dark:text-[#B8B8C6] hover:text-rose-700 dark:hover:text-rose-300 hover:bg-[#FFE0E2] dark:hover:bg-[#361116] transition-colors cursor-pointer"
                           title="Delete this session"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -1045,11 +1045,11 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
               {/* Active Live Streaming Item */}
               {isStreaming && (
                 <div className="flex gap-3 max-w-4xl mr-auto animate-in fade-in">
-                  <div className="w-8 h-8 rounded-xl bg-[#6C5CE7] text-white flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">
+                  <div className="w-8 h-8 rounded-xl bg-[#6C5CE7] border-2 border-[#4737C9] text-white flex items-center justify-center font-extrabold text-xs shrink-0 mt-0.5">
                     <Sparkles className="w-4 h-4 animate-spin" />
                   </div>
                   <div className="space-y-2 flex-1 max-w-[92%]">
-                    <div className="flex items-center justify-between text-[11px] text-[#6C5CE7] dark:text-[#CCFF00] font-semibold px-1">
+                    <div className="flex items-center justify-between text-[11px] text-[#6C5CE7] dark:text-[#CCFF00] font-bold px-1">
                       <span>
                         {isReconnecting
                           ? 'Connection dropped — recovering response...'
@@ -1060,14 +1060,14 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
                       <button
                         type="button"
                         onClick={handleStopStreaming}
-                        className="min-h-[36px] flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-950 text-rose-700 dark:text-rose-300 text-[11px] font-bold hover:bg-rose-100 cursor-pointer"
+                        className="min-h-[36px] flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#FFE0E2] dark:bg-[#361116] border-2 border-[#E86D72] dark:border-[#8F2833] text-rose-800 dark:text-rose-300 text-[11px] font-extrabold hover:bg-[#FECDD3] dark:hover:bg-[#4A171E] cursor-pointer transition-colors"
                       >
                         <Square className="w-3 h-3 fill-current" />
                         <span>Stop</span>
                       </button>
                     </div>
 
-                    <div className="p-4 rounded-2xl bg-[#FFFFFF] dark:bg-[#16161C] text-[#191536] dark:text-[#F4F4F6] rounded-tl-xs border border-[#C8BFEB] dark:border-[#232329]">
+                    <div className="p-4 rounded-2xl bg-[#FFFFFF] dark:bg-[#18181F] text-[#191536] dark:text-[#FFFFFF] rounded-tl-xs border-2 border-[#C8BFEB] dark:border-[#2C2C38]">
                       {streamingContent ? (
                         <div className="prose prose-sm dark:prose-invert max-w-none text-xs sm:text-sm space-y-2 whitespace-pre-wrap leading-relaxed">
                           <FormattedMathText text={streamingContent} preferNormalText />
@@ -1089,10 +1089,10 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
                 type="button"
                 aria-pressed={hintFirst}
                 onClick={() => setHintFirst((prev) => !prev)}
-                className={`min-h-[44px] px-3 py-1.5 rounded-xl border text-xs font-bold whitespace-nowrap transition-colors shrink-0 cursor-pointer flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C5CE7] ${
+                className={`min-h-[44px] px-3 py-1.5 rounded-xl border-2 text-xs font-extrabold whitespace-nowrap transition-colors shrink-0 cursor-pointer flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C5CE7] dark:focus-visible:ring-[#CCFF00] ${
                   hintFirst
-                    ? 'bg-amber-100 dark:bg-[#2F2107] border-amber-400 dark:border-amber-600 text-amber-950 dark:text-amber-200'
-                    : 'bg-[#FFFFFF] dark:bg-[#16161C] border-[#C8BFEB] dark:border-[#232329] text-[#191536] dark:text-[#F4F4F6] hover:border-[#6C5CE7]'
+                    ? 'bg-[#FFF0C7] dark:bg-[#2F2107] border-[#E6B84D] dark:border-[#996B15] text-amber-800 dark:text-amber-300'
+                    : 'bg-[#FFFFFF] dark:bg-[#18181F] border-[#C8BFEB] dark:border-[#2C2C38] text-[#191536] dark:text-[#FFFFFF] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00]'
                 }`}
               >
                 <Lightbulb className="w-3.5 h-3.5" />
@@ -1101,40 +1101,40 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
               <button
                 type="button"
                 onClick={() => setInputPrompt('Why does SN2 inversion require backside nucleophilic attack?')}
-                className="min-h-[44px] px-3 py-1.5 rounded-xl bg-[#EAE5FC] dark:bg-[#16161C] hover:bg-[#E3DFF5] dark:hover:bg-[#232329] border border-[#C8BFEB] dark:border-[#232329] text-[#5B4BC4] dark:text-[#C2BAFF] text-xs font-semibold whitespace-nowrap transition-colors shrink-0 cursor-pointer"
+                className="min-h-[44px] px-3 py-1.5 rounded-xl bg-[#ECE8FF] dark:bg-[#18181F] hover:bg-[#DDD6FE] dark:hover:bg-[#1E1E26] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-[#5B4BC4] dark:text-[#C2BAFF] text-xs font-bold whitespace-nowrap transition-colors shrink-0 cursor-pointer"
               >
                 SN2 inversion
               </button>
               <button
                 type="button"
                 onClick={() => setInputPrompt('Check extrema when f\'(c) = 0 and f\'\'(c) = 0.')}
-                className="min-h-[44px] px-3 py-1.5 rounded-xl bg-[#EAE5FC] dark:bg-[#16161C] hover:bg-[#E3DFF5] dark:hover:bg-[#232329] border border-[#C8BFEB] dark:border-[#232329] text-[#5B4BC4] dark:text-[#C2BAFF] text-xs font-semibold whitespace-nowrap transition-colors shrink-0 cursor-pointer"
+                className="min-h-[44px] px-3 py-1.5 rounded-xl bg-[#ECE8FF] dark:bg-[#18181F] hover:bg-[#DDD6FE] dark:hover:bg-[#1E1E26] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-[#5B4BC4] dark:text-[#C2BAFF] text-xs font-bold whitespace-nowrap transition-colors shrink-0 cursor-pointer"
               >
                 Extrema test
               </button>
               <button
                 type="button"
                 onClick={() => setInputPrompt('Derive the gradient descent step-size limit.')}
-                className="min-h-[44px] px-3 py-1.5 rounded-xl bg-[#EAE5FC] dark:bg-[#16161C] hover:bg-[#E3DFF5] dark:hover:bg-[#232329] border border-[#C8BFEB] dark:border-[#232329] text-[#5B4BC4] dark:text-[#C2BAFF] text-xs font-semibold whitespace-nowrap transition-colors shrink-0 cursor-pointer"
+                className="min-h-[44px] px-3 py-1.5 rounded-xl bg-[#ECE8FF] dark:bg-[#18181F] hover:bg-[#DDD6FE] dark:hover:bg-[#1E1E26] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-[#5B4BC4] dark:text-[#C2BAFF] text-xs font-bold whitespace-nowrap transition-colors shrink-0 cursor-pointer"
               >
                 Gradient descent
               </button>
             </div>
 
             {/* Bottom Input Prompt Bar */}
-            <div className="p-3 sm:p-4 bg-[#FFFFFF] dark:bg-[#111114] border-t border-[#C8BFEB] dark:border-[#232329] shrink-0 space-y-2">
+            <div className="p-3 sm:p-4 bg-[#FFFFFF] dark:bg-[#111114] border-t-2 border-[#C8BFEB] dark:border-[#2C2C38] shrink-0 space-y-2">
               {attachedImage && (
-                <div className="flex items-center gap-3 p-2 rounded-xl bg-[#F3F0FF] dark:bg-[#16161C] border border-[#C8BFEB] dark:border-[#232329]">
+                <div className="flex items-center gap-3 p-2 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38]">
                   <img
                     src={attachedImage.previewUrl}
                     alt="Question preview"
-                    className="w-12 h-12 rounded-lg object-cover border border-[#C8BFEB] dark:border-[#232329]"
+                    className="w-12 h-12 rounded-lg object-cover border-2 border-[#C8BFEB] dark:border-[#2C2C38]"
                   />
                   <div className="flex-1 min-w-0">
-                    <p className="text-xs font-semibold text-[#191536] dark:text-[#F4F4F6] truncate">
+                    <p className="text-xs font-bold text-[#191536] dark:text-[#FFFFFF] truncate">
                       {attachedImage.attachment.name || 'Question photo attached'}
                     </p>
-                    <p className="text-[11px] text-[#48436E] dark:text-[#9E9EA9]">
+                    <p className="text-[11px] font-medium text-[#48436E] dark:text-[#B8B8C6] tabular-nums">
                       Ready to analyze ({photoRemaining}/{DAILY_COPILOT_PHOTO_LIMIT} photos remaining today)
                     </p>
                   </div>
@@ -1142,7 +1142,7 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
                     type="button"
                     onClick={() => setAttachedImage(null)}
                     aria-label="Remove attached photo"
-                    className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-rose-600 hover:bg-rose-50 dark:hover:bg-[#361116] cursor-pointer"
+                    className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-rose-700 dark:text-rose-300 hover:bg-[#FFE0E2] dark:hover:bg-[#361116] cursor-pointer"
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -1154,7 +1154,7 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
                   e.preventDefault();
                   handleSendMessage();
                 }}
-                className="relative flex items-center gap-1.5 bg-[#F3F0FF] dark:bg-[#16161C] rounded-2xl border border-[#C8BFEB] dark:border-[#232329] focus-within:border-[#6C5CE7] dark:focus-within:border-[#CCFF00] focus-within:ring-2 focus-within:ring-[#6C5CE7] transition-all p-1.5"
+                className="relative flex items-center gap-1.5 bg-[#F7F5FF] dark:bg-[#18181F] rounded-2xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] focus-within:border-[#6C5CE7] dark:focus-within:border-[#CCFF00] transition-colors p-1.5"
               >
                 <input
                   ref={fileInputRef}
@@ -1172,10 +1172,10 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
                   onClick={() => fileInputRef.current?.click()}
                   title={`Attach photo or screenshot (${photoRemaining}/${DAILY_COPILOT_PHOTO_LIMIT} left today)`}
                   aria-label="Upload photo of a question"
-                  className="min-h-[44px] min-w-[44px] relative flex items-center justify-center rounded-xl text-[#48436E] dark:text-[#9E9EA9] hover:text-[#6C5CE7] dark:hover:text-[#CCFF00] hover:bg-white dark:hover:bg-[#111114] transition-colors shrink-0 cursor-pointer"
+                  className="min-h-[44px] min-w-[44px] relative flex items-center justify-center rounded-xl text-[#48436E] dark:text-[#B8B8C6] hover:text-[#6C5CE7] dark:hover:text-[#CCFF00] hover:bg-[#FFFFFF] dark:hover:bg-[#111114] border-2 border-transparent hover:border-[#C8BFEB] dark:hover:border-[#2C2C38] transition-colors shrink-0 cursor-pointer"
                 >
                   <ImagePlus className="w-5 h-5" />
-                  <span className="absolute -top-1 -right-1 bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B] text-[9px] font-bold px-1 rounded-full">
+                  <span className="absolute -top-1 -right-1 bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B] border-2 border-[#FFFFFF] dark:border-[#111114] text-[9px] font-extrabold px-1.5 rounded-lg tabular-nums">
                     {photoRemaining}
                   </span>
                 </button>
@@ -1206,7 +1206,7 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
                       ? 'Ask a doubt or paste a screenshot (Hint-First ON)...'
                       : 'Ask a doubt, type an equation, or paste a screenshot...'
                   }
-                  className="flex-1 bg-transparent px-2 py-2.5 text-xs sm:text-sm text-[#191536] dark:text-[#F4F4F6] placeholder:text-[#48436E] focus:outline-none resize-none max-h-32"
+                  className="flex-1 bg-transparent px-2 py-2.5 text-xs sm:text-sm font-medium text-[#191536] dark:text-[#FFFFFF] placeholder:text-[#5F5A88] dark:placeholder:text-[#9494A3] focus:outline-none resize-none max-h-32"
                 />
 
                 <div className="flex items-center gap-1.5 pr-1 shrink-0">
@@ -1214,7 +1214,7 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
                     <button
                       type="button"
                       onClick={handleStopStreaming}
-                      className="min-h-[44px] px-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold flex items-center gap-1 cursor-pointer"
+                      className="min-h-[44px] px-3 rounded-xl bg-rose-600 hover:bg-rose-700 border-2 border-rose-800 text-white text-xs font-extrabold flex items-center gap-1 cursor-pointer transition-colors"
                     >
                       <Square className="w-3.5 h-3.5 fill-white" />
                       <span className="hidden sm:inline">Stop</span>
@@ -1234,7 +1234,7 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
                 </div>
               </form>
 
-              <div className="flex items-center justify-between text-[11px] text-[#48436E] dark:text-[#9E9EA9] px-1">
+              <div className="flex items-center justify-between text-[11px] font-medium text-[#48436E] dark:text-[#B8B8C6] px-1 tabular-nums">
                 <span>
                   Model: {selectedModel} · Photos left today: {photoRemaining}/{DAILY_COPILOT_PHOTO_LIMIT}
                   {!AuthClient.hasSession() ? ` · Guest doubts left: ${guestDoubtsRemaining}/${GUEST_LIMITS.doubts}` : ''}
@@ -1248,60 +1248,60 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
 
       {/* 3. Right Context Drawer */}
       {isContextDrawerOpen && (
-        <aside className="w-80 border-l border-[#C8BFEB] dark:border-[#232329] bg-[#FFFFFF] dark:bg-[#111114] p-4 overflow-y-auto space-y-4 shrink-0 animate-in slide-in-from-right-4 duration-200">
-          <div className="flex items-center justify-between pb-2 border-b border-[#C8BFEB] dark:border-[#232329]">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-[#191536] dark:text-[#F4F4F6] uppercase tracking-wider">
+        <aside className="w-80 border-l-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#FFFFFF] dark:bg-[#111114] p-4 overflow-y-auto space-y-4 shrink-0 animate-in slide-in-from-right-4 duration-200">
+          <div className="flex items-center justify-between pb-2.5 border-b-2 border-[#ECE8FF] dark:border-[#2C2C38]">
+            <div className="flex items-center gap-1.5 text-xs font-extrabold text-[#191536] dark:text-[#FFFFFF] uppercase tracking-wider">
               <Brain className="w-4 h-4 text-[#6C5CE7] dark:text-[#CCFF00]" />
               <span>Learner Matrix & Context</span>
             </div>
             <button
               onClick={() => setIsContextDrawerOpen(false)}
-              className="text-xs text-[#48436E] dark:text-[#9E9EA9] hover:text-[#191536] dark:hover:text-[#F4F4F6] cursor-pointer"
+              className="text-xs font-bold text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#FFFFFF] cursor-pointer"
             >
               Close
             </button>
           </div>
 
           {/* User Gamification Card */}
-          <div className="p-3 rounded-xl bg-[#F3F0FF] dark:bg-[#16161C] border border-[#C8BFEB] dark:border-[#232329] space-y-2">
-            <span className="text-[10px] font-bold text-[#48436E] dark:text-[#9E9EA9] uppercase tracking-wider block">
+          <div className="p-3 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-2">
+            <span className="text-[10px] font-extrabold text-[#48436E] dark:text-[#B8B8C6] uppercase tracking-wider block">
               Active Scholar Profile
             </span>
-            <div className="flex items-center justify-between text-xs font-semibold text-[#191536] dark:text-[#F4F4F6]">
-              <span>{user.fullName}</span>
-              <span className="px-2 py-0.5 rounded-full bg-[#EAE5FC] dark:bg-[#111114] text-[#6C5CE7] dark:text-[#CCFF00] font-bold border border-[#C8BFEB] dark:border-[#232329]">
+            <div className="flex items-center justify-between gap-2 text-xs font-bold text-[#191536] dark:text-[#FFFFFF]">
+              <span className="truncate">{user.fullName}</span>
+              <span className="px-2 py-0.5 rounded-lg bg-[#ECE8FF] dark:bg-[#111114] text-[#6C5CE7] dark:text-[#CCFF00] font-extrabold border-2 border-[#C8BFEB] dark:border-[#2C2C38] tabular-nums whitespace-nowrap">
                 Level {user.level} ({user.xp} XP)
               </span>
             </div>
-            <div className="flex items-center justify-between text-[11px] text-[#48436E] dark:text-[#9E9EA9]">
+            <div className="flex items-center justify-between text-[11px] font-semibold text-[#48436E] dark:text-[#B8B8C6] tabular-nums">
               <span>Streak: {user.currentStreak} Days</span>
               <span>Quota: {user.dailyQuestionsSolvedToday}/{user.dailyAllowanceLimit}</span>
             </div>
           </div>
 
           {/* Active Target Exam */}
-          <div className="p-3 rounded-xl bg-[#EAE5FC] dark:bg-[#16161C] border border-[#C8BFEB] dark:border-[#232329] space-y-1 text-xs">
-            <div className="flex items-center gap-1.5 font-bold text-[#191536] dark:text-[#F4F4F6] text-[11px]">
+          <div className="p-3 rounded-xl bg-[#ECE8FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-1 text-xs">
+            <div className="flex items-center gap-1.5 font-extrabold text-[#191536] dark:text-[#FFFFFF] text-[11px]">
               <Target className="w-3.5 h-3.5 text-[#6C5CE7] dark:text-[#CCFF00]" />
               <span>Target Benchmark</span>
             </div>
-            <p className="text-[#48436E] dark:text-[#9E9EA9] text-[11px]">
+            <p className="text-[#48436E] dark:text-[#B8B8C6] text-[11px] font-medium">
               {user.targetExam || 'Advanced STEM Olympiad'}
             </p>
           </div>
 
           {/* Quick RAG Search Tool */}
           <div className="space-y-2">
-            <span className="text-[10px] font-bold text-[#48436E] dark:text-[#9E9EA9] uppercase tracking-wider block">
+            <span className="text-[10px] font-extrabold text-[#48436E] dark:text-[#B8B8C6] uppercase tracking-wider block">
               Creator Studio Notebook
             </span>
-            <div className="p-3 rounded-xl bg-[#F3F0FF] dark:bg-[#16161C] border border-[#C8BFEB] dark:border-[#232329] text-xs space-y-2">
-              <p className="text-[11px] text-[#48436E] dark:text-[#9E9EA9]">
+            <div className="p-3 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-xs space-y-2.5">
+              <p className="text-[11px] font-medium text-[#48436E] dark:text-[#B8B8C6]">
                 Copilot automatically retrieves relevant notes, flashcards, and derivations from your Creator Studio during conversations.
               </p>
               <button
                 onClick={() => onNavigateToTab && onNavigateToTab('create')}
-                className="w-full flex items-center justify-center gap-1 py-1.5 rounded-lg bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B] text-[11px] font-bold hover:opacity-90 cursor-pointer"
+                className="w-full min-h-[40px] flex items-center justify-center gap-1 py-1.5 rounded-lg bg-[#6C5CE7] hover:bg-[#5B4BC4] dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] text-white dark:text-[#09090B] border-2 border-[#4737C9] dark:border-[#99BF00] text-[11px] font-extrabold cursor-pointer transition-colors"
               >
                 <span>Open Creator Studio</span>
                 <ChevronRight className="w-3 h-3" />
@@ -1312,19 +1312,19 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
       )}
       {/* In-App Confirmation Modal */}
       {pendingConfirmAction && (
-        <div className="fixed inset-0 z-50 bg-[#16132A] dark:bg-[#09090B] flex items-center justify-center p-4 animate-in fade-in duration-150">
-          <div className="w-full max-w-sm rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border border-[#C8BFEB] dark:border-[#232329] shadow-2xl p-6 space-y-4">
+        <div className="fixed inset-0 z-50 bg-[#16132A] dark:bg-[#050507] flex items-center justify-center p-4 animate-in fade-in duration-150">
+          <div className="w-full max-w-sm rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] shadow-[0_6px_0_#C4B9EE] dark:shadow-[0_6px_0_#252530] p-6 space-y-4">
             <div className="flex items-start gap-3">
-              <div className="p-2 rounded-xl bg-rose-50 dark:bg-[#361116] text-rose-600 dark:text-rose-400 shrink-0">
+              <div className="p-2 rounded-xl bg-[#FFE0E2] dark:bg-[#361116] border-2 border-[#E86D72] dark:border-[#8F2833] text-rose-700 dark:text-rose-300 shrink-0">
                 <AlertTriangle className="w-5 h-5" />
               </div>
               <div className="space-y-1">
-                <h3 className="text-sm font-bold text-[#191536] dark:text-[#F4F4F6]">
+                <h3 className="text-sm font-extrabold text-[#191536] dark:text-[#FFFFFF]">
                   {pendingConfirmAction === 'delete_all'
                     ? 'Delete All Tutoring History?'
                     : 'Clear Session Messages?'}
                 </h3>
-                <p className="text-xs text-[#48436E] dark:text-[#9E9EA9] leading-relaxed">
+                <p className="text-xs font-medium text-[#48436E] dark:text-[#B8B8C6] leading-relaxed">
                   {pendingConfirmAction === 'delete_all'
                     ? 'This will permanently delete all saved Omni Copilot conversations and cannot be undone.'
                     : 'This will remove all messages in the current tutoring session.'}

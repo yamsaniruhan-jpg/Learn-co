@@ -62,28 +62,28 @@ export const PracticeResultsView: React.FC<PracticeResultsViewProps> = ({
   return (
     <div className="max-w-4xl mx-auto space-y-6 animate-in fade-in duration-200">
       {/* Top Banner Card */}
-      <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-indigo-950 via-slate-900 to-slate-950 border border-indigo-900/50 text-white shadow-xl">
+      <div className="p-6 sm:p-8 rounded-2xl bg-[#191536] dark:bg-[#111114] border-2 border-[#4737C9] dark:border-[#2C2C38] text-white shadow-[0_4px_0_#4737C9] dark:shadow-[0_4px_0_#202028]">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
           <div>
             <div className="flex items-center gap-2 mb-2">
-              <span className="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-indigo-500/30 text-indigo-300 border border-indigo-500/40">
+              <span className="px-2.5 py-1 rounded-lg text-xs font-bold uppercase tracking-wider bg-[#2C2366] dark:bg-[#1E1E26] text-[#D7D0FF] dark:text-[#CCFF00] border border-[#6C5CE7] dark:border-[#6A8500]">
                 Session Complete
               </span>
               {accuracy >= 80 && (
-                <span className="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center gap-1">
+                <span className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#0D2E23] text-emerald-300 border border-[#1E6F54] flex items-center gap-1">
                   <Sparkles className="w-3.5 h-3.5" /> High Mastery
                 </span>
               )}
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">Practice Performance Scorecard</h1>
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight font-display">Practice Performance Scorecard</h1>
           </div>
 
           <div className="flex items-center gap-2">
-            <div className="px-4 py-2 rounded-2xl bg-amber-500/20 border border-amber-500/30 flex items-center gap-2">
-              <Zap className="w-5 h-5 fill-current text-amber-400" />
+            <div className="px-4 py-2 rounded-xl bg-[#CCFF00] border-2 border-[#99BF00] flex items-center gap-2 text-[#09090B]">
+              <Zap className="w-5 h-5 fill-current" />
               <div>
-                <div className="text-[10px] uppercase tracking-wider text-amber-300 font-bold">XP Awarded</div>
-                <div className="text-lg font-mono font-bold text-amber-300">+{results.totalXpEarned} XP</div>
+                <div className="text-[10px] uppercase tracking-wider font-extrabold">XP Awarded</div>
+                <div className="text-lg font-mono font-black tabular-nums">+{results.totalXpEarned} XP</div>
               </div>
             </div>
           </div>
@@ -91,30 +91,30 @@ export const PracticeResultsView: React.FC<PracticeResultsViewProps> = ({
 
         {/* 4 Stat Metric Cards */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div className="p-4 rounded-2xl bg-white/5 border border-white/10">
-            <div className="text-xs text-slate-400 font-medium mb-1">Accuracy</div>
-            <div className="text-2xl font-bold font-mono text-white">{accuracy}%</div>
-            <div className="text-[11px] text-slate-400 mt-1">{results.correctCount} of {results.totalQuestions} correct</div>
+          <div className="p-4 rounded-xl bg-[#241E4A] dark:bg-[#18181F] border-2 border-[#3E3578] dark:border-[#2C2C38]">
+            <div className="text-xs text-[#C8BFEB] dark:text-[#9494A3] font-medium mb-1">Accuracy</div>
+            <div className="text-2xl font-bold font-mono text-white tabular-nums">{accuracy}%</div>
+            <div className="text-[11px] text-[#B8B0E6] dark:text-[#9494A3] mt-1 tabular-nums">{results.correctCount} of {results.totalQuestions} correct</div>
           </div>
 
-          <div className="p-4 rounded-2xl bg-white/5 border border-white/10">
-            <div className="text-xs text-slate-400 font-medium mb-1">Total Time</div>
-            <div className="text-2xl font-bold font-mono text-white">{formatTime(results.timeSpentSeconds)}</div>
-            <div className="text-[11px] text-slate-400 mt-1">Full problem ladder</div>
+          <div className="p-4 rounded-xl bg-[#241E4A] dark:bg-[#18181F] border-2 border-[#3E3578] dark:border-[#2C2C38]">
+            <div className="text-xs text-[#C8BFEB] dark:text-[#9494A3] font-medium mb-1">Total Time</div>
+            <div className="text-2xl font-bold font-mono text-white tabular-nums">{formatTime(results.timeSpentSeconds)}</div>
+            <div className="text-[11px] text-[#B8B0E6] dark:text-[#9494A3] mt-1">Full problem ladder</div>
           </div>
 
-          <div className="p-4 rounded-2xl bg-white/5 border border-white/10">
-            <div className="text-xs text-slate-400 font-medium mb-1">Pace / Question</div>
-            <div className="text-2xl font-bold font-mono text-white">{avgTimePerQuestion}s</div>
-            <div className="text-[11px] text-slate-400 mt-1">Target: &lt; 90s</div>
+          <div className="p-4 rounded-xl bg-[#241E4A] dark:bg-[#18181F] border-2 border-[#3E3578] dark:border-[#2C2C38]">
+            <div className="text-xs text-[#C8BFEB] dark:text-[#9494A3] font-medium mb-1">Pace / Question</div>
+            <div className="text-2xl font-bold font-mono text-white tabular-nums">{avgTimePerQuestion}s</div>
+            <div className="text-[11px] text-[#B8B0E6] dark:text-[#9494A3] mt-1">Target: &lt; 90s</div>
           </div>
 
-          <div className="p-4 rounded-2xl bg-white/5 border border-white/10">
-            <div className="text-xs text-slate-400 font-medium mb-1">Mistakes Logged</div>
-            <div className="text-2xl font-bold font-mono text-rose-400">
+          <div className="p-4 rounded-xl bg-[#241E4A] dark:bg-[#18181F] border-2 border-[#3E3578] dark:border-[#2C2C38]">
+            <div className="text-xs text-[#C8BFEB] dark:text-[#9494A3] font-medium mb-1">Mistakes Logged</div>
+            <div className="text-2xl font-bold font-mono text-rose-300 tabular-nums">
               {results.totalQuestions - results.correctCount}
             </div>
-            <div className="text-[11px] text-slate-400 mt-1">Sent to Mistake Notebook</div>
+            <div className="text-[11px] text-[#B8B0E6] dark:text-[#9494A3] mt-1">Sent to Mistake Notebook</div>
           </div>
         </div>
       </div>
@@ -124,7 +124,7 @@ export const PracticeResultsView: React.FC<PracticeResultsViewProps> = ({
         <div className="flex items-center gap-2">
           <button
             onClick={onRestart}
-            className="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow-md flex items-center gap-2 transition-all cursor-pointer"
+            className="px-4 py-2.5 bg-[#6C5CE7] hover:bg-[#5B4BC4] border-2 border-[#4737C9] text-white dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] dark:border-[#99BF00] dark:text-[#09090B] rounded-xl text-xs font-black flex items-center gap-2 transition-colors cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>Launch Another Ladder</span>
@@ -133,7 +133,7 @@ export const PracticeResultsView: React.FC<PracticeResultsViewProps> = ({
           {onOpenMistakeNotebook && results.totalQuestions - results.correctCount > 0 && (
             <button
               onClick={onOpenMistakeNotebook}
-              className="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-xl text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer"
+              className="px-4 py-2.5 bg-[#FFFFFF] hover:bg-[#F7F5FF] dark:bg-[#111114] dark:hover:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-[#191536] dark:text-[#FFFFFF] rounded-xl text-xs font-bold flex items-center gap-2 transition-colors cursor-pointer"
             >
               <BookmarkPlus className="w-3.5 h-3.5 text-rose-500" />
               <span>Review Mistake Notebook</span>
@@ -143,7 +143,7 @@ export const PracticeResultsView: React.FC<PracticeResultsViewProps> = ({
 
         <button
           onClick={onReturnToCurriculum}
-          className="px-4 py-2.5 text-xs text-indigo-600 dark:text-indigo-400 font-bold hover:underline flex items-center gap-1.5 cursor-pointer"
+          className="px-4 py-2.5 text-xs text-[#6C5CE7] dark:text-[#CCFF00] font-bold hover:underline flex items-center gap-1.5 cursor-pointer"
         >
           <BookOpen className="w-4 h-4" />
           <span>Return to Curriculum</span>
@@ -152,7 +152,7 @@ export const PracticeResultsView: React.FC<PracticeResultsViewProps> = ({
 
       {/* Detailed Question Reviews */}
       <div className="space-y-4">
-        <h3 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+        <h3 className="text-sm font-bold text-[#191536] dark:text-[#FFFFFF] uppercase tracking-wider tabular-nums">
           Question-by-Question Solution Analysis ({results.questionReviews.length})
         </h3>
 
@@ -161,24 +161,24 @@ export const PracticeResultsView: React.FC<PracticeResultsViewProps> = ({
           return (
             <div
               key={review.question.id}
-              className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-4"
+              className="bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] rounded-2xl p-5 space-y-4"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-3">
                   <div
-                    className={`w-7 h-7 rounded-xl flex items-center justify-center font-bold text-xs ${
+                    className={`w-7 h-7 rounded-lg flex items-center justify-center font-bold text-xs tabular-nums ${
                       review.isCorrect
-                        ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
-                        : 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300'
+                        ? 'bg-[#DDF7ED] text-emerald-800 dark:bg-[#0D2E23] dark:text-emerald-300 border border-[#34B88A] dark:border-[#1E6F54]'
+                        : 'bg-[#FFE0E2] text-rose-800 dark:bg-[#361116] dark:text-rose-300 border border-[#E86D72] dark:border-[#8F2833]'
                     }`}
                   >
                     {idx + 1}
                   </div>
                   <div>
-                    <span className="text-xs font-bold text-slate-900 dark:text-slate-100">
+                    <span className="text-xs font-bold text-[#191536] dark:text-[#FFFFFF]">
                       {review.question.topicId}
                     </span>
-                    <div className="flex items-center gap-2 text-[11px] text-slate-400">
+                    <div className="flex items-center gap-2 text-[11px] text-[#5F5A88] dark:text-[#9494A3] tabular-nums">
                       <span className="capitalize">{review.question.difficulty.replace('_', ' ')}</span>
                       <span>•</span>
                       <span>{review.timeSpent}s spent</span>
@@ -194,10 +194,10 @@ export const PracticeResultsView: React.FC<PracticeResultsViewProps> = ({
 
                 <div className="flex items-center gap-2">
                   <span
-                    className={`px-2.5 py-1 rounded-full text-[11px] font-bold flex items-center gap-1 ${
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-bold flex items-center gap-1 tabular-nums ${
                       review.isCorrect
-                        ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
-                        : 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300'
+                        ? 'bg-[#DDF7ED] text-emerald-800 dark:bg-[#0D2E23] dark:text-emerald-300'
+                        : 'bg-[#FFE0E2] text-rose-800 dark:bg-[#361116] dark:text-rose-300'
                     }`}
                   >
                     {review.isCorrect ? (
@@ -213,7 +213,7 @@ export const PracticeResultsView: React.FC<PracticeResultsViewProps> = ({
 
                   <button
                     onClick={() => toggleExpand(review.question.id)}
-                    className="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                    className="p-1.5 text-[#5F5A88] dark:text-[#9494A3] hover:text-[#191536] dark:hover:text-[#FFFFFF] rounded-lg hover:bg-[#F7F5FF] dark:hover:bg-[#18181F] cursor-pointer"
                   >
                     {isExp ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                   </button>
@@ -221,20 +221,20 @@ export const PracticeResultsView: React.FC<PracticeResultsViewProps> = ({
               </div>
 
               {/* Question Text */}
-              <div className="text-sm text-slate-800 dark:text-slate-200 font-serif leading-relaxed">
+              <div className="text-sm text-[#191536] dark:text-[#FFFFFF] font-serif leading-relaxed">
                 <FormattedMathText text={review.question.questionText} />
               </div>
 
               {/* Answers Comparison */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                 <div
-                  className={`p-3 rounded-xl border ${
+                  className={`p-3 rounded-xl border-2 ${
                     review.isCorrect
-                      ? 'bg-emerald-50/50 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-900/40 text-emerald-900 dark:text-emerald-300'
-                      : 'bg-rose-50/50 dark:bg-rose-950/20 border-rose-200 dark:border-rose-900/40 text-rose-900 dark:text-rose-300'
+                      ? 'bg-[#DDF7ED] dark:bg-[#0D2E23] border-[#34B88A] dark:border-[#1E6F54] text-emerald-950 dark:text-emerald-200'
+                      : 'bg-[#FFE0E2] dark:bg-[#361116] border-[#E86D72] dark:border-[#8F2833] text-rose-950 dark:text-rose-200'
                   }`}
                 >
-                  <span className="text-[10px] font-bold uppercase tracking-wider block mb-0.5 opacity-80">
+                  <span className="text-[10px] font-bold uppercase tracking-wider block mb-0.5">
                     Your Response
                   </span>
                   <div className="font-medium">
@@ -245,11 +245,11 @@ export const PracticeResultsView: React.FC<PracticeResultsViewProps> = ({
                   </div>
                 </div>
 
-                <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200">
-                  <span className="text-[10px] font-bold uppercase tracking-wider block mb-0.5 text-slate-500">
+                <div className="p-3 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-[#191536] dark:text-[#FFFFFF]">
+                  <span className="text-[10px] font-bold uppercase tracking-wider block mb-0.5 text-[#5F5A88] dark:text-[#9494A3]">
                     Authoritative Correct Answer
                   </span>
-                  <div className="font-semibold text-emerald-600 dark:text-emerald-400">
+                  <div className="font-semibold text-emerald-700 dark:text-emerald-400">
                     <FormattedMathText
                       text={
                         Array.isArray(review.question.correctAnswer)
@@ -264,18 +264,18 @@ export const PracticeResultsView: React.FC<PracticeResultsViewProps> = ({
 
               {/* Expanded Step-by-Step Breakdown */}
               {isExp && (
-                <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2 text-xs">
-                  <div className="font-bold text-slate-900 dark:text-white">Explanation:</div>
-                  <div className="text-slate-600 dark:text-slate-300 leading-relaxed">
+                <div className="pt-3 border-t border-[#C8BFEB] dark:border-[#2C2C38] space-y-2 text-xs">
+                  <div className="font-bold text-[#191536] dark:text-[#FFFFFF]">Explanation:</div>
+                  <div className="text-[#48436E] dark:text-[#B8B8C6] leading-relaxed">
                     <FormattedMathText text={review.question.explanation} />
                   </div>
 
                   {review.question.stepByStepSolution && (
                     <div className="space-y-1.5 pt-2">
-                      <div className="font-bold text-slate-900 dark:text-white">Step-by-Step Invariant Derivation:</div>
+                      <div className="font-bold text-[#191536] dark:text-[#FFFFFF]">Step-by-Step Invariant Derivation:</div>
                       {review.question.stepByStepSolution.map((s, sI) => (
-                        <div key={sI} className="text-slate-600 dark:text-slate-300 flex items-start gap-2">
-                          <span className="font-mono text-indigo-500 font-bold shrink-0">{sI + 1}.</span>
+                        <div key={sI} className="text-[#48436E] dark:text-[#B8B8C6] flex items-start gap-2">
+                          <span className="font-mono text-[#6C5CE7] dark:text-[#CCFF00] font-bold shrink-0 tabular-nums">{sI + 1}.</span>
                           <div className="flex-1">
                             <FormattedMathText text={s} inline />
                           </div>

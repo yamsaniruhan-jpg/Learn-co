@@ -120,9 +120,9 @@ export const RightContextPanel: React.FC<RightContextPanelProps> = ({
               {averageMastery}%
             </span>
           </div>
-          <div className="w-full bg-[#D8D0F5] dark:bg-[#2C2C38] rounded-full h-2">
+          <div className="w-full bg-[#D8D0F5] dark:bg-[#2C2C38] rounded-lg h-2">
             <div
-              className="bg-[#6C5CE7] dark:bg-[#CCFF00] h-2 rounded-full transition-all duration-300"
+              className="bg-[#6C5CE7] dark:bg-[#CCFF00] h-2 rounded-lg transition-all duration-300"
               style={{ width: `${Math.min(100, Math.max(0, averageMastery))}%` }}
             />
           </div>
@@ -147,7 +147,7 @@ export const RightContextPanel: React.FC<RightContextPanelProps> = ({
           <button
             type="submit"
             disabled={!quickQuestion.trim()}
-            className="absolute right-2 p-1 text-[#6C5CE7] dark:text-[#CCFF00] disabled:opacity-40 hover:bg-[#EAE5FC] dark:hover:bg-[#18181F] rounded-md transition-colors cursor-pointer"
+            className="absolute right-2 p-1 text-[#6C5CE7] dark:text-[#CCFF00] disabled:text-[#9A94BC] dark:disabled:text-[#555566] disabled:cursor-not-allowed hover:bg-[#EAE5FC] dark:hover:bg-[#18181F] rounded-md transition-colors cursor-pointer"
           >
             <Send className="w-3.5 h-3.5" />
           </button>

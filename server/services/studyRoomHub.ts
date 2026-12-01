@@ -732,7 +732,6 @@ class StudyRoomHubService {
     server.on('upgrade', (request, socket, head) => {
       const urlPath = (request.url || '').split('?')[0];
       if (urlPath !== '/ws/study-rooms') {
-        socket.destroy();
         return;
       }
 

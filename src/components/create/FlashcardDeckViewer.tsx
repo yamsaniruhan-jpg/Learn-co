@@ -85,12 +85,12 @@ export const FlashcardDeckViewer: React.FC<FlashcardDeckViewerProps> = ({
   return (
     <div className="space-y-6">
       {/* Header Controls */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#ECE8FF] dark:border-[#2C2C38] pb-3">
         <div className="flex items-center gap-2">
           <Badge variant="primary" size="sm">
             {cards.length} CARDS
           </Badge>
-          <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+          <span className="text-xs text-[#48436E] dark:text-[#B8B8C6] font-semibold tabular-nums">
             {masteredCount} of {cards.length} mastered
           </span>
         </div>
@@ -106,23 +106,23 @@ export const FlashcardDeckViewer: React.FC<FlashcardDeckViewerProps> = ({
             Shuffle
           </Button>
 
-          <div className="flex bg-slate-100 dark:bg-slate-800 p-0.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs">
+          <div className="flex bg-[#F7F5FF] dark:bg-[#18181F] p-1 rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-xs gap-1">
             <button
               onClick={() => setViewMode('study')}
-              className={`px-2.5 py-1 rounded-md font-semibold transition-all ${
+              className={`px-3 py-1 rounded-lg font-bold transition-colors cursor-pointer ${
                 viewMode === 'study'
-                  ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs'
-                  : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
+                  ? 'bg-[#6C5CE7] text-white dark:bg-[#CCFF00] dark:text-[#09090B]'
+                  : 'text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-white'
               }`}
             >
               Focus Deck
             </button>
             <button
               onClick={() => setViewMode('grid')}
-              className={`px-2.5 py-1 rounded-md font-semibold transition-all ${
+              className={`px-3 py-1 rounded-lg font-bold transition-colors cursor-pointer ${
                 viewMode === 'grid'
-                  ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs'
-                  : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
+                  ? 'bg-[#6C5CE7] text-white dark:bg-[#CCFF00] dark:text-[#09090B]'
+                  : 'text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-white'
               }`}
             >
               Grid View
@@ -134,9 +134,9 @@ export const FlashcardDeckViewer: React.FC<FlashcardDeckViewerProps> = ({
       {viewMode === 'study' ? (
         <div className="space-y-4">
           {/* Progress bar */}
-          <div className="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-1.5 overflow-hidden">
+          <div className="w-full bg-[#ECE8FF] dark:bg-[#18181F] border border-[#C8BFEB] dark:border-[#2C2C38] rounded-md h-2 overflow-hidden">
             <div
-              className="bg-indigo-600 dark:bg-indigo-500 h-full transition-all duration-300"
+              className="bg-[#6C5CE7] dark:bg-[#CCFF00] h-full transition-all duration-300"
               style={{ width: `${progressPercent}%` }}
             />
           </div>
@@ -144,19 +144,19 @@ export const FlashcardDeckViewer: React.FC<FlashcardDeckViewerProps> = ({
           {/* Interactive 3D-feel Flashcard Flip Container */}
           <div
             onClick={() => setIsFlipped(!isFlipped)}
-            className={`min-h-[260px] sm:min-h-[300px] p-6 sm:p-8 rounded-2xl border transition-all duration-300 cursor-pointer flex flex-col justify-between select-none relative shadow-sm hover:shadow-md ${
+            className={`min-h-[260px] sm:min-h-[300px] p-6 sm:p-8 rounded-2xl border-2 transition-colors duration-200 cursor-pointer flex flex-col justify-between select-none relative ${
               isFlipped
-                ? 'bg-gradient-to-br from-indigo-900 to-slate-900 text-white border-2 border-[#6C5CE7] shadow-[0_6px_0_#191536]'
-                : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 hover:border-indigo-400 dark:hover:border-indigo-600'
+                ? 'bg-[#191536] dark:bg-[#18181F] text-white border-[#4737C9] dark:border-[#CCFF00] shadow-[0_6px_0_#4737C9] dark:shadow-[0_6px_0_#99BF00]'
+                : 'bg-[#FFFFFF] dark:bg-[#111114] border-[#C8BFEB] dark:border-[#2C2C38] text-[#191536] dark:text-white shadow-[0_4px_0_#DDD6FE] dark:shadow-[0_4px_0_#202028] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00]'
             }`}
           >
             {/* Top Bar inside Card */}
             <div className="flex items-center justify-between text-xs font-semibold">
               <span
-                className={`px-2 py-0.5 rounded-md uppercase tracking-wider text-[10px] font-bold ${
+                className={`px-2.5 py-1 rounded-lg uppercase tracking-wider text-[10px] font-bold ${
                   isFlipped
-                    ? 'bg-[#ECE8FF] text-indigo-200 border border-[#8C7DF2]'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
+                    ? 'bg-[#26204E] dark:bg-[#111114] text-[#CCFF00] border border-[#6C5CE7] dark:border-[#2C2C38]'
+                    : 'bg-[#F7F5FF] dark:bg-[#18181F] text-[#48436E] dark:text-[#B8B8C6] border border-[#C8BFEB] dark:border-[#2C2C38]'
                 }`}
               >
                 {isFlipped ? 'Analytical Resolution' : 'Conceptual Question'}
@@ -165,12 +165,12 @@ export const FlashcardDeckViewer: React.FC<FlashcardDeckViewerProps> = ({
               <div className="flex items-center gap-2">
                 <button
                   onClick={(e) => toggleMastered(currentIndex, e)}
-                  className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold transition-all ${
+                  className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold border transition-colors cursor-pointer ${
                     currentCard.mastered
-                      ? 'bg-[#DDF7ED] text-emerald-300 border border-[#34B88A]'
+                      ? 'bg-[#DDF7ED] dark:bg-[#0D2E23] text-emerald-800 dark:text-emerald-300 border-[#34B88A] dark:border-[#1E6F54]'
                       : isFlipped
-                      ? 'bg-[#2A2452] text-[#DED9FF] hover:bg-[#5645D4]'
-                      : 'bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
+                      ? 'bg-[#26204E] text-white border-[#6C5CE7] hover:bg-[#3A3175]'
+                      : 'bg-[#F7F5FF] dark:bg-[#18181F] text-[#48436E] dark:text-[#B8B8C6] border-[#C8BFEB] dark:border-[#2C2C38] hover:text-[#191536] dark:hover:text-white'
                   }`}
                   title="Toggle mastery state"
                 >
@@ -178,7 +178,7 @@ export const FlashcardDeckViewer: React.FC<FlashcardDeckViewerProps> = ({
                   <span>{currentCard.mastered ? 'Mastered' : 'Mark Mastered'}</span>
                 </button>
 
-                <span className={`text-xs font-bold ${isFlipped ? 'text-[#B8B8C6]' : 'text-[#5F5A88] dark:text-[#9494A3]'}`}>
+                <span className={`text-xs font-bold tabular-nums ${isFlipped ? 'text-[#D6D0FF]' : 'text-[#5F5A88] dark:text-[#9494A3]'}`}>
                   {currentIndex + 1} / {cards.length}
                 </span>
               </div>
@@ -193,27 +193,27 @@ export const FlashcardDeckViewer: React.FC<FlashcardDeckViewerProps> = ({
               {/* Clean readable formula callout */}
               {currentCard.formula && (
                 <div
-                  className={`p-3 rounded-xl max-w-md mx-auto text-xs font-semibold border ${
+                  className={`p-3 rounded-xl max-w-md mx-auto text-xs font-semibold border-2 ${
                     isFlipped
-                      ? 'bg-[#1E193A] border-[#8C7DF2] text-indigo-200'
-                      : 'bg-slate-50 dark:bg-[#18181F] border-slate-200 dark:border-slate-700 text-indigo-600 dark:text-indigo-400'
+                      ? 'bg-[#26204E] dark:bg-[#111114] border-[#6C5CE7] dark:border-[#2C2C38] text-[#D6D0FF]'
+                      : 'bg-[#F7F5FF] dark:bg-[#18181F] border-[#C8BFEB] dark:border-[#2C2C38] text-[#6C5CE7] dark:text-[#CCFF00]'
                   }`}
                 >
-                  <span className={`font-extrabold mr-1.5 ${isFlipped ? 'text-[#A89CF7]' : 'text-[#48436E] dark:text-[#B8B8C6]'}`}>Formula:</span>
+                  <span className={`font-extrabold mr-1.5 ${isFlipped ? 'text-[#CCFF00]' : 'text-[#48436E] dark:text-[#B8B8C6]'}`}>Formula:</span>
                   <span>{latexToPlainText(currentCard.formula)}</span>
                 </div>
               )}
 
               {/* Hint Display */}
               {currentCard.hint && showHint && !isFlipped && (
-                <div className="p-2.5 rounded-xl bg-[#FFF0C7] border border-[#E5A93B] text-amber-700 dark:text-amber-300 text-xs max-w-md mx-auto animate-in fade-in duration-150">
+                <div className="p-2.5 rounded-xl bg-[#FFF0C7] dark:bg-[#2F2107] border-2 border-[#E6B84D] dark:border-[#996B15] text-amber-800 dark:text-amber-200 text-xs max-w-md mx-auto animate-in fade-in duration-150">
                   <strong>Hint:</strong> {latexToPlainText(currentCard.hint)}
                 </div>
               )}
             </div>
 
             {/* Bottom Footer inside Card */}
-            <div className={`flex items-center justify-between text-xs pt-2 ${isFlipped ? 'text-[#B8B8C6]' : 'text-[#48436E] dark:text-[#B8B8C6]'}`}>
+            <div className={`flex items-center justify-between text-xs pt-2 ${isFlipped ? 'text-[#D6D0FF]' : 'text-[#48436E] dark:text-[#B8B8C6]'}`}>
               <div>
                 {currentCard.hint && !isFlipped && (
                   <button
@@ -221,7 +221,7 @@ export const FlashcardDeckViewer: React.FC<FlashcardDeckViewerProps> = ({
                       e.stopPropagation();
                       setShowHint(!showHint);
                     }}
-                    className="flex items-center gap-1 text-[11px] font-semibold hover:underline text-amber-500"
+                    className="flex items-center gap-1 text-[11px] font-bold hover:underline text-amber-600 dark:text-amber-400 cursor-pointer"
                   >
                     <HelpCircle className="w-3 h-3" />
                     <span>{showHint ? 'Hide Hint' : 'Reveal Diagnostic Hint'}</span>
@@ -276,20 +276,20 @@ export const FlashcardDeckViewer: React.FC<FlashcardDeckViewerProps> = ({
                 setCurrentIndex(idx);
                 setViewMode('study');
               }}
-              className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-indigo-400 dark:hover:border-indigo-600 transition-all cursor-pointer space-y-3"
+              className="p-4 rounded-2xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#FFFFFF] dark:bg-[#111114] shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] transition-colors cursor-pointer space-y-3"
             >
               <div className="flex items-center justify-between text-xs font-semibold">
-                <span className="text-slate-400 font-mono">Card {idx + 1}</span>
+                <span className="text-[#5F5A88] dark:text-[#9494A3] font-mono tabular-nums">Card {idx + 1}</span>
                 {card.mastered && (
                   <Badge variant="success" size="sm">
                     Mastered
                   </Badge>
                 )}
               </div>
-              <p className="text-xs font-bold text-slate-800 dark:text-slate-200 line-clamp-2">
+              <p className="text-xs font-bold text-[#191536] dark:text-white line-clamp-2">
                 {latexToPlainText(card.front)}
               </p>
-              <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 border-t border-slate-100 dark:border-slate-800 pt-2">
+              <p className="text-xs text-[#48436E] dark:text-[#B8B8C6] line-clamp-2 border-t-2 border-[#ECE8FF] dark:border-[#2C2C38] pt-2">
                 {latexToPlainText(card.back)}
               </p>
             </div>

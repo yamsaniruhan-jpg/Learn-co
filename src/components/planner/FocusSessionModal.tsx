@@ -95,10 +95,10 @@ export const FocusSessionModal: React.FC<FocusSessionModalProps> = ({
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.95 }}
-          className="relative w-full max-w-xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] rounded-3xl shadow-[0_6px_0_#C4B9EE] dark:shadow-[0_6px_0_#252530] p-6 sm:p-8 text-[#191536] dark:text-[#FFFFFF] overflow-hidden"
+          className="relative w-full max-w-xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] rounded-2xl shadow-[0_6px_0_#C4B9EE] dark:shadow-[0_6px_0_#252530] p-6 sm:p-8 text-[#191536] dark:text-[#FFFFFF] overflow-hidden"
         >
           {/* Header */}
-          <div className="flex items-center justify-between pb-4 border-b border-[#C8BFEB] dark:border-[#2C2C38]">
+          <div className="flex items-center justify-between pb-4 border-b-2 border-[#C8BFEB] dark:border-[#2C2C38]">
             <div className="flex items-center gap-2.5">
               <span className="flex h-3 w-3 rounded-full bg-[#00B8A9]" />
               <div>
@@ -111,16 +111,16 @@ export const FocusSessionModal: React.FC<FocusSessionModalProps> = ({
               type="button"
               onClick={() => handleFinish(false)}
               aria-label="Close focus session"
-              className="p-2 rounded-xl text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-white hover:bg-[#F3F0FF] dark:hover:bg-[#18181F] transition-colors cursor-pointer"
+              className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl border-2 border-transparent hover:border-[#C8BFEB] dark:hover:border-[#2C2C38] text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-white hover:bg-[#F3F0FF] dark:hover:bg-[#18181F] transition-colors cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
           </div>
 
           {/* Current Task Details */}
-          <div className="my-5 p-4 rounded-2xl bg-[#F3F0FF] dark:bg-[#18181F] border border-[#C8BFEB] dark:border-[#2C2C38]">
+          <div className="my-5 p-4 rounded-2xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38]">
             <div className="flex items-center gap-2 mb-1.5">
-              <span className="px-2 py-0.5 text-xs font-bold rounded bg-[#E2DCFF] text-[#6C5CE7] dark:text-[#A598FF] border border-[#A99DF5]">
+              <span className="px-2 py-0.5 text-xs font-bold rounded-lg bg-[#E2DCFF] dark:bg-[#1E1E26] text-[#6C5CE7] dark:text-[#CCFF00] border border-[#A99DF5] dark:border-[#323240]">
                 {task?.subjectId?.toUpperCase() || 'STEM'}
               </span>
               <span className="text-xs text-[#48436E] dark:text-[#B8B8C6]">
@@ -178,10 +178,10 @@ export const FocusSessionModal: React.FC<FocusSessionModalProps> = ({
                 id="btn-toggle-focus-timer"
                 type="button"
                 onClick={() => setIsActive(!isActive)}
-                className={`min-h-[44px] flex items-center gap-2 px-6 py-2.5 rounded-xl font-bold text-sm transition-all shadow-sm cursor-pointer ${
+                className={`min-h-[44px] flex items-center gap-2 px-6 py-2.5 rounded-xl border-2 font-bold text-sm transition-all cursor-pointer ${
                   isActive
-                    ? 'bg-[#FFF0C7] text-amber-800 dark:text-amber-300 border border-[#E5A93B] hover:bg-[#FFF0C7]'
-                    : 'bg-emerald-600 text-white hover:bg-emerald-500'
+                    ? 'bg-[#FFF0C7] dark:bg-[#2A2008] text-amber-900 dark:text-amber-300 border-[#D4830D] shadow-[0_3px_0_#D4830D]'
+                    : 'bg-[#2FA87A] hover:bg-[#248A63] border-[#1C6E4E] text-white shadow-[0_3px_0_#1C6E4E]'
                 }`}
               >
                 {isActive ? (
@@ -199,7 +199,7 @@ export const FocusSessionModal: React.FC<FocusSessionModalProps> = ({
                 id="btn-reset-focus-timer"
                 type="button"
                 onClick={() => setSecondsElapsed(0)}
-                className="min-h-[44px] min-w-[44px] flex items-center justify-center p-2.5 rounded-xl bg-[#F3F0FF] dark:bg-[#18181F] border border-[#C8BFEB] dark:border-[#2C2C38] text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-white transition-colors cursor-pointer"
+                className="min-h-[44px] min-w-[44px] flex items-center justify-center p-2.5 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-white transition-colors cursor-pointer"
                 title="Reset Timer"
                 aria-label="Reset Timer"
               >
@@ -219,12 +219,12 @@ export const FocusSessionModal: React.FC<FocusSessionModalProps> = ({
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Record key derivations, invariant notes, or questions to ask mentor..."
               rows={2}
-              className="w-full px-3.5 py-2.5 text-sm bg-[#F3F0FF] dark:bg-[#18181F] border border-[#C8BFEB] dark:border-[#2C2C38] rounded-xl text-[#191536] dark:text-[#FFFFFF] placeholder-[#8E8BAF] focus:outline-none focus:ring-2 focus:ring-[#6C5CE7] resize-none"
+              className="w-full px-3.5 py-2.5 text-sm bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] rounded-xl text-[#191536] dark:text-[#FFFFFF] placeholder-[#5F5A88] dark:placeholder-[#9494A3] focus:outline-none focus:ring-2 focus:ring-[#6C5CE7] dark:focus:ring-[#CCFF00] resize-none"
             />
           </div>
 
           {/* Bottom Action Footer */}
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[#C8BFEB] dark:border-[#2C2C38]">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t-2 border-[#C8BFEB] dark:border-[#2C2C38]">
             <div className="flex items-center gap-1.5 text-xs text-[#48436E] dark:text-[#B8B8C6]">
               <Zap className="w-4 h-4 text-amber-500" />
               <span>Earn up to +50 XP upon completion</span>
@@ -236,7 +236,7 @@ export const FocusSessionModal: React.FC<FocusSessionModalProps> = ({
                 type="button"
                 onClick={() => handleFinish(false)}
                 disabled={isSubmitting}
-                className="min-h-[44px] px-4 py-2 text-xs font-bold text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-white rounded-xl transition-colors cursor-pointer"
+                className="min-h-[44px] px-4 py-2 text-xs font-bold text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-white bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] rounded-xl transition-colors disabled:bg-[#ECE8FF] dark:disabled:bg-[#18181F] disabled:text-[#5F5A88] dark:disabled:text-[#9494A3] disabled:cursor-not-allowed cursor-pointer"
               >
                 Save &amp; Pause
               </button>
@@ -245,7 +245,7 @@ export const FocusSessionModal: React.FC<FocusSessionModalProps> = ({
                 type="button"
                 onClick={() => handleFinish(true)}
                 disabled={isSubmitting}
-                className="min-h-[44px] flex items-center gap-1.5 px-5 py-2 text-xs font-bold rounded-xl bg-gradient-to-r from-[#6C5CE7] to-[#8577ED] hover:from-[#5B4BC4] hover:to-[#6C5CE7] text-white shadow-md transition-all disabled:opacity-50 cursor-pointer"
+                className="min-h-[44px] flex items-center gap-1.5 px-5 py-2 text-xs font-bold rounded-xl bg-[#6C5CE7] hover:bg-[#5B4BC4] border-2 border-[#4737C9] text-white dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] dark:border-[#99BF00] dark:text-[#09090B] shadow-[0_3px_0_#4737C9] dark:shadow-[0_3px_0_#80A300] transition-all disabled:bg-[#ECE8FF] dark:disabled:bg-[#18181F] disabled:text-[#5F5A88] dark:disabled:text-[#9494A3] disabled:border-[#C8BFEB] dark:disabled:border-[#2C2C38] disabled:shadow-none disabled:cursor-not-allowed cursor-pointer"
               >
                 {completedCelebration ? (
                   <>

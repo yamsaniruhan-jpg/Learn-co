@@ -277,12 +277,12 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 src={profile?.avatarUrl}
                 name={profile?.displayName || profile?.fullName || 'Scholar'}
                 size="xl"
-                className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl ring-4 ring-indigo-500/10 shadow-lg object-cover"
+                className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] object-cover"
               />
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="absolute inset-0 bg-slate-900/60 rounded-2xl flex flex-col items-center justify-center text-white opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer text-[10px] font-bold gap-1"
+                className="absolute inset-0 bg-[#191536] dark:bg-[#09090B] rounded-2xl flex flex-col items-center justify-center text-white opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer text-[10px] font-bold gap-1 border-2 border-[#6C5CE7] dark:border-[#CCFF00]"
                 title="Upload Profile Picture"
               >
                 <Camera className="w-5 h-5" />
@@ -302,36 +302,36 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
             <div className="space-y-1.5">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-slate-100 font-display">
+                <h1 className="text-xl sm:text-2xl font-black text-[#191536] dark:text-[#FFFFFF] font-display">
                   {profile?.displayName || profile?.fullName || 'Learn.co Scholar'}
                 </h1>
                 <Badge variant="primary" size="sm">
                   {profile?.role ? profile.role.toUpperCase() : 'STUDENT'}
                 </Badge>
-                <span className="text-[11px] font-mono text-slate-400">
+                <span className="text-[11px] font-mono text-[#5F5A88] dark:text-[#9494A3]">
                   ID: {profile?.userId || profile?.id || 'guest'}
                 </span>
               </div>
 
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-[#48436E] dark:text-[#B8B8C6]">
                 {profile?.email} • Joined {profile?.joinedDate || 'August 2026'}
               </p>
 
               {profile?.institution && (
-                <p className="text-xs text-indigo-600 dark:text-indigo-400 font-semibold">
+                <p className="text-xs text-[#6C5CE7] dark:text-[#CCFF00] font-semibold">
                   {profile.institution} • {profile.educationLevel}
                 </p>
               )}
 
               {/* Protected Attributes Note */}
-              <div className="flex items-center gap-1.5 text-[11px] text-slate-400 pt-0.5">
-                <Shield className="w-3.5 h-3.5 text-emerald-500" />
+              <div className="flex items-center gap-1.5 text-[11px] text-[#48436E] dark:text-[#B8B8C6] pt-0.5">
+                <Shield className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                 <span>Verified Server-Authoritative Profile</span>
               </div>
             </div>
           </div>
 
-          {/* Gamification Pills */}
+          {/* Gamification Indicators */}
           <div className="flex items-center gap-3 self-stretch md:self-auto justify-between md:justify-end">
             <XPIndicator xp={gamification?.xp || 0} />
             <StreakIndicator streak={gamification?.currentStreak || 0} />
@@ -339,27 +339,27 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         </div>
 
         {avatarError && (
-          <div className="mt-4 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 text-xs text-rose-700 dark:text-rose-300">
+          <div className="mt-4 p-3 rounded-xl bg-[#FFE0E2] dark:bg-[#361116] border-2 border-[#E86D72] dark:border-[#8F2833] text-xs font-semibold text-rose-800 dark:text-rose-200">
             {avatarError}
           </div>
         )}
 
         {saveSuccessMsg && (
-          <div className="mt-4 p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 text-xs text-emerald-700 dark:text-emerald-300 flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4" />
+          <div className="mt-4 p-3 rounded-xl bg-[#DDF7ED] dark:bg-[#0D2E23] border-2 border-[#34B88A] dark:border-[#1E6F54] text-xs font-semibold text-emerald-800 dark:text-emerald-200 flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 shrink-0" />
             <span>{saveSuccessMsg}</span>
           </div>
         )}
       </Card>
 
       {/* Main Tab Navigation */}
-      <div className="flex border-b border-slate-200 dark:border-slate-800 space-x-1 sm:space-x-4">
+      <div className="flex border-b-2 border-[#C8BFEB] dark:border-[#2C2C38] space-x-1 sm:space-x-3 overflow-x-auto">
         <button
           onClick={() => setActiveTab('analytics')}
-          className={`py-3 px-3 text-xs sm:text-sm font-bold border-b-2 transition-all flex items-center gap-2 cursor-pointer ${
+          className={`py-3 px-3 text-xs sm:text-sm font-bold border-b-2 transition-colors flex items-center gap-2 cursor-pointer whitespace-nowrap shrink-0 ${
             activeTab === 'analytics'
-              ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400'
-              : 'border-transparent text-slate-500 hover:text-slate-900 dark:hover:text-slate-200'
+              ? 'border-[#6C5CE7] dark:border-[#CCFF00] text-[#6C5CE7] dark:text-[#CCFF00]'
+              : 'border-transparent text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#FFFFFF]'
           }`}
         >
           <TrendingUp className="w-4 h-4" />
@@ -368,10 +368,10 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
         <button
           onClick={() => setActiveTab('settings')}
-          className={`py-3 px-3 text-xs sm:text-sm font-bold border-b-2 transition-all flex items-center gap-2 cursor-pointer ${
+          className={`py-3 px-3 text-xs sm:text-sm font-bold border-b-2 transition-colors flex items-center gap-2 cursor-pointer whitespace-nowrap shrink-0 ${
             activeTab === 'settings'
-              ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400'
-              : 'border-transparent text-slate-500 hover:text-slate-900 dark:hover:text-slate-200'
+              ? 'border-[#6C5CE7] dark:border-[#CCFF00] text-[#6C5CE7] dark:text-[#CCFF00]'
+              : 'border-transparent text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#FFFFFF]'
           }`}
         >
           <SettingsIcon className="w-4 h-4" />
@@ -380,22 +380,22 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
         <button
           onClick={() => setActiveTab('mistakes')}
-          className={`py-3 px-3 text-xs sm:text-sm font-bold border-b-2 transition-all flex items-center gap-2 cursor-pointer ${
+          className={`py-3 px-3 text-xs sm:text-sm font-bold border-b-2 transition-colors flex items-center gap-2 cursor-pointer whitespace-nowrap shrink-0 ${
             activeTab === 'mistakes'
-              ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400'
-              : 'border-transparent text-slate-500 hover:text-slate-900 dark:hover:text-slate-200'
+              ? 'border-[#6C5CE7] dark:border-[#CCFF00] text-[#6C5CE7] dark:text-[#CCFF00]'
+              : 'border-transparent text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#FFFFFF]'
           }`}
         >
           <RotateCcw className="w-4 h-4" />
-          <span>Mistake Notebook ({mistakes?.length || 0})</span>
+          <span className="tabular-nums">Mistake Notebook ({mistakes?.length || 0})</span>
         </button>
 
         <button
           onClick={() => setActiveTab('xp_trail')}
-          className={`py-3 px-3 text-xs sm:text-sm font-bold border-b-2 transition-all flex items-center gap-2 cursor-pointer ${
+          className={`py-3 px-3 text-xs sm:text-sm font-bold border-b-2 transition-colors flex items-center gap-2 cursor-pointer whitespace-nowrap shrink-0 ${
             activeTab === 'xp_trail'
-              ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400'
-              : 'border-transparent text-slate-500 hover:text-slate-900 dark:hover:text-slate-200'
+              ? 'border-[#6C5CE7] dark:border-[#CCFF00] text-[#6C5CE7] dark:text-[#CCFF00]'
+              : 'border-transparent text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#FFFFFF]'
           }`}
         >
           <Award className="w-4 h-4" />
@@ -409,70 +409,70 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           {/* Key Metrics Grid */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <Card variant="bordered" padding="md" className="space-y-1">
-              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
+              <span className="text-[11px] font-bold text-[#5F5A88] dark:text-[#9494A3] uppercase tracking-wider block">
                 Accuracy Rate
               </span>
               <div className="flex items-baseline gap-2">
-                <span className="text-2xl font-black text-indigo-600 dark:text-indigo-400">
+                <span className="text-2xl font-black text-[#6C5CE7] dark:text-[#CCFF00] tabular-nums">
                   {stats?.accuracyPercentage ?? 0}%
                 </span>
-                <span className="text-[10px] text-slate-400">
+                <span className="text-[10px] text-[#5F5A88] dark:text-[#9494A3] tabular-nums">
                   ({stats?.correctAnswers || 0}/{stats?.completedAttempts || 0} verified)
                 </span>
               </div>
-              <span className="text-[11px] text-slate-400 block pt-1">
+              <span className="text-[11px] text-[#5F5A88] dark:text-[#9494A3] block pt-1">
                 Formula: Correct / Completed × 100
               </span>
             </Card>
 
             <Card variant="bordered" padding="md" className="space-y-1">
-              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
+              <span className="text-[11px] font-bold text-[#5F5A88] dark:text-[#9494A3] uppercase tracking-wider block">
                 Total XP Earned
               </span>
               <div className="flex items-baseline gap-2">
-                <span className="text-2xl font-black text-amber-500">
+                <span className="text-2xl font-black text-amber-600 dark:text-amber-400 tabular-nums">
                   {gamification?.xp ?? 0} XP
                 </span>
-                <span className="text-[10px] text-slate-400">
+                <span className="text-[10px] text-[#5F5A88] dark:text-[#9494A3] tabular-nums">
                   Level {gamification?.level ?? 1}
                 </span>
               </div>
-              <span className="text-[11px] text-slate-400 block pt-1">
+              <span className="text-[11px] text-[#5F5A88] dark:text-[#9494A3] block pt-1 tabular-nums">
                 {levelInfo.xpRemainingToNextLevel} XP to Level {levelInfo.level + 1}
               </span>
             </Card>
 
             <Card variant="bordered" padding="md" className="space-y-1">
-              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
+              <span className="text-[11px] font-bold text-[#5F5A88] dark:text-[#9494A3] uppercase tracking-wider block">
                 Daily Streak
               </span>
               <div className="flex items-baseline gap-2">
-                <span className="text-2xl font-black text-orange-500 flex items-center gap-1">
-                  <Flame className="w-5 h-5 fill-orange-500" />
+                <span className="text-2xl font-black text-orange-600 dark:text-orange-400 flex items-center gap-1 tabular-nums">
+                  <Flame className="w-5 h-5 fill-orange-500 text-orange-500" />
                   {gamification?.currentStreak ?? 0}d
                 </span>
-                <span className="text-[10px] text-slate-400">
+                <span className="text-[10px] text-[#5F5A88] dark:text-[#9494A3] tabular-nums">
                   Max: {gamification?.longestStreak ?? 0}d
                 </span>
               </div>
-              <span className="text-[11px] text-slate-400 block pt-1">
+              <span className="text-[11px] text-[#5F5A88] dark:text-[#9494A3] block pt-1 truncate">
                 Timezone: {profile?.timezone || 'America/New_York'}
               </span>
             </Card>
 
             <Card variant="bordered" padding="md" className="space-y-1">
-              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
+              <span className="text-[11px] font-bold text-[#5F5A88] dark:text-[#9494A3] uppercase tracking-wider block">
                 Study Time This Week
               </span>
               <div className="flex items-baseline gap-2">
-                <span className="text-2xl font-black text-slate-800 dark:text-slate-200">
+                <span className="text-2xl font-black text-[#191536] dark:text-[#FFFFFF] tabular-nums">
                   {profile?.studyTimeMinutesThisWeek ?? 0}m
                 </span>
-                <span className="text-[10px] text-slate-400">
+                <span className="text-[10px] text-[#5F5A88] dark:text-[#9494A3] tabular-nums">
                   Target: {profile?.preferredStudyTimeMinutes || 30}m/d
                 </span>
               </div>
-              <span className="text-[11px] text-slate-400 block pt-1">
+              <span className="text-[11px] text-[#5F5A88] dark:text-[#9494A3] block pt-1">
                 {(profile?.studyTimeMinutesThisWeek ?? 0) > 0 ? 'On track for weekly goal' : 'Start first session today'}
               </span>
             </Card>
@@ -481,32 +481,32 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           {/* Level Progression Card */}
           <Card variant="elevated" padding="md" className="space-y-3">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-lg bg-amber-50 dark:bg-amber-950/60 text-amber-500 flex items-center justify-center font-bold text-xs">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-lg bg-[#FFF0C7] dark:bg-[#2F2107] border border-[#E6B84D] dark:border-[#996B15] text-amber-800 dark:text-amber-300 flex items-center justify-center font-black text-xs tabular-nums">
                   {levelInfo.level}
                 </div>
                 <div>
-                  <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100">
+                  <h4 className="text-xs font-bold text-[#191536] dark:text-[#FFFFFF]">
                     Scholar Progression (Level {levelInfo.level})
                   </h4>
-                  <p className="text-[11px] text-slate-400">
+                  <p className="text-[11px] text-[#5F5A88] dark:text-[#9494A3]">
                     Level Formula: <code>Level = ⌊√(XP / 25)⌋ + 1</code>
                   </p>
                 </div>
               </div>
-              <span className="text-xs font-bold text-indigo-600 dark:text-indigo-400">
+              <span className="text-xs font-bold text-[#6C5CE7] dark:text-[#CCFF00] tabular-nums">
                 {levelInfo.progressPercent}% to Level {levelInfo.level + 1}
               </span>
             </div>
 
-            <div className="w-full h-3 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+            <div className="w-full h-3 rounded-md bg-[#EAE5FC] dark:bg-[#18181F] border border-[#C8BFEB] dark:border-[#2C2C38] overflow-hidden">
               <div
-                className="h-full bg-gradient-to-r from-amber-500 to-indigo-600 rounded-full transition-all duration-500"
+                className="h-full bg-[#6C5CE7] dark:bg-[#CCFF00] transition-all duration-500"
                 style={{ width: `${levelInfo.progressPercent}%` }}
               />
             </div>
 
-            <div className="flex justify-between text-[11px] text-slate-400">
+            <div className="flex justify-between text-[11px] text-[#5F5A88] dark:text-[#9494A3] tabular-nums">
               <span>Current Level Base: {levelInfo.currentLevelMinXp} XP</span>
               <span>Next Level Unlock: {levelInfo.nextLevelMinXp} XP</span>
             </div>
@@ -515,7 +515,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           {/* Subject Mastery Performance Breakdown */}
           <Card variant="elevated" padding="lg" className="space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+              <h3 className="text-sm font-bold text-[#191536] dark:text-[#FFFFFF]">
                 Subject Accuracy & Question Distribution
               </h3>
               <Badge variant="default" size="sm">
@@ -525,13 +525,13 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
               {[
-                { name: 'Mathematics', key: 'math', color: 'indigo', icon: '📐' },
-                { name: 'Computer Science', key: 'cs', color: 'cyan', icon: '💻' },
-                { name: 'Physics', key: 'physics', color: 'purple', icon: '⚡' },
-                { name: 'Chemistry', key: 'chemistry', color: 'emerald', icon: '🧪' },
-                { name: 'Biology', key: 'biology', color: 'rose', icon: '🧬' },
-                { name: 'English', key: 'english', color: 'violet', icon: '📚' },
-                { name: 'Data Science', key: 'data_science', color: 'teal', icon: '🤖' },
+                { name: 'Mathematics', key: 'math', icon: '📐' },
+                { name: 'Computer Science', key: 'cs', icon: '💻' },
+                { name: 'Physics', key: 'physics', icon: '⚡' },
+                { name: 'Chemistry', key: 'chemistry', icon: '🧪' },
+                { name: 'Biology', key: 'biology', icon: '🧬' },
+                { name: 'English', key: 'english', icon: '📚' },
+                { name: 'Data Science', key: 'data_science', icon: '🤖' },
               ].map((sub) => {
                 const subStats = stats?.subjectBreakdown?.[sub.key as SubjectId] || {
                   attempted: 0,
@@ -541,26 +541,26 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 return (
                   <div
                     key={sub.key}
-                    className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2"
+                    className="p-3.5 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-2"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+                      <span className="text-xs font-bold text-[#191536] dark:text-[#FFFFFF] flex items-center gap-1.5">
                         <span>{sub.icon}</span>
                         <span>{sub.name}</span>
                       </span>
-                      <span className="text-xs font-black text-indigo-600 dark:text-indigo-400">
+                      <span className="text-xs font-black text-[#6C5CE7] dark:text-[#CCFF00] tabular-nums">
                         {subStats.accuracy}%
                       </span>
                     </div>
 
-                    <div className="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                    <div className="w-full h-2 rounded-sm bg-[#EAE5FC] dark:bg-[#0E0E12] overflow-hidden">
                       <div
-                        className="h-full bg-indigo-600 rounded-full"
+                        className="h-full bg-[#6C5CE7] dark:bg-[#CCFF00]"
                         style={{ width: `${subStats.accuracy}%` }}
                       />
                     </div>
 
-                    <div className="flex justify-between text-[10px] text-slate-400">
+                    <div className="flex justify-between text-[10px] text-[#5F5A88] dark:text-[#9494A3] tabular-nums">
                       <span>{subStats.correct} correct</span>
                       <span>{subStats.attempted} attempts</span>
                     </div>
@@ -590,10 +590,10 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 <button
                   key={item.id}
                   onClick={() => setSettingsSection(item.id as any)}
-                  className={`w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2.5 cursor-pointer ${
+                  className={`w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold transition-colors flex items-center gap-2.5 cursor-pointer border-2 ${
                     isSelected
-                      ? 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400'
-                      : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+                      ? 'bg-[#ECE8FF] dark:bg-[#1E1E26] border-[#6C5CE7] dark:border-[#CCFF00] text-[#6C5CE7] dark:text-[#CCFF00]'
+                      : 'border-transparent text-[#48436E] dark:text-[#B8B8C6] hover:bg-[#F7F5FF] dark:hover:bg-[#18181F]'
                   }`}
                 >
                   <Icon className="w-4 h-4 shrink-0" />
@@ -602,7 +602,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               );
             })}
 
-            <div className="pt-2 border-t border-slate-100 dark:border-slate-800 mt-2">
+            <div className="pt-2 border-t border-[#C8BFEB] dark:border-[#2C2C38] mt-2">
               <Button
                 variant="ghost"
                 size="sm"
@@ -621,32 +621,32 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 {/* SECTION: ACCOUNT & IDENTITY */}
                 {settingsSection === 'account' && (
                   <div className="space-y-4 animate-in fade-in">
-                    <div className="border-b border-slate-100 dark:border-slate-800 pb-3">
-                      <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                    <div className="border-b border-[#C8BFEB] dark:border-[#2C2C38] pb-3">
+                      <h3 className="text-sm font-bold text-[#191536] dark:text-[#FFFFFF]">
                         Personal & Account Information
                       </h3>
-                      <p className="text-xs text-slate-400">
+                      <p className="text-xs text-[#48436E] dark:text-[#B8B8C6]">
                         Update your public display identity and verified academic affiliations.
                       </p>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div className="space-y-1">
-                        <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                        <label className="text-xs font-semibold text-[#191536] dark:text-[#E2E0F0]">
                           Display Name
                         </label>
                         <input
                           type="text"
                           value={displayName}
                           onChange={(e) => setDisplayName(e.target.value)}
-                          className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100"
+                          className="w-full px-3 py-2 text-xs rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F7F5FF] dark:bg-[#18181F] text-[#191536] dark:text-[#FFFFFF] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
                         />
                       </div>
 
                       <div className="space-y-1">
-                        <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center justify-between">
+                        <label className="text-xs font-semibold text-[#191536] dark:text-[#E2E0F0] flex items-center justify-between">
                           <span>Email Address</span>
-                          <span className="text-[10px] text-slate-400 flex items-center gap-1">
+                          <span className="text-[10px] text-[#5F5A88] dark:text-[#9494A3] flex items-center gap-1">
                             <Lock className="w-2.5 h-2.5" /> Read-Only
                           </span>
                         </label>
@@ -654,12 +654,12 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                           type="email"
                           disabled
                           value={profile?.email || ''}
-                          className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/40 text-slate-500 cursor-not-allowed"
+                          className="w-full px-3 py-2 text-xs rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#EAE5FC] dark:bg-[#0E0E12] text-[#5F5A88] dark:text-[#9494A3] cursor-not-allowed"
                         />
                       </div>
 
                       <div className="space-y-1">
-                        <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                        <label className="text-xs font-semibold text-[#191536] dark:text-[#E2E0F0]">
                           Institution / Organization
                         </label>
                         <input
@@ -667,25 +667,25 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                           value={institution}
                           onChange={(e) => setInstitution(e.target.value)}
                           placeholder="e.g. Institute of Applied Sciences"
-                          className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100"
+                          className="w-full px-3 py-2 text-xs rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F7F5FF] dark:bg-[#18181F] text-[#191536] dark:text-[#FFFFFF] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
                         />
                       </div>
 
                       <div className="space-y-1">
-                        <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                        <label className="text-xs font-semibold text-[#191536] dark:text-[#E2E0F0]">
                           Timezone
                         </label>
                         <input
                           type="text"
                           value={profile?.timezone || 'America/New_York'}
                           disabled
-                          className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/40 text-slate-500 cursor-not-allowed"
+                          className="w-full px-3 py-2 text-xs rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#EAE5FC] dark:bg-[#0E0E12] text-[#5F5A88] dark:text-[#9494A3] cursor-not-allowed"
                         />
                       </div>
                     </div>
 
                     <div className="space-y-1">
-                      <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                      <label className="text-xs font-semibold text-[#191536] dark:text-[#E2E0F0]">
                         Bio & Research Focus
                       </label>
                       <textarea
@@ -693,7 +693,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                         value={bio}
                         onChange={(e) => setBio(e.target.value)}
                         placeholder="Share your learning focus or research areas..."
-                        className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100"
+                        className="w-full px-3 py-2 text-xs rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F7F5FF] dark:bg-[#18181F] text-[#191536] dark:text-[#FFFFFF] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
                       />
                     </div>
                   </div>
@@ -702,33 +702,33 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 {/* SECTION: APPEARANCE */}
                 {settingsSection === 'appearance' && (
                   <div className="space-y-4 animate-in fade-in">
-                    <div className="border-b border-slate-100 dark:border-slate-800 pb-3">
-                      <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                    <div className="border-b border-[#C8BFEB] dark:border-[#2C2C38] pb-3">
+                      <h3 className="text-sm font-bold text-[#191536] dark:text-[#FFFFFF]">
                         Appearance & Interface Theme
                       </h3>
-                      <p className="text-xs text-slate-400">
+                      <p className="text-xs text-[#48436E] dark:text-[#B8B8C6]">
                         Choose your interface visual scheme for dark room and focused study sessions.
                       </p>
                     </div>
 
-                    <div className="grid grid-cols-3 gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                       {[
                         { id: 'light', label: 'Light Mode', desc: 'Crisp high-contrast day palette' },
-                        { id: 'dark', label: 'Dark Mode', desc: 'Eye-safe deep slate dark mode' },
+                        { id: 'dark', label: 'Dark Mode', desc: 'Eye-safe deep obsidian dark mode' },
                         { id: 'system', label: 'System Match', desc: 'Syncs automatically with OS' },
                       ].map((item) => (
                         <button
                           key={item.id}
                           type="button"
                           onClick={() => setTheme(item.id as any)}
-                          className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
+                          className={`p-3.5 rounded-xl border-2 text-left transition-colors cursor-pointer ${
                             theme === item.id
-                              ? 'border-indigo-600 bg-indigo-50 dark:bg-indigo-950/50 text-indigo-900 dark:text-indigo-200 ring-2 ring-indigo-500/20'
-                              : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300'
+                              ? 'border-[#6C5CE7] dark:border-[#CCFF00] bg-[#ECE8FF] dark:bg-[#1E1E26] text-[#191536] dark:text-[#FFFFFF]'
+                              : 'border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F7F5FF] dark:bg-[#18181F] text-[#48436E] dark:text-[#B8B8C6] hover:border-[#8C7DF2] dark:hover:border-[#525263]'
                           }`}
                         >
                           <span className="text-xs font-bold block mb-1">{item.label}</span>
-                          <span className="text-[10px] text-slate-400 block">{item.desc}</span>
+                          <span className="text-[10px] text-[#5F5A88] dark:text-[#9494A3] block">{item.desc}</span>
                         </button>
                       ))}
                     </div>
@@ -738,54 +738,54 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 {/* SECTION: LEARNING & GOALS */}
                 {settingsSection === 'learning' && (
                   <div className="space-y-4 animate-in fade-in">
-                    <div className="border-b border-slate-100 dark:border-slate-800 pb-3">
-                      <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                    <div className="border-b border-[#C8BFEB] dark:border-[#2C2C38] pb-3">
+                      <h3 className="text-sm font-bold text-[#191536] dark:text-[#FFFFFF]">
                         Curriculum & Examination Benchmarks
                       </h3>
-                      <p className="text-xs text-slate-400">
+                      <p className="text-xs text-[#48436E] dark:text-[#B8B8C6]">
                         Configure target exams, academic milestone dates, and study intensity.
                       </p>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div className="space-y-1">
-                        <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                        <label className="text-xs font-semibold text-[#191536] dark:text-[#E2E0F0]">
                           Target Examination / Track
                         </label>
                         <input
                           type="text"
                           value={targetExam}
                           onChange={(e) => setTargetExam(e.target.value)}
-                          className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100"
+                          className="w-full px-3 py-2 text-xs rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F7F5FF] dark:bg-[#18181F] text-[#191536] dark:text-[#FFFFFF] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
                         />
                       </div>
 
                       <div className="space-y-1">
-                        <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                        <label className="text-xs font-semibold text-[#191536] dark:text-[#E2E0F0]">
                           Target Score / Mastery Benchmark
                         </label>
                         <input
                           type="text"
                           value={targetScore}
                           onChange={(e) => setTargetScore(e.target.value)}
-                          className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100"
+                          className="w-full px-3 py-2 text-xs rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F7F5FF] dark:bg-[#18181F] text-[#191536] dark:text-[#FFFFFF] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
                         />
                       </div>
 
                       <div className="space-y-1">
-                        <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                        <label className="text-xs font-semibold text-[#191536] dark:text-[#E2E0F0]">
                           Target Exam Date
                         </label>
                         <input
                           type="date"
                           value={examDate}
                           onChange={(e) => setExamDate(e.target.value)}
-                          className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100"
+                          className="w-full px-3 py-2 text-xs rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F7F5FF] dark:bg-[#18181F] text-[#191536] dark:text-[#FFFFFF] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
                         />
                       </div>
 
                       <div className="space-y-1">
-                        <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                        <label className="text-xs font-semibold text-[#191536] dark:text-[#E2E0F0]">
                           Daily Study Session (Minutes)
                         </label>
                         <input
@@ -795,7 +795,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                           step={15}
                           value={preferredStudyTime}
                           onChange={(e) => setPreferredStudyTime(Number(e.target.value))}
-                          className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100"
+                          className="w-full px-3 py-2 text-xs rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F7F5FF] dark:bg-[#18181F] text-[#191536] dark:text-[#FFFFFF] tabular-nums focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
                         />
                       </div>
                     </div>
@@ -805,11 +805,11 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 {/* SECTION: NOTIFICATIONS */}
                 {settingsSection === 'notifications' && (
                   <div className="space-y-4 animate-in fade-in">
-                    <div className="border-b border-slate-100 dark:border-slate-800 pb-3">
-                      <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                    <div className="border-b border-[#C8BFEB] dark:border-[#2C2C38] pb-3">
+                      <h3 className="text-sm font-bold text-[#191536] dark:text-[#FFFFFF]">
                         Study Reminders & Streak Alerts
                       </h3>
-                      <p className="text-xs text-slate-400">
+                      <p className="text-xs text-[#48436E] dark:text-[#B8B8C6]">
                         Control real-time notifications for daily practice limits and streak preservation.
                       </p>
                     </div>
@@ -841,13 +841,13 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                         return (
                           <label
                             key={item.key}
-                            className="p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 flex items-center justify-between cursor-pointer"
+                            className="p-3.5 rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F7F5FF] dark:bg-[#18181F] flex items-center justify-between cursor-pointer"
                           >
-                            <div className="space-y-0.5">
-                              <span className="text-xs font-bold text-slate-800 dark:text-slate-200 block">
+                            <div className="space-y-0.5 pr-4">
+                              <span className="text-xs font-bold text-[#191536] dark:text-[#FFFFFF] block">
                                 {item.title}
                               </span>
-                              <span className="text-[11px] text-slate-400 block">{item.desc}</span>
+                              <span className="text-[11px] text-[#5F5A88] dark:text-[#9494A3] block">{item.desc}</span>
                             </div>
                             <input
                               type="checkbox"
@@ -855,7 +855,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                               onChange={(e) =>
                                 setNotifications({ ...notifications, [item.key]: e.target.checked })
                               }
-                              className="w-4 h-4 accent-indigo-600 rounded-sm cursor-pointer"
+                              className="w-4 h-4 accent-[#6C5CE7] dark:accent-[#CCFF00] rounded-sm cursor-pointer shrink-0"
                             />
                           </label>
                         );
@@ -868,43 +868,43 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 {settingsSection === 'privacy' && (
                   <div className="space-y-6 animate-in fade-in">
                     {/* Header */}
-                    <div className="border-b border-slate-100 dark:border-slate-800 pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div className="border-b border-[#C8BFEB] dark:border-[#2C2C38] pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                       <div>
-                        <h3 className="text-base font-black text-slate-900 dark:text-slate-100 flex items-center gap-2">
-                          <ShieldCheck className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+                        <h3 className="text-base font-black text-[#191536] dark:text-[#FFFFFF] flex items-center gap-2">
+                          <ShieldCheck className="w-5 h-5 text-[#6C5CE7] dark:text-[#CCFF00]" />
                           <span>Privacy Governance, Policy & Student Rules</span>
                         </h3>
-                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                        <p className="text-xs text-[#48436E] dark:text-[#B8B8C6]">
                           Complete transparent specification of student data rights, academic honor code, and system rules.
                         </p>
                       </div>
                       <button
                         type="button"
                         onClick={handleExportData}
-                        className="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs flex items-center gap-1.5 transition-colors self-start sm:self-auto cursor-pointer"
+                        className="px-3 py-1.5 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] hover:bg-[#ECE8FF] dark:hover:bg-[#23232C] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-[#191536] dark:text-[#FFFFFF] font-bold text-xs flex items-center gap-1.5 transition-colors self-start sm:self-auto cursor-pointer"
                       >
-                        <Download className="w-3.5 h-3.5 text-indigo-500" />
+                        <Download className="w-3.5 h-3.5 text-[#6C5CE7] dark:text-[#CCFF00]" />
                         <span>Export My Data (.json)</span>
                       </button>
                     </div>
 
                     {/* Granular Visibility & Privacy Controls */}
                     <div className="space-y-3">
-                      <h4 className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                      <h4 className="text-xs font-bold text-[#5F5A88] dark:text-[#9494A3] uppercase tracking-wider">
                         1. Granular Visibility Controls
                       </h4>
 
                       {/* Profile Visibility Tier */}
-                      <div className="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 space-y-2">
+                      <div className="p-3.5 rounded-2xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F7F5FF] dark:bg-[#18181F] space-y-2">
                         <div className="flex items-center justify-between">
-                          <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                          <span className="text-xs font-bold text-[#191536] dark:text-[#FFFFFF]">
                             Profile Visibility Mode
                           </span>
-                          <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-bold uppercase">
+                          <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-[#ECE8FF] dark:bg-[#1A2107] border border-[#A99DF5] dark:border-[#6A8500] text-[#6C5CE7] dark:text-[#CCFF00] font-bold uppercase">
                             {privacy.profileVisibility}
                           </span>
                         </div>
-                        <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                        <p className="text-[11px] text-[#48436E] dark:text-[#B8B8C6]">
                           Controls whether cohort peers can view your badges, solved diagnostics, and STEM trajectory.
                         </p>
                         <div className="grid grid-cols-3 gap-2 pt-1">
@@ -913,10 +913,10 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                               key={mode}
                               type="button"
                               onClick={() => setPrivacy({ ...privacy, profileVisibility: mode })}
-                              className={`py-1.5 px-2.5 rounded-xl text-xs font-bold capitalize transition-all cursor-pointer ${
+                              className={`py-1.5 px-2.5 rounded-xl text-xs font-bold capitalize transition-colors cursor-pointer border-2 ${
                                 privacy.profileVisibility === mode
-                                  ? 'bg-indigo-600 text-white shadow-xs'
-                                  : 'bg-white dark:bg-slate-750 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-100'
+                                  ? 'bg-[#6C5CE7] border-[#4737C9] text-white dark:bg-[#CCFF00] dark:border-[#99BF00] dark:text-[#09090B]'
+                                  : 'bg-[#FFFFFF] dark:bg-[#111114] text-[#48436E] dark:text-[#B8B8C6] border-[#C8BFEB] dark:border-[#2C2C38] hover:border-[#8C7DF2]'
                               }`}
                             >
                               {mode === 'private' ? 'Anonymous' : mode}
@@ -926,12 +926,12 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                       </div>
 
                       {/* Public Leaderboard Toggle */}
-                      <label className="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 flex items-center justify-between cursor-pointer">
+                      <label className="p-3.5 rounded-2xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F7F5FF] dark:bg-[#18181F] flex items-center justify-between cursor-pointer">
                         <div className="space-y-0.5 pr-4">
-                          <span className="text-xs font-bold text-slate-800 dark:text-slate-200 block">
+                          <span className="text-xs font-bold text-[#191536] dark:text-[#FFFFFF] block">
                             Public Leaderboard Enrollment & Standings
                           </span>
-                          <span className="text-[11px] text-slate-500 dark:text-slate-400 block">
+                          <span className="text-[11px] text-[#48436E] dark:text-[#B8B8C6] block">
                             When enabled, your rank, verified streak days, and XP appear on the cohort leaderboard. Disabling will mask your name as &quot;Anonymous Scholar&quot; while maintaining your private progression.
                           </span>
                         </div>
@@ -941,17 +941,17 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                           onChange={(e) =>
                             setPrivacy({ ...privacy, leaderboardVisibility: e.target.checked })
                           }
-                          className="w-4 h-4 accent-indigo-600 rounded-sm cursor-pointer shrink-0"
+                          className="w-4 h-4 accent-[#6C5CE7] dark:accent-[#CCFF00] rounded-sm cursor-pointer shrink-0"
                         />
                       </label>
 
                       {/* Diagnostic Analytics Sharing */}
-                      <label className="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 flex items-center justify-between cursor-pointer">
+                      <label className="p-3.5 rounded-2xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F7F5FF] dark:bg-[#18181F] flex items-center justify-between cursor-pointer">
                         <div className="space-y-0.5 pr-4">
-                          <span className="text-xs font-bold text-slate-800 dark:text-slate-200 block">
+                          <span className="text-xs font-bold text-[#191536] dark:text-[#FFFFFF] block">
                             Diagnostic Mistake History Sharing for Socratic Calibration
                           </span>
-                          <span className="text-[11px] text-slate-500 dark:text-slate-400 block">
+                          <span className="text-[11px] text-[#48436E] dark:text-[#B8B8C6] block">
                             Permits the Socratic AI tutor to inspect prior incorrect attempts to construct targeted derivation hints without revealing final answers.
                           </span>
                         </div>
@@ -961,71 +961,71 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                           onChange={(e) =>
                             setPrivacy({ ...privacy, analyticsSharing: e.target.checked })
                           }
-                          className="w-4 h-4 accent-indigo-600 rounded-sm cursor-pointer shrink-0"
+                          className="w-4 h-4 accent-[#6C5CE7] dark:accent-[#CCFF00] rounded-sm cursor-pointer shrink-0"
                         />
                       </label>
                     </div>
 
                     {/* Official Privacy Policy Standards */}
                     <div className="space-y-3 pt-2">
-                      <h4 className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
-                        <FileText className="w-3.5 h-3.5 text-indigo-500" />
+                      <h4 className="text-xs font-bold text-[#5F5A88] dark:text-[#9494A3] uppercase tracking-wider flex items-center gap-1.5">
+                        <FileText className="w-3.5 h-3.5 text-[#6C5CE7] dark:text-[#CCFF00]" />
                         <span>2. Official Student Privacy Policy & Data Guarantees</span>
                       </h4>
 
                       <div className="space-y-2.5">
-                        <div className="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800/40 space-y-1.5">
+                        <div className="p-3.5 rounded-2xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F7F5FF] dark:bg-[#18181F] space-y-1.5">
                           <div className="flex items-center gap-2">
-                            <span className="p-1 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold text-xs">
+                            <span className="p-1.5 rounded-lg bg-[#DDF7ED] dark:bg-[#0D2E23] text-emerald-700 dark:text-emerald-300 font-bold text-xs">
                               <ShieldCheck className="w-3.5 h-3.5" />
                             </span>
-                            <span className="text-xs font-bold text-slate-900 dark:text-slate-100">
+                            <span className="text-xs font-bold text-[#191536] dark:text-[#FFFFFF]">
                               Zero Commercial Data Brokering Guarantee
                             </span>
                           </div>
-                          <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                          <p className="text-[11px] text-[#48436E] dark:text-[#B8B8C6] leading-relaxed">
                             Learn.co never sells, licenses, rents, or monetizes student email addresses, problem attempt histories, or study session audio. All telemetry is strictly utilized for diagnostic concept derivation and personalized pedagogical remediation.
                           </p>
                         </div>
 
-                        <div className="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800/40 space-y-1.5">
+                        <div className="p-3.5 rounded-2xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F7F5FF] dark:bg-[#18181F] space-y-1.5">
                           <div className="flex items-center gap-2">
-                            <span className="p-1 rounded-md bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-bold text-xs">
+                            <span className="p-1.5 rounded-lg bg-[#ECE8FF] dark:bg-[#1A2107] text-[#6C5CE7] dark:text-[#CCFF00] font-bold text-xs">
                               <Lock className="w-3.5 h-3.5" />
                             </span>
-                            <span className="text-xs font-bold text-slate-900 dark:text-slate-100">
+                            <span className="text-xs font-bold text-[#191536] dark:text-[#FFFFFF]">
                               AI Query Isolation & Secure Proxying
                             </span>
                           </div>
-                          <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                          <p className="text-[11px] text-[#48436E] dark:text-[#B8B8C6] leading-relaxed">
                             Interactions with Google Gemini AI models are strictly executed via secure server-side proxy routes. No client-side API keys or user session tokens are exposed to third-party scripts. Raw prompts do not feed public training sets.
                           </p>
                         </div>
 
-                        <div className="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800/40 space-y-1.5">
+                        <div className="p-3.5 rounded-2xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F7F5FF] dark:bg-[#18181F] space-y-1.5">
                           <div className="flex items-center gap-2">
-                            <span className="p-1 rounded-md bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 font-bold text-xs">
+                            <span className="p-1.5 rounded-lg bg-[#E2EEFF] dark:bg-[#0F243D] text-sky-700 dark:text-sky-300 font-bold text-xs">
                               <Scale className="w-3.5 h-3.5" />
                             </span>
-                            <span className="text-xs font-bold text-slate-900 dark:text-slate-100">
+                            <span className="text-xs font-bold text-[#191536] dark:text-[#FFFFFF]">
                               FERPA & COPPA Educational Alignment
                             </span>
                           </div>
-                          <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                          <p className="text-[11px] text-[#48436E] dark:text-[#B8B8C6] leading-relaxed">
                             Educational progress metrics, question logs, and focus session records are encrypted at rest and in transit. Students and educational mentors retain the right to audit, export, or permanently purge their data records at any time.
                           </p>
                         </div>
 
-                        <div className="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800/40 space-y-1.5">
+                        <div className="p-3.5 rounded-2xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F7F5FF] dark:bg-[#18181F] space-y-1.5">
                           <div className="flex items-center gap-2">
-                            <span className="p-1 rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-400 font-bold text-xs">
+                            <span className="p-1.5 rounded-lg bg-[#FFF0C7] dark:bg-[#2F2107] text-amber-800 dark:text-amber-300 font-bold text-xs">
                               <Lock className="w-3.5 h-3.5" />
                             </span>
-                            <span className="text-xs font-bold text-slate-900 dark:text-slate-100">
+                            <span className="text-xs font-bold text-[#191536] dark:text-[#FFFFFF]">
                               Zero-Knowledge Password Security & Cookie Discipline
                             </span>
                           </div>
-                          <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                          <p className="text-[11px] text-[#48436E] dark:text-[#B8B8C6] leading-relaxed">
                             User passwords are automatically hashed with HMAC-SHA256 and salted. Plaintext passwords are never stored or logged. Local storage is strictly reserved for session continuity and active streak caching—never for ad tracking.
                           </p>
                         </div>
@@ -1034,91 +1034,66 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
                     {/* Academic Code of Conduct & System Rules */}
                     <div className="space-y-3 pt-2">
-                      <h4 className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+                      <h4 className="text-xs font-bold text-[#5F5A88] dark:text-[#9494A3] uppercase tracking-wider flex items-center gap-1.5">
                         <Scale className="w-3.5 h-3.5 text-amber-500" />
                         <span>3. Platform Rules & Academic Code of Conduct</span>
                       </h4>
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        <div className="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800/40 space-y-1">
-                          <span className="text-xs font-bold text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
-                            <span>⚖️ Rule 1: Authentic Derivations</span>
-                          </span>
-                          <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-                            All practice submissions must reflect genuine student problem-solving. Automated scripts, scrapers, or bot solvers are strictly prohibited and trigger automatic streak resets.
-                          </p>
-                        </div>
-
-                        <div className="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800/40 space-y-1">
-                          <span className="text-xs font-bold text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
-                            <span>🎯 Rule 2: 25-Questions Daily Limit</span>
-                          </span>
-                          <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-                            Learn.co enforces a strict 25 question/day quota to eliminate cognitive fatigue and prioritize deep concept retention over superficial volume grinding.
-                          </p>
-                        </div>
-
-                        <div className="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800/40 space-y-1">
-                          <span className="text-xs font-bold text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
-                            <span>🧠 Rule 3: Spaced Retrieval Invariant</span>
-                          </span>
-                          <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-                            Logged errors are queued into the Mistake Notebook and automatically resurfaced on Ebbinghaus intervals (Day 3, 7, 14, 30) for verified neurological consolidation.
-                          </p>
-                        </div>
-
-                        <div className="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800/40 space-y-1">
-                          <span className="text-xs font-bold text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
-                            <span>🤝 Rule 4: Mentorship & Cohort Respect</span>
-                          </span>
-                          <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-                            Peer interactions, study room communications, and shared creator materials must adhere to collegial academic decorum and constructive collaboration.
-                          </p>
-                        </div>
-
-                        <div className="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800/40 space-y-1">
-                          <span className="text-xs font-bold text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
-                            <span>🔒 Rule 5: Credential Isolation & Secure Sign-In</span>
-                          </span>
-                          <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-                            Upon sign-in, user credentials and email accounts are securely persisted to the authenticated backend database. Each scholar is enrolled in the cohort leaderboard with protected ranking records.
-                          </p>
-                        </div>
-
-                        <div className="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800/40 space-y-1">
-                          <span className="text-xs font-bold text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
-                            <span>🤖 Rule 6: Socratic AI Tutoring Integrity</span>
-                          </span>
-                          <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-                            The Socratic AI Copilot is bound to first-principles guidance. It generates pedagogical hints and conceptual scaffolding rather than leaking raw exam solutions without derivation.
-                          </p>
-                        </div>
-
-                        <div className="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800/40 space-y-1">
-                          <span className="text-xs font-bold text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
-                            <span>📦 Rule 7: Data Portability & Complete Erasure</span>
-                          </span>
-                          <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-                            Scholars maintain unconditional sovereignty over their academic data. You can download a complete JSON telemetry export at any time or request immediate permanent account purge.
-                          </p>
-                        </div>
-
-                        <div className="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800/40 space-y-1">
-                          <span className="text-xs font-bold text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
-                            <span>🏅 Rule 8: Fair Play in 30-Tier Leaderboard</span>
-                          </span>
-                          <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-                            Streak days and XP advancement must be earned through verified daily diagnostic sessions. Weekly division resets ensure dynamic, meritocratic progression across all 30 sub-stages.
-                          </p>
-                        </div>
+                        {[
+                          {
+                            title: '⚖️ Rule 1: Authentic Derivations',
+                            body: 'All practice submissions must reflect genuine student problem-solving. Automated scripts, scrapers, or bot solvers are strictly prohibited and trigger automatic streak resets.',
+                          },
+                          {
+                            title: '🎯 Rule 2: 25-Questions Daily Limit',
+                            body: 'Learn.co enforces a strict 25 question/day quota to eliminate cognitive fatigue and prioritize deep concept retention over superficial volume grinding.',
+                          },
+                          {
+                            title: '🧠 Rule 3: Spaced Retrieval Invariant',
+                            body: 'Logged errors are queued into the Mistake Notebook and automatically resurfaced on Ebbinghaus intervals (Day 3, 7, 14, 30) for verified neurological consolidation.',
+                          },
+                          {
+                            title: '🤝 Rule 4: Mentorship & Cohort Respect',
+                            body: 'Peer interactions, study room communications, and shared creator materials must adhere to collegial academic decorum and constructive collaboration.',
+                          },
+                          {
+                            title: '🔒 Rule 5: Credential Isolation & Secure Sign-In',
+                            body: 'Upon sign-in, user credentials and email accounts are securely persisted to the authenticated backend database. Each scholar is enrolled in the cohort leaderboard with protected ranking records.',
+                          },
+                          {
+                            title: '🤖 Rule 6: Socratic AI Tutoring Integrity',
+                            body: 'The Socratic AI Copilot is bound to first-principles guidance. It generates pedagogical hints and conceptual scaffolding rather than leaking raw exam solutions without derivation.',
+                          },
+                          {
+                            title: '📦 Rule 7: Data Portability & Complete Erasure',
+                            body: 'Scholars maintain unconditional sovereignty over their academic data. You can download a complete JSON telemetry export at any time or request immediate permanent account purge.',
+                          },
+                          {
+                            title: '🏅 Rule 8: Fair Play in 30-Tier Leaderboard',
+                            body: 'Streak days and XP advancement must be earned through verified daily diagnostic sessions. Weekly division resets ensure dynamic, meritocratic progression across all 30 sub-stages.',
+                          },
+                        ].map((rule) => (
+                          <div
+                            key={rule.title}
+                            className="p-3.5 rounded-2xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F7F5FF] dark:bg-[#18181F] space-y-1"
+                          >
+                            <span className="text-xs font-bold text-[#191536] dark:text-[#FFFFFF] flex items-center gap-1.5">
+                              <span>{rule.title}</span>
+                            </span>
+                            <p className="text-[11px] text-[#48436E] dark:text-[#B8B8C6] leading-relaxed">
+                              {rule.body}
+                            </p>
+                          </div>
+                        ))}
                       </div>
                     </div>
                   </div>
                 )}
 
                 {/* Save Button */}
-                <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
-                  <span className="text-xs text-slate-400">
+                <div className="pt-4 border-t border-[#C8BFEB] dark:border-[#2C2C38] flex items-center justify-between">
+                  <span className="text-xs text-[#5F5A88] dark:text-[#9494A3]">
                     Changes are automatically verified and synced to server.
                   </span>
                   <Button
@@ -1140,26 +1115,26 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
       {/* TAB 3: MISTAKE NOTEBOOK */}
       {activeTab === 'mistakes' && (
         <div className="space-y-4">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-[#FFFFFF] dark:bg-[#111114] p-4 rounded-2xl border-2 border-[#C8BFEB] dark:border-[#2C2C38]">
             <div>
-              <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+              <h3 className="text-sm font-bold text-[#191536] dark:text-[#FFFFFF] tabular-nums">
                 Active Mistake Notebook ({mistakes?.length || 0})
               </h3>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-[#48436E] dark:text-[#B8B8C6]">
                 Questions answered incorrectly in diagnostic practice. Re-test to clear misconceptions.
               </p>
             </div>
 
-            {/* Subject Filter Pills */}
+            {/* Subject Filter Chips */}
             <div className="flex flex-wrap gap-1.5">
               {(['all', 'math', 'cs', 'physics', 'chemistry', 'biology', 'english', 'data_science'] as const).map((sub) => (
                 <button
                   key={sub}
                   onClick={() => setMistakeFilter(sub)}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-bold capitalize transition-all cursor-pointer ${
+                  className={`px-2.5 py-1 rounded-lg text-xs font-bold capitalize transition-colors cursor-pointer border-2 ${
                     mistakeFilter === sub
-                      ? 'bg-indigo-600 text-white'
-                      : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200'
+                      ? 'bg-[#6C5CE7] border-[#4737C9] text-white dark:bg-[#CCFF00] dark:border-[#99BF00] dark:text-[#09090B]'
+                      : 'bg-[#F7F5FF] dark:bg-[#18181F] border-[#C8BFEB] dark:border-[#2C2C38] text-[#48436E] dark:text-[#B8B8C6] hover:border-[#8C7DF2]'
                   }`}
                 >
                   {sub}
@@ -1171,10 +1146,10 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           {(mistakes?.length || 0) === 0 ? (
             <Card variant="bordered" padding="lg" className="text-center py-12 space-y-2">
               <CheckCircle2 className="w-10 h-10 text-emerald-500 mx-auto" />
-              <h4 className="text-sm font-bold text-slate-800 dark:text-slate-200">
+              <h4 className="text-sm font-bold text-[#191536] dark:text-[#FFFFFF]">
                 Mistake Notebook is Clear!
               </h4>
-              <p className="text-xs text-slate-400 max-w-sm mx-auto">
+              <p className="text-xs text-[#48436E] dark:text-[#B8B8C6] max-w-sm mx-auto">
                 No unresolved mistakes recorded for this filter. High-accuracy mastery maintained.
               </p>
             </Card>
@@ -1187,7 +1162,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                       <Badge variant={mistake.subjectId} size="sm">
                         {mistake.subjectId.toUpperCase()}
                       </Badge>
-                      <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                      <span className="text-xs font-bold text-[#191536] dark:text-[#FFFFFF]">
                         {mistake.topicId}
                       </span>
                     </div>
@@ -1195,8 +1170,8 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                     <Button
                       variant="ghost"
                       size="sm"
-                      leftIcon={<Bot className="w-3.5 h-3.5 text-purple-500" />}
-                      className="text-xs text-indigo-600 dark:text-indigo-400"
+                      leftIcon={<Bot className="w-3.5 h-3.5 text-[#6C5CE7] dark:text-[#CCFF00]" />}
+                      className="text-xs text-[#6C5CE7] dark:text-[#CCFF00]"
                       onClick={() =>
                         onOpenCopilotWithContext(
                           `Let's analyze my mistake on this question: "${mistake.questionText}". My answer was "${mistake.userAnswer}", but the correct answer is "${mistake.correctAnswer}". Guide me through where my reasoning broke down.`
@@ -1207,28 +1182,28 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                     </Button>
                   </div>
 
-                  <div className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-100">
+                  <div className="text-xs sm:text-sm font-semibold text-[#191536] dark:text-[#FFFFFF]">
                     <FormattedMathText text={mistake.questionText} preferNormalText />
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-                    <div className="p-3 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 text-rose-800 dark:text-rose-300">
-                      <strong className="block text-[10px] uppercase font-bold text-rose-500">
+                    <div className="p-3 rounded-xl bg-[#FFE0E2] dark:bg-[#361116] border-2 border-[#E86D72] dark:border-[#8F2833] text-rose-900 dark:text-rose-200">
+                      <strong className="block text-[10px] uppercase font-bold text-rose-700 dark:text-rose-400">
                         Your Submitted Answer
                       </strong>
                       <FormattedMathText text={String(mistake.userAnswer)} inline preferNormalText />
                     </div>
 
-                    <div className="p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 text-emerald-800 dark:text-emerald-300">
-                      <strong className="block text-[10px] uppercase font-bold text-emerald-500">
+                    <div className="p-3 rounded-xl bg-[#DDF7ED] dark:bg-[#0D2E23] border-2 border-[#34B88A] dark:border-[#1E6F54] text-emerald-900 dark:text-emerald-200">
+                      <strong className="block text-[10px] uppercase font-bold text-emerald-700 dark:text-emerald-400">
                         Authoritative Correct Answer
                       </strong>
                       <FormattedMathText text={String(mistake.correctAnswer)} inline preferNormalText />
                     </div>
                   </div>
 
-                  <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                    <strong className="block text-[10px] uppercase font-bold text-slate-400 mb-0.5">
+                  <div className="p-3 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-xs text-[#48436E] dark:text-[#B8B8C6] leading-relaxed">
+                    <strong className="block text-[10px] uppercase font-bold text-[#5F5A88] dark:text-[#9494A3] mb-0.5">
                       Analytical Explanation:
                     </strong>
                     <FormattedMathText text={mistake.explanation} preferNormalText />
@@ -1244,12 +1219,12 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
       {activeTab === 'xp_trail' && (
         <div className="space-y-4">
           <Card variant="elevated" padding="md" className="space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+            <div className="flex items-center justify-between border-b border-[#C8BFEB] dark:border-[#2C2C38] pb-3">
               <div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                <h3 className="text-sm font-bold text-[#191536] dark:text-[#FFFFFF]">
                   Server Authoritative XP Ledger
                 </h3>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-[#48436E] dark:text-[#B8B8C6]">
                   Every XP credit is cryptographically verified server-side (+5 XP per correct question).
                 </p>
               </div>
@@ -1260,31 +1235,31 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
             <div className="space-y-2">
               {(xpTransactions?.length || 0) === 0 ? (
-                <p className="text-xs text-slate-400 py-4 text-center">No XP transactions logged yet.</p>
+                <p className="text-xs text-[#5F5A88] dark:text-[#9494A3] py-4 text-center">No XP transactions logged yet.</p>
               ) : (
                 (xpTransactions || []).map((tx) => (
                   <div
                     key={tx.id}
-                    className="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-xs"
+                    className="flex items-center justify-between p-3 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-xs"
                   >
                     <div className="space-y-0.5">
                       <div className="flex items-center gap-2">
-                        <span className="font-bold text-slate-900 dark:text-slate-100">
+                        <span className="font-bold text-[#191536] dark:text-[#FFFFFF]">
                           {tx.reason === 'QUESTION_CORRECT'
                             ? 'Diagnostic Question Solved'
                             : tx.reason === 'INITIAL_BONUS'
                             ? 'Welcome Orientation Credit'
                             : tx.reason}
                         </span>
-                        <span className="text-[10px] font-mono text-slate-400">ID: {tx.id}</span>
+                        <span className="text-[10px] font-mono text-[#5F5A88] dark:text-[#9494A3]">ID: {tx.id}</span>
                       </div>
-                      <span className="text-[11px] text-slate-400 block">
+                      <span className="text-[11px] text-[#5F5A88] dark:text-[#9494A3] block">
                         {new Date(tx.timestamp).toLocaleString()}
                       </span>
                     </div>
 
-                    <span className="text-sm font-black text-amber-500 flex items-center gap-1">
-                      <Zap className="w-3.5 h-3.5 fill-amber-500" />
+                    <span className="text-sm font-black text-amber-600 dark:text-amber-400 flex items-center gap-1 tabular-nums">
+                      <Zap className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
                       +{tx.amount} XP
                     </span>
                   </div>

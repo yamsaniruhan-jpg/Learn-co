@@ -83,7 +83,7 @@ export const SlidingTaskbar: React.FC<SlidingTaskbarProps> = ({ activeTab, setAc
           type="button"
           onClick={() => scrollBy(-260)}
           disabled={!canScrollLeft}
-          className="hidden sm:flex h-8 w-8 items-center justify-center rounded-lg bg-[#F3F0FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#FFFFFF] disabled:opacity-35 disabled:cursor-default transition-colors shrink-0 cursor-pointer"
+          className="hidden sm:flex h-8 w-8 items-center justify-center rounded-lg bg-[#F3F0FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#FFFFFF] disabled:bg-[#EAE5FC] dark:disabled:bg-[#141419] disabled:text-[#9A94BC] dark:disabled:text-[#555566] disabled:border-[#DDD6FE] dark:disabled:border-[#1E1E26] disabled:cursor-default transition-colors shrink-0 cursor-pointer"
           aria-label="Scroll tabs left"
         >
           <ChevronLeft className="w-4 h-4" />
@@ -135,7 +135,7 @@ export const SlidingTaskbar: React.FC<SlidingTaskbarProps> = ({ activeTab, setAc
           type="button"
           onClick={() => scrollBy(260)}
           disabled={!canScrollRight}
-          className="hidden sm:flex h-8 w-8 items-center justify-center rounded-lg bg-[#F3F0FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#FFFFFF] disabled:opacity-35 disabled:cursor-default transition-colors shrink-0 cursor-pointer"
+          className="hidden sm:flex h-8 w-8 items-center justify-center rounded-lg bg-[#F3F0FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#FFFFFF] disabled:bg-[#EAE5FC] dark:disabled:bg-[#141419] disabled:text-[#9A94BC] dark:disabled:text-[#555566] disabled:border-[#DDD6FE] dark:disabled:border-[#1E1E26] disabled:cursor-default transition-colors shrink-0 cursor-pointer"
           aria-label="Scroll tabs right"
         >
           <ChevronRight className="w-4 h-4" />

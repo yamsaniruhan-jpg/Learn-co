@@ -290,7 +290,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
               type="button"
               onClick={handleDirectGoogleAuth}
               disabled={isGoogleSubmitting}
-              className="mt-1 w-full py-2 px-3 rounded-lg bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B] disabled:opacity-60 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+              className="mt-1 w-full min-h-[44px] py-2 px-3 rounded-lg bg-[#6C5CE7] hover:bg-[#5B4BC4] dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] text-white dark:text-[#09090B] border-2 border-[#4737C9] dark:border-[#99BF00] disabled:bg-[#ECE8FF] dark:disabled:bg-[#18181F] disabled:text-[#5F5A88] dark:disabled:text-[#9494A3] disabled:border-[#C8BFEB] dark:disabled:border-[#2C2C38] disabled:cursor-not-allowed font-extrabold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
             >
               <LogIn className="w-3.5 h-3.5" />
               <span>{isGoogleSubmitting ? 'Connecting to Google...' : 'Continue with Google'}</span>
@@ -347,7 +347,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
               type="button"
               onClick={handleDirectGoogleAuth}
               disabled={isSubmitting || isGoogleSubmitting}
-              className="w-full py-2.5 px-4 rounded-lg border border-[#C8BFEB] dark:border-[#232329] bg-[#FFFFFF] dark:bg-[#16161C] hover:bg-[#F3F0FF] dark:hover:bg-[#1D1D24] disabled:opacity-60 text-[#191536] dark:text-[#F4F4F6] font-bold text-xs transition-all flex items-center justify-center gap-3 cursor-pointer"
+              className="w-full min-h-[44px] py-2.5 px-4 rounded-lg border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#FFFFFF] dark:bg-[#18181F] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] hover:bg-[#F7F5FF] dark:hover:bg-[#1E1E26] disabled:bg-[#ECE8FF] dark:disabled:bg-[#18181F] disabled:text-[#5F5A88] dark:disabled:text-[#9494A3] disabled:cursor-not-allowed text-[#191536] dark:text-[#FFFFFF] font-bold text-xs transition-colors flex items-center justify-center gap-3 cursor-pointer"
             >
               <svg className="w-4 h-4" viewBox="0 0 24 24">
                 <path
@@ -526,7 +526,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
             type="button"
             onClick={handleDirectGoogleAuth}
             disabled={isSubmitting || isGoogleSubmitting}
-            className="w-full py-2.5 px-4 rounded-lg border border-[#C8BFEB] dark:border-[#232329] bg-[#FFFFFF] dark:bg-[#16161C] hover:bg-[#F3F0FF] dark:hover:bg-[#1D1D24] disabled:opacity-60 text-[#191536] dark:text-[#F4F4F6] font-bold text-xs transition-all flex items-center justify-center gap-3 cursor-pointer"
+            className="w-full min-h-[44px] py-2.5 px-4 rounded-lg border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#FFFFFF] dark:bg-[#18181F] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] hover:bg-[#F7F5FF] dark:hover:bg-[#1E1E26] disabled:bg-[#ECE8FF] dark:disabled:bg-[#18181F] disabled:text-[#5F5A88] dark:disabled:text-[#9494A3] disabled:cursor-not-allowed text-[#191536] dark:text-[#FFFFFF] font-bold text-xs transition-colors flex items-center justify-center gap-3 cursor-pointer"
           >
             <svg className="w-4 h-4" viewBox="0 0 24 24">
               <path

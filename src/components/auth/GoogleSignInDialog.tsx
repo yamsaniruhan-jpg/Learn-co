@@ -101,14 +101,14 @@ export const GoogleSignInDialog: React.FC<GoogleSignInDialogProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#16132A] dark:bg-[#050507] animate-in fade-in duration-150">
       <div
-        className="w-full max-w-md bg-[#FFFFFF] dark:bg-[#111114] rounded-3xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] shadow-[0_6px_0_#C4B9EE] dark:shadow-[0_6px_0_#252530] overflow-hidden animate-in zoom-in-95 duration-150"
+        className="w-full max-w-md bg-[#FFFFFF] dark:bg-[#111114] rounded-2xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] shadow-[0_6px_0_#C4B9EE] dark:shadow-[0_6px_0_#252530] overflow-hidden animate-in zoom-in-95 duration-150"
         role="dialog"
         aria-modal="true"
       >
         {/* Google Header */}
-        <div className="p-6 pb-4 border-b border-[#C8BFEB] dark:border-[#2C2C38] flex items-center justify-between">
+        <div className="p-6 pb-4 border-b-2 border-[#ECE8FF] dark:border-[#2C2C38] flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-[#FFFFFF] dark:bg-[#18181F] border border-[#C8BFEB] dark:border-[#2C2C38] flex items-center justify-center shadow-xs">
+            <div className="w-10 h-10 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] flex items-center justify-center">
               <svg className="w-5 h-5" viewBox="0 0 24 24">
                 <path
                   fill="#4285F4"
@@ -147,7 +147,7 @@ export const GoogleSignInDialog: React.FC<GoogleSignInDialogProps> = ({
 
         {/* Intent Mode Selector */}
         <div className="px-6 pt-4">
-          <div className="p-1 bg-slate-100 dark:bg-slate-800 rounded-xl flex items-center gap-1">
+          <div className="p-1 bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] rounded-xl flex items-center gap-1">
             <button
               type="button"
               onClick={() => {
@@ -155,10 +155,10 @@ export const GoogleSignInDialog: React.FC<GoogleSignInDialogProps> = ({
                 setError(null);
                 setAccountNotFound(false);
               }}
-              className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+              className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
                 intent === 'signin'
-                  ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs'
-                  : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
+                  ? 'bg-[#6C5CE7] text-white dark:bg-[#CCFF00] dark:text-[#09090B]'
+                  : 'text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-white'
               }`}
             >
               <LogIn className="w-3.5 h-3.5" />
@@ -171,10 +171,10 @@ export const GoogleSignInDialog: React.FC<GoogleSignInDialogProps> = ({
                 setError(null);
                 setAccountNotFound(false);
               }}
-              className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+              className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
                 intent === 'signup'
-                  ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs'
-                  : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
+                  ? 'bg-[#6C5CE7] text-white dark:bg-[#CCFF00] dark:text-[#09090B]'
+                  : 'text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-white'
               }`}
             >
               <UserPlus className="w-3.5 h-3.5" />
@@ -251,22 +251,22 @@ export const GoogleSignInDialog: React.FC<GoogleSignInDialogProps> = ({
                   <button
                     type="button"
                     onClick={() => handlePopupGoogleAuth(intent)}
-                    className="w-full p-3 rounded-2xl bg-[#ECE8FF] dark:bg-[#1E193A] border border-indigo-200 dark:border-[#5547B8] hover:border-indigo-400 dark:hover:border-indigo-600 transition-all flex items-center justify-between text-left group cursor-pointer"
+                    className="w-full p-3 rounded-xl bg-[#ECE8FF] dark:bg-[#18181F] border-2 border-[#A99DF5] dark:border-[#2C2C38] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] transition-colors flex items-center justify-between text-left group cursor-pointer"
                   >
                     <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-indigo-500 to-indigo-600 text-white font-bold text-xs flex items-center justify-center uppercase shadow-xs">
+                      <div className="w-8 h-8 rounded-full bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B] font-bold text-xs flex items-center justify-center uppercase">
                         {savedGoogleEmail.charAt(0)}
                       </div>
                       <div>
-                        <span className="text-xs font-bold text-slate-900 dark:text-slate-100 block group-hover:text-indigo-600 dark:group-hover:text-indigo-400">
+                        <span className="text-xs font-bold text-[#191536] dark:text-white block group-hover:text-[#6C5CE7] dark:group-hover:text-[#CCFF00]">
                           {savedGoogleName || savedGoogleEmail.split('@')[0]}
                         </span>
-                        <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                        <span className="text-[11px] text-[#5F5A88] dark:text-[#9494A3]">
                           Recent: {savedGoogleEmail}
                         </span>
                       </div>
                     </div>
-                    <div className="flex items-center gap-1.5 text-xs text-indigo-600 dark:text-indigo-400 font-bold">
+                    <div className="flex items-center gap-1.5 text-xs text-[#6C5CE7] dark:text-[#CCFF00] font-bold">
                       <span>{intent === 'signup' ? 'Sign Up' : 'Continue'}</span>
                       <ChevronRight className="w-4 h-4" />
                     </div>

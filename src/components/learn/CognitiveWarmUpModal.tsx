@@ -220,25 +220,25 @@ export const CognitiveWarmUpModal: React.FC<CognitiveWarmUpModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#16132A] dark:bg-[#050507] animate-in fade-in">
-      <div className="relative w-full max-w-xl bg-[#FFFFFF] dark:bg-[#111114] rounded-3xl shadow-[0_6px_0_#C4B9EE] dark:shadow-[0_6px_0_#252530] border-2 border-[#C8BFEB] dark:border-[#2C2C38] overflow-hidden">
+      <div className="relative w-full max-w-xl bg-[#FFFFFF] dark:bg-[#111114] rounded-2xl shadow-[0_6px_0_#C4B9EE] dark:shadow-[0_6px_0_#252530] border-2 border-[#C8BFEB] dark:border-[#2C2C38] overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800 bg-[#F3F0FF] dark:bg-[#0E0E12]">
+        <div className="flex items-center justify-between px-6 py-4 border-b-2 border-[#ECE8FF] dark:border-[#2C2C38] bg-[#F7F5FF] dark:bg-[#18181F]">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-indigo-50 dark:bg-[#1E193A] text-indigo-600 dark:text-indigo-400">
+            <div className="p-2 rounded-xl bg-[#ECE8FF] dark:bg-[#1E1E26] border border-[#C8BFEB] dark:border-[#2C2C38] text-[#6C5CE7] dark:text-[#CCFF00]">
               <Brain className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                Cognitive Intake & Focus Warm-Up
+              <h3 className="text-base font-bold text-[#191536] dark:text-white font-display">
+                Cognitive Intake &amp; Focus Warm-Up
               </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-[#48436E] dark:text-[#B8B8C6]">
                 Calibrate your mental state before entering practice
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+            className="p-1.5 rounded-lg text-[#5F5A88] dark:text-[#9494A3] hover:text-[#191536] dark:hover:text-white hover:bg-[#ECE8FF] dark:hover:bg-[#2C2C38] transition cursor-pointer"
           >
             <CloseIcon className="w-5 h-5" />
           </button>
@@ -256,12 +256,12 @@ export const CognitiveWarmUpModal: React.FC<CognitiveWarmUpModalProps> = ({
                 className="space-y-6"
               >
                 {/* Energy Slider Card */}
-                <div className="p-5 rounded-2xl bg-slate-50 dark:bg-[#0E0E12] border border-[#C8BFEB] dark:border-slate-800 space-y-4">
+                <div className="p-5 rounded-2xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-4">
                   <div className="flex justify-between items-center">
-                    <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-                      <Sliders className="w-4 h-4 text-indigo-500" /> Current Mental Battery
+                    <span className="text-xs font-bold uppercase tracking-wider text-[#5F5A88] dark:text-[#9494A3] flex items-center gap-1.5">
+                      <Sliders className="w-4 h-4 text-[#6C5CE7] dark:text-[#CCFF00]" /> Current Mental Battery
                     </span>
-                    <span className="text-sm font-mono font-bold text-indigo-600 dark:text-indigo-400">
+                    <span className="text-sm font-mono font-bold text-[#6C5CE7] dark:text-[#CCFF00] tabular-nums">
                       {energyLevel}%
                     </span>
                   </div>
@@ -304,10 +304,10 @@ export const CognitiveWarmUpModal: React.FC<CognitiveWarmUpModalProps> = ({
                   </div>
                 </div>
 
-                {/* Start Button */}
+                  {/* Start Button */}
                 <button
                   onClick={handleStartWarmUp}
-                  className="w-full py-3.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm tracking-wide transition shadow-[0_3px_0_#4B3CC4] flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full py-3.5 px-4 rounded-xl bg-[#6C5CE7] hover:bg-[#5B4BC4] dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] text-white dark:text-[#09090B] border-2 border-[#4737C9] dark:border-[#99BF00] font-bold text-sm tracking-wide transition shadow-[0_3px_0_#4737C9] dark:shadow-[0_3px_0_#99BF00] flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <Sparkles className="w-4 h-4" />
                   <span>
@@ -326,11 +326,11 @@ export const CognitiveWarmUpModal: React.FC<CognitiveWarmUpModalProps> = ({
                 className="space-y-5"
               >
                 <div className="flex justify-between items-center">
-                  <div className="flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300">
-                    <Activity className="w-4 h-4 text-indigo-500 animate-pulse" />
+                  <div className="flex items-center gap-2 text-xs font-semibold text-[#48436E] dark:text-[#B8B8C6]">
+                    <Activity className="w-4 h-4 text-[#6C5CE7] dark:text-[#CCFF00] animate-pulse" />
                     <span>Match pairs to restore clarity</span>
                   </div>
-                  <div className="text-xs font-mono font-bold text-indigo-600 dark:text-indigo-400">
+                  <div className="text-xs font-mono font-bold text-[#6C5CE7] dark:text-[#CCFF00] tabular-nums">
                     {matchedCount} / {BASE_SYMBOLS.length} Pairs Matched (+{calmXp} XP)
                   </div>
                 </div>
@@ -342,12 +342,12 @@ export const CognitiveWarmUpModal: React.FC<CognitiveWarmUpModalProps> = ({
                       key={tile.id}
                       onClick={() => handleTileClick(tile.id)}
                       disabled={tile.matched || tile.flipped}
-                      className={`h-16 rounded-xl flex items-center justify-center text-xl font-bold border transition-all duration-200 cursor-pointer ${
+                      className={`h-16 rounded-xl flex items-center justify-center text-xl font-bold border-2 transition-colors duration-200 cursor-pointer ${
                         tile.matched
-                          ? 'bg-emerald-50 dark:bg-[#0D2E23] border-emerald-300 dark:border-emerald-800 text-emerald-600 scale-100 opacity-90'
+                          ? 'bg-[#DDF7ED] dark:bg-[#0D2E23] border-[#34B88A] dark:border-[#1E6F54] text-emerald-700 dark:text-emerald-300'
                           : tile.flipped
-                          ? 'bg-indigo-50 dark:bg-[#1E193A] border-indigo-500 text-indigo-600'
-                          : 'bg-slate-100 dark:bg-[#18181F] border-slate-200 dark:border-slate-700 text-slate-400 hover:border-indigo-400'
+                          ? 'bg-[#ECE8FF] dark:bg-[#1E1E26] border-[#6C5CE7] dark:border-[#CCFF00] text-[#6C5CE7] dark:text-[#CCFF00]'
+                          : 'bg-[#F7F5FF] dark:bg-[#18181F] border-[#C8BFEB] dark:border-[#2C2C38] text-[#5F5A88] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00]'
                       }`}
                     >
                       {tile.matched || tile.flipped ? tile.symbol : '❓'}
@@ -356,30 +356,30 @@ export const CognitiveWarmUpModal: React.FC<CognitiveWarmUpModalProps> = ({
                 </div>
 
                 {matchedCount >= BASE_SYMBOLS.length ? (
-                  <div className="p-4 rounded-xl bg-emerald-50 dark:bg-[#0D2E23] border border-emerald-200 dark:border-emerald-800 text-center space-y-3">
-                    <div className="flex justify-center text-emerald-500">
+                  <div className="p-4 rounded-xl bg-[#DDF7ED] dark:bg-[#0D2E23] border-2 border-[#34B88A] dark:border-[#1E6F54] text-center space-y-3">
+                    <div className="flex justify-center text-emerald-600 dark:text-emerald-400">
                       <Smile className="w-8 h-8" />
                     </div>
                     <div>
-                      <h4 className="text-sm font-bold text-slate-900 dark:text-white">
-                        Focus Restored & Mindset Balanced!
+                      <h4 className="text-sm font-bold text-[#191536] dark:text-white">
+                        Focus Restored &amp; Mindset Balanced!
                       </h4>
-                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                        You earned <strong className="text-indigo-600 dark:text-indigo-400 font-mono">+{Math.max(calmXp, 50)} XP</strong> bonus.
+                      <p className="text-xs text-[#48436E] dark:text-[#B8B8C6] mt-0.5 tabular-nums">
+                        You earned <strong className="text-emerald-700 dark:text-emerald-300 font-mono">+{Math.max(calmXp, 50)} XP</strong> bonus.
                       </p>
                     </div>
                     <button
                       onClick={handleFinishAndCollect}
-                      className="py-2.5 px-5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs tracking-wide transition shadow cursor-pointer"
+                      className="py-2.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white border-2 border-emerald-700 font-bold text-xs tracking-wide transition cursor-pointer"
                     >
-                      Claim XP & Enter Practice
+                      Claim XP &amp; Enter Practice
                     </button>
                   </div>
                 ) : (
                   <div className="text-center">
                     <button
                       onClick={initTiles}
-                      className="text-xs text-slate-400 hover:text-indigo-500 inline-flex items-center gap-1 transition"
+                      className="text-xs text-[#5F5A88] dark:text-[#9494A3] hover:text-[#6C5CE7] dark:hover:text-[#CCFF00] inline-flex items-center gap-1 transition cursor-pointer"
                     >
                       <RotateCcw className="w-3.5 h-3.5" /> Reset Grid
                     </button>
@@ -397,20 +397,20 @@ export const CognitiveWarmUpModal: React.FC<CognitiveWarmUpModalProps> = ({
                 className="space-y-5"
               >
                 {/* Timer and Score bar */}
-                <div className="flex justify-between items-center p-3 rounded-xl bg-slate-50 dark:bg-[#0E0E12] border border-slate-200 dark:border-slate-800">
+                <div className="flex justify-between items-center p-3 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38]">
                   <div className="flex items-center gap-2">
-                    <Zap className="w-4 h-4 text-indigo-500" />
-                    <span className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                    <Zap className="w-4 h-4 text-[#6C5CE7] dark:text-[#CCFF00]" />
+                    <span className="text-xs font-bold text-[#191536] dark:text-white">
                       Speed Logic Surge
                     </span>
                   </div>
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-3 tabular-nums">
                     {logicStreak >= 2 && (
-                      <span className="text-xs font-mono font-bold text-amber-500 flex items-center gap-1">
+                      <span className="text-xs font-mono font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1">
                         <Flame className="w-3.5 h-3.5 animate-bounce" /> {logicMultiplier}x Multiplier
                       </span>
                     )}
-                    <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-md bg-indigo-50 dark:bg-[#1E193A] text-indigo-600 dark:text-indigo-400 flex items-center gap-1">
+                    <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-[#ECE8FF] dark:bg-[#1E1E26] border border-[#C8BFEB] dark:border-[#2C2C38] text-[#6C5CE7] dark:text-[#CCFF00] flex items-center gap-1">
                       <Hourglass className="w-3 h-3" /> {secondsLeft}s
                     </span>
                   </div>
@@ -419,11 +419,11 @@ export const CognitiveWarmUpModal: React.FC<CognitiveWarmUpModalProps> = ({
                 {secondsLeft > 0 ? (
                   <div className="space-y-4">
                     {/* Prompt Box */}
-                    <div className="p-6 rounded-2xl bg-slate-900 text-white text-center min-h-[100px] flex flex-col justify-center border border-slate-800 shadow-inner">
+                    <div className="p-6 rounded-2xl bg-[#191536] dark:bg-[#09090B] text-white text-center min-h-[100px] flex flex-col justify-center border-2 border-[#4737C9] dark:border-[#2C2C38]">
                       <span className="text-base font-bold">
                         {LOGIC_QUESTIONS[questionIdx % LOGIC_QUESTIONS.length].text}
                       </span>
-                      <span className="text-[10px] text-slate-400 uppercase tracking-widest mt-2 font-mono">
+                      <span className="text-[10px] text-[#B8B8C6] uppercase tracking-widest mt-2 font-mono">
                         True or False?
                       </span>
                     </div>
@@ -432,40 +432,40 @@ export const CognitiveWarmUpModal: React.FC<CognitiveWarmUpModalProps> = ({
                     <div className="grid grid-cols-2 gap-3">
                       <button
                         onClick={() => handleLogicAnswer(true)}
-                        className="py-3.5 rounded-xl bg-emerald-50 dark:bg-[#0D2E23] hover:bg-emerald-100 dark:hover:bg-[#0D2E23] border border-emerald-300 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 font-bold text-sm transition flex items-center justify-center gap-1.5 cursor-pointer"
+                        className="py-3.5 rounded-xl bg-[#DDF7ED] dark:bg-[#0D2E23] border-2 border-[#34B88A] dark:border-[#1E6F54] text-emerald-800 dark:text-emerald-300 font-bold text-sm transition flex items-center justify-center gap-1.5 cursor-pointer"
                       >
                         <Check className="w-4 h-4" /> True
                       </button>
                       <button
                         onClick={() => handleLogicAnswer(false)}
-                        className="py-3.5 rounded-xl bg-rose-50 dark:bg-[#361116] hover:bg-rose-100 dark:hover:bg-[#361116] border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300 font-bold text-sm transition flex items-center justify-center gap-1.5 cursor-pointer"
+                        className="py-3.5 rounded-xl bg-[#FFE0E2] dark:bg-[#361116] border-2 border-[#E86D72] dark:border-[#8F2833] text-rose-800 dark:text-rose-300 font-bold text-sm transition flex items-center justify-center gap-1.5 cursor-pointer"
                       >
                         <X className="w-4 h-4" /> False
                       </button>
                     </div>
 
-                    <div className="text-center text-xs text-slate-500 dark:text-slate-400">
-                      Score: <strong className="font-mono text-indigo-600 dark:text-indigo-400">{logicScore} XP</strong> | Streak: <strong className="font-mono">{logicStreak}</strong>
+                    <div className="text-center text-xs text-[#48436E] dark:text-[#B8B8C6] tabular-nums">
+                      Score: <strong className="font-mono text-[#6C5CE7] dark:text-[#CCFF00]">{logicScore} XP</strong> | Streak: <strong className="font-mono">{logicStreak}</strong>
                     </div>
                   </div>
                 ) : (
-                  <div className="p-5 rounded-2xl bg-indigo-50 dark:bg-[#1E193A] border border-indigo-200 dark:border-indigo-800 text-center space-y-3.5">
-                    <div className="flex justify-center text-indigo-600 dark:text-indigo-400">
+                  <div className="p-5 rounded-2xl bg-[#ECE8FF] dark:bg-[#18181F] border-2 border-[#A99DF5] dark:border-[#2C2C38] text-center space-y-3.5">
+                    <div className="flex justify-center text-[#6C5CE7] dark:text-[#CCFF00]">
                       <Trophy className="w-10 h-10" />
                     </div>
                     <div>
-                      <h4 className="text-base font-bold text-slate-900 dark:text-white">
+                      <h4 className="text-base font-bold text-[#191536] dark:text-white font-display">
                         Speed Logic Completed!
                       </h4>
-                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                        Total score earned: <strong className="text-indigo-600 dark:text-indigo-400 font-mono text-sm">{Math.max(logicScore, 40)} XP</strong>.
+                      <p className="text-xs text-[#48436E] dark:text-[#B8B8C6] mt-1 tabular-nums">
+                        Total score earned: <strong className="text-[#6C5CE7] dark:text-[#CCFF00] font-mono text-sm">{Math.max(logicScore, 40)} XP</strong>.
                       </p>
                     </div>
                     <button
                       onClick={handleFinishAndCollect}
-                      className="py-2.5 px-6 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs tracking-wide transition shadow-md cursor-pointer"
+                      className="py-2.5 px-6 rounded-xl bg-[#6C5CE7] hover:bg-[#5B4BC4] dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] text-white dark:text-[#09090B] border-2 border-[#4737C9] dark:border-[#99BF00] font-bold text-xs tracking-wide transition cursor-pointer"
                     >
-                      Collect XP & Enter Practice
+                      Collect XP &amp; Enter Practice
                     </button>
                   </div>
                 )}

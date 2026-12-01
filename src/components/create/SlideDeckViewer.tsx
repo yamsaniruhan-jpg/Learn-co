@@ -93,12 +93,12 @@ export const SlideDeckViewer: React.FC<SlideDeckViewerProps> = ({ slides, title 
   return (
     <div className="space-y-6">
       {/* Header bar with Clean PDF, Copy & Save symbol actions */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#ECE8FF] dark:border-[#2C2C38] pb-3">
         <div className="flex items-center gap-2">
           <Badge variant="primary" size="sm">
             {slides.length} LECTURE SLIDES
           </Badge>
-          <span className="text-xs text-slate-500 font-medium">
+          <span className="text-xs text-[#48436E] dark:text-[#B8B8C6] font-semibold tabular-nums">
             Slide {currentSlide + 1} of {slides.length}
           </span>
         </div>
@@ -109,7 +109,7 @@ export const SlideDeckViewer: React.FC<SlideDeckViewerProps> = ({ slides, title 
             size="sm"
             onClick={handleExportPdf}
             leftIcon={<Printer className="w-3.5 h-3.5" />}
-            className="text-xs font-bold rounded-full"
+            className="text-xs font-bold rounded-xl"
             title="Print or Save Clean PDF without raw LaTeX"
           >
             Save / Print PDF
@@ -119,8 +119,8 @@ export const SlideDeckViewer: React.FC<SlideDeckViewerProps> = ({ slides, title 
             variant="outline"
             size="sm"
             onClick={handleCopyAllSlides}
-            leftIcon={copied ? <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
-            className="text-xs font-bold rounded-full"
+            leftIcon={copied ? <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+            className="text-xs font-bold rounded-xl"
           >
             {copied ? 'Copied!' : 'Copy Text'}
           </Button>
@@ -130,7 +130,7 @@ export const SlideDeckViewer: React.FC<SlideDeckViewerProps> = ({ slides, title 
             size="sm"
             onClick={handleSaveNormally}
             leftIcon={<Download className="w-3.5 h-3.5" />}
-            className="text-xs font-bold rounded-full"
+            className="text-xs font-bold rounded-xl"
           >
             Text (.txt)
           </Button>
@@ -140,7 +140,7 @@ export const SlideDeckViewer: React.FC<SlideDeckViewerProps> = ({ slides, title 
             size="sm"
             onClick={() => setShowNotes(!showNotes)}
             leftIcon={<Volume2 className="w-3.5 h-3.5" />}
-            className="text-xs rounded-full"
+            className="text-xs rounded-xl"
           >
             {showNotes ? 'Notes On' : 'Notes Off'}
           </Button>
@@ -148,28 +148,25 @@ export const SlideDeckViewer: React.FC<SlideDeckViewerProps> = ({ slides, title 
       </div>
 
       {/* Main 16:9 Presentation Canvas */}
-      <div className="relative aspect-[16/9] w-full rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 border border-slate-800 text-white p-6 sm:p-10 flex flex-col justify-between shadow-lg overflow-hidden select-none">
-        {/* Ambient background glow */}
-        <div className="absolute top-0 right-0 w-96 h-96 bg-[#ECE8FF] rounded-full blur-3xl pointer-events-none" />
-
+      <div className="relative aspect-[16/9] w-full rounded-2xl bg-[#191536] dark:bg-[#111114] border-2 border-[#4737C9] dark:border-[#2C2C38] text-white p-6 sm:p-10 flex flex-col justify-between shadow-[0_4px_0_#4737C9] dark:shadow-[0_4px_0_#202028] overflow-hidden select-none">
         {/* Slide Top Metadata */}
-        <div className="flex items-center justify-between z-10 text-xs font-semibold text-indigo-300">
-          <span className="inline-flex items-center gap-2 uppercase tracking-widest text-[10px] font-bold bg-[#ECE8FF] px-3 py-1 rounded-full border border-[#8C7DF2]">
-            <img src="/logo-mark.png" alt="LearnCo" className="w-4 h-4 rounded-full object-cover" />
+        <div className="flex items-center justify-between z-10 text-xs font-semibold">
+          <span className="inline-flex items-center gap-2 uppercase tracking-widest text-[10px] font-bold bg-[#26204E] dark:bg-[#18181F] text-[#CCFF00] px-3 py-1 rounded-lg border border-[#6C5CE7] dark:border-[#2C2C38]">
+            <img src="/logo-mark.png" alt="LearnCo" className="w-4 h-4 rounded-md object-cover" />
             <span>LearnCo Lecture Series</span>
           </span>
-          <span className="font-mono text-slate-400">
+          <span className="font-mono text-[#B8B8C6] tabular-nums">
             {currentSlide + 1} / {slides.length}
           </span>
         </div>
 
         {/* Slide Main Content with Clean Normal Text */}
         <div className="space-y-4 my-auto z-10 max-w-2xl">
-          <h2 className="text-xl sm:text-2xl md:text-3xl font-black text-white tracking-tight">
+          <h2 className="text-xl sm:text-2xl md:text-3xl font-black text-white tracking-tight font-display">
             {latexToPlainText(slide.title)}
           </h2>
           {slide.subtitle && (
-            <p className="text-xs sm:text-sm text-indigo-200 font-medium">
+            <p className="text-xs sm:text-sm text-[#D6D0FF] dark:text-[#B8B8C6] font-medium">
               {latexToPlainText(slide.subtitle)}
             </p>
           )}
@@ -179,18 +176,18 @@ export const SlideDeckViewer: React.FC<SlideDeckViewerProps> = ({ slides, title 
             {slide.bullets.map((bullet, idx) => (
               <li
                 key={idx}
-                className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-200 leading-relaxed font-medium"
+                className="flex items-start gap-2.5 text-xs sm:text-sm text-[#E2E0F0] leading-relaxed font-medium"
               >
-                <span className="w-1.5 h-1.5 rounded-full bg-indigo-400 mt-2 shrink-0" />
+                <span className="w-1.5 h-1.5 rounded-sm bg-[#CCFF00] mt-2 shrink-0" />
                 <span>{latexToPlainText(bullet)}</span>
               </li>
             ))}
           </ul>
 
-          {/* Clean Normal Formula Callout (no raw $$ markup) */}
+          {/* Clean Normal Formula Callout */}
           {slide.calloutFormula && (
-            <div className="mt-3 p-3.5 rounded-2xl bg-[#1E193A] border border-[#8C7DF2] text-indigo-100 text-xs font-semibold inline-flex items-center gap-2.5">
-              <span className="px-2.5 py-0.5 rounded-full bg-[#ECE8FF] text-indigo-200 text-[10px] uppercase font-bold">
+            <div className="mt-3 p-3.5 rounded-xl bg-[#26204E] dark:bg-[#18181F] border-2 border-[#6C5CE7] dark:border-[#2C2C38] text-white text-xs font-semibold inline-flex items-center gap-2.5">
+              <span className="px-2.5 py-0.5 rounded-md bg-[#CCFF00] text-[#09090B] text-[10px] uppercase font-black">
                 Formula
               </span>
               <span>{latexToPlainText(slide.calloutFormula)}</span>
@@ -199,7 +196,7 @@ export const SlideDeckViewer: React.FC<SlideDeckViewerProps> = ({ slides, title 
         </div>
 
         {/* Slide Bottom Bar */}
-        <div className="flex items-center justify-between z-10 text-[10px] text-slate-400 border-t border-[#3D3670] pt-3">
+        <div className="flex items-center justify-between z-10 text-[10px] text-[#B8B8C6] border-t border-[#3D3670] dark:border-[#2C2C38] pt-3">
           <span>{title ? latexToPlainText(title) : 'First-Principles Pedagogical Masterclass'}</span>
           <span>Press Next or arrows to advance</span>
         </div>
@@ -213,7 +210,7 @@ export const SlideDeckViewer: React.FC<SlideDeckViewerProps> = ({ slides, title 
           onClick={handlePrev}
           disabled={currentSlide === 0}
           leftIcon={<ChevronLeft className="w-4 h-4" />}
-          className="rounded-full"
+          className="rounded-xl"
         >
           Previous
         </Button>
@@ -225,10 +222,10 @@ export const SlideDeckViewer: React.FC<SlideDeckViewerProps> = ({ slides, title 
               key={idx}
               onClick={() => setCurrentSlide(idx)}
               aria-label={`Go to slide ${idx + 1}`}
-              className={`h-2.5 rounded-full transition-all cursor-pointer min-h-[10px] ${
+              className={`h-2.5 rounded-md transition-all cursor-pointer min-h-[10px] ${
                 idx === currentSlide
-                  ? 'w-7 bg-indigo-600 dark:bg-indigo-400'
-                  : 'w-2.5 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300'
+                  ? 'w-7 bg-[#6C5CE7] dark:bg-[#CCFF00]'
+                  : 'w-2.5 bg-[#C8BFEB] dark:bg-[#2C2C38] hover:bg-[#A99DF5]'
               }`}
             />
           ))}
@@ -240,7 +237,7 @@ export const SlideDeckViewer: React.FC<SlideDeckViewerProps> = ({ slides, title 
           onClick={handleNext}
           disabled={currentSlide === slides.length - 1}
           rightIcon={<ChevronRight className="w-4 h-4" />}
-          className="rounded-full"
+          className="rounded-xl"
         >
           Next
         </Button>
@@ -248,10 +245,10 @@ export const SlideDeckViewer: React.FC<SlideDeckViewerProps> = ({ slides, title 
 
       {/* Presenter Lecture Notes Box with Clean Text */}
       {showNotes && slide.speakerNotes && (
-        <div className="p-4 rounded-2xl bg-[#FFF0C7] border border-[#E5A93B] space-y-1.5 text-xs text-amber-900 dark:text-amber-200 animate-in fade-in duration-150">
-          <div className="flex items-center gap-1.5 font-bold text-amber-700 dark:text-amber-300">
+        <div className="p-4 rounded-2xl bg-[#FFF0C7] dark:bg-[#2F2107] border-2 border-[#E6B84D] dark:border-[#996B15] space-y-1.5 text-xs text-amber-900 dark:text-amber-200 animate-in fade-in duration-150">
+          <div className="flex items-center gap-1.5 font-bold text-amber-800 dark:text-amber-300">
             <Volume2 className="w-3.5 h-3.5" />
-            <span>Speaker Script & Pedagogical Talking Points:</span>
+            <span>Speaker Script &amp; Pedagogical Talking Points:</span>
           </div>
           <p className="leading-relaxed whitespace-pre-line">{latexToPlainText(slide.speakerNotes)}</p>
         </div>

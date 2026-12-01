@@ -1,7 +1,7 @@
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
 import * as schema from './schema.ts';
-import { logSqlFailure } from './errors.ts';
+import { logSqlWarning } from './errors.ts';
 
 declare global {
   var _postgresPool: Pool | undefined;
@@ -25,11 +25,20 @@ export const createPool = () => {
       password: process.env.SQL_PASSWORD,
       database: process.env.SQL_DB_NAME,
       max: 10,
-      connectionTimeoutMillis: 5000,
+      connectionTimeoutMillis: 15000,
+      idleTimeoutMillis: 10000,
+      allowExitOnIdle: true,
+      keepAlive: true,
+      keepAliveInitialDelayMillis: 10000,
     });
 
+    // pg-pool automatically evicts errored idle clients (for example when Cloud SQL
+    // scales to zero or recycles idle connections). Log as a sanitized warning so
+    // transient backend closes do not surface as unhandled runtime errors.
     global._postgresPool.on('error', (err) => {
-      logSqlFailure('Unexpected error on idle SQL pool client', err);
+      if (isSqlConfigured()) {
+        logSqlWarning('Idle SQL pool client evicted', err);
+      }
     });
   }
   return global._postgresPool;

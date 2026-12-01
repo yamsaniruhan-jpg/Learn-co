@@ -102,6 +102,8 @@
     font-family: 'Nunito', 'Poppins', system-ui, -apple-system, sans-serif;
     max-width: 100%;
     overflow-x: clip;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
   }
 
   body {
@@ -115,6 +117,14 @@
 
   h1, h2, h3, h4, h5, h6, .font-display {
     font-family: 'Poppins', 'Nunito', system-ui, -apple-system, sans-serif;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+
+  table {
+    font-variant-numeric: tabular-nums;
   }
 
   /* Strict Surface Rule: No blur filters anywhere */

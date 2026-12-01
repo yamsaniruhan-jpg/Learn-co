@@ -103,6 +103,16 @@ export const ALL_APP_FEATURES: NavFeature[] = [
     highlight: true,
   },
   {
+    id: 'ami',
+    label: 'AMI Intelligence Suite',
+    shortLabel: 'AMI AI',
+    category: 'AI Tools',
+    icon: Sparkles,
+    description: 'Live voice/vision, 11 specialist agents, web research, memory vault & workflows',
+    badge: 'LIVE',
+    highlight: true,
+  },
+  {
     id: 'create',
     label: 'Creator Studio',
     shortLabel: 'Create',

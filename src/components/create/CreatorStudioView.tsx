@@ -574,14 +574,14 @@ export const CreatorStudioView: React.FC<CreatorStudioViewProps> = ({
         </div>
 
         {/* Studio Sub-Navigation Tabs */}
-        <div className="flex bg-[#FFFFFF] dark:bg-[#111114] p-1 rounded-2xl border border-[#C8BFEB] dark:border-[#232329] overflow-x-auto max-w-full scrollbar-none w-full sm:w-auto shrink-0">
+        <div className="flex bg-[#F7F5FF] dark:bg-[#111114] p-1 rounded-2xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] overflow-x-auto max-w-full scrollbar-none w-full sm:w-auto shrink-0 gap-1">
           <button
             type="button"
             onClick={() => setActiveTab('synthesizer')}
-            className={`min-h-[44px] flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`min-h-[44px] flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               activeTab === 'synthesizer'
-                ? 'bg-[#6C5CE7] text-white shadow-xs'
-                : 'text-[#48436E] dark:text-[#9D9BB8] hover:text-[#191536] dark:hover:text-white'
+                ? 'bg-[#6C5CE7] text-white dark:bg-[#CCFF00] dark:text-[#09090B]'
+                : 'text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-white'
             }`}
           >
             <Sparkles className="w-3.5 h-3.5" />
@@ -591,10 +591,10 @@ export const CreatorStudioView: React.FC<CreatorStudioViewProps> = ({
           <button
             type="button"
             onClick={() => setActiveTab('library')}
-            className={`min-h-[44px] flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`min-h-[44px] flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer tabular-nums ${
               activeTab === 'library'
-                ? 'bg-[#6C5CE7] text-white shadow-xs'
-                : 'text-[#48436E] dark:text-[#9D9BB8] hover:text-[#191536] dark:hover:text-white'
+                ? 'bg-[#6C5CE7] text-white dark:bg-[#CCFF00] dark:text-[#09090B]'
+                : 'text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-white'
             }`}
           >
             <Layers className="w-3.5 h-3.5" />
@@ -604,10 +604,10 @@ export const CreatorStudioView: React.FC<CreatorStudioViewProps> = ({
           <button
             type="button"
             onClick={() => setActiveTab('sources')}
-            className={`min-h-[44px] flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`min-h-[44px] flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer tabular-nums ${
               activeTab === 'sources'
-                ? 'bg-[#6C5CE7] text-white shadow-xs'
-                : 'text-[#48436E] dark:text-[#9D9BB8] hover:text-[#191536] dark:hover:text-white'
+                ? 'bg-[#6C5CE7] text-white dark:bg-[#CCFF00] dark:text-[#09090B]'
+                : 'text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-white'
             }`}
           >
             <FolderTree className="w-3.5 h-3.5" />
@@ -619,7 +619,7 @@ export const CreatorStudioView: React.FC<CreatorStudioViewProps> = ({
       {creationAuthError && (
         <div
           role="alert"
-          className="p-4 rounded-2xl bg-rose-50 dark:bg-[#361116] border border-rose-200 dark:border-[#8F2833] flex flex-wrap items-center justify-between gap-3 text-xs text-rose-700 dark:text-rose-200 font-semibold"
+          className="p-4 rounded-2xl bg-[#FFE0E2] dark:bg-[#361116] border-2 border-[#E86D72] dark:border-[#8F2833] flex flex-wrap items-center justify-between gap-3 text-xs text-rose-800 dark:text-rose-200 font-semibold"
         >
           <span>{creationAuthError}</span>
           {pendingRetryRequest && (
@@ -627,7 +627,7 @@ export const CreatorStudioView: React.FC<CreatorStudioViewProps> = ({
               type="button"
               onClick={() => handleGuestGenerate(pendingRetryRequest.params, pendingRetryRequest.file)}
               disabled={isGenerating}
-              className="min-h-[38px] px-4 py-1.5 rounded-xl bg-[#CCFF00] hover:bg-[#B8E600] text-[#09090B] font-extrabold text-xs inline-flex items-center gap-1.5 shadow-sm cursor-pointer shrink-0"
+              className="min-h-[38px] px-4 py-1.5 rounded-xl bg-[#CCFF00] hover:bg-[#B8E600] text-[#09090B] border-2 border-[#99BF00] font-extrabold text-xs inline-flex items-center gap-1.5 cursor-pointer shrink-0"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               <span>Retry &amp; Generate in Guest Mode (Not Saved)</span>
@@ -758,12 +758,12 @@ export const CreatorStudioView: React.FC<CreatorStudioViewProps> = ({
       )}
 
       {pendingDeleteTarget && (
-        <div className="fixed inset-0 z-50 bg-[#09090B] flex items-center justify-center p-4 animate-in fade-in duration-150">
-          <div className="w-full max-w-sm rounded-2xl bg-white dark:bg-[#111114] border border-[#C8BFEB] dark:border-[#232329] p-6 shadow-2xl space-y-4">
-            <h3 className="text-base font-black text-[#191536] dark:text-white">
+        <div className="fixed inset-0 z-50 bg-[#16132A] dark:bg-[#050507] flex items-center justify-center p-4 animate-in fade-in duration-150">
+          <div className="w-full max-w-sm rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] p-6 shadow-[0_6px_0_#C4B9EE] dark:shadow-[0_6px_0_#252530] space-y-4">
+            <h3 className="text-base font-black text-[#191536] dark:text-white font-display">
               {pendingDeleteTarget.type === 'resource' ? 'Delete Resource Artifact?' : 'Delete Source Document?'}
             </h3>
-            <p className="text-xs text-[#48436E] dark:text-[#9D9BB8] leading-relaxed">
+            <p className="text-xs text-[#48436E] dark:text-[#B8B8C6] leading-relaxed">
               This action permanently removes the selected {pendingDeleteTarget.type} from your studio library.
             </p>
             <div className="flex justify-end gap-2 pt-2">

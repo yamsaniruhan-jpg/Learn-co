@@ -44,16 +44,16 @@ export const BiologyEnzymeKineticsLab: React.FC = () => {
   }, [vmax, km, params]);
 
   return (
-    <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
+    <div className="bg-[#FFFFFF] dark:bg-[#111114] rounded-2xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] p-5 sm:p-6 shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028] space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b-2 border-[#ECE8FF] dark:border-[#2C2C38] pb-4">
         <div>
-          <span className="text-[11px] font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">
+          <span className="text-[11px] font-extrabold uppercase tracking-wider text-rose-700 dark:text-rose-300">
             IBHO &amp; IJSO Enzymology Virtual Lab
           </span>
-          <h2 className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100">
+          <h2 className="text-lg sm:text-xl font-extrabold text-[#191536] dark:text-[#FFFFFF]">
             Michaelis-Menten Enzyme Kinetics &amp; Allosteric Inhibition
           </h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-xs font-medium text-[#48436E] dark:text-[#B8B8C6] mt-1">
             Compare competitive, noncompetitive, and uncompetitive inhibition effects on apparent V_max and K_m.
           </p>
         </div>
@@ -61,7 +61,7 @@ export const BiologyEnzymeKineticsLab: React.FC = () => {
         <button
           type="button"
           onClick={() => { setVmax(100); setKm(20); setInhibitorType('none'); setInhibitorRatio(1.5); }}
-          className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1.5 self-start sm:self-auto cursor-pointer"
+          className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-xs font-extrabold text-[#191536] dark:text-[#FFFFFF] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] flex items-center gap-1.5 self-start sm:self-auto cursor-pointer transition-colors"
         >
           <RotateCcw className="w-3.5 h-3.5" />
           Reset Assay
@@ -70,35 +70,35 @@ export const BiologyEnzymeKineticsLab: React.FC = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="space-y-4">
-          <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3">
+          <div className="p-4 rounded-2xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-3">
             <div>
               <div className="flex justify-between text-xs font-bold mb-1">
-                <span>Baseline V_max</span>
-                <span className="font-mono tabular-nums text-rose-600 dark:text-rose-400">{vmax} μM/min</span>
+                <span className="text-[#191536] dark:text-[#FFFFFF]">Baseline V_max</span>
+                <span className="font-mono tabular-nums text-rose-700 dark:text-rose-300">{vmax} μM/min</span>
               </div>
               <input type="range" min="40" max="150" step="5" value={vmax} onChange={(e) => setVmax(Number(e.target.value))} className="w-full h-2 accent-rose-600" />
             </div>
 
             <div>
               <div className="flex justify-between text-xs font-bold mb-1">
-                <span>Baseline K_m</span>
-                <span className="font-mono tabular-nums text-rose-600 dark:text-rose-400">{km} μM</span>
+                <span className="text-[#191536] dark:text-[#FFFFFF]">Baseline K_m</span>
+                <span className="font-mono tabular-nums text-rose-700 dark:text-rose-300">{km} μM</span>
               </div>
               <input type="range" min="5" max="60" step="2" value={km} onChange={(e) => setKm(Number(e.target.value))} className="w-full h-2 accent-rose-600" />
             </div>
 
             <div>
-              <span className="text-xs font-bold block mb-1.5">Inhibition Mechanism</span>
+              <span className="text-xs font-extrabold text-[#191536] dark:text-[#FFFFFF] block mb-1.5">Inhibition Mechanism</span>
               <div className="grid grid-cols-2 gap-1.5">
                 {(['none', 'competitive', 'noncompetitive', 'uncompetitive'] as InhibitorType[]).map((t) => (
                   <button
                     key={t}
                     type="button"
                     onClick={() => setInhibitorType(t)}
-                    className={`py-1.5 px-2 rounded-lg text-[11px] font-bold capitalize border cursor-pointer ${
+                    className={`min-h-[38px] py-1.5 px-2 rounded-lg text-[11px] font-extrabold capitalize border-2 cursor-pointer transition-colors ${
                       inhibitorType === t
-                        ? 'bg-rose-600 text-white border-rose-600'
-                        : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700'
+                        ? 'bg-rose-600 text-white border-rose-800'
+                        : 'bg-[#FFFFFF] dark:bg-[#111114] border-[#C8BFEB] dark:border-[#2C2C38] text-[#191536] dark:text-[#FFFFFF] hover:border-rose-500'
                     }`}
                   >
                     {t}
@@ -110,31 +110,31 @@ export const BiologyEnzymeKineticsLab: React.FC = () => {
             {inhibitorType !== 'none' && (
               <div>
                 <div className="flex justify-between text-xs font-bold mb-1">
-                  <span>Inhibitor Ratio [I]/K_i</span>
-                  <span className="font-mono tabular-nums text-amber-600 dark:text-amber-400">{inhibitorRatio.toFixed(1)}</span>
+                  <span className="text-[#191536] dark:text-[#FFFFFF]">Inhibitor Ratio [I]/K_i</span>
+                  <span className="font-mono tabular-nums text-amber-700 dark:text-amber-300">{inhibitorRatio.toFixed(1)}</span>
                 </div>
                 <input type="range" min="0.5" max="4.0" step="0.25" value={inhibitorRatio} onChange={(e) => setInhibitorRatio(Number(e.target.value))} className="w-full h-2 accent-amber-600" />
               </div>
             )}
           </div>
 
-          <div className="p-4 rounded-2xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/60 text-xs font-mono space-y-1.5">
+          <div className="p-4 rounded-2xl bg-[#FFE0E2] dark:bg-[#361116] border-2 border-[#E86D72] dark:border-[#8F2833] text-xs font-mono space-y-1.5">
             <div className="flex justify-between">
-              <span className="text-slate-500">Apparent V_max:</span>
-              <span className="font-bold tabular-nums text-rose-700 dark:text-rose-300">{params.vmaxApp.toFixed(1)} μM/min</span>
+              <span className="text-[#48436E] dark:text-[#B8B8C6]">Apparent V_max:</span>
+              <span className="font-extrabold tabular-nums text-rose-800 dark:text-rose-200">{params.vmaxApp.toFixed(1)} μM/min</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-500">Apparent K_m:</span>
-              <span className="font-bold tabular-nums">{params.kmApp.toFixed(1)} μM</span>
+              <span className="text-[#48436E] dark:text-[#B8B8C6]">Apparent K_m:</span>
+              <span className="font-extrabold tabular-nums text-[#191536] dark:text-[#FFFFFF]">{params.kmApp.toFixed(1)} μM</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-500">Catalytic Efficiency Ratio:</span>
-              <span className="font-bold tabular-nums">{(params.vmaxApp / params.kmApp).toFixed(2)} min⁻¹</span>
+              <span className="text-[#48436E] dark:text-[#B8B8C6]">Catalytic Efficiency Ratio:</span>
+              <span className="font-extrabold tabular-nums text-[#191536] dark:text-[#FFFFFF]">{(params.vmaxApp / params.kmApp).toFixed(2)} min⁻¹</span>
             </div>
           </div>
         </div>
 
-        <div className="lg:col-span-2 rounded-2xl bg-slate-950 border border-slate-800 p-5 flex flex-col justify-between text-white">
+        <div className="lg:col-span-2 rounded-2xl bg-[#09090B] border-2 border-[#2C2C38] p-5 flex flex-col justify-between text-white">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
             <span className="text-rose-300">Velocity v₀ vs Substrate [S]</span>
             <span className="text-slate-400">Dashed: Baseline · Solid: Active Assay</span>

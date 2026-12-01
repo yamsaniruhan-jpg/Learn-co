@@ -1,7 +1,10 @@
 {
   "name": "learn.co — Immersive, Gamified Mastery",
   "description": "Pre-seeded 4000-question library, adaptive AI mentors, Creator Studio, Personal Lab, and an Omni Co-Pilot. Built for deep, immersive study.",
-  "requestFramePermissions": [],
+  "requestFramePermissions": [
+    "microphone",
+    "camera"
+  ],
   "majorCapabilities": [
     "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
   ]

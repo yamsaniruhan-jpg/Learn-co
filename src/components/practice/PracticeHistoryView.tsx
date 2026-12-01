@@ -80,31 +80,31 @@ export const PracticeHistoryView: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Header & Quick Summary Banner */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div className="bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] rounded-2xl p-6 shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <History className="w-5 h-5 text-indigo-500" />
+          <h2 className="text-lg font-bold text-[#191536] dark:text-white flex items-center gap-2 font-display">
+            <History className="w-5 h-5 text-[#6C5CE7] dark:text-[#CCFF00]" />
             <span>Practice Session History & Attempt Logs</span>
           </h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-xs text-[#5F5A88] dark:text-[#9494A3] mt-1">
             Authoritative immutable record of all STEM question attempts, time per problem, and accuracy.
           </p>
         </div>
 
         <div className="flex items-center gap-3">
-          <div className="px-4 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-center">
-            <div className="text-[10px] uppercase font-bold text-slate-400">Total Solved</div>
-            <div className="text-base font-mono font-bold text-slate-900 dark:text-slate-100">{totalAttempts}</div>
+          <div className="px-4 py-2 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-center">
+            <div className="text-[10px] uppercase font-bold text-[#5F5A88] dark:text-[#9494A3]">Total Solved</div>
+            <div className="text-base font-mono font-bold text-[#191536] dark:text-white tabular-nums">{totalAttempts}</div>
           </div>
 
-          <div className="px-4 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-center">
-            <div className="text-[10px] uppercase font-bold text-slate-400">Lifetime Accuracy</div>
-            <div className="text-base font-mono font-bold text-emerald-600 dark:text-emerald-400">{overallAccuracy}%</div>
+          <div className="px-4 py-2 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-center">
+            <div className="text-[10px] uppercase font-bold text-[#5F5A88] dark:text-[#9494A3]">Lifetime Accuracy</div>
+            <div className="text-base font-mono font-bold text-emerald-700 dark:text-emerald-300 tabular-nums">{overallAccuracy}%</div>
           </div>
 
           <button
             onClick={fetchHistory}
-            className="p-2 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            className="p-2.5 rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-[#5F5A88] dark:text-[#9494A3] hover:text-[#191536] dark:hover:text-white hover:bg-[#ECE8FF] dark:hover:bg-[#18181F] transition-colors cursor-pointer"
             title="Refresh history"
           >
             <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
@@ -113,13 +113,13 @@ export const PracticeHistoryView: React.FC = () => {
       </div>
 
       {/* Filters Bar */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 bg-[#FFFFFF] dark:bg-[#111114] p-4 rounded-2xl border-2 border-[#C8BFEB] dark:border-[#2C2C38]">
         <div className="flex items-center gap-2">
-          <Filter className="w-4 h-4 text-slate-400 shrink-0" />
+          <Filter className="w-4 h-4 text-[#5F5A88] dark:text-[#9494A3] shrink-0" />
           <select
             value={filterSubject}
             onChange={(e) => setFilterSubject(e.target.value)}
-            className="text-xs bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-800 dark:text-slate-200 focus:outline-none cursor-pointer"
+            className="text-xs font-bold bg-[#F7F5FF] dark:bg-[#09090B] border-2 border-[#C8BFEB] dark:border-[#2C2C38] rounded-xl px-2.5 py-1.5 text-[#191536] dark:text-white focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00] cursor-pointer"
           >
             <option value="all">All Subjects</option>
             <option value="math">Mathematics</option>
@@ -132,7 +132,7 @@ export const PracticeHistoryView: React.FC = () => {
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
-            className="text-xs bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-800 dark:text-slate-200 focus:outline-none cursor-pointer"
+            className="text-xs font-bold bg-[#F7F5FF] dark:bg-[#09090B] border-2 border-[#C8BFEB] dark:border-[#2C2C38] rounded-xl px-2.5 py-1.5 text-[#191536] dark:text-white focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00] cursor-pointer"
           >
             <option value="all">All Attempts</option>
             <option value="correct">Correct Only</option>
@@ -140,14 +140,14 @@ export const PracticeHistoryView: React.FC = () => {
           </select>
         </div>
 
-        <div className="relative flex-1 max-w-sm ml-auto">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 transform -translate-y-1/2" />
+        <div className="relative flex-1 max-w-sm sm:ml-auto">
+          <Search className="w-4 h-4 text-[#5F5A88] dark:text-[#9494A3] absolute left-3 top-1/2 transform -translate-y-1/2" />
           <input
             type="text"
             placeholder="Search by topic or question text..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full text-xs pl-9 pr-3 py-1.5 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg text-slate-800 dark:text-slate-200 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="w-full text-xs pl-9 pr-3 py-1.5 bg-[#F7F5FF] dark:bg-[#09090B] border-2 border-[#C8BFEB] dark:border-[#2C2C38] rounded-xl text-[#191536] dark:text-white placeholder-[#5F5A88] dark:placeholder-[#9494A3] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
           />
         </div>
       </div>
@@ -155,7 +155,7 @@ export const PracticeHistoryView: React.FC = () => {
       {/* Attempts List */}
       <div className="space-y-3">
         {isLoading ? (
-          <div className="p-8 text-center bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-500 text-xs">
+          <div className="p-8 text-center bg-[#FFFFFF] dark:bg-[#111114] rounded-2xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-[#5F5A88] dark:text-[#9494A3] text-xs font-medium">
             Loading practice attempts...
           </div>
         ) : filteredAttempts.length > 0 ? (
@@ -164,33 +164,33 @@ export const PracticeHistoryView: React.FC = () => {
             return (
               <div
                 key={attempt.id}
-                className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 shadow-sm space-y-3 transition-colors"
+                className="bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] rounded-2xl p-4 space-y-3 transition-colors"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-3">
                     <div
-                      className={`p-1.5 rounded-lg ${
+                      className={`p-1.5 rounded-lg border ${
                         attempt.isCorrect
-                          ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400'
-                          : 'bg-rose-50 dark:bg-rose-950 text-rose-600 dark:text-rose-400'
+                          ? 'bg-[#DDF7ED] dark:bg-[#0D2E23] text-emerald-700 dark:text-emerald-300 border-[#34B88A] dark:border-[#1E6F54]'
+                          : 'bg-[#FFE0E2] dark:bg-[#361116] text-rose-700 dark:text-rose-300 border-[#E86D72] dark:border-[#8F2833]'
                       }`}
                     >
                       {attempt.isCorrect ? <CheckCircle2 className="w-4 h-4" /> : <XCircle className="w-4 h-4" />}
                     </div>
 
                     <div>
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold text-slate-900 dark:text-slate-100">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-xs font-bold text-[#191536] dark:text-white">
                           {attempt.topicId || 'Practice Problem'}
                         </span>
-                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 uppercase text-slate-500">
+                        <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md bg-[#F7F5FF] dark:bg-[#18181F] border border-[#C8BFEB] dark:border-[#2C2C38] uppercase text-[#48436E] dark:text-[#B8B8C6]">
                           {attempt.subjectId}
                         </span>
-                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 capitalize text-slate-500">
+                        <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-[#F7F5FF] dark:bg-[#18181F] border border-[#C8BFEB] dark:border-[#2C2C38] capitalize text-[#48436E] dark:text-[#B8B8C6]">
                           {attempt.difficulty?.replace('_', ' ')}
                         </span>
                       </div>
-                      <div className="text-[11px] text-slate-400 flex items-center gap-2 mt-0.5">
+                      <div className="text-[11px] font-medium text-[#5F5A88] dark:text-[#9494A3] flex items-center gap-2 mt-0.5 tabular-nums">
                         <Clock className="w-3 h-3" />
                         <span>{attempt.solvingTimeSeconds}s</span>
                         <span>•</span>
@@ -207,8 +207,8 @@ export const PracticeHistoryView: React.FC = () => {
 
                   <div className="flex items-center gap-2">
                     <span
-                      className={`text-xs font-bold ${
-                        attempt.isCorrect ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'
+                      className={`text-xs font-black tabular-nums ${
+                        attempt.isCorrect ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-600 dark:text-rose-400'
                       }`}
                     >
                       {attempt.isCorrect ? '+5 XP' : '0 XP'}
@@ -216,7 +216,7 @@ export const PracticeHistoryView: React.FC = () => {
 
                     <button
                       onClick={() => setExpandedId(isExp ? null : attempt.id)}
-                      className="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                      className="p-1.5 text-[#5F5A88] dark:text-[#9494A3] hover:text-[#191536] dark:hover:text-white rounded-lg hover:bg-[#ECE8FF] dark:hover:bg-[#18181F] cursor-pointer"
                     >
                       {isExp ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                     </button>
@@ -225,33 +225,33 @@ export const PracticeHistoryView: React.FC = () => {
 
                 {/* Question Statement */}
                 {attempt.questionText && (
-                  <div className="text-xs text-slate-700 dark:text-slate-300 font-serif line-clamp-2">
+                  <div className="text-xs text-[#191536] dark:text-[#E2E0F0] font-serif line-clamp-2">
                     <FormattedMathText text={attempt.questionText} />
                   </div>
                 )}
 
                 {/* Expanded Details */}
                 {isExp && (
-                  <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-3 text-xs">
+                  <div className="pt-3 border-t-2 border-[#ECE8FF] dark:border-[#2C2C38] space-y-3 text-xs">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
-                        <span className="text-[10px] font-bold uppercase text-slate-400 block mb-0.5">Your Response</span>
-                        <div className="font-medium text-slate-800 dark:text-slate-200 font-serif">
+                      <div className="p-2.5 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38]">
+                        <span className="text-[10px] font-bold uppercase text-[#5F5A88] dark:text-[#9494A3] block mb-0.5">Your Response</span>
+                        <div className="font-bold text-[#191536] dark:text-white font-serif">
                           <FormattedMathText text={attempt.selectedAnswer?.toString() || 'None'} inline />
                         </div>
                       </div>
 
-                      <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
-                        <span className="text-[10px] font-bold uppercase text-slate-400 block mb-0.5">Correct Answer</span>
-                        <div className="font-semibold text-emerald-600 dark:text-emerald-400 font-serif">
+                      <div className="p-2.5 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38]">
+                        <span className="text-[10px] font-bold uppercase text-[#5F5A88] dark:text-[#9494A3] block mb-0.5">Correct Answer</span>
+                        <div className="font-bold text-emerald-700 dark:text-emerald-300 font-serif">
                           <FormattedMathText text={attempt.correctAnswer?.toString() || '—'} inline />
                         </div>
                       </div>
                     </div>
 
                     {attempt.explanation && (
-                      <div className="p-3 rounded-lg bg-indigo-50/50 dark:bg-indigo-950/30 border border-indigo-200/50 dark:border-indigo-900/40 text-slate-700 dark:text-slate-300 space-y-1">
-                        <span className="font-bold text-indigo-900 dark:text-indigo-300 block mb-1">Explanation:</span>
+                      <div className="p-3 rounded-xl bg-[#ECE8FF] dark:bg-[#1E193A] border-2 border-[#A99DF5] dark:border-[#5547B8] text-[#191536] dark:text-[#E2E0F0] space-y-1">
+                        <span className="font-bold text-[#4737C9] dark:text-[#A99DF5] block mb-1">Explanation:</span>
                         <FormattedMathText text={attempt.explanation} />
                       </div>
                     )}
@@ -261,7 +261,7 @@ export const PracticeHistoryView: React.FC = () => {
             );
           })
         ) : (
-          <div className="p-8 text-center bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-500 text-xs">
+          <div className="p-8 text-center bg-[#FFFFFF] dark:bg-[#111114] rounded-2xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-[#5F5A88] dark:text-[#9494A3] text-xs font-medium">
             No practice attempts found for the selected filters.
           </div>
         )}

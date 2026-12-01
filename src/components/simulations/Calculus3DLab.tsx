@@ -332,10 +332,10 @@ export const Calculus3DLab: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Top Controls Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-slate-50 dark:bg-[#18181F] border border-slate-200 dark:border-slate-700">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028]">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-bold text-slate-500 dark:text-slate-400 mr-1 flex items-center gap-1">
-            <Compass className="w-3.5 h-3.5 text-indigo-500" />
+          <span className="text-xs font-bold text-[#48436E] dark:text-[#B8B8C6] mr-1 flex items-center gap-1">
+            <Compass className="w-3.5 h-3.5 text-[#6C5CE7] dark:text-[#CCFF00]" />
             <span>3D Surface:</span>
           </span>
           {[
@@ -347,10 +347,10 @@ export const Calculus3DLab: React.FC = () => {
             <button
               key={s.id}
               onClick={() => setSurfaceType(s.id as SurfaceType)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+              className={`min-h-[44px] px-3 py-1.5 rounded-xl text-xs font-bold border-2 transition-all cursor-pointer ${
                 surfaceType === s.id
-                  ? 'bg-indigo-600 text-white shadow-xs'
-                  : 'bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600 hover:bg-slate-100'
+                  ? 'bg-[#6C5CE7] text-white border-[#4737C9] dark:bg-[#CCFF00] dark:text-[#09090B] dark:border-[#99BF00] shadow-[0_2px_0_#4737C9] dark:shadow-[0_2px_0_#99BF00]'
+                  : 'bg-[#FFFFFF] dark:bg-[#111114] text-[#191536] dark:text-[#FFFFFF] border-[#C8BFEB] dark:border-[#2C2C38] hover:bg-[#ECE8FF] dark:hover:bg-[#1E1E26]'
               }`}
             >
               {s.label}
@@ -361,10 +361,10 @@ export const Calculus3DLab: React.FC = () => {
         <div className="flex items-center gap-2 self-end sm:self-auto">
           <button
             onClick={() => setIsAutoRotating(!isAutoRotating)}
-            className={`p-2 rounded-xl text-xs font-bold flex items-center gap-1 border transition-all cursor-pointer ${
+            className={`min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1 border-2 transition-all cursor-pointer ${
               isAutoRotating
-                ? 'bg-[#DDF7ED] text-emerald-600 dark:text-emerald-400 border-[#34B88A]'
-                : 'bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-600'
+                ? 'bg-[#DDF7ED] dark:bg-[#0D2E23] text-emerald-800 dark:text-emerald-300 border-[#34B88A] dark:border-[#1E6F54]'
+                : 'bg-[#FFFFFF] dark:bg-[#111114] text-[#48436E] dark:text-[#B8B8C6] border-[#C8BFEB] dark:border-[#2C2C38] hover:bg-[#ECE8FF] dark:hover:bg-[#1E1E26]'
             }`}
             title="Toggle 3D Auto-Rotation"
           >
@@ -374,7 +374,7 @@ export const Calculus3DLab: React.FC = () => {
 
           <button
             onClick={resetCamera}
-            className="p-2 rounded-xl bg-white dark:bg-slate-700 hover:bg-slate-100 dark:hover:bg-slate-600 border border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 text-xs font-bold flex items-center gap-1 transition-all cursor-pointer"
+            className="min-h-[44px] px-3 py-2 rounded-xl bg-[#FFFFFF] dark:bg-[#111114] hover:bg-[#ECE8FF] dark:hover:bg-[#1E1E26] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-[#48436E] dark:text-[#B8B8C6] text-xs font-bold flex items-center gap-1 transition-all cursor-pointer"
             title="Reset 3D Camera & Position"
           >
             <RotateCcw className="w-3.5 h-3.5" />
@@ -384,12 +384,12 @@ export const Calculus3DLab: React.FC = () => {
       </div>
 
       {/* Main 3D WebGL Viewport Container */}
-      <div className="relative aspect-[16/9] w-full min-h-[380px] max-h-[560px] rounded-3xl overflow-hidden border border-slate-800 shadow-2xl bg-slate-950">
+      <div className="relative aspect-[16/9] w-full min-h-[380px] max-h-[560px] rounded-2xl overflow-hidden border-2 border-[#2C2C38] shadow-[0_6px_0_#202028] bg-[#09090B]">
         <div ref={mountRef} className="w-full h-full cursor-grab active:cursor-grabbing" />
 
         {/* 3D HUD Overlay: Navigation Help */}
         <div className="absolute top-4 left-4 z-10 pointer-events-none flex flex-col gap-1.5">
-          <div className="px-3.5 py-2 rounded-xl bg-[#111114] border-2 border-[#2C2C38] text-white text-[11px] font-mono flex items-center gap-2 shadow-lg">
+          <div className="px-3.5 py-2 rounded-xl bg-[#111114] border-2 border-[#2C2C38] text-white text-[11px] font-mono flex items-center gap-2 shadow-[0_3px_0_#202028]">
             <span className="w-2 h-2 rounded-full bg-[#4CAF8E] animate-pulse" />
             <span>WebGL 3D Surface Engine • Left-Click + Drag to Rotate</span>
           </div>
@@ -399,7 +399,7 @@ export const Calculus3DLab: React.FC = () => {
         </div>
 
         {/* 3D HUD Overlay: Coordinate Axes Legend */}
-        <div className="absolute top-4 right-4 z-10 pointer-events-none px-3.5 py-2.5 rounded-xl bg-[#111114] border-2 border-[#2C2C38] text-white text-[10px] font-mono space-y-1 shadow-lg">
+        <div className="absolute top-4 right-4 z-10 pointer-events-none px-3.5 py-2.5 rounded-xl bg-[#111114] border-2 border-[#2C2C38] text-white text-[10px] font-mono space-y-1 shadow-[0_3px_0_#202028]">
           <div className="font-bold text-[#FFB84D] uppercase tracking-wider text-[9px]">Axes Orientation</div>
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-[#F25F5C]" />
@@ -417,30 +417,30 @@ export const Calculus3DLab: React.FC = () => {
 
         {/* 3D HUD Overlay: Live Derivative & Tangent Readout */}
         <div className="absolute bottom-4 left-4 right-4 z-10 pointer-events-none flex flex-wrap items-center justify-between gap-3">
-          <div className="px-4 py-2.5 rounded-2xl bg-[#111114] border-2 border-[#2C2C38] text-white shadow-xl flex items-center gap-4">
+          <div className="px-4 py-2.5 rounded-2xl bg-[#111114] border-2 border-[#2C2C38] text-white shadow-[0_3px_0_#202028] flex flex-wrap items-center gap-4 tabular-nums">
             <div className="space-y-0.5">
-              <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Probe Coordinates</span>
+              <span className="text-[10px] text-[#9494A3] font-bold uppercase tracking-wider block">Probe Coordinates</span>
               <span className="text-xs font-mono font-black text-amber-400">
                 P({probeX.toFixed(2)}, {probeY.toFixed(2)}, {currentZ.toFixed(2)})
               </span>
             </div>
-            <div className="h-6 w-px bg-slate-700" />
+            <div className="h-6 w-px bg-[#2C2C38]" />
             <div className="space-y-0.5">
-              <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">∂z/∂x (Slope X)</span>
+              <span className="text-[10px] text-[#9494A3] font-bold uppercase tracking-wider block">∂z/∂x (Slope X)</span>
               <span className="text-xs font-mono font-black text-indigo-400">
                 {dzdx >= 0 ? `+${dzdx.toFixed(2)}` : dzdx.toFixed(2)}
               </span>
             </div>
-            <div className="h-6 w-px bg-slate-700" />
+            <div className="h-6 w-px bg-[#2C2C38]" />
             <div className="space-y-0.5">
-              <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">∂z/∂y (Slope Y)</span>
+              <span className="text-[10px] text-[#9494A3] font-bold uppercase tracking-wider block">∂z/∂y (Slope Y)</span>
               <span className="text-xs font-mono font-black text-indigo-400">
                 {dzdy >= 0 ? `+${dzdy.toFixed(2)}` : dzdy.toFixed(2)}
               </span>
             </div>
-            <div className="h-6 w-px bg-slate-700" />
+            <div className="h-6 w-px bg-[#2C2C38]" />
             <div className="space-y-0.5">
-              <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Steepest Gradient ||∇f||</span>
+              <span className="text-[10px] text-[#9494A3] font-bold uppercase tracking-wider block">Steepest Gradient ||∇f||</span>
               <span className="text-xs font-mono font-black text-rose-400">
                 {gradMagnitude.toFixed(2)}
               </span>
@@ -452,17 +452,17 @@ export const Calculus3DLab: React.FC = () => {
       {/* Coordinate & Visual Layer Controls */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Sliders for Probe X and Y */}
-        <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4">
-          <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider flex items-center gap-1.5">
-            <Sliders className="w-4 h-4 text-indigo-500" />
+        <div className="p-4 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028] space-y-4">
+          <h4 className="text-xs font-bold text-[#191536] dark:text-[#FFFFFF] uppercase tracking-wider flex items-center gap-1.5">
+            <Sliders className="w-4 h-4 text-[#6C5CE7] dark:text-[#CCFF00]" />
             <span>Interactive Coordinate Probing</span>
           </h4>
 
           {/* Slider X */}
           <div className="space-y-1.5">
             <div className="flex justify-between text-xs">
-              <span className="font-medium text-slate-700 dark:text-slate-300">X-Coordinate Position</span>
-              <span className="font-mono font-bold text-indigo-600 dark:text-indigo-400">{probeX.toFixed(2)}</span>
+              <span className="font-medium text-[#48436E] dark:text-[#B8B8C6]">X-Coordinate Position</span>
+              <span className="font-mono font-bold text-[#6C5CE7] dark:text-[#CCFF00] tabular-nums">{probeX.toFixed(2)}</span>
             </div>
             <input
               type="range"
@@ -471,15 +471,15 @@ export const Calculus3DLab: React.FC = () => {
               step="0.05"
               value={probeX}
               onChange={(e) => setProbeX(parseFloat(e.target.value))}
-              className="w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-indigo-600"
+              className="w-full h-2 bg-[#ECE8FF] dark:bg-[#2C2C38] rounded-lg appearance-none cursor-pointer accent-[#6C5CE7] dark:accent-[#CCFF00]"
             />
           </div>
 
           {/* Slider Y */}
           <div className="space-y-1.5">
             <div className="flex justify-between text-xs">
-              <span className="font-medium text-slate-700 dark:text-slate-300">Y-Coordinate Position</span>
-              <span className="font-mono font-bold text-indigo-600 dark:text-indigo-400">{probeY.toFixed(2)}</span>
+              <span className="font-medium text-[#48436E] dark:text-[#B8B8C6]">Y-Coordinate Position</span>
+              <span className="font-mono font-bold text-[#6C5CE7] dark:text-[#CCFF00] tabular-nums">{probeY.toFixed(2)}</span>
             </div>
             <input
               type="range"
@@ -488,46 +488,46 @@ export const Calculus3DLab: React.FC = () => {
               step="0.05"
               value={probeY}
               onChange={(e) => setProbeY(parseFloat(e.target.value))}
-              className="w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-indigo-600"
+              className="w-full h-2 bg-[#ECE8FF] dark:bg-[#2C2C38] rounded-lg appearance-none cursor-pointer accent-[#6C5CE7] dark:accent-[#CCFF00]"
             />
           </div>
         </div>
 
         {/* Toggles for Visual Overlays */}
-        <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
-          <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider flex items-center gap-1.5">
-            <Layers className="w-4 h-4 text-emerald-500" />
+        <div className="p-4 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028] space-y-3">
+          <h4 className="text-xs font-bold text-[#191536] dark:text-[#FFFFFF] uppercase tracking-wider flex items-center gap-1.5">
+            <Layers className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
             <span>Geometric Layer Overlays</span>
           </h4>
 
           <div className="space-y-2">
-            <label className="flex items-center justify-between p-2 rounded-xl bg-slate-50 dark:bg-[#18181F] cursor-pointer">
-              <span className="text-xs font-medium text-slate-700 dark:text-slate-300">Show 3D Tangent Plane (Green)</span>
+            <label className="flex items-center justify-between p-2.5 min-h-[44px] rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#ECE8FF] dark:border-[#2C2C38] cursor-pointer">
+              <span className="text-xs font-medium text-[#191536] dark:text-[#FFFFFF]">Show 3D Tangent Plane (Green)</span>
               <input
                 type="checkbox"
                 checked={showTangentPlane}
                 onChange={(e) => setShowTangentPlane(e.target.checked)}
-                className="w-4 h-4 accent-indigo-600 rounded-sm cursor-pointer"
+                className="w-4 h-4 accent-[#6C5CE7] dark:accent-[#CCFF00] rounded-sm cursor-pointer"
               />
             </label>
 
-            <label className="flex items-center justify-between p-2 rounded-xl bg-slate-50 dark:bg-[#18181F] cursor-pointer">
-              <span className="text-xs font-medium text-slate-700 dark:text-slate-300">Show Gradient Vector ∇f (Red Arrow)</span>
+            <label className="flex items-center justify-between p-2.5 min-h-[44px] rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#ECE8FF] dark:border-[#2C2C38] cursor-pointer">
+              <span className="text-xs font-medium text-[#191536] dark:text-[#FFFFFF]">Show Gradient Vector ∇f (Red Arrow)</span>
               <input
                 type="checkbox"
                 checked={showGradientVector}
                 onChange={(e) => setShowGradientVector(e.target.checked)}
-                className="w-4 h-4 accent-indigo-600 rounded-sm cursor-pointer"
+                className="w-4 h-4 accent-[#6C5CE7] dark:accent-[#CCFF00] rounded-sm cursor-pointer"
               />
             </label>
 
-            <label className="flex items-center justify-between p-2 rounded-xl bg-slate-50 dark:bg-[#18181F] cursor-pointer">
-              <span className="text-xs font-medium text-slate-700 dark:text-slate-300">Show Surface Wireframe Grid</span>
+            <label className="flex items-center justify-between p-2.5 min-h-[44px] rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#ECE8FF] dark:border-[#2C2C38] cursor-pointer">
+              <span className="text-xs font-medium text-[#191536] dark:text-[#FFFFFF]">Show Surface Wireframe Grid</span>
               <input
                 type="checkbox"
                 checked={showWireframe}
                 onChange={(e) => setShowWireframe(e.target.checked)}
-                className="w-4 h-4 accent-indigo-600 rounded-sm cursor-pointer"
+                className="w-4 h-4 accent-[#6C5CE7] dark:accent-[#CCFF00] rounded-sm cursor-pointer"
               />
             </label>
           </div>
@@ -535,22 +535,22 @@ export const Calculus3DLab: React.FC = () => {
       </div>
 
       {/* KaTeX Formatted Mathematical Derivation Note */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-[#ECE8FF] dark:bg-[#1E193A] border border-[#8C7DF2] dark:border-[#5547B8] space-y-2">
-        <div className="flex items-center gap-2 text-indigo-700 dark:text-indigo-300 font-bold text-xs uppercase tracking-wider">
+      <div className="p-4 sm:p-5 rounded-2xl bg-[#ECE8FF] dark:bg-[#1E193A] border-2 border-[#8C7DF2] dark:border-[#5547B8] shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028] space-y-2">
+        <div className="flex items-center gap-2 text-[#4737C9] dark:text-[#A598FF] font-bold text-xs uppercase tracking-wider">
           <Sparkles className="w-4 h-4" />
           <span>Multivariable Analytical Invariants</span>
         </div>
-        <div className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed space-y-1">
+        <div className="text-xs sm:text-sm text-[#191536] dark:text-[#FFFFFF] leading-relaxed space-y-1">
           <p>
             The 3D tangent plane to the surface at point (x₀, y₀, z₀) is defined by:
           </p>
           <div className="py-1">
             <FormattedMathText
               text="z - z_0 = \frac{\partial f}{\partial x}(x - x_0) + \frac{\partial f}{\partial y}(y - y_0)"
-              className="text-indigo-900 dark:text-indigo-200 font-bold"
+              className="text-[#191536] dark:text-[#E0DBFF] font-bold"
             />
           </div>
-          <p className="text-[11px] text-slate-500 dark:text-slate-400">
+          <p className="text-[11px] text-[#48436E] dark:text-[#B8B8C6]">
             The gradient vector ∇f = (∂f/∂x, ∂f/∂y) points in the direction of greatest rate of increase; its magnitude represents the maximum instantaneous slope.
           </p>
         </div>

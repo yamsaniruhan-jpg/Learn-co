@@ -22,7 +22,7 @@ export const Button: React.FC<ButtonProps> = ({
 }) => {
   // Bold tactile architectural buttons with crisp solid borders & solid offset shadows
   const baseStyles =
-    'inline-flex items-center justify-center font-extrabold tracking-tight rounded-xl transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50 disabled:cursor-not-allowed select-none active:translate-y-0.5 active:shadow-none cursor-pointer';
+    'inline-flex items-center justify-center font-extrabold tracking-tight rounded-xl transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:bg-[#ECE8FF] dark:disabled:bg-[#18181F] disabled:text-[#5F5A88] dark:disabled:text-[#9494A3] disabled:border-[#C8BFEB] dark:disabled:border-[#2C2C38] disabled:shadow-none disabled:cursor-not-allowed select-none active:translate-y-0.5 active:shadow-none cursor-pointer';
 
   const sizeStyles = {
     sm: 'text-xs px-3.5 py-2 min-h-[38px] gap-1.5',

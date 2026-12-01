@@ -191,9 +191,9 @@ export const StreakHeatmapCard: React.FC<StreakHeatmapCardProps> = ({
           </span>
         </div>
 
-        <div className="w-full h-2 rounded-full bg-[#EAE5FC] dark:bg-[#18181F] overflow-hidden border border-[#C8BFEB] dark:border-[#2C2C38]">
+        <div className="w-full h-2.5 rounded-lg bg-[#EAE5FC] dark:bg-[#18181F] overflow-hidden border border-[#C8BFEB] dark:border-[#2C2C38]">
           <div
-            className="h-full rounded-full bg-[#6C5CE7] transition-all duration-300"
+            className="h-full rounded-lg bg-[#6C5CE7] dark:bg-[#CCFF00] transition-all duration-300"
             style={{ width: `${Math.max(4, milestone.progressPercent)}%` }}
             role="progressbar"
             aria-label="Progress toward next streak milestone"
@@ -251,7 +251,7 @@ export const StreakHeatmapCard: React.FC<StreakHeatmapCardProps> = ({
                   onClick={() => stepMonth(1)}
                   disabled={isViewingCurrentMonth}
                   aria-label="Next month"
-                  className="w-7 h-7 flex items-center justify-center rounded-lg border border-[#C8BFEB] dark:border-[#2C2C38] text-[#48436E] dark:text-[#B8B8C6] hover:bg-[#F3F0FF] dark:hover:bg-[#18181F] disabled:opacity-35 disabled:cursor-default cursor-pointer"
+                  className="w-7 h-7 flex items-center justify-center rounded-lg border border-[#C8BFEB] dark:border-[#2C2C38] text-[#48436E] dark:text-[#B8B8C6] hover:bg-[#F3F0FF] dark:hover:bg-[#18181F] disabled:bg-[#EAE5FC] dark:disabled:bg-[#141419] disabled:text-[#9A94BC] dark:disabled:text-[#555566] disabled:border-[#DDD6FE] dark:disabled:border-[#1E1E26] disabled:cursor-default cursor-pointer"
                 >
                   <ChevronRight className="w-3.5 h-3.5" />
                 </button>

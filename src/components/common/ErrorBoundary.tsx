@@ -73,9 +73,9 @@ export class ErrorBoundary extends Component<Props, State> {
         return this.props.fallback;
       }
       return (
-        <div className="p-6 my-4 rounded-3xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#F25F5C] text-[#191536] dark:text-[#FFFFFF] shadow-[0_4px_0_#F25F5C] animate-in fade-in duration-200">
+        <div className="p-6 my-4 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#F25F5C] text-[#191536] dark:text-[#FFFFFF] shadow-[0_4px_0_#F25F5C] animate-in fade-in duration-200">
           <div className="flex items-start gap-4">
-            <div className="p-3 rounded-2xl bg-[#F25F5C] text-white shrink-0 shadow-xs">
+            <div className="p-3 rounded-xl bg-[#F25F5C] border-2 border-[#B91C1C] text-white shrink-0">
               <AlertTriangle className="w-6 h-6" />
             </div>
             <div className="flex-1 min-w-0">
@@ -95,7 +95,7 @@ export class ErrorBoundary extends Component<Props, State> {
                 <button
                   type="button"
                   onClick={this.handleReset}
-                  className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+                  className="min-h-[44px] flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 border-2 border-rose-800 text-white text-xs font-bold shadow-[0_2px_0_#9F1239] transition-colors cursor-pointer"
                 >
                   <RefreshCw className="w-3.5 h-3.5" />
                   <span>{this.state.isChunkError ? 'Refresh App Bundle' : 'Reload Component'}</span>
@@ -105,7 +105,7 @@ export class ErrorBoundary extends Component<Props, State> {
                   <button
                     type="button"
                     onClick={() => window.location.reload()}
-                    className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#F3F0FF] dark:bg-[#18181F] text-[#191536] dark:text-[#FFFFFF] text-xs font-semibold border border-[#C8BFEB] dark:border-[#2C2C38] hover:opacity-90 transition cursor-pointer"
+                    className="min-h-[44px] flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] hover:bg-[#ECE8FF] dark:hover:bg-[#1E1E26] text-[#191536] dark:text-[#FFFFFF] text-xs font-semibold border-2 border-[#C8BFEB] dark:border-[#2C2C38] transition cursor-pointer"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     <span>Full Reload</span>
@@ -115,7 +115,7 @@ export class ErrorBoundary extends Component<Props, State> {
                 <button
                   type="button"
                   onClick={() => this.setState((prev) => ({ showDetails: !prev.showDetails }))}
-                  className="flex items-center gap-1 px-3 py-2 rounded-xl bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-[#24242E] transition-colors cursor-pointer"
+                  className="min-h-[44px] flex items-center gap-1 px-3 py-2 rounded-xl bg-[#FFFFFF] dark:bg-[#111114] text-[#48436E] dark:text-[#B8B8C6] text-xs font-semibold border-2 border-[#C8BFEB] dark:border-[#2C2C38] hover:bg-[#F7F5FF] dark:hover:bg-[#18181F] transition-colors cursor-pointer"
                 >
                   <span>{this.state.showDetails ? 'Hide Error Details' : 'View Error Details'}</span>
                   {this.state.showDetails ? (
@@ -127,10 +127,10 @@ export class ErrorBoundary extends Component<Props, State> {
               </div>
 
               {this.state.showDetails && this.state.error && (
-                <div className="mt-4 p-3 rounded-xl bg-slate-900 text-slate-200 font-mono text-[11px] overflow-x-auto max-h-48 border border-slate-800">
+                <div className="mt-4 p-3 rounded-xl bg-[#09090B] text-slate-200 font-mono text-[11px] overflow-x-auto max-h-48 border-2 border-[#2C2C38]">
                   <div className="font-bold text-rose-400">{this.state.error.toString()}</div>
                   {this.state.errorInfo?.componentStack && (
-                    <pre className="mt-2 text-slate-400 text-[10px] whitespace-pre-wrap">
+                    <pre className="mt-2 text-[#9494A3] text-[10px] whitespace-pre-wrap">
                       {this.state.errorInfo.componentStack}
                     </pre>
                   )}

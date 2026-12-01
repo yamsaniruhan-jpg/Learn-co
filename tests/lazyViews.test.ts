@@ -20,6 +20,7 @@ const LAZY_VIEWS: Array<[string, string]> = [
   ['CreatorStudioView', 'src/components/create/CreatorStudioView'],
   ['MentorView', 'src/components/mentor/MentorView'],
   ['CopilotView', 'src/components/copilot/CopilotView'],
+  ['AmiSuiteView', 'src/components/ami/AmiSuiteView'],
   ['PracticeView', 'src/components/practice/PracticeView'],
   ['PlannerView', 'src/components/planner/PlannerView'],
   ['GamificationView', 'src/components/gamification/GamificationView'],

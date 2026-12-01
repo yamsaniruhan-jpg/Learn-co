@@ -51,7 +51,7 @@ interface UserGuideViewProps {
   onNavigateToTab: (tabId: string, context?: any) => void;
 }
 
-type GuideTab = 'limits' | 'quickstart' | 'workflows' | 'features' | 'faq';
+type GuideTab = 'limits' | 'quickstart' | 'workflows' | 'features' | 'ami' | 'faq';
 type FilterCategory = 'all' | 'ai' | 'limits' | 'practice' | 'community' | 'tools';
 
 interface QuotaItem {
@@ -76,7 +76,7 @@ const QUOTA_LIMITS: QuotaItem[] = [
     rationale: 'Generates deep, high-yield interactive flashcards, quizzes, and study guides without content overload.',
     tabId: 'create',
     xpReward: '+20 XP / Artifact',
-    badgeColor: 'bg-purple-100 text-purple-700 dark:bg-purple-950 dark:text-purple-300 border-purple-200 dark:border-purple-800',
+    badgeColor: 'bg-[#ECE7FF] text-[#4737C9] dark:bg-[#1E193A] dark:text-[#C4B5FD] border-[#B4A7F5] dark:border-[#5547B8]',
   },
   {
     feature: 'Gemini Socratic Copilot & Doubts',
@@ -87,7 +87,18 @@ const QUOTA_LIMITS: QuotaItem[] = [
     rationale: 'Enforces cognitive struggle and invariant-based reasoning before consulting AI hints.',
     tabId: 'copilot',
     xpReward: '+5 XP / Clarification',
-    badgeColor: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800',
+    badgeColor: 'bg-[#ECE7FF] text-[#4737C9] dark:bg-[#1E193A] dark:text-[#C4B5FD] border-[#B4A7F5] dark:border-[#5547B8]',
+  },
+  {
+    feature: 'AMI AI Intelligence Suite',
+    category: 'AI & Generation',
+    dailyLimit: 'Rate-Limited',
+    unit: 'Voice, Agents, Research, Vision & Vault',
+    resetCycle: 'Guest Preview + Signed-In Sync',
+    rationale: 'Unified multimodal command center located in the Left Sidebar ("AMI AI"), Top Navbar ("AMI AI"), and Dashboard quick tiles.',
+    tabId: 'ami',
+    xpReward: 'Memory Vault + Cloud Sync',
+    badgeColor: 'bg-[#F0FFC2] text-[#2F3D00] dark:bg-[#232D00] dark:text-[#CCFF00] border-[#A3CC00] dark:border-[#789600]',
   },
   {
     feature: 'Paced AI Study Plans',
@@ -98,7 +109,7 @@ const QUOTA_LIMITS: QuotaItem[] = [
     rationale: 'Encourages sticking to an established paced roadmap before re-generating timelines.',
     tabId: 'planner',
     xpReward: '+30 XP / Plan',
-    badgeColor: 'bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300 border-blue-200 dark:border-blue-800',
+    badgeColor: 'bg-[#E6F2FF] text-[#0E4A8A] dark:bg-[#102442] dark:text-[#93C5FD] border-[#93C5FD] dark:border-[#2B5AA6]',
   },
   {
     feature: 'Calibrated Practice Arena',
@@ -109,7 +120,7 @@ const QUOTA_LIMITS: QuotaItem[] = [
     rationale: 'Calibrated daily allowance to prevent binge-cramming and maximize long-term spaced retention.',
     tabId: 'practice',
     xpReward: '+10 to +25 XP / Question',
-    badgeColor: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800',
+    badgeColor: 'bg-[#D9F7EA] text-[#0E5E40] dark:bg-[#113325] dark:text-[#6EE7B7] border-[#2FA87A] dark:border-[#1E6F54]',
   },
   {
     feature: 'Flash Check Streak Igniter',
@@ -120,7 +131,7 @@ const QUOTA_LIMITS: QuotaItem[] = [
     rationale: 'Daily 60-second rapid-fire recall drill to ignite focus and keep your consecutive streak alive.',
     tabId: 'practice',
     xpReward: '+15 XP & Streak +1',
-    badgeColor: 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300 border-amber-200 dark:border-amber-800',
+    badgeColor: 'bg-[#FEF3C7] text-[#78350F] dark:bg-[#3A270B] dark:text-[#FCD34D] border-[#D97706] dark:border-[#996B15]',
   },
   {
     feature: 'Zen Focus Timer Sprints',
@@ -131,7 +142,7 @@ const QUOTA_LIMITS: QuotaItem[] = [
     rationale: 'Binaural 40Hz Gamma & Brown Noise deep work sessions with verifiable progress tracking.',
     tabId: 'focus',
     xpReward: '+50 XP (25m), +100 XP (50m), +25 XP (Pulse)',
-    badgeColor: 'bg-teal-100 text-teal-700 dark:bg-teal-950 dark:text-teal-300 border-teal-200 dark:border-teal-800',
+    badgeColor: 'bg-[#D9F7EA] text-[#0E5E40] dark:bg-[#113325] dark:text-[#6EE7B7] border-[#2FA87A] dark:border-[#1E6F54]',
   },
   {
     feature: 'Firebase Console & Leaderboard',
@@ -142,7 +153,7 @@ const QUOTA_LIMITS: QuotaItem[] = [
     rationale: 'Every email or User ID registered is automatically written to Firebase Firestore and displayed forever on the Leaderboard.',
     tabId: 'leaderboard',
     xpReward: 'Weekly League Promotions',
-    badgeColor: 'bg-sky-100 text-sky-700 dark:bg-sky-950 dark:text-sky-300 border-sky-200 dark:border-sky-800',
+    badgeColor: 'bg-[#E6F2FF] text-[#0E4A8A] dark:bg-[#102442] dark:text-[#93C5FD] border-[#93C5FD] dark:border-[#2B5AA6]',
   },
   {
     feature: 'Personal Mentorship Review',
@@ -153,7 +164,7 @@ const QUOTA_LIMITS: QuotaItem[] = [
     rationale: 'Mentor applications are sent directly to the Mentorship panel for immediate review & approval.',
     tabId: 'mentor',
     xpReward: '+150 XP / Mentorship',
-    badgeColor: 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300 border-rose-200 dark:border-rose-800',
+    badgeColor: 'bg-[#FFE0E2] text-[#9E1C24] dark:bg-[#361116] dark:text-[#FCA5A5] border-[#E53935] dark:border-[#991B1B]',
   },
   {
     feature: 'Virtual Simulations & 3D Labs',
@@ -164,7 +175,7 @@ const QUOTA_LIMITS: QuotaItem[] = [
     rationale: 'Real-time 3D coordinate spaces for multivariable calculus, AI loss landscapes, organic SN2, and pendulums.',
     tabId: 'simulations',
     xpReward: '+20 XP / Lab Exploration',
-    badgeColor: 'bg-violet-100 text-violet-700 dark:bg-violet-950 dark:text-violet-300 border-violet-200 dark:border-violet-800',
+    badgeColor: 'bg-[#ECE7FF] text-[#4737C9] dark:bg-[#1E193A] dark:text-[#C4B5FD] border-[#B4A7F5] dark:border-[#5547B8]',
   },
 ];
 
@@ -229,6 +240,28 @@ const ALL_FEATURES: FeatureDetail[] = [
     actionText: 'Open Omni Copilot',
   },
   {
+    id: 'ami',
+    name: 'AMI AI — Advanced Multimodal Intelligence',
+    category: 'ai',
+    icon: Brain,
+    tagline: 'Live Voice & Vision, 11 Specialized AI Agents, Grounded Web Research, Memory Vault, Workflows & Scenario Sim.',
+    description:
+      'Located directly in the Left Sidebar ("AMI AI" with LIVE badge), Top Header Bar ("AMI AI" button), Dashboard AI Quick Access tiles, Mobile Bottom Bar, and Global Search (⌘K). Houses 7 unified multimodal tools powered by Gemini 4 & Gemini Live 3.8.',
+    dailyQuota: 'Signed-in sessions unlock full Live Voice, Web Search & Cloud Memory Sync; Guest Mode offers local previews.',
+    howToUse: [
+      'Click "AMI AI" in the Left Sidebar, Top Header Bar, Mobile Bottom Tab Bar, or press ⌘K and search "AMI".',
+      'Pick any of the 7 sub-tabs: Live Voice, AI Agents, Web Research, Vision & Files, Memory Vault, Workflows, or Scenario Sim.',
+      'In Live Voice, choose a voice persona (Zephyr, Puck, Charon, Kore, Fenrir) and press "Start Live Voice" (microphone + optional webcam).',
+      'Save key goals and constraints in Memory Vault so Agents, Research, and Daily Briefs personalize automatically.',
+    ],
+    proTips: [
+      'Use "Daily Brief" or "Session Prep" in the AMI header alongside the live city Weather widget for instant study focus.',
+      'Pin strong Agent responses or Research summaries directly into your Memory Vault with one click.',
+    ],
+    tabId: 'ami',
+    actionText: 'Open AMI Intelligence Suite',
+  },
+  {
     id: 'practice',
     name: 'Calibrated Practice Arena',
     category: 'practice',
@@ -279,7 +312,7 @@ const ALL_FEATURES: FeatureDetail[] = [
     icon: FlaskConical,
     tagline: 'Three.js interactive laboratories for multivariable calculus, ML loss surfaces, and chemistry.',
     description:
-      'Four interactive real-time 3D and physics laboratories: Calculus 3D Coordinate Lab ($z = x^2 + y^2$), AI 3D Convex Loss Optimizer with adjustable learning rate $\alpha$, Organic Chemistry SN2 Backside Attack ($180^\circ$ Walden Inversion), and Physics Pendulum Mechanics.',
+      'Four interactive real-time 3D and physics laboratories: Calculus 3D Coordinate Lab ($z = x^2 + y^2$), AI 3D Convex Loss Optimizer with adjustable learning rate $\\alpha$, Organic Chemistry SN2 Backside Attack ($180^\\circ$ Walden Inversion), and Physics Pendulum Mechanics.',
     dailyQuota: 'Unlimited Free Exploration.',
     howToUse: [
       'Navigate to Virtual Simulations from the sidebar.',
@@ -288,7 +321,7 @@ const ALL_FEATURES: FeatureDetail[] = [
       'Adjust physical parameters (learning rate, surface curvature, pendulum mass) to watch real-time dynamics.',
     ],
     proTips: [
-      'In the AI Loss Optimizer, set $\alpha > 0.9$ to observe divergence and gradient explosion in real time.',
+      'In the AI Loss Optimizer, set $\\alpha > 0.9$ to observe divergence and gradient explosion in real time.',
       'In the Calculus Lab, observe tangent gradient planes at saddle points.',
     ],
     tabId: 'simulations',
@@ -447,7 +480,6 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
   const [selectedCategory, setSelectedCategory] = useState<FilterCategory>('all');
   const [expandedFeature, setExpandedFeature] = useState<string | null>('creator');
 
-  // Filter features based on search query and category
   const filteredFeatures = useMemo(() => {
     return ALL_FEATURES.filter((feature) => {
       const matchesSearch =
@@ -464,34 +496,36 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
   }, [searchQuery, selectedCategory]);
 
   return (
-    <div className="max-w-7xl mx-auto space-y-6 sm:space-y-8 animate-in fade-in duration-200 pb-16">
+    <div className="max-w-7xl mx-auto space-y-6 animate-in fade-in duration-200 pb-16">
       {/* Hero Welcome Banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-[#191536] dark:bg-[#111114] text-white border-2 border-[#6C5CE7] dark:border-[#2C2C38] p-6 sm:p-8 lg:p-10 shadow-[0_4px_0_#191536] dark:shadow-[0_4px_0_#252530] border border-[#C8BFEB] dark:border-[#2C2C38]">
+      <div className="relative overflow-hidden rounded-2xl bg-[#191536] dark:bg-[#111114] text-white border-2 border-[#4737C9] dark:border-[#2C2C38] p-6 sm:p-8 shadow-[0_4px_0_#100D24] dark:shadow-[0_4px_0_#1D1D24]">
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
           <div className="space-y-3 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#6C5CE7] text-xs font-black text-white shadow-xs">
-              <BookOpen className="w-3.5 h-3.5 text-white" />
-              <span>Official Complete User Guide & Quota Limits Manual</span>
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#6C5CE7] dark:bg-[#CCFF00] text-xs font-black text-white dark:text-[#09090B]">
+              <BookOpen className="w-3.5 h-3.5" />
+              <span>Official Complete User Guide &amp; Quota Limits Manual</span>
             </div>
             <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black font-display tracking-tight text-white">
-              Learn.co Mastery Guide & Feature Manual
+              Learn.co Mastery Guide &amp; Feature Manual
             </h1>
-            <p className="text-sm sm:text-base text-[#FFFFFF] leading-relaxed font-medium">
-              Everything you need to master Learn.co: detailed walkthroughs for all 12 modules, daily quota limits for Creator Studio, Gemini Socratic Copilot, practice questions, and how to navigate every feature efficiently.
+            <p className="text-sm sm:text-base text-[#E2DCF8] dark:text-[#D4D4D8] leading-relaxed font-medium">
+              Detailed walkthroughs for every workspace module, calibrated daily quotas for Creator Studio, Socratic Copilot, Practice Arena, and AMI AI.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-3 shrink-0">
             <button
+              type="button"
               onClick={() => onNavigateToTab('dashboard')}
-              className="px-4 py-2.5 rounded-xl bg-white text-indigo-950 text-xs sm:text-sm font-bold hover:bg-indigo-50 transition-colors shadow-lg cursor-pointer flex items-center gap-1.5"
+              className="min-h-[42px] px-4 py-2 rounded-lg bg-[#FFFFFF] text-[#191536] border-2 border-[#C8BFEB] text-xs sm:text-sm font-black hover:bg-[#F3F0FF] transition-colors cursor-pointer flex items-center gap-1.5 whitespace-nowrap"
             >
               <span>Back to Dashboard</span>
               <ChevronRight className="w-4 h-4" />
             </button>
             <button
+              type="button"
               onClick={() => onNavigateToTab('practice')}
-              className="px-4 py-2.5 rounded-xl bg-[#ECE8FF] hover:bg-[#ECE8FF] border border-[#8C7DF2] text-white text-xs sm:text-sm font-bold transition-colors cursor-pointer flex items-center gap-1.5"
+              className="min-h-[42px] px-4 py-2 rounded-lg bg-[#6C5CE7] hover:bg-[#5B4BD6] dark:bg-[#CCFF00] dark:hover:bg-[#BCEE00] border-2 border-[#4737C9] dark:border-[#99BF00] text-white dark:text-[#09090B] text-xs sm:text-sm font-black transition-colors cursor-pointer flex items-center gap-1.5 whitespace-nowrap"
             >
               <Target className="w-4 h-4" />
               <span>Practice Arena (25/Day)</span>
@@ -499,86 +533,105 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
           </div>
         </div>
 
-        {/* Global Search & Navigation Tabs Inside Hero Header */}
-        <div className="relative z-10 mt-8 pt-6 border-t border-[#3D3670] flex flex-col md:flex-row md:items-center justify-between gap-4">
+        {/* Navigation Tabs & Search Inside Hero Header */}
+        <div className="relative z-10 mt-6 pt-5 border-t-2 border-[#312A60] dark:border-[#24242E] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-2">
             <button
+              type="button"
               onClick={() => setActiveTab('limits')}
-              className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-2 ${
+              className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition-colors cursor-pointer flex items-center gap-2 border-2 whitespace-nowrap ${
                 activeTab === 'limits'
-                  ? 'bg-indigo-500 text-white shadow-md'
-                  : 'bg-[#2A2452] hover:bg-[#3B3273] text-indigo-200'
+                  ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B] border-[#8C7DF2] dark:border-[#99BF00]'
+                  : 'bg-[#25204D] dark:bg-[#18181F] hover:bg-[#312A60] dark:hover:bg-[#22222C] text-[#E2DCF8] dark:text-[#D4D4D8] border-[#3D3670] dark:border-[#2C2C38]'
               }`}
             >
-              <Gauge className="w-4 h-4 text-amber-300" />
-              <span>Daily Quota & Limits</span>
-              <span className="text-[10px] bg-[#FFF0C7] text-amber-200 px-1.5 py-0.2 rounded-full border border-[#E5A93B]">
+              <Gauge className="w-4 h-4" />
+              <span>Daily Quota &amp; Limits</span>
+              <span className="text-[10px] font-black bg-[#CCFF00] text-[#09090B] px-1.5 py-0.5 rounded border border-[#99BF00]">
                 Essential
               </span>
             </button>
 
             <button
+              type="button"
               onClick={() => setActiveTab('features')}
-              className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-2 ${
+              className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition-colors cursor-pointer flex items-center gap-2 border-2 whitespace-nowrap ${
                 activeTab === 'features'
-                  ? 'bg-indigo-500 text-white shadow-md'
-                  : 'bg-[#2A2452] hover:bg-[#3B3273] text-indigo-200'
+                  ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B] border-[#8C7DF2] dark:border-[#99BF00]'
+                  : 'bg-[#25204D] dark:bg-[#18181F] hover:bg-[#312A60] dark:hover:bg-[#22222C] text-[#E2DCF8] dark:text-[#D4D4D8] border-[#3D3670] dark:border-[#2C2C38]'
               }`}
             >
-              <Layers className="w-4 h-4 text-purple-300" />
-              <span>All 12 Features Catalog</span>
+              <Layers className="w-4 h-4" />
+              <span>All Features Catalog</span>
             </button>
 
             <button
-              onClick={() => setActiveTab('quickstart')}
-              className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-2 ${
-                activeTab === 'quickstart'
-                  ? 'bg-indigo-500 text-white shadow-md'
-                  : 'bg-[#2A2452] hover:bg-[#3B3273] text-indigo-200'
+              type="button"
+              onClick={() => setActiveTab('ami')}
+              className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition-colors cursor-pointer flex items-center gap-2 border-2 whitespace-nowrap ${
+                activeTab === 'ami'
+                  ? 'bg-[#CCFF00] text-[#09090B] border-[#99BF00]'
+                  : 'bg-[#25204D] dark:bg-[#18181F] hover:bg-[#312A60] dark:hover:bg-[#22222C] text-[#CCFF00] border-[#3D3670] dark:border-[#2C2C38]'
               }`}
             >
-              <Zap className="w-4 h-4 text-emerald-300" />
+              <Sparkles className="w-4 h-4" />
+              <span>AMI AI Access Guide</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('quickstart')}
+              className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition-colors cursor-pointer flex items-center gap-2 border-2 whitespace-nowrap ${
+                activeTab === 'quickstart'
+                  ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B] border-[#8C7DF2] dark:border-[#99BF00]'
+                  : 'bg-[#25204D] dark:bg-[#18181F] hover:bg-[#312A60] dark:hover:bg-[#22222C] text-[#E2DCF8] dark:text-[#D4D4D8] border-[#3D3670] dark:border-[#2C2C38]'
+              }`}
+            >
+              <Zap className="w-4 h-4" />
               <span>60-Second Quickstart</span>
             </button>
 
             <button
+              type="button"
               onClick={() => setActiveTab('workflows')}
-              className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-2 ${
+              className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition-colors cursor-pointer flex items-center gap-2 border-2 whitespace-nowrap ${
                 activeTab === 'workflows'
-                  ? 'bg-indigo-500 text-white shadow-md'
-                  : 'bg-[#2A2452] hover:bg-[#3B3273] text-indigo-200'
+                  ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B] border-[#8C7DF2] dark:border-[#99BF00]'
+                  : 'bg-[#25204D] dark:bg-[#18181F] hover:bg-[#312A60] dark:hover:bg-[#22222C] text-[#E2DCF8] dark:text-[#D4D4D8] border-[#3D3670] dark:border-[#2C2C38]'
               }`}
             >
-              <Lightbulb className="w-4 h-4 text-amber-300" />
-              <span>Efficient Study Workflows</span>
+              <Lightbulb className="w-4 h-4" />
+              <span>Study Workflows</span>
             </button>
 
             <button
+              type="button"
               onClick={() => setActiveTab('faq')}
-              className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-2 ${
+              className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition-colors cursor-pointer flex items-center gap-2 border-2 whitespace-nowrap ${
                 activeTab === 'faq'
-                  ? 'bg-indigo-500 text-white shadow-md'
-                  : 'bg-[#2A2452] hover:bg-[#3B3273] text-indigo-200'
+                  ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B] border-[#8C7DF2] dark:border-[#99BF00]'
+                  : 'bg-[#25204D] dark:bg-[#18181F] hover:bg-[#312A60] dark:hover:bg-[#22222C] text-[#E2DCF8] dark:text-[#D4D4D8] border-[#3D3670] dark:border-[#2C2C38]'
               }`}
             >
-              <HelpCircle className="w-4 h-4 text-sky-300" />
-              <span>FAQ & Support</span>
+              <HelpCircle className="w-4 h-4" />
+              <span>FAQ</span>
             </button>
           </div>
 
-          <div className="relative min-w-[240px] sm:min-w-[280px]">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-indigo-300" />
+          <div className="relative min-w-[240px] sm:min-w-[260px]">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#B9B0FA] dark:text-[#9494A3]" />
             <input
               type="text"
-              placeholder="Search features, limits, or shortcuts..."
+              placeholder="Search features, limits..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 rounded-xl bg-[#2A2452] border border-[#463E80] text-xs text-white placeholder-[#B9B0FA] focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:bg-[#312A60] transition-all"
+              className="w-full min-h-[38px] pl-9 pr-12 py-2 rounded-lg bg-[#25204D] dark:bg-[#18181F] border-2 border-[#463E80] dark:border-[#2C2C38] text-xs font-bold text-white placeholder-[#B9B0FA] dark:placeholder-[#9494A3] focus:outline-none focus:border-[#CCFF00] transition-colors"
             />
             {searchQuery && (
               <button
+                type="button"
                 onClick={() => setSearchQuery('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-indigo-300 hover:text-white"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-[#CCFF00] hover:underline cursor-pointer"
               >
                 Clear
               </button>
@@ -590,81 +643,105 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
       {/* TAB 1: DAILY QUOTAS & LIMITS TABLE */}
       {activeTab === 'limits' && (
         <div className="space-y-6 animate-in fade-in duration-150">
-          <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-4">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-100 dark:border-slate-800">
+          <div className="p-5 sm:p-6 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-5">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b-2 border-[#EAE5FC] dark:border-[#24242E]">
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
-                  <Gauge className="w-6 h-6 text-indigo-600 dark:text-indigo-400" />
-                  <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100">
-                    Platform Daily Quotas & System Limits
+                  <Gauge className="w-5 h-5 text-[#6C5CE7] dark:text-[#CCFF00]" />
+                  <h2 className="text-xl sm:text-2xl font-black font-display text-[#191536] dark:text-[#FFFFFF]">
+                    Platform Daily Quotas &amp; System Limits
                   </h2>
                 </div>
-                <p className="text-xs text-slate-500 dark:text-slate-400 max-w-3xl">
-                  Learn.co uses strict, predictable daily limits for AI generation and question practice. These limits serve two critical functions: they keep AI infrastructure cost-effective while enforcing scientifically proven <strong>cognitive spacing</strong> (preventing binge-studying and cramming).
+                <p className="text-xs font-medium text-[#48436E] dark:text-[#B8B8C6] max-w-3xl leading-relaxed">
+                  Learn.co enforces predictable daily limits for AI generation and practice to maintain infrastructure stability and encourage scientifically proven <strong>cognitive spacing</strong>.
                 </p>
               </div>
 
               <div className="flex items-center gap-2 shrink-0">
-                <span className="text-xs font-bold text-slate-500 dark:text-slate-400">Timezone Cycle:</span>
-                <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800">
-                  00:00 UTC Reset
+                <span className="text-xs font-bold text-[#48436E] dark:text-[#B8B8C6]">Reset Cycle:</span>
+                <span className="text-xs font-mono font-black px-2.5 py-1 rounded-md bg-[#F7F5FF] dark:bg-[#18181F] text-[#6C5CE7] dark:text-[#CCFF00] border-2 border-[#C8BFEB] dark:border-[#2C2C38] tabular-nums">
+                  00:00 UTC
                 </span>
               </div>
             </div>
 
             {/* Quotas Summary Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="p-4 rounded-xl bg-gradient-to-br from-purple-500 to-indigo-500 border border-purple-200 dark:border-[#5547B8] space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-purple-700 dark:text-purple-300">Creator Studio</span>
-                  <Sparkles className="w-4 h-4 text-purple-600 dark:text-purple-400" />
+              <div className="p-4 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] flex flex-col justify-between gap-3">
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-black uppercase tracking-wider text-[#6C5CE7] dark:text-[#C4B5FD]">
+                      Creator Studio
+                    </span>
+                    <Sparkles className="w-4 h-4 text-[#6C5CE7] dark:text-[#CCFF00]" />
+                  </div>
+                  <div className="text-2xl font-black text-[#191536] dark:text-[#FFFFFF] tabular-nums">
+                    3 Artifacts
+                  </div>
+                  <p className="text-[11px] font-medium text-[#48436E] dark:text-[#B8B8C6] leading-relaxed">
+                    Flashcard decks, quizzes &amp; structured study guides per day.
+                  </p>
                 </div>
-                <div className="text-2xl font-black text-slate-900 dark:text-slate-100">3 Artifacts</div>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                  Flashcard decks, quizzes & comprehensive study guides per day.
-                </p>
                 <Button size="sm" variant="outline" className="w-full text-xs" onClick={() => onNavigateToTab('create')}>
                   Create Artifact
                 </Button>
               </div>
 
-              <div className="p-4 rounded-xl bg-gradient-to-br from-indigo-500 to-blue-500 border border-indigo-200 dark:border-[#5547B8] space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-indigo-700 dark:text-indigo-300">Gemini Socratic Copilot</span>
-                  <Bot className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+              <div className="p-4 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] flex flex-col justify-between gap-3">
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-black uppercase tracking-wider text-[#4737C9] dark:text-[#93C5FD]">
+                      Gemini Copilot
+                    </span>
+                    <Bot className="w-4 h-4 text-[#4737C9] dark:text-[#93C5FD]" />
+                  </div>
+                  <div className="text-2xl font-black text-[#191536] dark:text-[#FFFFFF] tabular-nums">
+                    25 AI Doubts
+                  </div>
+                  <p className="text-[11px] font-medium text-[#48436E] dark:text-[#B8B8C6] leading-relaxed">
+                    Socratic hints, first-principles explanations &amp; code tutoring per day.
+                  </p>
                 </div>
-                <div className="text-2xl font-black text-slate-900 dark:text-slate-100">25 AI Doubts</div>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                  Socratic hints, first-principles explanations & code tutoring per day.
-                </p>
                 <Button size="sm" variant="outline" className="w-full text-xs" onClick={() => onNavigateToTab('copilot')}>
                   Ask Copilot
                 </Button>
               </div>
 
-              <div className="p-4 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-500 border border-emerald-200 dark:border-[#1E6F54] space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-emerald-700 dark:text-emerald-300">Practice Arena</span>
-                  <Target className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+              <div className="p-4 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] flex flex-col justify-between gap-3">
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-black uppercase tracking-wider text-[#0E5E40] dark:text-[#6EE7B7]">
+                      Practice Arena
+                    </span>
+                    <Target className="w-4 h-4 text-[#0E5E40] dark:text-[#6EE7B7]" />
+                  </div>
+                  <div className="text-2xl font-black text-[#191536] dark:text-[#FFFFFF] tabular-nums">
+                    25 Problems
+                  </div>
+                  <p className="text-[11px] font-medium text-[#48436E] dark:text-[#B8B8C6] leading-relaxed">
+                    Daily allowance across Math, CS, Physics &amp; Chem with derivations.
+                  </p>
                 </div>
-                <div className="text-2xl font-black text-slate-900 dark:text-slate-100">25 Problems</div>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                  Daily allowance across Math, CS, Physics & Chem with full derivations.
-                </p>
                 <Button size="sm" variant="outline" className="w-full text-xs" onClick={() => onNavigateToTab('practice')}>
                   Solve Problems
                 </Button>
               </div>
 
-              <div className="p-4 rounded-xl bg-gradient-to-br from-amber-500 to-rose-500 border border-amber-200 dark:border-[#996B15] space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-amber-700 dark:text-amber-300">Flash Check & Streak</span>
-                  <Zap className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+              <div className="p-4 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] flex flex-col justify-between gap-3">
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-black uppercase tracking-wider text-[#78350F] dark:text-[#FCD34D]">
+                      Flash Check
+                    </span>
+                    <Zap className="w-4 h-4 text-[#D97706] dark:text-[#FCD34D]" />
+                  </div>
+                  <div className="text-2xl font-black text-[#191536] dark:text-[#FFFFFF] tabular-nums">
+                    1 Check (60s)
+                  </div>
+                  <p className="text-[11px] font-medium text-[#48436E] dark:text-[#B8B8C6] leading-relaxed">
+                    3 diagnostic recall questions in 60s for streak ignition &amp; +15 XP.
+                  </p>
                 </div>
-                <div className="text-2xl font-black text-slate-900 dark:text-slate-100">1 Check (60s)</div>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                  3 diagnostic recall questions in 60s for immediate streak & +15 XP.
-                </p>
                 <Button size="sm" variant="outline" className="w-full text-xs" onClick={() => onNavigateToTab('practice')}>
                   Ignite Streak
                 </Button>
@@ -672,34 +749,38 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
             </div>
 
             {/* Comprehensive Quota Details Table */}
-            <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+            <div className="overflow-x-auto rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38]">
               <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 dark:bg-[#18181F] text-slate-600 dark:text-slate-300 font-bold uppercase tracking-wider text-[11px] border-b border-slate-200 dark:border-slate-800">
+                <thead className="bg-[#F7F5FF] dark:bg-[#18181F] text-[#48436E] dark:text-[#B8B8C6] font-black uppercase tracking-wider text-[11px] border-b-2 border-[#C8BFEB] dark:border-[#2C2C38]">
                   <tr>
-                    <th className="p-3.5">Feature & System</th>
+                    <th className="p-3.5">Feature &amp; System</th>
                     <th className="p-3.5">Daily Quota Limit</th>
-                    <th className="p-3.5">XP & Progress Reward</th>
-                    <th className="p-3.5">Design Rationale & Science</th>
+                    <th className="p-3.5">XP &amp; Progress Reward</th>
+                    <th className="p-3.5">Design Rationale &amp; Science</th>
                     <th className="p-3.5 text-right">Quick Jump</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-600 dark:text-slate-300">
+                <tbody className="divide-y-2 divide-[#EAE5FC] dark:divide-[#24242E] text-[#191536] dark:text-[#D4D4D8]">
                   {QUOTA_LIMITS.map((q, idx) => (
-                    <tr key={idx} className="hover:bg-[#F3F0FF] dark:hover:bg-[#18181F] transition-colors">
-                      <td className="p-3.5 font-bold text-slate-900 dark:text-slate-100 flex flex-col gap-0.5">
-                        <span className="text-sm">{q.feature}</span>
-                        <span className="text-[10px] text-slate-400 font-normal">{q.category}</span>
+                    <tr key={idx} className="hover:bg-[#F7F5FF] dark:hover:bg-[#18181F] transition-colors">
+                      <td className="p-3.5 font-extrabold text-[#191536] dark:text-[#FFFFFF]">
+                        <div className="text-sm">{q.feature}</div>
+                        <div className="text-[10px] font-bold text-[#5F5A88] dark:text-[#9494A3] mt-0.5">
+                          {q.category}
+                        </div>
                       </td>
                       <td className="p-3.5">
-                        <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold border ${q.badgeColor}`}>
+                        <span className={`inline-flex items-center px-2.5 py-1 rounded-md text-xs font-black border ${q.badgeColor} tabular-nums whitespace-nowrap`}>
                           {q.dailyLimit} {q.unit.includes('/') ? q.unit.split('/')[1] : ''}
                         </span>
-                        <div className="text-[10px] text-slate-400 mt-1">{q.resetCycle}</div>
+                        <div className="text-[10px] font-semibold text-[#5F5A88] dark:text-[#9494A3] mt-1">
+                          {q.resetCycle}
+                        </div>
                       </td>
-                      <td className="p-3.5 font-semibold text-indigo-600 dark:text-indigo-400">
+                      <td className="p-3.5 font-bold text-[#6C5CE7] dark:text-[#CCFF00] tabular-nums">
                         {q.xpReward || 'N/A'}
                       </td>
-                      <td className="p-3.5 text-slate-500 dark:text-slate-400 max-w-sm leading-relaxed">
+                      <td className="p-3.5 text-[#48436E] dark:text-[#B8B8C6] max-w-sm leading-relaxed font-medium">
                         {q.rationale}
                       </td>
                       <td className="p-3.5 text-right">
@@ -714,14 +795,18 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
             </div>
 
             {/* Architecture note about Firebase and Leaderboard sync */}
-            <div className="p-4 rounded-xl bg-sky-50 dark:bg-[#102442] border border-sky-200 dark:border-[#2B5AA6] flex items-start gap-3">
-              <Database className="w-5 h-5 text-sky-600 dark:text-sky-400 shrink-0 mt-0.5" />
+            <div className="p-4 rounded-xl bg-[#E6F2FF] dark:bg-[#102442] border-2 border-[#93C5FD] dark:border-[#2B5AA6] flex items-start gap-3">
+              <Database className="w-5 h-5 text-[#0E4A8A] dark:text-[#93C5FD] shrink-0 mt-0.5" />
               <div className="space-y-1 text-xs">
-                <h4 className="font-bold text-sky-950 dark:text-sky-200">
-                  Firebase Console Sync & Permanent Leaderboard Storage Guarantee
+                <h4 className="font-black text-[#0E4A8A] dark:text-[#93C5FD]">
+                  Firebase Console Sync &amp; Permanent Leaderboard Storage Guarantee
                 </h4>
-                <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
-                  Every user account created or signed in (email or user ID) is directly persisted into Cloud Firestore (database ID: <code className="font-mono bg-white dark:bg-slate-900 px-1 py-0.5 rounded border border-sky-200 dark:border-sky-800">ai-studio-learnco-ea5511bf-17f5-45c1-a004-aa58035900a8</code>). Unlike temporary demo apps, all registered accounts remain in the Firebase Console permanently and appear on the Leaderboard indefinitely with all accumulated XP, streak stats, and league divisions.
+                <p className="text-[#191536] dark:text-[#E4E4E7] leading-relaxed font-medium">
+                  Every user account created or signed in (email or user ID) is persisted to Cloud Firestore (database ID:{' '}
+                  <code className="font-mono bg-[#FFFFFF] dark:bg-[#111114] px-1.5 py-0.5 rounded border border-[#93C5FD] dark:border-[#2B5AA6]">
+                    ai-studio-learnco-ea5511bf-17f5-45c1-a004-aa58035900a8
+                  </code>
+                  ). Registered accounts remain persisted and appear on the Leaderboard with accumulated XP, streak stats, and league divisions.
                 </p>
               </div>
             </div>
@@ -729,13 +814,13 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
         </div>
       )}
 
-      {/* TAB 2: ALL 12 FEATURES CATALOG */}
+      {/* TAB 2: ALL 12+ FEATURES CATALOG */}
       {activeTab === 'features' && (
         <div className="space-y-6 animate-in fade-in duration-150">
           {/* Category Filter Chips */}
           <div className="flex flex-wrap items-center gap-2">
             {[
-              { id: 'all' as FilterCategory, label: 'All 12 Features' },
+              { id: 'all' as FilterCategory, label: 'All Features' },
               { id: 'ai' as FilterCategory, label: 'AI & Gemini Tools' },
               { id: 'practice' as FilterCategory, label: 'Practice & 3D Labs' },
               { id: 'community' as FilterCategory, label: 'Mentors & Leaderboards' },
@@ -743,11 +828,12 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
             ].map((cat) => (
               <button
                 key={cat.id}
+                type="button"
                 onClick={() => setSelectedCategory(cat.id)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                className={`min-h-[36px] px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition-colors cursor-pointer border-2 whitespace-nowrap ${
                   selectedCategory === cat.id
-                    ? 'bg-indigo-600 text-white shadow-xs'
-                    : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-800 hover:border-indigo-300'
+                    ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B] border-[#4737C9] dark:border-[#99BF00]'
+                    : 'bg-[#FFFFFF] dark:bg-[#111114] text-[#48436E] dark:text-[#B8B8C6] border-[#C8BFEB] dark:border-[#2C2C38] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00]'
                 }`}
               >
                 {cat.label}
@@ -756,7 +842,7 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
           </div>
 
           {/* Features Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {filteredFeatures.map((feat) => {
               const Icon = feat.icon;
               const isExpanded = expandedFeature === feat.id;
@@ -764,56 +850,59 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
               return (
                 <div
                   key={feat.id}
-                  className={`p-5 rounded-2xl bg-white dark:bg-slate-900 border transition-all duration-200 ${
+                  className={`p-5 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 transition-colors ${
                     isExpanded
-                      ? 'border-indigo-400 dark:border-indigo-600 shadow-md ring-1 ring-indigo-400'
-                      : 'border-slate-200 dark:border-slate-800 shadow-xs hover:border-indigo-200'
+                      ? 'border-[#6C5CE7] dark:border-[#CCFF00]'
+                      : 'border-[#C8BFEB] dark:border-[#2C2C38] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00]'
                   }`}
                 >
                   <div className="space-y-3">
                     <div className="flex items-start justify-between gap-3">
-                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-[#1E193A] border border-indigo-100 dark:border-[#5547B8] flex items-center justify-center text-indigo-600 dark:text-indigo-400">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-10 h-10 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] flex items-center justify-center text-[#6C5CE7] dark:text-[#CCFF00] shrink-0">
                           <Icon className="w-5 h-5" />
                         </div>
-                        <div>
-                          <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-                            <span>{feat.name}</span>
+                        <div className="min-w-0">
+                          <h3 className="text-base font-black text-[#191536] dark:text-[#FFFFFF] truncate">
+                            {feat.name}
                           </h3>
-                          <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-1">
+                          <p className="text-xs font-medium text-[#48436E] dark:text-[#B8B8C6] line-clamp-1">
                             {feat.tagline}
                           </p>
                         </div>
                       </div>
 
                       <button
+                        type="button"
                         onClick={() => setExpandedFeature(isExpanded ? null : feat.id)}
-                        className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer shrink-0"
+                        className="text-xs font-extrabold text-[#6C5CE7] dark:text-[#CCFF00] hover:underline cursor-pointer shrink-0"
                       >
                         {isExpanded ? 'Less' : 'Details'}
                       </button>
                     </div>
 
-                    <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                    <p className="text-xs font-medium text-[#48436E] dark:text-[#B8B8C6] leading-relaxed">
                       {feat.description}
                     </p>
 
                     {/* Daily Quota Tag */}
-                    <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-[#18181F] border border-slate-200 dark:border-[#2C2C38] flex items-center gap-2 text-xs">
-                      <Gauge className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-                      <span className="font-bold text-slate-800 dark:text-slate-200">Daily Quota:</span>
-                      <span className="text-slate-600 dark:text-slate-400 truncate">{feat.dailyQuota}</span>
+                    <div className="p-2.5 rounded-lg bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] flex items-center gap-2 text-xs">
+                      <Gauge className="w-3.5 h-3.5 text-[#D97706] dark:text-[#FCD34D] shrink-0" />
+                      <span className="font-black text-[#191536] dark:text-[#FFFFFF] shrink-0">Daily Quota:</span>
+                      <span className="font-semibold text-[#48436E] dark:text-[#B8B8C6] truncate">
+                        {feat.dailyQuota}
+                      </span>
                     </div>
 
                     {/* Expanded Step-by-Step Instructions */}
                     {isExpanded && (
-                      <div className="space-y-3 pt-2 border-t border-slate-100 dark:border-slate-800 text-xs animate-in fade-in">
+                      <div className="space-y-3 pt-3 border-t-2 border-[#EAE5FC] dark:border-[#24242E] text-xs animate-in fade-in">
                         <div>
-                          <h4 className="font-bold text-slate-900 dark:text-slate-100 mb-1.5 flex items-center gap-1.5">
-                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
+                          <h4 className="font-black text-[#191536] dark:text-[#FFFFFF] mb-1.5 flex items-center gap-1.5">
+                            <CheckCircle2 className="w-3.5 h-3.5 text-[#0E5E40] dark:text-[#6EE7B7]" />
                             <span>How to Use Step-by-Step:</span>
                           </h4>
-                          <ol className="list-decimal list-inside space-y-1 text-slate-600 dark:text-slate-300 pl-1">
+                          <ol className="list-decimal list-inside space-y-1 text-[#48436E] dark:text-[#B8B8C6] pl-1 font-medium">
                             {feat.howToUse.map((step, sIdx) => (
                               <li key={sIdx} className="leading-relaxed">
                                 {step}
@@ -823,11 +912,11 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
                         </div>
 
                         <div>
-                          <h4 className="font-bold text-slate-900 dark:text-slate-100 mb-1.5 flex items-center gap-1.5">
-                            <Lightbulb className="w-3.5 h-3.5 text-amber-500" />
+                          <h4 className="font-black text-[#191536] dark:text-[#FFFFFF] mb-1.5 flex items-center gap-1.5">
+                            <Lightbulb className="w-3.5 h-3.5 text-[#D97706] dark:text-[#FCD34D]" />
                             <span>Pro-Scholar Tips:</span>
                           </h4>
-                          <ul className="list-disc list-inside space-y-1 text-slate-500 dark:text-slate-400 pl-1">
+                          <ul className="list-disc list-inside space-y-1 text-[#48436E] dark:text-[#B8B8C6] pl-1 font-medium">
                             {feat.proTips.map((tip, tIdx) => (
                               <li key={tIdx} className="leading-relaxed">
                                 {tip}
@@ -840,7 +929,9 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
 
                     {/* Action Button */}
                     <div className="pt-2 flex items-center justify-between">
-                      <span className="text-[11px] text-slate-400 font-mono">Module: {feat.id}</span>
+                      <span className="text-[11px] font-bold text-[#5F5A88] dark:text-[#9494A3] font-mono">
+                        Module: {feat.id}
+                      </span>
                       <Button
                         size="sm"
                         variant="primary"
@@ -859,61 +950,142 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
         </div>
       )}
 
+      {/* TAB 2B: AMI AI LOCATION & ACCESS GUIDE */}
+      {activeTab === 'ami' && (
+        <div className="space-y-6 animate-in fade-in duration-150">
+          <div className="p-6 sm:p-8 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b-2 border-[#EAE5FC] dark:border-[#24242E]">
+              <div className="space-y-1">
+                <h2 className="text-xl sm:text-2xl font-black font-display text-[#191536] dark:text-[#FFFFFF] flex items-center gap-2">
+                  <Sparkles className="w-5 h-5 text-[#6C5CE7] dark:text-[#CCFF00]" />
+                  <span>Where AMI AI Is Located &amp; How to Access It</span>
+                </h2>
+                <p className="text-xs font-medium text-[#48436E] dark:text-[#B8B8C6]">
+                  AMI (Advanced Multimodal Intelligence) is built directly into Learn.co with instant entry points across desktop and mobile.
+                </p>
+              </div>
+              <Button size="sm" variant="primary" onClick={() => onNavigateToTab('ami')}>
+                Open AMI AI Now <ArrowRight className="w-3.5 h-3.5 ml-1" />
+              </Button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="p-4 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-1.5">
+                <div className="text-xs font-black uppercase text-[#6C5CE7] dark:text-[#CCFF00]">1. Top Header Bar</div>
+                <p className="text-xs font-medium text-[#191536] dark:text-[#FFFFFF]">
+                  Click the <strong>AMI AI</strong> tab button next to the search bar at the top of the screen.
+                </p>
+              </div>
+              <div className="p-4 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-1.5">
+                <div className="text-xs font-black uppercase text-[#6C5CE7] dark:text-[#CCFF00]">2. Left Sidebar</div>
+                <p className="text-xs font-medium text-[#191536] dark:text-[#FFFFFF]">
+                  Select <strong>AMI AI (LIVE)</strong> directly under <strong>Doubts</strong> in the left navigation rail.
+                </p>
+              </div>
+              <div className="p-4 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-1.5">
+                <div className="text-xs font-black uppercase text-[#6C5CE7] dark:text-[#CCFF00]">3. Home &amp; Mobile Tab</div>
+                <p className="text-xs font-medium text-[#191536] dark:text-[#FFFFFF]">
+                  Tap the <strong>AMI AI</strong> tile on the Home Dashboard, in the mobile bottom bar, or press <strong>⌘K</strong> and type <em>AMI</em>.
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              <h3 className="text-sm font-black uppercase tracking-wider text-[#48436E] dark:text-[#B8B8C6]">
+                Inside the AMI Suite (7 Workspaces)
+              </h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                <div className="p-3.5 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38]">
+                  <strong className="text-[#191536] dark:text-[#FFFFFF]">Live Voice &amp; Vision:</strong>{' '}
+                  <span className="text-[#48436E] dark:text-[#B8B8C6]">Two-way microphone audio + optional 1 FPS webcam stream, voice selector, and optional &quot;Hey AMI&quot; wake word. (Requires Sign In.)</span>
+                </div>
+                <div className="p-3.5 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38]">
+                  <strong className="text-[#191536] dark:text-[#FFFFFF]">AI Agents (11 Modes):</strong>{' '}
+                  <span className="text-[#48436E] dark:text-[#B8B8C6]">Auto Orchestrator, Research, Coding, Education, Productivity, Assistant, Document, Vision, Data, Planning, and Concise Voice.</span>
+                </div>
+                <div className="p-3.5 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38]">
+                  <strong className="text-[#191536] dark:text-[#FFFFFF]">Web Research Engine:</strong>{' '}
+                  <span className="text-[#48436E] dark:text-[#B8B8C6]">6 research modes (Quick, Deep, Technical, Academic, Comparative, News) with Google Search grounding &amp; focus URLs.</span>
+                </div>
+                <div className="p-3.5 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38]">
+                  <strong className="text-[#191536] dark:text-[#FFFFFF]">Vision &amp; Files:</strong>{' '}
+                  <span className="text-[#48436E] dark:text-[#B8B8C6]">Drop, paste, or snap webcam frames of diagrams, PDFs, or CSV/JSON files to extract findings &amp; charts.</span>
+                </div>
+                <div className="p-3.5 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38]">
+                  <strong className="text-[#191536] dark:text-[#FFFFFF]">Personal Memory Vault:</strong>{' '}
+                  <span className="text-[#48436E] dark:text-[#B8B8C6]">Store categorized study preferences and goals so every AMI Agent, Brief, and Research query remembers them.</span>
+                </div>
+                <div className="p-3.5 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38]">
+                  <strong className="text-[#191536] dark:text-[#FFFFFF]">Workflows, Simulator, Weather &amp; Briefs:</strong>{' '}
+                  <span className="text-[#48436E] dark:text-[#B8B8C6]">Build step-by-step plans linked to Learn.co tabs, simulate multi-variable outcomes, and pull live city weather &amp; daily prep briefs.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* TAB 3: 60-SECOND QUICKSTART */}
       {activeTab === 'quickstart' && (
         <div className="space-y-6 animate-in fade-in duration-150">
-          <div className="p-6 sm:p-8 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-6">
-            <div className="pb-4 border-b border-slate-100 dark:border-slate-800">
-              <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-                <Zap className="w-6 h-6 text-amber-500" />
+          <div className="p-6 sm:p-8 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-6">
+            <div className="pb-4 border-b-2 border-[#EAE5FC] dark:border-[#24242E]">
+              <h2 className="text-xl sm:text-2xl font-black font-display text-[#191536] dark:text-[#FFFFFF] flex items-center gap-2">
+                <Zap className="w-5 h-5 text-[#D97706] dark:text-[#CCFF00]" />
                 <span>60-Second Rapid Onboarding Walkthrough</span>
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+              <p className="text-xs font-medium text-[#48436E] dark:text-[#B8B8C6] mt-1">
                 New to Learn.co? Follow this 3-step sprint to get fully set up in under 60 seconds.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-              <div className="p-5 rounded-2xl bg-gradient-to-br from-indigo-50 to-white dark:from-slate-800 dark:to-slate-900 border border-indigo-200 dark:border-indigo-900 space-y-3">
-                <div className="w-8 h-8 rounded-xl bg-indigo-600 text-white font-bold flex items-center justify-center text-sm">
-                  1
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="p-5 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] flex flex-col justify-between gap-4">
+                <div className="space-y-2.5">
+                  <div className="w-8 h-8 rounded-lg bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B] font-black flex items-center justify-center text-sm tabular-nums">
+                    1
+                  </div>
+                  <h3 className="text-sm font-black text-[#191536] dark:text-[#FFFFFF]">
+                    Authenticate Your Scholar Profile
+                  </h3>
+                  <p className="text-xs font-medium text-[#48436E] dark:text-[#B8B8C6] leading-relaxed">
+                    Click <strong>Sign In</strong> or enter your email. Your account syncs automatically to Cloud Firestore and registers on the permanent Leaderboard.
+                  </p>
                 </div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
-                  Authenticate Your Scholar Profile
-                </h3>
-                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                  Click the <strong>Sign In</strong> button or enter your email. Your account is automatically created in Cloud Firestore and registered on the permanent Leaderboard with zero setup required.
-                </p>
                 <Button size="sm" variant="outline" className="w-full text-xs" onClick={() => onNavigateToTab('auth')}>
                   Sign In / Register
                 </Button>
               </div>
 
-              <div className="p-5 rounded-2xl bg-gradient-to-br from-amber-50 to-white dark:from-slate-800 dark:to-slate-900 border border-amber-200 dark:border-amber-900 space-y-3">
-                <div className="w-8 h-8 rounded-xl bg-amber-600 text-white font-bold flex items-center justify-center text-sm">
-                  2
+              <div className="p-5 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] flex flex-col justify-between gap-4">
+                <div className="space-y-2.5">
+                  <div className="w-8 h-8 rounded-lg bg-[#D97706] text-white font-black flex items-center justify-center text-sm tabular-nums">
+                    2
+                  </div>
+                  <h3 className="text-sm font-black text-[#191536] dark:text-[#FFFFFF]">
+                    Ignite Streak with Flash Check
+                  </h3>
+                  <p className="text-xs font-medium text-[#48436E] dark:text-[#B8B8C6] leading-relaxed">
+                    Click <strong>⚡ Flash Check</strong> in the top navigation header. Answer 3 diagnostic questions in 60s to advance your streak and earn <strong>+15 XP</strong>.
+                  </p>
                 </div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
-                  Ignite Streak with Flash Check
-                </h3>
-                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                  Click the <strong>⚡ Flash Check</strong> button in the top navigation header. Answer 3 rapid diagnostic questions in under 60 seconds to prime your neural recall, advance your streak, and earn <strong>+15 XP</strong>.
-                </p>
                 <Button size="sm" variant="outline" className="w-full text-xs" onClick={() => onNavigateToTab('practice')}>
                   Launch Flash Check
                 </Button>
               </div>
 
-              <div className="p-5 rounded-2xl bg-gradient-to-br from-emerald-50 to-white dark:from-slate-800 dark:to-slate-900 border border-emerald-200 dark:border-emerald-900 space-y-3">
-                <div className="w-8 h-8 rounded-xl bg-emerald-600 text-white font-bold flex items-center justify-center text-sm">
-                  3
+              <div className="p-5 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] flex flex-col justify-between gap-4">
+                <div className="space-y-2.5">
+                  <div className="w-8 h-8 rounded-lg bg-[#0E5E40] dark:bg-[#2FA87A] text-white dark:text-[#09090B] font-black flex items-center justify-center text-sm tabular-nums">
+                    3
+                  </div>
+                  <h3 className="text-sm font-black text-[#191536] dark:text-[#FFFFFF]">
+                    Execute Your 25-Minute Deep Sprint
+                  </h3>
+                  <p className="text-xs font-medium text-[#48436E] dark:text-[#B8B8C6] leading-relaxed">
+                    Open <strong>Zen Focus Timer</strong>, activate 40Hz Gamma Audio, and solve 5 calibrated practice problems to bag <strong>+50 XP</strong>.
+                  </p>
                 </div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
-                  Execute Your 25-Minute Deep Sprint
-                </h3>
-                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                  Open <strong>Zen Focus Timer</strong>, activate 40Hz Gamma Audio, and solve 5 calibrated practice problems. Submit before the timer expires to bag <strong>+50 XP</strong> and climb the leaderboard.
-                </p>
                 <Button size="sm" variant="primary" className="w-full text-xs" onClick={() => onNavigateToTab('focus')}>
                   Start 25m Sprint
                 </Button>
@@ -921,27 +1093,27 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
             </div>
 
             {/* Keyboard Shortcuts Matrix */}
-            <div className="p-5 rounded-xl bg-slate-50 dark:bg-[#18181F] border border-slate-200 dark:border-[#2C2C38] space-y-3">
-              <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-                <Sliders className="w-4 h-4 text-indigo-500" />
+            <div className="p-5 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-3">
+              <h3 className="text-sm font-black text-[#191536] dark:text-[#FFFFFF] flex items-center gap-2">
+                <Sliders className="w-4 h-4 text-[#6C5CE7] dark:text-[#CCFF00]" />
                 <span>Scholar Power Shortcuts</span>
               </h3>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-                <div className="p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
-                  <span className="font-mono text-indigo-600 dark:text-indigo-400 font-bold block">⌘K / Ctrl+K</span>
-                  <span className="text-slate-500 text-[11px]">Global Search Modal</span>
+                <div className="p-2.5 rounded-lg bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38]">
+                  <span className="font-mono text-[#6C5CE7] dark:text-[#CCFF00] font-black block">⌘K / Ctrl+K</span>
+                  <span className="text-[#48436E] dark:text-[#B8B8C6] text-[11px] font-medium">Global Search Modal</span>
                 </div>
-                <div className="p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
-                  <span className="font-mono text-indigo-600 dark:text-indigo-400 font-bold block">Alt + F</span>
-                  <span className="text-slate-500 text-[11px]">Instant Flash Check</span>
+                <div className="p-2.5 rounded-lg bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38]">
+                  <span className="font-mono text-[#6C5CE7] dark:text-[#CCFF00] font-black block">Alt + F</span>
+                  <span className="text-[#48436E] dark:text-[#B8B8C6] text-[11px] font-medium">Instant Flash Check</span>
                 </div>
-                <div className="p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
-                  <span className="font-mono text-indigo-600 dark:text-indigo-400 font-bold block">Click Formula</span>
-                  <span className="text-slate-500 text-[11px]">Formula Inspector</span>
+                <div className="p-2.5 rounded-lg bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38]">
+                  <span className="font-mono text-[#6C5CE7] dark:text-[#CCFF00] font-black block">Click Formula</span>
+                  <span className="text-[#48436E] dark:text-[#B8B8C6] text-[11px] font-medium">Formula Inspector</span>
                 </div>
-                <div className="p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
-                  <span className="font-mono text-indigo-600 dark:text-indigo-400 font-bold block">Zen Toggle</span>
-                  <span className="text-slate-500 text-[11px]">Distraction-Free Canvas</span>
+                <div className="p-2.5 rounded-lg bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38]">
+                  <span className="font-mono text-[#6C5CE7] dark:text-[#CCFF00] font-black block">Zen Toggle</span>
+                  <span className="text-[#48436E] dark:text-[#B8B8C6] text-[11px] font-medium">Distraction-Free Canvas</span>
                 </div>
               </div>
             </div>
@@ -952,101 +1124,117 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
       {/* TAB 4: EFFICIENT STUDY WORKFLOWS */}
       {activeTab === 'workflows' && (
         <div className="space-y-6 animate-in fade-in duration-150">
-          <div className="p-6 sm:p-8 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-6">
-            <div className="pb-4 border-b border-slate-100 dark:border-slate-800">
-              <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-                <Lightbulb className="w-6 h-6 text-amber-500" />
+          <div className="p-6 sm:p-8 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-6">
+            <div className="pb-4 border-b-2 border-[#EAE5FC] dark:border-[#24242E]">
+              <h2 className="text-xl sm:text-2xl font-black font-display text-[#191536] dark:text-[#FFFFFF] flex items-center gap-2">
+                <Lightbulb className="w-5 h-5 text-[#D97706] dark:text-[#CCFF00]" />
                 <span>Battle-Tested Study Workflows (By Objective)</span>
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+              <p className="text-xs font-medium text-[#48436E] dark:text-[#B8B8C6] mt-1">
                 Select your current academic goal to see the exact sequence of tools and recommended daily minutes.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Routine 1 */}
-              <div className="p-5 rounded-2xl bg-slate-50 dark:bg-[#18181F] border border-slate-200 dark:border-slate-700 space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 uppercase">
-                    Objective A
-                  </span>
-                  <span className="text-xs font-bold text-slate-500">45 Minutes / Day</span>
+              <div className="p-5 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] flex flex-col justify-between gap-4">
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="px-2.5 py-0.5 rounded-md text-[10px] font-black bg-[#ECE7FF] dark:bg-[#1E193A] text-[#4737C9] dark:text-[#C4B5FD] border border-[#B4A7F5] dark:border-[#5547B8] uppercase">
+                      Objective A
+                    </span>
+                    <span className="text-xs font-bold text-[#48436E] dark:text-[#B8B8C6] tabular-nums">
+                      45 Minutes / Day
+                    </span>
+                  </div>
+                  <h3 className="text-base font-black text-[#191536] dark:text-[#FFFFFF]">
+                    &ldquo;I want maximum exam retention with zero burnout&rdquo;
+                  </h3>
+                  <ol className="list-decimal list-inside space-y-2 text-xs font-medium text-[#48436E] dark:text-[#B8B8C6]">
+                    <li><strong>Minutes 0–2</strong>: Trigger Flash Check (3 questions) to wake up retrieval mechanisms (+15 XP).</li>
+                    <li><strong>Minutes 2–27</strong>: Launch a 25m Focus Sprint with 40Hz Gamma Audio. Solve 10 problems in Practice Arena.</li>
+                    <li><strong>Minutes 27–35</strong>: For any problem missed, consult Omni Copilot on &ldquo;Socratic Hint&rdquo; mode.</li>
+                    <li><strong>Minutes 35–45</strong>: Review the corresponding theorem in Concept Library or run a 3D simulation.</li>
+                  </ol>
                 </div>
-                <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
-                  "I want maximum exam retention with zero burnout"
-                </h3>
-                <ol className="list-decimal list-inside space-y-2 text-xs text-slate-600 dark:text-slate-300">
-                  <li><strong>Minutes 0–2</strong>: Trigger Flash Check (3 questions) to wake up retrieval mechanisms (+15 XP).</li>
-                  <li><strong>Minutes 2–27</strong>: Launch a 25m Focus Sprint with 40Hz Gamma Audio. Solve 10 problems in Practice Arena.</li>
-                  <li><strong>Minutes 27–35</strong>: For any problem missed, consult Omni Copilot on "Socratic Hint" mode.</li>
-                  <li><strong>Minutes 35–45</strong>: Review the corresponding theorem in Concept Library or run a 3D simulation.</li>
-                </ol>
                 <Button size="sm" variant="primary" onClick={() => onNavigateToTab('focus')}>
                   Start 45m Daily Routine
                 </Button>
               </div>
 
               {/* Routine 2 */}
-              <div className="p-5 rounded-2xl bg-slate-50 dark:bg-[#18181F] border border-slate-200 dark:border-slate-700 space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300 uppercase">
-                    Objective B
-                  </span>
-                  <span className="text-xs font-bold text-slate-500">30 Minutes / Session</span>
+              <div className="p-5 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] flex flex-col justify-between gap-4">
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="px-2.5 py-0.5 rounded-md text-[10px] font-black bg-[#ECE7FF] dark:bg-[#1E193A] text-[#4737C9] dark:text-[#C4B5FD] border border-[#B4A7F5] dark:border-[#5547B8] uppercase">
+                      Objective B
+                    </span>
+                    <span className="text-xs font-bold text-[#48436E] dark:text-[#B8B8C6] tabular-nums">
+                      30 Minutes / Session
+                    </span>
+                  </div>
+                  <h3 className="text-base font-black text-[#191536] dark:text-[#FFFFFF]">
+                    &ldquo;I have dense lecture notes and need flashcards&rdquo;
+                  </h3>
+                  <ol className="list-decimal list-inside space-y-2 text-xs font-medium text-[#48436E] dark:text-[#B8B8C6]">
+                    <li><strong>Step 1</strong>: Open <strong>Creator Studio</strong> and paste your syllabus section or textbook summary.</li>
+                    <li><strong>Step 2</strong>: If formulas are dense, toggle <strong>LaTeX Free Text Mode</strong> for clean conversational explanations.</li>
+                    <li><strong>Step 3</strong>: Click &ldquo;Generate Flashcards Deck&rdquo; (Quota: 3/day).</li>
+                    <li><strong>Step 4</strong>: Review cards and click &ldquo;Export to Markdown&rdquo; to archive in your private notebook.</li>
+                  </ol>
                 </div>
-                <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
-                  "I have dense lecture notes and need flashcards"
-                </h3>
-                <ol className="list-decimal list-inside space-y-2 text-xs text-slate-600 dark:text-slate-300">
-                  <li><strong>Step 1</strong>: Open <strong>Creator Studio</strong> and paste your syllabus section or textbook summary.</li>
-                  <li><strong>Step 2</strong>: If formulas are dense, toggle <strong>LaTeX Free Text Mode</strong> for clean conversational explanations.</li>
-                  <li><strong>Step 3</strong>: Click "Generate Flashcards Deck" (Quota: 3/day).</li>
-                  <li><strong>Step 4</strong>: Review cards and click "Export to Markdown" to archive in your private notebook.</li>
-                </ol>
                 <Button size="sm" variant="primary" onClick={() => onNavigateToTab('create')}>
                   Generate Artifacts
                 </Button>
               </div>
 
               {/* Routine 3 */}
-              <div className="p-5 rounded-2xl bg-slate-50 dark:bg-[#18181F] border border-slate-200 dark:border-slate-700 space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 uppercase">
-                    Objective C
-                  </span>
-                  <span className="text-xs font-bold text-slate-500">10 Minutes</span>
+              <div className="p-5 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] flex flex-col justify-between gap-4">
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="px-2.5 py-0.5 rounded-md text-[10px] font-black bg-[#D9F7EA] dark:bg-[#113325] text-[#0E5E40] dark:text-[#6EE7B7] border border-[#2FA87A] dark:border-[#1E6F54] uppercase">
+                      Objective C
+                    </span>
+                    <span className="text-xs font-bold text-[#48436E] dark:text-[#B8B8C6] tabular-nums">
+                      10 Minutes
+                    </span>
+                  </div>
+                  <h3 className="text-base font-black text-[#191536] dark:text-[#FFFFFF]">
+                    &ldquo;I want to become a verified STEM Mentor&rdquo;
+                  </h3>
+                  <ol className="list-decimal list-inside space-y-2 text-xs font-medium text-[#48436E] dark:text-[#B8B8C6]">
+                    <li><strong>Step 1</strong>: Navigate to <strong>Personal Mentorship</strong> from the sidebar.</li>
+                    <li><strong>Step 2</strong>: Click &ldquo;Apply to Become a Mentor&rdquo; and enter your academic specialties.</li>
+                    <li><strong>Step 3</strong>: Your application appears immediately on the Mentor Access Card.</li>
+                    <li><strong>Step 4</strong>: Click <strong>&ldquo;Accept Application &amp; Make Mentor&rdquo;</strong> to verify your account immediately.</li>
+                  </ol>
                 </div>
-                <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
-                  "I want to become a verified STEM Mentor"
-                </h3>
-                <ol className="list-decimal list-inside space-y-2 text-xs text-slate-600 dark:text-slate-300">
-                  <li><strong>Step 1</strong>: Navigate to <strong>Personal Mentorship</strong> from the sidebar.</li>
-                  <li><strong>Step 2</strong>: Click "Apply to Become a Mentor" and enter your academic specialties.</li>
-                  <li><strong>Step 3</strong>: Your application appears immediately on the Mentor Access Card.</li>
-                  <li><strong>Step 4</strong>: Click <strong>"Accept Application & Make Mentor"</strong> to immediately verify your account!</li>
-                </ol>
                 <Button size="sm" variant="primary" onClick={() => onNavigateToTab('mentor')}>
                   Apply or Review Mentors
                 </Button>
               </div>
 
               {/* Routine 4 */}
-              <div className="p-5 rounded-2xl bg-slate-50 dark:bg-[#18181F] border border-slate-200 dark:border-slate-700 space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300 uppercase">
-                    Objective D
-                  </span>
-                  <span className="text-xs font-bold text-slate-500">Exam Preparation</span>
+              <div className="p-5 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] flex flex-col justify-between gap-4">
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="px-2.5 py-0.5 rounded-md text-[10px] font-black bg-[#FEF3C7] dark:bg-[#3A270B] text-[#78350F] dark:text-[#FCD34D] border border-[#D97706] dark:border-[#996B15] uppercase">
+                      Objective D
+                    </span>
+                    <span className="text-xs font-bold text-[#48436E] dark:text-[#B8B8C6]">
+                      Exam Preparation
+                    </span>
+                  </div>
+                  <h3 className="text-base font-black text-[#191536] dark:text-[#FFFFFF]">
+                    &ldquo;I have an exam in 2–4 weeks&rdquo;
+                  </h3>
+                  <ol className="list-decimal list-inside space-y-2 text-xs font-medium text-[#48436E] dark:text-[#B8B8C6]">
+                    <li><strong>Step 1</strong>: Open <strong>Paced Study Planner</strong>, input your exam date and daily available hours.</li>
+                    <li><strong>Step 2</strong>: Check your Bayesian confidence ratings in <strong>Mastery Matrix</strong>.</li>
+                    <li><strong>Step 3</strong>: Review predicted exam scores in <strong>Exam Forecaster</strong>.</li>
+                    <li><strong>Step 4</strong>: Schedule mock oral examinations in <strong>Voice Oral Exam</strong>.</li>
+                  </ol>
                 </div>
-                <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
-                  "I have an exam in 2–4 weeks"
-                </h3>
-                <ol className="list-decimal list-inside space-y-2 text-xs text-slate-600 dark:text-slate-300">
-                  <li><strong>Step 1</strong>: Open <strong>Paced Study Planner</strong>, input your exam date and daily available hours.</li>
-                  <li><strong>Step 2</strong>: Check your Bayesian confidence ratings in <strong>Mastery Matrix</strong>.</li>
-                  <li><strong>Step 3</strong>: Review predicted exam scores in <strong>Exam Forecaster</strong>.</li>
-                  <li><strong>Step 4</strong>: Schedule mock oral examinations in <strong>Voice Oral Exam</strong>.</li>
-                </ol>
                 <Button size="sm" variant="primary" onClick={() => onNavigateToTab('planner')}>
                   Build Exam Plan
                 </Button>
@@ -1059,77 +1247,57 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
       {/* TAB 5: FAQ & TROUBLESHOOTING */}
       {activeTab === 'faq' && (
         <div className="space-y-6 animate-in fade-in duration-150">
-          <div className="p-6 sm:p-8 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-6">
-            <div className="pb-4 border-b border-slate-100 dark:border-slate-800">
-              <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-                <HelpCircle className="w-6 h-6 text-sky-500" />
-                <span>Frequently Asked Questions & Scholar Knowledge Base</span>
+          <div className="p-6 sm:p-8 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-5">
+            <div className="pb-4 border-b-2 border-[#EAE5FC] dark:border-[#24242E]">
+              <h2 className="text-xl sm:text-2xl font-black font-display text-[#191536] dark:text-[#FFFFFF] flex items-center gap-2">
+                <HelpCircle className="w-5 h-5 text-[#6C5CE7] dark:text-[#CCFF00]" />
+                <span>Frequently Asked Questions &amp; Scholar Knowledge Base</span>
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                Answers to the most common questions about quotas, Firebase accounts, leaderboard positions, and AI features.
+              <p className="text-xs font-medium text-[#48436E] dark:text-[#B8B8C6] mt-1">
+                Answers to common questions about quotas, Firebase accounts, leaderboard positions, and AI features.
               </p>
             </div>
 
-            <div className="space-y-4">
-              <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#18181F] border border-slate-200 dark:border-[#2C2C38] space-y-2">
-                <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-                  <Check className="w-4 h-4 text-emerald-500" />
-                  <span>Why is there a limit of 25 practice questions and 3 Creator Studio artifacts per day?</span>
-                </h3>
-                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed pl-6">
-                  Learn.co is designed around <strong>spaced repetition and deliberate practice</strong>. Cognitive science research demonstrates that solving 20–25 calibrated problems daily over 30 days leads to 4x higher retention than cramming 150 problems in a single weekend. Furthermore, the 3-artifact Creator Studio limit prevents cognitive overload and keeps generation costs optimal.
-                </p>
-              </div>
-
-              <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#18181F] border border-slate-200 dark:border-[#2C2C38] space-y-2">
-                <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-                  <Check className="w-4 h-4 text-emerald-500" />
-                  <span>How does my name appear on the Leaderboard?</span>
-                </h3>
-                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed pl-6">
-                  Every account signed in (email or user ID) is automatically saved to Cloud Firestore and added to the Leaderboard. Your display name, level, streak, and XP are visible to other scholars forever. You can also view your rank within your division (Divisions III, II, I) across 10 progressive leagues.
-                </p>
-              </div>
-
-              <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#18181F] border border-slate-200 dark:border-[#2C2C38] space-y-2">
-                <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-                  <Check className="w-4 h-4 text-emerald-500" />
-                  <span>How does mentor application acceptance work?</span>
-                </h3>
-                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed pl-6">
-                  When a scholar applies to become a mentor, the application form is immediately routed to the <strong>Personal Mentorship</strong> panel. Users or administrators can review the application directly and click <strong>"Accept Application & Make Mentor"</strong> to immediately promote them to verified mentor status.
-                </p>
-              </div>
-
-              <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#18181F] border border-slate-200 dark:border-[#2C2C38] space-y-2">
-                <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-                  <Check className="w-4 h-4 text-emerald-500" />
-                  <span>What is "LaTeX Free Text Mode" in Creator Studio?</span>
-                </h3>
-                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed pl-6">
-                  Many students find raw mathematical notation like <code className="font-mono bg-white dark:bg-slate-900 px-1 rounded">{"\\frac{d}{dx}\\int_a^x f(t)dt"}</code> intimidating when skimming concepts. When you toggle <strong>LaTeX Free Text Mode</strong> on, Creator Studio instructs Gemini to output plain conversational English descriptions and clear textual formulas so anyone can read without mathematical strain.
-                </p>
-              </div>
-
-              <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#18181F] border border-slate-200 dark:border-[#2C2C38] space-y-2">
-                <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-                  <Check className="w-4 h-4 text-emerald-500" />
-                  <span>How can I delete my conversation history with Omni Copilot?</span>
-                </h3>
-                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed pl-6">
-                  In the <strong>Omni Copilot</strong> view, click on the <strong>History</strong> tab at the top. You will see all past dialogues. You can download individual sessions as Markdown files, download all history, or click <strong>"Delete All History"</strong> to permanently purge local conversation logs.
-                </p>
-              </div>
-
-              <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#18181F] border border-slate-200 dark:border-[#2C2C38] space-y-2">
-                <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-                  <Check className="w-4 h-4 text-emerald-500" />
-                  <span>Can I use Learn.co when I am offline or traveling?</span>
-                </h3>
-                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed pl-6">
-                  Yes! Learn.co includes a service worker and IndexedDB cache via <strong>PWA Offline Sync</strong>. Questions and formulas you have opened are saved locally. You can solve problems and log notes offline; once your device reconnects to Wi-Fi or cellular data, all XP and attempts synchronize with Cloud Firestore automatically.
-                </p>
-              </div>
+            <div className="space-y-3">
+              {[
+                {
+                  q: 'Why is there a limit of 25 practice questions and 3 Creator Studio artifacts per day?',
+                  a: 'Learn.co is designed around spaced repetition and deliberate practice. Solving 20–25 calibrated problems daily over 30 days yields dramatically higher retention than cramming 150 problems in a single weekend while keeping generation reliable.',
+                },
+                {
+                  q: 'How does my name appear on the Leaderboard?',
+                  a: 'Every account signed in (email or user ID) is persisted to Cloud Firestore and added to the Leaderboard. Your display name, level, streak, and XP appear alongside your division standing across 10 progressive leagues.',
+                },
+                {
+                  q: 'How does mentor application acceptance work?',
+                  a: 'When a scholar applies to become a mentor, the application routes directly to the Personal Mentorship panel where reviewers can click "Accept Application & Make Mentor" to promote them immediately.',
+                },
+                {
+                  q: 'What is "LaTeX Free Text Mode" in Creator Studio?',
+                  a: 'When toggled on, Creator Studio instructs Gemini to output plain conversational English descriptions and clear readable formulas without dense LaTeX markup.',
+                },
+                {
+                  q: 'How can I delete my conversation history with Omni Copilot?',
+                  a: 'In the Omni Copilot view, open the History tab to download individual sessions as Markdown or clear local conversation logs.',
+                },
+                {
+                  q: 'Can I use Learn.co when I am offline or traveling?',
+                  a: 'Yes! Learn.co includes a service worker and local cache via PWA Offline Sync. Cached questions and notes work offline and sync automatically once reconnected.',
+                },
+              ].map((item, idx) => (
+                <div
+                  key={idx}
+                  className="p-4 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-1.5"
+                >
+                  <h3 className="text-sm font-black text-[#191536] dark:text-[#FFFFFF] flex items-center gap-2">
+                    <Check className="w-4 h-4 text-[#0E5E40] dark:text-[#6EE7B7] shrink-0" />
+                    <span>{item.q}</span>
+                  </h3>
+                  <p className="text-xs font-medium text-[#48436E] dark:text-[#B8B8C6] leading-relaxed pl-6">
+                    {item.a}
+                  </p>
+                </div>
+              ))}
             </div>
           </div>
         </div>

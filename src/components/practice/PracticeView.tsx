@@ -475,8 +475,8 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
             </div>
 
             {/* Daily Practice Limit Live Quota */}
-            <div className="p-4 rounded-2xl bg-[#F3F0FF] dark:bg-[#16161C] border border-[#C8BFEB] dark:border-[#232329] shrink-0 text-center min-w-[176px]">
-              <div className="text-[11px] uppercase tracking-wider text-[#48436E] dark:text-[#9D9BB8] font-bold mb-1">
+            <div className="p-4 rounded-2xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] shrink-0 text-center min-w-[176px]">
+              <div className="text-[11px] uppercase tracking-wider text-[#48436E] dark:text-[#9494A3] font-bold mb-1">
                 {isAuthenticated && user ? 'Daily Quota' : 'Guest Practice Limit'}
               </div>
               <div className="text-2xl font-black text-[#191536] dark:text-white tabular-nums">
@@ -485,7 +485,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                 </span>{' '}
                 / {isAuthenticated && user ? 25 : GUEST_LIMITS.practiceQuestions}
               </div>
-              <div className="text-[11px] text-[#48436E] dark:text-[#9D9BB8] mt-0.5">
+              <div className="text-[11px] text-[#48436E] dark:text-[#9494A3] mt-0.5">
                 {isAuthenticated && user ? 'Questions left today' : 'Guest questions left (not saved)'}
               </div>
             </div>
@@ -493,21 +493,21 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
 
           {/* Creator Studio Imported Resource Banner */}
           {creatorImportSession && creatorImportSession.accountId === (user?.id || 'guest') && (
-            <div className="p-5 rounded-2xl bg-[#F3F0FF] dark:bg-[#16161C] border-2 border-[#6C5CE7] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-md animate-in fade-in slide-in-from-top-2">
+            <div className="p-5 rounded-2xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#6C5CE7] dark:border-[#CCFF00] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028] animate-in fade-in slide-in-from-top-2">
               <div className="flex items-center gap-3">
-                <div className="p-2.5 rounded-xl bg-[#6C5CE7] text-white shadow-sm shrink-0">
+                <div className="p-2.5 rounded-xl bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B] shrink-0">
                   <Sparkles className="w-5 h-5" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-[#E2DCFF] dark:bg-[#26204A] text-[#6C5CE7] dark:text-[#C5BAFF]">
+                    <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-[#ECE8FF] dark:bg-[#1E1E26] text-[#6C5CE7] dark:text-[#CCFF00]">
                       {user?.id ? 'Creator Studio Import' : 'Creator Guest Preview'}
                     </span>
                     <h3 className="text-sm font-bold text-[#191536] dark:text-white">
                       {creatorImportSession.resourceTitle}
                     </h3>
                   </div>
-                  <p className="text-xs text-[#48436E] dark:text-[#9D9BB8] mt-0.5">
+                  <p className="text-xs text-[#48436E] dark:text-[#B8B8C6] mt-0.5 tabular-nums">
                     {creatorImportSession.questions.length} problems transferred and ready to solve in Practice Arena.
                   </p>
                 </div>
@@ -523,7 +523,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                     }
                     setCreatorImportSession(null);
                   }}
-                  className="flex-1 sm:flex-none px-3.5 py-2 text-xs font-semibold rounded-xl text-[#48436E] dark:text-[#9D9BB8] hover:bg-[#EDE9FE] dark:hover:bg-[#232329] transition-colors cursor-pointer"
+                  className="flex-1 sm:flex-none px-3.5 py-2 text-xs font-bold rounded-xl text-[#48436E] dark:text-[#B8B8C6] hover:bg-[#ECE8FF] dark:hover:bg-[#23232D] transition-colors cursor-pointer"
                 >
                   Dismiss
                 </button>
@@ -547,7 +547,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                     }
                     setCreatorImportSession(null);
                   }}
-                  className="flex-1 sm:flex-none px-5 py-2 text-xs font-bold rounded-xl bg-[#6C5CE7] hover:bg-[#5B4BD6] text-white shadow-md transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="flex-1 sm:flex-none px-5 py-2 text-xs font-bold rounded-xl bg-[#6C5CE7] hover:bg-[#5B4BC4] dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] text-white dark:text-[#09090B] border-2 border-[#4737C9] dark:border-[#99BF00] transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <Zap className="w-3.5 h-3.5" />
                   <span>Start Practice Now</span>
@@ -557,7 +557,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
           )}
 
           {/* Sub Navigation Bar */}
-          <div className="flex border-b border-[#C8BFEB] dark:border-[#232329] gap-1 overflow-x-auto pb-1">
+          <div className="flex border-b-2 border-[#C8BFEB] dark:border-[#2C2C38] gap-1 overflow-x-auto pb-1">
             {[
               { id: 'hub', label: 'Practice Hub & Ladders', icon: Target },
               { id: 'contest', label: 'Olympiad Mock Contest', icon: Trophy },
@@ -573,10 +573,10 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id as any)}
-                  className={`min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap ${
+                  className={`min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap tabular-nums ${
                     isActive
-                      ? 'bg-[#6C5CE7] text-white shadow-sm'
-                      : 'text-[#48436E] dark:text-[#9D9BB8] hover:bg-[#F3F0FF] dark:hover:bg-[#16161C]'
+                      ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B]'
+                      : 'text-[#48436E] dark:text-[#9494A3] hover:bg-[#F7F5FF] dark:hover:bg-[#18181F]'
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5" />
@@ -609,14 +609,14 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
 
               {/* Guided 4-Step Subtopic Drill Workflow: Subject -> Topic -> Subtopic -> Create Sub-Questions */}
               {curriculumSubjects.length > 0 && (
-                <div className="rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border border-[#C8BFEB] dark:border-[#232329] p-5 sm:p-6 shadow-xs space-y-4">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#C8BFEB] dark:border-[#232329] pb-3">
+                <div className="rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] p-5 sm:p-6 shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028] space-y-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b-2 border-[#ECE8FF] dark:border-[#2C2C38] pb-3">
                     <div>
-                      <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#6C5CE7] dark:text-[#A594FF]">
+                      <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#6C5CE7] dark:text-[#CCFF00]">
                         <Sparkles className="w-3.5 h-3.5" />
                         <span>Guided Subtopic Generator · 100+ Multi-Model Problems per Topic</span>
                       </div>
-                      <h2 className="text-base sm:text-lg font-black text-[#191536] dark:text-white mt-0.5">
+                      <h2 className="text-base sm:text-lg font-black text-[#191536] dark:text-white mt-0.5 font-display">
                         Select Subject → Topic → Subtopic → Create Sub-Questions
                       </h2>
                     </div>
@@ -784,9 +784,9 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                             mode: 'standard',
                           });
                         }}
-                        className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#6C5CE7] hover:bg-[#5B4BD6] disabled:opacity-60 text-white text-xs font-extrabold shadow-md flex items-center gap-2 transition cursor-pointer"
+                        className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#6C5CE7] hover:bg-[#5B4BC4] dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] border-2 border-[#4737C9] dark:border-[#99BF00] disabled:bg-[#9494A3] text-white dark:text-[#09090B] text-xs font-extrabold flex items-center gap-2 transition cursor-pointer"
                       >
-                        <Zap className="w-4 h-4 fill-current text-[#CCFF00]" />
+                        <Zap className="w-4 h-4 fill-current text-[#CCFF00] dark:text-[#09090B]" />
                         <span>{launchingDrill ? 'Creating...' : '4. Create Sub-Questions'}</span>
                       </button>
                     </div>
@@ -799,42 +799,42 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setActiveTab('contest')}
-                  className="min-h-[44px] p-5 rounded-2xl bg-white dark:bg-[#111114] border border-[#C8BFEB] dark:border-[#232329] hover:border-[#6C5CE7] text-left shadow-sm flex items-center justify-between gap-4 transition-all cursor-pointer"
+                  className="min-h-[44px] p-5 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] text-left shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028] flex items-center justify-between gap-4 transition-all cursor-pointer"
                 >
                   <div className="space-y-1">
-                    <div className="text-[11px] font-bold uppercase tracking-wider text-[#6C5CE7] dark:text-[#A594FF]">
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-[#6C5CE7] dark:text-[#CCFF00]">
                       Timed Simulation &middot; IPhO &middot; IChO &middot; IBHO &middot; IJSO &middot; ICT
                     </div>
-                    <div className="text-base font-black text-[#191536] dark:text-white">
+                    <div className="text-base font-black text-[#191536] dark:text-white font-display">
                       Launch Olympiad Mock Contest
                     </div>
-                    <p className="text-xs text-[#48436E] dark:text-[#9D9BB8]">
+                    <p className="text-xs text-[#48436E] dark:text-[#B8B8C6]">
                       30 / 60 / 120 min timed papers with question flagging palette, sealed keys until submission, and medal standing.
                     </p>
                   </div>
-                  <div className="w-11 h-11 rounded-2xl bg-[#F3F0FF] dark:bg-[#1C1A2E] flex items-center justify-center shrink-0">
-                    <Trophy className="w-5 h-5 text-[#6C5CE7] dark:text-[#A594FF]" />
+                  <div className="w-11 h-11 rounded-xl bg-[#ECE8FF] dark:bg-[#1E1E26] border border-[#C8BFEB] dark:border-[#2C2C38] flex items-center justify-center shrink-0">
+                    <Trophy className="w-5 h-5 text-[#6C5CE7] dark:text-[#CCFF00]" />
                   </div>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setActiveTab('ict_runner')}
-                  className="min-h-[44px] p-5 rounded-2xl bg-white dark:bg-[#111114] border border-[#C8BFEB] dark:border-[#232329] hover:border-emerald-400 dark:hover:border-emerald-500 text-left shadow-sm flex items-center justify-between gap-4 transition-all cursor-pointer"
+                  className="min-h-[44px] p-5 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] hover:border-[#34B88A] dark:hover:border-[#1E6F54] text-left shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028] flex items-center justify-between gap-4 transition-all cursor-pointer"
                 >
                   <div className="space-y-1">
-                    <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
                       ICT Coding Lab &middot; Isolated Web Worker Sandbox
                     </div>
-                    <div className="text-base font-black text-[#191536] dark:text-white">
+                    <div className="text-base font-black text-[#191536] dark:text-white font-display">
                       Open ICT In-Browser Code Runner
                     </div>
-                    <p className="text-xs text-[#48436E] dark:text-[#9D9BB8]">
+                    <p className="text-xs text-[#48436E] dark:text-[#B8B8C6]">
                       Write JavaScript solutions for Kadane DP, Rotated Binary Search, Knapsack, Dijkstra &amp; Fenwick Tree and run hidden test suites offline.
                     </p>
                   </div>
-                  <div className="w-11 h-11 rounded-2xl bg-emerald-50 dark:bg-[#0D2E23] flex items-center justify-center shrink-0">
-                    <Code2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+                  <div className="w-11 h-11 rounded-xl bg-[#DDF7ED] dark:bg-[#0D2E23] border border-[#34B88A] dark:border-[#1E6F54] flex items-center justify-center shrink-0">
+                    <Code2 className="w-5 h-5 text-emerald-700 dark:text-emerald-300" />
                   </div>
                 </button>
               </div>
@@ -845,34 +845,34 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                   <h3 className="text-sm font-bold text-[#191536] dark:text-white uppercase tracking-wider">
                     Launch Calibrated 5-Question Ladders by Subject
                   </h3>
-                  <span className="text-xs text-[#48436E] dark:text-[#9D9BB8]">Easy &rarr; Medium &rarr; Hard progression</span>
+                  <span className="text-xs text-[#5F5A88] dark:text-[#9494A3]">Easy &rarr; Medium &rarr; Hard progression</span>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7 gap-3">
                   {[
-                    { id: 'math', name: 'Mathematics', desc: 'Calculus, Linear Algebra, Series', color: 'from-blue-600 to-indigo-600' },
-                    { id: 'cs', name: 'CS & AI', desc: 'Algorithms, Gradient Descent, PyTorch', color: 'from-emerald-600 to-teal-600' },
-                    { id: 'physics', name: 'Physics', desc: 'Mechanics, Energy, Electromagnetism', color: 'from-purple-600 to-indigo-600' },
-                    { id: 'chemistry', name: 'Chemistry', desc: 'Organic Mechanisms, Thermodynamics', color: 'from-amber-600 to-orange-600' },
-                    { id: 'biology', name: 'Biology', desc: 'Genetics, Transcription, Respiration', color: 'from-rose-600 to-pink-600' },
-                    { id: 'english', name: 'English', desc: 'Rhetoric, Syntactic Parallelism, Tropes', color: 'from-violet-600 to-purple-600' },
-                    { id: 'data_science', name: 'Data Science', desc: 'Inference, Lasso/Ridge, ROC-AUC', color: 'from-cyan-600 to-teal-600' },
+                    { id: 'math', name: 'Mathematics', desc: 'Calculus, Linear Algebra, Series' },
+                    { id: 'cs', name: 'CS & AI', desc: 'Algorithms, Gradient Descent, PyTorch' },
+                    { id: 'physics', name: 'Physics', desc: 'Mechanics, Energy, Electromagnetism' },
+                    { id: 'chemistry', name: 'Chemistry', desc: 'Organic Mechanisms, Thermodynamics' },
+                    { id: 'biology', name: 'Biology', desc: 'Genetics, Transcription, Respiration' },
+                    { id: 'english', name: 'English', desc: 'Rhetoric, Syntactic Parallelism, Tropes' },
+                    { id: 'data_science', name: 'Data Science', desc: 'Inference, Lasso/Ridge, ROC-AUC' },
                   ].map((subj) => (
                     <button
                       key={subj.id}
                       onClick={() => handleStartQuickSubject(subj.id as SubjectId)}
-                      className="p-5 rounded-2xl bg-white dark:bg-[#111114] border border-[#C8BFEB] dark:border-[#232329] text-left hover:border-[#6C5CE7] shadow-sm flex flex-col justify-between space-y-3 transition-all hover:scale-[1.02] cursor-pointer"
+                      className="p-4 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-left hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028] flex flex-col justify-between space-y-3 transition-colors cursor-pointer"
                     >
                       <div>
                         <div className="text-xs font-bold text-[#191536] dark:text-white mb-1">
                           {subj.name}
                         </div>
-                        <div className="text-[11px] text-[#48436E] dark:text-[#9D9BB8] line-clamp-2">
+                        <div className="text-[11px] text-[#48436E] dark:text-[#B8B8C6] line-clamp-2">
                           {subj.desc}
                         </div>
                       </div>
 
-                      <div className="flex items-center justify-between pt-2 border-t border-[#C8BFEB] dark:border-[#232329] text-[11px] text-[#6C5CE7] dark:text-[#A594FF] font-bold">
+                      <div className="flex items-center justify-between pt-2 border-t border-[#ECE8FF] dark:border-[#2C2C38] text-[11px] text-[#6C5CE7] dark:text-[#CCFF00] font-bold">
                         <span>Start 5-Q Ladder</span>
                         <Zap className="w-3.5 h-3.5 fill-current text-amber-500" />
                       </div>
@@ -891,15 +891,15 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
 
               {/* Weak Topics Quick Widget */}
               {weakTopics.length > 0 && (
-                <div className="p-5 rounded-2xl bg-[#FFE0E2] dark:bg-[#361116] border border-rose-200 dark:border-[#8F2833] space-y-3">
+                <div className="p-5 rounded-2xl bg-[#FFE0E2] dark:bg-[#361116] border-2 border-[#E86D72] dark:border-[#8F2833] space-y-3">
                   <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2 text-rose-700 dark:text-rose-300 font-bold text-xs">
+                    <div className="flex items-center gap-2 text-rose-800 dark:text-rose-200 font-bold text-xs tabular-nums">
                       <ShieldAlert className="w-4 h-4" />
                       <span>{weakTopics.length} Knowledge Decay Anomalies Detected</span>
                     </div>
                     <button
                       onClick={() => setActiveTab('weak_topics')}
-                      className="text-xs text-rose-600 dark:text-rose-400 font-semibold hover:underline"
+                      className="text-xs text-rose-700 dark:text-rose-300 font-bold hover:underline cursor-pointer"
                     >
                       View Weak Topics &gt;
                     </button>
@@ -908,15 +908,15 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                     {weakTopics.slice(0, 2).map((w) => (
                       <div
                         key={w.topicId}
-                        className="p-3 rounded-xl bg-white dark:bg-[#111114] border border-[#C8BFEB] dark:border-[#232329] flex items-center justify-between text-xs"
+                        className="p-3 rounded-xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#E86D72] dark:border-[#8F2833] flex items-center justify-between text-xs"
                       >
                         <div>
                           <div className="font-bold text-[#191536] dark:text-white">{w.topicTitle}</div>
-                          <div className="text-[11px] text-rose-500 font-medium">Accuracy: {w.accuracyRate}%</div>
+                          <div className="text-[11px] text-rose-600 dark:text-rose-400 font-bold tabular-nums">Accuracy: {w.accuracyRate}%</div>
                         </div>
                         <button
                           onClick={() => handleStartWeakTopicDrill(w.topicId, w.subjectId, w.topicTitle)}
-                          className="min-h-[44px] px-3.5 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-semibold cursor-pointer"
+                          className="min-h-[44px] px-3.5 py-2 bg-rose-600 hover:bg-rose-500 text-white rounded-xl text-xs font-bold cursor-pointer"
                         >
                           Remediate
                         </button>
@@ -958,13 +958,13 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
           {/* TAB 5: QUESTION BANK EXPLORER */}
           {activeTab === 'bank' && (
             <div className="space-y-4">
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white dark:bg-[#111114] p-4 rounded-xl border border-[#C8BFEB] dark:border-[#232329]">
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-[#FFFFFF] dark:bg-[#111114] p-4 rounded-2xl border-2 border-[#C8BFEB] dark:border-[#2C2C38]">
                 <div className="flex items-center gap-2">
-                  <Filter className="w-4 h-4 text-[#48436E] dark:text-[#9D9BB8]" />
+                  <Filter className="w-4 h-4 text-[#48436E] dark:text-[#9494A3]" />
                   <select
                     value={bankSubjectFilter}
                     onChange={(e) => setBankSubjectFilter(e.target.value)}
-                    className="text-xs bg-[#F3F0FF] dark:bg-[#16161C] border border-[#C8BFEB] dark:border-[#232329] rounded-lg px-2.5 py-1.5 text-[#191536] dark:text-[#E2E0F0] cursor-pointer"
+                    className="text-xs font-bold bg-[#F7F5FF] dark:bg-[#09090B] border-2 border-[#C8BFEB] dark:border-[#2C2C38] rounded-xl px-2.5 py-1.5 text-[#191536] dark:text-white cursor-pointer"
                   >
                     <option value="all">All Subjects</option>
                     <option value="math">Mathematics</option>
@@ -977,14 +977,14 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                   </select>
                 </div>
 
-                <div className="relative flex-1 max-w-sm ml-auto">
-                  <Search className="w-4 h-4 text-[#48436E] dark:text-[#9D9BB8] absolute left-3 top-1/2 transform -translate-y-1/2" />
+                <div className="relative flex-1 max-w-sm sm:ml-auto">
+                  <Search className="w-4 h-4 text-[#48436E] dark:text-[#9494A3] absolute left-3 top-1/2 transform -translate-y-1/2" />
                   <input
                     type="text"
                     placeholder="Search question bank..."
                     value={bankSearchQuery}
                     onChange={(e) => setBankSearchQuery(e.target.value)}
-                    className="w-full text-xs pl-9 pr-3 py-1.5 bg-[#F3F0FF] dark:bg-[#16161C] border border-[#C8BFEB] dark:border-[#232329] rounded-lg text-[#191536] dark:text-[#E2E0F0] placeholder-[#6B6890]"
+                    className="w-full text-xs pl-9 pr-3 py-1.5 bg-[#F7F5FF] dark:bg-[#09090B] border-2 border-[#C8BFEB] dark:border-[#2C2C38] rounded-xl text-[#191536] dark:text-white placeholder-[#5F5A88] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
                   />
                 </div>
               </div>
@@ -1008,7 +1008,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                   bankQuestions.map((q) => (
                     <div
                       key={q.id}
-                      className="bg-[#FFFFFF] dark:bg-[#111114] border border-[#C8BFEB] dark:border-[#232329] rounded-2xl p-5 shadow-xs space-y-3"
+                      className="bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] rounded-2xl p-5 space-y-3"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2">

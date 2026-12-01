@@ -119,14 +119,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     <>
       <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#16132A] dark:bg-[#050507] animate-in fade-in duration-150">
         <div
-          className="w-full max-w-md bg-[#FFFFFF] dark:bg-[#111114] rounded-xl border border-[#C8BFEB] dark:border-[#232329] shadow-[0_6px_0_#191536] dark:shadow-[0_6px_0_#000000] overflow-hidden animate-in zoom-in-95 duration-150"
+          className="w-full max-w-md bg-[#FFFFFF] dark:bg-[#111114] rounded-2xl border-2 border-[#2D2A4A] dark:border-[#2C2C38] shadow-[0_6px_0_#191536] dark:shadow-[0_6px_0_#000000] overflow-hidden animate-in zoom-in-95 duration-150"
           role="dialog"
           aria-modal="true"
         >
           {/* Modal Header */}
-          <div className="p-5 sm:p-6 pb-4 border-b border-[#C8BFEB] dark:border-[#232329] flex items-center justify-between">
+          <div className="p-5 sm:p-6 pb-4 border-b-2 border-[#EAE5FC] dark:border-[#24242E] flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-lg overflow-hidden bg-[#09090B] border border-[#6C5CE7] dark:border-[#8DB300] shrink-0 p-0.5">
+              <div className="w-9 h-9 rounded-lg overflow-hidden bg-[#09090B] border-2 border-[#6C5CE7] dark:border-[#8DB300] shrink-0 p-0.5">
                 <img
                   src="/logo-mark.png"
                   alt="LearnCo Logo"
@@ -134,7 +134,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 />
               </div>
               <div>
-                <h3 className="text-base font-bold text-[#191536] dark:text-[#F4F4F6] font-display">
+                <h3 className="text-base font-black text-[#191536] dark:text-[#F4F4F6] font-display">
                   {mode === 'signin'
                     ? 'Sign in to LearnCo'
                     : mode === 'reset'
@@ -175,7 +175,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           ) : (
           <div className="p-5 sm:p-6 space-y-5">
             {/* Tab switch */}
-            <div className="flex rounded-lg bg-[#F3F0FF] dark:bg-[#09090B] border border-[#C8BFEB] dark:border-[#232329] p-1">
+            <div className="flex rounded-lg bg-[#F7F5FF] dark:bg-[#09090B] border-2 border-[#C8BFEB] dark:border-[#2C2C38] p-1">
               <button
                 type="button"
                 onClick={() => {
@@ -184,7 +184,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   setAccountNotFoundPrompt(false);
                   clearAuthError();
                 }}
-                className={`flex-1 py-2 text-xs font-bold rounded-md transition-all cursor-pointer ${
+                className={`flex-1 py-2 text-xs font-extrabold rounded-md transition-colors cursor-pointer ${
                   mode === 'signin'
                     ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B]'
                     : 'text-[#48436E] dark:text-[#9E9EA9] hover:text-[#191536] dark:hover:text-[#F4F4F6]'
@@ -200,7 +200,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   setAccountNotFoundPrompt(false);
                   clearAuthError();
                 }}
-                className={`flex-1 py-2 text-xs font-bold rounded-md transition-all cursor-pointer ${
+                className={`flex-1 py-2 text-xs font-extrabold rounded-md transition-colors cursor-pointer ${
                   mode === 'signup'
                     ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B]'
                     : 'text-[#48436E] dark:text-[#9E9EA9] hover:text-[#191536] dark:hover:text-[#F4F4F6]'
@@ -216,7 +216,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 type="button"
                 onClick={handleDirectGoogleAuth}
                 disabled={isSubmitting || isGoogleSubmitting}
-                className="w-full py-2.5 px-4 rounded-lg border border-[#C8BFEB] dark:border-[#232329] bg-[#FFFFFF] dark:bg-[#16161C] hover:bg-[#F3F0FF] dark:hover:bg-[#1D1D24] disabled:opacity-60 text-[#191536] dark:text-[#F4F4F6] font-semibold text-xs transition-all flex items-center justify-center gap-3 cursor-pointer"
+                className="w-full min-h-[44px] py-2 px-4 rounded-lg border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#FFFFFF] dark:bg-[#18181F] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] hover:bg-[#F7F5FF] dark:hover:bg-[#1E1E26] disabled:bg-[#ECE8FF] dark:disabled:bg-[#18181F] disabled:text-[#5F5A88] dark:disabled:text-[#9494A3] disabled:cursor-not-allowed text-[#191536] dark:text-[#FFFFFF] font-bold text-xs transition-colors flex items-center justify-center gap-3 cursor-pointer"
               >
                 <svg className="w-4 h-4" viewBox="0 0 24 24">
                   <path
@@ -272,7 +272,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
             {/* Error Message */}
             {(localError || authError) && (
-              <div className="p-3 rounded-lg bg-rose-50 dark:bg-[#361116] border border-rose-200 dark:border-rose-900 text-xs text-rose-700 dark:text-rose-300 space-y-2">
+              <div className="p-3 rounded-lg bg-[#FFE0E2] dark:bg-[#361116] border-2 border-[#E53935] dark:border-[#991B1B] text-xs font-bold text-[#9E1C24] dark:text-[#FCA5A5] space-y-2">
                 <div className="flex items-center gap-2">
                   <AlertCircle className="w-4 h-4 shrink-0" />
                   <span>{localError || authError}</span>
@@ -284,7 +284,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       href={window.location.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="mt-1 w-full py-1.5 px-3 rounded-lg bg-white dark:bg-[#16161C] border border-rose-300 dark:border-rose-700 text-rose-700 dark:text-rose-200 hover:bg-[#FFE0E2] dark:hover:bg-[#1E1E24] font-bold text-xs flex items-center justify-center gap-1.5 transition-colors"
+                      className="mt-1 w-full py-1.5 px-3 rounded-lg bg-[#FFFFFF] dark:bg-[#16161C] border border-[#E53935] dark:border-[#991B1B] text-[#9E1C24] dark:text-[#FCA5A5] hover:bg-[#FFF5F5] dark:hover:bg-[#1E1E24] font-bold text-xs flex items-center justify-center gap-1.5 transition-colors"
                     >
                       <ExternalLink className="w-3.5 h-3.5" />
                       <span>Open App in New Tab for Google Sign-In</span>

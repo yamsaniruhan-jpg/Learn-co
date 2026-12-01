@@ -101,7 +101,7 @@ export const PlannerSettingsView: React.FC<PlannerSettingsViewProps> = ({
       {/* Top Card */}
       <div className="p-5 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] shadow-sm flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="p-2 rounded-xl bg-[#ECE8FF] text-[#6C5CE7] dark:text-[#A99DF5]">
+          <div className="p-2 rounded-xl bg-[#ECE8FF] dark:bg-[#1E1E26] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-[#6C5CE7] dark:text-[#CCFF00]">
             <Settings className="w-5 h-5" />
           </div>
           <div>
@@ -127,10 +127,10 @@ export const PlannerSettingsView: React.FC<PlannerSettingsViewProps> = ({
                   key={d.id}
                   type="button"
                   onClick={() => toggleDay(d.id)}
-                  className={`min-h-[44px] py-2 rounded-xl border text-xs font-semibold transition-all cursor-pointer ${
+                  className={`min-h-[44px] py-2 rounded-xl border-2 text-xs font-bold transition-all cursor-pointer ${
                     active
-                      ? 'bg-[#6C5CE7] border-[#6C5CE7] text-white shadow-sm'
-                      : 'bg-[#F3F0FF] dark:bg-[#18181F] border-[#C8BFEB] dark:border-[#2C2C38] text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#F1EFFF]'
+                      ? 'bg-[#6C5CE7] border-[#4737C9] text-white dark:bg-[#CCFF00] dark:border-[#99BF00] dark:text-[#09090B] shadow-[0_2px_0_#4737C9] dark:shadow-[0_2px_0_#80A300]'
+                      : 'bg-[#F7F5FF] dark:bg-[#18181F] border-[#C8BFEB] dark:border-[#2C2C38] text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#F1EFFF]'
                   }`}
                 >
                   {d.label}
@@ -151,7 +151,7 @@ export const PlannerSettingsView: React.FC<PlannerSettingsViewProps> = ({
                 The planner flags overload conflicts whenever scheduled tasks exceed this limit
               </p>
             </div>
-            <span className="text-sm font-mono font-bold text-[#6C5CE7] dark:text-[#A99DF5]">
+            <span className="text-sm font-mono font-bold text-[#6C5CE7] dark:text-[#CCFF00] tabular-nums">
               {dailyMinutes} mins ({Math.floor(dailyMinutes / 60)}h {dailyMinutes % 60}m)
             </span>
           </div>
@@ -181,7 +181,7 @@ export const PlannerSettingsView: React.FC<PlannerSettingsViewProps> = ({
                 type="time"
                 value={preferredStartTime}
                 onChange={(e) => setPreferredStartTime(e.target.value)}
-                className="w-full min-h-[44px] px-3.5 py-2 bg-[#F3F0FF] dark:bg-[#18181F] border border-[#C8BFEB] dark:border-[#2C2C38] rounded-xl text-[#191536] dark:text-[#FFFFFF] text-xs"
+                className="w-full min-h-[44px] px-3.5 py-2 bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] rounded-xl text-[#191536] dark:text-[#FFFFFF] text-xs font-medium tabular-nums"
               />
             </div>
             <div>
@@ -190,7 +190,7 @@ export const PlannerSettingsView: React.FC<PlannerSettingsViewProps> = ({
                 type="time"
                 value={preferredEndTime}
                 onChange={(e) => setPreferredEndTime(e.target.value)}
-                className="w-full min-h-[44px] px-3.5 py-2 bg-[#F3F0FF] dark:bg-[#18181F] border border-[#C8BFEB] dark:border-[#2C2C38] rounded-xl text-[#191536] dark:text-[#FFFFFF] text-xs"
+                className="w-full min-h-[44px] px-3.5 py-2 bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] rounded-xl text-[#191536] dark:text-[#FFFFFF] text-xs font-medium tabular-nums"
               />
             </div>
             <div>
@@ -200,7 +200,7 @@ export const PlannerSettingsView: React.FC<PlannerSettingsViewProps> = ({
               <select
                 value={preferredSessionLength}
                 onChange={(e) => setPreferredSessionLength(Number(e.target.value))}
-                className="w-full min-h-[44px] px-3.5 py-2 bg-[#F3F0FF] dark:bg-[#18181F] border border-[#C8BFEB] dark:border-[#2C2C38] rounded-xl text-[#191536] dark:text-[#FFFFFF] text-xs"
+                className="w-full min-h-[44px] px-3.5 py-2 bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] rounded-xl text-[#191536] dark:text-[#FFFFFF] text-xs font-medium tabular-nums"
               >
                 <option value={30}>30 mins</option>
                 <option value={45}>45 mins</option>
@@ -213,7 +213,7 @@ export const PlannerSettingsView: React.FC<PlannerSettingsViewProps> = ({
               <select
                 value={breakDurationMinutes}
                 onChange={(e) => setBreakDurationMinutes(Number(e.target.value))}
-                className="w-full min-h-[44px] px-3.5 py-2 bg-[#F3F0FF] dark:bg-[#18181F] border border-[#C8BFEB] dark:border-[#2C2C38] rounded-xl text-[#191536] dark:text-[#FFFFFF] text-xs"
+                className="w-full min-h-[44px] px-3.5 py-2 bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] rounded-xl text-[#191536] dark:text-[#FFFFFF] text-xs font-medium tabular-nums"
               >
                 <option value={5}>5 mins</option>
                 <option value={10}>10 mins</option>
@@ -224,12 +224,12 @@ export const PlannerSettingsView: React.FC<PlannerSettingsViewProps> = ({
         </div>
 
         {/* Toggles & Preferences */}
-        <div className="p-5 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] shadow-sm space-y-3">
+        <div className="p-5 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028] space-y-3">
           <label className="block text-xs font-semibold text-[#191536] dark:text-[#FFFFFF] uppercase tracking-wider mb-2">
             Automation &amp; Adaptive Settings
           </label>
 
-          <label className="min-h-[44px] flex items-center justify-between p-3.5 rounded-xl bg-[#F3F0FF] dark:bg-[#18181F] border border-[#C8BFEB] dark:border-[#2C2C38] cursor-pointer">
+          <label className="min-h-[44px] flex items-center justify-between p-3.5 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] cursor-pointer">
             <div>
               <span className="text-xs font-semibold text-[#191536] dark:text-[#FFFFFF] block">
                 Auto-Reschedule Missed Tasks
@@ -246,7 +246,7 @@ export const PlannerSettingsView: React.FC<PlannerSettingsViewProps> = ({
             />
           </label>
 
-          <label className="min-h-[44px] flex items-center justify-between p-3.5 rounded-xl bg-[#F3F0FF] dark:bg-[#18181F] border border-[#C8BFEB] dark:border-[#2C2C38] cursor-pointer">
+          <label className="min-h-[44px] flex items-center justify-between p-3.5 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] cursor-pointer">
             <div>
               <span className="text-xs font-semibold text-[#191536] dark:text-[#FFFFFF] block">
                 Study Session Reminders
@@ -275,7 +275,7 @@ export const PlannerSettingsView: React.FC<PlannerSettingsViewProps> = ({
             id="btn-save-planner-settings"
             type="submit"
             disabled={isSaving}
-            className="min-h-[44px] flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#6C5CE7] hover:bg-[#5B4BC4] text-white text-xs font-semibold shadow-sm transition-all disabled:opacity-50 cursor-pointer"
+            className="min-h-[44px] flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#6C5CE7] hover:bg-[#5B4BC4] border-2 border-[#4737C9] text-white dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] dark:border-[#99BF00] dark:text-[#09090B] text-xs font-bold shadow-[0_3px_0_#4737C9] dark:shadow-[0_3px_0_#80A300] transition-all disabled:bg-[#ECE8FF] dark:disabled:bg-[#18181F] disabled:text-[#5F5A88] dark:disabled:text-[#9494A3] disabled:border-[#C8BFEB] dark:disabled:border-[#2C2C38] disabled:shadow-none disabled:cursor-not-allowed cursor-pointer"
           >
             <Save className="w-4 h-4" /> Save Schedule Preferences
           </button>

@@ -14,9 +14,9 @@ export const Card: React.FC<CardProps> = ({
 }) => {
   const paddingStyles = {
     none: 'p-0',
-    sm: 'p-2.5 sm:p-3.5',
-    md: 'p-3.5 sm:p-5',
-    lg: 'p-4 sm:p-6',
+    sm: 'p-3 sm:p-4',
+    md: 'p-4 sm:p-5',
+    lg: 'p-5 sm:p-6',
   };
 
   // Bold, 100% opaque architectural surfaces with crisp border-2 outlines and solid offset depth
@@ -24,7 +24,7 @@ export const Card: React.FC<CardProps> = ({
     default:
       'bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] rounded-xl shadow-[0_2px_0_#D8D0F5] dark:shadow-[0_2px_0_#1C1C24]',
     subtle:
-      'bg-[#EAE5FC] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] rounded-xl',
+      'bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] rounded-xl',
     elevated:
       'bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#2D2A4A] dark:border-[#3A3A4A] rounded-xl shadow-[0_4px_0_#D0C6F2] dark:shadow-[0_4px_0_#20202A]',
     interactive:

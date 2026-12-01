@@ -87,9 +87,9 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <header className="sticky top-0 z-30 w-full bg-[#FFFFFF] dark:bg-[#111114] border-b-2 border-[#C8BFEB] dark:border-[#2C2C38] transition-colors">
-      <div className="max-w-[1600px] mx-auto px-2.5 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2">
-        {/* Left: Brand Logo */}
-        <div className="flex items-center gap-2 sm:gap-5 shrink-0">
+      <div className="max-w-[1600px] mx-auto px-3 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-3">
+        {/* Left: Brand Logo & Command Search */}
+        <div className="flex items-center gap-3 sm:gap-4 shrink-0">
           <button
             type="button"
             onClick={() => setActiveTab('dashboard')}
@@ -103,171 +103,171 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Quick Command Palette Button on Desktop */}
           <button
             onClick={onOpenSearch}
-            className="hidden md:flex items-center gap-2 px-3.5 py-2 rounded-lg border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F3F0FF] dark:bg-[#09090B] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#FFFFFF] transition-all text-xs font-bold w-52 lg:w-64 justify-between cursor-pointer min-h-[42px]"
+            className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-lg border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F3F0FF] dark:bg-[#09090B] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#FFFFFF] transition-colors text-xs font-bold w-48 lg:w-60 justify-between cursor-pointer min-h-[38px]"
           >
             <span className="flex items-center gap-2 truncate">
-              <Search className="w-4 h-4 text-[#48436E] dark:text-[#9494A3] shrink-0" />
+              <Search className="w-3.5 h-3.5 text-[#5F5A88] dark:text-[#9494A3] shrink-0" />
               <span className="truncate">Search modules...</span>
             </span>
-            <kbd className="px-1.5 py-0.5 text-[10px] font-mono font-extrabold bg-[#FFFFFF] dark:bg-[#18181F] rounded border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-[#191536] dark:text-[#FFFFFF]">
+            <kbd className="px-1.5 py-0.5 text-[10px] font-mono font-extrabold bg-[#FFFFFF] dark:bg-[#18181F] rounded border border-[#C8BFEB] dark:border-[#2C2C38] text-[#191536] dark:text-[#FFFFFF]">
               ⌘K
             </kbd>
           </button>
         </div>
 
-        {/* Right: Single-row compact mobile controls */}
-        <div className="flex min-w-0 flex-nowrap items-center justify-end gap-1 sm:gap-2">
+        {/* Right: Clean 3-part Utility Cluster */}
+        <div className="flex min-w-0 flex-nowrap items-center justify-end gap-1.5 sm:gap-2">
           {/* Mobile Search Icon Trigger */}
           <button
             onClick={onOpenSearch}
-            className="md:hidden h-11 w-11 flex items-center justify-center rounded-lg text-[#48436E] dark:text-[#9E9EA9] hover:bg-[#F3F0FF] dark:hover:bg-[#16161C] shrink-0 cursor-pointer"
+            className="md:hidden h-10 w-10 flex items-center justify-center rounded-lg text-[#48436E] dark:text-[#B8B8C6] hover:bg-[#F3F0FF] dark:hover:bg-[#18181F] shrink-0 cursor-pointer"
             aria-label="Open Search"
           >
             <Search className="w-4.5 h-4.5" />
           </button>
 
-          {/* Offline Mode Indicator if disconnected */}
+          {/* Offline Mode Indicator */}
           {!isOnline && (
             <div
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#FFB84D] text-[#09090B] border border-[#e09d3b] text-xs font-black"
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#FFB84D] text-[#191536] border-2 border-[#D4830D] text-xs font-black whitespace-nowrap"
               title="Offline Mode: studying from local cached curriculum and offline attempts"
             >
-              <WifiOff className="w-3.5 h-3.5 text-[#09090B]" />
-              <span className="hidden sm:inline">Offline Mode</span>
+              <WifiOff className="w-3.5 h-3.5 text-[#191536]" />
+              <span className="hidden sm:inline">Offline</span>
             </div>
           )}
 
-          {/* Flash Check Quick Trigger Button */}
-          {onOpenFlashCheck && (
-            <button
-              onClick={onOpenFlashCheck}
-              className="hidden 2xl:flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#FFFFFF] dark:bg-[#18181F] hover:bg-[#EAE5FC] dark:hover:bg-[#22222C] border-2 border-[#D4830D] text-[#191536] dark:text-[#FFFFFF] text-xs font-extrabold transition-all cursor-pointer min-h-[40px]"
-              title="Start 60-second Spaced Retention Flash Check (+15 XP)"
-            >
-              <Zap className="w-4 h-4 fill-[#FFB84D] text-[#FFB84D]" />
-              <span>Flash Check</span>
-            </button>
-          )}
-
-          {/* Quick Zen Focus Timer Button */}
-          <button
-            onClick={() => setActiveTab('focus')}
-            className={`hidden 2xl:flex items-center gap-1.5 px-3.5 py-2 rounded-lg border-2 text-xs font-extrabold transition-all cursor-pointer min-h-[40px] ${
-              activeTab === 'focus'
-                ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] border-[#4737C9] dark:border-[#99BF00] text-white dark:text-[#09090B]'
-                : 'bg-[#FFFFFF] dark:bg-[#18181F] text-[#191536] dark:text-[#FFFFFF] hover:bg-[#EAE5FC] dark:hover:bg-[#22222C] border-[#C8BFEB] dark:border-[#2C2C38]'
-            }`}
-            title="Open Zen Focus Timer Workspace"
-          >
-            <Clock className={`w-3.5 h-3.5 ${activeTab === 'focus' ? '' : 'text-[#6C5CE7] dark:text-[#CCFF00]'}`} />
-            <span>Zen Focus</span>
-          </button>
-
-          {/* Quick User Guide Button */}
-          <button
-            onClick={() => setActiveTab('user-guide')}
-            className={`hidden 2xl:flex items-center gap-1.5 px-3.5 py-2 rounded-lg border-2 text-xs font-extrabold transition-all cursor-pointer min-h-[40px] ${
-              activeTab === 'user-guide' || activeTab === 'guide'
-                ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] border-[#4737C9] dark:border-[#99BF00] text-white dark:text-[#09090B]'
-                : 'bg-[#FFFFFF] dark:bg-[#18181F] text-[#191536] dark:text-[#FFFFFF] hover:bg-[#EAE5FC] dark:hover:bg-[#22222C] border-[#C8BFEB] dark:border-[#2C2C38]'
-            }`}
-            title="Open Platform User Guide & Manual"
-          >
-            <HelpCircle className="w-3.5 h-3.5 text-[#00B8A9]" />
-            <span>User Guide</span>
-          </button>
-
-          {/* Zen Focus Canvas Toggle */}
-          {onToggleZenMode && (
-            <button
-              onClick={onToggleZenMode}
-              className="hidden sm:flex p-2 min-h-[40px] min-w-[40px] items-center justify-center rounded-lg text-[#48436E] dark:text-[#B8B8C6] hover:text-[#6C5CE7] dark:hover:text-[#CCFF00] hover:bg-[#EAE5FC] dark:hover:bg-[#18181F] transition-colors cursor-pointer"
-              title={isZenMode ? "Exit Zen Mode" : "Enter Distraction-Free Zen Study Canvas (Esc to exit)"}
-              aria-label="Toggle Zen Focus Mode"
-            >
-              {isZenMode ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
-            </button>
-          )}
-
-          {/* Daily Allowance Quota Readout */}
-          <div className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#EAE5FC] dark:bg-[#18181F] text-[#191536] dark:text-[#FFFFFF] text-xs font-extrabold border-2 border-[#C8BFEB] dark:border-[#2C2C38] min-h-[38px] tabular-nums font-mono">
-            <span className="text-[10px] uppercase tracking-wider text-[#48436E] dark:text-[#B8B8C6]">Quota</span>
-            <span className="text-[#6C5CE7] dark:text-[#CCFF00] font-black">
-              {allowanceRemaining}/{activeLimit}
-            </span>
-          </div>
-
-          {/* AI Hourly Quota Indicator */}
-          <div className="hidden lg:block">
-            <AIUsageIndicator userTier={user?.subscription} />
-          </div>
-
-          {/* Streak Flame */}
-          <div className="sm:hidden shrink-0">
-            <StreakIndicator streak={gamification?.currentStreak ?? 0} size="sm" className="!px-2 !py-1 !text-[11px]" />
-          </div>
-          <div className="hidden sm:block">
-            <StreakIndicator streak={gamification?.currentStreak ?? 0} size="sm" />
-          </div>
-
-          {/* XP Indicator */}
-          <div className="hidden sm:block">
-            <XPIndicator xp={gamification?.xp ?? 0} size="sm" />
-          </div>
-
-          {/* Direct Home Screen App Install Action */}
-          <div className="sm:hidden shrink-0">
-            <PWAInstallButton compact compactLabel="App" />
-          </div>
-          <div className="hidden sm:block shrink-0">
-            <PWAInstallButton />
-          </div>
-
-          {/* Notification Bell */}
-          <button
-            onClick={onOpenNotifications}
-            className="relative h-11 w-11 flex items-center justify-center rounded-lg text-[#48436E] dark:text-[#9E9EA9] hover:text-[#191536] dark:hover:text-[#F4F4F6] hover:bg-[#F3F0FF] dark:hover:bg-[#16161C] transition-colors cursor-pointer shrink-0"
-            aria-label="Notifications"
-          >
-            <Bell className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
-            {unreadNotificationsCount > 0 && (
-              <span className="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-[#6C5CE7] dark:bg-[#CCFF00] ring-2 ring-[#FFFFFF] dark:ring-[#111114]" />
-            )}
-          </button>
-
-          {/* Theme Toggle (Dark/Light) */}
-          <button
-            onClick={onToggleTheme}
-            className="flex h-11 w-11 items-center justify-center rounded-lg text-[#48436E] dark:text-[#9E9EA9] hover:text-[#191536] dark:hover:text-[#F4F4F6] hover:bg-[#F3F0FF] dark:hover:bg-[#16161C] transition-colors cursor-pointer shrink-0"
-            aria-label="Toggle theme"
-          >
-            {isDarkMode ? (
-              <Sun className="w-4.5 h-4.5 sm:w-5 sm:h-5 text-[#FFB84D]" />
-            ) : (
-              <Moon className="w-4.5 h-4.5 sm:w-5 sm:h-5 text-[#48436E]" />
-            )}
-          </button>
-
-          {/* Toggle Right Context Companion Panel (Desktop) */}
-          {onToggleContextPanel && (
-            <button
-              onClick={onToggleContextPanel}
-              className="hidden lg:flex p-2.5 min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-[#48436E] dark:text-[#9E9EA9] hover:text-[#6C5CE7] dark:hover:text-[#CCFF00] hover:bg-[#F3F0FF] dark:hover:bg-[#16161C] transition-colors cursor-pointer"
-              title="Toggle Study Companion"
-            >
-              <PanelRight className="w-5 h-5" />
-            </button>
-          )}
-
-          {/* User Profile Avatar with Dropdown or Sign In */}
-          {isAuthenticated && profile ? (
-            <div className="relative ml-1">
+          {/* Quick Studio Actions */}
+          <div className="hidden md:flex items-center gap-1.5">
+            {onOpenFlashCheck && (
               <button
-                onClick={() => setShowUserDropdown((prev) => !prev)}
-                className="flex items-center gap-2 p-1 min-h-[44px] min-w-[44px] justify-center rounded-lg hover:ring-2 hover:ring-[#6C5CE7] dark:hover:ring-[#CCFF00] transition-all cursor-pointer"
-                aria-expanded={showUserDropdown}
-                aria-label="User menu"
+                onClick={onOpenFlashCheck}
+                className="hidden xl:flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FFFFFF] dark:bg-[#18181F] hover:bg-[#FFF6E0] dark:hover:bg-[#22222C] border-2 border-[#D4830D] text-[#191536] dark:text-[#FFFFFF] text-xs font-extrabold transition-colors cursor-pointer min-h-[36px] whitespace-nowrap"
+                title="Start 60-second Spaced Retention Flash Check (+15 XP)"
               >
+                <Zap className="w-3.5 h-3.5 fill-[#FFB84D] text-[#FFB84D]" />
+                <span>Flash Check</span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('ami')}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border-2 text-xs font-extrabold transition-colors cursor-pointer min-h-[36px] whitespace-nowrap ${
+                activeTab === 'ami'
+                  ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] border-[#4737C9] dark:border-[#99BF00] text-white dark:text-[#09090B]'
+                  : 'bg-[#FFFFFF] dark:bg-[#18181F] text-[#191536] dark:text-[#FFFFFF] hover:bg-[#EAE5FC] dark:hover:bg-[#22222C] border-[#6C5CE7] dark:border-[#CCFF00]'
+              }`}
+              title="Open AMI Intelligence Suite (Live Voice, 11 Agents, Research, Vision, Memory & Workflows)"
+            >
+              <Sparkles className={`w-3.5 h-3.5 ${activeTab === 'ami' ? '' : 'text-[#6C5CE7] dark:text-[#CCFF00]'}`} />
+              <span>AMI AI</span>
+            </button>
+
+            <button
+              onClick={() => setActiveTab('user-guide')}
+              className={`hidden 2xl:flex items-center gap-1.5 px-3 py-1.5 rounded-lg border-2 text-xs font-extrabold transition-colors cursor-pointer min-h-[36px] whitespace-nowrap ${
+                activeTab === 'user-guide' || activeTab === 'guide'
+                  ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] border-[#4737C9] dark:border-[#99BF00] text-white dark:text-[#09090B]'
+                  : 'bg-[#FFFFFF] dark:bg-[#18181F] text-[#191536] dark:text-[#FFFFFF] hover:bg-[#EAE5FC] dark:hover:bg-[#22222C] border-[#C8BFEB] dark:border-[#2C2C38]'
+              }`}
+              title="Open Platform User Guide & Manual"
+            >
+              <HelpCircle className="w-3.5 h-3.5 text-[#00B8A9]" />
+              <span>Guide</span>
+            </button>
+          </div>
+
+          <span className="hidden xl:block w-px h-5 bg-[#D8D1F5] dark:bg-[#2C2C38] mx-0.5" aria-hidden="true" />
+
+          {/* Telemetry & Gamification Cluster */}
+          <div className="flex items-center gap-1.5 shrink-0">
+            <div className="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#EAE5FC] dark:bg-[#18181F] text-[#191536] dark:text-[#FFFFFF] text-xs font-extrabold border-2 border-[#C8BFEB] dark:border-[#2C2C38] min-h-[36px] tabular-nums font-mono whitespace-nowrap">
+              <span className="text-[10px] uppercase tracking-wider text-[#48436E] dark:text-[#B8B8C6]">Quota</span>
+              <span className="text-[#6C5CE7] dark:text-[#CCFF00] font-black">
+                {allowanceRemaining}/{activeLimit}
+              </span>
+            </div>
+
+            <div className="hidden lg:block">
+              <AIUsageIndicator userTier={user?.subscription} />
+            </div>
+
+            <div className="sm:hidden shrink-0">
+              <StreakIndicator streak={gamification?.currentStreak ?? 0} size="sm" className="!px-2 !py-1 !text-[11px]" />
+            </div>
+            <div className="hidden sm:block">
+              <StreakIndicator streak={gamification?.currentStreak ?? 0} size="sm" />
+            </div>
+
+            <div className="hidden sm:block">
+              <XPIndicator xp={gamification?.xp ?? 0} size="sm" />
+            </div>
+          </div>
+
+          <span className="hidden sm:block w-px h-5 bg-[#D8D1F5] dark:bg-[#2C2C38] mx-0.5" aria-hidden="true" />
+
+          {/* Install, Utility Icons & Account */}
+          <div className="flex items-center gap-1 shrink-0">
+            <div className="sm:hidden shrink-0">
+              <PWAInstallButton compact compactLabel="App" />
+            </div>
+            <div className="hidden sm:block shrink-0">
+              <PWAInstallButton />
+            </div>
+
+            {onToggleZenMode && (
+              <button
+                onClick={onToggleZenMode}
+                className="hidden sm:flex h-9 w-9 items-center justify-center rounded-lg text-[#48436E] dark:text-[#B8B8C6] hover:text-[#6C5CE7] dark:hover:text-[#CCFF00] hover:bg-[#EAE5FC] dark:hover:bg-[#18181F] transition-colors cursor-pointer"
+                title={isZenMode ? "Exit Zen Mode" : "Enter Distraction-Free Zen Study Canvas (Esc to exit)"}
+                aria-label="Toggle Zen Focus Mode"
+              >
+                {isZenMode ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+              </button>
+            )}
+
+            <button
+              onClick={onOpenNotifications}
+              className="relative h-10 w-10 flex items-center justify-center rounded-lg text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#FFFFFF] hover:bg-[#EAE5FC] dark:hover:bg-[#18181F] transition-colors cursor-pointer shrink-0"
+              aria-label="Notifications"
+            >
+              <Bell className="w-4.5 h-4.5" />
+              {unreadNotificationsCount > 0 && (
+                <span className="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-[#6C5CE7] dark:bg-[#CCFF00] ring-2 ring-[#FFFFFF] dark:ring-[#111114]" />
+              )}
+            </button>
+
+            <button
+              onClick={onToggleTheme}
+              className="flex h-10 w-10 items-center justify-center rounded-lg text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#FFFFFF] hover:bg-[#EAE5FC] dark:hover:bg-[#18181F] transition-colors cursor-pointer shrink-0"
+              aria-label="Toggle theme"
+            >
+              {isDarkMode ? (
+                <Sun className="w-4.5 h-4.5 text-[#FFB84D]" />
+              ) : (
+                <Moon className="w-4.5 h-4.5 text-[#48436E]" />
+              )}
+            </button>
+
+            {onToggleContextPanel && (
+              <button
+                onClick={onToggleContextPanel}
+                className="hidden lg:flex h-9 w-9 items-center justify-center rounded-lg text-[#48436E] dark:text-[#B8B8C6] hover:text-[#6C5CE7] dark:hover:text-[#CCFF00] hover:bg-[#EAE5FC] dark:hover:bg-[#18181F] transition-colors cursor-pointer"
+                title="Toggle Study Companion"
+              >
+                <PanelRight className="w-4.5 h-4.5" />
+              </button>
+            )}
+
+            {isAuthenticated && profile ? (
+              <div className="relative ml-0.5">
+                <button
+                  onClick={() => setShowUserDropdown((prev) => !prev)}
+                  className="flex items-center gap-2 p-1 min-h-[40px] min-w-[40px] justify-center rounded-lg hover:ring-2 hover:ring-[#6C5CE7] dark:hover:ring-[#CCFF00] transition-all cursor-pointer"
+                  aria-expanded={showUserDropdown}
+                  aria-label="User menu"
+                >
                 <Avatar
                   src={profile.avatarUrl}
                   name={profile.displayName || profile.fullName}
@@ -324,6 +324,16 @@ export const Navbar: React.FC<NavbarProps> = ({
                       <button
                         onClick={() => {
                           setShowUserDropdown(false);
+                          setActiveTab('ami');
+                        }}
+                        className="w-full text-left px-4 py-2.5 text-xs font-extrabold text-[#191536] dark:text-[#FFFFFF] hover:bg-[#EAE5FC] dark:hover:bg-[#18181F] flex items-center gap-2 cursor-pointer min-h-[40px]"
+                      >
+                        <Sparkles className="w-4 h-4 text-[#6C5CE7] dark:text-[#CCFF00]" />
+                        AMI Intelligence Suite
+                      </button>
+                      <button
+                        onClick={() => {
+                          setShowUserDropdown(false);
                           setActiveTab('user-guide');
                         }}
                         className="w-full text-left px-4 py-2.5 text-xs font-extrabold text-[#191536] dark:text-[#FFFFFF] hover:bg-[#EAE5FC] dark:hover:bg-[#18181F] flex items-center gap-2 cursor-pointer min-h-[40px]"
@@ -359,12 +369,13 @@ export const Navbar: React.FC<NavbarProps> = ({
           ) : (
             <button
               onClick={onOpenAuthModal}
-              className="px-4 py-2.5 min-h-[44px] rounded-lg border-2 border-[#4737C9] dark:border-[#99BF00] bg-[#6C5CE7] hover:bg-[#5645D4] dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] text-white dark:text-[#09090B] font-black text-xs shadow-[0_2px_0_#4737C9] dark:shadow-[0_2px_0_#80A300] transition-colors flex items-center gap-2 cursor-pointer"
+              className="px-3.5 py-1.5 min-h-[36px] rounded-lg border-2 border-[#4737C9] dark:border-[#99BF00] bg-[#6C5CE7] hover:bg-[#5645D4] dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] text-white dark:text-[#09090B] font-black text-xs shadow-[0_2px_0_#4737C9] dark:shadow-[0_2px_0_#80A300] transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
             >
-              <LogIn className="w-4 h-4" />
+              <LogIn className="w-3.5 h-3.5" />
               <span>Sign In</span>
             </button>
           )}
+          </div>
         </div>
       </div>
     </header>

@@ -58,23 +58,23 @@ export const AIUsageIndicator: React.FC<AIUsageIndicatorProps> = ({
 
   return (
     <div
-      className={`ai-usage-badge inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold text-xs transition-all shadow-[0_2px_0_#D8D0F5] dark:shadow-[0_2px_0_#1C1C24] min-h-[36px] select-none ${
+      className={`ai-usage-badge inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border-2 font-extrabold text-xs tabular-nums transition-colors min-h-[36px] select-none whitespace-nowrap ${
         isCritical
-          ? 'bg-[#F25F5C] text-white'
+          ? 'bg-[#E53935] border-[#B71C1C] text-white'
           : isWarning
-          ? 'bg-[#FFB84D] text-[#191536]'
-          : 'bg-[#4CAF8E] text-white'
+          ? 'bg-[#FFB84D] border-[#D4830D] text-[#191536]'
+          : 'bg-[#2FA87A] border-[#1C6E4E] text-white'
       } ${className}`}
       title={`AI Hourly Quota: ${used} used of ${limit} limit (${remaining} remaining)`}
     >
-      <span className="flex items-center gap-1.5 font-bold">
+      <span className="flex items-center gap-1.5 font-extrabold">
         <Bot className="w-3.5 h-3.5 shrink-0" />
         <span>AI: {isLoading ? '...' : `${remaining} left`}</span>
       </span>
       {isCritical && effectiveTier === 'free' && (
         <button
           onClick={onUpgradeClick}
-          className="ml-1 inline-flex items-center gap-0.5 underline font-extrabold hover:opacity-90 cursor-pointer"
+          className="ml-1 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-[#FFFFFF] text-[#B71C1C] hover:bg-[#ECE8FF] font-black cursor-pointer transition-colors"
         >
           <span>Upgrade</span>
           <ArrowUpRight className="w-3 h-3" />

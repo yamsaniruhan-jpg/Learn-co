@@ -99,57 +99,57 @@ export const MistakeNotebookView: React.FC<MistakeNotebookViewProps> = ({
       {/* 4 Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <Card variant="default" padding="md" className="space-y-1">
-          <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+          <span className="text-[11px] font-bold text-[#5F5A88] dark:text-[#9494A3] uppercase tracking-wider">
             Total Mistakes Tracked
           </span>
           <div className="flex items-baseline gap-2">
-            <span className="text-2xl font-black text-slate-900 dark:text-slate-100 font-display">
+            <span className="text-2xl font-black text-[#191536] dark:text-white font-display tabular-nums">
               {summary.totalMistakes}
             </span>
-            <span className="text-xs text-slate-400">across question sessions</span>
+            <span className="text-xs text-[#5F5A88] dark:text-[#9494A3]">across question sessions</span>
           </div>
         </Card>
 
         <Card variant="default" padding="md" className="space-y-1">
-          <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+          <span className="text-[11px] font-bold text-[#5F5A88] dark:text-[#9494A3] uppercase tracking-wider">
             Unresolved Misconceptions
           </span>
           <div className="flex items-baseline gap-2">
-            <span className="text-2xl font-black text-rose-500 font-display">
+            <span className="text-2xl font-black text-rose-600 dark:text-rose-400 font-display tabular-nums">
               {summary.unresolvedCount}
             </span>
-            <span className="text-xs text-rose-400">requiring revision</span>
+            <span className="text-xs text-rose-600 dark:text-rose-400">requiring revision</span>
           </div>
         </Card>
 
         <Card variant="default" padding="md" className="space-y-1">
-          <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+          <span className="text-[11px] font-bold text-[#5F5A88] dark:text-[#9494A3] uppercase tracking-wider">
             Resolved & Mastered
           </span>
           <div className="flex items-baseline gap-2">
-            <span className="text-2xl font-black text-emerald-500 font-display">
+            <span className="text-2xl font-black text-emerald-600 dark:text-emerald-400 font-display tabular-nums">
               {summary.resolvedCount}
             </span>
-            <span className="text-xs text-emerald-400">retried & verified</span>
+            <span className="text-xs text-emerald-600 dark:text-emerald-400">retried & verified</span>
           </div>
         </Card>
 
         <Card variant="default" padding="md" className="space-y-1">
-          <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+          <span className="text-[11px] font-bold text-[#5F5A88] dark:text-[#9494A3] uppercase tracking-wider">
             Remediation Rate
           </span>
           <div className="flex items-baseline gap-2">
-            <span className="text-2xl font-black text-indigo-600 dark:text-indigo-400 font-display">
+            <span className="text-2xl font-black text-[#6C5CE7] dark:text-[#CCFF00] font-display tabular-nums">
               {remediationRate}%
             </span>
-            <span className="text-xs text-slate-400">error conversion efficiency</span>
+            <span className="text-xs text-[#5F5A88] dark:text-[#9494A3]">error conversion efficiency</span>
           </div>
         </Card>
       </div>
 
       {/* Repeated Mistake Clusters (if any) */}
       {summary.repeatedMistakeConcepts && summary.repeatedMistakeConcepts.length > 0 && (
-        <Card variant="default" padding="md" className="space-y-3 bg-[#FFF0C7] dark:bg-[#2F2107] border-[#E5A93B] dark:border-[#996B15]">
+        <Card variant="default" padding="md" className="space-y-3 bg-[#FFF0C7] dark:bg-[#2F2107] border-2 border-[#E6B84D] dark:border-[#996B15]">
           <div className="flex items-center gap-2">
             <Flame className="w-4 h-4 text-amber-600 dark:text-amber-400" />
             <h4 className="text-xs font-bold text-amber-900 dark:text-amber-200 uppercase tracking-wider">
@@ -160,13 +160,13 @@ export const MistakeNotebookView: React.FC<MistakeNotebookViewProps> = ({
             {summary.repeatedMistakeConcepts.map((item, idx) => (
               <div
                 key={idx}
-                className="p-3 rounded-2xl bg-white dark:bg-slate-900 border border-amber-200 dark:border-[#996B15] flex items-center justify-between gap-2"
+                className="p-3 rounded-xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#E6B84D] dark:border-[#996B15] flex items-center justify-between gap-2"
               >
                 <div>
-                  <span className="text-xs font-bold text-slate-900 dark:text-slate-100 block">
+                  <span className="text-xs font-bold text-[#191536] dark:text-white block">
                     {latexToPlainText(item.conceptTitle)}
                   </span>
-                  <span className="text-[11px] text-slate-400 uppercase">
+                  <span className="text-[11px] text-[#5F5A88] dark:text-[#9494A3] uppercase tabular-nums">
                     {item.subjectId} • {item.mistakeCount} errors
                   </span>
                 </div>
@@ -182,7 +182,7 @@ export const MistakeNotebookView: React.FC<MistakeNotebookViewProps> = ({
                       });
                     }
                   }}
-                  className="text-xs py-1 px-3 rounded-full shrink-0"
+                  className="text-xs py-1 px-3 rounded-xl shrink-0"
                 >
                   Remediate
                 </Button>
@@ -193,29 +193,29 @@ export const MistakeNotebookView: React.FC<MistakeNotebookViewProps> = ({
       )}
 
       {/* Filter, Reader Format & PDF Export Bar */}
-      <div className="flex flex-col gap-3 bg-white dark:bg-slate-900 p-4 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs">
+      <div className="flex flex-col gap-3 bg-[#FFFFFF] dark:bg-[#111114] p-4 rounded-2xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028]">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 w-full md:w-80 px-3.5 py-2 rounded-full bg-slate-50 dark:bg-[#18181F] border border-slate-200 dark:border-slate-700">
-            <Search className="w-4 h-4 text-slate-400 shrink-0" />
+          <div className="flex items-center gap-2.5 w-full md:w-80 px-3.5 py-2 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] focus-within:border-[#6C5CE7] dark:focus-within:border-[#CCFF00]">
+            <Search className="w-4 h-4 text-[#5F5A88] dark:text-[#9494A3] shrink-0" />
             <input
               type="text"
               placeholder="Search mistakes, concepts, or formulas..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-transparent text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none"
+              className="w-full bg-transparent text-xs text-[#191536] dark:text-white placeholder:text-[#5F5A88] dark:placeholder:text-[#9494A3] focus:outline-none"
             />
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
             {/* Readable Format Switch */}
-            <div className="flex p-1 bg-slate-100 dark:bg-slate-800 rounded-full border border-slate-200 dark:border-slate-700">
+            <div className="flex p-1 bg-[#F7F5FF] dark:bg-[#18181F] rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38]">
               <button
                 type="button"
                 onClick={() => setMathViewMode('normal')}
-                className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold transition-colors cursor-pointer ${
+                className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
                   mathViewMode === 'normal'
-                    ? 'bg-[#6C5CE7] text-white shadow-xs'
-                    : 'text-slate-500 hover:text-slate-900 dark:hover:text-slate-200'
+                    ? 'bg-[#6C5CE7] text-white dark:bg-[#CCFF00] dark:text-[#09090B]'
+                    : 'text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-white'
                 }`}
                 title="Show clean, human-readable notation without LaTeX markup"
               >
@@ -225,10 +225,10 @@ export const MistakeNotebookView: React.FC<MistakeNotebookViewProps> = ({
               <button
                 type="button"
                 onClick={() => setMathViewMode('typeset')}
-                className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold transition-colors cursor-pointer ${
+                className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
                   mathViewMode === 'typeset'
-                    ? 'bg-[#6C5CE7] text-white shadow-xs'
-                    : 'text-slate-500 hover:text-slate-900 dark:hover:text-slate-200'
+                    ? 'bg-[#6C5CE7] text-white dark:bg-[#CCFF00] dark:text-[#09090B]'
+                    : 'text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-white'
                 }`}
                 title="Render formatted mathematical symbols"
               >
@@ -242,8 +242,8 @@ export const MistakeNotebookView: React.FC<MistakeNotebookViewProps> = ({
               size="sm"
               variant="outline"
               onClick={() => printCleanMistakeNotebookPdf(filteredMistakes)}
-              leftIcon={<FileDown className="w-3.5 h-3.5 text-[#6C5CE7]" />}
-              className="rounded-full text-xs"
+              leftIcon={<FileDown className="w-3.5 h-3.5 text-[#6C5CE7] dark:text-[#CCFF00]" />}
+              className="rounded-xl text-xs"
               title="Print or save a clean, normal-format PDF report of these mistakes"
             >
               Save / Print PDF
@@ -251,18 +251,18 @@ export const MistakeNotebookView: React.FC<MistakeNotebookViewProps> = ({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t-2 border-[#ECE8FF] dark:border-[#2C2C38]">
           {/* Resolved filter toggle */}
-          <div className="flex p-1 bg-slate-100 dark:bg-slate-800 rounded-full">
+          <div className="flex p-1 bg-[#F7F5FF] dark:bg-[#18181F] rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38]">
             {(['unresolved', 'resolved', 'all'] as const).map((mode) => (
               <button
                 key={mode}
                 type="button"
                 onClick={() => setFilterResolved(mode)}
-                className={`px-3.5 py-1 rounded-full text-xs font-semibold capitalize transition-colors cursor-pointer ${
+                className={`px-3.5 py-1 rounded-lg text-xs font-bold capitalize transition-colors cursor-pointer whitespace-nowrap ${
                   filterResolved === mode
-                    ? 'bg-white dark:bg-slate-900 text-[#6C5CE7] dark:text-[#8577ED] shadow-xs'
-                    : 'text-slate-500 hover:text-slate-900 dark:hover:text-slate-200'
+                    ? 'bg-[#6C5CE7] text-white dark:bg-[#CCFF00] dark:text-[#09090B]'
+                    : 'text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-white'
                 }`}
               >
                 {mode}
@@ -277,10 +277,10 @@ export const MistakeNotebookView: React.FC<MistakeNotebookViewProps> = ({
                 key={sub}
                 type="button"
                 onClick={() => setSelectedSubject(sub)}
-                className={`px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer ${
+                className={`px-3 py-1 rounded-lg text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer whitespace-nowrap border ${
                   selectedSubject === sub
-                    ? 'bg-[#6C5CE7] text-white shadow-xs'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                    ? 'bg-[#6C5CE7] text-white border-[#4737C9] dark:bg-[#CCFF00] dark:text-[#09090B] dark:border-[#99BF00]'
+                    : 'bg-[#F7F5FF] dark:bg-[#18181F] text-[#48436E] dark:text-[#B8B8C6] border-[#C8BFEB] dark:border-[#2C2C38] hover:text-[#191536] dark:hover:text-white'
                 }`}
               >
                 {sub.replace('_', ' ')}
@@ -332,29 +332,29 @@ export const MistakeNotebookView: React.FC<MistakeNotebookViewProps> = ({
                       {latexToPlainText(mistake.topicId)}
                     </span>
                     {mistake.resolved ? (
-                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 flex items-center gap-1">
+                      <span className="px-2.5 py-0.5 rounded-lg text-[10px] font-bold bg-[#DDF7ED] text-emerald-800 dark:bg-[#0D2E23] dark:text-emerald-300 border border-[#34B88A] dark:border-[#1E6F54] flex items-center gap-1">
                         <Check className="w-3 h-3" />
                         RESOLVED
                       </span>
                     ) : (
-                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300 flex items-center gap-1">
+                      <span className="px-2.5 py-0.5 rounded-lg text-[10px] font-bold bg-[#FFE0E2] text-rose-800 dark:bg-[#361116] dark:text-rose-300 border border-[#E86D72] dark:border-[#8F2833] flex items-center gap-1">
                         <AlertTriangle className="w-3 h-3" />
                         UNRESOLVED
                       </span>
                     )}
                   </div>
 
-                  <span className="text-[11px] text-slate-400">
+                  <span className="text-[11px] font-medium text-[#5F5A88] dark:text-[#9494A3] tabular-nums">
                     Recorded {new Date(mistake.createdAt).toLocaleDateString()}
                   </span>
                 </div>
 
                 {/* Question Statement */}
-                <div className="bg-slate-50 dark:bg-[#0E0E12] p-3.5 rounded-2xl border border-slate-100 dark:border-slate-800">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
+                <div className="bg-[#F7F5FF] dark:bg-[#18181F] p-3.5 rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38]">
+                  <span className="text-[10px] font-bold text-[#5F5A88] dark:text-[#9494A3] uppercase tracking-wider block mb-1">
                     Problem Statement
                   </span>
-                  <div className="text-xs sm:text-sm text-slate-800 dark:text-slate-200 leading-relaxed">
+                  <div className="text-xs sm:text-sm text-[#191536] dark:text-white leading-relaxed">
                     <FormattedMathText text={mistake.questionText} preferNormalText={preferNormal} />
                   </div>
                 </div>
@@ -362,11 +362,11 @@ export const MistakeNotebookView: React.FC<MistakeNotebookViewProps> = ({
                 {/* Answers Comparison */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {/* Your Answer */}
-                  <div className="p-3.5 rounded-2xl bg-[#FFE0E2] dark:bg-[#361116] border border-rose-100 dark:border-[#8F2833]">
-                    <span className="text-[10px] font-bold text-rose-600 dark:text-rose-400 uppercase tracking-wider block mb-1">
+                  <div className="p-3.5 rounded-xl bg-[#FFE0E2] dark:bg-[#361116] border-2 border-[#E86D72] dark:border-[#8F2833]">
+                    <span className="text-[10px] font-bold text-rose-700 dark:text-rose-300 uppercase tracking-wider block mb-1">
                       Your Answer (Trap / Misconception)
                     </span>
-                    <div className="text-xs text-rose-950 dark:text-rose-200 font-semibold">
+                    <div className="text-xs text-rose-950 dark:text-rose-100 font-semibold">
                       <FormattedMathText
                         text={String(mistake.userAnswer ?? 'Incorrect option chosen')}
                         inline
@@ -376,11 +376,11 @@ export const MistakeNotebookView: React.FC<MistakeNotebookViewProps> = ({
                   </div>
 
                   {/* Correct Invariant */}
-                  <div className="p-3.5 rounded-2xl bg-[#DDF7ED] dark:bg-[#0D2E23] border border-emerald-100 dark:border-[#1E6F54]">
-                    <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider block mb-1">
+                  <div className="p-3.5 rounded-xl bg-[#DDF7ED] dark:bg-[#0D2E23] border-2 border-[#34B88A] dark:border-[#1E6F54]">
+                    <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-300 uppercase tracking-wider block mb-1">
                       Correct Invariant / Solution
                     </span>
-                    <div className="text-xs text-emerald-950 dark:text-emerald-200 font-semibold">
+                    <div className="text-xs text-emerald-950 dark:text-emerald-100 font-semibold">
                       <FormattedMathText
                         text={String(mistake.correctAnswer ?? '')}
                         inline
@@ -392,8 +392,8 @@ export const MistakeNotebookView: React.FC<MistakeNotebookViewProps> = ({
 
                 {/* Invariant Explanation */}
                 {mistake.explanation && (
-                  <div className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed bg-[#F3F0FF] dark:bg-[#0E0E12] p-3.5 rounded-2xl border border-slate-100 dark:border-[#2C2C38]">
-                    <span className="font-semibold text-slate-900 dark:text-slate-100 block mb-1">
+                  <div className="text-xs text-[#48436E] dark:text-[#B8B8C6] leading-relaxed bg-[#ECE8FF] dark:bg-[#18181F] p-3.5 rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38]">
+                    <span className="font-bold text-[#191536] dark:text-white block mb-1">
                       Derivation Invariant:{' '}
                     </span>
                     <FormattedMathText text={mistake.explanation} preferNormalText={preferNormal} />
@@ -401,14 +401,14 @@ export const MistakeNotebookView: React.FC<MistakeNotebookViewProps> = ({
                 )}
 
                 {/* Action Bar */}
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t-2 border-[#ECE8FF] dark:border-[#2C2C38]">
                   <div className="flex flex-wrap items-center gap-2">
                     <Button
                       size="sm"
                       variant={mistake.resolved ? 'secondary' : 'primary'}
                       onClick={() => handleToggleResolve(mistake)}
                       disabled={isUpdating}
-                      className="text-xs py-1 px-3.5 rounded-full"
+                      className="text-xs py-1 px-3.5 rounded-xl"
                     >
                       {mistake.resolved ? (
                         <>
@@ -428,7 +428,7 @@ export const MistakeNotebookView: React.FC<MistakeNotebookViewProps> = ({
                       variant="secondary"
                       onClick={() => handleScheduleRemediation(mistake)}
                       disabled={isScheduled || isUpdating}
-                      className="text-xs py-1 px-3.5 rounded-full"
+                      className="text-xs py-1 px-3.5 rounded-xl"
                     >
                       <Calendar className="w-3.5 h-3.5 mr-1" />
                       {isScheduled ? 'Scheduled' : 'Schedule Review'}
@@ -448,7 +448,7 @@ export const MistakeNotebookView: React.FC<MistakeNotebookViewProps> = ({
                           });
                         }
                       }}
-                      className="text-xs text-indigo-600 dark:text-indigo-400 py-1 px-3 rounded-full"
+                      className="text-xs text-[#6C5CE7] dark:text-[#CCFF00] py-1 px-3 rounded-xl"
                     >
                       <span>Practice Similar</span>
                       <ArrowRight className="w-3 h-3 ml-1" />
@@ -464,7 +464,7 @@ export const MistakeNotebookView: React.FC<MistakeNotebookViewProps> = ({
                           });
                         }
                       }}
-                      className="text-xs text-indigo-600 dark:text-indigo-400 py-1 px-3 rounded-full"
+                      className="text-xs text-[#6C5CE7] dark:text-[#CCFF00] py-1 px-3 rounded-xl"
                     >
                       <Bot className="w-3.5 h-3.5 mr-1" />
                       Ask Copilot

@@ -28,7 +28,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           <input
             id={inputId}
             ref={ref}
-            className={`w-full min-h-[44px] rounded-xl border-2 bg-[#FFFFFF] dark:bg-[#18181F] px-4 py-2.5 text-sm font-semibold text-[#191536] dark:text-[#FFFFFF] transition-all placeholder:text-[#5F5A88] dark:placeholder:text-[#9494A3] focus:outline-none focus:ring-2 focus:ring-[#6C5CE7] dark:focus:ring-[#CCFF00] focus:border-[#6C5CE7] dark:focus:border-[#CCFF00] disabled:opacity-50 disabled:bg-[#EAE5FC] dark:disabled:bg-[#111114] ${
+            className={`w-full min-h-[44px] rounded-xl border-2 bg-[#FFFFFF] dark:bg-[#18181F] px-4 py-2.5 text-sm font-semibold text-[#191536] dark:text-[#FFFFFF] transition-all placeholder:text-[#5F5A88] dark:placeholder:text-[#9494A3] focus:outline-none focus:ring-2 focus:ring-[#6C5CE7] dark:focus:ring-[#CCFF00] focus:border-[#6C5CE7] dark:focus:border-[#CCFF00] disabled:bg-[#EAE5FC] dark:disabled:bg-[#111114] disabled:text-[#5F5A88] dark:disabled:text-[#9494A3] disabled:border-[#C8BFEB] dark:disabled:border-[#2C2C38] disabled:cursor-not-allowed ${
               leftIcon ? 'pl-10' : ''
             } ${rightIcon ? 'pr-10' : ''} ${
               error
@@ -71,7 +71,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
         <textarea
           id={inputId}
           ref={ref}
-          className={`w-full min-h-[96px] rounded-xl border-2 bg-[#FFFFFF] dark:bg-[#18181F] p-3.5 text-sm font-semibold text-[#191536] dark:text-[#FFFFFF] transition-all placeholder:text-[#5F5A88] dark:placeholder:text-[#9494A3] focus:outline-none focus:ring-2 focus:ring-[#6C5CE7] dark:focus:ring-[#CCFF00] focus:border-[#6C5CE7] dark:focus:border-[#CCFF00] disabled:opacity-50 disabled:bg-[#EAE5FC] dark:disabled:bg-[#111114] ${
+          className={`w-full min-h-[96px] rounded-xl border-2 bg-[#FFFFFF] dark:bg-[#18181F] p-3.5 text-sm font-semibold text-[#191536] dark:text-[#FFFFFF] transition-all placeholder:text-[#5F5A88] dark:placeholder:text-[#9494A3] focus:outline-none focus:ring-2 focus:ring-[#6C5CE7] dark:focus:ring-[#CCFF00] focus:border-[#6C5CE7] dark:focus:border-[#CCFF00] disabled:bg-[#EAE5FC] dark:disabled:bg-[#111114] disabled:text-[#5F5A88] dark:disabled:text-[#9494A3] disabled:border-[#C8BFEB] dark:disabled:border-[#2C2C38] disabled:cursor-not-allowed ${
             error
               ? 'border-[#E53935] focus:border-[#E53935] focus:ring-[#E53935]'
               : 'border-[#C8BFEB] dark:border-[#323240]'
