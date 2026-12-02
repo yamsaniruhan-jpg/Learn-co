@@ -12,6 +12,7 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import { AmiClient } from '../../services/amiClient';
+import { AmiVoiceInputButton } from './AmiVoiceInputButton';
 import type {
   AmiScenarioDomain,
   AmiSimulationResult,
@@ -161,13 +162,23 @@ export const AmiWorkflowsAndSimPanel: React.FC<AmiWorkflowsAndSimPanelProps> = (
             Turn any objective into a multi-step plan with confirmation-gated execution across Learn.co tools
           </p>
           <div className="flex flex-col sm:flex-row gap-2">
-            <input
-              type="text"
-              value={goal}
-              onChange={(e) => setGoal(e.target.value)}
-              placeholder="e.g., Master linear algebra eigenvalues for Friday's midterm..."
-              className="flex-1 px-3.5 py-2.5 rounded-lg bg-[#F7F5FF] dark:bg-[#18181D] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-xs font-bold text-[#191536] dark:text-[#FFFFFF] placeholder-[#5F5A88] dark:placeholder-[#9494A3] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
-            />
+            <div className="flex-1 flex gap-2">
+              <AmiVoiceInputButton
+                disabled={isPlanning}
+                promptHint="Study or project workflow objective"
+                onError={(err) => setErrorMsg(err)}
+                onTranscript={(spoken) =>
+                  setGoal((prev) => (prev.trim() ? `${prev.trim()} ${spoken}` : spoken))
+                }
+              />
+              <input
+                type="text"
+                value={goal}
+                onChange={(e) => setGoal(e.target.value)}
+                placeholder="Speak or type goal (e.g., Master linear algebra eigenvalues for Friday)..."
+                className="flex-1 min-h-[44px] px-3.5 py-2.5 rounded-lg bg-[#F7F5FF] dark:bg-[#18181D] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-xs font-bold text-[#191536] dark:text-[#FFFFFF] placeholder-[#5F5A88] dark:placeholder-[#9494A3] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
+              />
+            </div>
             <button
               type="submit"
               disabled={!goal.trim() || isPlanning}
@@ -358,13 +369,29 @@ export const AmiWorkflowsAndSimPanel: React.FC<AmiWorkflowsAndSimPanelProps> = (
           </p>
         </div>
 
-        <textarea
-          rows={3}
-          value={scenario}
-          onChange={(e) => setScenario(e.target.value)}
-          placeholder="Describe the decision or scenario (e.g., Balancing Olympiad prep + AP CS while working 10 hrs/wk)..."
-          className="w-full px-3 py-2.5 rounded-lg bg-[#F3F0FF] dark:bg-[#18181D] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-xs font-bold text-[#191536] dark:text-[#FFFFFF] placeholder-[#6B6496] dark:placeholder-[#71717A]"
-        />
+        <div className="space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[10px] font-black uppercase text-[#48436E] dark:text-[#B8B8C6]">
+              Scenario Description
+            </span>
+            <AmiVoiceInputButton
+              disabled={isSimulating}
+              label="Speak Scenario"
+              promptHint="Decision or trajectory simulation scenario"
+              onError={(err) => setErrorMsg(err)}
+              onTranscript={(spoken) =>
+                setScenario((prev) => (prev.trim() ? `${prev.trim()} ${spoken}` : spoken))
+              }
+            />
+          </div>
+          <textarea
+            rows={3}
+            value={scenario}
+            onChange={(e) => setScenario(e.target.value)}
+            placeholder="Speak or describe the decision/scenario (e.g., Balancing Olympiad prep + AP CS while working 10 hrs/wk)..."
+            className="w-full px-3 py-2.5 rounded-lg bg-[#F3F0FF] dark:bg-[#18181D] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-xs font-bold text-[#191536] dark:text-[#FFFFFF] placeholder-[#6B6496] dark:placeholder-[#71717A]"
+          />
+        </div>
 
         <div className="grid grid-cols-2 gap-3">
           <div>

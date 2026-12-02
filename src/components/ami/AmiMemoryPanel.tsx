@@ -10,6 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import { AmiClient } from '../../services/amiClient';
+import { AmiVoiceInputButton } from './AmiVoiceInputButton';
 import type {
   AmiMemoryCategory,
   AmiMemoryImportance,
@@ -133,13 +134,29 @@ export const AmiMemoryPanel: React.FC<AmiMemoryPanelProps> = ({ memories, onRefr
           className="w-full px-3 py-2.5 rounded-lg bg-[#F7F5FF] dark:bg-[#18181D] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-xs font-bold text-[#191536] dark:text-[#FFFFFF] placeholder-[#5F5A88] dark:placeholder-[#9494A3] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
         />
 
-        <textarea
-          rows={4}
-          value={content}
-          onChange={(e) => setContent(e.target.value)}
-          placeholder="Details, study constraints, goals, or instructions for AMI..."
-          className="w-full px-3 py-2.5 rounded-lg bg-[#F7F5FF] dark:bg-[#18181D] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-xs font-bold text-[#191536] dark:text-[#FFFFFF] placeholder-[#5F5A88] dark:placeholder-[#9494A3] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
-        />
+        <div className="space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[10px] font-black uppercase text-[#48436E] dark:text-[#B8B8C6]">
+              Memory Details
+            </span>
+            <AmiVoiceInputButton
+              disabled={isSaving}
+              label="Dictate Memory"
+              promptHint="Personal study goal, preference, or instruction"
+              onError={(err) => setErrorMsg(err)}
+              onTranscript={(spoken) =>
+                setContent((prev) => (prev.trim() ? `${prev.trim()} ${spoken}` : spoken))
+              }
+            />
+          </div>
+          <textarea
+            rows={4}
+            value={content}
+            onChange={(e) => setContent(e.target.value)}
+            placeholder="Speak or type details, study constraints, goals, or instructions for AMI..."
+            className="w-full px-3 py-2.5 rounded-lg bg-[#F7F5FF] dark:bg-[#18181D] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-xs font-bold text-[#191536] dark:text-[#FFFFFF] placeholder-[#5F5A88] dark:placeholder-[#9494A3] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
+          />
+        </div>
 
         <div className="grid grid-cols-2 gap-3">
           <div>

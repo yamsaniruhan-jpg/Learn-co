@@ -10,6 +10,7 @@ import {
   runAmiChat,
   runAmiResearch,
   runAmiSimulation,
+  runAmiTranscribe,
   runAmiVisionFile,
   runAmiWorkflowPlan,
   summarizeAmiMemories,
@@ -111,6 +112,22 @@ router.post('/vision-file', requireAuth, aiRateLimiter, async (req: Authenticate
     res.status(400).json({
       success: false,
       error: err?.message || 'Multimodal analysis failed.',
+    });
+  }
+});
+
+router.post('/transcribe', requireAuth, aiRateLimiter, async (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const result = await runAmiTranscribe({
+      audioBase64: req.body?.audioBase64,
+      mimeType: req.body?.mimeType,
+      promptHint: req.body?.promptHint,
+    });
+    res.json({ success: true, ...result });
+  } catch (err: any) {
+    res.status(400).json({
+      success: false,
+      error: err?.message || 'Audio transcription failed.',
     });
   }
 });

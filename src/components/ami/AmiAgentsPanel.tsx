@@ -13,6 +13,7 @@ import {
   Loader2,
 } from 'lucide-react';
 import { AmiClient } from '../../services/amiClient';
+import { AmiVoiceInputButton } from './AmiVoiceInputButton';
 import { FormattedMathText } from '../common/FormattedMathText';
 import type {
   AmiAgentMode,
@@ -330,7 +331,7 @@ export const AmiAgentsPanel: React.FC<AmiAgentsPanelProps> = ({ onMemorySaved })
             </div>
           )}
 
-          <div className="flex gap-2">
+          <div className="flex flex-wrap sm:flex-nowrap gap-2">
             <input
               ref={fileInputRef}
               type="file"
@@ -342,17 +343,25 @@ export const AmiAgentsPanel: React.FC<AmiAgentsPanelProps> = ({ onMemorySaved })
               type="button"
               onClick={() => fileInputRef.current?.click()}
               title="Attach image, PDF, CSV, JSON, or text"
-              className="px-3 py-2.5 rounded-lg bg-[#F3F0FF] dark:bg-[#18181D] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-[#191536] dark:text-[#FFFFFF] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] cursor-pointer"
+              className="min-h-[44px] px-3 py-2.5 rounded-lg bg-[#F3F0FF] dark:bg-[#18181D] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-[#191536] dark:text-[#FFFFFF] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] cursor-pointer"
             >
               <Paperclip className="w-4 h-4" />
             </button>
+            <AmiVoiceInputButton
+              disabled={isSending}
+              promptHint={`AMI ${agentMode} specialist agent prompt`}
+              onError={(err) => setErrorMsg(err)}
+              onTranscript={(spoken) =>
+                setInput((prev) => (prev.trim() ? `${prev.trim()} ${spoken}` : spoken))
+              }
+            />
             <input
               type="text"
               value={input}
               onPaste={handlePaste}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask any specialist agent, or paste an image..."
-              className="flex-1 px-3 py-2.5 rounded-lg bg-[#F7F5FF] dark:bg-[#18181D] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-xs font-bold text-[#191536] dark:text-[#FFFFFF] placeholder-[#5F5A88] dark:placeholder-[#9494A3] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
+              placeholder="Ask or speak to any specialist agent, or paste an image..."
+              className="flex-1 min-w-[180px] min-h-[44px] px-3 py-2.5 rounded-lg bg-[#F7F5FF] dark:bg-[#18181D] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-xs font-bold text-[#191536] dark:text-[#FFFFFF] placeholder-[#5F5A88] dark:placeholder-[#9494A3] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
             />
             <button
               type="submit"

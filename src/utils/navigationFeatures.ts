@@ -22,6 +22,7 @@ import {
   Mic,
   RefreshCw,
   ShoppingBag,
+  Swords,
 } from 'lucide-react';
 
 export interface NavFeature {
@@ -152,6 +153,16 @@ export const ALL_APP_FEATURES: NavFeature[] = [
     category: 'Gamification',
     icon: Trophy,
     description: 'Global cohort standings, XP ladder, and milestone legacy',
+  },
+  {
+    id: 'achievers',
+    label: 'Achievers RPG Hub',
+    shortLabel: 'Achievers',
+    category: 'Gamification',
+    icon: Swords,
+    description: 'Boss raids, 6 AI mentors, workouts, 5 mini-games, coding studio & weekly exams',
+    badge: 'RPG',
+    highlight: true,
   },
   {
     id: 'intelligence',

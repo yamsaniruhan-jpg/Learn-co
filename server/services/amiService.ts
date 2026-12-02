@@ -30,6 +30,7 @@ export const AMI_MODELS = {
   live: 'gemini-3.8-live',
   fast: 'gemini-3.1-flash-lite',
   reasoning: 'gemini-4-hydrogen',
+  transcribe: 'gemini-3.5-transcribe',
 } as const;
 
 let cachedAi: GoogleGenAI | null = null;
@@ -62,9 +63,11 @@ export function getAmiCapabilities(): AmiModelCapabilities {
     liveModel: AMI_MODELS.live,
     fastModel: AMI_MODELS.fast,
     reasoningModel: AMI_MODELS.reasoning,
+    transcribeModel: AMI_MODELS.transcribe,
     weatherProvider: 'open-meteo',
     features: [
       'live-voice-vision',
+      'voice-transcription',
       'multi-agent-orchestrator',
       'web-research-engine',
       'vision-file-intelligence',
@@ -915,5 +918,75 @@ export async function fetchLiveWeather(params: {
     conditionCode: code,
     isDay: cur.is_day !== 0,
     observedAt: String(cur.time || new Date().toISOString()),
+  };
+}
+
+const ALLOWED_AUDIO_MIME_TYPES = new Set([
+  'audio/webm',
+  'audio/mp4',
+  'audio/mpeg',
+  'audio/mp3',
+  'audio/wav',
+  'audio/x-wav',
+  'audio/ogg',
+  'audio/aac',
+  'audio/flac',
+]);
+
+export async function runAmiTranscribe(params: {
+  audioBase64: string;
+  mimeType: string;
+  promptHint?: string;
+}): Promise<{ transcript: string; modelUsed: string; latencyMs: number }> {
+  const started = Date.now();
+  const baseMime = String(params.mimeType || '')
+    .toLowerCase()
+    .split(';')[0]
+    .trim();
+
+  if (!ALLOWED_AUDIO_MIME_TYPES.has(baseMime)) {
+    throw new Error('Unsupported audio format. Expected WebM, MP4, WAV, MP3, or OGG audio.');
+  }
+
+  const cleanB64 = String(params.audioBase64 || '')
+    .replace(/^data:[^;]+;base64,/, '')
+    .trim();
+  if (!cleanB64) {
+    throw new Error('Audio recording is empty.');
+  }
+  if (cleanB64.length > MAX_ATTACHMENT_BYTES_B64) {
+    throw new Error('Audio clip exceeds the 5 MB transcription limit.');
+  }
+
+  const ai = getAmiGeminiClient();
+  if (!ai) {
+    throw new Error('Gemini API key is not configured on the server.');
+  }
+
+  const hint = String(params.promptHint || '').trim().slice(0, 200);
+  const instruction = hint
+    ? `Transcribe the user's spoken audio accurately into plain text. Return only the spoken words without commentary. Context hint: ${hint}`
+    : "Transcribe the user's spoken audio accurately into plain text. Return only the spoken words without commentary.";
+
+  const response = await ai.models.generateContent({
+    model: AMI_MODELS.transcribe,
+    contents: {
+      parts: [
+        {
+          inlineData: {
+            mimeType: baseMime,
+            data: cleanB64,
+          },
+        },
+        { text: instruction },
+      ],
+    },
+  });
+
+  const transcript = String(response.text || '').trim();
+  return {
+    transcript,
+    modelUsed: AMI_MODELS.transcribe,
+    latencyMs: Date.now() - started,
   };
 }

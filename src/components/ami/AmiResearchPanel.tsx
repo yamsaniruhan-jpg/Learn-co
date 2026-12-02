@@ -9,6 +9,7 @@ import {
   BookOpen,
 } from 'lucide-react';
 import { AmiClient } from '../../services/amiClient';
+import { AmiVoiceInputButton } from './AmiVoiceInputButton';
 import { FormattedMathText } from '../common/FormattedMathText';
 import type { AmiResearchMode, AmiResearchReport } from '../../types/ami';
 
@@ -145,19 +146,29 @@ export const AmiResearchPanel: React.FC<AmiResearchPanelProps> = ({ onMemorySave
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Research question, paper topic, or technology comparison..."
-            className="md:col-span-7 px-3.5 py-2.5 rounded-lg bg-[#F7F5FF] dark:bg-[#18181D] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-xs font-bold text-[#191536] dark:text-[#FFFFFF] placeholder-[#5F5A88] dark:placeholder-[#9494A3] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
-          />
+          <div className="md:col-span-7 flex gap-2">
+            <AmiVoiceInputButton
+              disabled={isRunning}
+              promptHint="Academic or web research query"
+              onError={(err) => setErrorMsg(err)}
+              onTranscript={(spoken) =>
+                setQuery((prev) => (prev.trim() ? `${prev.trim()} ${spoken}` : spoken))
+              }
+            />
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Speak or type research question, paper topic, or comparison..."
+              className="flex-1 min-h-[44px] px-3.5 py-2.5 rounded-lg bg-[#F7F5FF] dark:bg-[#18181D] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-xs font-bold text-[#191536] dark:text-[#FFFFFF] placeholder-[#5F5A88] dark:placeholder-[#9494A3] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
+            />
+          </div>
           <input
             type="text"
             value={focusUrlsText}
             onChange={(e) => setFocusUrlsText(e.target.value)}
             placeholder="Optional focus URLs (comma separated)"
-            className="md:col-span-3 px-3.5 py-2.5 rounded-lg bg-[#F7F5FF] dark:bg-[#18181D] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-xs font-bold text-[#191536] dark:text-[#FFFFFF] placeholder-[#5F5A88] dark:placeholder-[#9494A3] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
+            className="md:col-span-3 min-h-[44px] px-3.5 py-2.5 rounded-lg bg-[#F7F5FF] dark:bg-[#18181D] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-xs font-bold text-[#191536] dark:text-[#FFFFFF] placeholder-[#5F5A88] dark:placeholder-[#9494A3] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
           />
           <button
             type="submit"

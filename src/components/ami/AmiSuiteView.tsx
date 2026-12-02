@@ -54,7 +54,7 @@ const SUB_TABS: Array<{ id: AmiSubTab; label: string; icon: React.ComponentType<
 
 export const AmiSuiteView: React.FC<AmiSuiteViewProps> = ({ onNavigateToTab }) => {
   const isAuthenticated = AuthClient.hasSession();
-  const [subTab, setSubTab] = useState<AmiSubTab>(isAuthenticated ? 'live' : 'agents');
+  const [subTab, setSubTab] = useState<AmiSubTab>('live');
   const [memories, setMemories] = useState<AmiMemoryItem[]>([]);
 
   // Live Weather strip

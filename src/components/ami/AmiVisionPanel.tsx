@@ -9,6 +9,7 @@ import {
   X,
 } from 'lucide-react';
 import { AmiClient } from '../../services/amiClient';
+import { AmiVoiceInputButton } from './AmiVoiceInputButton';
 import type { AmiAttachment, AmiVisionAnalysisMode, AmiVisionResult } from '../../types/ami';
 
 interface AmiVisionPanelProps {
@@ -251,13 +252,23 @@ export const AmiVisionPanel: React.FC<AmiVisionPanelProps> = ({ onMemorySaved })
           </div>
         )}
 
-        <input
-          type="text"
-          value={prompt}
-          onChange={(e) => setPrompt(e.target.value)}
-          placeholder="Optional question (e.g., Extract CSV chart or solve Q3)..."
-          className="w-full px-3 py-2.5 rounded-lg bg-[#F7F5FF] dark:bg-[#18181D] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-xs font-bold text-[#191536] dark:text-[#FFFFFF] placeholder-[#5F5A88] dark:placeholder-[#9494A3] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
-        />
+        <div className="flex gap-2">
+          <AmiVoiceInputButton
+            disabled={isAnalyzing}
+            promptHint="Question about uploaded image or document"
+            onError={(err) => setErrorMsg(err)}
+            onTranscript={(spoken) =>
+              setPrompt((prev) => (prev.trim() ? `${prev.trim()} ${spoken}` : spoken))
+            }
+          />
+          <input
+            type="text"
+            value={prompt}
+            onChange={(e) => setPrompt(e.target.value)}
+            placeholder="Speak or type optional question (e.g., solve Q3)..."
+            className="flex-1 min-h-[44px] px-3 py-2.5 rounded-lg bg-[#F7F5FF] dark:bg-[#18181D] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-xs font-bold text-[#191536] dark:text-[#FFFFFF] placeholder-[#5F5A88] dark:placeholder-[#9494A3] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
+          />
+        </div>
 
         <button
           type="submit"

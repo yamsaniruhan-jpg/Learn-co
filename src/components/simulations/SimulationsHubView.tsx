@@ -28,6 +28,12 @@ import { CanvasSkeleton } from '../ui/Skeleton';
 const Calculus3DLab = lazy(() =>
   import('./Calculus3DLab').then((m) => ({ default: m.Calculus3DLab }))
 );
+const Chemistry3DBeakerLab = lazy(() =>
+  import('./Chemistry3DBeakerLab').then((m) => ({ default: m.Chemistry3DBeakerLab }))
+);
+const Physics3DTrajectoryLab = lazy(() =>
+  import('./Physics3DTrajectoryLab').then((m) => ({ default: m.Physics3DTrajectoryLab }))
+);
 import { PhysicsWaveOpticsLab } from './PhysicsWaveOpticsLab';
 import { ChemistryElectroEquilibriumLab } from './ChemistryElectroEquilibriumLab';
 import { CSAlgorithmVisualizerLab } from './CSAlgorithmVisualizerLab';
@@ -43,6 +49,8 @@ type SimId =
   | 'calculus'
   | 'gradient'
   | 'chemistry'
+  | 'chem-3d-mixer'
+  | 'physics-3d-trajectory'
   | 'pendulum'
   | 'quantum'
   | 'optics'
@@ -161,6 +169,24 @@ const SIMULATION_CATALOG: Array<{
     tag: 'Prosody Lab',
     activeClass: 'bg-violet-600 text-white border-violet-800 shadow-[0_3px_0_#5B21B6]',
     activeSubClass: 'text-violet-100',
+  },
+  {
+    id: 'chem-3d-mixer',
+    subject: 'chemistry',
+    title: '3D Beaker & Kinetics',
+    subtitle: '35 Reagents & Arrhenius Collisions',
+    tag: '3D WebGL',
+    activeClass: 'bg-emerald-600 text-white border-emerald-800 shadow-[0_3px_0_#065F46]',
+    activeSubClass: 'text-emerald-100',
+  },
+  {
+    id: 'physics-3d-trajectory',
+    subject: 'physics',
+    title: '3D Trajectory & Vectors',
+    subtitle: '24m Calibration & A×B Sandbox',
+    tag: '3D WebGL',
+    activeClass: 'bg-sky-600 text-white border-sky-800 shadow-[0_3px_0_#075985]',
+    activeSubClass: 'text-sky-100',
   },
 ];
 
@@ -467,13 +493,13 @@ export const SimulationsHubView: React.FC<SimulationsHubViewProps> = ({ onNaviga
           <div className="space-y-2 max-w-2xl">
             <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#CCFF00] dark:text-[#CCFF00]">
               <FlaskConical className="w-3.5 h-3.5 text-cyan-400" />
-              <span>11 Interactive Laboratories · STEM, Olympiads &amp; Humanities</span>
+              <span>13 Interactive Laboratories · STEM, Olympiads &amp; Humanities</span>
             </div>
             <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black font-display tracking-tight text-white">
               Virtual Simulations &amp; Quantitative Labs
             </h1>
             <p className="text-sm text-[#D7D0FF] dark:text-[#B8B8C6] leading-relaxed">
-              Explore 3D WebGL multivariable surfaces, IPhO wave optics, IChO Van ’t Hoff cells, ICT Dijkstra &amp; Segment Trees, IBHO enzyme kinetics, Bayesian ROC thresholds, and English prosody scansion.
+              Explore 3D WebGL multivariable surfaces, 3D chemical beaker reactions &amp; kinetics, 3D trajectory &amp; vector sandboxes, IPhO wave optics, IChO Van ’t Hoff cells, ICT Dijkstra &amp; Segment Trees, IBHO enzyme kinetics, Bayesian ROC thresholds, and English prosody scansion.
             </p>
           </div>
 
@@ -501,9 +527,9 @@ export const SimulationsHubView: React.FC<SimulationsHubViewProps> = ({ onNaviga
       {/* Subject Filter Strip */}
       <div className="flex flex-wrap items-center gap-2">
         {[
-          { id: 'all', label: 'All 11 Labs' },
-          { id: 'physics', label: 'Physics (3)' },
-          { id: 'chemistry', label: 'Chemistry (2)' },
+          { id: 'all', label: 'All 13 Labs' },
+          { id: 'physics', label: 'Physics (4)' },
+          { id: 'chemistry', label: 'Chemistry (3)' },
           { id: 'cs', label: 'CS / ICT (1)' },
           { id: 'data_science', label: 'Data Science (2)' },
           { id: 'math', label: 'Math (1)' },
@@ -1418,6 +1444,20 @@ export const SimulationsHubView: React.FC<SimulationsHubViewProps> = ({ onNaviga
 
         {/* 11. ENGLISH PROSODY SCANSION LAB */}
         {selectedSim === 'scansion' && <EnglishRhetoricScansionLab />}
+
+        {/* 12. 3D CHEMISTRY BEAKER & KINETICS LAB */}
+        {selectedSim === 'chem-3d-mixer' && (
+          <Suspense fallback={<CanvasSkeleton label="Loading 3D Chemistry Beaker Lab..." />}>
+            <Chemistry3DBeakerLab />
+          </Suspense>
+        )}
+
+        {/* 13. 3D TRAJECTORY & VECTORS LAB */}
+        {selectedSim === 'physics-3d-trajectory' && (
+          <Suspense fallback={<CanvasSkeleton label="Loading 3D Physics Trajectory Sandbox..." />}>
+            <Physics3DTrajectoryLab />
+          </Suspense>
+        )}
       </div>
     </div>
   );

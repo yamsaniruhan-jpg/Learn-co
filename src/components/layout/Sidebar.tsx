@@ -29,6 +29,7 @@ import {
   ShoppingBag,
   ChevronDown,
   MoreHorizontal,
+  Swords,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { calculateLevelFromXp } from '../../types/auth';
@@ -72,6 +73,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     { id: 'planner', label: 'Plan', icon: Calendar },
     { id: 'focus', label: 'Focus', icon: Clock },
     { id: 'mentor', label: 'Mentor', icon: Compass },
+    { id: 'achievers', label: 'Achievers RPG', icon: Swords, badge: 'RPG' },
     { id: 'leaderboard', label: 'Ranks', icon: Trophy },
   ];
 

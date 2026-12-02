@@ -71,6 +71,12 @@ interface CopilotViewProps {
   onNavigateToTab?: (tab: string) => void;
 }
 
+let localCopilotSeq = 0;
+function nextLocalCopilotId(prefix: string): string {
+  localCopilotSeq += 1;
+  return `${prefix}-${Date.now()}-${localCopilotSeq}`;
+}
+
 export const CopilotView: React.FC<CopilotViewProps> = ({
   user,
   initialContext = '',
@@ -132,10 +138,11 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
 
   const abortControllerRef = useRef<AbortController | null>(null);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
+  const loadSeqRef = useRef<number>(0);
 
   // Load conversations on mount & sync photo/guest quotas
   useEffect(() => {
-    loadConversations();
+    void loadConversations();
     const syncQuotas = () => {
       setPhotoRemaining(getTodayPhotoUploadsRemaining());
       setGuestDoubtsRemaining(getGuestQuotaRemaining().doubtsRemaining);
@@ -145,6 +152,7 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
     window.addEventListener('learnco_photo_quota_updated', syncQuotas);
     window.addEventListener('focus', syncQuotas);
     return () => {
+      loadSeqRef.current += 1;
       window.removeEventListener(GUEST_QUOTA_UPDATED_EVENT, syncQuotas);
       window.removeEventListener('learnco_photo_quota_updated', syncQuotas);
       window.removeEventListener('focus', syncQuotas);
@@ -171,21 +179,28 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
   }, [messages, streamingContent, isStreaming]);
 
   const loadConversations = async () => {
+    const reqSeq = ++loadSeqRef.current;
     setLoadError(null);
     try {
       const convs = await CopilotClient.listConversations();
-      setConversations(convs);
+      if (reqSeq !== loadSeqRef.current) return;
 
-      if (convs.length > 0 && !activeConversationId) {
-        await selectConversation(convs[0].id);
-      } else if (convs.length === 0) {
+      const uniqueConvs = Array.from(new Map(convs.map((c) => [c.id, c])).values());
+      setConversations(uniqueConvs);
+
+      if (uniqueConvs.length > 0 && !activeConversationId) {
+        await selectConversation(uniqueConvs[0].id);
+      } else if (uniqueConvs.length === 0) {
         await handleNewConversation();
       }
     } catch (err) {
+      if (reqSeq !== loadSeqRef.current) return;
       console.error('Failed to load conversations:', err);
       setLoadError('Could not load your doubt sessions. Please retry.');
     } finally {
-      setIsLoadingSession(false);
+      if (reqSeq === loadSeqRef.current) {
+        setIsLoadingSession(false);
+      }
     }
   };
 
@@ -213,14 +228,14 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
         learnerLevel: learnerLevel,
       });
 
-      setConversations((prev) => [newConv, ...prev]);
+      setConversations((prev) => [newConv, ...prev.filter((c) => c.id !== newConv.id)]);
       setActiveConversationId(newConv.id);
       setActiveConversation(newConv);
 
       // Seed initial welcome message for this fresh session
       setMessages([
         {
-          id: `welcome-${Date.now()}`,
+          id: nextLocalCopilotId('welcome'),
           conversationId: newConv.id,
           userId: user.id || 'guest',
           role: 'assistant',
@@ -428,7 +443,7 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
         currentConvId = newConv.id;
         setActiveConversationId(newConv.id);
         setActiveConversation(newConv);
-        setConversations((prev) => [newConv, ...prev]);
+        setConversations((prev) => [newConv, ...prev.filter((c) => c.id !== newConv.id)]);
       } catch {
         if (!customPrompt && !overrides?.skipUserEcho) setInputPrompt(rawText);
         if (pendingImage && !overrides?.skipUserEcho) setAttachedImage(pendingImage);
@@ -439,7 +454,7 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
 
     if (!overrides?.skipUserEcho) {
       const userMsg: CopilotMessage = {
-        id: `usr-${Date.now()}`,
+        id: nextLocalCopilotId('usr'),
         conversationId: currentConvId,
         userId: user.id || 'guest',
         role: 'user',
@@ -469,7 +484,7 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
         hasImage: hadImage,
       });
       const assistantMsg: CopilotMessage = {
-        id: `ai-guest-${Date.now()}`,
+        id: nextLocalCopilotId('ai-guest'),
         conversationId: currentConvId,
         userId: user.id || 'guest',
         role: 'assistant',
@@ -533,7 +548,7 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
           },
           onDone: (doneData) => {
             const assistantMsg: CopilotMessage = {
-              id: doneData.messageId || `ai-${Date.now()}`,
+              id: doneData.messageId || nextLocalCopilotId('ai'),
               conversationId: doneData.conversationId || currentConvId!,
               userId: user.id || 'guest',
               role: 'assistant',
@@ -582,7 +597,7 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
             setMessages((prev) => [
               ...prev,
               {
-                id: `unavail-${Date.now()}`,
+                id: nextLocalCopilotId('unavail'),
                 conversationId: currentConvId!,
                 userId: user.id || 'guest',
                 role: 'assistant',

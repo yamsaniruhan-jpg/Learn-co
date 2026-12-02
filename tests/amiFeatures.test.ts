@@ -6,6 +6,11 @@ import { createApp } from '../server';
 import { amiLiveHub } from '../server/services/amiLiveHub';
 import { studyRoomHub } from '../server/services/studyRoomHub';
 import { sanitizeFocusUrls, sanitizePublicUrl, AMI_MODELS } from '../server/services/amiService';
+import {
+  base64PCM16ToFloat32,
+  floatTo16BitPCMBase64,
+  resampleFloat32,
+} from '../src/utils/amiAudio';
 
 describe('AMI Intelligence Suite API & Security', () => {
   it('exposes verified non-secret model capabilities on /api/ami/models/verify', async () => {
@@ -16,6 +21,7 @@ describe('AMI Intelligence Suite API & Security', () => {
     expect(res.body.capabilities.liveModel).toBe(AMI_MODELS.live);
     expect(res.body.capabilities.fastModel).toBe(AMI_MODELS.fast);
     expect(res.body.capabilities.reasoningModel).toBe(AMI_MODELS.reasoning);
+    expect(res.body.capabilities.transcribeModel).toBe(AMI_MODELS.transcribe);
     expect(JSON.stringify(res.body)).not.toContain('AIza');
   });
 
@@ -31,6 +37,7 @@ describe('AMI Intelligence Suite API & Security', () => {
       '/api/ami/chat',
       '/api/ami/research',
       '/api/ami/vision-file',
+      '/api/ami/transcribe',
       '/api/ami/simulate',
       '/api/ami/workflow/plan',
       '/api/ami/brief',
@@ -154,5 +161,46 @@ describe('AMI Intelligence Suite API & Security', () => {
       server.closeAllConnections?.();
       await new Promise<void>((resolve) => server.close(() => resolve()));
     }
+  });
+
+  it('validates audio MIME and non-empty payload on POST /api/ami/transcribe', async () => {
+    const app = await createApp();
+    const signupRes = await request(app)
+      .post('/api/auth/signup')
+      .send({
+        email: `ami-voice-${Date.now()}@example.test`,
+        password: 'Password123!',
+        fullName: 'AMI Voice Tester',
+      });
+    expect(signupRes.status).toBe(201);
+    const token = signupRes.body.token;
+
+    const badMime = await request(app)
+      .post('/api/ami/transcribe')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ audioBase64: 'AAAA', mimeType: 'application/x-msdownload' });
+    expect(badMime.status).toBe(400);
+    expect(badMime.body.error).toContain('Unsupported audio format');
+
+    const emptyAudio = await request(app)
+      .post('/api/ami/transcribe')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ audioBase64: '   ', mimeType: 'audio/webm;codecs=opus' });
+    expect(emptyAudio.status).toBe(400);
+    expect(emptyAudio.body.error).toContain('empty');
+  });
+
+  it('downsamples 48kHz mic audio cleanly to 16kHz PCM and round-trips PCM16', () => {
+    const sample48k = new Float32Array(4800);
+    for (let i = 0; i < sample48k.length; i++) {
+      sample48k[i] = Math.sin((2 * Math.PI * 440 * i) / 48000) * 0.5;
+    }
+    const downsampled = resampleFloat32(sample48k, 48000, 16000);
+    expect(downsampled.length).toBe(1600);
+
+    const encoded = floatTo16BitPCMBase64(downsampled);
+    const decoded = base64PCM16ToFloat32(encoded);
+    expect(decoded.length).toBe(downsampled.length);
+    expect(Math.abs(decoded[10] - downsampled[10])).toBeLessThan(0.001);
   });
 });

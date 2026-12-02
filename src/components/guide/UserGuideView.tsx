@@ -42,6 +42,7 @@ import {
   BarChart3,
   Eye,
   CheckCheck,
+  Swords,
 } from 'lucide-react';
 import { Card } from '../ui/Card';
 import { Button } from '../ui/Button';
@@ -170,12 +171,23 @@ const QUOTA_LIMITS: QuotaItem[] = [
     feature: 'Virtual Simulations & 3D Labs',
     category: '3D Visualization',
     dailyLimit: 'Unlimited',
-    unit: '4 Interactive Labs',
+    unit: '13 Interactive Labs',
     resetCycle: 'Unlimited Access',
-    rationale: 'Real-time 3D coordinate spaces for multivariable calculus, AI loss landscapes, organic SN2, and pendulums.',
+    rationale: 'Real-time 3D coordinate spaces for calculus, AI loss surfaces, 3D Chemistry Beaker Mixer & Kinetics, 3D Physics Trajectory & Vectors, SN2, and wave optics.',
     tabId: 'simulations',
     xpReward: '+20 XP / Lab Exploration',
     badgeColor: 'bg-[#ECE7FF] text-[#4737C9] dark:bg-[#1E193A] dark:text-[#C4B5FD] border-[#B4A7F5] dark:border-[#5547B8]',
+  },
+  {
+    feature: 'Achievers RPG Hub (Arena, Mentors, Coding)',
+    category: 'Gamification & AI',
+    dailyLimit: 'Unlimited RPG / Rate-Limited AI',
+    unit: 'Solo Boss, Global Raid, 6 Mentors, 5 Games, 6-Lang Coding & SM-2 Vault',
+    resetCycle: 'Guest Preview + Cloud SQL Sync',
+    rationale: 'Accessed via Left Sidebar ("Achievers RPG"), Dashboard ("Achievers" tile), or Mobile Drawer — unifies study & workout quests with RPG progression.',
+    tabId: 'achievers',
+    xpReward: 'XP, Gold, Gear & 22 Badges',
+    badgeColor: 'bg-[#F0FFC2] text-[#2F3D00] dark:bg-[#232D00] dark:text-[#CCFF00] border-[#A3CC00] dark:border-[#789600]',
   },
 ];
 
@@ -471,6 +483,28 @@ const ALL_FEATURES: FeatureDetail[] = [
     ],
     tabId: 'concepts',
     actionText: 'Browse Concept Library',
+  },
+  {
+    id: 'achievers',
+    name: 'Achievers Study & Fitness RPG Hub',
+    category: 'practice',
+    icon: Swords,
+    tagline: 'RPG Boss Battles, Co-Op Raids, 6 Named AI Mentors, Workouts & Form Vision, 5 Mini Games & 6-Language Coding.',
+    description:
+      'Complete gamified workspace uniting solo Boss battles, Global Co-Op Raid sieges, Team Bounties, Armory Gear/Pets, Daily/Weekly/Monthly/Yearly Goals, 6 Named Mentors (Mike, Sarah, Tom, Thomas, Clara, Rex), Camera Form Checks, 5 STEM Mini Games, Textbook Scanner (+20% Insight Buff), Weekly 30-Q Ballot Exam, Coding Studio (Python, C++, JS, Java, HTML, CSS), Interactive Calculus/Lissajous Graphs, and SM-2 Flashcards.',
+    dailyQuota: 'Full offline-friendly Guest Preview + Authenticated Cloud SQL & JSON persistence.',
+    howToUse: [
+      'Click "Achievers RPG" in the Left Sidebar or tap the "Achievers" tile on the Dashboard.',
+      'Choose an RPG Hero Class (Mage, Warrior, Alchemist, Berserker) and claim your Daily Chest.',
+      'Complete boss quests, log workouts or camera form checks, or clear any of the 5 STEM Mini Games to strike the boss and earn Gold.',
+      'Use Weekly Ballot & Scanner to vote on community exam topics or scan notes for the +20% Insight Buff.',
+    ],
+    proTips: [
+      'Jump directly from the Achievers HUD into Virtual Simulations for the 3D Chemistry Beaker Mixer and 3D Physics Trajectory Sandbox.',
+      'Pair Clara or Thomas mentor quests with Daily Goals for instant one-click XP and boss damage rewards.',
+    ],
+    tabId: 'achievers',
+    actionText: 'Enter Achievers RPG Hub',
   },
 ];
 
@@ -996,8 +1030,8 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
                 <div className="p-3.5 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38]">
-                  <strong className="text-[#191536] dark:text-[#FFFFFF]">Live Voice &amp; Vision:</strong>{' '}
-                  <span className="text-[#48436E] dark:text-[#B8B8C6]">Two-way microphone audio + optional 1 FPS webcam stream, voice selector, and optional &quot;Hey AMI&quot; wake word. (Requires Sign In.)</span>
+                  <strong className="text-[#191536] dark:text-[#FFFFFF]">Live Voice &amp; Voice Input:</strong>{' '}
+                  <span className="text-[#48436E] dark:text-[#B8B8C6]">Two-way Gemini Live mic + optional 1 FPS webcam stream, Guest Voice Turn capture, &quot;Hey AMI&quot; wake word, and Speak mic buttons across all AMI agents &amp; panels.</span>
                 </div>
                 <div className="p-3.5 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38]">
                   <strong className="text-[#191536] dark:text-[#FFFFFF]">AI Agents (11 Modes):</strong>{' '}

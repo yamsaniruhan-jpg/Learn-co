@@ -109,6 +109,10 @@ import type {
   AmiResearchReport,
   AmiWorkflowPlan,
 } from '../src/types/ami';
+import type {
+  AchieversGlobalState,
+  AchieversProfileState,
+} from '../src/types/achievers';
 export { hashSessionToken };
 
 export interface AuditLogEntry {
@@ -159,6 +163,8 @@ export interface DatabaseState {
   amiMemories: Record<string, AmiMemoryItem>;
   amiResearchReports: Record<string, AmiResearchReport>;
   amiWorkflows: Record<string, AmiWorkflowPlan>;
+  achieversUsers: Record<string, AchieversProfileState>;
+  achieversGlobal: Record<string, AchieversGlobalState>;
   auditLogs: AuditLogEntry[];
   notifications: any[];
 }
@@ -214,6 +220,8 @@ let memoryDb: DatabaseState = {
   amiMemories: {},
   amiResearchReports: {},
   amiWorkflows: {},
+  achieversUsers: {},
+  achieversGlobal: {},
   auditLogs: [],
   notifications: [],
 };
@@ -434,6 +442,8 @@ export function loadDbFromDisk() {
         if (parsed.amiMemories) memoryDb.amiMemories = { ...memoryDb.amiMemories, ...parsed.amiMemories };
         if (parsed.amiResearchReports) memoryDb.amiResearchReports = { ...memoryDb.amiResearchReports, ...parsed.amiResearchReports };
         if (parsed.amiWorkflows) memoryDb.amiWorkflows = { ...memoryDb.amiWorkflows, ...parsed.amiWorkflows };
+        if (parsed.achieversUsers) memoryDb.achieversUsers = { ...memoryDb.achieversUsers, ...parsed.achieversUsers };
+        if (parsed.achieversGlobal) memoryDb.achieversGlobal = { ...memoryDb.achieversGlobal, ...parsed.achieversGlobal };
 
         if (purgedLegacySessions) {
           isDirty = true;
@@ -4292,6 +4302,36 @@ export class Database {
     saveDbToDisk();
     void deleteDomainRecordFromSql('ami_workflow', workflowId);
     return true;
+  }
+
+  // ==================== ACHIEVERS RPG DOMAIN STORAGE ====================
+
+  static getAchieversProfile(userId: string): AchieversProfileState | null {
+    return memoryDb.achieversUsers?.[userId] || null;
+  }
+
+  static saveAchieversProfile(profile: AchieversProfileState): AchieversProfileState {
+    if (!memoryDb.achieversUsers) memoryDb.achieversUsers = {};
+    memoryDb.achieversUsers[profile.userId] = profile;
+    saveDbToDisk();
+    void persistDomainRecordToSql('achievers_user', profile.userId, profile.userId, profile as unknown as Record<string, any>);
+    return profile;
+  }
+
+  static listAchieversProfiles(): AchieversProfileState[] {
+    return Object.values(memoryDb.achieversUsers || {});
+  }
+
+  static getAchieversGlobal(seasonId = 'season1'): AchieversGlobalState | null {
+    return memoryDb.achieversGlobal?.[seasonId] || null;
+  }
+
+  static saveAchieversGlobal(globalState: AchieversGlobalState): AchieversGlobalState {
+    if (!memoryDb.achieversGlobal) memoryDb.achieversGlobal = {};
+    memoryDb.achieversGlobal[globalState.seasonId] = globalState;
+    saveDbToDisk();
+    void persistDomainRecordToSql('achievers_global', globalState.seasonId, null, globalState as unknown as Record<string, any>);
+    return globalState;
   }
 }
 

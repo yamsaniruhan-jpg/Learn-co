@@ -33,6 +33,7 @@ const LAZY_VIEWS: Array<[string, string]> = [
   ['ConceptLibraryView', 'src/components/concepts/ConceptLibraryView'],
   ['DigitalArchiveHub', 'src/components/learn/DigitalArchiveHub'],
   ['SimulationsHubView', 'src/components/simulations/SimulationsHubView'],
+  ['AchieversHubView', 'src/components/achievers/AchieversHubView'],
   ['UserGuideView', 'src/components/guide/UserGuideView'],
   ['GenFocusTimerView', 'src/components/focus/GenFocusTimerView'],
   ['StudyRoomsView', 'src/components/common/StudyRoomsView'],

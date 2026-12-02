@@ -80,6 +80,8 @@ export interface MemoryStoreShape {
   amiMemories: Record<string, any>;
   amiResearchReports: Record<string, any>;
   amiWorkflows: Record<string, any>;
+  achieversUsers: Record<string, any>;
+  achieversGlobal: Record<string, any>;
 }
 
 /**
@@ -1192,6 +1194,8 @@ export async function hydrateDatabaseFromSql(store: MemoryStoreShape): Promise<v
       else if (row.domain === 'ami_memory') store.amiMemories[id] = payload;
       else if (row.domain === 'ami_research') store.amiResearchReports[id] = payload;
       else if (row.domain === 'ami_workflow') store.amiWorkflows[id] = payload;
+      else if (row.domain === 'achievers_user') store.achieversUsers[id] = payload;
+      else if (row.domain === 'achievers_global') store.achieversGlobal[id] = payload;
     }
 
     // Backfill any local-only seeded or fallback accounts into Cloud SQL silently

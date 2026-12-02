@@ -137,6 +137,10 @@ const SimulationsHubView = lazyNamed(
   () => import('./components/simulations/SimulationsHubView'),
   'SimulationsHubView'
 );
+const AchieversHubView = lazyNamed(
+  () => import('./components/achievers/AchieversHubView'),
+  'AchieversHubView'
+);
 const UserGuideView = lazyNamed(
   () => import('./components/guide/UserGuideView'),
   'UserGuideView'
@@ -796,6 +800,10 @@ export default function App() {
 
               {activeTab === 'simulations' && (
                 <SimulationsHubView onNavigateToTab={(tab) => setActiveTab(tab)} />
+              )}
+
+              {activeTab === 'achievers' && (
+                <AchieversHubView onNavigateToTab={handleNavigateWithContext} />
               )}
 
               {activeTab === 'planner' && <PlannerView />}

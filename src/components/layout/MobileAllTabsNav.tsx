@@ -14,6 +14,7 @@ import {
   Clock,
   Compass,
   Trophy,
+  Swords,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { PWAInstallButton } from '../pwa/PWAInstallButton';
@@ -53,6 +54,7 @@ export const MobileAllTabsNav: React.FC<MobileAllTabsNavProps> = ({
     { id: 'planner', shortLabel: 'Plan', icon: Calendar },
     { id: 'focus', shortLabel: 'Focus', icon: Clock },
     { id: 'mentor', shortLabel: 'Mentor', icon: Compass },
+    { id: 'achievers', shortLabel: 'Achievers', icon: Swords },
     { id: 'leaderboard', shortLabel: 'Ranks', icon: Trophy },
   ];
 

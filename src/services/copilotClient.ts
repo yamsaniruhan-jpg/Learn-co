@@ -18,14 +18,17 @@ function getAuthHeader(includeContentType = true): Record<string, string> {
   return buildApiHeaders(undefined, includeContentType);
 }
 
+let guestConversationSeq = 0;
+
 function buildGuestConversation(params: {
   title?: string;
   mode?: CopilotMode;
   learnerLevel?: LearnerLevel;
   subjectId?: SubjectId;
 }): CopilotConversation {
+  guestConversationSeq += 1;
   return {
-    id: `conv-guest-${Date.now()}`,
+    id: `conv-guest-${Date.now()}-${guestConversationSeq}-${Math.random().toString(36).slice(2, 6)}`,
     userId: 'guest_scholar_id',
     title: params.title || 'New Socratic Chat',
     mode: params.mode || 'socratic_hint',

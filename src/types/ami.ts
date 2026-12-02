@@ -212,6 +212,13 @@ export interface AmiModelCapabilities {
   liveModel: string;
   fastModel: string;
   reasoningModel: string;
+  transcribeModel?: string;
   weatherProvider: string;
   features: string[];
+}
+
+export interface AmiTranscribeResponse {
+  transcript: string;
+  modelUsed: string;
+  latencyMs: number;
 }

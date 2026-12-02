@@ -201,7 +201,7 @@ export const FlashCheckModal: React.FC<FlashCheckModalProps> = ({
                 </span>
               </div>
               <p className="text-[11px] font-medium text-[#5F5A88] dark:text-[#9494A3] tabular-nums">
-                Fixed sample questions • Question {currentIndex + 1} of {questions.length} • {currentQ?.topic}
+                Fixed sample questions, not scheduled reviews • Question {currentIndex + 1} of {questions.length} • {currentQ?.topic}
               </p>
             </div>
           </div>

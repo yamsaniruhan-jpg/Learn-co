@@ -17,6 +17,7 @@ import type {
   AmiScenarioDomain,
   AmiSimulationResult,
   AmiSimulationVariable,
+  AmiTranscribeResponse,
   AmiVisionAnalysisMode,
   AmiVisionResult,
   AmiWeatherData,
@@ -436,6 +437,20 @@ export class AmiClient {
     return apiJson<{ summary: string; count: number; modelUsed: string }>('/api/ami/memory/summarize', {
       method: 'POST',
       body: JSON.stringify({}),
+    });
+  }
+
+  static async transcribeAudio(params: {
+    audioBase64: string;
+    mimeType: string;
+    promptHint?: string;
+  }): Promise<AmiTranscribeResponse> {
+    if (!AuthClient.hasSession()) {
+      throw new Error('Server audio transcription requires a signed-in account.');
+    }
+    return apiJson<AmiTranscribeResponse>('/api/ami/transcribe', {
+      method: 'POST',
+      body: JSON.stringify(params),
     });
   }
 }

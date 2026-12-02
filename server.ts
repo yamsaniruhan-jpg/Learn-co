@@ -18,6 +18,7 @@ import { analyticsRouter } from "./server/routes/analyticsRoutes";
 import studyRoomRoutes from "./server/routes/studyRoomRoutes";
 import { studyRoomHub } from "./server/services/studyRoomHub";
 import amiRoutes from "./server/routes/amiRoutes";
+import achieversRoutes from "./server/routes/achieversRoutes";
 import { amiLiveHub } from "./server/services/amiLiveHub";
 // Legacy CommonJS routers. Their folders are marked `"type": "commonjs"`, so
 // these default imports resolve in dev (ESM + tsx) and in the bundled CJS build.
@@ -129,6 +130,9 @@ export async function createApp() {
   app.post("/api/copilot/stream", largeUploadJsonParser);
   app.post("/api/ami/chat", largeUploadJsonParser);
   app.post("/api/ami/vision-file", largeUploadJsonParser);
+  app.post("/api/ami/transcribe", largeUploadJsonParser);
+  app.post("/api/achievers/form-check", largeUploadJsonParser);
+  app.post("/api/achievers/scan-textbook", largeUploadJsonParser);
   app.use((req, res, next) => {
     if (
       req.method === "POST" &&
@@ -136,7 +140,10 @@ export async function createApp() {
         req.path === "/api/copilot/chat" ||
         req.path === "/api/copilot/stream" ||
         req.path === "/api/ami/chat" ||
-        req.path === "/api/ami/vision-file")
+        req.path === "/api/ami/vision-file" ||
+        req.path === "/api/ami/transcribe" ||
+        req.path === "/api/achievers/form-check" ||
+        req.path === "/api/achievers/scan-textbook")
     ) {
       return next();
     }
@@ -243,6 +250,7 @@ export async function createApp() {
   app.use("/api/analytics", analyticsRouter);
   app.use("/api/study-rooms", studyRoomRoutes);
   app.use("/api/ami", amiRoutes);
+  app.use("/api/achievers", achieversRoutes);
 
   // Unknown API paths must return JSON, never the SPA shell.
   app.use("/api", (_req, res) => {

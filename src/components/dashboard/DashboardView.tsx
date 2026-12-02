@@ -30,6 +30,7 @@ import {
   Flame,
   CloudCheck,
   Layers,
+  Swords,
 } from 'lucide-react';
 import { UserProfile, ConceptMastery, QuestionAttempt, SubjectId } from '../../types';
 import { useAuth } from '../../context/AuthContext';
@@ -92,6 +93,7 @@ const DESTINATIONS: QuickDestination[] = [
   { id: 'planner', label: 'Plan', brief: 'Schedule', group: 'track', popular: true, icon: Calendar },
   { id: 'focus', label: 'Focus', brief: 'Timer', group: 'study', popular: true, icon: Clock },
   { id: 'mentor', label: 'Mentor', brief: 'Coach', group: 'track', popular: true, icon: Compass },
+  { id: 'achievers', label: 'Achievers', brief: 'RPG Hub', group: 'track', popular: true, icon: Swords },
   { id: 'leaderboard', label: 'Ranks', brief: 'Standings', group: 'track', popular: true, icon: Trophy },
   { id: 'simulations', label: 'Labs', brief: 'Science', group: 'ai', icon: FlaskConical },
   { id: 'study-rooms', label: 'Rooms', brief: 'Collab', group: 'study', icon: Users },
