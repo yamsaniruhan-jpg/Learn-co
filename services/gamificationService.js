@@ -5,10 +5,21 @@ const admin = require('../server/services/firebaseAdminCompat.cjs');
 // Bridge to the application's authoritative local store. Firestore is optional
 // infrastructure here; when it is unavailable the JSON store must still receive
 // every XP award so progress is never silently lost.
+const APP_DATABASE_KEY = Symbol.for('learnco.appDatabase');
 let appDatabase = null;
+function setAppDatabase(database) {
+  appDatabase = database || null;
+  if (database) globalThis[APP_DATABASE_KEY] = database;
+}
 function getAppDatabase() {
+  // Vitest and mixed ESM/CJS loaders may instantiate this module more than
+  // once. Share the injected authoritative Database through a process-global
+  // symbol so every route instance sees the same store.
+  appDatabase = appDatabase || globalThis[APP_DATABASE_KEY] || null;
   if (appDatabase) return appDatabase;
   try {
+    // The production server injects its authoritative Database instance. This
+    // fallback keeps plain-CommonJS consumers working when tsx/ts-node is active.
     // eslint-disable-next-line global-require
     appDatabase = require('../server/db').Database;
   } catch (err) {
@@ -298,39 +309,42 @@ async function checkBadges(uid, action, totalXP, gamData = {}) {
 /**
  * Get leaderboard (top users by XP)
  */
-async function getLeaderboard(timeframe = 'all', limit = 20) {
-  const firestore = getDb();
-  if (!firestore) {
-    const localDb = getAppDatabase();
-    if (!localDb) return [];
-    const users = localDb.getDb().users || {};
-    const entries = Object.values(users).map((user) => {
-      const gam = localDb.getGamification(user.id) || {};
-      const profile = localDb.getProfile(user.id) || {};
-      return {
-        rank: 0,
-        uid: user.id,
-        name: profile.displayName || profile.fullName || (user.email ? user.email.split('@')[0] : 'Scholar'),
-        picture: profile.avatarUrl || null,
-        xp: gam.xp || 0,
-        level: gam.level || getLevel(gam.xp || 0),
-        streak: gam.currentStreak || 0,
-      };
-    });
-    entries.sort((a, b) => b.xp - a.xp);
-    return entries.slice(0, limit).map((entry, index) => ({ ...entry, rank: index + 1 }));
+async function getLeaderboard(_timeframe = 'all', limit = 20) {
+  const localDb = getAppDatabase();
+  const safeLimit = Number.isFinite(Number(limit)) ? Math.min(100, Math.max(1, Math.floor(Number(limit)))) : 20;
+
+  // Keep this legacy endpoint consistent with /api/leaderboard. The local
+  // account/settings store is authoritative for identity and privacy; Firestore
+  // remains a mirror and must not bypass an explicit leaderboard opt-out.
+  if (localDb && typeof localDb.getLeaderboard === 'function') {
+    return localDb.getLeaderboard(undefined, 'all_time')
+      .filter((entry) => localDb.getSettings(entry.userId)?.privacy?.leaderboardVisibility !== false)
+      .slice(0, safeLimit)
+      .map((entry, index) => ({
+        rank: index + 1,
+        uid: entry.userId,
+        name: entry.displayName,
+        picture: entry.avatarUrl || null,
+        xp: entry.xp || 0,
+        level: entry.level || getLevel(entry.xp || 0),
+        streak: entry.streak || 0,
+      }));
   }
 
+  const firestore = getDb();
+  if (!firestore) return [];
+
   try {
-    const snap = await firestore.collection('users').limit(limit).get();
+    const snap = await firestore.collection('users').get();
     const leaderboard = [];
-    let rank = 1;
 
     for (const doc of snap.docs) {
       const userData = doc.data() || {};
+      const privacy = userData.privacy || userData.settings?.privacy;
+      if (privacy?.leaderboardVisibility === false) continue;
       const gam = userData.gamification || {};
       leaderboard.push({
-        rank: rank++,
+        rank: 0,
         uid: doc.id,
         name: userData.name || userData.displayName || 'Anonymous Scholar',
         picture: userData.picture || userData.avatarUrl || null,
@@ -341,11 +355,7 @@ async function getLeaderboard(timeframe = 'all', limit = 20) {
     }
 
     leaderboard.sort((a, b) => b.xp - a.xp);
-    leaderboard.forEach((item, idx) => {
-      item.rank = idx + 1;
-    });
-
-    return leaderboard;
+    return leaderboard.slice(0, safeLimit).map((item, idx) => ({ ...item, rank: idx + 1 }));
   } catch (err) {
     console.warn('Leaderboard fetch warning:', err.message);
     return [];
@@ -405,6 +415,7 @@ async function getProfile(uid) {
 }
 
 module.exports = {
+  setAppDatabase,
   awardXP,
   getLeaderboard,
   getProfile,

@@ -171,7 +171,7 @@ export class AchieversClient {
     reason?: string;
     xpReward?: number;
     goldReward?: number;
-  }): Promise<{ profile: AchieversProfileState; finalDamage: number }> {
+  }): Promise<{ profile: AchieversProfileState; finalDamage: number; xpGain?: number; goldGain?: number }> {
     if (!AuthClient.hasSession()) {
       const p = readGuestProfile();
       const boss = RPG_BOSSES.find((b) => b.id === p.currentBossId) || RPG_BOSSES[0];
@@ -186,11 +186,16 @@ export class AchieversClient {
       p.level = Math.max(1, Math.floor(p.xp / 250) + 1);
       return { profile: writeGuestProfile(p), finalDamage };
     }
-    const res = await apiJson<{ profile: AchieversProfileState; finalDamage: number }>('/api/achievers/boss-strike', {
+    const res = await apiJson<{
+      profile: AchieversProfileState;
+      finalDamage: number;
+      xpGain?: number;
+      goldGain?: number;
+    }>('/api/achievers/boss-strike', {
       method: 'POST',
       body: JSON.stringify(payload),
     });
-    return { profile: res.profile, finalDamage: res.finalDamage };
+    return { profile: res.profile, finalDamage: res.finalDamage, xpGain: res.xpGain, goldGain: res.goldGain };
   }
 
   static async buyShopItem(itemId: string): Promise<AchieversProfileState> {
@@ -384,7 +389,10 @@ export class AchieversClient {
     return res.profile;
   }
 
-  static async completeCodingLesson(lessonId: string): Promise<AchieversProfileState> {
+  static async completeCodingLesson(
+    lessonId: string,
+    checkpointIndex?: number
+  ): Promise<AchieversProfileState> {
     if (!AuthClient.hasSession()) {
       const p = readGuestProfile();
       if (!p.completedCodingLessons.includes(lessonId)) {
@@ -397,7 +405,7 @@ export class AchieversClient {
     }
     const res = await apiJson<{ profile: AchieversProfileState }>('/api/achievers/coding-lesson', {
       method: 'POST',
-      body: JSON.stringify({ lessonId }),
+      body: JSON.stringify({ lessonId, checkpointIndex }),
     });
     return res.profile;
   }
@@ -647,9 +655,24 @@ export class AchieversClient {
 
   static async generateCustomTest(payload: { topic: string; difficulty?: string }) {
     this.ensureSignedInForAi();
-    return apiJson<{ questions: any[] }>('/api/achievers/custom-test', {
+    return apiJson<{ testId: string; questions: any[] }>('/api/achievers/custom-test', {
       method: 'POST',
       body: JSON.stringify(payload),
+    });
+  }
+
+  static async submitCustomTest(testId: string, answers: Record<string, number>) {
+    this.ensureSignedInForAi();
+    return apiJson<{
+      profile: AchieversProfileState;
+      score: number;
+      total: number;
+      finalDamage: number;
+      xpGain: number;
+      goldGain: number;
+    }>('/api/achievers/custom-test/submit', {
+      method: 'POST',
+      body: JSON.stringify({ testId, answers }),
     });
   }
 

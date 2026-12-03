@@ -368,7 +368,7 @@ export const CodingAndGraphsTab: React.FC<CodingAndGraphsTabProps> = ({
             {/* Output / Sandboxed Preview */}
             <div className="lg:col-span-5 p-5 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-3">
               <h4 className="text-sm font-black text-[#191536] dark:text-[#FFFFFF]">
-                {lang === 'HTML' || lang === 'CSS' ? 'Sandboxed Live Browser Preview' : 'Execution Console Output'}
+                {lang === 'HTML' || lang === 'CSS' ? 'Sandboxed Live Browser Preview' : 'Execution Console (AI-simulated where labelled)'}
               </h4>
 
               {lang === 'HTML' || lang === 'CSS' ? (
@@ -381,7 +381,7 @@ export const CodingAndGraphsTab: React.FC<CodingAndGraphsTabProps> = ({
               ) : (
                 <div className="space-y-3">
                   <pre className="p-4 rounded-xl bg-[#09090B] text-[#CCFF00] border-2 border-[#2C2C38] font-mono text-xs min-h-[220px] whitespace-pre-wrap overflow-auto">
-                    {stdout || 'Click Run to execute code in the sandbox...'}
+                    {stdout || 'Run code to see output. Server-side execution may be unavailable while the isolated runtime is being deployed.'}
                   </pre>
                   {stderr && (
                     <pre className="p-3 rounded-xl bg-[#361116] text-[#FCA5A5] border-2 border-[#E53935] font-mono text-xs whitespace-pre-wrap overflow-auto">
@@ -467,7 +467,7 @@ export const CodingAndGraphsTab: React.FC<CodingAndGraphsTabProps> = ({
                         type="button"
                         disabled={pick !== lesson.correctOptionIndex}
                         onClick={async () => {
-                          const updated = await AchieversClient.completeCodingLesson(lesson.id);
+                          const updated = await AchieversClient.completeCodingLesson(lesson.id, pick);
                           onProfileUpdate(updated);
                         }}
                         className="w-full min-h-[36px] mt-1 px-3 py-1 rounded-lg bg-[#00B8A9] text-white text-xs font-black cursor-pointer disabled:opacity-50"

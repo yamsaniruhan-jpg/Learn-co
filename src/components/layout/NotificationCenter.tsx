@@ -13,6 +13,7 @@ import { NotificationItem } from '../../types';
 import { Button } from '../ui/Button';
 import { SEED_NOTIFICATIONS } from '../../data/seedData';
 import { FormattedMathText } from '../common/FormattedMathText';
+import { useDialogA11y } from '../../hooks/useDialogA11y';
 
 interface NotificationCenterProps {
   isOpen: boolean;
@@ -31,6 +32,9 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
   onSelectNotification,
   onNavigate,
 }) => {
+  const titleId = React.useId();
+  const drawerRef = useDialogA11y(isOpen, onClose);
+
   if (!isOpen) return null;
 
   const unreadCount = notifications.filter((n) => !n.isRead).length;
@@ -63,13 +67,23 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
       {/* 100% Solid Opaque Backdrop */}
-      <div
-        className="fixed inset-0 bg-[#16132A] dark:bg-[#050507]"
+      <button
+        type="button"
+        className="fixed inset-0 bg-[#16132A] dark:bg-[#050507] cursor-default"
         onClick={onClose}
+        aria-label="Close notifications"
+        tabIndex={-1}
       />
 
       {/* Drawer Container: Bold Solid Opaque Surface */}
-      <div className="relative w-full max-w-sm sm:max-w-md bg-[#FFFFFF] dark:bg-[#111114] border-l-2 border-[#2D2A4A] dark:border-[#3A3A4A] shadow-[-8px_0_0_#0B0914] dark:shadow-[-8px_0_0_#000000] h-full flex flex-col z-10 animate-in slide-in-from-right duration-200">
+      <div
+        ref={drawerRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+        className="relative w-full max-w-sm sm:max-w-md bg-[#FFFFFF] dark:bg-[#111114] border-l-2 border-[#2D2A4A] dark:border-[#3A3A4A] shadow-[-8px_0_0_#0B0914] dark:shadow-[-8px_0_0_#000000] h-full flex flex-col z-10 animate-in slide-in-from-right duration-200"
+      >
         {/* Header */}
         <div className="p-5 border-b-2 border-[#EAE5FC] dark:border-[#24242E] flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -77,7 +91,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
               <Bell className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base font-black text-[#191536] dark:text-[#FFFFFF] flex items-center gap-2 font-display">
+              <h2 id={titleId} className="text-base font-black text-[#191536] dark:text-[#FFFFFF] flex items-center gap-2 font-display">
                 Notifications
                 {unreadCount > 0 && (
                   <span className="px-2 py-0.5 text-xs bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B] rounded-md font-black">
@@ -116,17 +130,18 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
         </div>
 
         {/* Notification List */}
-        <div className="flex-1 overflow-y-auto p-3 sm:p-4 space-y-2.5">
+        <div className="flex-1 overflow-y-auto overscroll-contain p-3 sm:p-4 space-y-2.5">
           {notifications.length === 0 ? (
             <div className="py-16 text-center text-[#48436E] dark:text-[#B8B8C6] text-xs font-semibold">
               No notifications at this moment. You're all caught up!
             </div>
           ) : (
             notifications.map((item) => (
-              <div
+              <button
                 key={item.id}
+                type="button"
                 onClick={() => handleNotificationClick(item)}
-                className={`p-3.5 rounded-xl border-2 transition-all cursor-pointer ${
+                className={`w-full text-left p-3.5 rounded-xl border-2 transition-all cursor-pointer ${
                   item.isRead
                     ? 'bg-[#F3F0FF] dark:bg-[#18181F] border-[#D8D0F5] dark:border-[#24242E]'
                     : 'bg-[#FFFFFF] dark:bg-[#111114] border-[#6C5CE7] dark:border-[#CCFF00] shadow-[0_2px_0_#D8D0F5] dark:shadow-[0_2px_0_#1D1D24]'
@@ -157,7 +172,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
                     </span>
                   </div>
                 </div>
-              </div>
+              </button>
             ))
           )}
         </div>

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import {
   Search,
   BookOpen,
@@ -17,7 +17,9 @@ import {
   BrainCircuit,
   Clock,
   ShoppingBag,
+  X,
 } from 'lucide-react';
+import { useDialogA11y } from '../../hooks/useDialogA11y';
 
 interface GlobalSearchModalProps {
   isOpen: boolean;
@@ -197,17 +199,34 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
 }) => {
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const listboxId = React.useId();
+  const resultsStatusId = React.useId();
+  const dialogRef = useDialogA11y(isOpen, onClose);
 
-  const filteredItems = SEARCH_ITEMS.filter(
-    (item) =>
-      item.title.toLowerCase().includes(query.toLowerCase()) ||
-      item.detail?.toLowerCase().includes(query.toLowerCase()) ||
-      item.category.toLowerCase().includes(query.toLowerCase())
-  );
+  const filteredItems = useMemo(() => {
+    const normalized = query.trim().toLowerCase();
+    if (!normalized) return SEARCH_ITEMS;
+    return SEARCH_ITEMS.filter(
+      (item) =>
+        item.title.toLowerCase().includes(normalized) ||
+        item.detail?.toLowerCase().includes(normalized) ||
+        item.category.toLowerCase().includes(normalized)
+    );
+  }, [query]);
 
   useEffect(() => {
     setSelectedIndex(0);
   }, [query]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const selected = filteredItems[selectedIndex];
+    if (!selected) return;
+    const option = document.getElementById(`${listboxId}-${selected.id}`);
+    if (option && typeof option.scrollIntoView === 'function') {
+      option.scrollIntoView({ block: 'nearest' });
+    }
+  }, [isOpen, listboxId, filteredItems, selectedIndex]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -223,8 +242,6 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
         e.preventDefault();
         const selected = filteredItems[selectedIndex];
         onNavigate(selected.tabId, selected.context);
-        onClose();
-      } else if (e.key === 'Escape') {
         onClose();
       }
     };
@@ -244,13 +261,28 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
       />
 
       {/* Palette Container */}
-      <div className="relative w-full max-w-xl bg-[#FFFFFF] dark:bg-[#111114] rounded-2xl border-2 border-[#2D2A4A] dark:border-[#3A3A4A] shadow-[0_8px_0_#0B0914] dark:shadow-[0_8px_0_#000000] overflow-hidden z-10 animate-in fade-in zoom-in-95 duration-150">
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Search LearnCo"
+        tabIndex={-1}
+        className="relative w-full max-w-xl bg-[#FFFFFF] dark:bg-[#111114] rounded-2xl border-2 border-[#2D2A4A] dark:border-[#3A3A4A] shadow-[0_8px_0_#0B0914] dark:shadow-[0_8px_0_#000000] overflow-hidden z-10 animate-in fade-in zoom-in-95 duration-150"
+      >
         {/* Search Input Bar */}
         <div className="flex items-center px-4 py-3.5 border-b-2 border-[#EAE5FC] dark:border-[#24242E] gap-3">
           <Search className="w-5 h-5 text-[#48436E] dark:text-[#B8B8C6] shrink-0" />
           <input
             autoFocus
             type="text"
+            role="combobox"
+            aria-expanded="true"
+            aria-controls={listboxId}
+            aria-describedby={resultsStatusId}
+            aria-activedescendant={
+              filteredItems[selectedIndex] ? `${listboxId}-${filteredItems[selectedIndex].id}` : undefined
+            }
+            aria-label="Search STEM tracks, practice ladders, AI tools, or study planner"
             placeholder="Search STEM tracks, practice ladders, AI tools, or study planner... (⌘K)"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -259,10 +291,26 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
           <kbd className="hidden sm:inline-block px-2.5 py-1 text-[10px] font-mono font-extrabold text-[#48436E] dark:text-[#B8B8C6] bg-[#EAE5FC] dark:bg-[#18181F] rounded-lg border-2 border-[#C8BFEB] dark:border-[#2C2C38]">
             ESC
           </kbd>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close search"
+            className="sm:hidden min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-[#48436E] dark:text-[#B8B8C6] hover:bg-[#EAE5FC] dark:hover:bg-[#18181F] cursor-pointer"
+          >
+            <X className="w-4.5 h-4.5" />
+          </button>
         </div>
 
         {/* Results List */}
-        <div className="max-h-80 overflow-y-auto p-2 divide-y-2 divide-[#F3F0FF] dark:divide-[#1D1D26]">
+        <p id={resultsStatusId} role="status" aria-live="polite" className="sr-only">
+          {filteredItems.length} result{filteredItems.length === 1 ? '' : 's'} available
+        </p>
+        <div
+          id={listboxId}
+          role="listbox"
+          aria-label="Search results"
+          className="max-h-80 overflow-y-auto p-2 divide-y-2 divide-[#F3F0FF] dark:divide-[#1D1D26]"
+        >
           {filteredItems.length === 0 ? (
             <div className="py-8 text-center text-xs font-semibold text-[#48436E] dark:text-[#B8B8C6]">
               No matching modules or concepts found for "{query}".
@@ -271,41 +319,46 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
             filteredItems.map((item, idx) => {
               const isSelected = idx === selectedIndex;
               return (
-                <div
+                <button
                   key={item.id}
+                  id={`${listboxId}-${item.id}`}
+                  type="button"
+                  role="option"
+                  aria-selected={isSelected}
+                  tabIndex={-1}
                   onClick={() => {
                     onNavigate(item.tabId, item.context);
                     onClose();
                   }}
                   onMouseEnter={() => setSelectedIndex(idx)}
-                  className={`flex items-center justify-between p-2.5 rounded-xl cursor-pointer transition-colors ${
+                  className={`w-full flex items-center justify-between p-2.5 rounded-xl text-left cursor-pointer transition-colors ${
                     isSelected
                       ? 'bg-[#ECE8FF] dark:bg-[#1E193A] text-[#191536] dark:text-[#FFFFFF]'
                       : 'hover:bg-[#F3F0FF] dark:hover:bg-[#18181F] text-[#191536] dark:text-[#FFFFFF]'
                   }`}
                 >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="p-2 rounded-lg bg-[#FFFFFF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] shrink-0">
+                  <span className="flex items-center gap-3 min-w-0">
+                    <span className="p-2 rounded-lg bg-[#FFFFFF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] shrink-0">
                       {item.icon}
-                    </div>
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2">
-                        <p className="text-xs sm:text-sm font-extrabold truncate">{item.title}</p>
+                    </span>
+                    <span className="min-w-0">
+                      <span className="flex items-center gap-2">
+                        <span className="text-xs sm:text-sm font-extrabold truncate">{item.title}</span>
                         <span className="text-[10px] px-2 py-0.5 rounded-md font-extrabold bg-[#EAE5FC] dark:bg-[#24242E] text-[#48436E] dark:text-[#B8B8C6]">
                           {item.category}
                         </span>
-                      </div>
+                      </span>
                       {item.detail && (
-                        <p className="text-[11px] font-medium text-[#48436E] dark:text-[#B8B8C6] truncate mt-0.5">
+                        <span className="block text-[11px] font-medium text-[#48436E] dark:text-[#B8B8C6] truncate mt-0.5">
                           {item.detail}
-                        </p>
+                        </span>
                       )}
-                    </div>
-                  </div>
+                    </span>
+                  </span>
                   {isSelected && (
                     <ArrowRight className="w-4 h-4 text-[#6C5CE7] dark:text-[#CCFF00] shrink-0 ml-2" />
                   )}
-                </div>
+                </button>
               );
             })
           )}

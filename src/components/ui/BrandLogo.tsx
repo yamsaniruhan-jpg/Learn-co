@@ -4,12 +4,14 @@ interface BrandLogoProps {
   size?: 'sm' | 'md' | 'lg' | 'xl';
   showWordmark?: boolean;
   className?: string;
+  wordmarkClassName?: string;
 }
 
 export const BrandLogo: React.FC<BrandLogoProps> = ({
   size = 'md',
   showWordmark = true,
   className = '',
+  wordmarkClassName = '',
 }) => {
   const iconSizes = {
     sm: 'w-7 h-7 rounded-lg',

@@ -114,14 +114,14 @@ describe('Achievers RPG, Labs & Arena Integration', () => {
     expect(raidRes.status).toBe(200);
     expect(raidRes.body.globalState.raid.currentHp).toBeLessThan(initRes.body.globalState.raid.currentHp);
 
-    // 9. Isolated JS sandbox execution
+    // 9. Server-side JS execution is disabled as P0 containment
     const jsRes = await request(app)
       .post('/api/achievers/code-run')
       .set('Authorization', `Bearer ${token}`)
       .send({ language: 'JavaScript', code: 'console.log(6 * 7);' });
-    expect(jsRes.status).toBe(200);
-    expect(jsRes.body.stdout).toContain('42');
-    expect(jsRes.body.exitCode).toBe(0);
+    expect(jsRes.status).toBe(503);
+    expect(jsRes.body.code).toBe('CODE_EXECUTION_DISABLED');
+    expect(jsRes.body.stdout).toBeUndefined();
   });
 
   it('evaluates chemical reactions cleanly across 35 reagents', () => {

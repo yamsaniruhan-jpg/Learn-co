@@ -45,11 +45,12 @@ function getDb() {
 }
 
 /**
- * Update lesson progress
+ * Update lesson progress. Returns false when no durable store is available so
+ * callers never acknowledge a write that was silently discarded.
  */
 async function updateProgress(uid, courseId, lessonId, data = {}) {
   const firestore = getDb();
-  if (!firestore) return;
+  if (!firestore) return false;
 
   const progressRef = firestore.collection('users').doc(uid).collection('progress').doc(courseId);
 
@@ -70,6 +71,7 @@ async function updateProgress(uid, courseId, lessonId, data = {}) {
 
   // Update streak
   await updateStreak(uid);
+  return true;
 }
 
 /**
@@ -188,12 +190,12 @@ async function getDueCards(uid, limit = 10) {
  */
 async function reviewCard(uid, cardId, quality) {
   const firestore = getDb();
-  if (!firestore) return;
+  if (!firestore) return 'unavailable';
 
   // quality: 0-5 (0=complete failure, 5=perfect)
   const cardRef = firestore.collection('users').doc(uid).collection('spacedRepetition').doc(cardId);
   const cardDoc = await cardRef.get();
-  if (!cardDoc.exists) return;
+  if (!cardDoc.exists) return 'not_found';
 
   const card = cardDoc.data() || {};
   let easeFactor = typeof card.easeFactor === 'number' ? card.easeFactor : 2.5;
@@ -222,6 +224,7 @@ async function reviewCard(uid, cardId, quality) {
     nextReview: admin.firestore.Timestamp.fromDate(nextReview),
     lastReviewed: admin.firestore.FieldValue.serverTimestamp(),
   });
+  return 'ok';
 }
 
 /**

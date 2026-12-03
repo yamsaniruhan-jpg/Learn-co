@@ -10,6 +10,10 @@ const dir = mkdtempSync(join(tmpdir(), 'learnco-public-routes-'));
 const app = express();
 beforeAll(() => {
   writeFileSync(join(dir, 'index.html'), '<h1>App shell</h1>');
+  writeFileSync(join(dir, 'server.cjs'), 'SECRET_SERVER_BUNDLE');
+  writeFileSync(join(dir, 'server.cjs.map'), '{"sourcesContent":["SECRET_SOURCE"]}');
+  writeFileSync(join(dir, '.learnco_db.json'), '{"users":{}}');
+  writeFileSync(join(dir, 'runtime.map'), '{"version":3}');
   for (const file of ['404.html', 'robots.txt', 'sitemap.xml']) copyFileSync(join(process.cwd(), 'public', file), join(dir, file));
   mountProductionStatic(app, dir);
 });
@@ -35,6 +39,26 @@ describe('public production routes', () => {
     expect(result.status).toBe(404);
     expect(result.text).toContain('Page not found');
     expect(result.text).not.toContain('App shell');
+  });
+  it('never serves server bundles, source maps, or runtime data files', async () => {
+    for (const path of [
+      '/server.cjs',
+      '/server.cjs.map',
+      '/.learnco_db.json',
+      '/.learnco_db.json.tmp',
+      '/runtime.map',
+      // Express leaves req.path encoded while express.static decodes it,
+      // so encoded variants must be denied too.
+      '/server%2ecjs',
+      '/%2eserver.cjs',
+      '/%2elearnco_db.json',
+      '/nested%2fserver.cjs',
+      '/SERVER.CJS',
+    ]) {
+      const result = await request(app).get(path);
+      expect(result.status, path).toBe(404);
+      expect(result.text).not.toContain('SECRET');
+    }
   });
   it('returns 404 for missing assets and direct 404 requests', async () => {
     expect((await request(app).get('/assets/missing.js').set('Accept', 'application/javascript')).status).toBe(404);

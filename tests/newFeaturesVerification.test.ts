@@ -141,7 +141,9 @@ describe('Public & Private Study Rooms authentication & redaction', () => {
       .send({ title: 'Locked Room', topic: 'Quantum', visibility: 'private', password: '12' });
     expect(badCreate.status).toBe(400);
 
-    const createRes = await request(app)
+    const hostAgent = request.agent(app);
+    const outsiderAgent = request.agent(app);
+    const createRes = await hostAgent
       .post('/api/study-rooms')
       .send({
         title: 'Olympiad Geometry Sprint',
@@ -160,8 +162,9 @@ describe('Public & Private Study Rooms authentication & redaction', () => {
 
     const roomId = createRes.body.room.id;
 
-    // Non-member listing redacts sensitive private fields
-    const listRes = await request(app).get('/api/study-rooms?peerId=outsider-peer');
+    // Non-member listing redacts sensitive private fields. Even if the caller
+    // supplies a peer id, the server uses its own signed guest actor.
+    const listRes = await outsiderAgent.get('/api/study-rooms');
     expect(listRes.status).toBe(200);
     const listedPrivate = listRes.body.rooms.find((r: any) => r.id === roomId);
     expect(listedPrivate).toBeTruthy();
@@ -169,31 +172,32 @@ describe('Public & Private Study Rooms authentication & redaction', () => {
     expect(listedPrivate.messages).toEqual([]);
 
     // Direct GET without authorization returns 403 PRIVATE_ROOM_LOCKED
-    const lockedGet = await request(app).get(`/api/study-rooms/${roomId}?peerId=outsider-peer`);
+    const lockedGet = await outsiderAgent.get(`/api/study-rooms/${roomId}`);
     expect(lockedGet.status).toBe(403);
     expect(lockedGet.body.code).toBe('PRIVATE_ROOM_LOCKED');
 
     // Wrong password rejected
-    const wrongJoin = await request(app).post('/api/study-rooms/join-private').send({
+    const wrongJoin = await outsiderAgent.post('/api/study-rooms/join-private').send({
       roomCode: 'LC-GEO99',
       password: 'wrong-password',
-      peerId: 'outsider-peer',
+      peerId: 'host-peer-1',
       displayName: 'Guest Scholar',
     });
     expect(wrongJoin.status).toBe(403);
 
-    // Correct roomCode + password unlocks and returns accessTicket
-    const goodJoin = await request(app).post('/api/study-rooms/join-private').send({
+    // Correct roomCode + password unlocks and returns accessTicket bound to
+    // the caller's server-issued guest actor, not a caller-supplied peerId.
+    const goodJoin = await outsiderAgent.post('/api/study-rooms/join-private').send({
       roomCode: 'LC-GEO99',
       password: 'gauss-proof-42',
-      peerId: 'outsider-peer',
+      peerId: 'host-peer-1',
       displayName: 'Guest Scholar',
     });
     expect(goodJoin.status).toBe(200);
     expect(goodJoin.body.accessTicket).toBeTruthy();
 
-    const unlockedGet = await request(app)
-      .get(`/api/study-rooms/${roomId}?peerId=outsider-peer&ticket=${encodeURIComponent(goodJoin.body.accessTicket)}`);
+    const unlockedGet = await outsiderAgent
+      .get(`/api/study-rooms/${roomId}?ticket=${encodeURIComponent(goodJoin.body.accessTicket)}`);
     expect(unlockedGet.status).toBe(200);
     expect(unlockedGet.body.room.roomCode).toBe('LC-GEO99');
   });

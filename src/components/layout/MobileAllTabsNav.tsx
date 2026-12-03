@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Menu,
   X,
@@ -10,16 +10,12 @@ import {
   BookOpen,
   Target,
   Bot,
-  Calendar,
-  Clock,
-  Compass,
-  Trophy,
-  Swords,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { PWAInstallButton } from '../pwa/PWAInstallButton';
 import { OfflineStorageManager } from '../../utils/offlineStorage';
 import { ALL_APP_FEATURES, CATEGORY_ORDER, groupNavFeatures, NavFeature } from '../../utils/navigationFeatures';
+import { useDialogA11y } from '../../hooks/useDialogA11y';
 
 export type { NavFeature };
 export { ALL_APP_FEATURES, CATEGORY_ORDER, groupNavFeatures };
@@ -40,23 +36,28 @@ export const MobileAllTabsNav: React.FC<MobileAllTabsNavProps> = ({
   const [mobileSyncing, setMobileSyncing] = useState(false);
   const [mobilePackStatus, setMobilePackStatus] = useState<string | null>(null);
   const isAdmin = user?.role === 'admin' || profile?.role === 'admin';
+  const drawerTitleId = React.useId();
+  const drawerDescriptionId = React.useId();
+  const drawerRef = useDialogA11y(isOpenAllDrawer, () => setIsOpenAllDrawer(false));
+  const activeQuickTabRef = useRef<HTMLButtonElement>(null);
 
   const visibleFeatures = ALL_APP_FEATURES.filter((feat) => feat.id !== 'admin' || isAdmin);
   const groupedFeatures = groupNavFeatures(visibleFeatures);
 
+  // Keep the bottom bar scannable on small screens. The complete catalogue
+  // remains one tap away in the grouped drawer.
   const primaryBottomTabs = [
     { id: 'dashboard', shortLabel: 'Home', icon: LayoutDashboard },
     { id: 'learn', shortLabel: 'Learn', icon: BookOpen },
     { id: 'practice', shortLabel: 'Practice', icon: Target },
     { id: 'copilot', shortLabel: 'Doubts', icon: Bot },
-    { id: 'ami', shortLabel: 'AMI AI', icon: Sparkles },
-    { id: 'create', shortLabel: 'Create', icon: Sparkles },
-    { id: 'planner', shortLabel: 'Plan', icon: Calendar },
-    { id: 'focus', shortLabel: 'Focus', icon: Clock },
-    { id: 'mentor', shortLabel: 'Mentor', icon: Compass },
-    { id: 'achievers', shortLabel: 'Achievers', icon: Swords },
-    { id: 'leaderboard', shortLabel: 'Ranks', icon: Trophy },
   ];
+
+  useEffect(() => {
+    if (typeof activeQuickTabRef.current?.scrollIntoView === 'function') {
+      activeQuickTabRef.current.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+    }
+  }, [activeTab]);
 
   const handleSelect = (tabId: string) => {
     setActiveTab(tabId);
@@ -65,10 +66,11 @@ export const MobileAllTabsNav: React.FC<MobileAllTabsNavProps> = ({
 
   return (
     <>
-      {/* Mobile Bottom Tab Bar (clean active indicator + 44px+ tap targets) */}
+      {/* Mobile quick navigation: the active destination stays visible, and the
+          full catalogue is available from the labelled drawer. */}
       <nav
         aria-label="Mobile feature navigation"
-        className="md:hidden border-t-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#FFFFFF] dark:bg-[#111114] px-2 pt-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom,0px))] flex items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sticky bottom-0 z-40"
+        className="md:hidden grid grid-cols-5 items-stretch gap-1 border-t-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#FFFFFF] dark:bg-[#111114] px-1.5 pt-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom,0px))] sticky bottom-0 z-40"
       >
         {primaryBottomTabs.map((item) => {
           const Icon = item.icon;
@@ -76,10 +78,11 @@ export const MobileAllTabsNav: React.FC<MobileAllTabsNavProps> = ({
           return (
             <button
               key={item.id}
+              ref={isActive ? activeQuickTabRef : undefined}
               type="button"
               onClick={() => handleSelect(item.id)}
               aria-current={isActive ? 'page' : undefined}
-              className={`relative flex shrink-0 min-w-[56px] min-h-[46px] flex-col items-center justify-center py-1 px-2 rounded-lg text-[10px] tracking-tight border-2 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#6C5CE7] dark:focus-visible:outline-[#CCFF00] ${
+              className={`relative flex min-w-0 min-h-[48px] flex-col items-center justify-center py-1 px-1 rounded-lg text-[10px] tracking-tight border-2 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#6C5CE7] dark:focus-visible:outline-[#CCFF00] ${
                 isActive
                   ? 'bg-[#EAE5FC] dark:bg-[#18181F] text-[#6C5CE7] dark:text-[#CCFF00] font-black border-[#6C5CE7] dark:border-[#CCFF00]'
                   : 'border-transparent font-bold text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#FFFFFF]'
@@ -101,7 +104,8 @@ export const MobileAllTabsNav: React.FC<MobileAllTabsNavProps> = ({
           type="button"
           onClick={() => setIsOpenAllDrawer(true)}
           aria-expanded={isOpenAllDrawer}
-          className={`flex shrink-0 min-w-[56px] min-h-[46px] flex-col items-center justify-center py-1 px-2 rounded-lg text-[10px] tracking-tight font-bold border-2 transition-colors cursor-pointer ${
+          aria-haspopup="dialog"
+          className={`flex min-w-0 min-h-[48px] flex-col items-center justify-center py-1 px-1 rounded-lg text-[10px] tracking-tight font-bold border-2 transition-colors cursor-pointer ${
             isOpenAllDrawer
               ? 'bg-[#EAE5FC] dark:bg-[#18181F] border-[#6C5CE7] dark:border-[#CCFF00] text-[#6C5CE7] dark:text-[#CCFF00] font-black'
               : 'border-transparent text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#FFFFFF]'
@@ -112,27 +116,37 @@ export const MobileAllTabsNav: React.FC<MobileAllTabsNavProps> = ({
         </button>
       </nav>
 
-      {/* Full Mobile Navigation Drawer Modal */}
+      {/* Full mobile navigation drawer */}
       {isOpenAllDrawer && (
-        <div className="fixed inset-0 z-50 md:hidden flex flex-col bg-[#16132A] dark:bg-[#050507] animate-in fade-in duration-200">
-          <div
-            className="flex-1"
+        <div className="fixed inset-0 z-50 md:hidden flex flex-col justify-end">
+          <button
+            type="button"
+            className="absolute inset-0 bg-[#16132A] dark:bg-[#050507] cursor-default"
             onClick={() => setIsOpenAllDrawer(false)}
-            aria-label="Close modal overlay"
+            aria-label="Close navigation drawer"
+            tabIndex={-1}
           />
 
-          <div className="bg-[#FFFFFF] dark:bg-[#111114] rounded-t-2xl border-t-2 border-[#2D2A4A] dark:border-[#3A3A4A] max-h-[85vh] flex flex-col overflow-hidden animate-in slide-in-from-bottom duration-200">
+          <div
+            ref={drawerRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={drawerTitleId}
+            aria-describedby={drawerDescriptionId}
+            tabIndex={-1}
+            className="relative z-10 bg-[#FFFFFF] dark:bg-[#111114] rounded-t-2xl border-t-2 border-[#2D2A4A] dark:border-[#3A3A4A] max-h-[85vh] flex flex-col overflow-hidden animate-in slide-in-from-bottom duration-200"
+          >
             {/* Grab Handle Affordance */}
             <div className="w-10 h-1 bg-[#C8BFEB] dark:bg-[#2C2C38] rounded-sm mx-auto mt-2.5" aria-hidden="true" />
 
             {/* Drawer Header */}
             <div className="p-4 sm:p-5 border-b-2 border-[#EAE5FC] dark:border-[#24242E] flex items-center justify-between gap-2">
               <div className="min-w-0">
-                <h3 className="text-base font-black text-[#191536] dark:text-[#FFFFFF] font-display flex items-center gap-2">
+                <h2 id={drawerTitleId} className="text-base font-black text-[#191536] dark:text-[#FFFFFF] font-display flex items-center gap-2">
                   <Menu className="w-5 h-5 text-[#6C5CE7] dark:text-[#CCFF00] shrink-0" />
                   <span className="truncate">All LearnCo Tabs &amp; Features</span>
-                </h3>
-                <p className="text-xs text-[#48436E] dark:text-[#B8B8C6] font-medium truncate">
+                </h2>
+                <p id={drawerDescriptionId} className="text-xs text-[#48436E] dark:text-[#B8B8C6] font-medium truncate">
                   Switch instantly to any area of the STEM platform
                 </p>
               </div>
@@ -181,7 +195,7 @@ export const MobileAllTabsNav: React.FC<MobileAllTabsNavProps> = ({
             </div>
 
             {/* Feature sections retain the role-filtered list. */}
-            <div className="p-4 overflow-y-auto space-y-5">
+            <div className="p-4 overflow-y-auto space-y-5 overscroll-contain">
               {groupedFeatures.map(({ category, features }) => (
                 <section key={category}>
                   <h3 className="px-1 mb-2 micro text-[#48436E] dark:text-[#B8B8C6] flex items-center justify-between">
@@ -189,59 +203,60 @@ export const MobileAllTabsNav: React.FC<MobileAllTabsNavProps> = ({
                     <span className="tabular-nums text-[#6C5CE7] dark:text-[#CCFF00]">{features.length}</span>
                   </h3>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {features.map((feat) => {
-                  const Icon = feat.icon;
-                  const isActive = activeTab === feat.id;
-                  return (
-                    <button
-                      key={`drawer-${feat.id}`}
-                      onClick={() => handleSelect(feat.id)}
-                      className={`min-h-[44px] flex items-start gap-3 p-3 rounded-xl text-left border-2 transition-colors cursor-pointer ${
-                        isActive
-                          ? 'bg-[#ECE8FF] dark:bg-[#1E193A] border-[#6C5CE7] dark:border-[#CCFF00]'
-                          : 'bg-[#F3F0FF] dark:bg-[#0E0E12] hover:bg-[#EAE5FC] dark:hover:bg-[#18181F] border-[#C8BFEB] dark:border-[#2C2C38]'
-                      }`}
-                    >
-                      <div
-                        className={`p-2 rounded-lg shrink-0 border-2 ${
-                          isActive
-                            ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] border-[#4737C9] dark:border-[#99BF00] text-white dark:text-[#09090B]'
-                            : 'bg-[#FFFFFF] dark:bg-[#18181F] text-[#191536] dark:text-[#FFFFFF] border-[#C8BFEB] dark:border-[#2C2C38]'
-                        }`}
-                      >
-                        <Icon className="w-4 h-4" />
-                      </div>
-
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center justify-between gap-1">
-                          <span
-                            className={`text-sm font-extrabold truncate ${
+                    {features.map((feat) => {
+                      const Icon = feat.icon;
+                      const isActive = activeTab === feat.id;
+                      return (
+                        <button
+                          key={`drawer-${feat.id}`}
+                          type="button"
+                          onClick={() => handleSelect(feat.id)}
+                          aria-current={isActive ? 'page' : undefined}
+                          className={`min-h-[52px] p-2.5 rounded-xl border-2 text-left flex items-start gap-2.5 transition-colors cursor-pointer ${
+                            isActive
+                              ? 'border-[#6C5CE7] dark:border-[#CCFF00] bg-[#ECE8FF] dark:bg-[#26204A]'
+                              : 'border-[#C8BFEB] dark:border-[#2C2C38] bg-[#FFFFFF] dark:bg-[#18181F] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00]'
+                          }`}
+                        >
+                          <div
+                            className={`w-8 h-8 rounded-lg border border-[#C8BFEB] dark:border-[#2C2C38] flex items-center justify-center shrink-0 ${
                               isActive
-                                ? 'text-[#6C5CE7] dark:text-[#CCFF00]'
-                                : 'text-[#191536] dark:text-[#FFFFFF]'
+                                ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B]'
+                                : 'bg-[#F7F5FF] dark:bg-[#18181F] text-[#6C5CE7] dark:text-[#CCFF00]'
                             }`}
                           >
-                            {feat.label}
-                          </span>
-                          <span className="text-[10px] font-mono font-bold text-[#48436E] dark:text-[#B8B8C6] shrink-0">
-                            {feat.category}
-                          </span>
-                        </div>
-                        <p className="text-xs font-medium text-[#48436E] dark:text-[#B8B8C6] line-clamp-1 mt-0.5">
-                          {feat.description}
-                        </p>
-                      </div>
+                            <Icon className="w-4 h-4" />
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center justify-between gap-1">
+                              <span
+                                className={`text-xs font-black truncate ${
+                                  isActive
+                                    ? 'text-[#6C5CE7] dark:text-[#CCFF00]'
+                                    : 'text-[#191536] dark:text-[#FFFFFF]'
+                                }`}
+                              >
+                                {feat.label}
+                              </span>
+                              <span className="text-[10px] font-mono font-bold text-[#48436E] dark:text-[#B8B8C6] shrink-0">
+                                {feat.category}
+                              </span>
+                            </div>
+                            <p className="text-xs font-medium text-[#48436E] dark:text-[#B8B8C6] line-clamp-1 mt-0.5">
+                              {feat.description}
+                            </p>
+                          </div>
 
-                      <ChevronRight
-                        className={`w-4 h-4 shrink-0 mt-2 ${
-                          isActive
-                            ? 'text-[#6C5CE7] dark:text-[#CCFF00]'
-                            : 'text-[#5F5A88] dark:text-[#9494A3]'
-                        }`}
-                      />
-                    </button>
-                  );
-                })}
+                          <ChevronRight
+                            className={`w-4 h-4 shrink-0 mt-2 ${
+                              isActive
+                                ? 'text-[#6C5CE7] dark:text-[#CCFF00]'
+                                : 'text-[#5F5A88] dark:text-[#9494A3]'
+                            }`}
+                          />
+                        </button>
+                      );
+                    })}
                   </div>
                 </section>
               ))}

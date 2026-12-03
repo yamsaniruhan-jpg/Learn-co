@@ -90,18 +90,11 @@ interface Room {
   activePoll: RoomPoll | null;
 }
 
-function getOrCreatePeerId(userId?: string): string {
-  if (userId) return `user-${userId}`;
-  try {
-    const key = 'learnco_study_peer_id';
-    const existing = sessionStorage.getItem(key);
-    if (existing) return existing;
-    const created = `peer-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-    sessionStorage.setItem(key, created);
-    return created;
-  } catch {
-    return `peer-${Date.now()}`;
-  }
+// Identity is assigned by the server (authenticated user or a signed guest
+// actor cookie). The client only caches the server-returned peer id for UI
+// comparisons; it never chooses the authoritative identity.
+function getInitialPeerId(userId?: string): string {
+  return userId ? `user-${userId}` : '';
 }
 
 function computeDisplaySeconds(timer?: RoomTimerState, nowMs = Date.now()): number {
@@ -122,7 +115,7 @@ function formatMMSS(totalSec: number): string {
 export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab }) => {
   const { profile, user } = useAuth();
   const displayName = profile?.displayName || profile?.fullName || user?.fullName || 'Scholar';
-  const peerIdRef = useRef<string>(getOrCreatePeerId(user?.id));
+  const peerIdRef = useRef<string>(getInitialPeerId(user?.id));
 
   const [rooms, setRooms] = useState<Room[]>([]);
   const [visibilityFilter, setVisibilityFilter] = useState<'all' | 'public' | 'private'>('all');
@@ -181,15 +174,19 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
     }
   }, [user?.id]);
 
-  // Initial HTTP + Firestore hydration
+  // Initial HTTP + Firestore hydration. The server returns the authoritative
+  // actor peer id and also sets the signed guest actor cookie when needed.
   useEffect(() => {
     let mounted = true;
     Promise.all([
-      fetch(`/api/study-rooms?peerId=${encodeURIComponent(peerIdRef.current)}`).then((r) => (r.ok ? r.json() : null)),
+      fetch('/api/study-rooms', { credentials: 'include' }).then((r) => (r.ok ? r.json() : null)),
       fetchFirestoreStudyRooms(),
     ])
       .then(([apiData, fsRooms]) => {
         if (!mounted) return;
+        if (typeof apiData?.actor?.peerId === 'string' && apiData.actor.peerId) {
+          peerIdRef.current = apiData.actor.peerId;
+        }
         const apiRooms: Room[] = Array.isArray(apiData?.rooms) ? apiData.rooms : [];
         const merged = new Map<string, Room>();
         apiRooms.forEach((r) => merged.set(r.id, r));
@@ -273,17 +270,39 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
   useEffect(() => {
     let unmounted = false;
     let attempt = 0;
+    let actorReady: Promise<unknown> | null = null;
 
     const connect = () => {
       if (unmounted) return;
       const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-      const url = `${protocol}//${window.location.host}/ws/study-rooms?peerId=${encodeURIComponent(
-        peerIdRef.current
-      )}&name=${encodeURIComponent(displayName)}`;
+      // Establish the signed guest actor cookie before opening the socket so
+      // REST and WS share one server-derived identity. The query-string peer
+      // id is never used as proof of identity.
+      const openSocket = () => {
+        if (unmounted) return;
+        const url = `${protocol}//${window.location.host}/ws/study-rooms?name=${encodeURIComponent(displayName)}`;
+        setConnectionState(attempt === 0 ? 'connecting' : 'reconnecting');
+        const ws = new WebSocket(url);
+        wsRef.current = ws;
+        bindSocketHandlers(ws);
+      };
 
-      setConnectionState(attempt === 0 ? 'connecting' : 'reconnecting');
-      const ws = new WebSocket(url);
-      wsRef.current = ws;
+      if (!actorReady) {
+        actorReady = fetch('/api/study-rooms/actor', {
+          method: 'POST',
+          credentials: 'include',
+          headers: buildApiHeaders(),
+        })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((data) => {
+            if (data?.actor?.peerId) peerIdRef.current = data.actor.peerId;
+          })
+          .catch(() => null);
+      }
+      void actorReady.then(openSocket);
+    };
+
+    const bindSocketHandlers = (ws: WebSocket) => {
 
       ws.onopen = () => {
         if (unmounted) {
@@ -313,6 +332,11 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
 
         switch (msg.type) {
           case 'rooms:list': {
+            if (typeof msg.actor?.peerId === 'string' && msg.actor.peerId) {
+              peerIdRef.current = msg.actor.peerId;
+            } else if (typeof msg.selfPeer?.peerId === 'string' && msg.selfPeer.peerId) {
+              peerIdRef.current = msg.selfPeer.peerId;
+            }
             if (Array.isArray(msg.rooms)) {
               setRooms(msg.rooms);
             }
@@ -428,7 +452,8 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
       accessTicket: ticket,
     });
     if (!sent) {
-      fetch(`/api/study-rooms/${encodeURIComponent(roomId)}?peerId=${encodeURIComponent(peerIdRef.current)}`, {
+      fetch(`/api/study-rooms/${encodeURIComponent(roomId)}`, {
+        credentials: 'include',
         headers: ticket ? { 'x-room-ticket': ticket } : {},
       })
         .then((r) => (r.ok ? r.json() : null))
@@ -618,7 +643,7 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
     try {
       const ticket = accessTickets[target.id];
       const res = await fetch(
-        `/api/study-rooms/${encodeURIComponent(target.id)}?peerId=${encodeURIComponent(peerIdRef.current)}`,
+        `/api/study-rooms/${encodeURIComponent(target.id)}`,
         {
           method: 'DELETE',
           credentials: 'include',

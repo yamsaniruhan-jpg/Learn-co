@@ -1285,6 +1285,10 @@ export const MentorView: React.FC<MentorViewProps> = ({
             onClose={() => setIsSessionRoomOpen(false)}
             onUpdateSession={handleUpdateSession}
             onSubmitFeedback={handleSubmitFeedback}
+            isMentor={
+              Boolean(portalData.mentorProfile) &&
+              sessionRelationship.mentorId === portalData.mentorProfile?.id
+            }
           />
         );
       })()}

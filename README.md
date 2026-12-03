@@ -67,7 +67,7 @@ Google sign-in requires matching Firebase client and server Admin configuration.
 | `npm run dev` | Start Express + Vite development server on port `3000` |
 | `npm run lint` | Run TypeScript typechecking (`tsc --noEmit`) |
 | `npm test` | Run the Vitest test suite (`npx vitest run`) |
-| `npm run build` | Build Vite client (`dist/`) and bundle server (`dist/server.cjs`) |
+| `npm run build` | Build Vite client (`dist/`) and bundle server outside the public web root (`dist-server/server.cjs`) |
 | `npm start` | Start production server (`scripts/start.cjs`) |
 
 ---

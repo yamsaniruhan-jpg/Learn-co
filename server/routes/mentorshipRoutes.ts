@@ -1264,7 +1264,11 @@ mentorshipRouter.post('/sessions', (req: Request, res: Response) => {
       return res.status(403).json({ success: false, error: 'Unauthorized or relationship not found' });
     }
 
-    res.status(201).json({ success: true, session });
+    const role = Database.getMentorshipParticipantRole(userId, Database.getMentorshipRelationship(userId, mentorshipId)!);
+    res.status(201).json({
+      success: true,
+      session: Database.sanitizeMentorshipSessionForViewer(session, role || 'learner'),
+    });
   } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
@@ -1376,14 +1380,20 @@ mentorshipRouter.get('/relationships/:id/mentee-analytics', (req: Request, res: 
       return res.status(404).json({ success: false, error: 'Mentorship relationship not found or unauthorized' });
     }
 
-    // Only allow participants in the relationship
-    if (relationship.mentorId !== userId && relationship.learnerId !== userId) {
+    const participantRole = Database.getMentorshipParticipantRole(userId, relationship);
+    if (!participantRole) {
       return res.status(403).json({ success: false, error: 'Unauthorized to view this mentee analytics' });
     }
 
     const menteeId = relationship.learnerId;
-    const analytics = AdaptiveAnalyticsEngine.getDashboard(menteeId);
-    const masteryList = AdaptiveAnalyticsEngine.getConceptMasteries(menteeId);
+    const privacy = relationship.privacySettings;
+    const isLearner = participantRole === 'learner';
+    const analytics = isLearner || privacy.shareMasteryProgress
+      ? AdaptiveAnalyticsEngine.getDashboard(menteeId)
+      : null;
+    const masteryList = isLearner || privacy.shareMasteryProgress
+      ? AdaptiveAnalyticsEngine.getConceptMasteries(menteeId)
+      : [];
 
     res.json({
       success: true,
@@ -1391,10 +1401,14 @@ mentorshipRouter.get('/relationships/:id/mentee-analytics', (req: Request, res: 
         menteeId,
         menteeName: relationship.learnerName,
         subjectId: relationship.subjectId,
-        masteryMatrix: analytics.subjectSummaries,
-        criticalGaps: analytics.examReadiness.criticalGaps,
+        privacy,
+        masteryMatrix: analytics ? analytics.subjectSummaries : [],
+        criticalGaps: analytics ? analytics.examReadiness.criticalGaps : [],
         weakAreas: masteryList.filter((m) => m.isWeakArea),
-        examReadiness: analytics.examReadiness,
+        examReadiness: analytics ? analytics.examReadiness : null,
+        practiceActivity: isLearner || privacy.sharePracticeActivity
+          ? AdaptiveAnalyticsEngine.getDashboard(menteeId).overallAccuracy
+          : null,
       },
     });
   } catch (error: any) {

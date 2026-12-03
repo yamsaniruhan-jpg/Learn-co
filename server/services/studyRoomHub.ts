@@ -1,6 +1,7 @@
 import crypto from 'crypto';
 import type http from 'http';
 import { WebSocketServer, WebSocket } from 'ws';
+import { resolveWebSocketActor, type RoomActor } from './studyRoomIdentity';
 
 export type PomodoroMode = 'focus' | 'short_break' | 'long_break';
 export type RoomVisibility = 'public' | 'private';
@@ -86,7 +87,16 @@ const MODE_DURATIONS: Record<PomodoroMode, number> = {
 const PEER_COLORS = ['#6C5CE7', '#00B8A9', '#F59E0B', '#EC4899', '#3B82F6', '#10B981'];
 const MAX_ROOMS = 100;
 const MAX_MESSAGES_PER_ROOM = 100;
-const ROOM_TICKET_SECRET = process.env.STUDY_ROOM_SECRET || crypto.randomBytes(32).toString('hex');
+const LOCAL_ROOM_TICKET_SECRET = crypto.randomBytes(32).toString('hex');
+const ROOM_TICKET_SECRET = process.env.STUDY_ROOM_SECRET || process.env.SESSION_SECRET || LOCAL_ROOM_TICKET_SECRET;
+const IS_PRODUCTION = process.env.NODE_ENV === 'production';
+const DEV_FALLBACK_SIGNING_SECRET = !process.env.STUDY_ROOM_SECRET && !process.env.SESSION_SECRET;
+
+if (IS_PRODUCTION && DEV_FALLBACK_SIGNING_SECRET) {
+  console.warn(
+    '[StudyRooms] STUDY_ROOM_SECRET/SESSION_SECRET is not set. Room tickets and guest actor cookies use a process-local secret and will not survive restarts or scale across instances.'
+  );
+}
 
 function createDefaultTimer(): StudyRoomTimerState {
   return {
@@ -202,6 +212,7 @@ const DEFAULT_ROOMS_SEED: Array<{ id: string; title: string; topic: string; colo
 interface ClientConnection {
   ws: WebSocket;
   peer: StudyRoomPeer;
+  actor: RoomActor;
   roomId: string | null;
   accessTicket: string | null;
 }
@@ -257,7 +268,18 @@ class StudyRoomHubService {
     if (!room) return false;
     if (room.visibility === 'public') return true;
     if (!peerId) return false;
+    if (room.hostPeerId !== 'system' && room.hostPeerId === peerId) return true;
     return verifyAccessTicket(roomId, peerId, ticket);
+  }
+
+  isHostActor(roomId: string, actorId?: string | null): boolean {
+    const room = this.rooms.get(roomId);
+    return Boolean(room && room.hostPeerId !== 'system' && actorId && room.hostPeerId === actorId);
+  }
+
+  canActorAccessRoom(roomId: string, actor: RoomActor, ticket?: string | null): boolean {
+    if (this.isHostActor(roomId, actor.actorId)) return true;
+    return this.canAccessRoom(roomId, actor.actorId, ticket);
   }
 
   listRooms(viewerPeerId?: string | null): StudyRoomPublicState[] {
@@ -429,6 +451,7 @@ class StudyRoomHubService {
     const isHost = Boolean(viewerPeerId && room.hostPeerId !== 'system' && room.hostPeerId === viewerPeerId);
     const authorized =
       room.visibility === 'public' ||
+      isHost ||
       (Boolean(viewerPeerId) && verifyAccessTicket(room.id, viewerPeerId!, ticket));
 
     if (!authorized) {
@@ -484,13 +507,13 @@ class StudyRoomHubService {
     }
     const cleanRequester = sanitizeText(requesterPeerId, 64);
     const isHostMatch = Boolean(cleanRequester && room.hostPeerId === cleanRequester);
-    const hasHostTicket =
-      room.visibility === 'private' &&
-      isHostMatch &&
-      verifyAccessTicket(roomId, cleanRequester, accessTicket);
-    if (!isHostMatch && !hasHostTicket) {
+    if (!isHostMatch) {
       return { deleted: false, reason: 'forbidden' };
     }
+    // Host identity must come from the authenticated/server-issued actor.
+    // Private rooms no longer require an additional ticket here: the old
+    // ticket-bound check only existed because callers could supply the host
+    // peer id, which is no longer accepted.
 
     this.broadcastToRoom(roomId, {
       type: 'room:deleted',
@@ -735,21 +758,39 @@ class StudyRoomHubService {
         return;
       }
 
-      wss.handleUpgrade(request, socket, head, (ws) => {
-        wss.emit('connection', ws, request);
-      });
+      void resolveWebSocketActor(request)
+        .then((actor) => {
+          if (!actor) {
+            socket.write('HTTP/1.1 401 Unauthorized\r\nConnection: close\r\n\r\n');
+            socket.destroy();
+            return;
+          }
+          wss.handleUpgrade(request, socket, head, (ws) => {
+            (ws as any).__roomActor = actor;
+            wss.emit('connection', ws, request);
+          });
+        })
+        .catch(() => {
+          socket.destroy();
+        });
     });
 
     wss.on('connection', (ws, request) => {
       const urlObj = new URL(request.url || '/ws/study-rooms', 'http://localhost');
-      const peerId =
-        sanitizeText(urlObj.searchParams.get('peerId'), 64) ||
-        `peer-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+      // Identity is server-derived. The query-string `peerId` is intentionally
+      // ignored so callers cannot impersonate hosts or other members.
+      const actor: RoomActor = (ws as any).__roomActor || {
+        actorId: `guest-${crypto.randomBytes(18).toString('hex')}`,
+        userId: null,
+        isAuthenticated: false,
+      };
+      const peerId = actor.actorId;
       const displayName = sanitizeText(urlObj.searchParams.get('name'), 40) || 'Scholar';
       const color = PEER_COLORS[Math.abs(peerId.split('').reduce((a, c) => a + c.charCodeAt(0), 0)) % PEER_COLORS.length];
 
       const conn: ClientConnection = {
         ws,
+        actor,
         roomId: null,
         accessTicket: null,
         peer: {
@@ -761,7 +802,12 @@ class StudyRoomHubService {
       };
       this.clients.add(conn);
 
-      this.sendSafe(ws, { type: 'rooms:list', rooms: this.listRooms(conn.peer.peerId), selfPeer: conn.peer });
+      this.sendSafe(ws, {
+        type: 'rooms:list',
+        rooms: this.listRooms(conn.peer.peerId),
+        selfPeer: conn.peer,
+        actor: { peerId: actor.actorId, isAuthenticated: actor.isAuthenticated },
+      });
 
       ws.on('message', (raw) => {
         let data: any;
@@ -778,7 +824,7 @@ class StudyRoomHubService {
             if (!targetRoomId || !this.rooms.has(targetRoomId)) return;
             const accessTicket = typeof data.accessTicket === 'string' ? data.accessTicket : null;
 
-            if (!this.canAccessRoom(targetRoomId, conn.peer.peerId, accessTicket)) {
+            if (!this.canActorAccessRoom(targetRoomId, conn.actor, accessTicket)) {
               this.sendSafe(ws, {
                 type: 'room:error',
                 code: 'PRIVATE_ROOM_LOCKED',
@@ -813,7 +859,7 @@ class StudyRoomHubService {
           case 'chat:send': {
             const targetRoomId = sanitizeText(data.roomId, 80) || conn.roomId;
             if (!targetRoomId || !this.rooms.has(targetRoomId)) return;
-            if (!this.canAccessRoom(targetRoomId, conn.peer.peerId, targetRoomId === conn.roomId ? conn.accessTicket : null)) {
+            if (!this.canActorAccessRoom(targetRoomId, conn.actor, targetRoomId === conn.roomId ? conn.accessTicket : null)) {
               this.sendSafe(ws, {
                 type: 'room:error',
                 code: 'PRIVATE_ROOM_LOCKED',
@@ -827,7 +873,7 @@ class StudyRoomHubService {
           }
           case 'timer:control': {
             const targetRoomId = sanitizeText(data.roomId, 80) || conn.roomId;
-            if (!targetRoomId || !this.canAccessRoom(targetRoomId, conn.peer.peerId, targetRoomId === conn.roomId ? conn.accessTicket : null)) return;
+            if (!targetRoomId || !this.canActorAccessRoom(targetRoomId, conn.actor, targetRoomId === conn.roomId ? conn.accessTicket : null)) return;
             if (['start', 'pause', 'reset', 'set_mode'].includes(data.action)) {
               this.controlTimer(targetRoomId, data.action, conn.peer.displayName, data.mode);
             }
@@ -835,13 +881,13 @@ class StudyRoomHubService {
           }
           case 'poll:create': {
             const targetRoomId = sanitizeText(data.roomId, 80) || conn.roomId;
-            if (!targetRoomId || !this.canAccessRoom(targetRoomId, conn.peer.peerId, targetRoomId === conn.roomId ? conn.accessTicket : null)) return;
+            if (!targetRoomId || !this.canActorAccessRoom(targetRoomId, conn.actor, targetRoomId === conn.roomId ? conn.accessTicket : null)) return;
             this.createPoll(targetRoomId, data.id, data.question, data.options, conn.peer.displayName);
             break;
           }
           case 'poll:vote': {
             const targetRoomId = sanitizeText(data.roomId, 80) || conn.roomId;
-            if (!targetRoomId || !this.canAccessRoom(targetRoomId, conn.peer.peerId, targetRoomId === conn.roomId ? conn.accessTicket : null)) return;
+            if (!targetRoomId || !this.canActorAccessRoom(targetRoomId, conn.actor, targetRoomId === conn.roomId ? conn.accessTicket : null)) return;
             this.votePoll(targetRoomId, data.pollId, Number(data.optionIndex), conn.peer.peerId);
             break;
           }

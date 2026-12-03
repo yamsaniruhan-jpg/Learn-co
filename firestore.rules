@@ -51,23 +51,45 @@ service cloud.firestore {
       // Allow an existing document with protected fields to receive an ordinary
       // profile merge, but prevent clients from adding, editing or removing them.
       allow create: if isOwner(userId)
-        && !request.resource.data.keys().hasAny(['role', 'subscription', 'subscriptionExpiresAt', 'stripeCustomerId', 'stripeSubscriptionId', 'cancelledAt']);
+        && !request.resource.data.keys().hasAny([
+          'role', 'subscription', 'subscriptionExpiresAt', 'stripeCustomerId',
+          'stripeSubscriptionId', 'cancelledAt', 'xp', 'level', 'gamification',
+          'streak', 'longestStreak', 'lastStudyDate', 'badges', 'weeklyXP', 'monthlyXP'
+        ]);
       allow update: if isOwner(userId)
-        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role', 'subscription', 'subscriptionExpiresAt', 'stripeCustomerId', 'stripeSubscriptionId', 'cancelledAt']);
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny([
+          'role', 'subscription', 'subscriptionExpiresAt', 'stripeCustomerId',
+          'stripeSubscriptionId', 'cancelledAt', 'xp', 'level', 'gamification',
+          'streak', 'longestStreak', 'lastStudyDate', 'badges', 'weeklyXP', 'monthlyXP'
+        ]);
       // Client deletion could erase server-owned billing state. Account deletion
       // requires a server-managed process, not a direct document delete.
       allow delete: if false;
 
+      // Progress is verified and persisted by trusted server code; clients
+      // only read their own mirrored records.
       match /progress/{courseId} {
-        allow read, write: if isOwner(userId) && isValidId(courseId);
+        allow read: if isOwner(userId) && isValidId(courseId);
+        allow write: if false;
+      }
+
+      // Streak cache is browser-owned and is not leaderboard authority.
+      match /streak/{docId} {
+        allow read, write: if isOwner(userId) && isValidId(docId);
       }
 
       match /spacedRepetition/{cardId} {
-        allow read, write: if isOwner(userId) && isValidId(cardId);
+        allow read: if isOwner(userId) && isValidId(cardId);
+        allow write: if false;
       }
 
+      // Preserve owner read compatibility for other private subcollections,
+      // but do not let the browser forge server-owned records such as XP,
+      // enrollments, AI usage, published-course mirrors, or copilot history.
+      // Explicit allow rules above are additive; writes are denied by default.
       match /{subcollection}/{docId} {
-        allow read, write: if isOwner(userId) && isValidId(docId);
+        allow read: if isOwner(userId) && isValidId(docId);
+        allow write: if false;
       }
     }
 
@@ -157,23 +179,15 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    // Marketplace courses & reviews
+    // Marketplace courses & reviews. Publishing, ratings, counters, and
+    // reviews are written only by trusted server code (Admin SDK).
     match /marketplace/{courseId} {
       allow read: if true;
-      allow create: if isAuthenticated() && isValidId(courseId)
-        && request.resource.data.creatorUid == request.auth.uid
-        && request.resource.data.title is string && request.resource.data.title.size() <= 200;
-      allow update, delete: if isAuthenticated() && isValidId(courseId)
-        && resource.data.creatorUid == request.auth.uid;
+      allow write: if false;
 
       match /reviews/{reviewId} {
         allow read: if true;
-        allow create: if isAuthenticated() && isValidId(reviewId)
-          && request.resource.data.userId == request.auth.uid
-          && request.resource.data.rating is number
-          && request.resource.data.rating >= 1 && request.resource.data.rating <= 5;
-        allow update, delete: if isAuthenticated() && isValidId(reviewId)
-          && resource.data.userId == request.auth.uid;
+        allow write: if false;
       }
     }
 

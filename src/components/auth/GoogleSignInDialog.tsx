@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { Button } from '../ui/Button';
+import { useDialogA11y } from '../../hooks/useDialogA11y';
 
 interface GoogleSignInDialogProps {
   isOpen: boolean;
@@ -37,6 +38,9 @@ export const GoogleSignInDialog: React.FC<GoogleSignInDialogProps> = ({
   const [error, setError] = useState<string | null>(null);
   const [accountNotFound, setAccountNotFound] = useState<boolean>(false);
   const [step, setStep] = useState<'prompt' | 'authorizing' | 'success'>('prompt');
+  const titleId = React.useId();
+  const descriptionId = React.useId();
+  const dialogRef = useDialogA11y(isOpen, onClose, { closeOnEscape: !isSubmitting });
 
   const savedGoogleEmail = localStorage.getItem('learnco_last_google_email') || '';
   const savedGoogleName = localStorage.getItem('learnco_last_google_name') || '';
@@ -101,9 +105,13 @@ export const GoogleSignInDialog: React.FC<GoogleSignInDialogProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#16132A] dark:bg-[#050507] animate-in fade-in duration-150">
       <div
-        className="w-full max-w-md bg-[#FFFFFF] dark:bg-[#111114] rounded-2xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] shadow-[0_6px_0_#C4B9EE] dark:shadow-[0_6px_0_#252530] overflow-hidden animate-in zoom-in-95 duration-150"
+        ref={dialogRef}
+        className="w-full max-w-md max-h-[calc(100vh-2rem)] overflow-y-auto overscroll-contain bg-[#FFFFFF] dark:bg-[#111114] rounded-2xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] shadow-[0_6px_0_#C4B9EE] dark:shadow-[0_6px_0_#252530] animate-in zoom-in-95 duration-150"
         role="dialog"
         aria-modal="true"
+        aria-labelledby={titleId}
+        aria-describedby={descriptionId}
+        tabIndex={-1}
       >
         {/* Google Header */}
         <div className="p-6 pb-4 border-b-2 border-[#ECE8FF] dark:border-[#2C2C38] flex items-center justify-between">
@@ -129,17 +137,18 @@ export const GoogleSignInDialog: React.FC<GoogleSignInDialogProps> = ({
               </svg>
             </div>
             <div>
-              <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
+              <h3 id={titleId} className="text-base font-bold text-slate-900 dark:text-slate-100">
                 {intent === 'signup' ? 'Create Account with Google' : 'Sign in with Google'}
               </h3>
-              <p className="text-xs text-slate-400">Google OAuth 2.0 Identity Protocol</p>
+              <p id={descriptionId} className="text-xs text-slate-400">Google OAuth 2.0 Identity Protocol</p>
             </div>
           </div>
 
           <button
             onClick={onClose}
             disabled={isSubmitting}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            className="p-1.5 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            aria-label="Close Google sign-in"
           >
             <X className="w-4 h-4" />
           </button>
@@ -186,7 +195,7 @@ export const GoogleSignInDialog: React.FC<GoogleSignInDialogProps> = ({
         {/* Content Body */}
         <div className="p-6 space-y-5">
           {error && (
-            <div className="p-3.5 rounded-2xl bg-rose-50 dark:bg-[#361116] border border-rose-200 dark:border-rose-900 text-xs text-rose-700 dark:text-rose-300 space-y-2">
+            <div role="alert" aria-live="assertive" className="p-3.5 rounded-2xl bg-rose-50 dark:bg-[#361116] border border-rose-200 dark:border-rose-900 text-xs text-rose-700 dark:text-rose-300 space-y-2">
               <div className="flex items-start gap-2">
                 <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                 <span className="font-semibold leading-relaxed">{error}</span>

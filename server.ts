@@ -24,6 +24,7 @@ import { amiLiveHub } from "./server/services/amiLiveHub";
 // these default imports resolve in dev (ESM + tsx) and in the bundled CJS build.
 import subscriptionRoutes from "./routes/subscription";
 import gamificationRoutes from "./routes/gamification";
+import gamificationService from "./services/gamificationService";
 import marketplaceRoutes from "./routes/marketplace";
 import { setSessionResolver } from "./middleware/auth";
 import { Database, flushDb } from "./server/db";
@@ -54,8 +55,35 @@ export function mountProductionStatic(app: express.Express, distPath: string) {
 
   app.get(['/', '/index.html'], (req, res) => sendNoncedHtml(req, res, indexHtmlPath, 200));
   app.get('/404.html', (req, res) => sendNoncedHtml(req, res, notFoundHtmlPath, 404));
+
+  // Defense in depth: only the client build is public. Server bundles, source
+  // maps, runtime data and dotfiles must never be served from the static root.
+  // `req.path` is NOT URL-decoded by Express, while express.static decodes
+  // before touching disk, so decode here too (e.g. /server%2ecjs).
+  app.use((req, res, next) => {
+    let decodedPath: string;
+    try {
+      decodedPath = decodeURIComponent(req.path || '');
+    } catch {
+      res.status(400).type('text').send('Bad request');
+      return;
+    }
+    const segments = decodedPath.replace(/\\/g, '/').split('/').filter(Boolean);
+    const blocked = segments.some((segment) => (
+      segment.startsWith('.')
+      || /(^|\.)server(?:\.cjs|\.cjs\.map|\.js|\.js\.map)?$/i.test(segment)
+      || /\.map$/i.test(segment)
+      || /^\.learnco_db\.json(?:\.tmp)?$/i.test(segment)
+    ));
+    if (blocked) {
+      res.status(404).type('text').send('Not found');
+      return;
+    }
+    next();
+  });
   app.use(express.static(distPath, {
     index: false,
+    dotfiles: 'deny',
     setHeaders: (res, filePath) => {
       const base = path.basename(filePath);
       if (base === 'sw.js' || base === 'manifest.json') {
@@ -215,6 +243,11 @@ export async function createApp() {
   // Let the legacy CommonJS routers authenticate tokens issued by
   // /api/auth/signin|signup against the application session store.
   setSessionResolver((token: string) => Database.getSessionUser(token));
+  // CJS legacy services cannot require the TypeScript DB directly under the
+  // ESM runtime; inject the same authoritative instance explicitly. Also set
+  // the process-global key because mixed loaders can duplicate CJS modules.
+  gamificationService.setAppDatabase(Database);
+  (globalThis as any)[Symbol.for('learnco.appDatabase')] = Database;
 
   // Start SQL hydration without blocking HTTP port binding so Cloud Run / load balancer
   // probes on / and /health succeed immediately on cold start. Auth routes and session

@@ -70,6 +70,7 @@ export const RightContextPanel: React.FC<RightContextPanelProps> = ({
           </div>
         </div>
         <button
+          type="button"
           onClick={onClose}
           className="p-2 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-[#48436E] hover:text-[#191536] dark:text-[#B8B8C6] dark:hover:text-[#FFFFFF] hover:bg-[#EAE5FC] dark:hover:bg-[#18181F] transition-colors cursor-pointer"
           aria-label="Close companion panel"
@@ -100,6 +101,7 @@ export const RightContextPanel: React.FC<RightContextPanelProps> = ({
             {quickPrompts.map((prompt, idx) => (
               <button
                 key={idx}
+                type="button"
                 onClick={() => onAskCopilot(prompt)}
                 className="w-full text-left p-2.5 rounded-lg bg-[#FFFFFF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] text-[#191536] dark:text-[#FFFFFF] text-[11px] font-bold transition-colors flex items-center justify-between group cursor-pointer"
               >
@@ -120,8 +122,16 @@ export const RightContextPanel: React.FC<RightContextPanelProps> = ({
               {averageMastery}%
             </span>
           </div>
-          <div className="w-full bg-[#D8D0F5] dark:bg-[#2C2C38] rounded-lg h-2">
+          <div
+            role="progressbar"
+            aria-label="Memory stability"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(averageMastery)}
+            className="w-full bg-[#D8D0F5] dark:bg-[#2C2C38] rounded-lg h-2"
+          >
             <div
+              aria-hidden="true"
               className="bg-[#6C5CE7] dark:bg-[#CCFF00] h-2 rounded-lg transition-all duration-300"
               style={{ width: `${Math.min(100, Math.max(0, averageMastery))}%` }}
             />
@@ -139,6 +149,7 @@ export const RightContextPanel: React.FC<RightContextPanelProps> = ({
         <form onSubmit={handleSend} className="relative flex items-center">
           <input
             type="text"
+            aria-label="Ask a quick Socratic question"
             placeholder="Ask quick Socratic question..."
             value={quickQuestion}
             onChange={(e) => setQuickQuestion(e.target.value)}
@@ -146,6 +157,7 @@ export const RightContextPanel: React.FC<RightContextPanelProps> = ({
           />
           <button
             type="submit"
+            aria-label="Send question to Socratic tutor"
             disabled={!quickQuestion.trim()}
             className="absolute right-2 p-1 text-[#6C5CE7] dark:text-[#CCFF00] disabled:text-[#9A94BC] dark:disabled:text-[#555566] disabled:cursor-not-allowed hover:bg-[#EAE5FC] dark:hover:bg-[#18181F] rounded-md transition-colors cursor-pointer"
           >

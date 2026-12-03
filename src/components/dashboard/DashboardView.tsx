@@ -89,12 +89,12 @@ const DESTINATIONS: QuickDestination[] = [
   { id: 'practice', label: 'Practice', brief: 'Drills', group: 'study', popular: true, icon: Target },
   { id: 'copilot', label: 'Doubts', brief: 'Tutor', group: 'ai', popular: true, icon: Bot },
   { id: 'ami', label: 'AMI AI', brief: 'Live Suite', group: 'ai', popular: true, icon: Sparkles },
-  { id: 'create', label: 'Create', brief: 'Quizzes', group: 'ai', popular: true, icon: Sparkles },
+  { id: 'create', label: 'Create', brief: 'Quizzes', group: 'ai', icon: Sparkles },
   { id: 'planner', label: 'Plan', brief: 'Schedule', group: 'track', popular: true, icon: Calendar },
-  { id: 'focus', label: 'Focus', brief: 'Timer', group: 'study', popular: true, icon: Clock },
-  { id: 'mentor', label: 'Mentor', brief: 'Coach', group: 'track', popular: true, icon: Compass },
-  { id: 'achievers', label: 'Achievers', brief: 'RPG Hub', group: 'track', popular: true, icon: Swords },
-  { id: 'leaderboard', label: 'Ranks', brief: 'Standings', group: 'track', popular: true, icon: Trophy },
+  { id: 'focus', label: 'Focus', brief: 'Timer', group: 'study', icon: Clock },
+  { id: 'mentor', label: 'Mentor', brief: 'Coach', group: 'track', icon: Compass },
+  { id: 'achievers', label: 'Achievers', brief: 'RPG Hub', group: 'track', icon: Swords },
+  { id: 'leaderboard', label: 'Ranks', brief: 'Standings', group: 'track', icon: Trophy },
   { id: 'simulations', label: 'Labs', brief: 'Science', group: 'ai', icon: FlaskConical },
   { id: 'study-rooms', label: 'Rooms', brief: 'Collab', group: 'study', icon: Users },
   { id: 'voice-exam', label: 'Voice', brief: 'Oral', group: 'ai', icon: Mic },
@@ -141,7 +141,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const [overviewError, setOverviewError] = useState<string | null>(null);
   const [sm2Tick, setSm2Tick] = useState(0);
   const [navGroup, setNavGroup] = useState<NavGroup>('popular');
-  const [showMoreCards, setShowMoreCards] = useState<boolean>(false);
 
   useEffect(() => {
     const handleUpdate = () => {
@@ -347,11 +346,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 type="button"
                 variant="primary"
                 size="lg"
-                onClick={() => onNavigate('copilot')}
-                leftIcon={<Bot className="w-4 h-4" />}
+                onClick={() => onNavigate(nextLesson.tab, nextLesson.context)}
+                rightIcon={<ArrowRight className="w-4 h-4" />}
                 className="w-full sm:w-auto min-h-[46px] px-5 sm:px-6 text-xs sm:text-sm font-black shrink-0"
               >
-                Ask AI Doubt
+                Continue Learning
               </Button>
               <Button
                 type="button"
@@ -362,6 +361,16 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 className="w-full sm:w-auto min-h-[46px]"
               >
                 Quick Drill
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="md"
+                onClick={() => onNavigate('copilot')}
+                leftIcon={<Bot className="w-4 h-4" />}
+                className="w-full sm:w-auto min-h-[46px]"
+              >
+                Ask AI Doubt
               </Button>
             </div>
           </div>
@@ -537,6 +546,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             );
           })}
         </div>
+
       </Card>
 
       {/* 3. Studio Visual Plates (Fig. 01 - Fig. 03) */}

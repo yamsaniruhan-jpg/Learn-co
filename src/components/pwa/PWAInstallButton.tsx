@@ -13,6 +13,7 @@ import {
   Share,
   MoreVertical,
 } from 'lucide-react';
+import { useDialogA11y } from '../../hooks/useDialogA11y';
 
 export const PWAInstallButton: React.FC<{
   compact?: boolean;
@@ -22,8 +23,8 @@ export const PWAInstallButton: React.FC<{
 }> = ({ compact, compactLabel, label, className }) => {
   const { isInstallable, isInstalled, isIOS, isMobile, install } = usePWAInstall();
   const [showInstallGuide, setShowInstallGuide] = useState(false);
-  const closeRef = useRef<HTMLButtonElement>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
+  const installDialogRef = useDialogA11y(showInstallGuide, () => setShowInstallGuide(false));
+  const installTitleId = React.useId();
   const [copiedUrl, setCopiedUrl] = useState(false);
   const [syncingPack, setSyncingPack] = useState(false);
   const [packMessage, setPackMessage] = useState<string | null>(() => {
@@ -60,11 +61,6 @@ export const PWAInstallButton: React.FC<{
 
   useEffect(() => {
     if (!showInstallGuide) return;
-    closeRef.current?.focus();
-    const handleKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setShowInstallGuide(false);
-    };
-    window.addEventListener('keydown', handleKey);
 
     if (swSupported) {
       navigator.serviceWorker
@@ -76,11 +72,6 @@ export const PWAInstallButton: React.FC<{
     if (!preparedThisSessionRef.current) {
       void runHomeScreenFileSync(false);
     }
-
-    return () => {
-      window.removeEventListener('keydown', handleKey);
-      triggerRef.current?.focus();
-    };
   }, [showInstallGuide, swSupported]);
 
   const handleClick = async () => {
@@ -111,7 +102,6 @@ export const PWAInstallButton: React.FC<{
   return (
     <>
       <button
-        ref={triggerRef}
         type="button"
         onClick={handleClick}
         aria-label={isMobile ? 'Add LearnCo to mobile' : 'Install LearnCo'}
@@ -132,13 +122,15 @@ export const PWAInstallButton: React.FC<{
       </button>
 
       {showInstallGuide && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#16132A] dark:bg-[#050507] p-4 animate-in fade-in duration-150"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Add LearnCo to Home Screen"
-        >
-          <div className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] p-6 shadow-[0_6px_0_#191536] dark:shadow-[0_6px_0_#000000] border-2 border-[#2D2A4A] dark:border-[#3A3A4A] space-y-5 text-left">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#16132A] dark:bg-[#050507] p-4 animate-in fade-in duration-150">
+          <div
+            ref={installDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={installTitleId}
+            tabIndex={-1}
+            className="w-full max-w-md max-h-[90vh] overflow-y-auto overscroll-contain rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] p-6 shadow-[0_6px_0_#191536] dark:shadow-[0_6px_0_#000000] border-2 border-[#2D2A4A] dark:border-[#3A3A4A] space-y-5 text-left"
+          >
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-3">
                 <div className="w-12 h-12 rounded-xl bg-[#09090B] flex items-center justify-center border-2 border-[#6C5CE7] dark:border-[#CCFF00] overflow-hidden shrink-0">
@@ -149,7 +141,7 @@ export const PWAInstallButton: React.FC<{
                   />
                 </div>
                 <div>
-                  <h3 className="text-base font-black text-[#191536] dark:text-[#FFFFFF] font-display">
+                  <h3 id={installTitleId} className="text-base font-black text-[#191536] dark:text-[#FFFFFF] font-display">
                     {isMobile ? 'Add LearnCo to your mobile' : 'Add LearnCo to Home Screen'}
                   </h3>
                   <p className="text-xs font-medium text-[#48436E] dark:text-[#B8B8C6]">
@@ -160,8 +152,7 @@ export const PWAInstallButton: React.FC<{
               <button
                 type="button"
                 onClick={() => setShowInstallGuide(false)}
-                ref={closeRef}
-                className="w-9 h-9 rounded-lg flex items-center justify-center text-[#48436E] dark:text-[#B8B8C6] hover:bg-[#EAE5FC] dark:hover:bg-[#18181F] cursor-pointer shrink-0"
+                className="w-9 h-9 min-h-[44px] min-w-[44px] rounded-lg flex items-center justify-center text-[#48436E] dark:text-[#B8B8C6] hover:bg-[#EAE5FC] dark:hover:bg-[#18181F] cursor-pointer shrink-0"
                 aria-label="Close install instructions"
               >
                 <X className="w-5 h-5" />

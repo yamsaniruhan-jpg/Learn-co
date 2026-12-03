@@ -1,4 +1,4 @@
-import { doc, getDoc, getDocs, setDoc, collection } from 'firebase/firestore';
+import { doc, getDoc, getDocs, collection } from 'firebase/firestore';
 import { auth, db, isFirebaseConfigured, handleFirestoreError, OperationType } from './firebaseClient';
 import { AuthClient } from './authClient';
 import { hasMatchingFirebaseIdentity } from './clientFirestoreSync';
@@ -19,36 +19,10 @@ function getAuthenticatedUid(): string | null {
   return firebaseUser.uid;
 }
 
-export async function syncCourseProgressToFirestore(
-  courseId: string,
-  progress: MarketplaceCourseProgress
-): Promise<void> {
-  if (!isFirebaseConfigured() || !db) return;
-  const uid = getAuthenticatedUid();
-  if (!uid || !/^[A-Za-z0-9_-]{1,128}$/.test(courseId)) return;
-
-  const path = `users/${uid}/progress/${courseId}`;
-  try {
-    await setDoc(
-      doc(db, 'users', uid, 'progress', courseId),
-      {
-        courseId,
-        completedLessonIds: progress.completedLessonIds,
-        quizResults: progress.quizResults,
-        completionPercent: progress.completionPercent,
-        updatedAt: progress.updatedAt || new Date().toISOString(),
-      },
-      { merge: true }
-    );
-  } catch (error) {
-    try {
-      handleFirestoreError(error, OperationType.WRITE, path);
-    } catch {
-      // Non-fatal fallback: server/local storage retains progress
-    }
-  }
-}
-
+/**
+ * Read the caller's server-owned progress mirror. Writes are intentionally
+ * absent: the server verifies lessons/quizzes and persists progress itself.
+ */
 export async function fetchCourseProgressFromFirestore(): Promise<Record<string, MarketplaceCourseProgress>> {
   if (!isFirebaseConfigured() || !db) return {};
   const uid = getAuthenticatedUid();
@@ -81,32 +55,9 @@ export async function fetchCourseProgressFromFirestore(): Promise<Record<string,
   }
 }
 
-export async function syncPublishedCourseToFirestore(course: Record<string, any>): Promise<boolean> {
-  if (!isFirebaseConfigured() || !db) return false;
-  const uid = getAuthenticatedUid();
-  if (!uid || !course?.id || !/^[A-Za-z0-9_-]{1,128}$/.test(course.id)) return false;
-
-  const path = `marketplace/${course.id}`;
-  try {
-    await setDoc(
-      doc(db, 'marketplace', course.id),
-      {
-        ...course,
-        creatorUid: uid,
-        status: 'published',
-        updatedAt: new Date().toISOString(),
-      },
-      { merge: true }
-    );
-    return true;
-  } catch (error) {
-    try {
-      handleFirestoreError(error, OperationType.WRITE, path);
-    } catch {
-      return false;
-    }
-    return false;
-  }
+/** Marketplace publication is server-only; the browser cannot forge a listing. */
+export async function syncPublishedCourseToFirestore(_course: Record<string, any>): Promise<boolean> {
+  return false;
 }
 
 export async function fetchPublishedCoursesFromFirestore(): Promise<Record<string, any>[]> {

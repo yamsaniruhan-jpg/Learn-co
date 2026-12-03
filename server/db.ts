@@ -1402,6 +1402,57 @@ export class Database {
     }));
   }
 
+  /**
+   * Award XP for a server-verified activity exactly once per idempotency key.
+   * The key is persisted in the XP ledger metadata so retries, completion
+   * toggles and repeated lesson submissions cannot mint additional rewards.
+   */
+  static awardVerifiedActivityXp(params: {
+    userId: string;
+    amount: number;
+    rewardKey: string;
+    reason: 'QUESTION_CORRECT' | 'CONCEPT_COMPLETED';
+    relatedConceptId?: string;
+    metadata?: Record<string, any>;
+  }): { awarded: number; xp: number; level: number } {
+    const { userId, rewardKey, reason } = params;
+    const amount = Math.round(Number(params.amount));
+    if (!userId || typeof rewardKey !== 'string' || !rewardKey || rewardKey.length > 256) {
+      throw new Error('Invalid verified XP reward.');
+    }
+    if (!Number.isSafeInteger(amount) || amount <= 0 || amount > 500) {
+      throw new Error('Invalid verified XP amount.');
+    }
+
+    const gam = this.getGamification(userId);
+    if (!gam) throw new Error('User gamification record not found.');
+
+    const existing = memoryDb.xpTransactions.find(
+      (tx) => tx.userId === userId && tx.metadata?.rewardKey === rewardKey
+    );
+    if (existing) {
+      return { awarded: 0, xp: gam.xp || 0, level: gam.level || calculateLevelFromXp(gam.xp || 0).level };
+    }
+
+    gam.xp = (gam.xp || 0) + amount;
+    gam.level = calculateLevelFromXp(gam.xp).level;
+    gam.lastActiveDate = new Date().toISOString().split('T')[0];
+
+    const tx: XPTransaction = {
+      id: `xp-verified-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      userId,
+      amount,
+      reason,
+      relatedConceptId: params.relatedConceptId,
+      metadata: { ...(params.metadata || {}), rewardKey },
+      timestamp: new Date().toISOString(),
+    };
+    memoryDb.xpTransactions.unshift(tx);
+    saveDbToDisk();
+    void persistXpUpdateAtomicToSql(gam, tx);
+    return { awarded: amount, xp: gam.xp, level: gam.level };
+  }
+
   static updateUserXp(userId: string, newXp: number, reason: string = 'Activity'): { xp: number; level: number } {
     let gam = memoryDb.gamification[userId];
     if (!gam) {
@@ -2453,15 +2504,24 @@ export class Database {
     const rel = memoryDb.mentorshipRelationships[relationshipId];
     if (!rel) return null;
 
-    const mentorProfile = this.getMentorByUserId(userId);
-    const isLearner = rel.learnerId === userId;
-    const isMentor = mentorProfile && rel.mentorId === mentorProfile.id;
-
-    // Allow participants or admin
-    if (!isLearner && !isMentor && userId !== 'user-alex-001') {
+    if (!this.getMentorshipParticipantRole(userId, rel)) {
       return null;
     }
     return rel;
+  }
+
+  /**
+   * Resolve a user's role in a relationship using server-owned identifiers.
+   * `rel.mentorId` is a mentor-profile id, not the mentor's user id.
+   */
+  static getMentorshipParticipantRole(
+    userId: string,
+    relationship: MentorshipRelationship
+  ): 'learner' | 'mentor' | null {
+    if (relationship.learnerId === userId) return 'learner';
+    const mentorProfile = this.getMentorByUserId(userId);
+    if (mentorProfile && relationship.mentorId === mentorProfile.id) return 'mentor';
+    return null;
   }
 
   static updateMentorshipStatus(
@@ -2489,9 +2549,16 @@ export class Database {
       return null;
     }
 
+    const safePrivacy: Partial<MentorshipPrivacySettings> = {};
+    if (typeof settings.shareMasteryProgress === 'boolean') safePrivacy.shareMasteryProgress = settings.shareMasteryProgress;
+    if (typeof settings.sharePracticeActivity === 'boolean') safePrivacy.sharePracticeActivity = settings.sharePracticeActivity;
+    if (typeof settings.shareMistakesAndMisconceptions === 'boolean') safePrivacy.shareMistakesAndMisconceptions = settings.shareMistakesAndMisconceptions;
+    if (typeof settings.shareActiveGoals === 'boolean') safePrivacy.shareActiveGoals = settings.shareActiveGoals;
+    if (typeof settings.shareCreatorStudioNotebooks === 'boolean') safePrivacy.shareCreatorStudioNotebooks = settings.shareCreatorStudioNotebooks;
+    if (typeof settings.shareCopilotSessions === 'boolean') safePrivacy.shareCopilotSessions = settings.shareCopilotSessions;
     rel.privacySettings = {
       ...rel.privacySettings,
-      ...settings,
+      ...safePrivacy,
     };
     rel.updatedAt = new Date().toISOString();
     saveDbToDisk();
@@ -2514,20 +2581,23 @@ export class Database {
     const attempts = memoryDb.questionAttempts.filter((a) => a.userId === learnerId);
 
     const privacy = rel.privacySettings;
+    const isLearner = rel.learnerId === userId;
 
+    // The learner may always view their own insights; every mentor-facing
+    // field must be gated by the learner's privacy switches.
     const insights: AuthorizedLearnerInsights = {
       learnerId,
       learnerName: rel.learnerName,
       learnerAvatar: rel.learnerAvatar,
-      targetExam: profile?.targetExam || 'STEM Mastery',
-      targetScore: profile?.targetScore || 'Top 1%',
-      studyTimeThisWeek: profile?.studyTimeMinutesThisWeek || 180,
-      currentStreak: gamification?.currentStreak ?? 0,
+      targetExam: isLearner || privacy.shareMasteryProgress ? (profile?.targetExam || 'STEM Mastery') : '',
+      targetScore: isLearner || privacy.shareMasteryProgress ? (profile?.targetScore || 'Top 1%') : '',
+      studyTimeThisWeek: isLearner || privacy.sharePracticeActivity ? (profile?.studyTimeMinutesThisWeek || 0) : 0,
+      currentStreak: isLearner || privacy.sharePracticeActivity ? (gamification?.currentStreak ?? 0) : 0,
       privacy,
     };
 
     // Include Mastery Progress if authorized
-    if (privacy.shareMasteryProgress) {
+    if (isLearner || privacy.shareMasteryProgress) {
       const correctCount = attempts.filter((a) => a.isCorrect).length;
       const totalCount = attempts.length;
       const accuracy = totalCount > 0 ? Math.round((correctCount / totalCount) * 100) : 0;
@@ -2539,7 +2609,7 @@ export class Database {
     }
 
     // Include Practice Activity if authorized
-    if (privacy.sharePracticeActivity) {
+    if (isLearner || privacy.sharePracticeActivity) {
       const correctCount = attempts.filter((a) => a.isCorrect).length;
       const totalCount = attempts.length;
       insights.practiceActivity = {
@@ -2551,7 +2621,7 @@ export class Database {
     }
 
     // Include Mistake Diagnostics if authorized
-    if (privacy.shareMistakesAndMisconceptions) {
+    if (isLearner || privacy.shareMistakesAndMisconceptions) {
       insights.mistakeDiagnostics = mistakes.slice(0, 10).map((m: any) => ({
         id: m.id,
         topicId: m.topicId,
@@ -2566,7 +2636,7 @@ export class Database {
     }
 
     // Include Active Goals if authorized
-    if (privacy.shareActiveGoals) {
+    if (isLearner || privacy.shareActiveGoals) {
       insights.activeGoals = Object.values(memoryDb.mentorshipGoals).filter((g) => g.mentorshipId === relationshipId);
     }
 
@@ -2639,6 +2709,12 @@ export class Database {
   }
 
   static markMentorshipMessagesAsRead(userId: string, relationshipId: string): boolean {
+    // Only a participant may mutate this relationship's read state. Without
+    // this check any authenticated caller could mark another pair's messages
+    // as read by supplying a guessed/known relationship id.
+    const rel = this.getMentorshipRelationship(userId, relationshipId);
+    if (!rel) return false;
+
     const messages = memoryDb.mentorshipMessages[relationshipId];
     if (!messages) return false;
 
@@ -2816,20 +2892,33 @@ export class Database {
   // ==================== MENTORSHIP SESSIONS ====================
 
   static listMentorshipSessions(userId: string, relationshipId?: string): MentorshipSession[] {
+    const sanitizeFor = (rel: MentorshipRelationship, session: MentorshipSession) => {
+      const role = this.getMentorshipParticipantRole(userId, rel);
+      return role ? this.sanitizeMentorshipSessionForViewer(session, role) : null;
+    };
+
     if (relationshipId) {
       const rel = this.getMentorshipRelationship(userId, relationshipId);
       if (!rel) return [];
       return Object.values(memoryDb.mentorshipSessions)
         .filter((s) => s.mentorshipId === relationshipId)
-        .sort((a, b) => new Date(`${b.scheduledDate}T${b.startTime}`).getTime() - new Date(`${a.scheduledDate}T${a.startTime}`).getTime());
+        .sort((a, b) => new Date(`${b.scheduledDate}T${b.startTime}`).getTime() - new Date(`${a.scheduledDate}T${a.startTime}`).getTime())
+        .map((session) => sanitizeFor(rel, session))
+        .filter((session): session is MentorshipSession => session !== null);
     }
 
     const relationships = this.listMentorshipRelationships(userId);
-    const relIds = new Set(relationships.map((r) => r.id));
+    const relById = new Map(relationships.map((rel) => [rel.id, rel]));
+    const relIds = new Set(relById.keys());
 
     return Object.values(memoryDb.mentorshipSessions)
       .filter((s) => relIds.has(s.mentorshipId))
-      .sort((a, b) => new Date(`${b.scheduledDate}T${b.startTime}`).getTime() - new Date(`${a.scheduledDate}T${a.startTime}`).getTime());
+      .sort((a, b) => new Date(`${b.scheduledDate}T${b.startTime}`).getTime() - new Date(`${a.scheduledDate}T${a.startTime}`).getTime())
+      .map((session) => {
+        const rel = relById.get(session.mentorshipId);
+        return rel ? sanitizeFor(rel, session) : null;
+      })
+      .filter((session): session is MentorshipSession => session !== null);
   }
 
   static createMentorshipSession(
@@ -2865,7 +2954,10 @@ export class Database {
       topicsCovered: data.topicsCovered || ['STEM Mastery Session'],
       inPlatformMeetingId: meetingId,
       sharedNotes: data.sharedNotes || `### Session Agenda\n- Discussion of key conceptual gaps\n- Practice review and action plan`,
-      privateMentorNotes: data.privateMentorNotes || '',
+      privateMentorNotes:
+        this.getMentorshipParticipantRole(userId, rel) === 'mentor'
+          ? data.privateMentorNotes || ''
+          : '',
       actionItemsCount: 0,
       createdAt: now,
       updatedAt: now,
@@ -2891,7 +2983,7 @@ export class Database {
     const rel = this.getMentorshipRelationship(userId, session.mentorshipId);
     if (!rel) return null;
 
-    const isMentor = rel.mentorId === (this.getMentorByUserId(userId)?.id || '');
+    const isMentor = this.getMentorshipParticipantRole(userId, rel) === 'mentor';
 
     if (updates.title) session.title = updates.title;
     if (updates.scheduledDate) session.scheduledDate = updates.scheduledDate;
@@ -2900,15 +2992,26 @@ export class Database {
     if (updates.status) session.status = updates.status;
     if (updates.topicsCovered) session.topicsCovered = updates.topicsCovered;
     if (updates.sharedNotes !== undefined) session.sharedNotes = updates.sharedNotes;
-    // Only mentor can update private notes
-    if (updates.privateMentorNotes !== undefined && (isMentor || userId === 'user-alex-001')) {
+    // Only the assigned mentor can update private notes.
+    if (updates.privateMentorNotes !== undefined && isMentor) {
       session.privateMentorNotes = updates.privateMentorNotes;
     }
 
     session.updatedAt = new Date().toISOString();
     saveDbToDisk();
     void persistMentorshipItemToSql('session', session.id, session.mentorshipId, session);
-    return session;
+    return this.sanitizeMentorshipSessionForViewer(session, isMentor ? 'mentor' : 'learner');
+  }
+
+  /**
+   * Private mentor notes must never be serialized to the learner.
+   */
+  static sanitizeMentorshipSessionForViewer(
+    session: MentorshipSession,
+    viewerRole: 'learner' | 'mentor'
+  ): MentorshipSession {
+    if (viewerRole === 'mentor') return session;
+    return { ...session, privateMentorNotes: '' };
   }
 
   // ==================== FEEDBACK & REPORTING ====================
@@ -2934,6 +3037,16 @@ export class Database {
     const userProfile = memoryDb.profiles[userId];
     const now = new Date().toISOString();
     const isLearner = rel.learnerId === userId;
+    const expectedReceiverId = isLearner ? rel.mentorId : rel.learnerId;
+    const mentorProfile = this.getMentorByUserId(userId);
+    const isAssignedMentor = Boolean(mentorProfile && rel.mentorId === mentorProfile.id);
+    const validReceiverIds = new Set<string>([
+      rel.learnerId,
+      rel.mentorId,
+      memoryDb.mentorProfiles[rel.mentorId]?.userId,
+    ].filter((value): value is string => typeof value === 'string' && value.length > 0));
+    if (!isLearner && !isAssignedMentor) return null;
+    if (!validReceiverIds.has(String(data.receiverId))) return null;
 
     const fb: MentorshipFeedback = {
       id: `fb-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
@@ -2942,7 +3055,7 @@ export class Database {
       giverId: userId,
       giverName: data.isAnonymous ? 'Anonymous Scholar' : (userProfile?.fullName || 'Scholar'),
       giverRole: isLearner ? 'learner' : 'mentor',
-      receiverId: data.receiverId,
+      receiverId: expectedReceiverId,
       overallRating: Math.min(5, Math.max(1, data.overallRating)),
       pedagogicalClarityRating: Math.min(5, Math.max(1, data.pedagogicalClarityRating || data.overallRating)),
       responsivenessRating: Math.min(5, Math.max(1, data.responsivenessRating || data.overallRating)),
@@ -2955,10 +3068,13 @@ export class Database {
 
     memoryDb.mentorshipFeedback.push(fb);
 
-    // Update mentor rating aggregates
-    const mentor = memoryDb.mentorProfiles[data.receiverId] || memoryDb.mentorProfiles[rel.mentorId];
+    // Update mentor rating aggregates only when the feedback targets the mentor.
+    const mentor = memoryDb.mentorProfiles[expectedReceiverId] || memoryDb.mentorProfiles[rel.mentorId];
     if (mentor) {
-      const allRatings = memoryDb.mentorshipFeedback.filter((f) => f.receiverId === mentor.id || f.receiverId === mentor.userId);
+      const allRatings = memoryDb.mentorshipFeedback.filter((f) => {
+        const receiver = memoryDb.mentorProfiles[f.receiverId]?.userId || f.receiverId;
+        return f.receiverId === mentor.id || receiver === mentor.userId;
+      });
       const avg = allRatings.reduce((sum, f) => sum + f.overallRating, 0) / Math.max(1, allRatings.length);
       mentor.rating = Math.round(avg * 100) / 100;
       mentor.reviewCount = allRatings.length;
@@ -3093,7 +3209,7 @@ export class Database {
    */
   static listGoals(userId: string): StudyGoal[] {
     return Object.values(memoryDb.studyGoals)
-      .filter((g) => g.userId === userId || userId === 'user-alex-001')
+      .filter((g) => g.userId === userId)
       .sort((a, b) => new Date(a.deadline).getTime() - new Date(b.deadline).getTime());
   }
 
@@ -3102,7 +3218,7 @@ export class Database {
    */
   static getGoal(userId: string, goalId: string): StudyGoal | null {
     const goal = memoryDb.studyGoals[goalId];
-    if (!goal || (goal.userId !== userId && userId !== 'user-alex-001')) return null;
+    if (!goal || goal.userId !== userId) return null;
     return { ...goal };
   }
 
@@ -3138,11 +3254,16 @@ export class Database {
    */
   static updateGoal(userId: string, goalId: string, updates: Partial<StudyGoal>): StudyGoal | null {
     const goal = memoryDb.studyGoals[goalId];
-    if (!goal || (goal.userId !== userId && userId !== 'user-alex-001')) return null;
+    if (!goal || goal.userId !== userId) return null;
 
+    // Ownership and identity are server-owned; clients may only edit content.
+    const { id: _id, userId: _userId, createdAt: _createdAt, ...safeUpdates } = updates;
     const updated: StudyGoal = {
       ...goal,
-      ...updates,
+      ...safeUpdates,
+      id: goal.id,
+      userId: goal.userId,
+      createdAt: goal.createdAt,
       updatedAt: new Date().toISOString(),
     };
 
@@ -3155,7 +3276,7 @@ export class Database {
    */
   static deleteGoal(userId: string, goalId: string): boolean {
     const goal = memoryDb.studyGoals[goalId];
-    if (!goal || (goal.userId !== userId && userId !== 'user-alex-001')) return false;
+    if (!goal || goal.userId !== userId) return false;
 
     delete memoryDb.studyGoals[goalId];
     return true;
@@ -3177,7 +3298,7 @@ export class Database {
     }
   ): StudyTask[] {
     let tasks = Object.values(memoryDb.studyTasks).filter(
-      (t) => t.userId === userId || userId === 'user-alex-001'
+      (t) => t.userId === userId
     );
 
     if (filters) {
@@ -3219,7 +3340,7 @@ export class Database {
    */
   static getTask(userId: string, taskId: string): StudyTask | null {
     const task = memoryDb.studyTasks[taskId];
-    if (!task || (task.userId !== userId && userId !== 'user-alex-001')) return null;
+    if (!task || task.userId !== userId) return null;
     return { ...task };
   }
 
@@ -3229,11 +3350,16 @@ export class Database {
   static createTask(userId: string, taskData: Partial<StudyTask>): StudyTask {
     const id = `task-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`;
     const now = new Date().toISOString();
+    // Never attach a task to another user's plan or goal.
+    const requestedPlan = taskData.planId ? memoryDb.studyPlans[taskData.planId] : null;
+    const safePlanId = requestedPlan && requestedPlan.userId === userId ? requestedPlan.id : undefined;
+    const requestedGoal = taskData.goalId ? memoryDb.studyGoals[taskData.goalId] : null;
+    const safeGoalId = requestedGoal && requestedGoal.userId === userId ? requestedGoal.id : undefined;
     const newTask: StudyTask = {
       id,
-      planId: taskData.planId || 'plan-001',
+      planId: safePlanId || 'plan-001',
       userId,
-      goalId: taskData.goalId,
+      goalId: safeGoalId,
       title: taskData.title || 'Study Session',
       description: taskData.description || '',
       taskType: taskData.taskType || 'LEARN_CONCEPT',
@@ -3277,11 +3403,25 @@ export class Database {
     updates: Partial<StudyTask>
   ): StudyTask | null {
     const task = memoryDb.studyTasks[taskId];
-    if (!task || (task.userId !== userId && userId !== 'user-alex-001')) return null;
+    if (!task || task.userId !== userId) return null;
 
+    // Ownership and identity are server-owned; clients may only edit content.
+    const { id: _id, userId: _userId, createdAt: _createdAt, ...safeUpdates } = updates;
+    // Foreign keys may only point at the caller's own plan/goal.
+    if ('planId' in safeUpdates) {
+      const plan = safeUpdates.planId ? memoryDb.studyPlans[safeUpdates.planId] : null;
+      safeUpdates.planId = plan && plan.userId === userId ? plan.id : undefined;
+    }
+    if ('goalId' in safeUpdates) {
+      const goal = safeUpdates.goalId ? memoryDb.studyGoals[safeUpdates.goalId] : null;
+      safeUpdates.goalId = goal && goal.userId === userId ? goal.id : undefined;
+    }
     const updated: StudyTask = {
       ...task,
-      ...updates,
+      ...safeUpdates,
+      id: task.id,
+      userId: task.userId,
+      createdAt: task.createdAt,
       updatedAt: new Date().toISOString(),
     };
 
@@ -3310,7 +3450,7 @@ export class Database {
    */
   static deleteTask(userId: string, taskId: string): boolean {
     const task = memoryDb.studyTasks[taskId];
-    if (!task || (task.userId !== userId && userId !== 'user-alex-001')) return false;
+    if (!task || task.userId !== userId) return false;
 
     const planId = task.planId;
     const goalId = task.goalId;
@@ -3332,7 +3472,7 @@ export class Database {
     newEndTime?: string
   ): StudyTask | null {
     const task = memoryDb.studyTasks[taskId];
-    if (!task || (task.userId !== userId && userId !== 'user-alex-001')) return null;
+    if (!task || task.userId !== userId) return null;
 
     const duration = task.estimatedDurationMinutes || 45;
     let startTime = newStartTime || task.scheduledStartTime || '17:30';
@@ -3372,7 +3512,7 @@ export class Database {
 
     const tasks = Object.values(memoryDb.studyTasks).filter(
       (t) =>
-        (t.userId === userId || userId === 'user-alex-001') &&
+        t.userId === userId &&
         t.scheduledDate < today &&
         t.status !== 'COMPLETED' &&
         t.status !== 'SKIPPED'
@@ -3442,12 +3582,18 @@ export class Database {
     const planId = `plan-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`;
     const now = new Date().toISOString();
 
+    const requestedGoalIds = Array.isArray(planData.goalIds) ? planData.goalIds : [];
+    const safeGoalIds = requestedGoalIds.filter((goalId) => {
+      const goal = memoryDb.studyGoals[goalId];
+      return Boolean(goal && goal.userId === userId);
+    });
+
     const newPlan: StudyPlan = {
       id: planId,
       userId,
       title: planData.title || 'Custom Study Plan',
       description: planData.description || '',
-      goalIds: planData.goalIds || [],
+      goalIds: safeGoalIds,
       subjects: planData.subjects && planData.subjects.length > 0 ? planData.subjects : ['math', 'cs'],
       startDate: planData.startDate || new Date().toISOString().split('T')[0],
       targetEndDate: planData.targetEndDate || new Date(Date.now() + 30 * 86400000).toISOString().split('T')[0],
@@ -3465,7 +3611,7 @@ export class Database {
 
     // Set previous active plans to paused
     Object.values(memoryDb.studyPlans)
-      .filter((p) => (p.userId === userId || userId === 'user-alex-001') && p.status === 'ACTIVE')
+      .filter((p) => p.userId === userId && p.status === 'ACTIVE')
       .forEach((p) => {
         p.status = 'PAUSED';
         p.updatedAt = now;
@@ -3477,11 +3623,12 @@ export class Database {
     if (tasksList && tasksList.length > 0) {
       tasksList.forEach((t, index) => {
         const taskId = `task-${Date.now()}-${index}-${Math.random().toString(36).substring(2, 6)}`;
+        const requestedTaskGoal = t.goalId ? memoryDb.studyGoals[t.goalId] : null;
         const task: StudyTask = {
           id: taskId,
           planId,
           userId,
-          goalId: t.goalId,
+          goalId: requestedTaskGoal && requestedTaskGoal.userId === userId ? requestedTaskGoal.id : undefined,
           title: t.title || 'Study Task',
           description: t.description || '',
           taskType: t.taskType || 'LEARN_CONCEPT',
@@ -3545,6 +3692,9 @@ export class Database {
     createdBy: 'USER' | 'AI' = 'USER'
   ): StudyPlanVersion {
     const plan = memoryDb.studyPlans[planId];
+    if (!plan || plan.userId !== userId) {
+      throw new Error('Plan not found.');
+    }
     const tasks = Object.values(memoryDb.studyTasks).filter((t) => t.planId === planId);
     const settings = this.getScheduleSettings(userId);
 
@@ -3584,6 +3734,8 @@ export class Database {
    * Get plan version history
    */
   static getPlanVersions(userId: string, planId: string): StudyPlanVersion[] {
+    const plan = memoryDb.studyPlans[planId];
+    if (!plan || plan.userId !== userId) return [];
     return (memoryDb.studyPlanVersions[planId] || []).sort((a, b) => b.version - a.version);
   }
 
@@ -3595,6 +3747,9 @@ export class Database {
     planId: string,
     versionId: string
   ): { plan: StudyPlan; tasks: StudyTask[] } | null {
+    const plan = memoryDb.studyPlans[planId];
+    if (!plan || plan.userId !== userId) return null;
+
     const versions = memoryDb.studyPlanVersions[planId] || [];
     const targetVersion = versions.find((v) => v.id === versionId);
     if (!targetVersion || !targetVersion.snapshot) return null;
@@ -3646,7 +3801,7 @@ export class Database {
   private static recalculatePlanStats(userId: string, planId?: string) {
     if (!planId) return;
     const plan = memoryDb.studyPlans[planId];
-    if (!plan) return;
+    if (!plan || plan.userId !== userId) return;
 
     const tasks = Object.values(memoryDb.studyTasks).filter((t) => t.planId === planId);
     const totalMinutes = tasks.reduce((sum, t) => sum + (t.estimatedDurationMinutes || 0), 0);
@@ -3668,7 +3823,7 @@ export class Database {
    */
   private static recalculateGoalProgress(userId: string, goalId: string) {
     const goal = memoryDb.studyGoals[goalId];
-    if (!goal) return;
+    if (!goal || goal.userId !== userId) return;
 
     const tasks = Object.values(memoryDb.studyTasks).filter((t) => t.goalId === goalId);
     if (tasks.length === 0) return;
@@ -3964,7 +4119,7 @@ export class Database {
     notes?: string
   ): StudyActiveSession | null {
     const session = memoryDb.studyActiveSessions[sessionId];
-    if (!session || (session.userId !== userId && userId !== 'user-alex-001')) return null;
+    if (!session || session.userId !== userId) return null;
 
     session.endTime = new Date().toISOString();
     session.durationSeconds = durationSeconds;

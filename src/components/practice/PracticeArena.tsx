@@ -530,6 +530,8 @@ export const PracticeArena: React.FC<PracticeArenaProps> = ({
           </div>
 
           <button
+            type="button"
+            aria-pressed={isTimerPaused}
             onClick={() => setIsTimerPaused(!isTimerPaused)}
             aria-label={isTimerPaused ? 'Resume Timer' : 'Pause Timer'}
             className="min-w-[40px] min-h-[40px] flex items-center justify-center border-2 border-transparent hover:border-[#C8BFEB] dark:hover:border-[#2C2C38] text-[#48436E] dark:text-[#9D9BB8] hover:text-[#191536] dark:hover:text-white rounded-xl hover:bg-[#F7F5FF] dark:hover:bg-[#18181F] cursor-pointer"
@@ -553,16 +555,19 @@ export const PracticeArena: React.FC<PracticeArenaProps> = ({
       </div>
 
       {/* Progress Dots */}
-      <div className="flex items-center gap-2 px-1">
+      <div className="flex items-center gap-2 px-1" role="group" aria-label="Question progress">
         {questions.map((q, idx) => {
           const isDone = isSubmitted[q.id];
           const isCorr = submissionFeedback[q.id]?.isCorrect;
           const isCur = idx === currentIndex;
           return (
-            <div
+            <button
               key={q.id}
+              type="button"
               onClick={() => setCurrentIndex(idx)}
-              className={`h-2.5 rounded-sm transition-all cursor-pointer ${
+              aria-label={`Question ${idx + 1}${isDone ? (isCorr ? ', answered correctly' : ', answered incorrectly') : ', not answered'}`}
+              aria-current={isCur ? 'step' : undefined}
+              className={`h-2.5 min-h-[24px] rounded-sm transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6C5CE7] dark:focus-visible:outline-[#CCFF00] ${
                 isCur ? 'w-8 bg-[#6C5CE7] dark:bg-[#CCFF00]' : 'w-full'
               } ${
                 isDone
@@ -625,6 +630,8 @@ export const PracticeArena: React.FC<PracticeArenaProps> = ({
               return (
                 <button
                   key={oIdx}
+                  type="button"
+                  aria-pressed={isSelected}
                   onClick={() => handleSelectOption(opt)}
                   disabled={isCurrentSubmitted}
                   className={`w-full min-h-[48px] text-left p-4 rounded-xl border-2 text-sm font-medium transition-all flex items-center justify-between cursor-pointer ${
@@ -678,6 +685,8 @@ export const PracticeArena: React.FC<PracticeArenaProps> = ({
               return (
                 <button
                   key={oIdx}
+                  type="button"
+                  aria-pressed={isSelected}
                   onClick={() => handleToggleMultiOption(opt)}
                   disabled={isCurrentSubmitted}
                   className={`w-full min-h-[48px] text-left p-4 rounded-xl border-2 text-sm font-medium transition-all flex items-center justify-between cursor-pointer ${
@@ -715,12 +724,14 @@ export const PracticeArena: React.FC<PracticeArenaProps> = ({
         {/* 3. Numerical Value Input */}
         {currentQuestion.questionType === 'numerical' && (
           <div className="p-5 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-3">
-            <label className="text-xs font-semibold text-[#191536] dark:text-[#D4D2E8] block">
+            <label htmlFor={`numerical-${questionId}`} className="text-xs font-semibold text-[#191536] dark:text-[#D4D2E8] block">
               Enter Exact Numerical Value (or within tolerance):
             </label>
             <div className="flex items-center gap-3 max-w-xs">
               <input
+                id={`numerical-${questionId}`}
                 type="number"
+                inputMode="decimal"
                 step="any"
                 placeholder="e.g. 6 or 1.92"
                 disabled={isCurrentSubmitted}
@@ -751,6 +762,8 @@ export const PracticeArena: React.FC<PracticeArenaProps> = ({
               return (
                 <button
                   key={tf}
+                  type="button"
+                  aria-pressed={isSelected}
                   onClick={() => handleSelectOption(tf)}
                   disabled={isCurrentSubmitted}
                   className={`p-5 rounded-xl border-2 text-center font-bold text-base transition-all cursor-pointer ${
@@ -865,6 +878,8 @@ export const PracticeArena: React.FC<PracticeArenaProps> = ({
         {/* ========================================================================= */}
         {isCurrentSubmitted && (
           <div
+            role="status"
+            aria-live="polite"
             className={`p-5 rounded-xl border space-y-4 animate-in fade-in duration-200 ${
               currentFeedback?.isCorrect
                 ? 'bg-[#DDF7ED] dark:bg-[#0D2E23] border-emerald-300 dark:border-emerald-800'
@@ -942,7 +957,7 @@ export const PracticeArena: React.FC<PracticeArenaProps> = ({
 
         {/* Submission Error Banner */}
         {submitError && (
-          <div className="p-3 rounded-xl bg-[#FFE0E2] dark:bg-[#361116] border-2 border-[#E86D72] dark:border-[#8F2833] text-xs font-semibold text-rose-800 dark:text-rose-200">
+          <div role="alert" aria-live="assertive" className="p-3 rounded-xl bg-[#FFE0E2] dark:bg-[#361116] border-2 border-[#E86D72] dark:border-[#8F2833] text-xs font-semibold text-rose-800 dark:text-rose-200">
             {submitError}
           </div>
         )}
@@ -950,6 +965,7 @@ export const PracticeArena: React.FC<PracticeArenaProps> = ({
         {/* Action Controls */}
         <div className="pt-4 flex items-center justify-between border-t-2 border-[#C8BFEB] dark:border-[#2C2C38]">
           <button
+            type="button"
             onClick={() => {
               setSubmitError(null);
               setCurrentIndex(Math.max(0, currentIndex - 1));
@@ -962,7 +978,9 @@ export const PracticeArena: React.FC<PracticeArenaProps> = ({
 
           {!isCurrentSubmitted ? (
             <button
+              type="button"
               onClick={handleSubmitAttempt}
+              aria-busy={isSubmitting || undefined}
               disabled={!userHasSelected || isSubmitting}
               className="min-h-[44px] px-6 py-2.5 bg-[#6C5CE7] hover:bg-[#5B4BC4] border-2 border-[#4737C9] text-white dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] dark:border-[#99BF00] dark:text-[#09090B] shadow-[0_3px_0_#4737C9] dark:shadow-[0_3px_0_#80A300] disabled:bg-[#ECE8FF] dark:disabled:bg-[#18181F] disabled:text-[#5F5A88] dark:disabled:text-[#9494A3] disabled:border-[#C8BFEB] dark:disabled:border-[#2C2C38] disabled:shadow-none disabled:cursor-not-allowed rounded-xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer"
             >
@@ -971,6 +989,7 @@ export const PracticeArena: React.FC<PracticeArenaProps> = ({
             </button>
           ) : (
             <button
+              type="button"
               onClick={handleNextOrFinish}
               className="min-h-[44px] px-6 py-2.5 bg-[#6C5CE7] hover:bg-[#5B4BC4] border-2 border-[#4737C9] text-white dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] dark:border-[#99BF00] dark:text-[#09090B] shadow-[0_3px_0_#4737C9] dark:shadow-[0_3px_0_#80A300] rounded-xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer"
             >

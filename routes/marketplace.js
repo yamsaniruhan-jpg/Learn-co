@@ -61,8 +61,8 @@ router.post('/progress/:courseId', verifyFirebaseAuth, async (req, res) => {
     });
     res.json({ success: true, ...result });
   } catch (error) {
-    const status = error.statusCode === 404 ? 404 : 500;
-    res.status(status).json({ error: status === 404 ? error.message : 'Failed to save lesson progress.' });
+    const status = [400, 403, 404].includes(error.statusCode) ? error.statusCode : 500;
+    res.status(status).json({ error: status === 500 ? 'Failed to save lesson progress.' : error.message });
   }
 });
 
@@ -122,8 +122,8 @@ router.post('/review/:courseId', verifyFirebaseAuth, async (req, res) => {
     );
     res.json({ success: true, review });
   } catch (error) {
-    const status = error.statusCode === 503 ? 503 : 500;
-    res.status(status).json({ error: status === 503 ? error.message : 'Review failed.' });
+    const status = [404, 503].includes(error.statusCode) ? error.statusCode : 500;
+    res.status(status).json({ error: status === 500 ? 'Review failed.' : error.message });
   }
 });
 

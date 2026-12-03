@@ -32,6 +32,7 @@ import {
   scanTextbookPage,
   strikeBoss,
   strikeGlobalRaid,
+  submitCustomTopicTest,
   submitWeeklyExam,
   toggleLowEnergy,
   useConsumable,
@@ -150,7 +151,11 @@ router.post('/toggle-low-energy', requireAuth, async (req: AuthenticatedRequest,
 
 router.post('/coding-lesson', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
   try {
-    const profile = await completeCodingLesson(req.userId!, String(req.body?.lessonId || ''));
+    const profile = await completeCodingLesson(
+      req.userId!,
+      String(req.body?.lessonId || ''),
+      req.body?.checkpointIndex
+    );
     res.json({ success: true, profile });
   } catch (err: any) {
     res.status(400).json({ success: false, error: err?.message || 'Lesson completion failed.' });
@@ -346,7 +351,12 @@ router.post('/code-run', requireAuth, aiRateLimiter, async (req: AuthenticatedRe
     });
     res.json({ success: true, ...result });
   } catch (err: any) {
-    res.status(400).json({ success: false, error: err?.message || 'Code execution failed.' });
+    const status = err?.statusCode === 503 ? 503 : 400;
+    res.status(status).json({
+      success: false,
+      error: err?.message || 'Code execution failed.',
+      ...(err?.code ? { code: err.code } : {}),
+    });
   }
 });
 
@@ -367,12 +377,26 @@ router.post('/scan-textbook', requireAuth, aiRateLimiter, async (req: Authentica
 router.post('/custom-test', requireAuth, aiRateLimiter, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const result = await generateCustomTopicTest({
+      userId: req.userId!,
       topic: String(req.body?.topic || 'Physics & Calculus'),
       difficulty: req.body?.difficulty,
     });
     res.json({ success: true, ...result });
   } catch (err: any) {
     res.status(400).json({ success: false, error: err?.message || 'Custom test generation failed.' });
+  }
+});
+
+router.post('/custom-test/submit', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const result = await submitCustomTopicTest(
+      req.userId!,
+      String(req.body?.testId || ''),
+      req.body?.answers || {}
+    );
+    res.json({ success: true, ...result });
+  } catch (err: any) {
+    res.status(400).json({ success: false, error: err?.message || 'Custom test grading failed.' });
   }
 });
 
