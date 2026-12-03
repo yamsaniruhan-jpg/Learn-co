@@ -30,7 +30,13 @@ router.get('/', optionalAuth, (req: AuthenticatedRequest, res: Response) => {
       if (selectedSubject !== 'all' && txSubject !== selectedSubject) continue;
       totals.set(tx.userId, (totals.get(tx.userId) || 0) + tx.amount);
     }
-    const entries = Database.getLeaderboard(currentUserId, 'all_time');
+    const entries = Database.getLeaderboard(currentUserId, 'all_time').filter((entry) => {
+      if (entry.userId === currentUserId) return true;
+      const settings = Database.getSettings(entry.userId);
+      // Missing settings default to visible for legacy accounts; explicit
+      // opt-outs must not be exposed through the public ranking.
+      return settings?.privacy?.leaderboardVisibility !== false;
+    });
     const leaderboard = entries.map(entry => ({
       ...entry,
       // Legacy default avatars encode email addresses; never expose them in

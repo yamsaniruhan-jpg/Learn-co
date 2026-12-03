@@ -38,6 +38,8 @@ export interface AchieversGoal {
   goldReward: number;
   bossDamage: number;
   sacrificed?: boolean;
+  /** Set once when completion rewards are granted; prevents toggle farming. */
+  rewardedAt?: string | null;
   createdAt: string;
 }
 
@@ -125,6 +127,26 @@ export interface AchieversProfileState {
   insightBuffSummary: string | null;
   isLowEnergy: boolean;
   dailyChestClaimedDate: string | null;
+  dailyGoalBonusDate?: string | null;
+  dailyGoalRewardsDate?: string | null;
+  dailyGoalRewardsCount?: number;
+  dailyWorkoutRewardsDate?: string | null;
+  dailyWorkoutRewardsCount?: number;
+  dailyReviewRewardsDate?: string | null;
+  dailyReviewRewardsCount?: number;
+  dailyBountyCreatedDate?: string | null;
+  dailyBountyCreatedCount?: number;
+  lastTopicProposalDate?: string | null;
+  lastRaidRewardKey?: string | null;
+  lastExamGeneratedAt?: string | null;
+  miniGameRewardDate?: string | null;
+  rewardedMiniGames?: string[];
+  pendingCustomTest?: {
+    id: string;
+    topic: string;
+    questions: AchieversWeeklyQuestion[];
+    createdAt: string;
+  } | null;
   badges: string[];
   completedQuestIds: string[];
   completedCodingLessons: string[];
@@ -149,6 +171,7 @@ export interface AchieversBounty {
   claimedByUserIds: string[];
   completedByUserIds: string[];
   createdBy: string;
+  createdByUserId?: string;
   createdAt: string;
 }
 
@@ -158,6 +181,7 @@ export interface AchieversTopicCandidate {
   votes: number;
   voterIds: string[];
   proposedBy: string;
+  proposedByUserId?: string;
 }
 
 export interface AchieversWeeklyQuestion {
@@ -200,6 +224,8 @@ export interface AchieversGlobalState {
       total: number;
       submittedAt: string;
     }>;
+    /** Users already rewarded for this exam; survives submission-list pruning. */
+    rewardedUserIds?: string[];
   } | null;
   updatedAt: string;
 }

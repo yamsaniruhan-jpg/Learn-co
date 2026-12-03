@@ -2,27 +2,40 @@ import { Router, Request, Response } from 'express';
 import { studyRoomHub } from '../services/studyRoomHub';
 import { adminDb } from '../services/firebaseAdmin';
 import { rateLimit } from 'express-rate-limit';
+import { resolveRoomActor } from '../services/studyRoomIdentity';
 
 const router = Router();
 
-// GET /api/study-rooms - list active study rooms (private details redacted unless peer is authorized)
-router.get('/', (req: Request, res: Response) => {
-  const peerId = typeof req.query.peerId === 'string' ? req.query.peerId : null;
+// POST /api/study-rooms/actor - establish the signed guest actor cookie before
+// opening a WebSocket, so REST and WS use the same server-derived identity.
+router.post('/actor', async (req: Request, res: Response) => {
+  const actor = await resolveRoomActor(req, res);
   res.json({
     success: true,
-    rooms: studyRoomHub.listRooms(peerId),
+    actor: { peerId: actor.actorId, isAuthenticated: actor.isAuthenticated },
+  });
+});
+
+// GET /api/study-rooms - list active study rooms (private details redacted unless peer is authorized)
+router.get('/', async (req: Request, res: Response) => {
+  const actor = await resolveRoomActor(req, res);
+  res.json({
+    success: true,
+    rooms: studyRoomHub.listRooms(actor.actorId),
+    actor: { peerId: actor.actorId, isAuthenticated: actor.isAuthenticated },
   });
 });
 
 // POST /api/study-rooms/join-private - verify roomCode + password and issue an HMAC accessTicket
-router.post('/join-private', rateLimit({ windowMs: 15 * 60 * 1000, limit: 10, standardHeaders: true, legacyHeaders: false }), (req: Request, res: Response) => {
+router.post('/join-private', rateLimit({ windowMs: 15 * 60 * 1000, limit: 10, standardHeaders: true, legacyHeaders: false }), async (req: Request, res: Response) => {
   try {
-    const { roomCode, password, roomId, peerId, displayName } = req.body || {};
+    const actor = await resolveRoomActor(req, res);
+    const { roomCode, password, roomId, displayName } = req.body || {};
     const result = studyRoomHub.joinPrivateRoom({
       roomCode: String(roomCode || ''),
       password: String(password || ''),
       roomId: typeof roomId === 'string' ? roomId : undefined,
-      peerId: String(peerId || ''),
+      peerId: actor.actorId,
       displayName: typeof displayName === 'string' ? displayName : undefined,
     });
     res.json({ success: true, room: result.room, accessTicket: result.accessTicket });
@@ -33,13 +46,13 @@ router.post('/join-private', rateLimit({ windowMs: 15 * 60 * 1000, limit: 10, st
 });
 
 // GET /api/study-rooms/:roomId - full synchronized room snapshot
-router.get('/:roomId', (req: Request, res: Response) => {
-  const peerId = typeof req.query.peerId === 'string' ? req.query.peerId : null;
+router.get('/:roomId', async (req: Request, res: Response) => {
+  const actor = await resolveRoomActor(req, res);
   const ticket =
     (typeof req.query.ticket === 'string' ? req.query.ticket : null) ||
     (typeof req.headers['x-room-ticket'] === 'string' ? req.headers['x-room-ticket'] : null);
 
-  if (!studyRoomHub.canAccessRoom(req.params.roomId, peerId, ticket)) {
+  if (!studyRoomHub.canActorAccessRoom(req.params.roomId, actor, ticket)) {
     const exists = studyRoomHub.getRoom(req.params.roomId);
     if (!exists) {
       res.status(404).json({ success: false, error: 'Study room not found.' });
@@ -53,7 +66,7 @@ router.get('/:roomId', (req: Request, res: Response) => {
     return;
   }
 
-  const room = studyRoomHub.getRoom(req.params.roomId, peerId, ticket);
+  const room = studyRoomHub.getRoom(req.params.roomId, actor.actorId, ticket);
   if (!room) {
     res.status(404).json({ success: false, error: 'Study room not found.' });
     return;
@@ -64,12 +77,13 @@ router.get('/:roomId', (req: Request, res: Response) => {
 // POST /api/study-rooms - create a new collaborative study room (public or private)
 router.post('/', async (req: Request, res: Response) => {
   try {
-    const { title, topic, color, visibility, roomCode, password, peerId, hostName } = req.body || {};
+    const actor = await resolveRoomActor(req, res);
+    const { title, topic, color, visibility, roomCode, password, hostName } = req.body || {};
     const { room, accessTicket } = studyRoomHub.createRoom(title, topic, color, {
       visibility: visibility === 'private' ? 'private' : 'public',
       roomCode,
       password,
-      hostPeerId: peerId,
+      hostPeerId: actor.actorId,
       hostName,
     });
 
@@ -83,7 +97,7 @@ router.post('/', async (req: Request, res: Response) => {
           color: room.color,
           visibility: room.visibility,
           roomCode: room.roomCode,
-          hostUid: typeof peerId === 'string' && peerId ? peerId : 'host',
+          hostUid: actor.userId || actor.actorId,
           hostName: room.hostName,
           memberCount: room.peerCount || 1,
           createdAt: room.createdAt,
@@ -94,7 +108,12 @@ router.post('/', async (req: Request, res: Response) => {
       }
     }
 
-    res.status(201).json({ success: true, room, accessTicket });
+    res.status(201).json({
+      success: true,
+      room,
+      accessTicket,
+      actor: { peerId: actor.actorId, isAuthenticated: actor.isAuthenticated },
+    });
   } catch (err: any) {
     res.status(400).json({ success: false, error: err?.message || 'Invalid room details.' });
   }
@@ -103,15 +122,12 @@ router.post('/', async (req: Request, res: Response) => {
 // DELETE /api/study-rooms/:roomId - delete a user-created study room (host only)
 router.delete('/:roomId', async (req: Request, res: Response) => {
   const { roomId } = req.params;
-  const peerId =
-    (typeof req.query.peerId === 'string' ? req.query.peerId : null) ||
-    (typeof req.body?.peerId === 'string' ? req.body.peerId : null) ||
-    (typeof req.headers['x-peer-id'] === 'string' ? req.headers['x-peer-id'] : null);
+  const actor = await resolveRoomActor(req, res);
   const ticket =
     (typeof req.query.ticket === 'string' ? req.query.ticket : null) ||
     (typeof req.headers['x-room-ticket'] === 'string' ? req.headers['x-room-ticket'] : null);
 
-  const outcome = studyRoomHub.deleteRoom(roomId, peerId, ticket);
+  const outcome = studyRoomHub.deleteRoom(roomId, actor.actorId, ticket);
   if (!outcome.deleted) {
     if (outcome.reason === 'not_found') {
       res.status(404).json({ success: false, error: 'Study room not found.' });
@@ -136,22 +152,19 @@ router.delete('/:roomId', async (req: Request, res: Response) => {
   res.json({ success: true, deletedRoomId: roomId });
 });
 
-function extractRoomAuth(req: Request) {
-  const peerId =
-    (typeof req.query.peerId === 'string' ? req.query.peerId : null) ||
-    (typeof req.body?.peerId === 'string' ? req.body.peerId : null) ||
-    (typeof req.headers['x-peer-id'] === 'string' ? req.headers['x-peer-id'] : null);
-  const ticket =
+function extractRoomTicket(req: Request): string | null {
+  return (
     (typeof req.query.ticket === 'string' ? req.query.ticket : null) ||
     (typeof req.body?.ticket === 'string' ? req.body.ticket : null) ||
-    (typeof req.headers['x-room-ticket'] === 'string' ? req.headers['x-room-ticket'] : null);
-  return { peerId, ticket };
+    (typeof req.headers['x-room-ticket'] === 'string' ? req.headers['x-room-ticket'] : null)
+  );
 }
 
-function verifyRoomWriteAccess(req: Request, res: Response): { roomId: string; peerId: string } | null {
+async function verifyRoomWriteAccess(req: Request, res: Response): Promise<{ roomId: string; peerId: string } | null> {
   const { roomId } = req.params;
-  const { peerId, ticket } = extractRoomAuth(req);
-  if (!studyRoomHub.canAccessRoom(roomId, peerId, ticket)) {
+  const actor = await resolveRoomActor(req, res);
+  const ticket = extractRoomTicket(req);
+  if (!studyRoomHub.canActorAccessRoom(roomId, actor, ticket)) {
     const exists = studyRoomHub.getRoom(roomId);
     if (!exists) {
       res.status(404).json({ success: false, error: 'Study room not found.' });
@@ -164,12 +177,12 @@ function verifyRoomWriteAccess(req: Request, res: Response): { roomId: string; p
     });
     return null;
   }
-  return { roomId, peerId: peerId || `rest-${Date.now()}` };
+  return { roomId, peerId: actor.actorId };
 }
 
 // POST /api/study-rooms/:roomId/messages - HTTP fallback when WebSocket is unavailable
-router.post('/:roomId/messages', (req: Request, res: Response) => {
-  const access = verifyRoomWriteAccess(req, res);
+router.post('/:roomId/messages', async (req: Request, res: Response) => {
+  const access = await verifyRoomWriteAccess(req, res);
   if (!access) return;
 
   const { id, displayName, text } = req.body || {};
@@ -188,8 +201,8 @@ router.post('/:roomId/messages', (req: Request, res: Response) => {
 });
 
 // POST /api/study-rooms/:roomId/timer - HTTP fallback for synced timer control
-router.post('/:roomId/timer', (req: Request, res: Response) => {
-  const access = verifyRoomWriteAccess(req, res);
+router.post('/:roomId/timer', async (req: Request, res: Response) => {
+  const access = await verifyRoomWriteAccess(req, res);
   if (!access) return;
 
   const { action, mode, displayName } = req.body || {};
@@ -211,8 +224,8 @@ router.post('/:roomId/timer', (req: Request, res: Response) => {
 });
 
 // POST /api/study-rooms/:roomId/polls - HTTP fallback for creating a live poll
-router.post('/:roomId/polls', (req: Request, res: Response) => {
-  const access = verifyRoomWriteAccess(req, res);
+router.post('/:roomId/polls', async (req: Request, res: Response) => {
+  const access = await verifyRoomWriteAccess(req, res);
   if (!access) return;
 
   const { id, question, options, displayName } = req.body || {};
@@ -231,8 +244,8 @@ router.post('/:roomId/polls', (req: Request, res: Response) => {
 });
 
 // POST /api/study-rooms/:roomId/polls/vote - HTTP fallback for voting in a live poll
-router.post('/:roomId/polls/vote', (req: Request, res: Response) => {
-  const access = verifyRoomWriteAccess(req, res);
+router.post('/:roomId/polls/vote', async (req: Request, res: Response) => {
+  const access = await verifyRoomWriteAccess(req, res);
   if (!access) return;
 
   const { pollId, optionIndex } = req.body || {};

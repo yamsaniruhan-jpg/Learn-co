@@ -226,8 +226,20 @@ analyticsRouter.get('/logs', requireRole('admin'), (req: AuthenticatedRequest, r
 analyticsRouter.post('/logs', (req: AuthenticatedRequest, res: Response) => {
   try {
     const userId = req.userId!;
-    const { category, action, details, status, metadata } = req.body;
-    const log = Database.logEvent(category || 'SYSTEM', action || 'CLIENT_ACTION', details || '', status || 'INFO', userId, metadata);
+    const { category, action, details, status, metadata } = req.body || {};
+    // Ordinary clients may only emit non-privileged events. Admin/security
+    // categories and success/warning escalation are reserved for server code.
+    const allowedCategories = new Set(['LEARNING', 'PRACTICE', 'PLANNER', 'SYSTEM']);
+    const safeCategory = allowedCategories.has(String(category)) ? String(category) : 'SYSTEM';
+    const safeStatus = status === 'ERROR' ? 'ERROR' : 'INFO';
+    const log = Database.logEvent(
+      safeCategory as any,
+      String(action || 'CLIENT_ACTION').slice(0, 120),
+      String(details || '').slice(0, 2000),
+      safeStatus,
+      userId,
+      metadata && typeof metadata === 'object' && !Array.isArray(metadata) ? metadata : undefined
+    );
     res.json({ success: true, log });
   } catch (error: any) {
     res.status(500).json({ success: false, error: error.message || 'Failed to record audit log' });

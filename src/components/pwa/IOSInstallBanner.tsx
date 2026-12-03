@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Share, PlusSquare, X, CheckCircle2, MoreVertical, Download } from 'lucide-react';
 import { usePWAInstall } from '../../hooks/usePWAInstall';
 import { OfflineStorageManager } from '../../utils/offlineStorage';
+import { useDialogA11y } from '../../hooks/useDialogA11y';
 
 const DISMISS_STORAGE_KEY = 'learnco_ios_install_banner_dismissed_v1';
 
@@ -16,6 +17,8 @@ export const IOSInstallBanner: React.FC = () => {
   });
   const [dwellElapsed, setDwellElapsed] = useState(false);
   const [showStepsModal, setShowStepsModal] = useState(false);
+  const stepsTitleId = React.useId();
+  const stepsDialogRef = useDialogA11y(showStepsModal, () => setShowStepsModal(false));
 
   useEffect(() => {
     if (!isMobile || isInstalled || dismissed) return;
@@ -103,13 +106,15 @@ export const IOSInstallBanner: React.FC = () => {
       </div>
 
       {showStepsModal && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Mobile Home Screen Install Instructions"
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#0E0E12] p-4"
-        >
-          <div className="w-full max-w-sm rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] p-5 space-y-4 shadow-[0_6px_0_#C4B9EE] dark:shadow-[0_6px_0_#252530]">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#0E0E12] p-4">
+          <div
+            ref={stepsDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={stepsTitleId}
+            tabIndex={-1}
+            className="w-full max-w-sm max-h-[90vh] overflow-y-auto overscroll-contain rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] p-5 space-y-4 shadow-[0_6px_0_#C4B9EE] dark:shadow-[0_6px_0_#252530]"
+          >
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
                 <img
@@ -117,7 +122,7 @@ export const IOSInstallBanner: React.FC = () => {
                   alt="LearnCo Home Screen Icon"
                   className="w-9 h-9 rounded-xl border border-[#6C5CE7] shrink-0 object-cover"
                 />
-                <h3 className="text-sm font-black text-[#191536] dark:text-[#FFFFFF]">
+                <h3 id={stepsTitleId} className="text-sm font-black text-[#191536] dark:text-[#FFFFFF]">
                   {isIOS ? 'Install on iPhone & iPad' : 'Install on Android Phone'}
                 </h3>
               </div>

@@ -50,6 +50,8 @@ export const Button: React.FC<ButtonProps> = ({
     <button
       className={`${baseStyles} ${sizeStyles[size]} ${variantStyles[variant]} ${className}`}
       disabled={disabled || isLoading}
+      aria-busy={isLoading || undefined}
+      data-loading={isLoading ? 'true' : undefined}
       {...props}
     >
       {isLoading ? (

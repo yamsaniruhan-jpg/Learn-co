@@ -72,6 +72,7 @@ export const GlobalTestScannerTab: React.FC<GlobalTestScannerTabProps> = ({
   const [customTopic, setCustomTopic] = useState('Kinematics & Vector Projections');
   const [customDiff, setCustomDiff] = useState('Olympiad / AP');
   const [customQs, setCustomQs] = useState<any[]>([]);
+  const [customTestId, setCustomTestId] = useState<string | null>(null);
   const [customAnswers, setCustomAnswers] = useState<Record<number, number>>({});
   const [customGraded, setCustomGraded] = useState<{ correct: number; total: number } | null>(null);
 
@@ -134,6 +135,7 @@ export const GlobalTestScannerTab: React.FC<GlobalTestScannerTabProps> = ({
     setCustomAnswers({});
     try {
       const res = await AchieversClient.generateCustomTest({ topic: customTopic, difficulty: customDiff });
+      setCustomTestId(res.testId);
       setCustomQs(res.questions || []);
     } catch (err: any) {
       onError(err?.message || 'Custom test generation failed.');
@@ -143,20 +145,22 @@ export const GlobalTestScannerTab: React.FC<GlobalTestScannerTabProps> = ({
   };
 
   const gradeCustomTest = async () => {
-    if (customQs.length === 0) return;
-    let correct = 0;
-    customQs.forEach((q, i) => {
-      if (customAnswers[i] === q.correctIndex) correct += 1;
-    });
-    setCustomGraded({ correct, total: customQs.length });
-    if (correct > 0) {
-      const res = await AchieversClient.strikeBoss({
-        damage: 70 + correct * 35,
-        category: 'math',
-        xpReward: 20 + correct * 15,
-        goldReward: 15 + correct * 10,
+    if (!customTestId || customQs.length === 0) return;
+    setAiBusy(true);
+    try {
+      const answers: Record<string, number> = {};
+      customQs.forEach((question, index) => {
+        const selected = customAnswers[index];
+        if (selected !== undefined) answers[question.id] = selected;
       });
+      const res = await AchieversClient.submitCustomTest(customTestId, answers);
+      setCustomGraded({ correct: res.score, total: res.total });
+      setCustomTestId(null);
       onProfileUpdate(res.profile);
+    } catch (err: any) {
+      onError(err?.message || 'Custom test grading failed.');
+    } finally {
+      setAiBusy(false);
     }
   };
 
@@ -428,8 +432,9 @@ export const GlobalTestScannerTab: React.FC<GlobalTestScannerTabProps> = ({
 
               <button
                 type="button"
+                disabled={aiBusy || !customTestId}
                 onClick={() => void gradeCustomTest()}
-                className="min-h-[44px] px-5 py-2 rounded-xl bg-[#00B8A9] text-white text-xs font-black cursor-pointer"
+                className="min-h-[44px] px-5 py-2 rounded-xl bg-[#00B8A9] text-white text-xs font-black cursor-pointer disabled:opacity-50"
               >
                 Grade Test &amp; Strike Boss
               </button>

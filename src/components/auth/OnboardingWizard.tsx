@@ -144,10 +144,19 @@ export const OnboardingWizard: React.FC = () => {
           </p>
 
           {/* Stepper Dots */}
-          <div className="flex gap-2 justify-center pt-2 max-w-xs mx-auto">
+          <div
+            role="progressbar"
+            aria-label="Onboarding progress"
+            aria-valuemin={1}
+            aria-valuemax={4}
+            aria-valuenow={currentStep}
+            aria-valuetext={`Step ${currentStep} of 4`}
+            className="flex gap-2 justify-center pt-2 max-w-xs mx-auto"
+          >
             {[1, 2, 3, 4].map((step) => (
               <div
                 key={step}
+                aria-hidden="true"
                 className={`h-1.5 flex-1 rounded-full transition-all ${
                   step <= currentStep ? 'bg-indigo-600' : 'bg-slate-200 dark:bg-slate-800'
                 }`}
@@ -171,11 +180,14 @@ export const OnboardingWizard: React.FC = () => {
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                <label htmlFor="onboarding-display-name" className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                   Display Name
                 </label>
                 <input
+                  id="onboarding-display-name"
+                  name="name"
                   type="text"
+                  autoComplete="name"
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
                   placeholder="e.g. Alex Vance"
@@ -193,6 +205,7 @@ export const OnboardingWizard: React.FC = () => {
                       key={level}
                       type="button"
                       onClick={() => setEducationLevel(level)}
+                      aria-pressed={educationLevel === level}
                       className={`p-3 rounded-xl border text-left text-xs font-semibold transition-all cursor-pointer ${
                         educationLevel === level
                           ? 'border-indigo-600 bg-indigo-50 dark:bg-[#1E193A] text-indigo-900 dark:text-indigo-200 ring-2 ring-indigo-500'
@@ -229,6 +242,7 @@ export const OnboardingWizard: React.FC = () => {
                       key={exam}
                       type="button"
                       onClick={() => setTargetExam(exam)}
+                      aria-pressed={targetExam === exam}
                       className={`w-full p-3 rounded-xl border text-left text-xs font-semibold transition-all cursor-pointer flex items-center justify-between ${
                         targetExam === exam
                           ? 'border-indigo-600 bg-indigo-50 dark:bg-[#1E193A] text-indigo-900 dark:text-indigo-200 ring-2 ring-indigo-500'
@@ -243,10 +257,11 @@ export const OnboardingWizard: React.FC = () => {
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                <label htmlFor="onboarding-target-score" className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                   Target Mastery / Score Goal
                 </label>
                 <input
+                  id="onboarding-target-score"
                   type="text"
                   value={targetScore}
                   onChange={(e) => setTargetScore(e.target.value)}
@@ -277,6 +292,7 @@ export const OnboardingWizard: React.FC = () => {
                       key={sub.id}
                       type="button"
                       onClick={() => toggleSubject(sub.id)}
+                      aria-pressed={isSelected}
                       className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer flex items-start gap-3 ${
                         isSelected
                           ? 'border-indigo-600 bg-[#ECE8FF] dark:bg-[#1E193A] text-slate-900 dark:text-slate-100 ring-2 ring-indigo-500'
@@ -322,6 +338,7 @@ export const OnboardingWizard: React.FC = () => {
                 </div>
                 <input
                   type="range"
+                  aria-label="Daily targeted study minutes"
                   min={15}
                   max={120}
                   step={15}
@@ -342,6 +359,7 @@ export const OnboardingWizard: React.FC = () => {
                       key={lvl}
                       type="button"
                       onClick={() => setSocraticLevel(lvl)}
+                      aria-pressed={socraticLevel === lvl}
                       className={`p-2.5 rounded-xl border text-center text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
                         socraticLevel === lvl
                           ? 'border-indigo-600 bg-indigo-50 dark:bg-[#1E193A] text-indigo-900 dark:text-indigo-200 ring-2 ring-indigo-500'
@@ -356,11 +374,12 @@ export const OnboardingWizard: React.FC = () => {
 
               {/* Learning Goals List */}
               <div className="space-y-2">
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                <label htmlFor="onboarding-goal" className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                   Custom Learning Goals
                 </label>
                 <div className="flex gap-2">
                   <input
+                    id="onboarding-goal"
                     type="text"
                     value={goalInput}
                     onChange={(e) => setGoalInput(e.target.value)}
@@ -386,8 +405,10 @@ export const OnboardingWizard: React.FC = () => {
                     >
                       <span>{goal}</span>
                       <button
+                        type="button"
                         onClick={() => handleRemoveGoal(idx)}
-                        className="text-slate-400 hover:text-rose-500 ml-2"
+                        aria-label={`Remove goal: ${goal}`}
+                        className="min-h-[36px] min-w-[36px] text-slate-400 hover:text-rose-500 ml-2 cursor-pointer"
                       >
                         ×
                       </button>

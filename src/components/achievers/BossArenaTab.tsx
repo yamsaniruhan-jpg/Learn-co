@@ -524,7 +524,7 @@ export const BossArenaTab: React.FC<BossArenaTabProps> = ({
                           Claim Bounty
                         </button>
                       )}
-                      {pct < 100 && (
+                      {pct < 100 && claimed && (
                         <button
                           type="button"
                           disabled={busy}

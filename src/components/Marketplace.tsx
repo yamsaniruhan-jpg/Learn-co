@@ -6,9 +6,6 @@ import { FormattedMathText } from './common/FormattedMathText';
 import { recordDailyActivity } from '../utils/streakManager';
 import {
   MarketplaceCourseProgress,
-  fetchCourseProgressFromFirestore,
-  syncCourseProgressToFirestore,
-  syncPublishedCourseToFirestore,
   fetchPublishedCoursesFromFirestore,
 } from '../services/marketplaceFirestore';
 import {
@@ -167,10 +164,9 @@ export default function Marketplace() {
     }
     (async () => {
       try {
-        const [enrollRes, progRes, fsProgress] = await Promise.all([
+        const [enrollRes, progRes] = await Promise.all([
           apiCall('/marketplace/enrollments'),
           apiCall('/marketplace/progress'),
-          fetchCourseProgressFromFirestore(),
         ]);
 
         if (enrollRes.ok && (enrollRes.headers.get('content-type') || '').includes('application/json')) {
@@ -182,18 +178,14 @@ export default function Marketplace() {
           setEnrolledCourses(map);
         }
 
-        const mergedProgress: Record<string, MarketplaceCourseProgress> = { ...fsProgress };
+        const serverProgress: Record<string, MarketplaceCourseProgress> = {};
         if (progRes.ok && (progRes.headers.get('content-type') || '').includes('application/json')) {
           const pData = await progRes.json();
           Object.entries(pData.progressByCourse || {}).forEach(([cid, val]) => {
-            const serverProg = val as MarketplaceCourseProgress;
-            const existing = mergedProgress[cid];
-            if (!existing || serverProg.completedLessonIds.length >= existing.completedLessonIds.length) {
-              mergedProgress[cid] = serverProg;
-            }
+            serverProgress[cid] = val as MarketplaceCourseProgress;
           });
         }
-        setProgressByCourse(mergedProgress);
+        setProgressByCourse(serverProgress);
       } catch {
         // Ignore silent background sync error
       }
@@ -315,8 +307,6 @@ export default function Marketplace() {
 
   const handleSaveLessonAction = async (lessonId: string, completed = true, quizChoiceIndex: number | null = null) => {
     if (!activePlayerCourse) return;
-    const sessionId = AuthClient.getSessionId();
-    const accountId = user?.id;
     setSavingProgress(true);
     try {
       const res = await apiCall(`/marketplace/progress/${activePlayerCourse.id}`, {
@@ -326,9 +316,6 @@ export default function Marketplace() {
       const data = res.ok ? await res.json() : null;
       if (res.ok && data?.progress) {
         setProgressByCourse((prev) => ({ ...prev, [activePlayerCourse.id]: data.progress }));
-        if (sessionId && sessionId === AuthClient.getSessionId() && accountId === AuthClient.getCurrentUser()?.id) {
-          void syncCourseProgressToFirestore(activePlayerCourse.id, data.progress);
-        }
         if (data.quizEvaluation) {
           setQuizFeedback({
             correct: Boolean(data.quizEvaluation.correct),
@@ -341,7 +328,7 @@ export default function Marketplace() {
               minutesStudied: 10,
               sessionsCompleted: 1,
             });
-            showToast('Concept verified! Lesson marked complete (+20 XP).');
+            showToast(`Concept verified! Lesson marked complete (+${Number(data.xpAwarded) || 0} XP).`);
           }
         } else if (completed) {
           recordDailyActivity(user?.id || 'default_user', {
@@ -350,7 +337,7 @@ export default function Marketplace() {
             minutesStudied: 10,
             sessionsCompleted: 1,
           });
-          showToast('Lesson completed (+15 XP).');
+          showToast(`Lesson completed (+${Number(data.xpAwarded) || 0} XP).`);
         }
         if (data.persistence === 'memory') {
           showToast('Progress is stored only for this server session and may disappear after restart.');
@@ -439,24 +426,7 @@ export default function Marketplace() {
         body: JSON.stringify(payload),
       });
       const data = await res.json().catch(() => ({}));
-      const publishedToClientFirestore = res.ok && data.success
-        ? await syncPublishedCourseToFirestore(data.course || { id: courseId, ...payload })
-        : res.status === 503
-        ? await syncPublishedCourseToFirestore({
-            id: courseId,
-            ...payload,
-            creatorName: user?.name || user?.email?.split('@')[0] || 'Scholar Educator',
-            totalLessons: payload.lessons.length,
-            totalModules: payload.modules.length,
-            estimatedHours: Math.max(2, payload.lessons.length * 2),
-            rating: 0,
-            ratingCount: 0,
-            enrolledCount: 0,
-            publishedAt: new Date().toISOString(),
-          })
-        : false;
-
-      if ((res.ok && data.success) || publishedToClientFirestore) {
+      if (res.ok && data.success) {
         setShowPublishModal(false);
         setPubTitle('');
         setPubDescription('');
@@ -1097,16 +1067,6 @@ export default function Marketplace() {
                       >
                         {savingProgress ? 'Checking...' : 'Check Answer & Verify Mastery'}
                       </button>
-                      {!completedIds.has(currentLesson.id) && (
-                        <button
-                          type="button"
-                          disabled={savingProgress}
-                          onClick={() => void handleSaveLessonAction(currentLesson.id, true, null)}
-                          className="min-h-[44px] px-4 py-2 rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-xs font-bold text-[#191536] dark:text-[#FFFFFF] hover:bg-[#F7F5FF] dark:hover:bg-[#1E1E26] cursor-pointer transition-colors"
-                        >
-                          Mark Complete
-                        </button>
-                      )}
                     </div>
 
                     {quizFeedback && (

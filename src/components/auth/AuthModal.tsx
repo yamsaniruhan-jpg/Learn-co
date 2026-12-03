@@ -20,6 +20,7 @@ import { useAuth } from '../../context/AuthContext';
 import { GoogleSignInDialog } from './GoogleSignInDialog';
 import { PasswordResetFlow } from './PasswordResetFlow';
 import { Button } from '../ui/Button';
+import { useDialogA11y } from '../../hooks/useDialogA11y';
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -45,6 +46,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const [localError, setLocalError] = useState<string | null>(null);
   const [accountNotFoundPrompt, setAccountNotFoundPrompt] = useState<boolean>(false);
   const [isGoogleDialogOpen, setIsGoogleDialogOpen] = useState<boolean>(false);
+  const titleId = React.useId();
+  const descriptionId = React.useId();
+  const dialogRef = useDialogA11y(isOpen, onClose, { closeOnEscape: !isGoogleDialogOpen });
 
   useEffect(() => {
     if (isOpen) {
@@ -119,9 +123,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     <>
       <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#16132A] dark:bg-[#050507] animate-in fade-in duration-150">
         <div
-          className="w-full max-w-md bg-[#FFFFFF] dark:bg-[#111114] rounded-2xl border-2 border-[#2D2A4A] dark:border-[#2C2C38] shadow-[0_6px_0_#191536] dark:shadow-[0_6px_0_#000000] overflow-hidden animate-in zoom-in-95 duration-150"
+          ref={dialogRef}
+          className="w-full max-w-md max-h-[calc(100vh-2rem)] overflow-y-auto overscroll-contain bg-[#FFFFFF] dark:bg-[#111114] rounded-2xl border-2 border-[#2D2A4A] dark:border-[#2C2C38] shadow-[0_6px_0_#191536] dark:shadow-[0_6px_0_#000000] animate-in zoom-in-95 duration-150"
           role="dialog"
           aria-modal="true"
+          aria-labelledby={titleId}
+          aria-describedby={descriptionId}
+          tabIndex={-1}
         >
           {/* Modal Header */}
           <div className="p-5 sm:p-6 pb-4 border-b-2 border-[#EAE5FC] dark:border-[#24242E] flex items-center justify-between">
@@ -134,14 +142,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 />
               </div>
               <div>
-                <h3 className="text-base font-black text-[#191536] dark:text-[#F4F4F6] font-display">
+                <h3 id={titleId} className="text-base font-black text-[#191536] dark:text-[#F4F4F6] font-display">
                   {mode === 'signin'
                     ? 'Sign in to LearnCo'
                     : mode === 'reset'
                     ? 'Reset your password'
                     : 'Create LearnCo account'}
                 </h3>
-                <p className="text-xs text-[#48436E] dark:text-[#9E9EA9] font-medium">
+                <p id={descriptionId} className="text-xs text-[#48436E] dark:text-[#9E9EA9] font-medium">
                   {mode === 'signin'
                     ? 'Start your session & sync your study workspace'
                     : mode === 'reset'
@@ -272,7 +280,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
             {/* Error Message */}
             {(localError || authError) && (
-              <div className="p-3 rounded-lg bg-[#FFE0E2] dark:bg-[#361116] border-2 border-[#E53935] dark:border-[#991B1B] text-xs font-bold text-[#9E1C24] dark:text-[#FCA5A5] space-y-2">
+              <div role="alert" aria-live="assertive" className="p-3 rounded-lg bg-[#FFE0E2] dark:bg-[#361116] border-2 border-[#E53935] dark:border-[#991B1B] text-xs font-bold text-[#9E1C24] dark:text-[#FCA5A5] space-y-2">
                 <div className="flex items-center gap-2">
                   <AlertCircle className="w-4 h-4 shrink-0" />
                   <span>{localError || authError}</span>
@@ -332,13 +340,16 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             <form onSubmit={handleSubmit} className="space-y-3.5">
               {mode === 'signup' && (
                 <div className="space-y-1">
-                  <label className="text-xs font-semibold text-[#191536] dark:text-[#F4F4F6]">
+                  <label htmlFor="auth-full-name" className="text-xs font-semibold text-[#191536] dark:text-[#F4F4F6]">
                     Full Name
                   </label>
                   <div className="relative">
                     <User className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#48436E] dark:text-[#71717A]" />
                     <input
+                      id="auth-full-name"
+                      name="name"
                       type="text"
+                      autoComplete="name"
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
                       placeholder="e.g. Alex Vance"
@@ -349,14 +360,19 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               )}
 
               <div className="space-y-1">
-                <label className="text-xs font-semibold text-[#191536] dark:text-[#F4F4F6]">
+                <label htmlFor="auth-email" className="text-xs font-semibold text-[#191536] dark:text-[#F4F4F6]">
                   Email Address
                 </label>
                 <div className="relative">
                   <Mail className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#48436E] dark:text-[#71717A]" />
                   <input
+                    id="auth-email"
+                    name="email"
                     type="email"
                     required
+                    autoComplete="email"
+                    inputMode="email"
+                    aria-invalid={Boolean(localError || authError)}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="your.email@example.com"
@@ -366,14 +382,19 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs font-semibold text-[#191536] dark:text-[#F4F4F6]">
+                <label htmlFor="auth-password" className="text-xs font-semibold text-[#191536] dark:text-[#F4F4F6]">
                   Password
                 </label>
                 <div className="relative">
                   <Lock className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#48436E] dark:text-[#71717A]" />
                   <input
+                    id="auth-password"
+                    name="password"
                     type={showPassword ? 'text' : 'password'}
                     required
+                    autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
+                    minLength={mode === 'signup' ? 8 : undefined}
+                    aria-invalid={Boolean(localError || authError)}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="8+ characters, a letter and a number"
@@ -382,7 +403,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#48436E] dark:text-[#71717A] hover:text-[#191536] dark:hover:text-[#F4F4F6] cursor-pointer"
+                    className="absolute right-1.5 top-1/2 -translate-y-1/2 min-h-[44px] min-w-[44px] flex items-center justify-center text-[#48436E] dark:text-[#71717A] hover:text-[#191536] dark:hover:text-[#F4F4F6] cursor-pointer"
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    aria-pressed={showPassword}
                   >
                     {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                   </button>

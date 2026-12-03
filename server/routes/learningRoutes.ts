@@ -240,18 +240,20 @@ router.post('/contest/start', requireAuth, async (req: AuthenticatedRequest, res
 router.post('/contest/submit', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const userId = req.userId!;
-    const { contestId, track = 'mixed', questionIds, answers = {}, timeSpentSeconds = 0 } = req.body || {};
+    const { contestId, answers = {}, timeSpentSeconds = 0 } = req.body || {};
     const record = typeof contestId === 'string' ? activeContests.get(contestId) : undefined;
-    if (record && record.userId !== userId) {
+    if (!record) {
+      res.status(404).json({ error: 'Contest not found or already submitted.', code: 'CONTEST_NOT_FOUND' });
+      return;
+    }
+    if (record.userId !== userId) {
       res.status(403).json({ error: 'Contest belongs to a different account.' });
       return;
     }
 
-    const orderedIds: string[] = record?.questionIds || (Array.isArray(questionIds) ? questionIds.filter((id: unknown): id is string => typeof id === 'string') : []);
-    if (orderedIds.length === 0) {
-      res.status(400).json({ error: 'No contest questions provided.' });
-      return;
-    }
+    // Only grade the exact set issued by /contest/start. Client-provided
+    // questionIds must never select arbitrary bank items for XP.
+    const orderedIds: string[] = record.questionIds;
 
     let correctCount = 0;
     let totalXpEarned = 0;
@@ -324,9 +326,9 @@ router.post('/contest/submit', requireAuth, async (req: AuthenticatedRequest, re
 
     res.json({
       success: true,
-      contestId: contestId || null,
-      track: record?.track || track,
-      title: record?.title || CONTEST_TITLES[(track as OlympiadDiscipline) || 'mixed'],
+      contestId: record.contestId,
+      track: record.track,
+      title: record.title,
       totalQuestions,
       correctCount,
       accuracy,
@@ -523,7 +525,30 @@ router.post('/progress/:courseId/lesson/:lessonId', requireAuth, async (req: Aut
     const { courseId, lessonId } = req.params;
     const uid = req.userId;
     if (!uid) return res.status(401).json({ error: 'Authentication required.' });
-    await progressService.updateProgress(uid, courseId, lessonId, req.body);
+    if (!/^[A-Za-z0-9_-]{1,128}$/.test(courseId) || !/^[A-Za-z0-9_-]{1,128}$/.test(lessonId)) {
+      return res.status(400).json({ error: 'Invalid course or lesson identifier.' });
+    }
+    const { completed, score, minutesSpent } = req.body || {};
+    if (completed !== undefined && typeof completed !== 'boolean') {
+      return res.status(400).json({ error: 'completed must be a boolean.' });
+    }
+    if (score !== undefined && score !== null && (typeof score !== 'number' || !Number.isFinite(score) || score < 0 || score > 100)) {
+      return res.status(400).json({ error: 'score must be a number between 0 and 100.' });
+    }
+    if (minutesSpent !== undefined && (typeof minutesSpent !== 'number' || !Number.isFinite(minutesSpent) || minutesSpent < 0 || minutesSpent > 1440)) {
+      return res.status(400).json({ error: 'minutesSpent must be between 0 and 1440.' });
+    }
+    const persisted = await progressService.updateProgress(uid, courseId, lessonId, {
+      completed: completed === true,
+      score: score ?? null,
+      minutesSpent: minutesSpent ?? 0,
+    });
+    if (!persisted) {
+      return res.status(503).json({
+        error: 'Progress storage is unavailable; the lesson was not marked complete.',
+        code: 'PROGRESS_STORAGE_UNAVAILABLE',
+      });
+    }
     res.json({ success: true });
   } catch (error: any) {
     res.status(500).json({ error: error.message || 'Failed to update progress.' });
@@ -567,7 +592,24 @@ router.post('/review-cards/:cardId', requireAuth, async (req: AuthenticatedReque
   try {
     const uid = req.userId;
     if (!uid) return res.status(401).json({ error: 'Authentication required.' });
-    await progressService.reviewCard(uid, req.params.cardId, req.body.quality);
+    const { cardId } = req.params;
+    if (!/^[A-Za-z0-9_-]{1,128}$/.test(cardId)) {
+      return res.status(400).json({ error: 'Invalid review card identifier.' });
+    }
+    const quality = req.body?.quality;
+    if (!Number.isInteger(quality) || quality < 0 || quality > 5) {
+      return res.status(400).json({ error: 'quality must be an integer from 0 to 5.' });
+    }
+    const result = await progressService.reviewCard(uid, cardId, quality);
+    if (result === 'unavailable') {
+      return res.status(503).json({
+        error: 'Review storage is unavailable; the review was not saved.',
+        code: 'REVIEW_STORAGE_UNAVAILABLE',
+      });
+    }
+    if (result === 'not_found') {
+      return res.status(404).json({ error: 'Review card not found.' });
+    }
     res.json({ success: true });
   } catch (error: any) {
     res.status(500).json({ error: error.message || 'Failed to save review.' });

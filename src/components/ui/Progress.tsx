@@ -15,6 +15,8 @@ export const Progress: React.FC<ProgressProps> = ({
   size = 'md',
   showLabel = false,
   className = '',
+  'aria-label': ariaLabel,
+  'aria-labelledby': ariaLabelledby,
   ...props
 }) => {
   const percentage = Math.min(100, Math.max(0, (value / max) * 100));
@@ -45,9 +47,17 @@ export const Progress: React.FC<ProgressProps> = ({
         </div>
       )}
       <div
+        role="progressbar"
+        aria-label={ariaLabel}
+        aria-labelledby={ariaLabelledby}
+        aria-valuemin={0}
+        aria-valuemax={max}
+        aria-valuenow={Math.round(value)}
+        aria-valuetext={`${Math.round(percentage)}%`}
         className={`w-full bg-[#D8D0F5] dark:bg-[#24242E] rounded-full overflow-hidden ${sizeStyles[size]}`}
       >
         <div
+          aria-hidden="true"
           className={`h-full transition-all duration-300 rounded-full ${variantStyles[variant]}`}
           style={{ width: `${percentage}%` }}
         />

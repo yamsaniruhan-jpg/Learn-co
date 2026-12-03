@@ -14,6 +14,7 @@ import {
 import confetti from 'canvas-confetti';
 import { FormattedMathText } from '../common/FormattedMathText';
 import { SubjectId } from '../../types/curriculum';
+import { useDialogA11y } from '../../hooks/useDialogA11y';
 
 export interface FlashCheckQuestion {
   id: string;
@@ -94,6 +95,8 @@ export const FlashCheckModal: React.FC<FlashCheckModalProps> = ({
   const [timeLeft, setTimeLeft] = useState(60);
   const [isFinished, setIsFinished] = useState(false);
   const hasCompletedRef = useRef(false);
+  const titleId = React.useId();
+  const dialogRef = useDialogA11y(isOpen, onClose);
 
   const questions = SAMPLE_FLASH_QUESTIONS;
   const currentQ = questions[currentIndex];
@@ -172,12 +175,25 @@ export const FlashCheckModal: React.FC<FlashCheckModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#16132A] dark:bg-[#050507] animate-in fade-in duration-150">
       <div
-        className="relative w-full max-w-xl bg-[#FFFFFF] dark:bg-[#111114] rounded-2xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] shadow-[0_6px_0_#C4B9EE] dark:shadow-[0_6px_0_#252530] overflow-hidden flex flex-col"
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+        className="relative w-full max-w-xl max-h-[90vh] overflow-y-auto bg-[#FFFFFF] dark:bg-[#111114] rounded-2xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] shadow-[0_6px_0_#C4B9EE] dark:shadow-[0_6px_0_#252530] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Progress & Timer Bar */}
-        <div className="h-2 w-full bg-[#ECE8FF] dark:bg-[#1E1E26]">
+        <div
+          role="progressbar"
+          aria-label="Time remaining"
+          aria-valuemin={0}
+          aria-valuemax={60}
+          aria-valuenow={timeLeft}
+          className="h-2 w-full bg-[#ECE8FF] dark:bg-[#1E1E26]"
+        >
           <div
+            aria-hidden="true"
             className={`h-full transition-all duration-1000 ${
               timeLeft < 15 ? 'bg-rose-500' : 'bg-[#6C5CE7] dark:bg-[#CCFF00]'
             }`}
@@ -193,7 +209,7 @@ export const FlashCheckModal: React.FC<FlashCheckModalProps> = ({
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <h3 className="text-sm font-bold text-[#191536] dark:text-white font-display">
+                <h3 id={titleId} className="text-sm font-bold text-[#191536] dark:text-white font-display">
                   Flash Check: Sample Micro-Quiz
                 </h3>
                 <span className="px-2 py-0.5 rounded-md bg-[#FFF0C7] dark:bg-[#2F2107] border border-[#E6B84D] dark:border-[#996B15] text-amber-700 dark:text-amber-300 text-[10px] font-bold tabular-nums">
@@ -207,16 +223,17 @@ export const FlashCheckModal: React.FC<FlashCheckModalProps> = ({
           </div>
 
           <div className="flex items-center gap-3 shrink-0">
-            <div className={`flex items-center gap-1 font-mono text-xs font-bold tabular-nums ${
+            <div role="timer" aria-live="off" aria-label={`${timeLeft} seconds remaining`} className={`flex items-center gap-1 font-mono text-xs font-bold tabular-nums ${
               timeLeft < 15 ? 'text-rose-500 animate-pulse' : 'text-[#191536] dark:text-white'
             }`}>
               <Clock className="w-3.5 h-3.5" />
               <span>{timeLeft}s</span>
             </div>
             <button
+              type="button"
               onClick={onClose}
               aria-label="Close flash check"
-              className="p-1.5 rounded-lg text-[#5F5A88] dark:text-[#9494A3] hover:text-[#191536] dark:hover:text-white hover:bg-[#ECE8FF] dark:hover:bg-[#23232D] cursor-pointer"
+              className="p-2 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-[#5F5A88] dark:text-[#9494A3] hover:text-[#191536] dark:hover:text-white hover:bg-[#ECE8FF] dark:hover:bg-[#23232D] cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>

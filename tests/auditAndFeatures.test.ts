@@ -43,23 +43,41 @@ describe('Security, Analytics Cache, SM-2, and Real-Time Study Rooms', () => {
     expect(res.body.code).toBe('FORBIDDEN_CLIENT_XP_AWARD');
   });
 
-  it('requires the private room ticket even when an attacker knows the host peer id', async () => {
+  it('requires the private room ticket bound to the caller actor even if the host peer id is known', async () => {
     const app = await createApp();
-    const created = await request(app).post('/api/study-rooms').send({
+    const hostAgent = request.agent(app);
+    const attackerAgent = request.agent(app);
+    const created = await hostAgent.post('/api/study-rooms').send({
       title: 'Private', topic: 'Study', visibility: 'private',
       roomCode: 'PRIVATE-1', password: 'long-password', peerId: 'known-host',
     });
     expect(created.status).toBe(201);
     const { room, accessTicket } = created.body;
-    const withoutTicket = await request(app).get(`/api/study-rooms/${room.id}`).query({ peerId: 'known-host' });
-    expect(withoutTicket.status).toBe(403);
-    const catalog = await request(app).get('/api/study-rooms').query({ peerId: 'known-host' });
-    expect(catalog.body.rooms.find((entry: any) => entry.id === room.id).isLocked).toBe(true);
-    const withTicket = await request(app).get(`/api/study-rooms/${room.id}`).query({ peerId: 'known-host' }).set('x-room-ticket', accessTicket);
+    const hostActor = created.body.actor.peerId;
+    expect(hostActor).toBeTruthy();
+    expect(hostActor).not.toBe('known-host');
+
+    // The host ticket is bound to the host's server actor and cannot be used
+    // by a different caller even if it supplies the host peer id.
+    const attacker = await attackerAgent.get(`/api/study-rooms/${room.id}?peerId=${encodeURIComponent(hostActor)}`).set('x-room-ticket', accessTicket);
+    expect(attacker.status).toBe(403);
+
+    // The host's own server actor can recover its private room; no ticket
+    // is required because the caller-chosen host id is no longer trusted.
+    const withoutTicket = await hostAgent.get(`/api/study-rooms/${room.id}`);
+    expect(withoutTicket.status).toBe(200);
+    expect(withoutTicket.body.room.isLocked).toBe(false);
+    const catalog = await hostAgent.get('/api/study-rooms');
+    expect(catalog.body.rooms.find((entry: any) => entry.id === room.id).isLocked).toBe(false);
+    const withTicket = await hostAgent.get(`/api/study-rooms/${room.id}`).set('x-room-ticket', accessTicket);
     expect(withTicket.status).toBe(200);
     expect(withTicket.body.room.isLocked).toBe(false);
-    expect(studyRoomHub.joinPeer(room.id, { peerId: 'known-host', displayName: 'Spoof', color: '#000', joinedAt: '' })).toBeNull();
-    expect(studyRoomHub.joinPeer(room.id, { peerId: 'known-host', displayName: 'Host', color: '#000', joinedAt: '' }, accessTicket)?.isLocked).toBe(false);
+
+    // Hub-level join requires a valid ticket bound to the joining peer id.
+    const outsider = 'guest-0123456789abcdef0123456789abcdef';
+    expect(studyRoomHub.joinPeer(room.id, { peerId: outsider, displayName: 'Spoof', color: '#000', joinedAt: '' })).toBeNull();
+    expect(studyRoomHub.joinPeer(room.id, { peerId: outsider, displayName: 'Attacker', color: '#000', joinedAt: '' }, accessTicket)).toBeNull();
+    expect(studyRoomHub.joinPeer(room.id, { peerId: hostActor, displayName: 'Host', color: '#000', joinedAt: '' }, accessTicket)?.isLocked).toBe(false);
   });
 
   it('bounds analyticsCache to MAX_ANALYTICS_CACHE_ENTRIES without unbounded heap growth', () => {
@@ -130,8 +148,10 @@ describe('Security, Analytics Cache, SM-2, and Real-Time Study Rooms', () => {
       const { room: createdRoom } = await createRes.json();
       expect(createdRoom.title).toBe('Quantum Audit Room');
 
-      const ws1 = new WebSocket(`${wsBase}?peerId=peer-a&name=Alice`);
-      const ws2 = new WebSocket(`${wsBase}?peerId=peer-b&name=Bob`);
+      // Query-string peer ids are ignored by the server; each socket receives
+      // its own server-derived guest actor.
+      const ws1 = new WebSocket(`${wsBase}?peerId=spoof-a&name=Alice`);
+      const ws2 = new WebSocket(`${wsBase}?peerId=spoof-b&name=Bob`);
 
       const waitForOpen = (ws: WebSocket) =>
         new Promise<void>((resolve, reject) => {
@@ -192,12 +212,15 @@ describe('Security, Analytics Cache, SM-2, and Real-Time Study Rooms', () => {
       expect(synced.messages.filter((m: any) => m.id === 'dup-1')).toHaveLength(1);
       expect(synced.timer.isRunning).toBe(true);
       expect(computeRemainingSec(synced.timer)).toBeLessThanOrEqual(25 * 60);
-      expect(synced.activePoll?.votes?.[0]).toContain('peer-b');
+      // Server actor ids are used for votes, not the spoofed query-string ids.
+      expect(synced.activePoll?.votes?.[0]?.some((id: string) => id.startsWith('guest-'))).toBe(true);
+      expect(synced.activePoll?.votes?.[0]).not.toContain('spoof-b');
       expect(ws2Events.some((e) => e.type === 'chat:message' && e.message.text === 'Hello Bob!')).toBe(true);
 
       ws1.close();
       ws2.close();
     } finally {
+      server.closeAllConnections?.();
       await new Promise<void>((resolve) => server.close(() => resolve()));
     }
   });

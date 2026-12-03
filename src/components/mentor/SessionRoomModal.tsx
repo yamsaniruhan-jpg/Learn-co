@@ -27,6 +27,7 @@ interface SessionRoomModalProps {
   onClose: () => void;
   onUpdateSession: (sessionId: string, updates: Partial<MentorshipSession>) => Promise<void>;
   onSubmitFeedback: (feedback: any) => Promise<void>;
+  isMentor?: boolean;
 }
 
 export const SessionRoomModal: React.FC<SessionRoomModalProps> = ({
@@ -36,6 +37,7 @@ export const SessionRoomModal: React.FC<SessionRoomModalProps> = ({
   onClose,
   onUpdateSession,
   onSubmitFeedback,
+  isMentor = false,
 }) => {
   const [sharedNotes, setSharedNotes] = useState('');
   const [privateNotes, setPrivateNotes] = useState('');
@@ -80,7 +82,7 @@ export const SessionRoomModal: React.FC<SessionRoomModalProps> = ({
     try {
       await onUpdateSession(session.id, {
         sharedNotes,
-        privateMentorNotes: privateNotes,
+        ...(isMentor ? { privateMentorNotes: privateNotes } : {}),
       });
     } catch (err) {
       console.error(err);
@@ -93,7 +95,7 @@ export const SessionRoomModal: React.FC<SessionRoomModalProps> = ({
     await onUpdateSession(session.id, {
       status: 'COMPLETED',
       sharedNotes,
-      privateMentorNotes: privateNotes,
+      ...(isMentor ? { privateMentorNotes: privateNotes } : {}),
     });
     setShowFeedbackModal(true);
   };
@@ -246,18 +248,20 @@ export const SessionRoomModal: React.FC<SessionRoomModalProps> = ({
             </div>
 
             {/* Private Notes (Educator Only) */}
-            <div className="space-y-1.5">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#5F5A88] dark:text-[#9494A3] block">
-                Private Mentor Notes (Not visible to learner)
-              </span>
-              <textarea
-                rows={4}
-                value={privateNotes}
-                onChange={(e) => setPrivateNotes(e.target.value)}
-                placeholder="Personal pedagogical observations, follow-up pacing notes..."
-                className="w-full p-2.5 text-xs rounded-xl bg-[#FFFFFF] dark:bg-[#09090B] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-[#191536] dark:text-white focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00] resize-none"
-              />
-            </div>
+            {isMentor && (
+              <div className="space-y-1.5">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#5F5A88] dark:text-[#9494A3] block">
+                  Private Mentor Notes (Not visible to learner)
+                </span>
+                <textarea
+                  rows={4}
+                  value={privateNotes}
+                  onChange={(e) => setPrivateNotes(e.target.value)}
+                  placeholder="Personal pedagogical observations, follow-up pacing notes..."
+                  className="w-full p-2.5 text-xs rounded-xl bg-[#FFFFFF] dark:bg-[#09090B] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-[#191536] dark:text-white focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00] resize-none"
+                />
+              </div>
+            )}
           </div>
         </div>
 

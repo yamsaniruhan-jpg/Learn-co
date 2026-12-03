@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { X, Copy, Check, Sparkles, BookOpen, Layers, ExternalLink, HelpCircle, ArrowRight } from 'lucide-react';
 import katex from 'katex';
 import { cleanLatexToNormalText } from './FormattedMathText';
+import { useDialogA11y } from '../../hooks/useDialogA11y';
 
 export interface FormulaInspectionData {
   latex: string;
@@ -105,6 +106,9 @@ export const FormulaInspectorModal: React.FC<FormulaInspectorModalProps> = ({
 }) => {
   const [copiedLatex, setCopiedLatex] = useState(false);
   const [copiedText, setCopiedText] = useState(false);
+  const titleId = React.useId();
+  const descriptionId = React.useId();
+  const dialogRef = useDialogA11y(Boolean(formulaData), onClose);
 
   if (!formulaData) return null;
 
@@ -144,6 +148,12 @@ export const FormulaInspectorModal: React.FC<FormulaInspectorModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#16132A] dark:bg-[#050507] animate-in fade-in duration-150">
       <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        aria-describedby={descriptionId}
+        tabIndex={-1}
         className="relative w-full max-w-lg bg-[#FFFFFF] dark:bg-[#111114] rounded-2xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] shadow-[0_6px_0_#C4B9EE] dark:shadow-[0_6px_0_#252530] overflow-hidden flex flex-col max-h-[90vh]"
         onClick={(e) => e.stopPropagation()}
       >
@@ -154,18 +164,19 @@ export const FormulaInspectorModal: React.FC<FormulaInspectorModalProps> = ({
               <Sparkles className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-sm font-black text-[#191536] dark:text-[#FFFFFF] flex items-center gap-1.5 font-display">
+              <h3 id={titleId} className="text-sm font-black text-[#191536] dark:text-[#FFFFFF] flex items-center gap-1.5 font-display">
                 <span>{meta.name}</span>
               </h3>
-              <p className="text-[11px] text-[#6C5CE7] dark:text-[#CCFF00] font-bold">
+              <p id={descriptionId} className="text-[11px] text-[#6C5CE7] dark:text-[#CCFF00] font-bold">
                 {meta.domain}
               </p>
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
             aria-label="Close formula inspector"
-            className="min-h-[40px] min-w-[40px] p-1.5 rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#FFFFFF] hover:bg-[#ECE8FF] dark:hover:bg-[#1E1E26] flex items-center justify-center transition-colors cursor-pointer"
+            className="min-h-[44px] min-w-[44px] p-1.5 rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#FFFFFF] hover:bg-[#ECE8FF] dark:hover:bg-[#1E1E26] flex items-center justify-center transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>

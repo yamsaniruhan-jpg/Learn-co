@@ -1,11 +1,12 @@
-import vm from 'node:vm';
 import { GoogleGenAI } from '@google/genai';
 import { Database, getDateInTimezone, withUserLock } from '../db';
 import { AMI_MODELS, getAmiGeminiClient } from './amiService';
 import {
   createInitialAchieversGlobalState,
+  CODING_COURSES,
   createInitialAchieversProfile,
   NAMED_MENTORS,
+  RPG_ACHIEVEMENTS,
   RPG_BOSSES,
   RPG_CLASSES,
   RPG_SHOP_ITEMS,
@@ -21,6 +22,46 @@ import type {
   AchieversWeeklyQuestion,
   RpgClassId,
 } from '../../src/types/achievers';
+
+const CLAIMABLE_ACTIVITY_BADGES = new Set(['Code Architect', 'Graph Explorer', 'Bug Squasher']);
+const KNOWN_ACHIEVEMENT_BADGES = new Set(RPG_ACHIEVEMENTS.map((badge) => badge.id));
+const KNOWN_CODING_LESSONS = new Map(
+  CODING_COURSES.flatMap((track) => track.lessons.map((lesson) => [lesson.id, lesson] as const))
+);
+const CUSTOM_TEST_MAX_QUESTIONS = 10;
+const MAX_ACTIVE_BOUNTIES = 20;
+const MAX_BOUNTIES_PER_DAY = 3;
+const MAX_GOAL_REWARDS_PER_DAY = 10;
+const MAX_WORKOUT_REWARDS_PER_DAY = 5;
+const MAX_FLASHCARD_REVIEW_REWARDS_PER_DAY = 40;
+
+function consumeDailyAllowance(
+  profile: AchieversProfileState,
+  dateField: 'dailyGoalRewardsDate' | 'dailyWorkoutRewardsDate' | 'dailyReviewRewardsDate',
+  countField: 'dailyGoalRewardsCount' | 'dailyWorkoutRewardsCount' | 'dailyReviewRewardsCount',
+  userId: string,
+  limit: number
+): boolean {
+  const today = todayForProfile(userId);
+  if (profile[dateField] !== today) {
+    profile[dateField] = today;
+    profile[countField] = 0;
+  }
+  const used = profile[countField] || 0;
+  if (used >= limit) return false;
+  profile[countField] = used + 1;
+  return true;
+}
+
+function todayForProfile(userId: string): string {
+  return getDateInTimezone(Database.getProfile(userId)?.timezone || 'UTC');
+}
+
+function boundedInteger(value: unknown, fallback: number, min: number, max: number): number {
+  const numeric = Number(value);
+  if (!Number.isFinite(numeric)) return fallback;
+  return Math.max(min, Math.min(max, Math.round(numeric)));
+}
 
 function requireGemini(): GoogleGenAI {
   const ai = getAmiGeminiClient();
@@ -77,7 +118,13 @@ export function ensureAchieversGlobal(): AchieversGlobalState {
   return globalState;
 }
 
-function applyBossDamage(profile: AchieversProfileState, rawDamage: number, category: string, isCritical = false) {
+function applyBossDamage(
+  profile: AchieversProfileState,
+  rawDamage: number,
+  category: string,
+  isCritical = false,
+  awardDefeatRewards = true
+) {
   let mult = 1.0;
   if (profile.rpgClass === 'Mage' && (category === 'math' || category === 'physics' || category === 'chemistry')) {
     mult += 0.25;
@@ -120,10 +167,12 @@ function applyBossDamage(profile: AchieversProfileState, rawDamage: number, cate
   let goldLootBonus = 0;
   if (profile.currentBossHp === 0) {
     bossDefeated = true;
-    addBadge(profile, 'Boss Slayer');
-    goldLootBonus = profile.rpgClass === 'Alchemist' ? 240 : 120;
-    profile.gold += goldLootBonus;
-    profile.xp += 150;
+    if (awardDefeatRewards) {
+      addBadge(profile, 'Boss Slayer');
+      goldLootBonus = profile.rpgClass === 'Alchemist' ? 240 : 120;
+      profile.gold += goldLootBonus;
+      profile.xp += 150;
+    }
     const currentIdx = RPG_BOSSES.findIndex((b) => b.id === boss.id);
     const nextBoss = RPG_BOSSES[(currentIdx + 1) % RPG_BOSSES.length];
     profile.currentBossId = nextBoss.id;
@@ -211,9 +260,13 @@ export async function strikeBoss(
     const profile = ensureAchieversProfile(userId);
     const boss = RPG_BOSSES.find((b) => b.id === profile.currentBossId) || RPG_BOSSES[0];
 
-    let rawDmg = Number(payload.damage || 110);
+    let rawDmg = 110;
     let category = payload.category || 'general';
-    let isCritical = Boolean(payload.isCritical);
+    let isCritical = false;
+    let goldGain = 30;
+    let xpGain = 45;
+    let awardDefeatRewards = false;
+    let awardStudyTime = false;
 
     if (payload.questId) {
       const quest = boss.quests.find((q) => q.id === payload.questId);
@@ -223,22 +276,45 @@ export async function strikeBoss(
       isCritical = Boolean(quest.isCritical);
       if (!profile.completedQuestIds.includes(quest.id)) {
         profile.completedQuestIds.push(quest.id);
+        // Quest completion awards belong to the first clear only. Re-strikes
+        // remain available for gameplay damage but cannot mint more currency.
+        goldGain = 30;
+        xpGain = 45;
+        awardDefeatRewards = true;
+        awardStudyTime = true;
+      } else {
+        goldGain = 0;
+        xpGain = 0;
       }
       if (quest.chainStep && quest.chainStep === profile.lastQuestChainStep + 1) {
         profile.lastQuestChainStep = quest.chainStep;
         rawDmg = Math.round(rawDmg * 1.15);
       }
+    } else {
+      // Free strikes are practice strikes: never trust client reward, damage,
+      // or critical-hit assertions. They still deal damage, but no currency.
+      goldGain = 0;
+      xpGain = 0;
+      isCritical = false;
     }
 
-    const { finalDamage, bossDefeated, goldLootBonus } = applyBossDamage(profile, rawDmg, category, isCritical);
-    const goldGain = Math.round((payload.goldReward ?? 30) * (profile.rpgClass === 'Alchemist' ? 2 : 1));
-    const xpGain = Math.round(
-      (payload.xpReward ?? 45) * (profile.equippedGear.includes('cybernetic-wristwraps') && category === 'workout' ? 1.05 : 1)
+    const { finalDamage, bossDefeated, goldLootBonus } = applyBossDamage(
+      profile,
+      rawDmg,
+      category,
+      isCritical,
+      awardDefeatRewards
+    );
+    goldGain = Math.round(goldGain * (profile.rpgClass === 'Alchemist' ? 2 : 1));
+    xpGain = Math.round(
+      xpGain * (profile.equippedGear.includes('cybernetic-wristwraps') && category === 'workout' ? 1.05 : 1)
     );
 
     profile.gold += goldGain;
     profile.xp += xpGain;
-    profile.totalStudyHours = Number((profile.totalStudyHours + (category === 'workout' ? 0.25 : 0.4)).toFixed(2));
+    if (awardStudyTime) {
+      profile.totalStudyHours = Number((profile.totalStudyHours + (category === 'workout' ? 0.25 : 0.4)).toFixed(2));
+    }
     if (category === 'workout') addBadge(profile, 'Iron Starter');
     else addBadge(profile, 'First Study Session');
     if (profile.insightBuffActive) profile.insightBuffActive = false;
@@ -338,20 +414,37 @@ export async function mutateGoal(
       if (idx === -1) throw new Error('Goal not found.');
       const goal = profile.goals[idx];
       if (action === 'delete') {
+        if (goal.completed && !goal.rewardedAt) {
+          // Legacy goals were rewarded at completion but have no marker; do
+          // not let a delete-recreate cycle mint rewards for the same title.
+          goal.rewardedAt = goal.createdAt;
+        }
         profile.goals.splice(idx, 1);
       } else if (action === 'toggle') {
         if (!goal.completed) {
           goal.completed = true;
           goal.sacrificed = false;
-          profile.xp += goal.xpReward;
-          profile.gold += goal.goldReward;
-          applyBossDamage(profile, goal.bossDamage, goal.category);
-          if (goal.category === 'workout') addBadge(profile, 'Iron Starter');
-          else addBadge(profile, 'First Study Session');
-          const dailyGoals = profile.goals.filter((g) => g.timeframe === 'daily');
-          if (dailyGoals.length > 0 && dailyGoals.every((g) => g.completed || g.sacrificed)) {
-            profile.gold += 50;
-            profile.xp += 60;
+          if (
+            !goal.rewardedAt &&
+            consumeDailyAllowance(profile, 'dailyGoalRewardsDate', 'dailyGoalRewardsCount', userId, MAX_GOAL_REWARDS_PER_DAY)
+          ) {
+            goal.rewardedAt = new Date().toISOString();
+            profile.xp += goal.xpReward;
+            profile.gold += goal.goldReward;
+            applyBossDamage(profile, goal.bossDamage, goal.category);
+            if (goal.category === 'workout') addBadge(profile, 'Iron Starter');
+            else addBadge(profile, 'First Study Session');
+            const today = todayForProfile(userId);
+            const dailyGoals = profile.goals.filter((g) => g.timeframe === 'daily');
+            if (
+              profile.dailyGoalBonusDate !== today &&
+              dailyGoals.length > 0 &&
+              dailyGoals.every((g) => g.completed || g.sacrificed)
+            ) {
+              profile.dailyGoalBonusDate = today;
+              profile.gold += 50;
+              profile.xp += 60;
+            }
           }
         } else {
           goal.completed = false;
@@ -428,6 +521,10 @@ export async function mutateFlashcard(
     } else if (action === 'review' && payload.id) {
       const card = profile.flashcards.find((f) => f.id === payload.id);
       if (!card) throw new Error('Flashcard not found.');
+      const dueAt = new Date(card.nextReviewAt).getTime();
+      if (Number.isFinite(dueAt) && dueAt > Date.now()) {
+        throw new Error('Flashcard is not due for review yet.');
+      }
       const q = Math.max(0, Math.min(5, Number(payload.quality ?? 4)));
       if (q < 3) {
         card.reps = 0;
@@ -438,9 +535,19 @@ export async function mutateFlashcard(
         card.easeFactor = Math.max(1.3, card.easeFactor + (0.1 - (5 - q) * (0.08 + (5 - q) * 0.02)));
       }
       card.nextReviewAt = new Date(Date.now() + card.intervalDays * 86400_000).toISOString();
-      profile.xp += 12;
-      profile.gold += 8;
-      applyBossDamage(profile, 35, 'review');
+      if (
+        consumeDailyAllowance(
+          profile,
+          'dailyReviewRewardsDate',
+          'dailyReviewRewardsCount',
+          userId,
+          MAX_FLASHCARD_REVIEW_REWARDS_PER_DAY
+        )
+      ) {
+        profile.xp += 12;
+        profile.gold += 8;
+        applyBossDamage(profile, 35, 'review');
+      }
     } else if (action === 'delete' && payload.id) {
       profile.flashcards = profile.flashcards.filter((f) => f.id !== payload.id);
     }
@@ -468,7 +575,7 @@ export async function logWorkoutSession(
     const entry = {
       id: `wo-${Date.now()}`,
       title: String(payload.title || 'Conditioning Session').trim(),
-      caloriesBurned: Math.max(0, Number(payload.caloriesBurned || 150)),
+      caloriesBurned: boundedInteger(payload.caloriesBurned, 150, 0, 2000),
       proteinGrams: payload.proteinGrams,
       carbsGrams: payload.carbsGrams,
       fatsGrams: payload.fatsGrams,
@@ -477,11 +584,21 @@ export async function logWorkoutSession(
     };
     profile.workoutLogs.unshift(entry);
     profile.workoutLogs = profile.workoutLogs.slice(0, 30);
-    const dmg = Math.max(90, Math.round(entry.caloriesBurned * 0.65));
-    applyBossDamage(profile, dmg, 'workout');
-    profile.xp += 55;
-    profile.gold += 35;
-    addBadge(profile, 'Iron Starter');
+    if (
+      consumeDailyAllowance(
+        profile,
+        'dailyWorkoutRewardsDate',
+        'dailyWorkoutRewardsCount',
+        userId,
+        MAX_WORKOUT_REWARDS_PER_DAY
+      )
+    ) {
+      const dmg = Math.max(90, Math.min(500, Math.round(entry.caloriesBurned * 0.65)));
+      applyBossDamage(profile, dmg, 'workout');
+      profile.xp += 55;
+      profile.gold += 35;
+      addBadge(profile, 'Iron Starter');
+    }
     recalculateLevel(profile);
     syncAutomaticBadges(profile);
     profile.updatedAt = new Date().toISOString();
@@ -500,11 +617,23 @@ export async function toggleLowEnergy(userId: string, isLowEnergy: boolean) {
   });
 }
 
-export async function completeCodingLesson(userId: string, lessonId: string) {
+export async function completeCodingLesson(
+  userId: string,
+  lessonId: string,
+  checkpointIndex?: number
+) {
+  const normalizedLessonId = String(lessonId || '').trim();
+  const lesson = KNOWN_CODING_LESSONS.get(normalizedLessonId);
+  if (!lesson) {
+    throw new Error('Coding lesson not found.');
+  }
+  if (checkpointIndex !== lesson.correctOptionIndex) {
+    throw new Error('Lesson checkpoint answer is incorrect.');
+  }
   return withUserLock(`achievers:${userId}`, async () => {
     const profile = ensureAchieversProfile(userId);
-    if (!profile.completedCodingLessons.includes(lessonId)) {
-      profile.completedCodingLessons.push(lessonId);
+    if (!profile.completedCodingLessons.includes(normalizedLessonId)) {
+      profile.completedCodingLessons.push(normalizedLessonId);
       profile.xp += 45;
       profile.gold += 30;
       applyBossDamage(profile, 85, 'coding');
@@ -526,19 +655,33 @@ export async function awardMiniGameReward(
     moves?: number;
   }
 ) {
+  const allowedGames = new Set(['blitz', 'memory', 'reflex', 'sniper', 'code']);
+  if (!allowedGames.has(payload.game)) throw new Error('Unknown mini-game.');
   return withUserLock(`achievers:${userId}`, async () => {
     const profile = ensureAchieversProfile(userId);
-    const score = Math.max(0, Number(payload.score || 0));
+    const score = boundedInteger(payload.score, 0, 0, 10_000);
     if (score > (profile.miniGamePbs[payload.game] || 0)) {
       profile.miniGamePbs[payload.game] = score;
     }
     profile.arenaStreak += 1;
-    profile.xp += Math.min(80, Math.max(15, Math.round(score / 4)));
-    profile.gold += Math.min(50, Math.max(10, Math.round(score / 6)));
-    applyBossDamage(profile, Math.max(60, Math.min(200, score)), 'math');
+
+    const today = todayForProfile(userId);
+    if (profile.miniGameRewardDate !== today) {
+      profile.miniGameRewardDate = today;
+      profile.rewardedMiniGames = [];
+    }
+    const rewarded = new Set(profile.rewardedMiniGames || []);
+    const firstRewardForGameToday = !rewarded.has(payload.game);
+    if (firstRewardForGameToday) {
+      rewarded.add(payload.game);
+      profile.rewardedMiniGames = [...rewarded];
+      profile.xp += Math.min(80, Math.max(15, Math.round(score / 4)));
+      profile.gold += Math.min(50, Math.max(10, Math.round(score / 6)));
+      applyBossDamage(profile, Math.max(60, Math.min(200, score)), 'math');
+    }
 
     if (payload.game === 'blitz' && score >= 120) addBadge(profile, 'Blitz Tactician');
-    if (payload.game === 'memory' && (payload.moves ?? 99) <= 14) addBadge(profile, 'Memory Ace');
+    if (payload.game === 'memory' && boundedInteger(payload.moves, 99, 1, 500) <= 14) addBadge(profile, 'Memory Ace');
     if (payload.game === 'reflex' && score >= 150) addBadge(profile, 'Reflex Champion');
 
     recalculateLevel(profile);
@@ -550,10 +693,19 @@ export async function awardMiniGameReward(
 }
 
 export async function awardActivityBadge(userId: string, badgeId: string) {
+  const normalizedBadge = String(badgeId || '').trim();
+  if (!KNOWN_ACHIEVEMENT_BADGES.has(normalizedBadge)) {
+    throw new Error('Unknown achievement badge.');
+  }
+  if (!CLAIMABLE_ACTIVITY_BADGES.has(normalizedBadge)) {
+    throw new Error('This badge is granted automatically by its activity.');
+  }
   return withUserLock(`achievers:${userId}`, async () => {
     const profile = ensureAchieversProfile(userId);
-    addBadge(profile, badgeId);
-    profile.xp += 15;
+    if (!profile.badges.includes(normalizedBadge)) {
+      addBadge(profile, normalizedBadge);
+      profile.xp += 15;
+    }
     recalculateLevel(profile);
     syncAutomaticBadges(profile);
     profile.updatedAt = new Date().toISOString();
@@ -580,13 +732,21 @@ export async function resolveAchieversMistake(userId: string, mistakeId: string)
   });
 }
 
-export async function strikeGlobalRaid(userId: string, rawDamage: number) {
+export async function strikeGlobalRaid(userId: string, _rawDamage?: number) {
   return withUserLock('achievers:global', async () => {
     const globalState = ensureAchieversGlobal();
     const profile = ensureAchieversProfile(userId);
-    const dmg = Math.max(50, Math.min(2500, Math.round(Number(rawDamage || 150))));
+    if (globalState.raid.currentHp <= 0 || globalState.raid.lastOutcome !== 'active') {
+      throw new Error('The raid boss is not active. Wait for the next round.');
+    }
+    const dmg = Math.max(50, Math.min(2500, 160 + profile.intelligence * 2));
+    const rewardKey = `${globalState.seasonId}:${globalState.raid.roundNumber}`;
+    const firstStrikeThisRound = profile.lastRaidRewardKey !== rewardKey;
+    if (firstStrikeThisRound) {
+      profile.lastRaidRewardKey = rewardKey;
+      globalState.raid.totalContributors += 1;
+    }
     globalState.raid.currentHp = Math.max(0, globalState.raid.currentHp - dmg);
-    globalState.raid.totalContributors += 1;
     globalState.raid.recentStrikes.unshift({
       userId,
       displayName: profile.displayName,
@@ -598,7 +758,7 @@ export async function strikeGlobalRaid(userId: string, rawDamage: number) {
       globalState.raid.lastOutcome = 'victory';
       profile.gold += 150;
       profile.xp += 180;
-    } else {
+    } else if (firstStrikeThisRound) {
       profile.gold += 25;
       profile.xp += 35;
     }
@@ -616,7 +776,15 @@ export async function strikeGlobalRaid(userId: string, rawDamage: number) {
 export async function advanceGlobalRaidRound(userId: string) {
   return withUserLock('achievers:global', async () => {
     const globalState = ensureAchieversGlobal();
-    const nextRound = globalState.raid.roundNumber + 1;
+    const raid = globalState.raid;
+    const deadlinePassed = raid.deadlineAtMs > 0 && Date.now() >= raid.deadlineAtMs;
+    if (raid.currentHp > 0 && !deadlinePassed) {
+      throw new Error('The raid is still active. Defeat the boss or wait for the round deadline.');
+    }
+    if (raid.lastOutcome === 'active' && raid.currentHp > 0 && !deadlinePassed) {
+      throw new Error('The raid round cannot be advanced yet.');
+    }
+    const nextRound = raid.roundNumber + 1;
     const nextMaxHp = 15000 + (nextRound - 1) * 3500;
     globalState.raid = {
       bossName: nextRound % 2 === 0 ? 'Hyperion Quantum Wyrm' : 'Chronos Leviathan',
@@ -639,8 +807,16 @@ export async function handleGlobalSiegeLoss(userId: string, roundNumber: number)
   return withUserLock('achievers:global', async () => {
     const globalState = ensureAchieversGlobal();
     const profile = ensureAchieversProfile(userId);
-    if (globalState.raid.roundNumber === roundNumber && globalState.raid.currentHp > 0) {
-      globalState.raid.lastOutcome = 'failed';
+    const raid = globalState.raid;
+    if (raid.roundNumber !== roundNumber) {
+      throw new Error('The raid round has already changed.');
+    }
+    if (raid.currentHp <= 0 || raid.lastOutcome !== 'active') {
+      throw new Error('The raid is no longer active.');
+    }
+    const deadlinePassed = raid.deadlineAtMs > 0 && Date.now() >= raid.deadlineAtMs;
+    if (deadlinePassed) {
+      raid.lastOutcome = 'failed';
       globalState.updatedAt = new Date().toISOString();
       Database.saveAchieversGlobal(globalState);
     }
@@ -672,7 +848,19 @@ export async function mutateGlobalBounty(
     if (action === 'create') {
       const title = String(payload.title || '').trim();
       if (!title) throw new Error('Bounty title is required.');
-      const target = Math.max(200, Math.min(5000, Number(payload.targetDamage || 400)));
+      if (globalState.bounties.length >= MAX_ACTIVE_BOUNTIES) {
+        throw new Error('The bounty board is full. Complete an existing bounty first.');
+      }
+      const today = todayForProfile(userId);
+      if (profile.dailyBountyCreatedDate !== today) {
+        profile.dailyBountyCreatedDate = today;
+        profile.dailyBountyCreatedCount = 0;
+      }
+      if ((profile.dailyBountyCreatedCount || 0) >= MAX_BOUNTIES_PER_DAY) {
+        throw new Error('Daily bounty creation limit reached.');
+      }
+      profile.dailyBountyCreatedCount = (profile.dailyBountyCreatedCount || 0) + 1;
+      const target = boundedInteger(payload.targetDamage, 400, 200, 5000);
       const bounty: AchieversBounty = {
         id: `bounty-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         title,
@@ -684,6 +872,7 @@ export async function mutateGlobalBounty(
         claimedByUserIds: [userId],
         completedByUserIds: [],
         createdBy: profile.displayName,
+        createdByUserId: userId,
         createdAt: new Date().toISOString(),
       };
       globalState.bounties.unshift(bounty);
@@ -691,20 +880,37 @@ export async function mutateGlobalBounty(
       const bounty = globalState.bounties.find((b) => b.id === payload.bountyId);
       if (!bounty) throw new Error('Bounty not found.');
       if (action === 'claim') {
+        if (bounty.currentDamage >= bounty.targetDamage) {
+          throw new Error('Bounty is already complete.');
+        }
         if (!bounty.claimedByUserIds.includes(userId)) {
           bounty.claimedByUserIds.push(userId);
         }
       } else if (action === 'strike') {
-        const dmg = Math.max(40, Number(payload.damage || 150));
+        if (!bounty.claimedByUserIds.includes(userId)) {
+          throw new Error('Claim the bounty before contributing damage.');
+        }
+        if (bounty.currentDamage >= bounty.targetDamage) {
+          throw new Error('Bounty is already complete.');
+        }
+        const dmg = Math.max(
+          40,
+          Math.min(
+            500,
+            150 + profile.intelligence * 2 + (bounty.subject === 'workout' ? profile.strength * 2 : 0)
+          )
+        );
         bounty.currentDamage = Math.min(bounty.targetDamage, bounty.currentDamage + dmg);
         if (bounty.currentDamage >= bounty.targetDamage && !bounty.completedByUserIds.includes(userId)) {
           bounty.completedByUserIds.push(userId);
-          profile.gold += bounty.goldReward;
-          profile.xp += bounty.xpReward;
-          recalculateLevel(profile);
-          syncAutomaticBadges(profile);
-          profile.updatedAt = new Date().toISOString();
-          Database.saveAchieversProfile(profile);
+          if (bounty.createdByUserId !== userId) {
+            profile.gold += bounty.goldReward;
+            profile.xp += bounty.xpReward;
+            recalculateLevel(profile);
+            syncAutomaticBadges(profile);
+            profile.updatedAt = new Date().toISOString();
+            Database.saveAchieversProfile(profile);
+          }
         }
       }
     }
@@ -736,16 +942,31 @@ export async function voteWeeklyTopic(userId: string, topicId: string) {
 
 export async function proposeWeeklyTopic(userId: string, title: string) {
   const cleanTitle = String(title || '').trim();
-  if (!cleanTitle) throw new Error('Topic title is required.');
+  if (cleanTitle.length < 3 || cleanTitle.length > 160) {
+    throw new Error('Topic title must be between 3 and 160 characters.');
+  }
   return withUserLock('achievers:global', async () => {
     const globalState = ensureAchieversGlobal();
     const profile = ensureAchieversProfile(userId);
+    const today = todayForProfile(userId);
+    if (profile.lastTopicProposalDate === today) {
+      throw new Error('You can propose one weekly topic per day.');
+    }
+    if (
+      globalState.weeklyTopics.some(
+        (topic) => topic.title.trim().toLowerCase() === cleanTitle.toLowerCase()
+      )
+    ) {
+      throw new Error('That topic is already on the ballot.');
+    }
+    profile.lastTopicProposalDate = today;
     globalState.weeklyTopics.unshift({
-      id: `topic-${Date.now()}`,
+      id: `topic-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       title: cleanTitle,
       votes: 1,
       voterIds: [userId],
       proposedBy: profile.displayName,
+      proposedByUserId: userId,
     });
     addBadge(profile, 'Weekly Voter');
     globalState.updatedAt = new Date().toISOString();
@@ -767,6 +988,13 @@ function parseJsonResponse<T>(rawText: string): T {
 export async function generateWeeklyExam(userId: string, customTopic?: string) {
   const ai = requireGemini();
   const globalState = ensureAchieversGlobal();
+  const existingExam = globalState.activeWeeklyExam;
+  if (existingExam) {
+    const elapsed = Date.now() - new Date(existingExam.generatedAt).getTime();
+    if (Number.isFinite(elapsed) && elapsed < 24 * 60 * 60 * 1000) {
+      throw new Error('A weekly exam was generated recently. Try again after the current exam window.');
+    }
+  }
   const sortedTopics = [...globalState.weeklyTopics].sort((a, b) => b.votes - a.votes);
   const winningTopic = customTopic?.trim() || sortedTopics[0]?.title || 'Multivariable Calculus & Physics Dynamics';
 
@@ -787,7 +1015,8 @@ export async function generateWeeklyExam(userId: string, customTopic?: string) {
       topic: winningTopic,
       generatedAt: new Date().toISOString(),
       questions: parsed.questions.slice(0, 30),
-      submissions: latestGlobal.activeWeeklyExam?.submissions || [],
+      submissions: [],
+      rewardedUserIds: [],
     };
     latestGlobal.updatedAt = new Date().toISOString();
     Database.saveAchieversGlobal(latestGlobal);
@@ -825,11 +1054,16 @@ export async function submitWeeklyExam(userId: string, answers: Record<string, n
     }
 
     profile.mistakes = [...newMistakes, ...profile.mistakes].slice(0, 80);
-    const xpGain = 50 + score * 6;
-    const goldGain = (35 + score * 3) * (profile.rpgClass === 'Alchemist' ? 2 : 1);
-    profile.xp += xpGain;
-    profile.gold += goldGain;
-    applyBossDamage(profile, 140 + score * 10, 'math');
+    const examId = exam.generatedAt;
+    const alreadyRewarded = Boolean(exam.rewardedUserIds?.includes(userId));
+    const xpGain = alreadyRewarded ? 0 : 50 + score * 6;
+    const goldGain = alreadyRewarded ? 0 : (35 + score * 3) * (profile.rpgClass === 'Alchemist' ? 2 : 1);
+    if (!alreadyRewarded) {
+      profile.xp += xpGain;
+      profile.gold += goldGain;
+      applyBossDamage(profile, 140 + score * 10, 'math');
+      exam.rewardedUserIds = [...new Set([...(exam.rewardedUserIds || []), userId])];
+    }
     addBadge(profile, 'Weekly Scholar');
     recalculateLevel(profile);
     syncAutomaticBadges(profile);
@@ -847,7 +1081,7 @@ export async function submitWeeklyExam(userId: string, answers: Record<string, n
 
     Database.saveAchieversProfile(profile);
     Database.saveAchieversGlobal(globalState);
-    return { score, total: exam.questions.length, xpGain, goldGain, profile, globalState };
+    return { score, total: exam.questions.length, xpGain, goldGain, alreadyRewarded, examId, profile, globalState };
   });
 }
 
@@ -1016,47 +1250,33 @@ export async function runSandboxCode(params: {
   stdin?: string;
 }) {
   const started = Date.now();
-  await awardActivityBadge(params.userId, 'Code Architect');
 
-  if (params.language === 'JavaScript') {
-    const logs: string[] = [];
-    const sandbox = {
-      console: {
-        log: (...args: any[]) => logs.push(args.map((a) => (typeof a === 'object' ? JSON.stringify(a) : String(a))).join(' ')),
-        error: (...args: any[]) => logs.push(`ERROR: ${args.map(String).join(' ')}`),
-      },
-      Math,
-      JSON,
-      Array,
-      Object,
-      Number,
-      String,
-      Boolean,
-      Date,
-      Set,
-      Map,
-    };
-    try {
-      vm.runInNewContext(params.code, sandbox, { timeout: 800 });
-      return {
-        stdout: logs.join('\n') || '(No console output)',
-        stderr: '',
-        exitCode: 0,
-        runtime: 'Isolated Node VM',
-        durationMs: Date.now() - started,
-      };
-    } catch (err: any) {
-      return {
-        stdout: logs.join('\n'),
-        stderr: err?.message || String(err),
-        exitCode: 1,
-        runtime: 'Isolated Node VM',
-        durationMs: Date.now() - started,
-      };
-    }
+  // P0 containment: Node's `vm` module is not a security boundary. User code
+  // previously escaped the context via host constructors and reached `process`.
+  // Server-side execution is disabled unless BOTH the global kill switch is
+  // lifted and an explicitly isolated executor has been implemented. There is
+  // intentionally no in-process fallback.
+  if (process.env.CODE_EXECUTION_ENABLED !== 'true') {
+    const err: any = new Error(
+      'Code execution is temporarily unavailable. No code was executed.'
+    );
+    err.statusCode = 503;
+    err.code = 'CODE_EXECUTION_DISABLED';
+    throw err;
   }
 
-  // Safe AI execution trace for Python, C++, and Java (no host process spawning)
+  if (params.language === 'JavaScript') {
+    const err: any = new Error(
+      'The isolated JavaScript runtime is not configured. No code was executed.'
+    );
+    err.statusCode = 503;
+    err.code = 'CODE_EXECUTION_UNAVAILABLE';
+    throw err;
+  }
+
+  // Non-JavaScript languages are AI-generated traces, not real compilation or
+  // execution. Keep the label explicit so the UI cannot present them as a
+  // verified runtime.
   const ai = requireGemini();
   const response = await ai.models.generateContent({
     model: AMI_MODELS.fast,
@@ -1066,11 +1286,12 @@ Return ONLY JSON: { "stdout": string, "stderr": string, "exitCode": number }.`,
     config: { responseMimeType: 'application/json' },
   });
   const res = parseJsonResponse<{ stdout: string; stderr: string; exitCode: number }>(response.text || '{}');
+  await awardActivityBadge(params.userId, 'Code Architect');
   return {
     stdout: String(res.stdout || ''),
     stderr: String(res.stderr || ''),
     exitCode: Number(res.exitCode ?? 0),
-    runtime: `Verified ${params.language} Simulator`,
+    runtime: `AI-simulated ${params.language} trace (not executed)`,
     durationMs: Date.now() - started,
   };
 }
@@ -1137,6 +1358,7 @@ Return ONLY valid JSON: { "summary": string, "keyEquations": string[], "flashcar
 }
 
 export async function generateCustomTopicTest(params: {
+  userId: string;
   topic: string;
   difficulty?: string;
 }) {
@@ -1148,7 +1370,88 @@ Return ONLY valid JSON: { "questions": [{ "id": string, "prompt": string, "optio
     config: { responseMimeType: 'application/json' },
   });
   const parsed = parseJsonResponse<{ questions: AchieversWeeklyQuestion[] }>(response.text || '{}');
-  return { questions: parsed.questions || [] };
+  const questions = (Array.isArray(parsed.questions) ? parsed.questions : [])
+    .filter(
+      (question) =>
+        question &&
+        typeof question.id === 'string' &&
+        typeof question.prompt === 'string' &&
+        Array.isArray(question.options) &&
+        question.options.length === 4 &&
+        Number.isInteger(question.correctIndex) &&
+        question.correctIndex >= 0 &&
+        question.correctIndex < 4
+    )
+    .slice(0, CUSTOM_TEST_MAX_QUESTIONS);
+  if (questions.length === 0) throw new Error('Failed to generate custom test questions.');
+
+  const testId = `custom-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+  const storedQuestions = questions.map((question, index) => ({
+    ...question,
+    id: `${testId}-q${index + 1}`,
+  }));
+
+  return withUserLock(`achievers:${params.userId}`, async () => {
+    const profile = ensureAchieversProfile(params.userId);
+    profile.pendingCustomTest = {
+      id: testId,
+      topic: String(params.topic || 'STEM').slice(0, 200),
+      questions: storedQuestions,
+      createdAt: new Date().toISOString(),
+    };
+    profile.updatedAt = new Date().toISOString();
+    Database.saveAchieversProfile(profile);
+    return {
+      testId,
+      questions: storedQuestions.map(({ correctIndex: _correctIndex, explanation: _explanation, ...question }) => question),
+    };
+  });
+}
+
+export async function submitCustomTopicTest(userId: string, testId: string, answers: Record<string, number>) {
+  return withUserLock(`achievers:${userId}`, async () => {
+    const profile = ensureAchieversProfile(userId);
+    const pending = profile.pendingCustomTest;
+    if (!pending || pending.id !== testId) {
+      throw new Error('Custom test not found or already submitted.');
+    }
+    if (Date.now() - new Date(pending.createdAt).getTime() > 2 * 60 * 60 * 1000) {
+      profile.pendingCustomTest = null;
+      Database.saveAchieversProfile(profile);
+      throw new Error('Custom test has expired. Generate a new test.');
+    }
+
+    let correct = 0;
+    for (const question of pending.questions) {
+      if (answers?.[question.id] === question.correctIndex) correct += 1;
+    }
+
+    const boss = RPG_BOSSES.find((b) => b.id === profile.currentBossId) || RPG_BOSSES[0];
+    const rawDamage = 70 + correct * 35;
+    const { finalDamage, bossDefeated, goldLootBonus } = applyBossDamage(profile, rawDamage, 'math');
+    const xpGain = 20 + correct * 15;
+    const goldGain = Math.round((15 + correct * 10) * (profile.rpgClass === 'Alchemist' ? 2 : 1));
+    profile.xp += xpGain;
+    profile.gold += goldGain;
+    if (profile.insightBuffActive) profile.insightBuffActive = false;
+    addBadge(profile, 'First Study Session');
+    profile.pendingCustomTest = null;
+    recalculateLevel(profile);
+    syncAutomaticBadges(profile);
+    profile.updatedAt = new Date().toISOString();
+    Database.saveAchieversProfile(profile);
+    return {
+      profile,
+      score: correct,
+      total: pending.questions.length,
+      finalDamage,
+      bossDefeated,
+      xpGain,
+      goldGain: goldGain + goldLootBonus,
+      topic: pending.topic,
+      bossId: boss.id,
+    };
+  });
 }
 
 export async function generateAiFlashcards(params: {

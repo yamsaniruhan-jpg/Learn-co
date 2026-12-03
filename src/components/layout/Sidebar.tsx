@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   LayoutDashboard,
   BookOpen,
@@ -69,15 +69,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
     { id: 'practice', label: 'Practice', icon: Target, badge: dailyAllowanceRemaining > 0 ? dailyAllowanceRemaining : undefined },
     { id: 'copilot', label: 'Doubts', icon: Bot },
     { id: 'ami', label: 'AMI AI', icon: Sparkles, badge: 'LIVE' },
+  ];
+
+  const secondaryNav: NavItem[] = [
     { id: 'create', label: 'Create', icon: Sparkles },
     { id: 'planner', label: 'Plan', icon: Calendar },
     { id: 'focus', label: 'Focus', icon: Clock },
     { id: 'mentor', label: 'Mentor', icon: Compass },
     { id: 'achievers', label: 'Achievers RPG', icon: Swords, badge: 'RPG' },
     { id: 'leaderboard', label: 'Ranks', icon: Trophy },
-  ];
-
-  const secondaryNav: NavItem[] = [
     { id: 'concepts', label: 'Concepts', icon: Library },
     { id: 'simulations', label: 'Simulations', icon: FlaskConical },
     { id: 'study-rooms', label: 'Study Rooms', icon: Users },
@@ -94,6 +94,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   const isSecondaryActive = secondaryNav.some((item) => item.id === activeTab);
   const [showMoreTools, setShowMoreTools] = useState<boolean>(isSecondaryActive);
+
+  useEffect(() => {
+    if (isSecondaryActive) setShowMoreTools(true);
+  }, [isSecondaryActive]);
 
   const accountNav: NavItem[] = [
     { id: 'profile', label: 'Profile', icon: User },
@@ -190,6 +194,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             type="button"
             onClick={() => setShowMoreTools((prev) => !prev)}
             aria-expanded={showMoreTools}
+            aria-controls="sidebar-more-tools"
             className="w-full min-h-[42px] flex items-center justify-between gap-2 px-3 py-2 rounded-xl micro font-extrabold text-[#48436E] dark:text-[#B8B8C6] hover:bg-[#EAE5FC] dark:hover:bg-[#18181F] transition-colors cursor-pointer"
           >
             <span className="flex items-center gap-2.5 truncate">
@@ -203,7 +208,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
             )}
           </button>
 
-          {showMoreTools && <div className="mt-1 space-y-1">{secondaryNav.map(renderNavItem)}</div>}
+          {showMoreTools && (
+            <div id="sidebar-more-tools" className="mt-1 space-y-1">
+              {secondaryNav.map(renderNavItem)}
+            </div>
+          )}
         </div>
 
         <div className="pt-2.5 border-t-2 border-[#EAE5FC] dark:border-[#24242E] space-y-1">
@@ -226,8 +235,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </span>
           </div>
 
-          <div className="w-full h-2 bg-[#D8D0F5] dark:bg-[#2C2C38] rounded-sm overflow-hidden">
+          <div
+            role="progressbar"
+            aria-label={`Level ${levelInfo.level} progress`}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(levelInfo.progressPercent)}
+            className="w-full h-2 bg-[#D8D0F5] dark:bg-[#2C2C38] rounded-sm overflow-hidden"
+          >
             <div
+              aria-hidden="true"
               className="h-full bg-[#6C5CE7] dark:bg-[#CCFF00] rounded-sm transition-all duration-300"
               style={{ width: `${Math.min(100, Math.max(0, levelInfo.progressPercent))}%` }}
             />

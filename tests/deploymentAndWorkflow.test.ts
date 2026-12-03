@@ -35,46 +35,48 @@ describe('Deployment health & root routing', () => {
 
 describe('Study room deletion workflow & host authorization', () => {
   it('allows host to delete their created room, blocks non-hosts and system rooms, and handles 404', async () => {
-    const hostPeer = `host-${Date.now()}`;
-    const otherPeer = `other-${Date.now()}`;
+    const hostAgent = request.agent(app);
+    const otherAgent = request.agent(app);
 
-    // Create a room as hostPeer
-    const createRes = await request(app)
+    // The server assigns a signed guest actor; the client cannot choose host id.
+    const createRes = await hostAgent
       .post('/api/study-rooms')
       .send({
         title: 'Deletable Quantum Seminar',
         topic: 'Quantum Tunneling',
         visibility: 'public',
-        peerId: hostPeer,
+        peerId: 'attacker-chosen-host-id',
         hostName: 'Host Scholar',
       });
     expect(createRes.status).toBe(201);
     const roomId = createRes.body.room.id;
     expect(createRes.body.room.isHost).toBe(true);
+    expect(createRes.body.actor.peerId).toBeTruthy();
+    expect(createRes.body.actor.peerId).not.toBe('attacker-chosen-host-id');
 
-    // Non-host cannot delete
-    const nonHostDel = await request(app)
-      .delete(`/api/study-rooms/${encodeURIComponent(roomId)}?peerId=${encodeURIComponent(otherPeer)}`);
+    // Non-host cannot delete.
+    const nonHostDel = await otherAgent
+      .delete(`/api/study-rooms/${encodeURIComponent(roomId)}`);
     expect(nonHostDel.status).toBe(403);
 
-    // System room cannot be deleted
-    const sysDel = await request(app)
-      .delete(`/api/study-rooms/room-calculus?peerId=${encodeURIComponent(hostPeer)}`);
+    // System room cannot be deleted, even by the host of another room.
+    const sysDel = await hostAgent
+      .delete(`/api/study-rooms/room-calculus`);
     expect(sysDel.status).toBe(403);
 
-    // Host can delete their own room
-    const hostDel = await request(app)
-      .delete(`/api/study-rooms/${encodeURIComponent(roomId)}?peerId=${encodeURIComponent(hostPeer)}`);
+    // Host can delete their own room via the server-issued actor cookie.
+    const hostDel = await hostAgent
+      .delete(`/api/study-rooms/${encodeURIComponent(roomId)}`);
     expect(hostDel.status).toBe(200);
     expect(hostDel.body.deletedRoomId).toBe(roomId);
 
-    // Deleted room is absent from catalog and subsequent delete returns 404
-    const listRes = await request(app).get(`/api/study-rooms?peerId=${encodeURIComponent(hostPeer)}`);
+    // Deleted room is absent from catalog and subsequent delete returns 404.
+    const listRes = await hostAgent.get('/api/study-rooms');
     expect(listRes.status).toBe(200);
     expect(listRes.body.rooms.some((r: any) => r.id === roomId)).toBe(false);
 
-    const secondDel = await request(app)
-      .delete(`/api/study-rooms/${encodeURIComponent(roomId)}?peerId=${encodeURIComponent(hostPeer)}`);
+    const secondDel = await hostAgent
+      .delete(`/api/study-rooms/${encodeURIComponent(roomId)}`);
     expect(secondDel.status).toBe(404);
   });
 });

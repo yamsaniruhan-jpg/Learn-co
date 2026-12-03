@@ -1,5 +1,6 @@
-import React, { useEffect } from 'react';
+import React, { useId } from 'react';
 import { X } from 'lucide-react';
+import { useDialogA11y } from '../../hooks/useDialogA11y';
 
 export interface DialogProps {
   isOpen: boolean;
@@ -18,21 +19,9 @@ export const Dialog: React.FC<DialogProps> = ({
   children,
   maxWidth = 'lg',
 }) => {
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onClose();
-      }
-    };
-    if (isOpen) {
-      document.addEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = 'hidden';
-    }
-    return () => {
-      document.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = 'unset';
-    };
-  }, [isOpen, onClose]);
+  const titleId = useId();
+  const descriptionId = useId();
+  const dialogRef = useDialogA11y(isOpen, onClose);
 
   if (!isOpen) return null;
 
@@ -56,10 +45,14 @@ export const Dialog: React.FC<DialogProps> = ({
 
       {/* Modal Container: Bold Solid Opaque Surface */}
       <div
+        ref={dialogRef}
         className={`relative w-full ${maxWidthStyles[maxWidth]} bg-[#FFFFFF] dark:bg-[#111114] rounded-2xl border-2 border-[#2D2A4A] dark:border-[#3A3A4A] shadow-[0_8px_0_#0B0914] dark:shadow-[0_8px_0_#000000] overflow-hidden z-10 my-8`}
         role="dialog"
         aria-modal="true"
-        aria-labelledby={title ? 'dialog-title' : undefined}
+        aria-labelledby={title ? titleId : undefined}
+        aria-describedby={description ? descriptionId : undefined}
+        aria-label={title ? undefined : 'Dialog'}
+        tabIndex={-1}
       >
         {/* Header */}
         {(title || description) && (
@@ -67,14 +60,14 @@ export const Dialog: React.FC<DialogProps> = ({
             <div>
               {title && (
                 <h3
-                  id="dialog-title"
+                  id={titleId}
                   className="text-lg font-black text-[#191536] dark:text-[#FFFFFF] tracking-tight font-display"
                 >
                   {title}
                 </h3>
               )}
               {description && (
-                <p className="text-xs text-[#48436E] dark:text-[#B8B8C6] mt-1 font-semibold">
+                <p id={descriptionId} className="text-xs text-[#48436E] dark:text-[#B8B8C6] mt-1 font-semibold">
                   {description}
                 </p>
               )}

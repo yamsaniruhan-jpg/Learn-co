@@ -18,7 +18,23 @@ const localPublishedCourses = new Map(); // courseId -> course
 const localEnrollments = new Map(); // uid -> Set<courseId>
 const localCourseCounters = new Map(); // courseId -> { enrolledDelta, rating, ratingCount }
 const localReviews = new Map(); // courseId -> Array<{ id, userId, userName, rating, comment, createdAt }>
-const localCourseProgress = new Map(); // uid -> Map<courseId, { completedLessonIds, quizResults, updatedAt }>
+const localCourseProgress = new Map(); // uid -> Map<courseId, { completedLessonIds, quizResults, rewardedLessonIds, updatedAt }>
+
+// Authoritative application database, injected by server.ts. The process-global
+// symbol also covers mixed ESM/CJS module loaders in the test/runtime bundle.
+const APP_DATABASE_KEY = Symbol.for('learnco.appDatabase');
+let appDatabase;
+function getAppDatabase() {
+  if (!appDatabase) appDatabase = globalThis[APP_DATABASE_KEY] || null;
+  if (appDatabase) return appDatabase;
+  try {
+    // eslint-disable-next-line global-require
+    appDatabase = require('../server/db').Database;
+  } catch {
+    appDatabase = null;
+  }
+  return appDatabase;
+}
 
 function buildLesson(id, moduleIndex, moduleTitle, title, durationMinutes, summary, contentMarkdown, keyFormulas, quiz) {
   return {
@@ -677,6 +693,32 @@ function findCourseInMemory(courseId) {
   return localPublishedCourses.get(courseId) || SEED_COURSES.find((c) => c.id === courseId) || null;
 }
 
+async function findPublishedCourse(courseId) {
+  let course = findCourseInMemory(courseId);
+  const firestore = getDb();
+  if (!course && firestore) {
+    try {
+      const snap = await firestore.collection('marketplace').doc(courseId).get();
+      if (snap.exists) course = { id: snap.id, ...snap.data() };
+    } catch {
+      // Treat unavailable storage as a miss; callers return the same 404.
+    }
+  }
+  return course && course.status === 'published' ? course : null;
+}
+
+async function hasEnrollment(uid, courseId) {
+  if (localEnrollments.get(uid)?.has(courseId)) return true;
+  const firestore = getDb();
+  if (!firestore) return false;
+  try {
+    const snap = await firestore.collection('users').doc(uid).collection('enrollments').doc(courseId).get();
+    return Boolean(snap.exists);
+  } catch {
+    return false;
+  }
+}
+
 function buildGeneratedLessons(course) {
   if (Array.isArray(course.lessons) && course.lessons.length > 0) return course.lessons;
   const modules = Array.isArray(course.modules) && course.modules.length > 0
@@ -1065,6 +1107,7 @@ async function getUserCourseProgress(uid, courseId, totalLessonsCount = null) {
           courseId,
           completedLessonIds: Array.isArray(d.completedLessonIds) ? d.completedLessonIds : [],
           quizResults: d.quizResults || {},
+          rewardedLessonIds: Array.isArray(d.rewardedLessonIds) ? d.rewardedLessonIds : [],
           completionPercent: Number(d.completionPercent || 0),
           updatedAt: String(d.updatedAt || new Date().toISOString()),
         };
@@ -1080,6 +1123,7 @@ async function getUserCourseProgress(uid, courseId, totalLessonsCount = null) {
       courseId,
       completedLessonIds: [],
       quizResults: {},
+      rewardedLessonIds: [],
       completionPercent: 0,
       updatedAt: new Date().toISOString(),
     };
@@ -1110,6 +1154,7 @@ async function getAllUserProgress(uid) {
             courseId: d.id,
             completedLessonIds: data.completedLessonIds,
             quizResults: data.quizResults || {},
+            rewardedLessonIds: Array.isArray(data.rewardedLessonIds) ? data.rewardedLessonIds : [],
             completionPercent: Number(data.completionPercent || 0),
             updatedAt: String(data.updatedAt || new Date().toISOString()),
           };
@@ -1126,9 +1171,9 @@ async function getAllUserProgress(uid) {
  * Record lesson completion & interactive quiz answer for an enrolled course
  */
 async function saveLessonProgress(uid, courseId, { lessonId, completed = true, quizChoiceIndex = null }) {
-  const rawCourse = findCourseInMemory(courseId);
+  const rawCourse = await findPublishedCourse(courseId);
   const course = rawCourse ? applyLocalStats(rawCourse) : null;
-  if (!course || course.status !== 'published') {
+  if (!course) {
     const error = new Error('Course not found.');
     error.statusCode = 404;
     throw error;
@@ -1141,17 +1186,30 @@ async function saveLessonProgress(uid, courseId, { lessonId, completed = true, q
     throw error;
   }
 
-  // Auto-enroll user if they open/complete a free course lesson
-  const userEnrollments = localEnrollments.get(uid) || new Set();
-  if (!userEnrollments.has(courseId) && course.price === 0) {
-    await enrollCourse(uid, courseId);
+  // Free courses may be auto-enrolled; paid/other courses require an existing
+  // server-side enrollment before any progress can be recorded.
+  if (!(await hasEnrollment(uid, courseId))) {
+    if (course.price === 0) {
+      await enrollCourse(uid, courseId);
+    } else {
+      const error = new Error('Enroll in this course before saving progress.');
+      error.statusCode = 403;
+      throw error;
+    }
   }
 
   const current = await getUserCourseProgress(uid, courseId, course.lessons.length);
+  const wasCompleted = (current.completedLessonIds || []).includes(lessonId);
   const completedSet = new Set(current.completedLessonIds || []);
   const quizResults = { ...(current.quizResults || {}) };
+  const rewardedSet = new Set(Array.isArray(current.rewardedLessonIds) ? current.rewardedLessonIds : []);
 
   let quizEvaluation = null;
+  if (lesson.quiz && completed && quizChoiceIndex === null) {
+    const error = new Error('Answer the lesson quiz correctly to complete this lesson.');
+    error.statusCode = 400;
+    throw error;
+  }
   if (typeof quizChoiceIndex === 'number' && Number.isInteger(quizChoiceIndex) && lesson.quiz) {
     const correct = quizChoiceIndex === lesson.quiz.correctIndex;
     quizResults[lessonId] = {
@@ -1177,10 +1235,36 @@ async function saveLessonProgress(uid, courseId, { lessonId, completed = true, q
   const completionPercent =
     course.lessons.length > 0 ? Math.min(100, Math.round((completedLessonIds.length / course.lessons.length) * 100)) : 0;
 
+  // XP is a fixed server-side award for the first verified completion of a
+  // lesson. The client only reports the quiz choice; it cannot choose the
+  // amount or replay completion toggles to mint additional XP.
+  let xpAwarded = 0;
+  const newlyCompleted = !wasCompleted && completedSet.has(lessonId);
+  if (newlyCompleted && !rewardedSet.has(lessonId)) {
+    const rewardAmount = lesson.quiz ? 20 : 15;
+    const rewardKey = `marketplace:${courseId}:${lessonId}`;
+    const localDb = getAppDatabase();
+    if (localDb && typeof localDb.awardVerifiedActivityXp === 'function') {
+      const award = localDb.awardVerifiedActivityXp({
+        userId: uid,
+        amount: rewardAmount,
+        rewardKey,
+        reason: 'CONCEPT_COMPLETED',
+        relatedConceptId: lessonId,
+        metadata: { courseId, lessonId, source: 'marketplace' },
+      });
+      xpAwarded = award.awarded;
+      // The ledger is authoritative: awarded=0 means this reward key was
+      // already granted, so persist the marker and stop retrying it.
+      rewardedSet.add(lessonId);
+    }
+  }
+
   const updated = {
     courseId,
     completedLessonIds,
     quizResults,
+    rewardedLessonIds: Array.from(rewardedSet),
     completionPercent,
     updatedAt: new Date().toISOString(),
   };
@@ -1209,7 +1293,12 @@ async function saveLessonProgress(uid, courseId, { lessonId, completed = true, q
     }
   }
 
-  return { progress: updated, quizEvaluation, persistence: progressPersisted ? 'firebase' : 'memory' };
+  return {
+    progress: updated,
+    quizEvaluation,
+    xpAwarded,
+    persistence: progressPersisted ? 'firebase' : 'memory',
+  };
 }
 
 /**
@@ -1240,6 +1329,12 @@ async function getCourseReviews(courseId) {
  */
 async function submitReview(uid, userName, courseId, rating, comment) {
   const firestore = getDb();
+  const course = await findPublishedCourse(courseId);
+  if (!course) {
+    const error = new Error('Course not found.');
+    error.statusCode = 404;
+    throw error;
+  }
   const cleanReview = {
     id: `rev-${uid}-${Date.now().toString(36)}`,
     userId: uid,

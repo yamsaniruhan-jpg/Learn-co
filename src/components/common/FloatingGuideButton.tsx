@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Compass,
   X,
@@ -138,6 +138,8 @@ export const FloatingGuideButton: React.FC<FloatingGuideButtonProps> = ({
   copilotVisible = true,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
+  const popoverRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const guide = getGuideForTab(activeTab);
   const PrimaryIcon = guide.primaryAction.icon;
 
@@ -145,6 +147,28 @@ export const FloatingGuideButton: React.FC<FloatingGuideButtonProps> = ({
   const buttonPositionClass = copilotVisible
     ? 'bottom-20 md:bottom-6 right-20 md:right-24'
     : 'bottom-20 md:bottom-6 right-4 md:right-6';
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.stopPropagation();
+        setIsOpen(false);
+        triggerRef.current?.focus();
+      }
+    };
+    const handlePointerDown = (event: MouseEvent) => {
+      const target = event.target as Node;
+      if (popoverRef.current?.contains(target) || triggerRef.current?.contains(target)) return;
+      setIsOpen(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    document.addEventListener('mousedown', handlePointerDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('mousedown', handlePointerDown);
+    };
+  }, [isOpen]);
 
   const quickDestinations = [
     { id: 'learn', label: 'Learn', icon: BookOpen, tint: 'bg-[#EAE5FC] text-[#6C5CE7] dark:bg-[#18181F] dark:text-[#8577ED]' },
@@ -158,10 +182,13 @@ export const FloatingGuideButton: React.FC<FloatingGuideButtonProps> = ({
   return (
     <>
       <button
+        ref={triggerRef}
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
         className={`fixed ${buttonPositionClass} h-14 px-3.5 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] hover:bg-[#ECE8FF] dark:hover:bg-[#1E1E26] text-[#6C5CE7] dark:text-[#FFFFFF] border-2 border-[#6C5CE7] dark:border-[#CCFF00] shadow-[0_4px_0_#6C5CE7] dark:shadow-[0_4px_0_#CCFF00] flex items-center justify-center gap-2 z-40 transition-all hover:scale-105 cursor-pointer`}
         aria-label="Open Next-Step Guide"
+        aria-haspopup="dialog"
+        aria-controls={isOpen ? 'next-step-guide' : undefined}
         aria-expanded={isOpen}
         title="Step-by-step Guide: What to do next"
       >
@@ -175,7 +202,9 @@ export const FloatingGuideButton: React.FC<FloatingGuideButtonProps> = ({
 
       {isOpen && (
         <div
-          className="fixed bottom-36 md:bottom-24 right-4 md:right-6 w-[calc(100vw-2rem)] sm:w-96 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] shadow-[0_6px_0_#C4B9EE] dark:shadow-[0_6px_0_#252530] z-50 overflow-hidden animate-in fade-in slide-in-from-bottom-3 duration-150"
+          id="next-step-guide"
+          ref={popoverRef}
+          className="fixed bottom-36 md:bottom-24 right-4 md:right-6 w-[calc(100vw-2rem)] sm:w-96 max-h-[70vh] overflow-y-auto overscroll-contain rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] shadow-[0_6px_0_#C4B9EE] dark:shadow-[0_6px_0_#252530] z-50 animate-in fade-in slide-in-from-bottom-3 duration-150"
           role="dialog"
           aria-label="What to Do Next Guide"
         >
@@ -199,7 +228,7 @@ export const FloatingGuideButton: React.FC<FloatingGuideButtonProps> = ({
             <button
               type="button"
               onClick={() => setIsOpen(false)}
-              className="w-9 h-9 rounded-xl bg-[#312A60] dark:bg-[#252530] hover:bg-[#5645D4] dark:hover:bg-[#2C2C38] border-2 border-[#6C5CE7] dark:border-[#3A3A4A] flex items-center justify-center text-white transition cursor-pointer"
+              className="w-9 h-9 min-h-[44px] min-w-[44px] rounded-xl bg-[#312A60] dark:bg-[#252530] hover:bg-[#5645D4] dark:hover:bg-[#2C2C38] border-2 border-[#6C5CE7] dark:border-[#3A3A4A] flex items-center justify-center text-white transition cursor-pointer"
               aria-label="Close guide"
             >
               <X className="w-4 h-4" />

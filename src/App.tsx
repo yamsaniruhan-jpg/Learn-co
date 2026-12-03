@@ -469,11 +469,11 @@ export default function App() {
   // Loading state
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#09090B] text-[#F4F4F6] flex flex-col items-center justify-center p-6 space-y-4">
+      <div className="min-h-screen bg-[#F3F0FF] dark:bg-[#09090B] text-[#191536] dark:text-[#F4F4F6] flex flex-col items-center justify-center p-6 space-y-4">
         <Loader2 className="w-10 h-10 text-[#CCFF00] animate-spin" />
         <div className="text-center space-y-1">
           <h2 className="text-lg font-bold font-display">Initializing LearnCo Workspace</h2>
-          <p className="text-xs text-[#9E9EA9]">Verifying session token and loading study environment...</p>
+          <p className="text-xs text-[#48436E] dark:text-[#9E9EA9]" role="status">Verifying session token and loading study environment...</p>
         </div>
       </div>
     );
@@ -522,8 +522,8 @@ export default function App() {
     return (
       <Suspense
         fallback={
-          <div className="min-h-screen bg-[#09090B] text-white flex items-center justify-center">
-            <Loader2 className="w-8 h-8 text-[#CCFF00] animate-spin" />
+          <div className="min-h-screen bg-[#F3F0FF] dark:bg-[#09090B] text-[#191536] dark:text-[#FFFFFF] flex items-center justify-center">
+            <Loader2 className="w-8 h-8 text-[#6C5CE7] dark:text-[#CCFF00] animate-spin" />
           </div>
         }
       >
@@ -584,7 +584,7 @@ export default function App() {
     return (
       <Suspense
         fallback={
-          <div className="min-h-screen bg-[#F3F0FF] dark:bg-[#09090B] flex items-center justify-center">
+          <div className="min-h-screen bg-[#F3F0FF] dark:bg-[#09090B] flex items-center justify-center" role="status" aria-label="Loading study environment">
             <Loader2 className="w-8 h-8 text-[#6C5CE7] dark:text-[#CCFF00] animate-spin" />
           </div>
         }
@@ -596,6 +596,12 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#F3F0FF] dark:bg-[#09090B] text-[#191536] dark:text-[#FFFFFF] flex flex-col font-sans selection:bg-[#6C5CE7] dark:selection:bg-[#CCFF00] selection:text-white dark:selection:text-[#09090B]">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2.5 focus:rounded-xl focus:bg-[#6C5CE7] focus:text-white focus:border-2 focus:border-[#4737C9] focus:font-extrabold focus:text-sm dark:focus:bg-[#CCFF00] dark:focus:text-[#09090B]"
+      >
+        Skip to main content
+      </a>
       {isGuestMode && !isAuthenticated && (
         <div role="status" className="bg-[#191536] dark:bg-[#18181F] border-b-2 border-[#6C5CE7] dark:border-[#CCFF00] text-white px-4 py-2 flex items-center justify-between gap-3 text-xs font-bold z-40">
           <div className="flex items-center gap-2 min-w-0 tabular-nums">
@@ -667,7 +673,7 @@ export default function App() {
         {/* Dynamic Center Stage Canvas with Zen Focus Canvas */}
         <Suspense fallback={<div className="flex-1" />}>
           <ZenFocusCanvas isActive={isZenMode} onExit={() => setIsZenMode(false)}>
-          <main className="flex-1 min-w-0 w-full overflow-y-auto overflow-x-hidden px-3 py-4 sm:p-6 lg:p-8 pb-24 md:pb-8 bg-[#F3F0FF] dark:bg-[#09090B] transition-colors">
+          <main id="main-content" tabIndex={-1} className="flex-1 min-w-0 w-full overflow-y-auto overflow-x-hidden px-3 py-4 sm:p-6 lg:p-8 pb-24 md:pb-8 bg-[#F3F0FF] dark:bg-[#09090B] transition-colors focus:outline-none">
             <ErrorBoundary
               fallbackTitle="STEM Workspace View Error"
               fallbackMessage="An unexpected issue occurred while rendering this tab. You can reload this view below."
@@ -716,7 +722,7 @@ export default function App() {
 
             <Suspense
               fallback={
-                <div className="flex flex-col items-center justify-center py-24 text-center space-y-3">
+                <div className="flex flex-col items-center justify-center py-24 text-center space-y-3" role="status" aria-live="polite">
                   <Loader2 className="w-8 h-8 text-[#6C5CE7] dark:text-[#CCFF00] animate-spin" />
                   <p className="text-xs font-bold text-[#48436E] dark:text-[#9E9EA9]">
                     Loading workspace module...
