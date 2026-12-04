@@ -28,7 +28,7 @@ export default function Features() {
           </p>
         </Reveal>
 
-        <div className="mt-14 grid gap-px overflow-hidden border-2 border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-14 grid gap-px overflow-hidden border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
           {FEATURES.map((feature, i) => (
             <Reveal key={feature.title} delay={(i % 4) * 0.06} className="group bg-background">
               <div className="flex h-full flex-col justify-between gap-10 p-6 transition-colors duration-200 group-hover:bg-card">

@@ -432,10 +432,10 @@ export const GenFocusTimerView: React.FC<GenFocusTimerViewProps> = ({
   return (
     <div className="max-w-6xl mx-auto space-y-6 sm:space-y-8 animate-in fade-in duration-200">
       {/* Top Header & Breadcrumb */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#C8BFEB] dark:border-[#2C2C38] pb-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E4E2F2] dark:border-[#2A2A36] pb-5">
         <div>
           <div className="flex items-center gap-2.5">
-            <span className="p-2 rounded-xl bg-[#ECE8FF] text-[#6C5CE7] dark:text-[#A99DF5]">
+            <span className="p-2 rounded-xl bg-[#EDEDF8] text-[#6C5CE7] dark:text-[#A99DF5]">
               <Clock className="w-5 h-5" />
             </span>
             <h1 className="text-2xl font-black text-[#191536] dark:text-[#FFFFFF] font-display tracking-tight">
@@ -487,7 +487,7 @@ export const GenFocusTimerView: React.FC<GenFocusTimerViewProps> = ({
                 className={`min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   sessionType === 'focus'
                     ? 'bg-[#6C5CE7] text-white shadow-sm'
-                    : 'bg-[#F3F0FF] dark:bg-[#18181F] text-[#48436E] dark:text-[#B8B8C6] border border-[#C8BFEB] dark:border-[#2C2C38]'
+                    : 'bg-[#F5F5FB] dark:bg-[#1B1B22] text-[#48436E] dark:text-[#B8B8C6] border border-[#E4E2F2] dark:border-[#2A2A36]'
                 }`}
               >
                 Deep Focus Sprint
@@ -497,7 +497,7 @@ export const GenFocusTimerView: React.FC<GenFocusTimerViewProps> = ({
                 className={`min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   sessionType === 'short_break'
                     ? 'bg-[#00B8A9] text-white shadow-sm'
-                    : 'bg-[#F3F0FF] dark:bg-[#18181F] text-[#48436E] dark:text-[#B8B8C6] border border-[#C8BFEB] dark:border-[#2C2C38]'
+                    : 'bg-[#F5F5FB] dark:bg-[#1B1B22] text-[#48436E] dark:text-[#B8B8C6] border border-[#E4E2F2] dark:border-[#2A2A36]'
                 }`}
               >
                 Rest &amp; Recovery
@@ -545,7 +545,7 @@ export const GenFocusTimerView: React.FC<GenFocusTimerViewProps> = ({
                 </span>
 
                 {/* Selected Topic Tag */}
-                <div className="mt-3 flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 dark:bg-[#18181F] border border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-300 max-w-[200px] truncate">
+                <div className="mt-3 flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 dark:bg-[#1B1B22] border border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-300 max-w-[200px] truncate">
                   <span
                     className="w-2 h-2 rounded-full shrink-0"
                     style={{ backgroundColor: currentSubject.color }}
@@ -612,7 +612,7 @@ export const GenFocusTimerView: React.FC<GenFocusTimerViewProps> = ({
             </div>
 
             {/* Mode Presets Buttons */}
-            <div className="mt-6 pt-6 border-t border-[#C8BFEB] dark:border-[#2C2C38]">
+            <div className="mt-6 pt-6 border-t border-[#E4E2F2] dark:border-[#2A2A36]">
               <div className="text-[11px] font-bold text-[#48436E] dark:text-[#B8B8C6] uppercase tracking-wider mb-2.5">
                 Calibrated Focus Presets
               </div>
@@ -624,10 +624,10 @@ export const GenFocusTimerView: React.FC<GenFocusTimerViewProps> = ({
                       setActiveMode(mode);
                       setSessionType('focus');
                     }}
-                    className={`min-h-[44px] p-2.5 rounded-xl text-left border-2 transition-colors cursor-pointer ${
+                    className={`min-h-[44px] p-2.5 rounded-xl text-left border transition-colors cursor-pointer ${
                       activeMode === mode
-                        ? 'bg-[#ECE8FF] dark:bg-[#1E1E26] border-[#6C5CE7] dark:border-[#CCFF00] text-[#5B4BC4] dark:text-[#CCFF00]'
-                        : 'bg-[#F7F5FF] dark:bg-[#18181F] border-[#C8BFEB] dark:border-[#2C2C38] text-[#48436E] dark:text-[#B8B8C6] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00]'
+                        ? 'bg-[#EDEDF8] dark:bg-[#22222B] border-[#6C5CE7] dark:border-[#CCFF00] text-[#5B4BC4] dark:text-[#CCFF00]'
+                        : 'bg-[#F0F0F9] dark:bg-[#1B1B22] border-[#E4E2F2] dark:border-[#2A2A36] text-[#48436E] dark:text-[#B8B8C6] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00]'
                     }`}
                   >
                     <div className="text-xs font-extrabold">{MODE_CONFIGS[mode].label.split(' ')[0]}</div>
@@ -702,7 +702,7 @@ export const GenFocusTimerView: React.FC<GenFocusTimerViewProps> = ({
                     className={`min-h-[44px] px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                       selectedSubjectId === sub.id
                         ? 'bg-[#6C5CE7] text-white shadow-xs'
-                        : 'bg-[#F3F0FF] dark:bg-[#18181F] text-[#48436E] dark:text-[#B8B8C6] border border-[#C8BFEB] dark:border-[#2C2C38]'
+                        : 'bg-[#F5F5FB] dark:bg-[#1B1B22] text-[#48436E] dark:text-[#B8B8C6] border border-[#E4E2F2] dark:border-[#2A2A36]'
                     }`}
                   >
                     {sub.name}
@@ -743,7 +743,7 @@ export const GenFocusTimerView: React.FC<GenFocusTimerViewProps> = ({
                 <select
                   value={selectedTopicId}
                   onChange={(e) => setSelectedTopicId(e.target.value)}
-                  className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-[#F3F0FF] dark:bg-[#18181F] border border-[#C8BFEB] dark:border-[#2C2C38] text-xs font-medium text-[#191536] dark:text-[#FFFFFF]"
+                  className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-[#F5F5FB] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-medium text-[#191536] dark:text-[#FFFFFF]"
                 >
                   {allTopics.map((t) => (
                     <option key={t.id} value={t.id}>
@@ -803,8 +803,8 @@ export const GenFocusTimerView: React.FC<GenFocusTimerViewProps> = ({
                   onClick={() => handleSelectSound(sound.id as AmbientSound)}
                   className={`min-h-[44px] p-2.5 rounded-xl text-left border text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer ${
                     ambientSound === sound.id
-                      ? 'bg-[#ECE8FF] dark:bg-[#26204A] border-[#6C5CE7] text-[#6C5CE7] dark:text-[#A99DF5]'
-                      : 'bg-[#F3F0FF] dark:bg-[#18181F] border-[#C8BFEB] dark:border-[#2C2C38] text-[#48436E] dark:text-[#B8B8C6]'
+                      ? 'bg-[#EDEDF8] dark:bg-[#26204A] border-[#6C5CE7] text-[#6C5CE7] dark:text-[#A99DF5]'
+                      : 'bg-[#F5F5FB] dark:bg-[#1B1B22] border-[#E4E2F2] dark:border-[#2A2A36] text-[#48436E] dark:text-[#B8B8C6]'
                   }`}
                 >
                   <sound.icon className="w-3.5 h-3.5 shrink-0" />

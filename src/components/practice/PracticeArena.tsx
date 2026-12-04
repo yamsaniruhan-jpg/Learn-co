@@ -116,7 +116,7 @@ export const PracticeArena: React.FC<PracticeArenaProps> = ({
 
   if (!currentQuestion) {
     return (
-      <div className="p-8 text-center bg-white dark:bg-[#111114] rounded-2xl border border-[#C8BFEB] dark:border-[#232329]">
+      <div className="p-8 text-center bg-white dark:bg-[#141419] rounded-2xl border border-[#E4E2F2] dark:border-[#23232D]">
         <p className="text-[#48436E] dark:text-[#9D9BB8]">No questions available in this session.</p>
         <button onClick={onExit} className="mt-4 px-4 py-2 bg-[#6C5CE7] hover:bg-[#5B4BD6] text-white rounded-xl text-xs font-semibold cursor-pointer">
           Return
@@ -509,22 +509,22 @@ export const PracticeArena: React.FC<PracticeArenaProps> = ({
   return (
     <div className="max-w-4xl mx-auto space-y-6">
       {/* Top Practice Arena Bar */}
-      <div className="bg-white dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] rounded-2xl p-4 shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028] flex flex-wrap items-center justify-between gap-3">
+      <div className="bg-white dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] rounded-2xl p-4 elev-1 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 flex-wrap">
-          <div className="px-3 py-1.5 rounded-xl bg-[#ECE8FF] dark:bg-[#1E1E26] border-2 border-[#C8BFEB] dark:border-[#323240] text-[#6C5CE7] dark:text-[#CCFF00] font-bold font-mono text-xs tabular-nums">
+          <div className="px-3 py-1.5 rounded-xl bg-[#EDEDF8] dark:bg-[#22222B] border border-[#E4E2F2] dark:border-[#323240] text-[#6C5CE7] dark:text-[#CCFF00] font-bold font-mono text-xs tabular-nums">
             Question {currentIndex + 1} of {questions.length}
           </div>
-          <span className="px-2.5 py-1 rounded-lg text-[11px] font-bold uppercase tracking-wider bg-[#F7F5FF] dark:bg-[#18181F] text-[#48436E] dark:text-[#C8C6DC] border-2 border-[#C8BFEB] dark:border-[#2C2C38]">
+          <span className="px-2.5 py-1 rounded-lg text-[11px] font-bold uppercase tracking-wider bg-[#F0F0F9] dark:bg-[#1B1B22] text-[#48436E] dark:text-[#C8C6DC] border border-[#E4E2F2] dark:border-[#2A2A36]">
             {currentQuestion.subjectId}
           </span>
-          <span className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[#F7F5FF] dark:bg-[#18181F] text-[#48436E] dark:text-[#C8C6DC] border-2 border-[#C8BFEB] dark:border-[#2C2C38] capitalize">
+          <span className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[#F0F0F9] dark:bg-[#1B1B22] text-[#48436E] dark:text-[#C8C6DC] border border-[#E4E2F2] dark:border-[#2A2A36] capitalize">
             {currentQuestion.difficulty.replace('_', ' ')}
           </span>
         </div>
 
         {/* Live Timer & Controls */}
         <div className="flex items-center gap-3 text-xs font-mono">
-          <div className="flex items-center gap-1.5 text-[#191536] dark:text-[#E2E0F0] font-bold bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] px-3 py-1.5 rounded-xl tabular-nums">
+          <div className="flex items-center gap-1.5 text-[#191536] dark:text-[#E2E0F0] font-bold bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] px-3 py-1.5 rounded-xl tabular-nums">
             <Clock className="w-3.5 h-3.5 text-[#6C5CE7] dark:text-[#CCFF00]" />
             <span>{formatTime(totalTimerSeconds)}</span>
           </div>
@@ -534,7 +534,7 @@ export const PracticeArena: React.FC<PracticeArenaProps> = ({
             aria-pressed={isTimerPaused}
             onClick={() => setIsTimerPaused(!isTimerPaused)}
             aria-label={isTimerPaused ? 'Resume Timer' : 'Pause Timer'}
-            className="min-w-[40px] min-h-[40px] flex items-center justify-center border-2 border-transparent hover:border-[#C8BFEB] dark:hover:border-[#2C2C38] text-[#48436E] dark:text-[#9D9BB8] hover:text-[#191536] dark:hover:text-white rounded-xl hover:bg-[#F7F5FF] dark:hover:bg-[#18181F] cursor-pointer"
+            className="min-w-[40px] min-h-[40px] flex items-center justify-center border border-transparent hover:border-[#E4E2F2] dark:hover:border-[#2A2A36] text-[#48436E] dark:text-[#9D9BB8] hover:text-[#191536] dark:hover:text-white rounded-xl hover:bg-[#F0F0F9] dark:hover:bg-[#1B1B22] cursor-pointer"
             title={isTimerPaused ? 'Resume Timer' : 'Pause Timer'}
           >
             {isTimerPaused ? <Play className="w-4 h-4 text-emerald-500" /> : <Pause className="w-4 h-4" />}
@@ -576,7 +576,7 @@ export const PracticeArena: React.FC<PracticeArenaProps> = ({
                     : 'bg-rose-500'
                   : isCur
                   ? ''
-                  : 'bg-[#E3DFF5] dark:bg-[#232329]'
+                  : 'bg-[#E3DFF5] dark:bg-[#23232D]'
               }`}
             />
           );
@@ -584,13 +584,13 @@ export const PracticeArena: React.FC<PracticeArenaProps> = ({
       </div>
 
       {/* Main Question Card */}
-      <div className="bg-white dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] rounded-2xl p-6 sm:p-8 shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028] space-y-6">
+      <div className="bg-white dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] rounded-2xl p-6 sm:p-8 elev-1 space-y-6">
         {/* Question Type & Topic Info */}
-        <div className="flex items-center justify-between text-xs text-[#48436E] dark:text-[#9D9BB8] border-b-2 border-[#C8BFEB] dark:border-[#2C2C38] pb-3">
+        <div className="flex items-center justify-between text-xs text-[#48436E] dark:text-[#9D9BB8] border-b-2 border-[#E4E2F2] dark:border-[#2A2A36] pb-3">
           <span className="font-bold text-[#191536] dark:text-[#E2E0F0]">
             {currentQuestion.topicId}
           </span>
-          <span className="capitalize font-mono text-[11px] font-bold px-2.5 py-0.5 rounded-lg bg-[#F7F5FF] dark:bg-[#18181F] border border-[#C8BFEB] dark:border-[#2C2C38]">
+          <span className="capitalize font-mono text-[11px] font-bold px-2.5 py-0.5 rounded-lg bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36]">
             {currentQuestion.questionType.replace('_', ' ')}
           </span>
         </div>
@@ -602,7 +602,7 @@ export const PracticeArena: React.FC<PracticeArenaProps> = ({
 
         {/* Optional Code Snippet */}
         {currentQuestion.codeSnippet && (
-          <div className="p-4 rounded-xl bg-[#09090B] border border-[#232329] text-zinc-200 font-mono text-xs overflow-x-auto leading-relaxed">
+          <div className="p-4 rounded-xl bg-[#0B0B10] border border-[#23232D] text-zinc-200 font-mono text-xs overflow-x-auto leading-relaxed">
             <div className="text-[10px] text-zinc-500 uppercase mb-1 font-sans">
               {currentQuestion.codeSnippet.language}
             </div>
@@ -634,14 +634,14 @@ export const PracticeArena: React.FC<PracticeArenaProps> = ({
                   aria-pressed={isSelected}
                   onClick={() => handleSelectOption(opt)}
                   disabled={isCurrentSubmitted}
-                  className={`w-full min-h-[48px] text-left p-4 rounded-xl border-2 text-sm font-medium transition-all flex items-center justify-between cursor-pointer ${
+                  className={`w-full min-h-[48px] text-left p-4 rounded-xl border text-sm font-medium transition-all flex items-center justify-between cursor-pointer ${
                     isCorrectOpt
                       ? 'bg-[#DDF7ED] dark:bg-[#0D2E23] border-emerald-500 text-emerald-950 dark:text-emerald-200 font-semibold'
                       : isWrongOpt
                       ? 'bg-[#FFE0E2] dark:bg-[#361116] border-rose-500 text-rose-950 dark:text-rose-200'
                       : isSelected
-                      ? 'bg-[#ECE8FF] dark:bg-[#1E1E26] border-[#6C5CE7] dark:border-[#CCFF00] text-[#191536] dark:text-[#FFFFFF]'
-                      : 'bg-white dark:bg-[#18181F] border-[#C8BFEB] dark:border-[#2C2C38] text-[#191536] dark:text-[#D4D2E8] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00]'
+                      ? 'bg-[#EDEDF8] dark:bg-[#22222B] border-[#6C5CE7] dark:border-[#CCFF00] text-[#191536] dark:text-[#FFFFFF]'
+                      : 'bg-white dark:bg-[#1B1B22] border-[#E4E2F2] dark:border-[#2A2A36] text-[#191536] dark:text-[#D4D2E8] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00]'
                   }`}
                 >
                   <div className="flex items-center gap-3">
@@ -649,7 +649,7 @@ export const PracticeArena: React.FC<PracticeArenaProps> = ({
                       className={`w-7 h-7 rounded-lg flex items-center justify-center font-mono text-xs font-bold shrink-0 ${
                         isSelected
                           ? 'bg-[#6C5CE7] text-white'
-                          : 'bg-[#F3F0FF] dark:bg-[#111114] text-[#48436E] dark:text-[#9D9BB8]'
+                          : 'bg-[#F5F5FB] dark:bg-[#141419] text-[#48436E] dark:text-[#9D9BB8]'
                       }`}
                     >
                       {letter}
@@ -689,14 +689,14 @@ export const PracticeArena: React.FC<PracticeArenaProps> = ({
                   aria-pressed={isSelected}
                   onClick={() => handleToggleMultiOption(opt)}
                   disabled={isCurrentSubmitted}
-                  className={`w-full min-h-[48px] text-left p-4 rounded-xl border-2 text-sm font-medium transition-all flex items-center justify-between cursor-pointer ${
+                  className={`w-full min-h-[48px] text-left p-4 rounded-xl border text-sm font-medium transition-all flex items-center justify-between cursor-pointer ${
                     isCorrectOpt
                       ? 'bg-[#DDF7ED] dark:bg-[#0D2E23] border-emerald-500 text-emerald-950 dark:text-emerald-200 font-semibold'
                       : isWrongSelected
                       ? 'bg-[#FFE0E2] dark:bg-[#361116] border-rose-500 text-rose-950 dark:text-rose-200'
                       : isSelected
-                      ? 'bg-[#ECE8FF] dark:bg-[#1E1E26] border-[#6C5CE7] dark:border-[#CCFF00] text-[#191536] dark:text-[#FFFFFF]'
-                      : 'bg-white dark:bg-[#18181F] border-[#C8BFEB] dark:border-[#2C2C38] text-[#191536] dark:text-[#D4D2E8] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00]'
+                      ? 'bg-[#EDEDF8] dark:bg-[#22222B] border-[#6C5CE7] dark:border-[#CCFF00] text-[#191536] dark:text-[#FFFFFF]'
+                      : 'bg-white dark:bg-[#1B1B22] border-[#E4E2F2] dark:border-[#2A2A36] text-[#191536] dark:text-[#D4D2E8] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00]'
                   }`}
                 >
                   <div className="flex items-center gap-3">
@@ -704,7 +704,7 @@ export const PracticeArena: React.FC<PracticeArenaProps> = ({
                       className={`w-7 h-7 rounded-lg flex items-center justify-center font-mono text-xs font-bold shrink-0 ${
                         isSelected
                           ? 'bg-[#6C5CE7] text-white'
-                          : 'bg-[#F3F0FF] dark:bg-[#111114] text-[#48436E] dark:text-[#9D9BB8]'
+                          : 'bg-[#F5F5FB] dark:bg-[#141419] text-[#48436E] dark:text-[#9D9BB8]'
                       }`}
                     >
                       {letter}
@@ -723,7 +723,7 @@ export const PracticeArena: React.FC<PracticeArenaProps> = ({
 
         {/* 3. Numerical Value Input */}
         {currentQuestion.questionType === 'numerical' && (
-          <div className="p-5 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-3">
+          <div className="p-5 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-3">
             <label htmlFor={`numerical-${questionId}`} className="text-xs font-semibold text-[#191536] dark:text-[#D4D2E8] block">
               Enter Exact Numerical Value (or within tolerance):
             </label>
@@ -737,7 +737,7 @@ export const PracticeArena: React.FC<PracticeArenaProps> = ({
                 disabled={isCurrentSubmitted}
                 value={numericalInput}
                 onChange={(e) => handleNumericalChange(e.target.value)}
-                className="w-full min-h-[44px] text-base font-mono font-bold px-4 py-2.5 rounded-xl bg-white dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-[#191536] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#6C5CE7] dark:focus:ring-[#CCFF00]"
+                className="w-full min-h-[44px] text-base font-mono font-bold px-4 py-2.5 rounded-xl bg-white dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#191536] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#6C5CE7] dark:focus:ring-[#CCFF00]"
               />
               {currentQuestion.numericalUnit && (
                 <span className="text-xs font-mono text-[#48436E] dark:text-[#9D9BB8]">{currentQuestion.numericalUnit}</span>
@@ -766,14 +766,14 @@ export const PracticeArena: React.FC<PracticeArenaProps> = ({
                   aria-pressed={isSelected}
                   onClick={() => handleSelectOption(tf)}
                   disabled={isCurrentSubmitted}
-                  className={`p-5 rounded-xl border-2 text-center font-bold text-base transition-all cursor-pointer ${
+                  className={`p-5 rounded-xl border text-center font-bold text-base transition-all cursor-pointer ${
                     isCorrectOpt
                       ? 'bg-[#DDF7ED] dark:bg-[#0D2E23] border-emerald-500 text-emerald-950 dark:text-emerald-200'
                       : isWrongSelected
                       ? 'bg-[#FFE0E2] dark:bg-[#361116] border-rose-500 text-rose-950 dark:text-rose-200'
                       : isSelected
-                      ? 'bg-[#ECE8FF] dark:bg-[#1E1E26] border-[#6C5CE7] dark:border-[#CCFF00] text-[#191536] dark:text-[#FFFFFF]'
-                      : 'bg-white dark:bg-[#18181F] border-[#C8BFEB] dark:border-[#2C2C38] text-[#191536] dark:text-[#D4D2E8] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00]'
+                      ? 'bg-[#EDEDF8] dark:bg-[#22222B] border-[#6C5CE7] dark:border-[#CCFF00] text-[#191536] dark:text-[#FFFFFF]'
+                      : 'bg-white dark:bg-[#1B1B22] border-[#E4E2F2] dark:border-[#2A2A36] text-[#191536] dark:text-[#D4D2E8] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00]'
                   }`}
                 >
                   {tf}
@@ -786,14 +786,14 @@ export const PracticeArena: React.FC<PracticeArenaProps> = ({
         {/* ========================================================================= */}
         {/* HINTS ACCORDION & SOCRATIC COPILOT                                        */}
         {/* ========================================================================= */}
-        <div className="pt-2 border-t-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-3">
+        <div className="pt-2 border-t-2 border-[#E4E2F2] dark:border-[#2A2A36] space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
               {currentQuestion.hints && currentQuestion.hints.length > 0 && (
                 <button
                   onClick={revealNextHint}
                   disabled={isCurrentSubmitted || (hintsRevealed[questionId] || 0) >= currentQuestion.hints.length}
-                  className="min-h-[40px] px-3 py-1.5 bg-[#F7F5FF] hover:bg-[#ECE8FF] dark:bg-[#18181F] dark:hover:bg-[#1E1E26] disabled:bg-[#EAE5FC] dark:disabled:bg-[#141419] disabled:text-[#9A94BC] dark:disabled:text-[#555566] disabled:border-[#DDD6FE] dark:disabled:border-[#1E1E26] disabled:cursor-not-allowed text-[#191536] dark:text-[#D4D2E8] border-2 border-[#C8BFEB] dark:border-[#2C2C38] rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+                  className="min-h-[40px] px-3 py-1.5 bg-[#F0F0F9] hover:bg-[#EDEDF8] dark:bg-[#1B1B22] dark:hover:bg-[#22222B] disabled:bg-[#ECECF6] dark:disabled:bg-[#141419] disabled:text-[#9A94BC] dark:disabled:text-[#555566] disabled:border-[#DDD6FE] dark:disabled:border-[#22222B] disabled:cursor-not-allowed text-[#191536] dark:text-[#D4D2E8] border border-[#E4E2F2] dark:border-[#2A2A36] rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <HelpCircle className="w-3.5 h-3.5 text-[#6C5CE7] dark:text-[#CCFF00]" />
                   <span>
@@ -805,7 +805,7 @@ export const PracticeArena: React.FC<PracticeArenaProps> = ({
               <button
                 onClick={requestAiSocraticHint}
                 disabled={isLoadingAiHint || isCurrentSubmitted}
-                className="min-h-[40px] px-3 py-1.5 bg-[#ECE8FF] hover:bg-[#DFD8FE] dark:bg-[#1E1E26] dark:hover:bg-[#272732] disabled:bg-[#EAE5FC] dark:disabled:bg-[#141419] disabled:text-[#9A94BC] dark:disabled:text-[#555566] disabled:border-[#DDD6FE] dark:disabled:border-[#1E1E26] disabled:cursor-not-allowed text-[#6C5CE7] dark:text-[#CCFF00] border-2 border-[#A99DF5] dark:border-[#323240] rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+                className="min-h-[40px] px-3 py-1.5 bg-[#EDEDF8] hover:bg-[#DFD8FE] dark:bg-[#22222B] dark:hover:bg-[#272732] disabled:bg-[#ECECF6] dark:disabled:bg-[#141419] disabled:text-[#9A94BC] dark:disabled:text-[#555566] disabled:border-[#DDD6FE] dark:disabled:border-[#22222B] disabled:cursor-not-allowed text-[#6C5CE7] dark:text-[#CCFF00] border border-[#A99DF5] dark:border-[#323240] rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
               >
                 <Bot className="w-3.5 h-3.5" />
                 <span>{isLoadingAiHint ? 'Generating Hint...' : 'Socratic AI Guidance'}</span>
@@ -840,7 +840,7 @@ export const PracticeArena: React.FC<PracticeArenaProps> = ({
               {aiHints[questionId].map((aiH, aiIdx) => (
                 <div
                   key={aiIdx}
-                  className="p-3 rounded-lg bg-[#F3F0FF] dark:bg-[#1C1A2E] border border-[#9D91DB] text-xs text-[#191536] dark:text-[#E2DEFF] flex items-start gap-2"
+                  className="p-3 rounded-lg bg-[#F5F5FB] dark:bg-[#1C1A2E] border border-[#A79BE0] text-xs text-[#191536] dark:text-[#E2DEFF] flex items-start gap-2"
                 >
                   <Bot className="w-4 h-4 text-[#6C5CE7] dark:text-[#A594FF] shrink-0 mt-0.5" />
                   <div className="flex-1">
@@ -853,7 +853,7 @@ export const PracticeArena: React.FC<PracticeArenaProps> = ({
           )}
         </div>
 
-        <fieldset disabled={isCurrentSubmitted || isSubmitting} className="rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F7F5FF] dark:bg-[#18181F] p-4 space-y-2 disabled:bg-[#EAE5FC] dark:disabled:bg-[#141419]">
+        <fieldset disabled={isCurrentSubmitted || isSubmitting} className="rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#F0F0F9] dark:bg-[#1B1B22] p-4 space-y-2 disabled:bg-[#ECECF6] dark:disabled:bg-[#141419]">
           <legend className="px-1 text-sm font-semibold text-[#191536] dark:text-white">How confident are you? (optional)</legend>
           <p className="text-xs text-[#48436E] dark:text-[#9D9BB8]">Choose before submitting. Stored only on this device, not sent to the server. It does not affect your score.</p>
           <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-[#191536] dark:text-[#D4D2E8]">
@@ -932,7 +932,7 @@ export const PracticeArena: React.FC<PracticeArenaProps> = ({
             </div>
 
             {/* Explanation & Step-by-Step Breakdown */}
-            <div className="space-y-2 pt-2 border-t border-[#C8BFEB] dark:border-[#2C2C38] text-xs text-[#191536] dark:text-[#D4D2E8]">
+            <div className="space-y-2 pt-2 border-t border-[#E4E2F2] dark:border-[#2A2A36] text-xs text-[#191536] dark:text-[#D4D2E8]">
               <div className="font-semibold text-[#191536] dark:text-white">Explanation:</div>
               <div className="leading-relaxed">
                 <FormattedMathText text={currentQuestion.explanation} />
@@ -957,13 +957,13 @@ export const PracticeArena: React.FC<PracticeArenaProps> = ({
 
         {/* Submission Error Banner */}
         {submitError && (
-          <div role="alert" aria-live="assertive" className="p-3 rounded-xl bg-[#FFE0E2] dark:bg-[#361116] border-2 border-[#E86D72] dark:border-[#8F2833] text-xs font-semibold text-rose-800 dark:text-rose-200">
+          <div role="alert" aria-live="assertive" className="p-3 rounded-xl bg-[#FFE0E2] dark:bg-[#361116] border border-[#E86D72] dark:border-[#8F2833] text-xs font-semibold text-rose-800 dark:text-rose-200">
             {submitError}
           </div>
         )}
 
         {/* Action Controls */}
-        <div className="pt-4 flex items-center justify-between border-t-2 border-[#C8BFEB] dark:border-[#2C2C38]">
+        <div className="pt-4 flex items-center justify-between border-t-2 border-[#E4E2F2] dark:border-[#2A2A36]">
           <button
             type="button"
             onClick={() => {
@@ -971,7 +971,7 @@ export const PracticeArena: React.FC<PracticeArenaProps> = ({
               setCurrentIndex(Math.max(0, currentIndex - 1));
             }}
             disabled={currentIndex === 0}
-            className="min-h-[44px] px-4 py-2 bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] disabled:bg-[#EAE5FC] dark:disabled:bg-[#141419] disabled:text-[#9A94BC] dark:disabled:text-[#555566] disabled:border-[#DDD6FE] dark:disabled:border-[#1E1E26] disabled:cursor-not-allowed text-[#191536] dark:text-[#D4D2E8] rounded-xl text-xs font-bold transition-colors cursor-pointer"
+            className="min-h-[44px] px-4 py-2 bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] disabled:bg-[#ECECF6] dark:disabled:bg-[#141419] disabled:text-[#9A94BC] dark:disabled:text-[#555566] disabled:border-[#DDD6FE] dark:disabled:border-[#22222B] disabled:cursor-not-allowed text-[#191536] dark:text-[#D4D2E8] rounded-xl text-xs font-bold transition-colors cursor-pointer"
           >
             Previous
           </button>
@@ -982,7 +982,7 @@ export const PracticeArena: React.FC<PracticeArenaProps> = ({
               onClick={handleSubmitAttempt}
               aria-busy={isSubmitting || undefined}
               disabled={!userHasSelected || isSubmitting}
-              className="min-h-[44px] px-6 py-2.5 bg-[#6C5CE7] hover:bg-[#5B4BC4] border-2 border-[#4737C9] text-white dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] dark:border-[#99BF00] dark:text-[#09090B] shadow-[0_3px_0_#4737C9] dark:shadow-[0_3px_0_#80A300] disabled:bg-[#ECE8FF] dark:disabled:bg-[#18181F] disabled:text-[#5F5A88] dark:disabled:text-[#9494A3] disabled:border-[#C8BFEB] dark:disabled:border-[#2C2C38] disabled:shadow-none disabled:cursor-not-allowed rounded-xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer"
+              className="min-h-[44px] px-6 py-2.5 bg-[#6C5CE7] hover:bg-[#5B4BC4] border border-[#4737C9] text-white dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] dark:border-[#99BF00] dark:text-[#0B0B10] elev-1 disabled:bg-[#EDEDF8] dark:disabled:bg-[#1B1B22] disabled:text-[#5F5A88] dark:disabled:text-[#9494A3] disabled:border-[#E4E2F2] dark:disabled:border-[#2A2A36] disabled:shadow-none disabled:cursor-not-allowed rounded-xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer"
             >
               <Send className="w-3.5 h-3.5" />
               <span>{isSubmitting ? 'Checking with Server...' : 'Submit Answer'}</span>
@@ -991,7 +991,7 @@ export const PracticeArena: React.FC<PracticeArenaProps> = ({
             <button
               type="button"
               onClick={handleNextOrFinish}
-              className="min-h-[44px] px-6 py-2.5 bg-[#6C5CE7] hover:bg-[#5B4BC4] border-2 border-[#4737C9] text-white dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] dark:border-[#99BF00] dark:text-[#09090B] shadow-[0_3px_0_#4737C9] dark:shadow-[0_3px_0_#80A300] rounded-xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer"
+              className="min-h-[44px] px-6 py-2.5 bg-[#6C5CE7] hover:bg-[#5B4BC4] border border-[#4737C9] text-white dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] dark:border-[#99BF00] dark:text-[#0B0B10] elev-1 rounded-xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer"
             >
               <span>{currentIndex < questions.length - 1 ? 'Next Question' : 'View Session Results'}</span>
               <ArrowRight className="w-3.5 h-3.5" />

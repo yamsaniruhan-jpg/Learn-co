@@ -108,11 +108,11 @@ export const MentorPortal: React.FC<MentorPortalProps> = ({
       <Card
         variant="default"
         padding="md"
-        className="bg-[#191536] dark:bg-[#111114] text-white border-2 border-[#6C5CE7] dark:border-[#2C2C38] shadow-[0_4px_0_#191536] dark:shadow-[0_4px_0_#202028]"
+        className="bg-[#191536] dark:bg-[#141419] text-white border border-[#6C5CE7] dark:border-[#2A2A36] elev-2"
       >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
-            <div className="p-3 rounded-xl bg-[#0D2E23] text-emerald-300 border-2 border-[#1E6F54] shrink-0">
+            <div className="p-3 rounded-xl bg-[#0D2E23] text-emerald-300 border border-[#1E6F54] shrink-0">
               <ShieldCheck className="w-6 h-6" />
             </div>
             <div>
@@ -135,7 +135,7 @@ export const MentorPortal: React.FC<MentorPortalProps> = ({
               <span className="text-[#A99DF5] dark:text-[#9494A3] block text-[10px] uppercase font-bold">Active Mentees</span>
               <span className="text-lg font-black text-[#CCFF00] tabular-nums">{activeMentees.length}</span>
             </div>
-            <div className="text-right border-l-2 border-[#3A326D] dark:border-[#2C2C38] pl-4">
+            <div className="text-right border-l-2 border-[#3A326D] dark:border-[#2A2A36] pl-4">
               <span className="text-[#A99DF5] dark:text-[#9494A3] block text-[10px] uppercase font-bold">Pending Review</span>
               <span className="text-lg font-black text-amber-300 tabular-nums">{pendingRequests.length}</span>
             </div>
@@ -144,7 +144,7 @@ export const MentorPortal: React.FC<MentorPortalProps> = ({
       </Card>
 
       {/* Tabs */}
-      <div className="flex border-b-2 border-[#C8BFEB] dark:border-[#2C2C38] space-x-2 overflow-x-auto">
+      <div className="flex border-b-2 border-[#E4E2F2] dark:border-[#2A2A36] space-x-2 overflow-x-auto">
         <button
           id="tab-mentor-roster"
           onClick={() => setActiveTab('roster')}
@@ -194,7 +194,7 @@ export const MentorPortal: React.FC<MentorPortalProps> = ({
       {activeTab === 'roster' && (
         <div className="space-y-4">
           {activeMentees.length === 0 ? (
-            <div className="p-10 text-center bg-[#F7F5FF] dark:bg-[#18181F] rounded-2xl border-2 border-[#C8BFEB] dark:border-[#2C2C38]">
+            <div className="p-10 text-center bg-[#F0F0F9] dark:bg-[#1B1B22] rounded-2xl border border-[#E4E2F2] dark:border-[#2A2A36]">
               <Users className="w-10 h-10 stroke-1 mx-auto mb-2 text-[#5F5A88] dark:text-[#9494A3]" />
               <p className="text-sm font-bold text-[#191536] dark:text-white">No active mentees currently</p>
               <p className="text-xs text-[#5F5A88] dark:text-[#9494A3] mt-1">Pending student applications will appear in the Requests tab.</p>
@@ -207,14 +207,14 @@ export const MentorPortal: React.FC<MentorPortalProps> = ({
                   id={`mentee-card-${relationship.id}`}
                   variant="default"
                   padding="md"
-                  className="space-y-3 bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] transition-all"
+                  className="space-y-3 bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] transition-all"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3">
                       <img
                         src={relationship.learnerAvatar}
                         alt={relationship.learnerName}
-                        className="w-11 h-11 rounded-xl object-cover border-2 border-[#C8BFEB] dark:border-[#2C2C38]"
+                        className="w-11 h-11 rounded-xl object-cover border border-[#E4E2F2] dark:border-[#2A2A36]"
                       />
                       <div>
                         <h4 className="font-bold text-sm text-[#191536] dark:text-white">
@@ -232,7 +232,7 @@ export const MentorPortal: React.FC<MentorPortalProps> = ({
                   </div>
 
                   {/* Goal and Insight Preview */}
-                  <div className="p-3 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#ECE8FF] dark:border-[#2C2C38] text-xs space-y-1.5">
+                  <div className="p-3 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#EDEDF8] dark:border-[#2A2A36] text-xs space-y-1.5">
                     <div className="flex items-center justify-between text-[#5F5A88] dark:text-[#9494A3] text-[11px] tabular-nums">
                       <span>Agreed Cadence: <strong className="text-[#191536] dark:text-[#E2E0F0]">{relationship.agreedCadence}</strong></span>
                       <span>Since: {new Date(relationship.startDate).toLocaleDateString()}</span>
@@ -246,7 +246,7 @@ export const MentorPortal: React.FC<MentorPortalProps> = ({
                     )}
                   </div>
 
-                  <div className="pt-2 border-t border-[#ECE8FF] dark:border-[#2C2C38] flex items-center justify-between">
+                  <div className="pt-2 border-t border-[#EDEDF8] dark:border-[#2A2A36] flex items-center justify-between">
                     <Button
                       id={`btn-open-mentee-hub-${relationship.id}`}
                       variant="primary"
@@ -269,7 +269,7 @@ export const MentorPortal: React.FC<MentorPortalProps> = ({
       {activeTab === 'requests' && (
         <div className="space-y-4">
           {pendingRequests.length === 0 ? (
-            <div className="p-10 text-center text-xs font-medium text-[#5F5A88] dark:text-[#9494A3] bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] rounded-2xl">
+            <div className="p-10 text-center text-xs font-medium text-[#5F5A88] dark:text-[#9494A3] bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] rounded-2xl">
               No pending applications to review.
             </div>
           ) : (
@@ -279,14 +279,14 @@ export const MentorPortal: React.FC<MentorPortalProps> = ({
                 id={`request-review-card-${req.id}`}
                 variant="default"
                 padding="md"
-                className="space-y-3.5 bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#E6B84D] dark:border-[#996B15]"
+                className="space-y-3.5 bg-[#FFFFFF] dark:bg-[#141419] border border-[#E6B84D] dark:border-[#996B15]"
               >
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
                     <img
                       src={req.learnerAvatar}
                       alt={req.learnerName}
-                      className="w-11 h-11 rounded-xl object-cover border-2 border-[#C8BFEB] dark:border-[#2C2C38]"
+                      className="w-11 h-11 rounded-xl object-cover border border-[#E4E2F2] dark:border-[#2A2A36]"
                     />
                     <div>
                       <h4 className="font-bold text-sm text-[#191536] dark:text-white">
@@ -305,7 +305,7 @@ export const MentorPortal: React.FC<MentorPortalProps> = ({
                 </div>
 
                 {/* Stated Learning Goal */}
-                <div className="p-3 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#ECE8FF] dark:border-[#2C2C38] text-xs space-y-1">
+                <div className="p-3 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#EDEDF8] dark:border-[#2A2A36] text-xs space-y-1">
                   <span className="font-bold text-[#191536] dark:text-white block">
                     Stated Milestone Target:
                   </span>
@@ -324,17 +324,17 @@ export const MentorPortal: React.FC<MentorPortalProps> = ({
                     placeholder="Add a personalized acceptance / introduction message..."
                     value={responseNote[req.id] || ''}
                     onChange={(e) => setResponseNote({ ...responseNote, [req.id]: e.target.value })}
-                    className="w-full text-xs px-3 py-2 rounded-xl bg-[#F7F5FF] dark:bg-[#09090B] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-[#191536] dark:text-white focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
+                    className="w-full text-xs px-3 py-2 rounded-xl bg-[#F0F0F9] dark:bg-[#0B0B10] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#191536] dark:text-white focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
                   />
                 </div>
 
                 {/* Actions */}
-                <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#ECE8FF] dark:border-[#2C2C38]">
+                <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#EDEDF8] dark:border-[#2A2A36]">
                   <Button
                     id={`btn-decline-req-${req.id}`}
                     variant="outline"
                     size="sm"
-                    className="text-xs font-bold border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-[#5F5A88] dark:text-[#9494A3] hover:text-rose-600"
+                    className="text-xs font-bold border border-[#E4E2F2] dark:border-[#2A2A36] text-[#5F5A88] dark:text-[#9494A3] hover:text-rose-600"
                     disabled={isResponding === req.id}
                     onClick={() => handleResponse(req.id, 'DECLINE')}
                   >
@@ -363,7 +363,7 @@ export const MentorPortal: React.FC<MentorPortalProps> = ({
       {activeTab === 'profile' && (
         <form onSubmit={handleSaveProfile} className="space-y-4 max-w-2xl">
           {profileSaveSuccess && (
-            <div className="p-3 rounded-xl bg-[#DDF7ED] dark:bg-[#0D2E23] text-emerald-700 dark:text-emerald-300 text-xs font-bold border-2 border-[#34B88A] dark:border-[#1E6F54]">
+            <div className="p-3 rounded-xl bg-[#DDF7ED] dark:bg-[#0D2E23] text-emerald-700 dark:text-emerald-300 text-xs font-bold border border-[#34B88A] dark:border-[#1E6F54]">
               Mentor profile and availability settings saved successfully!
             </div>
           )}
@@ -376,7 +376,7 @@ export const MentorPortal: React.FC<MentorPortalProps> = ({
               type="text"
               value={headline}
               onChange={(e) => setHeadline(e.target.value)}
-              className="w-full text-xs px-3 py-2 rounded-xl bg-[#FFFFFF] dark:bg-[#09090B] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-[#191536] dark:text-white focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
+              className="w-full text-xs px-3 py-2 rounded-xl bg-[#FFFFFF] dark:bg-[#0B0B10] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#191536] dark:text-white focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
             />
           </div>
 
@@ -388,7 +388,7 @@ export const MentorPortal: React.FC<MentorPortalProps> = ({
               rows={4}
               value={bio}
               onChange={(e) => setBio(e.target.value)}
-              className="w-full text-xs px-3 py-2 rounded-xl bg-[#FFFFFF] dark:bg-[#09090B] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-[#191536] dark:text-white focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
+              className="w-full text-xs px-3 py-2 rounded-xl bg-[#FFFFFF] dark:bg-[#0B0B10] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#191536] dark:text-white focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
             />
           </div>
 
@@ -400,11 +400,11 @@ export const MentorPortal: React.FC<MentorPortalProps> = ({
               type="text"
               value={mentoringStyle}
               onChange={(e) => setMentoringStyle(e.target.value)}
-              className="w-full text-xs px-3 py-2 rounded-xl bg-[#FFFFFF] dark:bg-[#09090B] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-[#191536] dark:text-white focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
+              className="w-full text-xs px-3 py-2 rounded-xl bg-[#FFFFFF] dark:bg-[#0B0B10] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#191536] dark:text-white focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
             />
           </div>
 
-          <div className="p-4 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] flex items-center justify-between">
+          <div className="p-4 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] flex items-center justify-between">
             <div>
               <span className="text-xs font-bold text-[#191536] dark:text-white block">
                 Accepting New Mentees

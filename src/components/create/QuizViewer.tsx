@@ -82,7 +82,7 @@ export const QuizViewer: React.FC<QuizViewerProps> = ({ quiz, title, onComplete 
   return (
     <div className="space-y-6">
       {/* Quiz Header Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#ECE8FF] dark:border-[#2C2C38] pb-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#EDEDF8] dark:border-[#2A2A36] pb-3">
         <div className="flex items-center gap-2">
           <Badge variant="primary" size="sm">
             {quiz.length} DIAGNOSTIC PROBLEMS
@@ -119,9 +119,9 @@ export const QuizViewer: React.FC<QuizViewerProps> = ({ quiz, title, onComplete 
 
       {/* Score Summary Box (if submitted) */}
       {isSubmitted && (
-        <div className="p-5 rounded-2xl bg-[#ECE8FF] dark:bg-[#18181F] border-2 border-[#A99DF5] dark:border-[#2C2C38] flex flex-wrap items-center justify-between gap-3 animate-in fade-in duration-200 shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028]">
+        <div className="p-5 rounded-2xl bg-[#EDEDF8] dark:bg-[#1B1B22] border border-[#A99DF5] dark:border-[#2A2A36] flex flex-wrap items-center justify-between gap-3 animate-in fade-in duration-200 elev-1">
           <div className="flex items-center gap-3">
-            <div className="p-3 bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B] border-2 border-[#4737C9] dark:border-[#99BF00] rounded-xl">
+            <div className="p-3 bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] border border-[#4737C9] dark:border-[#99BF00] rounded-xl">
               <Award className="w-6 h-6" />
             </div>
             <div>
@@ -152,12 +152,12 @@ export const QuizViewer: React.FC<QuizViewerProps> = ({ quiz, title, onComplete 
           return (
             <div
               key={q.id || qIdx}
-              className={`p-5 sm:p-6 rounded-2xl border-2 transition-colors ${
+              className={`p-5 sm:p-6 rounded-2xl border transition-colors ${
                 hasAnswered
                   ? isCorrect
                     ? 'border-[#34B88A] dark:border-[#1E6F54] bg-[#DDF7ED] dark:bg-[#0D2E23]'
                     : 'border-[#E86D72] dark:border-[#8F2833] bg-[#FFE0E2] dark:bg-[#361116]'
-                  : 'border-[#C8BFEB] dark:border-[#2C2C38] bg-[#FFFFFF] dark:bg-[#111114] shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028]'
+                  : 'border-[#E4E2F2] dark:border-[#2A2A36] bg-[#FFFFFF] dark:bg-[#141419] elev-1'
               }`}
             >
               {/* Question metadata badge */}
@@ -194,7 +194,7 @@ export const QuizViewer: React.FC<QuizViewerProps> = ({ quiz, title, onComplete 
 
               {/* Socratic Hint */}
               {revealedHints[qIdx] && q.hints && q.hints.length > 0 && (
-                <div className="mb-4 p-3 rounded-xl bg-[#FFF0C7] dark:bg-[#2F2107] border-2 border-[#E6B84D] dark:border-[#996B15] text-xs text-amber-900 dark:text-amber-200">
+                <div className="mb-4 p-3 rounded-xl bg-[#FFF0C7] dark:bg-[#2F2107] border border-[#E6B84D] dark:border-[#996B15] text-xs text-amber-900 dark:text-amber-200">
                   <strong>Socratic Hint:</strong> {latexToPlainText(q.hints[0])}
                 </div>
               )}
@@ -211,17 +211,17 @@ export const QuizViewer: React.FC<QuizViewerProps> = ({ quiz, title, onComplete 
                   const isThisCorrect = q.correctIndex === optIdx;
 
                   let optClasses =
-                    'border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F7F5FF] dark:bg-[#18181F] hover:bg-[#ECE8FF] dark:hover:bg-[#1E1E26] text-[#191536] dark:text-white cursor-pointer';
+                    'border-[#E4E2F2] dark:border-[#2A2A36] bg-[#F0F0F9] dark:bg-[#1B1B22] hover:bg-[#EDEDF8] dark:hover:bg-[#22222B] text-[#191536] dark:text-white cursor-pointer';
 
                   if (hasAnswered) {
                     if (isThisCorrect) {
                       optClasses =
-                        'border-[#34B88A] dark:border-[#1E6F54] bg-[#FFFFFF] dark:bg-[#111114] text-emerald-900 dark:text-emerald-200 font-bold';
+                        'border-[#34B88A] dark:border-[#1E6F54] bg-[#FFFFFF] dark:bg-[#141419] text-emerald-900 dark:text-emerald-200 font-bold';
                     } else if (isThisSelected && !isThisCorrect) {
                       optClasses =
-                        'border-[#E86D72] dark:border-[#8F2833] bg-[#FFFFFF] dark:bg-[#111114] text-rose-900 dark:text-rose-200 line-through font-bold';
+                        'border-[#E86D72] dark:border-[#8F2833] bg-[#FFFFFF] dark:bg-[#141419] text-rose-900 dark:text-rose-200 line-through font-bold';
                     } else {
-                      optClasses = 'border-[#C8BFEB] dark:border-[#2C2C38] bg-[#FFFFFF] dark:bg-[#111114] text-[#5F5A88] dark:text-[#9494A3]';
+                      optClasses = 'border-[#E4E2F2] dark:border-[#2A2A36] bg-[#FFFFFF] dark:bg-[#141419] text-[#5F5A88] dark:text-[#9494A3]';
                     }
                   }
 
@@ -230,7 +230,7 @@ export const QuizViewer: React.FC<QuizViewerProps> = ({ quiz, title, onComplete 
                       key={optIdx}
                       disabled={hasAnswered}
                       onClick={() => handleSelectOption(qIdx, optIdx)}
-                      className={`w-full text-left p-3.5 rounded-xl border-2 text-xs sm:text-sm font-semibold transition-colors flex items-start gap-3 ${optClasses}`}
+                      className={`w-full text-left p-3.5 rounded-xl border text-xs sm:text-sm font-semibold transition-colors flex items-start gap-3 ${optClasses}`}
                     >
                       <span
                         className={`w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 ${
@@ -238,7 +238,7 @@ export const QuizViewer: React.FC<QuizViewerProps> = ({ quiz, title, onComplete 
                             ? 'bg-emerald-600 text-white'
                             : hasAnswered && isThisSelected
                             ? 'bg-rose-600 text-white'
-                            : 'bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-[#48436E] dark:text-[#B8B8C6]'
+                            : 'bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#48436E] dark:text-[#B8B8C6]'
                         }`}
                       >
                         {String.fromCharCode(65 + optIdx)}
@@ -258,10 +258,10 @@ export const QuizViewer: React.FC<QuizViewerProps> = ({ quiz, title, onComplete 
               {/* Pedagogical Explanation Box */}
               {showExp && (
                 <div
-                  className={`mt-4 p-4 rounded-xl text-xs space-y-1.5 border-2 animate-in fade-in duration-150 ${
+                  className={`mt-4 p-4 rounded-xl text-xs space-y-1.5 border animate-in fade-in duration-150 ${
                     isCorrect
-                      ? 'bg-[#FFFFFF] dark:bg-[#111114] border-[#34B88A] dark:border-[#1E6F54] text-emerald-950 dark:text-emerald-200'
-                      : 'bg-[#ECE8FF] dark:bg-[#18181F] border-[#A99DF5] dark:border-[#2C2C38] text-[#191536] dark:text-white'
+                      ? 'bg-[#FFFFFF] dark:bg-[#141419] border-[#34B88A] dark:border-[#1E6F54] text-emerald-950 dark:text-emerald-200'
+                      : 'bg-[#EDEDF8] dark:bg-[#1B1B22] border-[#A99DF5] dark:border-[#2A2A36] text-[#191536] dark:text-white'
                   }`}
                 >
                   <div className="font-bold flex items-center gap-1.5">

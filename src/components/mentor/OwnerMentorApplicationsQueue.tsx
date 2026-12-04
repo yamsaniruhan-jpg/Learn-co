@@ -141,7 +141,7 @@ export const OwnerMentorApplicationsQueue: React.FC<OwnerMentorApplicationsQueue
   return (
     <div className="space-y-5">
       {/* Header Card */}
-      <div className={`rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] ${compact ? 'p-5' : 'p-6'} space-y-4`}>
+      <div className={`rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] ${compact ? 'p-5' : 'p-6'} space-y-4`}>
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
@@ -149,7 +149,7 @@ export const OwnerMentorApplicationsQueue: React.FC<OwnerMentorApplicationsQueue
                 <ShieldCheck className="w-3.5 h-3.5" />
                 <span>Owner Review Queue</span>
               </span>
-              <span className="px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-[#ECE8FF] dark:bg-[#1A2107] text-[#6C5CE7] dark:text-[#CCFF00] border border-[#A99DF5] dark:border-[#6A8500] flex items-center gap-1">
+              <span className="px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-[#EDEDF8] dark:bg-[#1A2107] text-[#6C5CE7] dark:text-[#CCFF00] border border-[#A99DF5] dark:border-[#6A8500] flex items-center gap-1">
                 <DatabaseIcon className="w-3 h-3" />
                 <span>{storageMode === 'postgresql' ? 'PostgreSQL + Firestore Synced' : 'Persistent Store'}</span>
               </span>
@@ -178,25 +178,25 @@ export const OwnerMentorApplicationsQueue: React.FC<OwnerMentorApplicationsQueue
 
         {/* Summary Counters */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div className="p-3 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38]">
+          <div className="p-3 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36]">
             <span className="text-[10px] font-bold uppercase tracking-wider text-[#5F5A88] dark:text-[#9494A3] block">
               Total Applications
             </span>
             <span className="text-xl font-black text-[#191536] dark:text-[#FFFFFF] tabular-nums">{counts.total}</span>
           </div>
-          <div className="p-3 rounded-xl bg-[#FFF0C7] dark:bg-[#2F2107] border-2 border-[#E6B84D] dark:border-[#996B15]">
+          <div className="p-3 rounded-xl bg-[#FFF0C7] dark:bg-[#2F2107] border border-[#E6B84D] dark:border-[#996B15]">
             <span className="text-[10px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300 block">
               Pending Review
             </span>
             <span className="text-xl font-black text-amber-800 dark:text-amber-200 tabular-nums">{counts.pending}</span>
           </div>
-          <div className="p-3 rounded-xl bg-[#DDF7ED] dark:bg-[#0D2E23] border-2 border-[#34B88A] dark:border-[#1E6F54]">
+          <div className="p-3 rounded-xl bg-[#DDF7ED] dark:bg-[#0D2E23] border border-[#34B88A] dark:border-[#1E6F54]">
             <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300 block">
               Approved Mentors
             </span>
             <span className="text-xl font-black text-emerald-800 dark:text-emerald-200 tabular-nums">{counts.approved}</span>
           </div>
-          <div className="p-3 rounded-xl bg-[#FFE0E2] dark:bg-[#361116] border-2 border-[#E86D72] dark:border-[#8F2833]">
+          <div className="p-3 rounded-xl bg-[#FFE0E2] dark:bg-[#361116] border border-[#E86D72] dark:border-[#8F2833]">
             <span className="text-[10px] font-bold uppercase tracking-wider text-rose-800 dark:text-rose-300 block">
               Declined
             </span>
@@ -212,10 +212,10 @@ export const OwnerMentorApplicationsQueue: React.FC<OwnerMentorApplicationsQueue
                 key={status}
                 type="button"
                 onClick={() => setStatusFilter(status)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer border-2 tabular-nums ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer border tabular-nums ${
                   statusFilter === status
-                    ? 'bg-[#6C5CE7] border-[#4737C9] text-white dark:bg-[#CCFF00] dark:border-[#99BF00] dark:text-[#09090B]'
-                    : 'bg-[#F7F5FF] dark:bg-[#18181F] border-[#C8BFEB] dark:border-[#2C2C38] text-[#48436E] dark:text-[#B8B8C6] hover:border-[#8C7DF2]'
+                    ? 'bg-[#6C5CE7] border-[#4737C9] text-white dark:bg-[#CCFF00] dark:border-[#99BF00] dark:text-[#0B0B10]'
+                    : 'bg-[#F0F0F9] dark:bg-[#1B1B22] border-[#E4E2F2] dark:border-[#2A2A36] text-[#48436E] dark:text-[#B8B8C6] hover:border-[#8C7DF2]'
                 }`}
               >
                 {status === 'ALL'
@@ -236,14 +236,14 @@ export const OwnerMentorApplicationsQueue: React.FC<OwnerMentorApplicationsQueue
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search name, email, degree..."
-              className="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-[#191536] dark:text-[#FFFFFF] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
+              className="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#191536] dark:text-[#FFFFFF] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
             />
           </div>
         </div>
       </div>
 
       {feedbackBanner && (
-        <div className="p-3.5 rounded-xl bg-[#DDF7ED] dark:bg-[#0D2E23] border-2 border-[#34B88A] dark:border-[#1E6F54] text-xs font-semibold text-emerald-900 dark:text-emerald-200 flex flex-wrap items-center justify-between gap-2">
+        <div className="p-3.5 rounded-xl bg-[#DDF7ED] dark:bg-[#0D2E23] border border-[#34B88A] dark:border-[#1E6F54] text-xs font-semibold text-emerald-900 dark:text-emerald-200 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
             <span>{feedbackBanner}</span>
@@ -261,7 +261,7 @@ export const OwnerMentorApplicationsQueue: React.FC<OwnerMentorApplicationsQueue
       )}
 
       {error && (
-        <div className="p-3.5 rounded-xl bg-[#FFE0E2] dark:bg-[#361116] border-2 border-[#E86D72] dark:border-[#8F2833] text-xs font-semibold text-rose-800 dark:text-rose-200 flex items-center gap-2">
+        <div className="p-3.5 rounded-xl bg-[#FFE0E2] dark:bg-[#361116] border border-[#E86D72] dark:border-[#8F2833] text-xs font-semibold text-rose-800 dark:text-rose-200 flex items-center gap-2">
           <AlertCircle className="w-4 h-4 shrink-0" />
           <span>{error}</span>
         </div>
@@ -269,11 +269,11 @@ export const OwnerMentorApplicationsQueue: React.FC<OwnerMentorApplicationsQueue
 
       {/* Applications List */}
       {isLoading ? (
-        <div className="p-10 text-center bg-[#FFFFFF] dark:bg-[#111114] rounded-2xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-xs text-[#48436E] dark:text-[#B8B8C6]">
+        <div className="p-10 text-center bg-[#FFFFFF] dark:bg-[#141419] rounded-2xl border border-[#E4E2F2] dark:border-[#2A2A36] text-xs text-[#48436E] dark:text-[#B8B8C6]">
           Loading mentor applications from PostgreSQL...
         </div>
       ) : filteredApplications.length === 0 ? (
-        <div className="p-10 text-center bg-[#FFFFFF] dark:bg-[#111114] rounded-2xl border-2 border-dashed border-[#C8BFEB] dark:border-[#2C2C38] space-y-2">
+        <div className="p-10 text-center bg-[#FFFFFF] dark:bg-[#141419] rounded-2xl border border-dashed border-[#E4E2F2] dark:border-[#2A2A36] space-y-2">
           <Sparkles className="w-8 h-8 text-[#6C5CE7] dark:text-[#CCFF00] mx-auto" />
           <h4 className="text-sm font-bold text-[#191536] dark:text-[#FFFFFF]">
             No Matching Mentor Applications
@@ -289,12 +289,12 @@ export const OwnerMentorApplicationsQueue: React.FC<OwnerMentorApplicationsQueue
           {filteredApplications.map((app) => (
             <div
               key={app.id}
-              className={`p-5 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 space-y-4 ${
+              className={`p-5 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border space-y-4 ${
                 app.status === 'PENDING'
                   ? 'border-[#E6B84D] dark:border-[#996B15]'
                   : app.status === 'APPROVED'
                   ? 'border-[#34B88A] dark:border-[#1E6F54]'
-                  : 'border-[#C8BFEB] dark:border-[#2C2C38]'
+                  : 'border-[#E4E2F2] dark:border-[#2A2A36]'
               }`}
             >
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
@@ -317,7 +317,7 @@ export const OwnerMentorApplicationsQueue: React.FC<OwnerMentorApplicationsQueue
                       {app.status === 'REJECTED' && <XCircle className="w-3 h-3" />}
                       <span>{app.status}</span>
                     </span>
-                    <span className="px-2 py-0.5 rounded-md bg-[#F7F5FF] dark:bg-[#18181F] border border-[#C8BFEB] dark:border-[#2C2C38] text-[10px] font-bold uppercase text-[#48436E] dark:text-[#B8B8C6]">
+                    <span className="px-2 py-0.5 rounded-md bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-[10px] font-bold uppercase text-[#48436E] dark:text-[#B8B8C6]">
                       {app.subjectId}
                     </span>
                   </div>
@@ -347,7 +347,7 @@ export const OwnerMentorApplicationsQueue: React.FC<OwnerMentorApplicationsQueue
               </div>
 
               {/* Metrics Row */}
-              <div className="grid grid-cols-3 gap-2 p-3 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border border-[#C8BFEB] dark:border-[#2C2C38] text-xs">
+              <div className="grid grid-cols-3 gap-2 p-3 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs">
                 <div>
                   <span className="text-[10px] font-bold uppercase text-[#5F5A88] dark:text-[#9494A3] block">Experience</span>
                   <span className="font-bold text-[#191536] dark:text-[#FFFFFF] tabular-nums">
@@ -370,7 +370,7 @@ export const OwnerMentorApplicationsQueue: React.FC<OwnerMentorApplicationsQueue
               </div>
 
               {/* Statement */}
-              <div className="p-3.5 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border border-[#C8BFEB] dark:border-[#2C2C38] text-xs text-[#191536] dark:text-[#E2E0F0] leading-relaxed">
+              <div className="p-3.5 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs text-[#191536] dark:text-[#E2E0F0] leading-relaxed">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-[#5F5A88] dark:text-[#9494A3] block mb-1">
                   Mentorship Statement
                 </span>
@@ -379,7 +379,7 @@ export const OwnerMentorApplicationsQueue: React.FC<OwnerMentorApplicationsQueue
 
               {/* Decision Controls / Review Audit */}
               {app.status === 'PENDING' ? (
-                <div className="pt-2 border-t border-[#C8BFEB] dark:border-[#2C2C38] flex flex-col sm:flex-row sm:items-center gap-3">
+                <div className="pt-2 border-t border-[#E4E2F2] dark:border-[#2A2A36] flex flex-col sm:flex-row sm:items-center gap-3">
                   <input
                     type="text"
                     value={notesByAppId[app.id] || ''}
@@ -387,14 +387,14 @@ export const OwnerMentorApplicationsQueue: React.FC<OwnerMentorApplicationsQueue
                       setNotesByAppId((prev) => ({ ...prev, [app.id]: e.target.value }))
                     }
                     placeholder="Optional reviewer note for the applicant..."
-                    className="flex-1 px-3 py-2 text-xs rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-[#191536] dark:text-[#FFFFFF] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
+                    className="flex-1 px-3 py-2 text-xs rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#191536] dark:text-[#FFFFFF] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
                   />
                   <div className="flex items-center gap-2 shrink-0">
                     <button
                       type="button"
                       disabled={processingId === app.id}
                       onClick={() => handleDecision(app.id, 'REJECT')}
-                      className="min-h-[44px] px-4 py-2 rounded-xl border-2 border-[#E86D72] dark:border-[#8F2833] text-rose-700 dark:text-rose-300 hover:bg-[#FFE0E2] dark:hover:bg-[#361116] text-xs font-bold transition-colors cursor-pointer disabled:bg-[#ECE8FF] dark:disabled:bg-[#18181F] disabled:text-[#5F5A88] dark:disabled:text-[#9494A3] disabled:border-[#C8BFEB] dark:disabled:border-[#2C2C38] disabled:cursor-not-allowed"
+                      className="min-h-[44px] px-4 py-2 rounded-xl border border-[#E86D72] dark:border-[#8F2833] text-rose-700 dark:text-rose-300 hover:bg-[#FFE0E2] dark:hover:bg-[#361116] text-xs font-bold transition-colors cursor-pointer disabled:bg-[#EDEDF8] dark:disabled:bg-[#1B1B22] disabled:text-[#5F5A88] dark:disabled:text-[#9494A3] disabled:border-[#E4E2F2] dark:disabled:border-[#2A2A36] disabled:cursor-not-allowed"
                     >
                       Decline
                     </button>
@@ -402,7 +402,7 @@ export const OwnerMentorApplicationsQueue: React.FC<OwnerMentorApplicationsQueue
                       type="button"
                       disabled={processingId === app.id}
                       onClick={() => handleDecision(app.id, 'APPROVE')}
-                      className="min-h-[44px] px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 border-2 border-emerald-700 text-white text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer disabled:bg-[#ECE8FF] dark:disabled:bg-[#18181F] disabled:text-[#5F5A88] dark:disabled:text-[#9494A3] disabled:border-[#C8BFEB] dark:disabled:border-[#2C2C38] disabled:cursor-not-allowed"
+                      className="min-h-[44px] px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 border border-emerald-700 text-white text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer disabled:bg-[#EDEDF8] dark:disabled:bg-[#1B1B22] disabled:text-[#5F5A88] dark:disabled:text-[#9494A3] disabled:border-[#E4E2F2] dark:disabled:border-[#2A2A36] disabled:cursor-not-allowed"
                     >
                       <CheckCircle2 className="w-3.5 h-3.5" />
                       <span>
@@ -412,7 +412,7 @@ export const OwnerMentorApplicationsQueue: React.FC<OwnerMentorApplicationsQueue
                   </div>
                 </div>
               ) : (
-                <div className="pt-2 border-t border-[#C8BFEB] dark:border-[#2C2C38] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#48436E] dark:text-[#B8B8C6]">
+                <div className="pt-2 border-t border-[#E4E2F2] dark:border-[#2A2A36] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#48436E] dark:text-[#B8B8C6]">
                   <div>
                     Reviewed by <strong>{app.reviewerEmail || routedToEmail}</strong>
                     {app.reviewedAt ? ` on ${new Date(app.reviewedAt).toLocaleString()}` : ''}

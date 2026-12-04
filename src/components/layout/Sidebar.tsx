@@ -139,16 +139,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
         title={isCollapsed ? item.label : undefined}
         aria-label={item.label}
         aria-current={isActive ? 'page' : undefined}
-        className={`w-full min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-extrabold border-2 transition-colors select-none cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6C5CE7] dark:focus-visible:outline-[#CCFF00] ${
+        className={`w-full min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-extrabold border transition-colors select-none cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6C5CE7] dark:focus-visible:outline-[#CCFF00] ${
           isActive
-            ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] border-[#4737C9] dark:border-[#99BF00] text-white dark:text-[#09090B] shadow-[0_2px_0_#4737C9] dark:shadow-[0_2px_0_#80A300]'
-            : 'border-transparent text-[#191536] dark:text-[#FFFFFF] hover:text-[#6C5CE7] dark:hover:text-[#CCFF00] hover:bg-[#EAE5FC] dark:hover:bg-[#18181F]'
+            ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] border-[#4737C9] dark:border-[#99BF00] text-white dark:text-[#0B0B10] elev-brand-soft'
+            : 'border-transparent text-[#191536] dark:text-[#FFFFFF] hover:text-[#6C5CE7] dark:hover:text-[#CCFF00] hover:bg-[#ECECF6] dark:hover:bg-[#1B1B22]'
         }`}
       >
         <Icon
           className={`w-4.5 h-4.5 shrink-0 ${
             isActive
-              ? 'text-white dark:text-[#09090B]'
+              ? 'text-white dark:text-[#0B0B10]'
               : item.color
               ? item.color
               : 'text-[#48436E] dark:text-[#B8B8C6]'
@@ -163,8 +163,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <span
             className={`text-[11px] px-2 py-0.5 rounded font-mono font-black tabular-nums shrink-0 ${
               isActive
-                ? 'bg-[#4737C9] dark:bg-[#09090B] text-white dark:text-[#CCFF00]'
-                : 'bg-[#EAE5FC] dark:bg-[#18181F] text-[#6C5CE7] dark:text-[#CCFF00]'
+                ? 'bg-[#4737C9] dark:bg-[#0B0B10] text-white dark:text-[#CCFF00]'
+                : 'bg-[#ECECF6] dark:bg-[#1B1B22] text-[#6C5CE7] dark:text-[#CCFF00]'
             }`}
           >
             {item.badge}
@@ -177,7 +177,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   return (
     <aside
       aria-label="Sidebar Navigation"
-      className={`hidden md:flex flex-col border-r-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#FFFFFF] dark:bg-[#111114] transition-all duration-200 shrink-0 ${
+      className={`hidden md:flex flex-col border-r border-[#E4E2F2] dark:border-[#2A2A36] bg-[#FFFFFF] dark:bg-[#141419] transition-all duration-200 shrink-0 ${
         isCollapsed ? 'w-20 p-2.5' : 'w-60 p-3.5'
       }`}
     >
@@ -189,13 +189,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
         )}
         <div className="space-y-1">{primaryNav.map(renderNavItem)}</div>
 
-        <div className="pt-2.5 border-t-2 border-[#EAE5FC] dark:border-[#24242E]">
+        <div className="pt-2.5 border-t-2 border-[#ECECF6] dark:border-[#23232D]">
           <button
             type="button"
             onClick={() => setShowMoreTools((prev) => !prev)}
             aria-expanded={showMoreTools}
             aria-controls="sidebar-more-tools"
-            className="w-full min-h-[42px] flex items-center justify-between gap-2 px-3 py-2 rounded-xl micro font-extrabold text-[#48436E] dark:text-[#B8B8C6] hover:bg-[#EAE5FC] dark:hover:bg-[#18181F] transition-colors cursor-pointer"
+            className="w-full min-h-[42px] flex items-center justify-between gap-2 px-3 py-2 rounded-xl micro font-extrabold text-[#48436E] dark:text-[#B8B8C6] hover:bg-[#ECECF6] dark:hover:bg-[#1B1B22] transition-colors cursor-pointer"
           >
             <span className="flex items-center gap-2.5 truncate">
               <MoreHorizontal className="w-4 h-4 shrink-0" />
@@ -215,14 +215,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
           )}
         </div>
 
-        <div className="pt-2.5 border-t-2 border-[#EAE5FC] dark:border-[#24242E] space-y-1">
+        <div className="pt-2.5 border-t-2 border-[#ECECF6] dark:border-[#23232D] space-y-1">
           {accountNav.map(renderNavItem)}
         </div>
       </div>
 
       {/* Compact Level & XP Footer */}
       {!isCollapsed ? (
-        <div className="my-2.5 p-3 rounded-xl bg-[#F3F0FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-2">
+        <div className="my-2.5 p-3 rounded-xl bg-[#F5F5FB] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-2">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5">
               <Zap className="w-3.5 h-3.5 fill-[#FFB84D] text-[#FFB84D]" />
@@ -241,7 +241,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={Math.round(levelInfo.progressPercent)}
-            className="w-full h-2 bg-[#D8D0F5] dark:bg-[#2C2C38] rounded-sm overflow-hidden"
+            className="w-full h-2 bg-[#E6E3F5] dark:bg-[#2A2A36] rounded-sm overflow-hidden"
           >
             <div
               aria-hidden="true"
@@ -252,7 +252,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
       ) : (
         <div
-          className="my-2 flex flex-col items-center justify-center p-2 rounded-xl bg-[#F3F0FF] dark:bg-[#18181F] text-[#191536] dark:text-[#FFFFFF] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-[10px] font-black tabular-nums"
+          className="my-2 flex flex-col items-center justify-center p-2 rounded-xl bg-[#F5F5FB] dark:bg-[#1B1B22] text-[#191536] dark:text-[#FFFFFF] border border-[#E4E2F2] dark:border-[#2A2A36] text-[10px] font-black tabular-nums"
           title={`${userXp} XP (Level ${levelInfo.level})`}
         >
           <Zap className="w-3.5 h-3.5 fill-[#FFB84D] text-[#FFB84D]" />
@@ -264,7 +264,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <PWAInstallButton compact={isCollapsed} />
       </div>
 
-      <div className="pt-2 border-t-2 border-[#EAE5FC] dark:border-[#24242E] flex items-center justify-between">
+      <div className="pt-2 border-t-2 border-[#ECECF6] dark:border-[#23232D] flex items-center justify-between">
         {!isCollapsed && (
           <div className="flex items-center gap-2 text-xs text-[#48436E] dark:text-[#B8B8C6] font-bold truncate">
             <span className="truncate">
@@ -275,7 +275,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <button
           type="button"
           onClick={() => setIsCollapsed((prev) => !prev)}
-          className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-[#48436E] hover:text-[#191536] dark:text-[#9E9EA9] dark:hover:text-[#F4F4F6] hover:bg-[#F3F0FF] dark:hover:bg-[#16161C] transition-colors mx-auto md:mx-0 cursor-pointer"
+          className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-[#48436E] hover:text-[#191536] dark:text-[#9E9EA9] dark:hover:text-[#F4F4F6] hover:bg-[#F5F5FB] dark:hover:bg-[#16161C] transition-colors mx-auto md:mx-0 cursor-pointer"
           aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
         >
           {isCollapsed ? <ChevronRight className="w-5 h-5" /> : <ChevronLeft className="w-5 h-5" />}

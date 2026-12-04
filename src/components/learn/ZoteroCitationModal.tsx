@@ -221,16 +221,16 @@ export const ZoteroCitationModal: React.FC<ZoteroCitationModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#16132A] dark:bg-[#050507] animate-in fade-in duration-200">
-      <div className="relative w-full max-w-3xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] rounded-2xl shadow-[0_6px_0_#C4B9EE] dark:shadow-[0_6px_0_#252530] overflow-hidden flex flex-col max-h-[90vh]">
+      <div className="relative w-full max-w-3xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] rounded-2xl elev-3 overflow-hidden flex flex-col max-h-[90vh]">
         {/* Header */}
-        <div className="p-6 border-b-2 border-[#C8BFEB] dark:border-[#2C2C38] flex items-start justify-between gap-4 bg-[#F7F5FF] dark:bg-[#18181F]">
+        <div className="p-6 border-b-2 border-[#E4E2F2] dark:border-[#2A2A36] flex items-start justify-between gap-4 bg-[#F0F0F9] dark:bg-[#1B1B22]">
           <div className="flex items-start gap-3.5">
-            <div className="p-3 rounded-xl bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B] border-2 border-[#4737C9] dark:border-[#99BF00] shrink-0">
+            <div className="p-3 rounded-xl bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] border border-[#4737C9] dark:border-[#99BF00] shrink-0">
               <Bookmark className="w-6 h-6" />
             </div>
             <div>
               <div className="flex items-center gap-2 mb-1">
-                <span className="px-2.5 py-0.5 rounded-lg text-[10px] font-bold uppercase bg-[#ECE8FF] dark:bg-[#1E1E26] text-[#4737C9] dark:text-[#CCFF00] border-2 border-[#A99DF5] dark:border-[#2C2C38]">
+                <span className="px-2.5 py-0.5 rounded-lg text-[10px] font-bold uppercase bg-[#EDEDF8] dark:bg-[#22222B] text-[#4737C9] dark:text-[#CCFF00] border border-[#A99DF5] dark:border-[#2A2A36]">
                   Zotero & Citation Suite
                 </span>
                 <span className="text-[10px] text-[#5F5A88] dark:text-[#9494A3] font-mono tabular-nums">
@@ -249,14 +249,14 @@ export const ZoteroCitationModal: React.FC<ZoteroCitationModalProps> = ({
           <button
             onClick={onClose}
             aria-label="Close citation suite"
-            className="p-2 text-[#5F5A88] dark:text-[#9494A3] hover:text-[#191536] dark:hover:text-[#FFFFFF] rounded-xl border-2 border-transparent hover:border-[#C8BFEB] dark:hover:border-[#2C2C38] hover:bg-[#FFFFFF] dark:hover:bg-[#111114] transition-colors cursor-pointer"
+            className="p-2 text-[#5F5A88] dark:text-[#9494A3] hover:text-[#191536] dark:hover:text-[#FFFFFF] rounded-xl border border-transparent hover:border-[#E4E2F2] dark:hover:border-[#2A2A36] hover:bg-[#FFFFFF] dark:hover:bg-[#141419] transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Tab Navigation */}
-        <div className="flex items-center gap-1.5 px-6 pt-3 border-b-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#ECE8FF] dark:bg-[#18181F] overflow-x-auto">
+        <div className="flex items-center gap-1.5 px-6 pt-3 border-b-2 border-[#E4E2F2] dark:border-[#2A2A36] bg-[#EDEDF8] dark:bg-[#1B1B22] overflow-x-auto">
           {[
             { id: 'standard', label: 'Standard Citations', icon: FileText },
             { id: 'bibtex', label: 'BibTeX / LaTeX', icon: FileCode },
@@ -272,7 +272,7 @@ export const ZoteroCitationModal: React.FC<ZoteroCitationModalProps> = ({
                 onClick={() => setActiveTab(tab.id as any)}
                 className={`flex items-center gap-2 px-4 py-2.5 text-xs font-bold rounded-t-xl border-b-2 whitespace-nowrap transition-colors shrink-0 cursor-pointer ${
                   isActive
-                    ? 'border-[#6C5CE7] dark:border-[#CCFF00] text-[#4737C9] dark:text-[#CCFF00] bg-[#FFFFFF] dark:bg-[#111114]'
+                    ? 'border-[#6C5CE7] dark:border-[#CCFF00] text-[#4737C9] dark:text-[#CCFF00] bg-[#FFFFFF] dark:bg-[#141419]'
                     : 'border-transparent text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#FFFFFF]'
                 }`}
               >
@@ -305,7 +305,7 @@ export const ZoteroCitationModal: React.FC<ZoteroCitationModalProps> = ({
               ].map((style) => (
                 <div
                   key={style.key}
-                  className="p-4 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-2 hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] transition-colors"
+                  className="p-4 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-2 hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] transition-colors"
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-[#4737C9] dark:text-[#CCFF00]">
@@ -313,7 +313,7 @@ export const ZoteroCitationModal: React.FC<ZoteroCitationModalProps> = ({
                     </span>
                     <button
                       onClick={() => handleCopy(style.text, style.key)}
-                      className="flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] text-[#191536] dark:text-[#FFFFFF] transition-colors cursor-pointer"
+                      className="flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] text-[#191536] dark:text-[#FFFFFF] transition-colors cursor-pointer"
                     >
                       {copiedKey === style.key ? (
                         <>
@@ -335,7 +335,7 @@ export const ZoteroCitationModal: React.FC<ZoteroCitationModalProps> = ({
               ))}
 
               {onAskCopilotToSynthesize && (
-                <div className="p-4 rounded-xl bg-[#ECE8FF] dark:bg-[#1E1E26] border-2 border-[#A99DF5] dark:border-[#2C2C38] flex items-center justify-between gap-4">
+                <div className="p-4 rounded-xl bg-[#EDEDF8] dark:bg-[#22222B] border border-[#A99DF5] dark:border-[#2A2A36] flex items-center justify-between gap-4">
                   <div className="flex items-center gap-3">
                     <Sparkles className="w-5 h-5 text-[#4737C9] dark:text-[#CCFF00] shrink-0" />
                     <div>
@@ -375,7 +375,7 @@ export const ZoteroCitationModal: React.FC<ZoteroCitationModalProps> = ({
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => handleCopy(bibtex, 'bibtex')}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B] border-2 border-[#4737C9] dark:border-[#99BF00] transition-colors cursor-pointer"
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] border border-[#4737C9] dark:border-[#99BF00] transition-colors cursor-pointer"
                   >
                     {copiedKey === 'bibtex' ? (
                       <>
@@ -397,7 +397,7 @@ export const ZoteroCitationModal: React.FC<ZoteroCitationModalProps> = ({
                         'application/x-bibtex'
                       )
                     }
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-[#F7F5FF] dark:bg-[#18181F] text-[#191536] dark:text-[#FFFFFF] border-2 border-[#C8BFEB] dark:border-[#2C2C38] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] transition-colors cursor-pointer"
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-[#F0F0F9] dark:bg-[#1B1B22] text-[#191536] dark:text-[#FFFFFF] border border-[#E4E2F2] dark:border-[#2A2A36] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] transition-colors cursor-pointer"
                   >
                     <Download className="w-3.5 h-3.5" />
                     <span>Download .bib</span>
@@ -405,16 +405,16 @@ export const ZoteroCitationModal: React.FC<ZoteroCitationModalProps> = ({
                 </div>
               </div>
 
-              <pre className="p-4 rounded-xl bg-[#09090B] text-[#E2E0F0] font-mono text-xs overflow-x-auto border-2 border-[#2C2C38] leading-relaxed select-all">
+              <pre className="p-4 rounded-xl bg-[#0B0B10] text-[#E2E0F0] font-mono text-xs overflow-x-auto border border-[#2A2A36] leading-relaxed select-all">
                 {bibtex}
               </pre>
 
-              <div className="text-xs text-[#48436E] dark:text-[#B8B8C6] space-y-1 bg-[#F7F5FF] dark:bg-[#18181F] p-3.5 rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38]">
+              <div className="text-xs text-[#48436E] dark:text-[#B8B8C6] space-y-1 bg-[#F0F0F9] dark:bg-[#1B1B22] p-3.5 rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36]">
                 <p className="font-bold text-[#191536] dark:text-[#FFFFFF]">
                   LaTeX Usage Guide:
                 </p>
                 <p>
-                  Include in your main document via <code className="font-mono bg-[#ECE8FF] dark:bg-[#1E1E26] px-1.5 py-0.5 rounded-md text-[#4737C9] dark:text-[#CCFF00]">\cite{'{'}{resource.authors.split(' ')[0].toLowerCase()}24{'}'}</code> with BibLaTeX or standard BibTeX.
+                  Include in your main document via <code className="font-mono bg-[#EDEDF8] dark:bg-[#22222B] px-1.5 py-0.5 rounded-md text-[#4737C9] dark:text-[#CCFF00]">\cite{'{'}{resource.authors.split(' ')[0].toLowerCase()}24{'}'}</code> with BibLaTeX or standard BibTeX.
                 </p>
               </div>
             </div>
@@ -430,7 +430,7 @@ export const ZoteroCitationModal: React.FC<ZoteroCitationModalProps> = ({
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => handleCopy(ris, 'ris')}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B] border-2 border-[#4737C9] dark:border-[#99BF00] transition-colors cursor-pointer"
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] border border-[#4737C9] dark:border-[#99BF00] transition-colors cursor-pointer"
                   >
                     {copiedKey === 'ris' ? (
                       <>
@@ -452,7 +452,7 @@ export const ZoteroCitationModal: React.FC<ZoteroCitationModalProps> = ({
                         'application/x-research-info-systems'
                       )
                     }
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-[#F7F5FF] dark:bg-[#18181F] text-[#191536] dark:text-[#FFFFFF] border-2 border-[#C8BFEB] dark:border-[#2C2C38] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] transition-colors cursor-pointer"
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-[#F0F0F9] dark:bg-[#1B1B22] text-[#191536] dark:text-[#FFFFFF] border border-[#E4E2F2] dark:border-[#2A2A36] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] transition-colors cursor-pointer"
                   >
                     <Download className="w-3.5 h-3.5" />
                     <span>Download .ris</span>
@@ -460,7 +460,7 @@ export const ZoteroCitationModal: React.FC<ZoteroCitationModalProps> = ({
                 </div>
               </div>
 
-              <pre className="p-4 rounded-xl bg-[#09090B] text-[#E2E0F0] font-mono text-xs overflow-x-auto border-2 border-[#2C2C38] leading-relaxed select-all">
+              <pre className="p-4 rounded-xl bg-[#0B0B10] text-[#E2E0F0] font-mono text-xs overflow-x-auto border border-[#2A2A36] leading-relaxed select-all">
                 {ris}
               </pre>
             </div>
@@ -469,7 +469,7 @@ export const ZoteroCitationModal: React.FC<ZoteroCitationModalProps> = ({
           {/* TAB 4: Zotero Cloud Sync & Collection Subfolders */}
           {activeTab === 'zotero_sync' && (
             <div className="space-y-5">
-              <div className="p-4 rounded-xl bg-[#ECE8FF] dark:bg-[#1E1E26] border-2 border-[#A99DF5] dark:border-[#2C2C38] space-y-2">
+              <div className="p-4 rounded-xl bg-[#EDEDF8] dark:bg-[#22222B] border border-[#A99DF5] dark:border-[#2A2A36] space-y-2">
                 <div className="flex items-center gap-2 text-[#4737C9] dark:text-[#CCFF00] font-bold text-xs">
                   <Share2 className="w-4 h-4" />
                   <span>Direct Zotero Web API v3 Integration with Collection Subfolders</span>
@@ -490,7 +490,7 @@ export const ZoteroCitationModal: React.FC<ZoteroCitationModalProps> = ({
 
               {syncStatus.message && (
                 <div
-                  className={`p-3.5 rounded-xl border-2 flex items-start gap-2.5 text-xs font-medium ${
+                  className={`p-3.5 rounded-xl border flex items-start gap-2.5 text-xs font-medium ${
                     syncStatus.success
                       ? 'bg-[#DDF7ED] dark:bg-[#0D2E23] border-[#34B88A] dark:border-[#1E6F54] text-emerald-800 dark:text-emerald-300'
                       : 'bg-[#FFE0E2] dark:bg-[#361116] border-[#E86D72] dark:border-[#8F2833] text-rose-800 dark:text-rose-300'
@@ -518,7 +518,7 @@ export const ZoteroCitationModal: React.FC<ZoteroCitationModalProps> = ({
                         setZoteroConfig((prev) => ({ ...prev, userId: e.target.value.trim() }))
                       }
                       placeholder="e.g. 1234567"
-                      className="w-full px-3.5 py-2 text-xs rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F7F5FF] dark:bg-[#09090B] text-[#191536] dark:text-[#FFFFFF] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00] font-mono tabular-nums"
+                      className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#F0F0F9] dark:bg-[#0B0B10] text-[#191536] dark:text-[#FFFFFF] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00] font-mono tabular-nums"
                     />
                   </div>
 
@@ -534,7 +534,7 @@ export const ZoteroCitationModal: React.FC<ZoteroCitationModalProps> = ({
                           libraryType: e.target.value as 'user' | 'group',
                         }))
                       }
-                      className="w-full px-3.5 py-2 text-xs rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F7F5FF] dark:bg-[#09090B] text-[#191536] dark:text-[#FFFFFF] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
+                      className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#F0F0F9] dark:bg-[#0B0B10] text-[#191536] dark:text-[#FFFFFF] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
                     >
                       <option value="user">User Library (Personal)</option>
                       <option value="group">Group Library</option>
@@ -555,7 +555,7 @@ export const ZoteroCitationModal: React.FC<ZoteroCitationModalProps> = ({
                         setZoteroConfig((prev) => ({ ...prev, apiKey: e.target.value.trim() }))
                       }
                       placeholder="e.g. AbC123XyZ456..."
-                      className="w-full pl-9 pr-4 py-2 text-xs rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F7F5FF] dark:bg-[#09090B] text-[#191536] dark:text-[#FFFFFF] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00] font-mono"
+                      className="w-full pl-9 pr-4 py-2 text-xs rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#F0F0F9] dark:bg-[#0B0B10] text-[#191536] dark:text-[#FFFFFF] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00] font-mono"
                     />
                   </div>
                 </div>
@@ -581,7 +581,7 @@ export const ZoteroCitationModal: React.FC<ZoteroCitationModalProps> = ({
                     <select
                       value={selectedCollectionKey}
                       onChange={(e) => setSelectedCollectionKey(e.target.value)}
-                      className="w-full pl-9 pr-4 py-2.5 text-xs rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F7F5FF] dark:bg-[#09090B] text-[#191536] dark:text-[#FFFFFF] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
+                      className="w-full pl-9 pr-4 py-2.5 text-xs rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#F0F0F9] dark:bg-[#0B0B10] text-[#191536] dark:text-[#FFFFFF] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
                     >
                       {collections.map((col) => (
                         <option key={col.key} value={col.key}>
@@ -595,7 +595,7 @@ export const ZoteroCitationModal: React.FC<ZoteroCitationModalProps> = ({
                 <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
                   <button
                     onClick={handleSaveZoteroConfig}
-                    className="px-3.5 py-2 text-xs font-bold rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] text-[#191536] dark:text-[#FFFFFF] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] border-2 border-[#C8BFEB] dark:border-[#2C2C38] transition-colors cursor-pointer"
+                    className="px-3.5 py-2 text-xs font-bold rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] text-[#191536] dark:text-[#FFFFFF] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] border border-[#E4E2F2] dark:border-[#2A2A36] transition-colors cursor-pointer"
                   >
                     Save Preferences in Browser
                   </button>
@@ -624,7 +624,7 @@ export const ZoteroCitationModal: React.FC<ZoteroCitationModalProps> = ({
           {/* TAB 5: Batch Export Full Curriculum */}
           {activeTab === 'batch' && (
             <div className="space-y-4">
-              <div className="p-4 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-2">
+              <div className="p-4 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-2">
                 <div className="flex items-center gap-2 text-[#191536] dark:text-[#FFFFFF] font-bold text-xs tabular-nums">
                   <Database className="w-4 h-4 text-[#6C5CE7] dark:text-[#CCFF00]" />
                   <span>Curated STEM Reference Library ({DIGITAL_ARCHIVE_RESOURCES.length} Chapters)</span>
@@ -635,13 +635,13 @@ export const ZoteroCitationModal: React.FC<ZoteroCitationModalProps> = ({
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-                <div className="p-4 rounded-xl bg-[#FFFFFF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028] space-y-3">
+                <div className="p-4 rounded-xl bg-[#FFFFFF] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] elev-1 space-y-3">
                   <div className="flex items-center gap-2 font-bold text-xs text-[#191536] dark:text-[#FFFFFF]">
                     <FileCode className="w-4 h-4 text-[#6C5CE7] dark:text-[#CCFF00]" />
                     <span>Complete BibLaTeX Package</span>
                   </div>
                   <p className="text-[11px] text-[#48436E] dark:text-[#B8B8C6] tabular-nums">
-                    Downloads a master <code className="font-mono bg-[#ECE8FF] dark:bg-[#1E1E26] px-1.5 py-0.5 rounded-md text-[#4737C9] dark:text-[#CCFF00]">stem-archive-curriculum.bib</code> file with all {DIGITAL_ARCHIVE_RESOURCES.length} curated chapters and DOI references.
+                    Downloads a master <code className="font-mono bg-[#EDEDF8] dark:bg-[#22222B] px-1.5 py-0.5 rounded-md text-[#4737C9] dark:text-[#CCFF00]">stem-archive-curriculum.bib</code> file with all {DIGITAL_ARCHIVE_RESOURCES.length} curated chapters and DOI references.
                   </p>
                   <Button
                     variant="primary"
@@ -654,13 +654,13 @@ export const ZoteroCitationModal: React.FC<ZoteroCitationModalProps> = ({
                   </Button>
                 </div>
 
-                <div className="p-4 rounded-xl bg-[#FFFFFF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028] space-y-3">
+                <div className="p-4 rounded-xl bg-[#FFFFFF] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] elev-1 space-y-3">
                   <div className="flex items-center gap-2 font-bold text-xs text-[#191536] dark:text-[#FFFFFF]">
                     <Database className="w-4 h-4 text-[#6C5CE7] dark:text-[#CCFF00]" />
                     <span>Complete RIS / EndNote Archive</span>
                   </div>
                   <p className="text-[11px] text-[#48436E] dark:text-[#B8B8C6]">
-                    Downloads a master <code className="font-mono bg-[#ECE8FF] dark:bg-[#1E1E26] px-1.5 py-0.5 rounded-md text-[#4737C9] dark:text-[#CCFF00]">stem-archive-curriculum.ris</code> file ready for direct drag-and-drop into Zotero desktop or web.
+                    Downloads a master <code className="font-mono bg-[#EDEDF8] dark:bg-[#22222B] px-1.5 py-0.5 rounded-md text-[#4737C9] dark:text-[#CCFF00]">stem-archive-curriculum.ris</code> file ready for direct drag-and-drop into Zotero desktop or web.
                   </p>
                   <Button
                     variant="outline"
@@ -678,7 +678,7 @@ export const ZoteroCitationModal: React.FC<ZoteroCitationModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="p-4 border-t-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F7F5FF] dark:bg-[#18181F] flex items-center justify-between">
+        <div className="p-4 border-t-2 border-[#E4E2F2] dark:border-[#2A2A36] bg-[#F0F0F9] dark:bg-[#1B1B22] flex items-center justify-between">
           <span className="text-[11px] font-medium text-[#5F5A88] dark:text-[#9494A3]">
             Open STEM Invariant Citation Index
           </span>

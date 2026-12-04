@@ -267,10 +267,10 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
         aria-modal="true"
         aria-label="Search LearnCo"
         tabIndex={-1}
-        className="relative w-full max-w-xl bg-[#FFFFFF] dark:bg-[#111114] rounded-2xl border-2 border-[#2D2A4A] dark:border-[#3A3A4A] shadow-[0_8px_0_#0B0914] dark:shadow-[0_8px_0_#000000] overflow-hidden z-10 animate-in fade-in zoom-in-95 duration-150"
+        className="relative w-full max-w-xl bg-[#FFFFFF] dark:bg-[#141419] rounded-2xl border border-[#D9D5F0] dark:border-[#3A3A4A] elev-3 overflow-hidden z-10 animate-in fade-in zoom-in-95 duration-150"
       >
         {/* Search Input Bar */}
-        <div className="flex items-center px-4 py-3.5 border-b-2 border-[#EAE5FC] dark:border-[#24242E] gap-3">
+        <div className="flex items-center px-4 py-3.5 border-b-2 border-[#ECECF6] dark:border-[#23232D] gap-3">
           <Search className="w-5 h-5 text-[#48436E] dark:text-[#B8B8C6] shrink-0" />
           <input
             autoFocus
@@ -288,14 +288,14 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
             onChange={(e) => setQuery(e.target.value)}
             className="w-full bg-transparent text-sm font-bold text-[#191536] dark:text-[#FFFFFF] placeholder:text-[#5F5A88] dark:placeholder:text-[#9494A3] focus:outline-none min-h-[38px]"
           />
-          <kbd className="hidden sm:inline-block px-2.5 py-1 text-[10px] font-mono font-extrabold text-[#48436E] dark:text-[#B8B8C6] bg-[#EAE5FC] dark:bg-[#18181F] rounded-lg border-2 border-[#C8BFEB] dark:border-[#2C2C38]">
+          <kbd className="hidden sm:inline-block px-2.5 py-1 text-[10px] font-mono font-extrabold text-[#48436E] dark:text-[#B8B8C6] bg-[#ECECF6] dark:bg-[#1B1B22] rounded-lg border border-[#E4E2F2] dark:border-[#2A2A36]">
             ESC
           </kbd>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close search"
-            className="sm:hidden min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-[#48436E] dark:text-[#B8B8C6] hover:bg-[#EAE5FC] dark:hover:bg-[#18181F] cursor-pointer"
+            className="sm:hidden min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-[#48436E] dark:text-[#B8B8C6] hover:bg-[#ECECF6] dark:hover:bg-[#1B1B22] cursor-pointer"
           >
             <X className="w-4.5 h-4.5" />
           </button>
@@ -309,7 +309,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
           id={listboxId}
           role="listbox"
           aria-label="Search results"
-          className="max-h-80 overflow-y-auto p-2 divide-y-2 divide-[#F3F0FF] dark:divide-[#1D1D26]"
+          className="max-h-80 overflow-y-auto p-2 divide-y-2 divide-[#F5F5FB] dark:divide-[#1D1D26]"
         >
           {filteredItems.length === 0 ? (
             <div className="py-8 text-center text-xs font-semibold text-[#48436E] dark:text-[#B8B8C6]">
@@ -333,18 +333,18 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
                   onMouseEnter={() => setSelectedIndex(idx)}
                   className={`w-full flex items-center justify-between p-2.5 rounded-xl text-left cursor-pointer transition-colors ${
                     isSelected
-                      ? 'bg-[#ECE8FF] dark:bg-[#1E193A] text-[#191536] dark:text-[#FFFFFF]'
-                      : 'hover:bg-[#F3F0FF] dark:hover:bg-[#18181F] text-[#191536] dark:text-[#FFFFFF]'
+                      ? 'bg-[#EDEDF8] dark:bg-[#1E193A] text-[#191536] dark:text-[#FFFFFF]'
+                      : 'hover:bg-[#F5F5FB] dark:hover:bg-[#1B1B22] text-[#191536] dark:text-[#FFFFFF]'
                   }`}
                 >
                   <span className="flex items-center gap-3 min-w-0">
-                    <span className="p-2 rounded-lg bg-[#FFFFFF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] shrink-0">
+                    <span className="p-2 rounded-lg bg-[#FFFFFF] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] shrink-0">
                       {item.icon}
                     </span>
                     <span className="min-w-0">
                       <span className="flex items-center gap-2">
                         <span className="text-xs sm:text-sm font-extrabold truncate">{item.title}</span>
-                        <span className="text-[10px] px-2 py-0.5 rounded-md font-extrabold bg-[#EAE5FC] dark:bg-[#24242E] text-[#48436E] dark:text-[#B8B8C6]">
+                        <span className="text-[10px] px-2 py-0.5 rounded-md font-extrabold bg-[#ECECF6] dark:bg-[#23232D] text-[#48436E] dark:text-[#B8B8C6]">
                           {item.category}
                         </span>
                       </span>
@@ -365,7 +365,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
         </div>
 
         {/* Footer shortcuts */}
-        <div className="px-4 py-2.5 bg-[#EAE5FC] dark:bg-[#18181F] border-t-2 border-[#C8BFEB] dark:border-[#2C2C38] flex justify-between items-center text-[11px] font-bold text-[#48436E] dark:text-[#B8B8C6]">
+        <div className="px-4 py-2.5 bg-[#ECECF6] dark:bg-[#1B1B22] border-t-2 border-[#E4E2F2] dark:border-[#2A2A36] flex justify-between items-center text-[11px] font-bold text-[#48436E] dark:text-[#B8B8C6]">
           <div className="flex items-center gap-3">
             <span>↑↓ Navigate</span>
             <span>↵ Select</span>

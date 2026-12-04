@@ -105,12 +105,12 @@ export const DigitalArchiveHub: React.FC<DigitalArchiveHubProps> = ({
   };
 
   return (
-    <div className="bg-[#FFFFFF] dark:bg-[#111114] rounded-2xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] p-6 shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028] space-y-6">
+    <div className="bg-[#FFFFFF] dark:bg-[#141419] rounded-2xl border border-[#E4E2F2] dark:border-[#2A2A36] p-6 elev-1 space-y-6">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b-2 border-[#ECE8FF] dark:border-[#2C2C38] pb-5">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b-2 border-[#EDEDF8] dark:border-[#2A2A36] pb-5">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="p-1.5 rounded-lg bg-[#ECE8FF] dark:bg-[#1E1E26] border border-[#C8BFEB] dark:border-[#2C2C38] text-[#6C5CE7] dark:text-[#CCFF00]">
+            <span className="p-1.5 rounded-lg bg-[#EDEDF8] dark:bg-[#22222B] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#6C5CE7] dark:text-[#CCFF00]">
               <BookOpen className="w-5 h-5" />
             </span>
             <h2 className="text-lg font-bold text-[#191536] dark:text-white font-display">
@@ -126,14 +126,14 @@ export const DigitalArchiveHub: React.FC<DigitalArchiveHubProps> = ({
         <div className="flex items-center gap-3 shrink-0">
           <button
             onClick={handleOpenBatchCitation}
-            className="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-[#ECE8FF] dark:bg-[#18181F] text-[#4737C9] dark:text-[#CCFF00] border-2 border-[#A99DF5] dark:border-[#2C2C38] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] transition-colors cursor-pointer"
+            className="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-[#EDEDF8] dark:bg-[#1B1B22] text-[#4737C9] dark:text-[#CCFF00] border border-[#A99DF5] dark:border-[#2A2A36] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] transition-colors cursor-pointer"
           >
             <Bookmark className="w-4 h-4" />
             <span>Zotero &amp; Citations</span>
           </button>
 
           {recentXpEarned && (
-            <div className="px-3.5 py-1.5 bg-[#FFF0C7] dark:bg-[#2F2107] border-2 border-[#E6B84D] dark:border-[#996B15] text-amber-800 dark:text-amber-300 rounded-xl text-xs font-bold flex items-center gap-2 animate-bounce tabular-nums">
+            <div className="px-3.5 py-1.5 bg-[#FFF0C7] dark:bg-[#2F2107] border border-[#E6B84D] dark:border-[#996B15] text-amber-800 dark:text-amber-300 rounded-xl text-xs font-bold flex items-center gap-2 animate-bounce tabular-nums">
               <Sparkles className="w-4 h-4 text-amber-500" />
               <span>+{recentXpEarned} XP Earned!</span>
             </div>
@@ -160,8 +160,8 @@ export const DigitalArchiveHub: React.FC<DigitalArchiveHubProps> = ({
               onClick={() => setActiveSubject(sub.id)}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer border ${
                 activeSubject === sub.id
-                  ? 'bg-[#6C5CE7] text-white border-[#4737C9] dark:bg-[#CCFF00] dark:text-[#09090B] dark:border-[#99BF00]'
-                  : 'bg-[#F7F5FF] dark:bg-[#18181F] text-[#48436E] dark:text-[#B8B8C6] border-[#C8BFEB] dark:border-[#2C2C38] hover:text-[#191536] dark:hover:text-white'
+                  ? 'bg-[#6C5CE7] text-white border-[#4737C9] dark:bg-[#CCFF00] dark:text-[#0B0B10] dark:border-[#99BF00]'
+                  : 'bg-[#F0F0F9] dark:bg-[#1B1B22] text-[#48436E] dark:text-[#B8B8C6] border-[#E4E2F2] dark:border-[#2A2A36] hover:text-[#191536] dark:hover:text-white'
               }`}
             >
               {sub.label}
@@ -177,7 +177,7 @@ export const DigitalArchiveHub: React.FC<DigitalArchiveHubProps> = ({
             placeholder="Search chapters, theorems, topics..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full text-xs pl-8 pr-3 py-2 bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] rounded-xl text-[#191536] dark:text-white placeholder:text-[#5F5A88] dark:placeholder:text-[#9494A3] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
+            className="w-full text-xs pl-8 pr-3 py-2 bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] rounded-xl text-[#191536] dark:text-white placeholder:text-[#5F5A88] dark:placeholder:text-[#9494A3] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
           />
         </div>
       </div>
@@ -191,11 +191,11 @@ export const DigitalArchiveHub: React.FC<DigitalArchiveHubProps> = ({
           return (
             <div
               key={item.id}
-              className="p-5 rounded-2xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] transition-colors flex flex-col justify-between space-y-4 shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028]"
+              className="p-5 rounded-2xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] transition-colors flex flex-col justify-between space-y-4 elev-1"
             >
               <div>
                 <div className="flex items-center justify-between gap-2 mb-2">
-                  <span className="text-[10px] uppercase font-bold font-mono px-2 py-0.5 rounded-md bg-[#ECE8FF] dark:bg-[#1E1E26] border border-[#C8BFEB] dark:border-[#2C2C38] text-[#4737C9] dark:text-[#CCFF00]">
+                  <span className="text-[10px] uppercase font-bold font-mono px-2 py-0.5 rounded-md bg-[#EDEDF8] dark:bg-[#22222B] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#4737C9] dark:text-[#CCFF00]">
                     {item.subjectId.toUpperCase()} • {item.chapterTitle}
                   </span>
                   <span
@@ -203,7 +203,7 @@ export const DigitalArchiveHub: React.FC<DigitalArchiveHubProps> = ({
                       item.level === 'Beginner'
                         ? 'bg-[#DDF7ED] text-emerald-800 border-[#34B88A] dark:bg-[#0D2E23] dark:text-emerald-300 dark:border-[#1E6F54]'
                         : item.level === 'Intermediate'
-                        ? 'bg-[#ECE8FF] text-[#4737C9] border-[#A99DF5] dark:bg-[#1E1E26] dark:text-[#CCFF00] dark:border-[#2C2C38]'
+                        ? 'bg-[#EDEDF8] text-[#4737C9] border-[#A99DF5] dark:bg-[#22222B] dark:text-[#CCFF00] dark:border-[#2A2A36]'
                         : item.level === 'Advanced'
                         ? 'bg-[#FFF0C7] text-amber-800 border-[#E6B84D] dark:bg-[#2F2107] dark:text-amber-300 dark:border-[#996B15]'
                         : 'bg-[#FFE0E2] text-rose-800 border-[#E86D72] dark:bg-[#361116] dark:text-rose-300 dark:border-[#8F2833]'
@@ -230,7 +230,7 @@ export const DigitalArchiveHub: React.FC<DigitalArchiveHubProps> = ({
                   {item.keyTopicsCovered.map((topic, tIdx) => (
                     <span
                       key={tIdx}
-                      className="text-[10px] px-2 py-0.5 rounded-md bg-[#ECE8FF] dark:bg-[#111114] border border-[#C8BFEB] dark:border-[#2C2C38] text-[#48436E] dark:text-[#B8B8C6] font-semibold"
+                      className="text-[10px] px-2 py-0.5 rounded-md bg-[#EDEDF8] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#48436E] dark:text-[#B8B8C6] font-semibold"
                     >
                       #{topic}
                     </span>
@@ -239,7 +239,7 @@ export const DigitalArchiveHub: React.FC<DigitalArchiveHubProps> = ({
 
                 {/* Core Theorems Preview */}
                 {item.coreTheorems && item.coreTheorems.length > 0 && (
-                  <div className="mt-3 p-3 bg-[#FFFFFF] dark:bg-[#111114] rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-1.5">
+                  <div className="mt-3 p-3 bg-[#FFFFFF] dark:bg-[#141419] rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36] space-y-1.5">
                     <div className="text-[11px] font-bold text-[#6C5CE7] dark:text-[#CCFF00] flex items-center gap-1">
                       <GraduationCap className="w-3.5 h-3.5" />
                       <span>Key Theoretical Invariant:</span> {item.coreTheorems[0].name}
@@ -252,7 +252,7 @@ export const DigitalArchiveHub: React.FC<DigitalArchiveHubProps> = ({
               </div>
 
               {/* Action Controls & Chapter Questions */}
-              <div className="pt-3 border-t-2 border-[#ECE8FF] dark:border-[#2C2C38] flex items-center justify-between gap-2">
+              <div className="pt-3 border-t-2 border-[#EDEDF8] dark:border-[#2A2A36] flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5 text-xs font-semibold text-[#5F5A88] dark:text-[#9494A3] tabular-nums">
                   <Award className="w-3.5 h-3.5 text-amber-500" />
                   <span>
@@ -263,7 +263,7 @@ export const DigitalArchiveHub: React.FC<DigitalArchiveHubProps> = ({
                 <div className="flex items-center gap-2">
                   <button
                     onClick={(e) => handleOpenCitation(item, e)}
-                    className="p-2 rounded-xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-[#48436E] dark:text-[#B8B8C6] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] hover:text-[#6C5CE7] dark:hover:text-[#CCFF00] transition-colors cursor-pointer"
+                    className="p-2 rounded-xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#48436E] dark:text-[#B8B8C6] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] hover:text-[#6C5CE7] dark:hover:text-[#CCFF00] transition-colors cursor-pointer"
                     title="Save to Zotero / Copy BibTeX citation"
                   >
                     <Bookmark className="w-3.5 h-3.5" />
@@ -271,7 +271,7 @@ export const DigitalArchiveHub: React.FC<DigitalArchiveHubProps> = ({
 
                   <button
                     onClick={() => setSelectedBook(item)}
-                    className="px-3.5 py-1.5 bg-[#6C5CE7] hover:bg-[#5B4BC4] dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] text-white dark:text-[#09090B] border-2 border-[#4737C9] dark:border-[#99BF00] rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+                    className="px-3.5 py-1.5 bg-[#6C5CE7] hover:bg-[#5B4BC4] dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] text-white dark:text-[#0B0B10] border border-[#4737C9] dark:border-[#99BF00] rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
                   >
                     <span>Read &amp; Solve (+XP)</span>
                     <ChevronRight className="w-3 h-3" />
@@ -286,12 +286,12 @@ export const DigitalArchiveHub: React.FC<DigitalArchiveHubProps> = ({
       {/* Interactive In-Chapter Modal & Practice Solver */}
       {selectedBook && (
         <div className="fixed inset-0 z-50 bg-[#16132A] dark:bg-[#050507] flex items-center justify-center p-4 animate-in fade-in duration-200">
-          <div className="bg-[#FFFFFF] dark:bg-[#111114] rounded-2xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] w-full max-w-3xl max-h-[90vh] overflow-y-auto shadow-[0_6px_0_#C4B9EE] dark:shadow-[0_6px_0_#252530] p-6 space-y-6">
+          <div className="bg-[#FFFFFF] dark:bg-[#141419] rounded-2xl border border-[#E4E2F2] dark:border-[#2A2A36] w-full max-w-3xl max-h-[90vh] overflow-y-auto elev-3 p-6 space-y-6">
             {/* Modal Header */}
-            <div className="flex items-start justify-between gap-4 border-b-2 border-[#ECE8FF] dark:border-[#2C2C38] pb-4">
+            <div className="flex items-start justify-between gap-4 border-b-2 border-[#EDEDF8] dark:border-[#2A2A36] pb-4">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-bold font-mono px-2 py-0.5 rounded-md bg-[#ECE8FF] dark:bg-[#1E1E26] border border-[#C8BFEB] dark:border-[#2C2C38] text-[#4737C9] dark:text-[#CCFF00] uppercase">
+                  <span className="text-[10px] font-bold font-mono px-2 py-0.5 rounded-md bg-[#EDEDF8] dark:bg-[#22222B] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#4737C9] dark:text-[#CCFF00] uppercase">
                     {selectedBook.subjectId} • {selectedBook.level}
                   </span>
                   <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
@@ -330,7 +330,7 @@ export const DigitalArchiveHub: React.FC<DigitalArchiveHubProps> = ({
                 <span>Chapter Conceptual Framework</span>
               </div>
 
-              <div className="p-4 bg-slate-50 dark:bg-[#0E0E12] rounded-xl border border-[#C8BFEB] dark:border-[#2C2C38] text-xs text-slate-700 dark:text-slate-300 space-y-2 whitespace-pre-line leading-relaxed">
+              <div className="p-4 bg-slate-50 dark:bg-[#101017] rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36] text-xs text-slate-700 dark:text-slate-300 space-y-2 whitespace-pre-line leading-relaxed">
                 <FormattedMathText text={selectedBook.chapterSummaryMarkdown} />
               </div>
 
@@ -343,7 +343,7 @@ export const DigitalArchiveHub: React.FC<DigitalArchiveHubProps> = ({
                   {selectedBook.coreTheorems.map((theorem, idx) => (
                     <div
                       key={idx}
-                      className="p-3.5 bg-[#ECE8FF] dark:bg-[#1E193A] rounded-xl border border-[#8C7DF2] dark:border-[#5547B8] space-y-2"
+                      className="p-3.5 bg-[#EDEDF8] dark:bg-[#1E193A] rounded-xl border border-[#8C7DF2] dark:border-[#5547B8] space-y-2"
                     >
                       <div className="flex items-center gap-2">
                         <GraduationCap className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />

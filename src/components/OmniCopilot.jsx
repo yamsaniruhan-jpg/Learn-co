@@ -260,7 +260,7 @@ export default function OmniCopilot() {
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        className="fixed bottom-20 md:bottom-6 right-4 md:right-6 min-w-[56px] min-h-[56px] w-14 h-14 bg-[#6C5CE7] hover:bg-[#5B4BC4] dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] text-white dark:text-[#09090B] border-2 border-[#4737C9] dark:border-[#99BF00] rounded-2xl shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028] flex items-center justify-center z-40 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#6C5CE7] dark:focus-visible:ring-[#CCFF00]"
+        className="fixed bottom-20 md:bottom-6 right-4 md:right-6 min-w-[56px] min-h-[56px] w-14 h-14 bg-[#6C5CE7] hover:bg-[#5B4BC4] dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] text-white dark:text-[#0B0B10] border border-[#4737C9] dark:border-[#99BF00] rounded-2xl elev-1 flex items-center justify-center z-40 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#6C5CE7] dark:focus-visible:ring-[#CCFF00]"
         aria-label="Open Omni Copilot"
         title="Ask a doubt"
       >
@@ -270,16 +270,16 @@ export default function OmniCopilot() {
   }
 
   return (
-    <div className="fixed bottom-20 md:bottom-6 right-4 md:right-6 w-[calc(100vw-2rem)] sm:w-[26rem] h-[540px] sm:h-[620px] bg-[#FFFFFF] dark:bg-[#111114] rounded-2xl shadow-[0_6px_0_#C4B9EE] dark:shadow-[0_6px_0_#252530] flex flex-col z-50 border-2 border-[#C8BFEB] dark:border-[#2C2C38] overflow-hidden">
+    <div className="fixed bottom-20 md:bottom-6 right-4 md:right-6 w-[calc(100vw-2rem)] sm:w-[26rem] h-[540px] sm:h-[620px] bg-[#FFFFFF] dark:bg-[#141419] rounded-2xl elev-3 flex flex-col z-50 border border-[#E4E2F2] dark:border-[#2A2A36] overflow-hidden">
       {/* Header */}
-      <div className="bg-[#6C5CE7] dark:bg-[#18181F] text-white border-b-2 border-[#4737C9] dark:border-[#2C2C38] p-3.5 flex justify-between items-center">
+      <div className="bg-[#6C5CE7] dark:bg-[#1B1B22] text-white border-b-2 border-[#4737C9] dark:border-[#2A2A36] p-3.5 flex justify-between items-center">
         <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl bg-[#312A60] dark:bg-[#1E1E26] border-2 border-[#4737C9] dark:border-[#2C2C38] text-white dark:text-[#CCFF00] flex items-center justify-center">
+          <div className="w-9 h-9 rounded-xl bg-[#312A60] dark:bg-[#22222B] border border-[#4737C9] dark:border-[#2A2A36] text-white dark:text-[#CCFF00] flex items-center justify-center">
             <Sparkles className="w-5 h-5" />
           </div>
           <div>
             <h3 className="font-extrabold text-sm leading-tight text-white">Omni Copilot</h3>
-            <p className="text-[11px] font-semibold text-[#ECE8FF] dark:text-[#B8B8C6] tabular-nums">
+            <p className="text-[11px] font-semibold text-[#EDEDF8] dark:text-[#B8B8C6] tabular-nums">
               1-line answer · steps · {photoRemaining}/{DAILY_COPILOT_PHOTO_LIMIT} photos today
             </p>
           </div>
@@ -287,7 +287,7 @@ export default function OmniCopilot() {
         <button
           type="button"
           onClick={() => setIsOpen(false)}
-          className="min-w-[44px] min-h-[44px] rounded-xl bg-[#312A60] dark:bg-[#111114] hover:bg-[#5645D4] dark:hover:bg-[#1E1E26] border-2 border-[#4737C9] dark:border-[#2C2C38] flex items-center justify-center transition-colors cursor-pointer"
+          className="min-w-[44px] min-h-[44px] rounded-xl bg-[#312A60] dark:bg-[#141419] hover:bg-[#5645D4] dark:hover:bg-[#22222B] border border-[#4737C9] dark:border-[#2A2A36] flex items-center justify-center transition-colors cursor-pointer"
           aria-label="Close AI Copilot"
         >
           <X className="w-4 h-4" />
@@ -295,7 +295,7 @@ export default function OmniCopilot() {
       </div>
 
       {/* Mode & Hint-First Row */}
-      <div className="flex items-center justify-between gap-2 px-2.5 py-2 bg-[#F7F5FF] dark:bg-[#18181F] border-b-2 border-[#C8BFEB] dark:border-[#2C2C38]">
+      <div className="flex items-center justify-between gap-2 px-2.5 py-2 bg-[#F0F0F9] dark:bg-[#1B1B22] border-b-2 border-[#E4E2F2] dark:border-[#2A2A36]">
         <div className="flex gap-1 overflow-x-auto">
           {MODES.map((m) => {
             const ModeIcon = m.Icon;
@@ -304,10 +304,10 @@ export default function OmniCopilot() {
                 key={m.id}
                 type="button"
                 onClick={() => setMode(m.id)}
-                className={`min-h-[36px] px-2.5 py-1 rounded-lg text-xs whitespace-nowrap flex items-center gap-1 transition-colors cursor-pointer border-2 ${
+                className={`min-h-[36px] px-2.5 py-1 rounded-lg text-xs whitespace-nowrap flex items-center gap-1 transition-colors cursor-pointer border ${
                   mode === m.id
-                    ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B] border-[#4737C9] dark:border-[#99BF00] font-extrabold'
-                    : 'bg-transparent border-transparent text-[#48436E] dark:text-[#B8B8C6] hover:bg-[#FFFFFF] dark:hover:bg-[#1E1E26] hover:border-[#C8BFEB] dark:hover:border-[#2C2C38] font-bold'
+                    ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] border-[#4737C9] dark:border-[#99BF00] font-extrabold'
+                    : 'bg-transparent border-transparent text-[#48436E] dark:text-[#B8B8C6] hover:bg-[#FFFFFF] dark:hover:bg-[#22222B] hover:border-[#E4E2F2] dark:hover:border-[#2A2A36] font-bold'
                 }`}
               >
                 <ModeIcon className="w-3.5 h-3.5" />
@@ -320,10 +320,10 @@ export default function OmniCopilot() {
           type="button"
           aria-pressed={hintFirst}
           onClick={() => setHintFirst((prev) => !prev)}
-          className={`min-h-[36px] px-2.5 py-1 rounded-lg text-[11px] font-extrabold flex items-center gap-1 shrink-0 cursor-pointer border-2 transition-colors ${
+          className={`min-h-[36px] px-2.5 py-1 rounded-lg text-[11px] font-extrabold flex items-center gap-1 shrink-0 cursor-pointer border transition-colors ${
             hintFirst
               ? 'bg-[#FFF0C7] dark:bg-[#2F2107] border-[#E6B84D] dark:border-[#996B15] text-amber-800 dark:text-amber-300'
-              : 'bg-[#FFFFFF] dark:bg-[#111114] border-[#C8BFEB] dark:border-[#2C2C38] text-[#48436E] dark:text-[#B8B8C6] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00]'
+              : 'bg-[#FFFFFF] dark:bg-[#141419] border-[#E4E2F2] dark:border-[#2A2A36] text-[#48436E] dark:text-[#B8B8C6] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00]'
           }`}
         >
           <Lightbulb className="w-3.5 h-3.5" />
@@ -332,10 +332,10 @@ export default function OmniCopilot() {
       </div>
 
       {/* Messages */}
-      <div className="flex-1 overflow-y-auto p-3.5 space-y-3 bg-[#FFFFFF] dark:bg-[#09090B]">
+      <div className="flex-1 overflow-y-auto p-3.5 space-y-3 bg-[#FFFFFF] dark:bg-[#0B0B10]">
         {messages.length === 0 && (
           <div className="text-center text-[#48436E] dark:text-[#B8B8C6] mt-12 space-y-3 px-4">
-            <div className="w-12 h-12 rounded-2xl bg-[#ECE8FF] dark:bg-[#18181F] text-[#6C5CE7] dark:text-[#CCFF00] flex items-center justify-center mx-auto border-2 border-[#C8BFEB] dark:border-[#2C2C38]">
+            <div className="w-12 h-12 rounded-2xl bg-[#EDEDF8] dark:bg-[#1B1B22] text-[#6C5CE7] dark:text-[#CCFF00] flex items-center justify-center mx-auto border border-[#E4E2F2] dark:border-[#2A2A36]">
               <Bot className="w-6 h-6" />
             </div>
             <p className="text-sm font-extrabold text-[#191536] dark:text-[#FFFFFF] tabular-nums">
@@ -349,19 +349,19 @@ export default function OmniCopilot() {
         {messages.map((msg, i) => (
           <div key={i} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
             <div
-              className={`max-w-[90%] rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm space-y-2 border-2 ${
+              className={`max-w-[90%] rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm space-y-2 border ${
                 msg.role === 'user'
                   ? 'bg-[#6C5CE7] text-white border-[#4737C9]'
                   : msg.role === 'error' || msg.role === 'unavailable'
                   ? 'bg-[#FFF0C7] dark:bg-[#2F2107] text-[#191536] dark:text-[#FFFFFF] border-[#E6B84D] dark:border-[#996B15]'
-                  : 'bg-[#F7F5FF] dark:bg-[#18181F] text-[#191536] dark:text-[#FFFFFF] border-[#C8BFEB] dark:border-[#2C2C38]'
+                  : 'bg-[#F0F0F9] dark:bg-[#1B1B22] text-[#191536] dark:text-[#FFFFFF] border-[#E4E2F2] dark:border-[#2A2A36]'
               }`}
             >
               {msg.imageDataUrl && (
                 <img
                   src={msg.imageDataUrl}
                   alt="Uploaded question"
-                  className="max-h-36 rounded-lg object-contain bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38]"
+                  className="max-h-36 rounded-lg object-contain bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36]"
                 />
               )}
 
@@ -383,7 +383,7 @@ export default function OmniCopilot() {
                       guestRetry: msg.model?.includes('guest-preview'),
                     })
                   }
-                  className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#6C5CE7] hover:bg-[#5B4BC4] dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] text-white dark:text-[#09090B] border-2 border-[#4737C9] dark:border-[#99BF00] text-xs font-extrabold cursor-pointer transition-colors"
+                  className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#6C5CE7] hover:bg-[#5B4BC4] dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] text-white dark:text-[#0B0B10] border border-[#4737C9] dark:border-[#99BF00] text-xs font-extrabold cursor-pointer transition-colors"
                 >
                   <Eye className="w-3.5 h-3.5" />
                   <span>Reveal full solution</span>
@@ -400,7 +400,7 @@ export default function OmniCopilot() {
                       hadImage: Boolean(msg.hadImage),
                     })
                   }
-                  className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#6C5CE7] hover:bg-[#5B4BC4] dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] text-white dark:text-[#09090B] border-2 border-[#4737C9] dark:border-[#99BF00] text-xs font-extrabold cursor-pointer transition-colors"
+                  className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#6C5CE7] hover:bg-[#5B4BC4] dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] text-white dark:text-[#0B0B10] border border-[#4737C9] dark:border-[#99BF00] text-xs font-extrabold cursor-pointer transition-colors"
                 >
                   <RefreshCw className="w-3.5 h-3.5" />
                   <span>{msg.isAuthError ? 'Retry in Guest Mode' : 'Retry'}</span>
@@ -415,7 +415,7 @@ export default function OmniCopilot() {
                   {msg.fallbackPracticeQuestions.slice(0, 2).map((q) => (
                     <div
                       key={q.id}
-                      className="p-2 rounded-lg bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-[11px]"
+                      className="p-2 rounded-lg bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] text-[11px]"
                     >
                       <FormattedMathText text={q.questionText} preferNormalText />
                     </div>
@@ -424,7 +424,7 @@ export default function OmniCopilot() {
               )}
 
               {msg.model && msg.role === 'assistant' && (
-                <p className="text-[10px] font-semibold text-[#48436E] dark:text-[#B8B8C6] pt-1.5 border-t-2 border-[#ECE8FF] dark:border-[#2C2C38]">
+                <p className="text-[10px] font-semibold text-[#48436E] dark:text-[#B8B8C6] pt-1.5 border-t-2 border-[#EDEDF8] dark:border-[#2A2A36]">
                   Model: {msg.model} · AI can be wrong
                 </p>
               )}
@@ -433,7 +433,7 @@ export default function OmniCopilot() {
         ))}
         {isLoading && (
           <div className="flex justify-start">
-            <div className="bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] rounded-2xl px-3.5 py-2.5 text-xs font-bold text-[#48436E] dark:text-[#B8B8C6]">
+            <div className="bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] rounded-2xl px-3.5 py-2.5 text-xs font-bold text-[#48436E] dark:text-[#B8B8C6]">
               Solving...
             </div>
           </div>
@@ -442,11 +442,11 @@ export default function OmniCopilot() {
       </div>
 
       {/* Input */}
-      <div className="p-3 border-t-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#FFFFFF] dark:bg-[#111114] space-y-2">
+      <div className="p-3 border-t-2 border-[#E4E2F2] dark:border-[#2A2A36] bg-[#FFFFFF] dark:bg-[#141419] space-y-2">
         {attachedImage && (
-          <div className="flex items-center justify-between gap-2 px-2 py-1 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38]">
+          <div className="flex items-center justify-between gap-2 px-2 py-1 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36]">
             <div className="flex items-center gap-2 min-w-0">
-              <img src={attachedImage.previewUrl} alt="Question preview" className="w-8 h-8 rounded object-cover border-2 border-[#C8BFEB] dark:border-[#2C2C38]" />
+              <img src={attachedImage.previewUrl} alt="Question preview" className="w-8 h-8 rounded object-cover border border-[#E4E2F2] dark:border-[#2A2A36]" />
               <span className="text-[11px] font-bold truncate text-[#191536] dark:text-[#FFFFFF]">{attachedImage.attachment.name || 'Question image'}</span>
             </div>
             <button
@@ -475,11 +475,11 @@ export default function OmniCopilot() {
             type="button"
             onClick={() => fileInputRef.current?.click()}
             title={`Upload photo (${photoRemaining} remaining today, limit ${DAILY_COPILOT_PHOTO_LIMIT}/day)`}
-            className="min-w-[44px] min-h-[44px] rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F7F5FF] dark:bg-[#18181F] text-[#48436E] dark:text-[#B8B8C6] hover:text-[#6C5CE7] dark:hover:text-[#CCFF00] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] flex items-center justify-center shrink-0 cursor-pointer relative transition-colors"
+            className="min-w-[44px] min-h-[44px] rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#F0F0F9] dark:bg-[#1B1B22] text-[#48436E] dark:text-[#B8B8C6] hover:text-[#6C5CE7] dark:hover:text-[#CCFF00] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] flex items-center justify-center shrink-0 cursor-pointer relative transition-colors"
             aria-label="Upload photo of a question"
           >
             <ImagePlus className="w-4 h-4" />
-            <span className="absolute -top-1.5 -right-1.5 bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B] border-2 border-[#FFFFFF] dark:border-[#111114] text-[9px] font-extrabold px-1.5 rounded-lg tabular-nums">
+            <span className="absolute -top-1.5 -right-1.5 bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] border border-[#FFFFFF] dark:border-[#141419] text-[9px] font-extrabold px-1.5 rounded-lg tabular-nums">
               {photoRemaining}
             </span>
           </button>
@@ -489,14 +489,14 @@ export default function OmniCopilot() {
             onKeyDown={handleKeyDown}
             placeholder={hintFirst ? 'Ask for a hint...' : 'Ask anything...'}
             rows={1}
-            className="flex-1 min-h-[44px] resize-none border-2 border-[#C8BFEB] dark:border-[#2C2C38] rounded-xl px-3 py-2.5 text-xs sm:text-sm font-medium bg-[#F7F5FF] dark:bg-[#18181F] text-[#191536] dark:text-[#FFFFFF] placeholder:text-[#5F5A88] dark:placeholder:text-[#9494A3] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
+            className="flex-1 min-h-[44px] resize-none border border-[#E4E2F2] dark:border-[#2A2A36] rounded-xl px-3 py-2.5 text-xs sm:text-sm font-medium bg-[#F0F0F9] dark:bg-[#1B1B22] text-[#191536] dark:text-[#FFFFFF] placeholder:text-[#5F5A88] dark:placeholder:text-[#9494A3] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
             maxLength={4000}
           />
           <button
             type="button"
             onClick={() => sendMessage()}
             disabled={(!input.trim() && !attachedImage) || isLoading}
-            className="min-w-[44px] min-h-[44px] rounded-xl bg-[#6C5CE7] hover:bg-[#5B4BC4] dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] text-white dark:text-[#09090B] border-2 border-[#4737C9] dark:border-[#99BF00] flex items-center justify-center disabled:bg-[#ECE8FF] dark:disabled:bg-[#18181F] disabled:text-[#5F5A88] dark:disabled:text-[#9494A3] disabled:border-[#C8BFEB] dark:disabled:border-[#2C2C38] disabled:cursor-not-allowed shrink-0 cursor-pointer transition-colors"
+            className="min-w-[44px] min-h-[44px] rounded-xl bg-[#6C5CE7] hover:bg-[#5B4BC4] dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] text-white dark:text-[#0B0B10] border border-[#4737C9] dark:border-[#99BF00] flex items-center justify-center disabled:bg-[#EDEDF8] dark:disabled:bg-[#1B1B22] disabled:text-[#5F5A88] dark:disabled:text-[#9494A3] disabled:border-[#E4E2F2] dark:disabled:border-[#2A2A36] disabled:cursor-not-allowed shrink-0 cursor-pointer transition-colors"
             aria-label="Send message"
           >
             <ArrowUp className="w-4 h-4" />

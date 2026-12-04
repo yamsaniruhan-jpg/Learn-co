@@ -24,7 +24,7 @@ export default function BrandStatement() {
           </p>
         </Reveal>
 
-        <div className="mt-14 grid gap-px overflow-hidden border-2 border-border bg-border text-left sm:grid-cols-3 shadow-[0_6px_0_#1D1D26]">
+        <div className="mt-14 grid gap-px overflow-hidden rounded-2xl border border-border bg-border text-left sm:grid-cols-3 elev-3">
           {NOTES.map((note, i) => (
             <Reveal key={note.title} delay={i * 0.07} className="bg-card">
               <div className="h-full p-6">

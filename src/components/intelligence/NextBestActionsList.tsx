@@ -105,7 +105,7 @@ export const NextBestActionsList: React.FC<NextBestActionsListProps> = ({
             <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
               <div className="space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="w-5 h-5 rounded-full bg-[#ECE8FF] text-indigo-600 dark:text-indigo-400 text-xs font-bold flex items-center justify-center">
+                  <span className="w-5 h-5 rounded-full bg-[#EDEDF8] text-indigo-600 dark:text-indigo-400 text-xs font-bold flex items-center justify-center">
                     {idx + 1}
                   </span>
                   <Badge variant={action.subjectId} size="sm">
@@ -137,7 +137,7 @@ export const NextBestActionsList: React.FC<NextBestActionsListProps> = ({
             </div>
 
             {/* Pedagogical Justification Box */}
-            <div className="bg-slate-50 dark:bg-[#0E0E12] p-2.5 rounded-xl border border-slate-100 dark:border-[#2C2C38] flex items-start gap-2">
+            <div className="bg-slate-50 dark:bg-[#101017] p-2.5 rounded-xl border border-slate-100 dark:border-[#2A2A36] flex items-start gap-2">
               <HelpCircle className="w-4 h-4 text-indigo-500 shrink-0 mt-0.5" />
               <div className="text-[11px] text-slate-600 dark:text-slate-300">
                 <span className="font-semibold text-slate-900 dark:text-slate-100">Pedagogical Rationale: </span>

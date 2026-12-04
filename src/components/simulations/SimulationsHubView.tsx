@@ -77,8 +77,8 @@ const SIMULATION_CATALOG: Array<{
     title: 'Calculus 3D Lab',
     subtitle: 'Tangent Plane & Gradient ∇f',
     tag: '3D WebGL',
-    activeClass: 'bg-[#6C5CE7] text-white border-[#4737C9] dark:bg-[#CCFF00] dark:text-[#09090B] dark:border-[#99BF00] shadow-[0_3px_0_#4737C9] dark:shadow-[0_3px_0_#99BF00]',
-    activeSubClass: 'text-[#EAE5FC] dark:text-[#232329]',
+    activeClass: 'bg-[#6C5CE7] text-white border-[#4737C9] dark:bg-[#CCFF00] dark:text-[#0B0B10] dark:border-[#99BF00] elev-1',
+    activeSubClass: 'text-[#ECECF6] dark:text-[#23232D]',
   },
   {
     id: 'optics',
@@ -86,7 +86,7 @@ const SIMULATION_CATALOG: Array<{
     title: 'Wave Optics Lab',
     subtitle: 'IPhO Thin-Film & Double-Slit',
     tag: 'IPhO Optics',
-    activeClass: 'bg-sky-600 text-white border-sky-800 shadow-[0_3px_0_#075985]',
+    activeClass: 'bg-sky-600 text-white border-sky-800 elev-1',
     activeSubClass: 'text-sky-100',
   },
   {
@@ -95,7 +95,7 @@ const SIMULATION_CATALOG: Array<{
     title: 'Harmonic Phase Lab',
     subtitle: 'Pendulum & (θ, ω) Orbits',
     tag: 'Dynamics',
-    activeClass: 'bg-amber-600 text-white border-amber-800 shadow-[0_3px_0_#92400E]',
+    activeClass: 'bg-amber-600 text-white border-amber-800 elev-1',
     activeSubClass: 'text-amber-100',
   },
   {
@@ -104,7 +104,7 @@ const SIMULATION_CATALOG: Array<{
     title: 'Quantum Well Lab',
     subtitle: 'Wavefunction ψₙ(x) & |ψ|²',
     tag: 'Quantum',
-    activeClass: 'bg-cyan-600 text-white border-cyan-800 shadow-[0_3px_0_#155E75]',
+    activeClass: 'bg-cyan-600 text-white border-cyan-800 elev-1',
     activeSubClass: 'text-cyan-100',
   },
   {
@@ -113,7 +113,7 @@ const SIMULATION_CATALOG: Array<{
     title: 'Van ’t Hoff & Nernst',
     subtitle: 'IChO Equilibrium & Galvanic Cell',
     tag: 'IChO Electro',
-    activeClass: 'bg-amber-700 text-white border-amber-900 shadow-[0_3px_0_#78350F]',
+    activeClass: 'bg-amber-700 text-white border-amber-900 elev-1',
     activeSubClass: 'text-amber-100',
   },
   {
@@ -122,7 +122,7 @@ const SIMULATION_CATALOG: Array<{
     title: 'SN2 Stereochemistry',
     subtitle: 'Walden Umbrella Inversion',
     tag: 'Stereo Lab',
-    activeClass: 'bg-rose-600 text-white border-rose-800 shadow-[0_3px_0_#9F1239]',
+    activeClass: 'bg-rose-600 text-white border-rose-800 elev-1',
     activeSubClass: 'text-rose-100',
   },
   {
@@ -131,7 +131,7 @@ const SIMULATION_CATALOG: Array<{
     title: 'Graph & Segment Tree',
     subtitle: 'ICT Dijkstra/BFS & O(log N) RMQ',
     tag: 'ICT Coding',
-    activeClass: 'bg-emerald-600 text-white border-emerald-800 shadow-[0_3px_0_#065F46]',
+    activeClass: 'bg-emerald-600 text-white border-emerald-800 elev-1',
     activeSubClass: 'text-emerald-100',
   },
   {
@@ -140,7 +140,7 @@ const SIMULATION_CATALOG: Array<{
     title: 'Loss Landscape',
     subtitle: 'Gradient Descent & Momentum',
     tag: 'Optimizer',
-    activeClass: 'bg-purple-600 text-white border-purple-800 shadow-[0_3px_0_#6B21A8]',
+    activeClass: 'bg-purple-600 text-white border-purple-800 elev-1',
     activeSubClass: 'text-purple-100',
   },
   {
@@ -149,7 +149,7 @@ const SIMULATION_CATALOG: Array<{
     title: 'Bayes & ROC Threshold',
     subtitle: 'Beta Posterior & Confusion Matrix',
     tag: 'Stats & ML',
-    activeClass: 'bg-teal-600 text-white border-teal-800 shadow-[0_3px_0_#115E59]',
+    activeClass: 'bg-teal-600 text-white border-teal-800 elev-1',
     activeSubClass: 'text-teal-100',
   },
   {
@@ -158,7 +158,7 @@ const SIMULATION_CATALOG: Array<{
     title: 'Enzyme Kinetics Lab',
     subtitle: 'IBHO/IJSO Michaelis-Menten',
     tag: 'IBHO Bio',
-    activeClass: 'bg-rose-700 text-white border-rose-900 shadow-[0_3px_0_#881337]',
+    activeClass: 'bg-rose-700 text-white border-rose-900 elev-1',
     activeSubClass: 'text-rose-100',
   },
   {
@@ -167,7 +167,7 @@ const SIMULATION_CATALOG: Array<{
     title: 'Scansion & Rhetoric',
     subtitle: 'Syllable Meter & Clause Balance',
     tag: 'Prosody Lab',
-    activeClass: 'bg-violet-600 text-white border-violet-800 shadow-[0_3px_0_#5B21B6]',
+    activeClass: 'bg-violet-600 text-white border-violet-800 elev-1',
     activeSubClass: 'text-violet-100',
   },
   {
@@ -176,7 +176,7 @@ const SIMULATION_CATALOG: Array<{
     title: '3D Beaker & Kinetics',
     subtitle: '35 Reagents & Arrhenius Collisions',
     tag: '3D WebGL',
-    activeClass: 'bg-emerald-600 text-white border-emerald-800 shadow-[0_3px_0_#065F46]',
+    activeClass: 'bg-emerald-600 text-white border-emerald-800 elev-1',
     activeSubClass: 'text-emerald-100',
   },
   {
@@ -185,7 +185,7 @@ const SIMULATION_CATALOG: Array<{
     title: '3D Trajectory & Vectors',
     subtitle: '24m Calibration & A×B Sandbox',
     tag: '3D WebGL',
-    activeClass: 'bg-sky-600 text-white border-sky-800 shadow-[0_3px_0_#075985]',
+    activeClass: 'bg-sky-600 text-white border-sky-800 elev-1',
     activeSubClass: 'text-sky-100',
   },
 ];
@@ -488,7 +488,7 @@ export const SimulationsHubView: React.FC<SimulationsHubViewProps> = ({ onNaviga
   return (
     <div className="max-w-7xl mx-auto space-y-6 animate-in fade-in duration-200 pb-12">
       {/* Header Banner */}
-      <div className="relative overflow-hidden rounded-2xl bg-[#191536] dark:bg-[#111114] text-white p-6 sm:p-8 lg:p-10 shadow-[0_6px_0_#4B3CC4] dark:shadow-[0_6px_0_#252530] border-2 border-[#6C5CE7] dark:border-[#2C2C38]">
+      <div className="relative overflow-hidden rounded-2xl bg-[#191536] dark:bg-[#141419] text-white p-6 sm:p-8 lg:p-10 elev-3 border border-[#6C5CE7] dark:border-[#2A2A36]">
         <div className="relative z-15 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
             <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#CCFF00] dark:text-[#CCFF00]">
@@ -508,7 +508,7 @@ export const SimulationsHubView: React.FC<SimulationsHubViewProps> = ({ onNaviga
               variant="outline"
               size="md"
               onClick={() => onNavigateToTab('practice')}
-              className="min-h-[44px] border-2 border-[#8C7DF2] dark:border-[#2C2C38] bg-[#25204D] dark:bg-[#18181F] text-white hover:bg-[#362E69] dark:hover:bg-[#1E1E26]"
+              className="min-h-[44px] border border-[#8C7DF2] dark:border-[#2A2A36] bg-[#25204D] dark:bg-[#1B1B22] text-white hover:bg-[#362E69] dark:hover:bg-[#22222B]"
             >
               Practice Arena
             </Button>
@@ -549,10 +549,10 @@ export const SimulationsHubView: React.FC<SimulationsHubViewProps> = ({ onNaviga
                 }
               }
             }}
-            className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-bold border-2 transition-colors cursor-pointer ${
+            className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
               subjectFilter === f.id
-                ? 'bg-[#6C5CE7] text-white border-[#4737C9] dark:bg-[#CCFF00] dark:text-[#09090B] dark:border-[#99BF00] shadow-[0_2px_0_#4737C9] dark:shadow-[0_2px_0_#99BF00]'
-                : 'bg-[#FFFFFF] dark:bg-[#111114] text-[#48436E] dark:text-[#B8B8C6] border-[#C8BFEB] dark:border-[#2C2C38] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00]'
+                ? 'bg-[#6C5CE7] text-white border-[#4737C9] dark:bg-[#CCFF00] dark:text-[#0B0B10] dark:border-[#99BF00] elev-1'
+                : 'bg-[#FFFFFF] dark:bg-[#141419] text-[#48436E] dark:text-[#B8B8C6] border-[#E4E2F2] dark:border-[#2A2A36] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00]'
             }`}
           >
             {f.label}
@@ -569,17 +569,17 @@ export const SimulationsHubView: React.FC<SimulationsHubViewProps> = ({ onNaviga
               key={sim.id}
               type="button"
               onClick={() => setSelectedSim(sim.id)}
-              className={`min-h-[88px] p-3.5 rounded-2xl border-2 text-left transition-all cursor-pointer flex flex-col justify-between ${
+              className={`min-h-[88px] p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
                 isActive
                   ? sim.activeClass
-                  : 'bg-[#FFFFFF] dark:bg-[#111114] border-[#C8BFEB] dark:border-[#2C2C38] text-[#191536] dark:text-[#FFFFFF] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028]'
+                  : 'bg-[#FFFFFF] dark:bg-[#141419] border-[#E4E2F2] dark:border-[#2A2A36] text-[#191536] dark:text-[#FFFFFF] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] elev-1'
               }`}
             >
               <div className="flex items-center justify-between gap-2 mb-2">
                 <span className={`text-[10px] font-bold uppercase tracking-wide ${isActive ? sim.activeSubClass : 'text-[#48436E] dark:text-[#9494A3]'}`}>
                   {sim.subject.replace('_', ' ')}
                 </span>
-                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-lg border whitespace-nowrap ${isActive ? 'bg-[#191536] text-white border-[#191536]' : 'bg-[#F7F5FF] dark:bg-[#18181F] text-[#48436E] dark:text-[#B8B8C6] border-[#C8BFEB] dark:border-[#2C2C38]'}`}>
+                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-lg border whitespace-nowrap ${isActive ? 'bg-[#191536] text-white border-[#191536]' : 'bg-[#F0F0F9] dark:bg-[#1B1B22] text-[#48436E] dark:text-[#B8B8C6] border-[#E4E2F2] dark:border-[#2A2A36]'}`}>
                   {sim.tag}
                 </span>
               </div>
@@ -595,11 +595,11 @@ export const SimulationsHubView: React.FC<SimulationsHubViewProps> = ({ onNaviga
       </div>
 
       {/* Active Simulation Container */}
-      <div className="p-4 sm:p-6 lg:p-8 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] shadow-[0_4px_0_#DDD6FE] dark:shadow-[0_4px_0_#202028] space-y-6">
+      <div className="p-4 sm:p-6 lg:p-8 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] elev-2 space-y-6">
         {/* SIMULATION 1: CALCULUS 3D LAB */}
         {selectedSim === 'calculus' && (
           <div className="space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b-2 border-[#ECE8FF] dark:border-[#2C2C38]">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b-2 border-[#EDEDF8] dark:border-[#2A2A36]">
               <div>
                 <span className="text-[10px] font-black uppercase tracking-wider text-[#6C5CE7] dark:text-[#CCFF00]">
                   Calculus 3D Spatial Virtual Lab
@@ -613,13 +613,13 @@ export const SimulationsHubView: React.FC<SimulationsHubViewProps> = ({ onNaviga
               </div>
 
               {/* Mode Toggle */}
-              <div className="flex items-center gap-1.5 p-1 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] self-start sm:self-auto">
+              <div className="flex items-center gap-1.5 p-1 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] self-start sm:self-auto">
                 <button
                   type="button"
                   onClick={() => setCalculusMode('3d_spatial')}
                   className={`min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                     calculusMode === '3d_spatial'
-                      ? 'bg-[#6C5CE7] text-white dark:bg-[#CCFF00] dark:text-[#09090B]'
+                      ? 'bg-[#6C5CE7] text-white dark:bg-[#CCFF00] dark:text-[#0B0B10]'
                       : 'text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#FFFFFF]'
                   }`}
                 >
@@ -630,7 +630,7 @@ export const SimulationsHubView: React.FC<SimulationsHubViewProps> = ({ onNaviga
                   onClick={() => setCalculusMode('analytical_slice')}
                   className={`min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                     calculusMode === 'analytical_slice'
-                      ? 'bg-[#6C5CE7] text-white dark:bg-[#CCFF00] dark:text-[#09090B]'
+                      ? 'bg-[#6C5CE7] text-white dark:bg-[#CCFF00] dark:text-[#0B0B10]'
                       : 'text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#FFFFFF]'
                   }`}
                 >
@@ -644,9 +644,9 @@ export const SimulationsHubView: React.FC<SimulationsHubViewProps> = ({ onNaviga
                 <Calculus3DLab />
               </Suspense>
             ) : (
-              <div className="relative aspect-[16/9] w-full rounded-2xl bg-[#09090B] border-2 border-[#2C2C38] overflow-hidden p-6 flex flex-col justify-between text-white shadow-[0_3px_0_#202028]">
+              <div className="relative aspect-[16/9] w-full rounded-2xl bg-[#0B0B10] border border-[#2A2A36] overflow-hidden p-6 flex flex-col justify-between text-white elev-1">
                 <div className="z-10 flex items-center justify-between text-xs font-mono text-indigo-300">
-                  <span className="bg-[#1E193A] text-[#E0DBFF] px-3 py-1 rounded-lg border-2 border-[#5547B8] font-bold">
+                  <span className="bg-[#1E193A] text-[#E0DBFF] px-3 py-1 rounded-lg border border-[#5547B8] font-bold">
                     Analytical Coordinate Slice
                   </span>
                   <span>f(x) = x², df/dx = 2x</span>
@@ -654,7 +654,7 @@ export const SimulationsHubView: React.FC<SimulationsHubViewProps> = ({ onNaviga
 
                 <div className="my-auto z-10 grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
                   <div className="space-y-4">
-                    <div className="p-4 rounded-xl bg-[#111114] border-2 border-[#2C2C38] space-y-2 tabular-nums">
+                    <div className="p-4 rounded-xl bg-[#141419] border border-[#2A2A36] space-y-2 tabular-nums">
                       <div className="text-xs font-bold text-[#9494A3] uppercase">Live Analytical State</div>
                       <div className="flex justify-between text-xs font-mono">
                         <span>Position x:</span>
@@ -682,15 +682,15 @@ export const SimulationsHubView: React.FC<SimulationsHubViewProps> = ({ onNaviga
                         step="0.1"
                         value={calcX}
                         onChange={(e) => setCalcX(parseFloat(e.target.value))}
-                        className="w-full h-2 bg-[#2C2C38] rounded-lg appearance-none cursor-pointer accent-[#6C5CE7]"
+                        className="w-full h-2 bg-[#2A2A36] rounded-lg appearance-none cursor-pointer accent-[#6C5CE7]"
                       />
                     </div>
                   </div>
 
-                  <div className="relative h-48 rounded-xl bg-[#111114] border-2 border-[#5547B8] flex items-center justify-center p-4">
+                  <div className="relative h-48 rounded-xl bg-[#141419] border border-[#5547B8] flex items-center justify-center p-4">
                     <div className="w-full h-full relative flex items-center justify-center">
-                      <div className="absolute inset-x-0 bottom-4 h-px bg-[#2C2C38]" />
-                      <div className="absolute inset-y-4 left-1/2 w-px bg-[#2C2C38]" />
+                      <div className="absolute inset-x-0 bottom-4 h-px bg-[#2A2A36]" />
+                      <div className="absolute inset-y-4 left-1/2 w-px bg-[#2A2A36]" />
                       <svg className="absolute inset-0 w-full h-full overflow-visible" viewBox="0 0 200 100">
                         <path d="M 20 80 Q 100 10 180 80" fill="none" stroke="#6366f1" strokeWidth="3" />
                         <circle
@@ -711,7 +711,7 @@ export const SimulationsHubView: React.FC<SimulationsHubViewProps> = ({ onNaviga
         {/* SIMULATION 2: AI OPTIMIZER & GRADIENT DESCENT */}
         {selectedSim === 'gradient' && (
           <div className="space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b-2 border-[#ECE8FF] dark:border-[#2C2C38]">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b-2 border-[#EDEDF8] dark:border-[#2A2A36]">
               <div>
                 <span className="text-[10px] font-black uppercase tracking-wider text-purple-700 dark:text-purple-400">
                   AI & Machine Learning Loss Landscape
@@ -725,7 +725,7 @@ export const SimulationsHubView: React.FC<SimulationsHubViewProps> = ({ onNaviga
               </div>
 
               {/* Surface Preset */}
-              <div className="flex items-center gap-1.5 p-1 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] self-start sm:self-auto">
+              <div className="flex items-center gap-1.5 p-1 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] self-start sm:self-auto">
                 {(['quadratic', 'saddle', 'rosenbrock'] as const).map((type) => (
                   <button
                     key={type}
@@ -748,7 +748,7 @@ export const SimulationsHubView: React.FC<SimulationsHubViewProps> = ({ onNaviga
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               {/* Controls Column */}
               <div className="space-y-4">
-                <div className="p-4 rounded-2xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-3">
+                <div className="p-4 rounded-2xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-[#191536] dark:text-[#FFFFFF]">
                       Learning Rate (α)
@@ -764,14 +764,14 @@ export const SimulationsHubView: React.FC<SimulationsHubViewProps> = ({ onNaviga
                     step="0.01"
                     value={gdRate}
                     onChange={(e) => setGdRate(parseFloat(e.target.value))}
-                    className="w-full h-2 bg-[#ECE8FF] dark:bg-[#2C2C38] rounded-lg appearance-none cursor-pointer accent-purple-600"
+                    className="w-full h-2 bg-[#EDEDF8] dark:bg-[#2A2A36] rounded-lg appearance-none cursor-pointer accent-purple-600"
                   />
                   <p className="text-[11px] text-[#48436E] dark:text-[#B8B8C6]">
                     {gdRate > 0.45 ? '⚠️ High α: Risk of overshoot & oscillating divergence!' : 'Stable step size ensures monotonic loss minimization.'}
                   </p>
                 </div>
 
-                <div className="p-4 rounded-2xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-3">
+                <div className="p-4 rounded-2xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-[#191536] dark:text-[#FFFFFF]">
                       Momentum Factor (β)
@@ -787,7 +787,7 @@ export const SimulationsHubView: React.FC<SimulationsHubViewProps> = ({ onNaviga
                     step="0.05"
                     value={gdMomentum}
                     onChange={(e) => setGdMomentum(parseFloat(e.target.value))}
-                    className="w-full h-2 bg-[#ECE8FF] dark:bg-[#2C2C38] rounded-lg appearance-none cursor-pointer accent-[#6C5CE7]"
+                    className="w-full h-2 bg-[#EDEDF8] dark:bg-[#2A2A36] rounded-lg appearance-none cursor-pointer accent-[#6C5CE7]"
                   />
                   <p className="text-[11px] text-[#48436E] dark:text-[#B8B8C6]">
                     Accumulates velocity vector to accelerate through shallow plateaus and ravines.
@@ -827,7 +827,7 @@ export const SimulationsHubView: React.FC<SimulationsHubViewProps> = ({ onNaviga
                 </div>
 
                 {/* State Readout */}
-                <div className="p-3.5 rounded-xl bg-[#ECE8FF] dark:bg-[#1E193A] border-2 border-[#8C7DF2] dark:border-[#5547B8] text-xs font-mono space-y-1.5 tabular-nums">
+                <div className="p-3.5 rounded-xl bg-[#EDEDF8] dark:bg-[#1E193A] border border-[#8C7DF2] dark:border-[#5547B8] text-xs font-mono space-y-1.5 tabular-nums">
                   <div className="flex justify-between">
                     <span className="text-[#48436E] dark:text-[#B8B8C6]">Iteration:</span>
                     <span className="font-bold text-purple-800 dark:text-purple-300">Epoch {gdEpoch}</span>
@@ -848,7 +848,7 @@ export const SimulationsHubView: React.FC<SimulationsHubViewProps> = ({ onNaviga
               </div>
 
               {/* 2D Contour Landscape Visualization */}
-              <div className="lg:col-span-2 relative min-h-[300px] rounded-2xl bg-[#09090B] border-2 border-[#2C2C38] p-4 flex flex-col justify-between overflow-hidden shadow-[0_3px_0_#202028] text-white">
+              <div className="lg:col-span-2 relative min-h-[300px] rounded-2xl bg-[#0B0B10] border border-[#2A2A36] p-4 flex flex-col justify-between overflow-hidden elev-1 text-white">
                 <div className="flex items-center justify-between text-xs font-mono text-purple-300 tabular-nums">
                   <span>Parameter Space Contour Map: L(w, b)</span>
                   <span>Target Minimum: (0.00, 0.00)</span>
@@ -907,7 +907,7 @@ export const SimulationsHubView: React.FC<SimulationsHubViewProps> = ({ onNaviga
                   </svg>
                 </div>
 
-                <div className="flex items-center justify-between text-[11px] text-[#9494A3] border-t border-[#2C2C38] pt-2 tabular-nums">
+                <div className="flex items-center justify-between text-[11px] text-[#9494A3] border-t border-[#2A2A36] pt-2 tabular-nums">
                   <span>Optimizer Path: {gdHistory.length} Recorded Steps</span>
                   <span className="text-purple-400 font-bold">
                     {Math.abs(gdHistory[gdHistory.length - 1].loss) < 0.05
@@ -923,7 +923,7 @@ export const SimulationsHubView: React.FC<SimulationsHubViewProps> = ({ onNaviga
         {/* SIMULATION 3: CHEMISTRY SN2 STEREOCHEMICAL LAB */}
         {selectedSim === 'chemistry' && (
           <div className="space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b-2 border-[#ECE8FF] dark:border-[#2C2C38]">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b-2 border-[#EDEDF8] dark:border-[#2A2A36]">
               <div>
                 <span className="text-[10px] font-black uppercase tracking-wider text-rose-700 dark:text-rose-400">
                   Organic Chemistry Reaction Dynamics
@@ -937,7 +937,7 @@ export const SimulationsHubView: React.FC<SimulationsHubViewProps> = ({ onNaviga
               </div>
 
               {/* Substrate Selector */}
-              <div className="flex items-center gap-1.5 p-1 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] self-start sm:self-auto">
+              <div className="flex items-center gap-1.5 p-1 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] self-start sm:self-auto">
                 {(['methyl', 'primary', 'secondary', 'tertiary'] as const).map((sub) => (
                   <button
                     key={sub}
@@ -956,7 +956,7 @@ export const SimulationsHubView: React.FC<SimulationsHubViewProps> = ({ onNaviga
 
             {/* Warning if tertiary */}
             {getSubstrateRate(substrateHindrance).warning && (
-              <div className="p-3.5 rounded-2xl bg-[#FFF0C7] dark:bg-[#2F2107] border-2 border-[#E6B84D] dark:border-[#996B15] text-xs text-amber-900 dark:text-amber-300 font-medium flex items-center gap-2">
+              <div className="p-3.5 rounded-2xl bg-[#FFF0C7] dark:bg-[#2F2107] border border-[#E6B84D] dark:border-[#996B15] text-xs text-amber-900 dark:text-amber-300 font-medium flex items-center gap-2">
                 <Info className="w-4 h-4 shrink-0 text-amber-700 dark:text-amber-400" />
                 <span>{getSubstrateRate(substrateHindrance).warning}</span>
               </div>
@@ -965,7 +965,7 @@ export const SimulationsHubView: React.FC<SimulationsHubViewProps> = ({ onNaviga
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               {/* Chemical Reactants Panel */}
               <div className="space-y-4">
-                <div className="p-4 rounded-2xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-3">
+                <div className="p-4 rounded-2xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-3">
                   <span className="text-xs font-bold text-[#191536] dark:text-[#FFFFFF] block">
                     1. Incoming Nucleophile (Nu⁻)
                   </span>
@@ -974,10 +974,10 @@ export const SimulationsHubView: React.FC<SimulationsHubViewProps> = ({ onNaviga
                       <button
                         key={nu}
                         onClick={() => setNucleophile(nu)}
-                        className={`min-h-[44px] p-2 rounded-xl text-xs font-bold border-2 transition-all cursor-pointer ${
+                        className={`min-h-[44px] p-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
                           nucleophile === nu
                             ? 'bg-rose-600 text-white border-rose-800'
-                            : 'bg-[#FFFFFF] dark:bg-[#111114] text-[#191536] dark:text-[#FFFFFF] border-[#C8BFEB] dark:border-[#2C2C38]'
+                            : 'bg-[#FFFFFF] dark:bg-[#141419] text-[#191536] dark:text-[#FFFFFF] border-[#E4E2F2] dark:border-[#2A2A36]'
                         }`}
                       >
                         {nu === 'OH' ? 'OH⁻ (Hydroxide)' : nu === 'CN' ? 'CN⁻ (Cyanide)' : nu === 'I' ? 'I⁻ (Iodide)' : 'N₃⁻ (Azide)'}
@@ -989,7 +989,7 @@ export const SimulationsHubView: React.FC<SimulationsHubViewProps> = ({ onNaviga
                   </p>
                 </div>
 
-                <div className="p-4 rounded-2xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-3">
+                <div className="p-4 rounded-2xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-3">
                   <span className="text-xs font-bold text-[#191536] dark:text-[#FFFFFF] block">
                     2. Leaving Group (LG⁻)
                   </span>
@@ -998,10 +998,10 @@ export const SimulationsHubView: React.FC<SimulationsHubViewProps> = ({ onNaviga
                       <button
                         key={lg}
                         onClick={() => setLeavingGroup(lg)}
-                        className={`min-h-[44px] p-2 rounded-xl text-xs font-bold border-2 transition-all cursor-pointer ${
+                        className={`min-h-[44px] p-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
                           leavingGroup === lg
                             ? 'bg-rose-600 text-white border-rose-800'
-                            : 'bg-[#FFFFFF] dark:bg-[#111114] text-[#191536] dark:text-[#FFFFFF] border-[#C8BFEB] dark:border-[#2C2C38]'
+                            : 'bg-[#FFFFFF] dark:bg-[#141419] text-[#191536] dark:text-[#FFFFFF] border-[#E4E2F2] dark:border-[#2A2A36]'
                         }`}
                       >
                         {lg === 'Br' ? 'Br⁻ (Bromide)' : lg === 'Cl' ? 'Cl⁻ (Chloride)' : lg === 'I' ? 'I⁻ (Iodide)' : 'F⁻ (Fluoride)'}
@@ -1024,10 +1024,10 @@ export const SimulationsHubView: React.FC<SimulationsHubViewProps> = ({ onNaviga
                       <button
                         key={step.id}
                         onClick={() => setChemPhase(step.id)}
-                        className={`min-h-[44px] py-2 px-1 rounded-xl text-xs font-bold border-2 transition-all cursor-pointer ${
+                        className={`min-h-[44px] py-2 px-1 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
                           chemPhase === step.id
                             ? 'bg-rose-600 text-white border-rose-800'
-                            : 'bg-[#FFFFFF] dark:bg-[#111114] border-[#C8BFEB] dark:border-[#2C2C38] text-[#191536] dark:text-[#FFFFFF]'
+                            : 'bg-[#FFFFFF] dark:bg-[#141419] border-[#E4E2F2] dark:border-[#2A2A36] text-[#191536] dark:text-[#FFFFFF]'
                         }`}
                       >
                         {step.label}
@@ -1038,7 +1038,7 @@ export const SimulationsHubView: React.FC<SimulationsHubViewProps> = ({ onNaviga
               </div>
 
               {/* Molecular Visualizer Box */}
-              <div className="lg:col-span-2 relative min-h-[300px] rounded-2xl bg-[#09090B] border-2 border-[#2C2C38] p-6 flex flex-col justify-between text-white shadow-[0_3px_0_#202028]">
+              <div className="lg:col-span-2 relative min-h-[300px] rounded-2xl bg-[#0B0B10] border border-[#2A2A36] p-6 flex flex-col justify-between text-white elev-1">
                 <div className="flex items-center justify-between text-xs font-mono text-rose-300">
                   <span>Concerted Stereochemical Inversion</span>
                   <span>{chemPhase === 1 ? 'Reactants' : chemPhase === 2 ? 'Transition State (D3h)' : 'Inverted Product'}</span>
@@ -1118,7 +1118,7 @@ export const SimulationsHubView: React.FC<SimulationsHubViewProps> = ({ onNaviga
                   </svg>
                 </div>
 
-                <div className="flex items-center justify-between text-[11px] text-[#9494A3] border-t border-[#2C2C38] pt-2">
+                <div className="flex items-center justify-between text-[11px] text-[#9494A3] border-t border-[#2A2A36] pt-2">
                   <span>Backside Attack Angle: 180° Invariant</span>
                   <span className="text-rose-400 font-bold">
                     {chemPhase === 3 ? 'Complete (100%) Inversion of Configuration' : 'Reaction in Progress'}
@@ -1132,7 +1132,7 @@ export const SimulationsHubView: React.FC<SimulationsHubViewProps> = ({ onNaviga
         {/* SIMULATION 4: PHYSICS HARMONIC OSCILLATOR & PENDULUM */}
         {selectedSim === 'pendulum' && (
           <div className="space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b-2 border-[#ECE8FF] dark:border-[#2C2C38]">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b-2 border-[#EDEDF8] dark:border-[#2A2A36]">
               <div>
                 <span className="text-[10px] font-black uppercase tracking-wider text-amber-700 dark:text-amber-400">
                   Physics Classical Mechanics Lab
@@ -1146,7 +1146,7 @@ export const SimulationsHubView: React.FC<SimulationsHubViewProps> = ({ onNaviga
               </div>
 
               {/* Gravity Environment */}
-              <div className="flex items-center gap-1.5 p-1 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] self-start sm:self-auto">
+              <div className="flex items-center gap-1.5 p-1 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] self-start sm:self-auto">
                 {[
                   { name: 'Earth', g: 9.81 },
                   { name: 'Moon', g: 1.62 },
@@ -1171,7 +1171,7 @@ export const SimulationsHubView: React.FC<SimulationsHubViewProps> = ({ onNaviga
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               {/* Controls */}
               <div className="space-y-4">
-                <div className="p-4 rounded-2xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-3">
+                <div className="p-4 rounded-2xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-[#191536] dark:text-[#FFFFFF]">
                       Release Angle (θ₀)
@@ -1187,11 +1187,11 @@ export const SimulationsHubView: React.FC<SimulationsHubViewProps> = ({ onNaviga
                     step="5"
                     value={initialAngle}
                     onChange={(e) => setInitialAngle(parseInt(e.target.value, 10))}
-                    className="w-full h-2 bg-[#ECE8FF] dark:bg-[#2C2C38] rounded-lg appearance-none cursor-pointer accent-amber-600"
+                    className="w-full h-2 bg-[#EDEDF8] dark:bg-[#2A2A36] rounded-lg appearance-none cursor-pointer accent-amber-600"
                   />
                 </div>
 
-                <div className="p-4 rounded-2xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-3">
+                <div className="p-4 rounded-2xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-[#191536] dark:text-[#FFFFFF]">
                       Air Damping Friction (b)
@@ -1207,7 +1207,7 @@ export const SimulationsHubView: React.FC<SimulationsHubViewProps> = ({ onNaviga
                     step="0.005"
                     value={pendulumDamping}
                     onChange={(e) => setPendulumDamping(parseFloat(e.target.value))}
-                    className="w-full h-2 bg-[#ECE8FF] dark:bg-[#2C2C38] rounded-lg appearance-none cursor-pointer accent-[#6C5CE7]"
+                    className="w-full h-2 bg-[#EDEDF8] dark:bg-[#2A2A36] rounded-lg appearance-none cursor-pointer accent-[#6C5CE7]"
                   />
                   <p className="text-[11px] text-[#48436E] dark:text-[#B8B8C6]">
                     {pendulumDamping === 0 ? 'Frictionless: Total energy perfectly invariant.' : 'Damped: Phase space spirals into attractor (0, 0).'}
@@ -1241,7 +1241,7 @@ export const SimulationsHubView: React.FC<SimulationsHubViewProps> = ({ onNaviga
               </div>
 
               {/* Animated Canvas with Visual Pendulum & Phase Space */}
-              <div className="lg:col-span-2 relative min-h-[300px] rounded-2xl bg-[#09090B] border-2 border-[#2C2C38] p-4 flex flex-col justify-between overflow-hidden shadow-[0_3px_0_#202028] text-white">
+              <div className="lg:col-span-2 relative min-h-[300px] rounded-2xl bg-[#0B0B10] border border-[#2A2A36] p-4 flex flex-col justify-between overflow-hidden elev-1 text-white">
                 <div className="flex items-center justify-between text-xs font-mono text-amber-300 tabular-nums">
                   <span>Physical Space (Left) & Phase Space Orbit (Right)</span>
                   <span>g = {pendulumGravity.toFixed(2)} m/s²</span>
@@ -1254,7 +1254,7 @@ export const SimulationsHubView: React.FC<SimulationsHubViewProps> = ({ onNaviga
                   className="w-full h-56 my-auto"
                 />
 
-                <div className="flex items-center justify-between text-[11px] text-[#9494A3] border-t border-[#2C2C38] pt-2">
+                <div className="flex items-center justify-between text-[11px] text-[#9494A3] border-t border-[#2A2A36] pt-2">
                   <span>Conservation Law: E = mgh + ½mv²</span>
                   <span className="text-amber-400 font-bold">Continuous RK2 Integration</span>
                 </div>
@@ -1266,7 +1266,7 @@ export const SimulationsHubView: React.FC<SimulationsHubViewProps> = ({ onNaviga
         {/* SIMULATION 5: QUANTUM WAVEFUNCTION & PARTICLE IN A BOX */}
         {selectedSim === 'quantum' && (
           <div className="space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b-2 border-[#ECE8FF] dark:border-[#2C2C38]">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b-2 border-[#EDEDF8] dark:border-[#2A2A36]">
               <div>
                 <span className="text-[10px] font-black uppercase tracking-wider text-cyan-700 dark:text-cyan-400">
                   Quantum Mechanics Virtual Lab
@@ -1280,7 +1280,7 @@ export const SimulationsHubView: React.FC<SimulationsHubViewProps> = ({ onNaviga
               </div>
 
               {/* Quantum Number n */}
-              <div className="flex items-center gap-1.5 p-1 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] self-start sm:self-auto">
+              <div className="flex items-center gap-1.5 p-1 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] self-start sm:self-auto">
                 {[1, 2, 3, 4, 5].map((n) => (
                   <button
                     key={n}
@@ -1300,7 +1300,7 @@ export const SimulationsHubView: React.FC<SimulationsHubViewProps> = ({ onNaviga
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               {/* Controls */}
               <div className="space-y-4">
-                <div className="p-4 rounded-2xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-2">
+                <div className="p-4 rounded-2xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-[#191536] dark:text-[#FFFFFF]">
                       Box Width (L)
@@ -1316,15 +1316,15 @@ export const SimulationsHubView: React.FC<SimulationsHubViewProps> = ({ onNaviga
                     step="0.1"
                     value={quantumBoxWidth}
                     onChange={(e) => setQuantumBoxWidth(parseFloat(e.target.value))}
-                    className="w-full h-2 bg-[#ECE8FF] dark:bg-[#2C2C38] rounded-lg appearance-none cursor-pointer accent-cyan-600"
+                    className="w-full h-2 bg-[#EDEDF8] dark:bg-[#2A2A36] rounded-lg appearance-none cursor-pointer accent-cyan-600"
                   />
                 </div>
 
-                <div className="p-4 rounded-2xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-2">
+                <div className="p-4 rounded-2xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-2">
                   <span className="text-xs font-bold text-[#191536] dark:text-[#FFFFFF] block">
                     Display Layer
                   </span>
-                  <label className="flex items-center justify-between min-h-[44px] p-2.5 rounded-xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] cursor-pointer">
+                  <label className="flex items-center justify-between min-h-[44px] p-2.5 rounded-xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] cursor-pointer">
                     <span className="text-xs font-medium text-[#191536] dark:text-[#FFFFFF]">
                       Show Probability Density |ψ|² (Filled)
                     </span>
@@ -1337,7 +1337,7 @@ export const SimulationsHubView: React.FC<SimulationsHubViewProps> = ({ onNaviga
                   </label>
                 </div>
 
-                <div className="p-4 rounded-2xl bg-[#DDF7ED] dark:bg-[#0B2C2A] border-2 border-[#34B88A] dark:border-[#147A72] text-xs font-mono space-y-1.5 tabular-nums">
+                <div className="p-4 rounded-2xl bg-[#DDF7ED] dark:bg-[#0B2C2A] border border-[#34B88A] dark:border-[#147A72] text-xs font-mono space-y-1.5 tabular-nums">
                   <div className="flex justify-between">
                     <span className="text-[#48436E] dark:text-[#B8B8C6]">Energy Level Eₙ:</span>
                     <span className="font-bold text-cyan-800 dark:text-cyan-300">
@@ -1358,7 +1358,7 @@ export const SimulationsHubView: React.FC<SimulationsHubViewProps> = ({ onNaviga
               </div>
 
               {/* Quantum Well Graph */}
-              <div className="lg:col-span-2 relative min-h-[300px] rounded-2xl bg-[#09090B] border-2 border-[#2C2C38] p-6 flex flex-col justify-between text-white shadow-[0_3px_0_#202028]">
+              <div className="lg:col-span-2 relative min-h-[300px] rounded-2xl bg-[#0B0B10] border border-[#2A2A36] p-6 flex flex-col justify-between text-white elev-1">
                 <div className="flex items-center justify-between text-xs font-mono text-cyan-300">
                   <span>ψₙ(x) = √(2/L) sin(nπx/L)</span>
                   <span>Infinite Potential Walls at x = 0, x = L</span>

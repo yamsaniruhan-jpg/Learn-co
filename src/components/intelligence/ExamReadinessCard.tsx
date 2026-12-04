@@ -40,7 +40,7 @@ export const ExamReadinessCard: React.FC<ExamReadinessCardProps> = ({
         );
       case 'COMPETITIVE':
         return (
-          <span className="px-2.5 py-1 rounded-lg text-xs font-bold bg-[#ECE8FF] text-[#4737C9] dark:bg-[#1E1E26] dark:text-[#CCFF00] border border-[#C8BFEB] dark:border-[#2C2C38] flex items-center gap-1.5">
+          <span className="px-2.5 py-1 rounded-lg text-xs font-bold bg-[#EDEDF8] text-[#4737C9] dark:bg-[#22222B] dark:text-[#CCFF00] border border-[#E4E2F2] dark:border-[#2A2A36] flex items-center gap-1.5">
             <TrendingUp className="w-3.5 h-3.5" />
             COMPETITIVE STANDING
           </span>
@@ -55,7 +55,7 @@ export const ExamReadinessCard: React.FC<ExamReadinessCardProps> = ({
       case 'FOUNDATIONAL':
       default:
         return (
-          <span className="px-2.5 py-1 rounded-lg text-xs font-bold bg-[#F7F5FF] text-[#48436E] dark:bg-[#18181F] dark:text-[#B8B8C6] border border-[#C8BFEB] dark:border-[#2C2C38] flex items-center gap-1.5">
+          <span className="px-2.5 py-1 rounded-lg text-xs font-bold bg-[#F0F0F9] text-[#48436E] dark:bg-[#1B1B22] dark:text-[#B8B8C6] border border-[#E4E2F2] dark:border-[#2A2A36] flex items-center gap-1.5">
             <Target className="w-3.5 h-3.5" />
             FOUNDATIONAL
           </span>
@@ -74,7 +74,7 @@ export const ExamReadinessCard: React.FC<ExamReadinessCardProps> = ({
   return (
     <Card variant="default" padding="lg" className="space-y-6">
       {/* Track Selector Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b-2 border-[#ECE8FF] dark:border-[#2C2C38] pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b-2 border-[#EDEDF8] dark:border-[#2A2A36] pb-4">
         <div>
           <span className="text-[11px] font-bold text-[#5F5A88] dark:text-[#9494A3] uppercase tracking-wider block">
             Target Benchmark Simulation
@@ -86,14 +86,14 @@ export const ExamReadinessCard: React.FC<ExamReadinessCardProps> = ({
         </div>
 
         {onSelectTrack && (
-          <div className="flex items-center gap-1 overflow-x-auto p-1 bg-[#F7F5FF] dark:bg-[#18181F] rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38]">
+          <div className="flex items-center gap-1 overflow-x-auto p-1 bg-[#F0F0F9] dark:bg-[#1B1B22] rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36]">
             {tracks.map((t) => (
               <button
                 key={t.id}
                 onClick={() => onSelectTrack(t.id)}
                 className={`px-3 py-1 text-xs font-bold rounded-lg whitespace-nowrap transition-colors cursor-pointer ${
                   (selectedTrack || readiness.examTrack) === t.id
-                    ? 'bg-[#6C5CE7] text-white dark:bg-[#CCFF00] dark:text-[#09090B]'
+                    ? 'bg-[#6C5CE7] text-white dark:bg-[#CCFF00] dark:text-[#0B0B10]'
                     : 'text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-white'
                 }`}
               >
@@ -107,12 +107,12 @@ export const ExamReadinessCard: React.FC<ExamReadinessCardProps> = ({
       {/* Main Readiness Gauge & Sub-Metrics */}
       <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
         {/* Composite Readiness Gauge */}
-        <div className="md:col-span-4 flex flex-col items-center justify-center p-5 rounded-2xl bg-[#ECE8FF] dark:bg-[#18181F] border-2 border-[#A99DF5] dark:border-[#2C2C38] text-center space-y-2.5">
+        <div className="md:col-span-4 flex flex-col items-center justify-center p-5 rounded-2xl bg-[#EDEDF8] dark:bg-[#1B1B22] border border-[#A99DF5] dark:border-[#2A2A36] text-center space-y-2.5">
           <div className="relative w-32 h-32 flex items-center justify-center">
             {/* SVG Circular Ring */}
             <svg className="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
               <path
-                className="text-[#C8BFEB] dark:text-[#2C2C38]"
+                className="text-[#E4E2F2] dark:text-[#2A2A36]"
                 strokeWidth="3.5"
                 stroke="currentColor"
                 fill="none"
@@ -207,7 +207,7 @@ export const ExamReadinessCard: React.FC<ExamReadinessCardProps> = ({
       {/* Strengths & Critical Gaps */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
         {/* Strengths */}
-        <div className="p-3.5 rounded-xl bg-[#DDF7ED] dark:bg-[#0D2E23] border-2 border-[#34B88A] dark:border-[#1E6F54] space-y-2">
+        <div className="p-3.5 rounded-xl bg-[#DDF7ED] dark:bg-[#0D2E23] border border-[#34B88A] dark:border-[#1E6F54] space-y-2">
           <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-800 dark:text-emerald-300 uppercase tracking-wider">
             <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
             Key High-Yield Strengths
@@ -217,7 +217,7 @@ export const ExamReadinessCard: React.FC<ExamReadinessCardProps> = ({
               {readiness.keyStrengthAreas.map((s, i) => (
                 <span
                   key={i}
-                  className="text-xs px-2 py-0.5 rounded-lg bg-[#FFFFFF] text-emerald-800 dark:bg-[#111114] dark:text-emerald-200 border border-[#34B88A] dark:border-[#1E6F54] font-semibold"
+                  className="text-xs px-2 py-0.5 rounded-lg bg-[#FFFFFF] text-emerald-800 dark:bg-[#141419] dark:text-emerald-200 border border-[#34B88A] dark:border-[#1E6F54] font-semibold"
                 >
                   {s}
                 </span>
@@ -231,7 +231,7 @@ export const ExamReadinessCard: React.FC<ExamReadinessCardProps> = ({
         </div>
 
         {/* Gaps */}
-        <div className="p-3.5 rounded-xl bg-[#FFE0E2] dark:bg-[#361116] border-2 border-[#E86D72] dark:border-[#8F2833] space-y-2">
+        <div className="p-3.5 rounded-xl bg-[#FFE0E2] dark:bg-[#361116] border border-[#E86D72] dark:border-[#8F2833] space-y-2">
           <div className="flex items-center gap-1.5 text-xs font-bold text-rose-800 dark:text-rose-300 uppercase tracking-wider">
             <AlertTriangle className="w-3.5 h-3.5 text-rose-700 dark:text-rose-400" />
             Critical Gap Areas Needing Focus
@@ -241,7 +241,7 @@ export const ExamReadinessCard: React.FC<ExamReadinessCardProps> = ({
               {readiness.criticalGaps.map((g, i) => (
                 <span
                   key={i}
-                  className="text-xs px-2 py-0.5 rounded-lg bg-[#FFFFFF] text-rose-800 dark:bg-[#111114] dark:text-rose-200 border border-[#E86D72] dark:border-[#8F2833] font-semibold"
+                  className="text-xs px-2 py-0.5 rounded-lg bg-[#FFFFFF] text-rose-800 dark:bg-[#141419] dark:text-rose-200 border border-[#E86D72] dark:border-[#8F2833] font-semibold"
                 >
                   {g}
                 </span>
@@ -256,7 +256,7 @@ export const ExamReadinessCard: React.FC<ExamReadinessCardProps> = ({
       </div>
 
       {/* Narrative & Action Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t-2 border-[#ECE8FF] dark:border-[#2C2C38]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t-2 border-[#EDEDF8] dark:border-[#2A2A36]">
         <p className="text-xs text-[#48436E] dark:text-[#B8B8C6] italic max-w-xl">
           "{readiness.summaryNarrative}"
         </p>

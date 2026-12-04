@@ -119,12 +119,12 @@ export const SessionRoomModal: React.FC<SessionRoomModalProps> = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-[#16132A] dark:bg-[#050507] animate-in fade-in duration-200">
       <div
         id="modal-session-room"
-        className="bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] rounded-2xl w-full max-w-5xl h-[92vh] flex flex-col shadow-[0_6px_0_#C4B9EE] dark:shadow-[0_6px_0_#252530] overflow-hidden animate-in zoom-in-95"
+        className="bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] rounded-2xl w-full max-w-5xl h-[92vh] flex flex-col elev-3 overflow-hidden animate-in zoom-in-95"
       >
         {/* Top Room Bar */}
-        <div className="p-4 border-b-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F7F5FF] dark:bg-[#18181F] flex flex-wrap items-center justify-between gap-4">
+        <div className="p-4 border-b-2 border-[#E4E2F2] dark:border-[#2A2A36] bg-[#F0F0F9] dark:bg-[#1B1B22] flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-black text-sm border-2 border-emerald-700 shrink-0 tabular-nums">
+            <div className="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-black text-sm border border-emerald-700 shrink-0 tabular-nums">
               1:1
             </div>
             <div>
@@ -144,7 +144,7 @@ export const SessionRoomModal: React.FC<SessionRoomModalProps> = ({
 
           {/* Session Timer & Room Controls */}
           <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] font-mono text-sm font-bold text-[#191536] dark:text-white tabular-nums">
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] font-mono text-sm font-bold text-[#191536] dark:text-white tabular-nums">
               <Clock className="w-4 h-4 text-emerald-500" />
               <span>{formatTimer(secondsRemaining)}</span>
               <button
@@ -177,7 +177,7 @@ export const SessionRoomModal: React.FC<SessionRoomModalProps> = ({
             <button
               id="btn-close-session-room"
               onClick={onClose}
-              className="p-2 rounded-xl text-[#5F5A88] dark:text-[#9494A3] hover:text-[#191536] dark:hover:text-white hover:bg-[#ECE8FF] dark:hover:bg-[#23232D]"
+              className="p-2 rounded-xl text-[#5F5A88] dark:text-[#9494A3] hover:text-[#191536] dark:hover:text-white hover:bg-[#EDEDF8] dark:hover:bg-[#23232D]"
             >
               <X className="w-5 h-5" />
             </button>
@@ -187,8 +187,8 @@ export const SessionRoomModal: React.FC<SessionRoomModalProps> = ({
         {/* Room Workspace */}
         <div className="flex-1 flex flex-col md:flex-row overflow-hidden">
           {/* Left Panel: Collaborative Shared Notes & Invariant Derivations */}
-          <div className="flex-1 flex flex-col border-b-2 md:border-b-0 md:border-r-2 border-[#C8BFEB] dark:border-[#2C2C38]">
-            <div className="p-3 border-b-2 border-[#C8BFEB] dark:border-[#2C2C38] flex items-center justify-between bg-[#F7F5FF] dark:bg-[#18181F]">
+          <div className="flex-1 flex flex-col border-b-2 md:border-b-0 md:border-r-2 border-[#E4E2F2] dark:border-[#2A2A36]">
+            <div className="p-3 border-b-2 border-[#E4E2F2] dark:border-[#2A2A36] flex items-center justify-between bg-[#F0F0F9] dark:bg-[#1B1B22]">
               <div className="flex items-center gap-2">
                 <FileText className="w-4 h-4 text-emerald-500" />
                 <span className="text-xs font-bold text-[#191536] dark:text-white uppercase tracking-wider">
@@ -198,7 +198,7 @@ export const SessionRoomModal: React.FC<SessionRoomModalProps> = ({
               <Button
                 variant="outline"
                 size="sm"
-                className="text-xs font-bold h-7 px-2.5 border-2 border-[#C8BFEB] dark:border-[#2C2C38]"
+                className="text-xs font-bold h-7 px-2.5 border border-[#E4E2F2] dark:border-[#2A2A36]"
                 disabled={isSaving}
                 onClick={handleSaveNotes}
               >
@@ -211,12 +211,12 @@ export const SessionRoomModal: React.FC<SessionRoomModalProps> = ({
               value={sharedNotes}
               onChange={(e) => setSharedNotes(e.target.value)}
               placeholder="Record step-by-step problem derivations, key theorems discussed, counter-examples, and action items..."
-              className="flex-1 p-4 font-mono text-xs text-[#191536] dark:text-white bg-[#FFFFFF] dark:bg-[#09090B] focus:outline-none resize-none leading-relaxed"
+              className="flex-1 p-4 font-mono text-xs text-[#191536] dark:text-white bg-[#FFFFFF] dark:bg-[#0B0B10] focus:outline-none resize-none leading-relaxed"
             />
           </div>
 
           {/* Right Panel: Structured Agenda, Topics, & Quick References */}
-          <div className="w-full md:w-80 flex flex-col bg-[#F7F5FF] dark:bg-[#18181F] overflow-y-auto p-4 space-y-4">
+          <div className="w-full md:w-80 flex flex-col bg-[#F0F0F9] dark:bg-[#1B1B22] overflow-y-auto p-4 space-y-4">
             <div>
               <span className="text-[10px] font-bold uppercase tracking-wider text-[#5F5A88] dark:text-[#9494A3] block mb-2">
                 Session Focus Topics
@@ -234,7 +234,7 @@ export const SessionRoomModal: React.FC<SessionRoomModalProps> = ({
             </div>
 
             {/* Quick Pedagogical Invariants */}
-            <div className="p-3.5 rounded-xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-2">
+            <div className="p-3.5 rounded-xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-2">
               <span className="text-xs font-bold text-[#191536] dark:text-white flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5 text-amber-500" />
                 <span>Session Derivation Checklist</span>
@@ -258,7 +258,7 @@ export const SessionRoomModal: React.FC<SessionRoomModalProps> = ({
                   value={privateNotes}
                   onChange={(e) => setPrivateNotes(e.target.value)}
                   placeholder="Personal pedagogical observations, follow-up pacing notes..."
-                  className="w-full p-2.5 text-xs rounded-xl bg-[#FFFFFF] dark:bg-[#09090B] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-[#191536] dark:text-white focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00] resize-none"
+                  className="w-full p-2.5 text-xs rounded-xl bg-[#FFFFFF] dark:bg-[#0B0B10] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#191536] dark:text-white focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00] resize-none"
                 />
               </div>
             )}
@@ -268,7 +268,7 @@ export const SessionRoomModal: React.FC<SessionRoomModalProps> = ({
         {/* Feedback Modal Overlay */}
         {showFeedbackModal && (
           <div className="absolute inset-0 bg-[#16132A] dark:bg-[#050507] flex items-center justify-center p-4 z-50">
-            <div className="bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] rounded-2xl p-6 max-w-md w-full shadow-[0_6px_0_#C4B9EE] dark:shadow-[0_6px_0_#252530] space-y-4">
+            <div className="bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] rounded-2xl p-6 max-w-md w-full elev-3 space-y-4">
               <div className="text-center space-y-1">
                 <div className="w-10 h-10 rounded-xl bg-[#DDF7ED] dark:bg-[#0D2E23] border border-[#34B88A] dark:border-[#1E6F54] text-emerald-600 dark:text-emerald-300 flex items-center justify-center mx-auto mb-2">
                   <Star className="w-5 h-5 fill-emerald-500 text-emerald-500" />
@@ -291,7 +291,7 @@ export const SessionRoomModal: React.FC<SessionRoomModalProps> = ({
                     className="p-1 text-amber-400 hover:scale-110 transition-transform"
                   >
                     <Star
-                      className={`w-7 h-7 ${s <= rating ? 'fill-amber-400 text-amber-400' : 'text-[#C8BFEB] dark:text-[#2C2C38]'}`}
+                      className={`w-7 h-7 ${s <= rating ? 'fill-amber-400 text-amber-400' : 'text-[#E4E2F2] dark:text-[#2A2A36]'}`}
                     />
                   </button>
                 ))}
@@ -302,7 +302,7 @@ export const SessionRoomModal: React.FC<SessionRoomModalProps> = ({
                 value={feedbackText}
                 onChange={(e) => setFeedbackText(e.target.value)}
                 placeholder="What was most helpful during this session? (e.g. clear derivations, great problem breakdown)..."
-                className="w-full text-xs p-3 rounded-xl bg-[#F7F5FF] dark:bg-[#09090B] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-[#191536] dark:text-white focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
+                className="w-full text-xs p-3 rounded-xl bg-[#F0F0F9] dark:bg-[#0B0B10] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#191536] dark:text-white focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
               />
 
               <div className="flex items-center justify-between gap-3 pt-2">

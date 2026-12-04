@@ -165,7 +165,7 @@ export const ICTCodeRunnerLab: React.FC = () => {
   return (
     <div className="space-y-4">
       {/* Header + Problem Switcher */}
-      <div className="rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] p-5 shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028] space-y-4">
+      <div className="rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] p-5 elev-1 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <div className="text-xs font-bold uppercase tracking-wider text-[#6C5CE7] dark:text-[#CCFF00]">
@@ -198,15 +198,15 @@ export const ICTCodeRunnerLab: React.FC = () => {
                   setSyncMessage(null);
                   setShowReference(false);
                 }}
-                className={`min-h-[44px] px-3.5 py-2 rounded-xl border-2 text-xs font-bold flex items-center gap-2 cursor-pointer transition-colors ${
+                className={`min-h-[44px] px-3.5 py-2 rounded-xl border text-xs font-bold flex items-center gap-2 cursor-pointer transition-colors ${
                   active
-                    ? 'border-[#4737C9] dark:border-[#99BF00] bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B]'
-                    : 'border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F7F5FF] dark:bg-[#18181F] text-[#191536] dark:text-[#E2E0F0] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00]'
+                    ? 'border-[#4737C9] dark:border-[#99BF00] bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10]'
+                    : 'border-[#E4E2F2] dark:border-[#2A2A36] bg-[#F0F0F9] dark:bg-[#1B1B22] text-[#191536] dark:text-[#E2E0F0] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00]'
                 }`}
               >
                 {solved && (
                   <CheckCircle2
-                    className={`w-3.5 h-3.5 shrink-0 ${active ? 'text-emerald-200 dark:text-[#09090B]' : 'text-emerald-500'}`}
+                    className={`w-3.5 h-3.5 shrink-0 ${active ? 'text-emerald-200 dark:text-[#0B0B10]' : 'text-emerald-500'}`}
                   />
                 )}
                 <span>{p.title}</span>
@@ -219,8 +219,8 @@ export const ICTCodeRunnerLab: React.FC = () => {
       {/* Split Workspace */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         {/* Left: Specification */}
-        <div className="lg:col-span-5 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] p-5 sm:p-6 space-y-4 shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028]">
-          <div className="flex items-center justify-between gap-2 border-b-2 border-[#ECE8FF] dark:border-[#2C2C38] pb-3">
+        <div className="lg:col-span-5 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] p-5 sm:p-6 space-y-4 elev-1">
+          <div className="flex items-center justify-between gap-2 border-b-2 border-[#EDEDF8] dark:border-[#2A2A36] pb-3">
             <div>
               <h3 className="text-base font-black text-[#191536] dark:text-white font-display">{problem.title}</h3>
               <div className="text-xs font-medium text-[#5F5A88] dark:text-[#9494A3] mt-0.5 tabular-nums">
@@ -232,13 +232,13 @@ export const ICTCodeRunnerLab: React.FC = () => {
           <p className="text-sm text-[#191536] dark:text-[#E2E0F0] leading-relaxed">{problem.statement}</p>
 
           <div className="space-y-2 text-xs">
-            <div className="p-3 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38]">
+            <div className="p-3 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36]">
               <div className="font-bold text-[#191536] dark:text-white mb-1">Input &amp; Output</div>
               <div className="font-mono text-[#48436E] dark:text-[#B8B8C6]">{problem.inputFormat}</div>
               <div className="text-[#48436E] dark:text-[#B8B8C6] mt-1">{problem.outputFormat}</div>
             </div>
 
-            <div className="p-3 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38]">
+            <div className="p-3 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36]">
               <div className="font-bold text-[#191536] dark:text-white mb-1">Constraints</div>
               <ul className="list-disc list-inside space-y-0.5 text-[#48436E] dark:text-[#B8B8C6] font-mono">
                 {problem.constraints.map((c, idx) => (
@@ -255,7 +255,7 @@ export const ICTCodeRunnerLab: React.FC = () => {
             {problem.sampleCases.map((sc) => (
               <div
                 key={sc.id}
-                className="p-3 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] font-mono text-[11px] text-[#191536] dark:text-[#E2E0F0] space-y-1 overflow-x-auto"
+                className="p-3 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] font-mono text-[11px] text-[#191536] dark:text-[#E2E0F0] space-y-1 overflow-x-auto"
               >
                 <div>
                   <span className="font-bold text-[#5F5A88] dark:text-[#9494A3]">Input:</span> {JSON.stringify(sc.input)}
@@ -268,18 +268,18 @@ export const ICTCodeRunnerLab: React.FC = () => {
             ))}
           </div>
 
-          <div className="pt-2 border-t-2 border-[#ECE8FF] dark:border-[#2C2C38]">
+          <div className="pt-2 border-t-2 border-[#EDEDF8] dark:border-[#2A2A36]">
             <button
               type="button"
               onClick={() => setShowReference((prev) => !prev)}
-              className="min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold text-[#6C5CE7] dark:text-[#CCFF00] hover:bg-[#ECE8FF] dark:hover:bg-[#18181F] flex items-center gap-1.5 cursor-pointer"
+              className="min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold text-[#6C5CE7] dark:text-[#CCFF00] hover:bg-[#EDEDF8] dark:hover:bg-[#1B1B22] flex items-center gap-1.5 cursor-pointer"
             >
               <BookOpen className="w-4 h-4" />
               <span>{showReference ? 'Hide Reference Approach & Complexity' : 'Show Complexity & Reference Solution'}</span>
             </button>
 
             {showReference && (
-              <div className="mt-3 p-3.5 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-2">
+              <div className="mt-3 p-3.5 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-2">
                 <div className="text-xs font-bold text-[#191536] dark:text-white">
                   Target Complexity: <span className="font-mono">{problem.timeComplexity}</span> time &middot;{' '}
                   <span className="font-mono">{problem.spaceComplexity}</span> space
@@ -294,8 +294,8 @@ export const ICTCodeRunnerLab: React.FC = () => {
 
         {/* Right: Code Editor & Test Runner */}
         <div className="lg:col-span-7 space-y-4">
-          <div className="rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] overflow-hidden shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028]">
-            <div className="px-4 py-3 border-b-2 border-[#C8BFEB] dark:border-[#2C2C38] flex flex-wrap items-center justify-between gap-2 bg-[#F7F5FF] dark:bg-[#18181F]">
+          <div className="rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] overflow-hidden elev-1">
+            <div className="px-4 py-3 border-b-2 border-[#E4E2F2] dark:border-[#2A2A36] flex flex-wrap items-center justify-between gap-2 bg-[#F0F0F9] dark:bg-[#1B1B22]">
               <div className="flex items-center gap-2 text-xs font-bold text-[#191536] dark:text-white">
                 <Code2 className="w-4 h-4 text-[#6C5CE7] dark:text-[#CCFF00]" />
                 <span>JavaScript (ES2022) &middot; Offline Sandbox</span>
@@ -308,7 +308,7 @@ export const ICTCodeRunnerLab: React.FC = () => {
                   setRunResult(null);
                   setSyncMessage(null);
                 }}
-                className="min-h-[44px] px-3 py-1.5 rounded-xl text-xs font-bold text-[#48436E] dark:text-[#B8B8C6] hover:bg-[#ECE8FF] dark:hover:bg-[#23232D] flex items-center gap-1.5 cursor-pointer"
+                className="min-h-[44px] px-3 py-1.5 rounded-xl text-xs font-bold text-[#48436E] dark:text-[#B8B8C6] hover:bg-[#EDEDF8] dark:hover:bg-[#23232D] flex items-center gap-1.5 cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>Reset Starter</span>
@@ -321,10 +321,10 @@ export const ICTCodeRunnerLab: React.FC = () => {
               value={currentCode}
               onChange={(e) => updateCode(e.target.value)}
               onKeyDown={handleEditorKeyDown}
-              className="w-full h-72 sm:h-80 p-4 bg-[#09090B] text-slate-100 font-mono text-xs sm:text-sm leading-relaxed focus:outline-none resize-y"
+              className="w-full h-72 sm:h-80 p-4 bg-[#0B0B10] text-slate-100 font-mono text-xs sm:text-sm leading-relaxed focus:outline-none resize-y"
             />
 
-            <div className="px-4 py-3 border-t-2 border-[#C8BFEB] dark:border-[#2C2C38] flex flex-wrap items-center justify-between gap-3 bg-[#F7F5FF] dark:bg-[#18181F]">
+            <div className="px-4 py-3 border-t-2 border-[#E4E2F2] dark:border-[#2A2A36] flex flex-wrap items-center justify-between gap-3 bg-[#F0F0F9] dark:bg-[#1B1B22]">
               <div className="text-[11px] font-medium text-[#5F5A88] dark:text-[#9494A3] flex items-center gap-1.5 tabular-nums">
                 <Clock className="w-3.5 h-3.5" />
                 <span>2.0s execution limit per run &middot; Tab inserts 2 spaces</span>
@@ -335,7 +335,7 @@ export const ICTCodeRunnerLab: React.FC = () => {
                   type="button"
                   disabled={isRunning}
                   onClick={() => void executeTests('sample')}
-                  className="min-h-[44px] px-4 py-2 rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#FFFFFF] dark:bg-[#111114] hover:bg-[#ECE8FF] dark:hover:bg-[#23232D] text-[#191536] dark:text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:bg-[#E2E0F0] dark:disabled:bg-[#1E1E26]"
+                  className="min-h-[44px] px-4 py-2 rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#FFFFFF] dark:bg-[#141419] hover:bg-[#EDEDF8] dark:hover:bg-[#23232D] text-[#191536] dark:text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:bg-[#E2E0F0] dark:disabled:bg-[#22222B]"
                 >
                   <Play className="w-3.5 h-3.5 text-[#6C5CE7] dark:text-[#CCFF00]" />
                   <span>{isRunning && lastMode === 'sample' ? 'Running...' : 'Run Sample Tests'}</span>
@@ -344,7 +344,7 @@ export const ICTCodeRunnerLab: React.FC = () => {
                   type="button"
                   disabled={isRunning}
                   onClick={() => void executeTests('submit')}
-                  className="min-h-[44px] px-4 py-2 rounded-xl bg-[#6C5CE7] hover:bg-[#5B4BC4] dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] border-2 border-[#4737C9] dark:border-[#99BF00] text-white dark:text-[#09090B] text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:bg-[#9494A3]"
+                  className="min-h-[44px] px-4 py-2 rounded-xl bg-[#6C5CE7] hover:bg-[#5B4BC4] dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] border border-[#4737C9] dark:border-[#99BF00] text-white dark:text-[#0B0B10] text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:bg-[#9494A3]"
                 >
                   <Send className="w-3.5 h-3.5" />
                   <span>{isRunning && lastMode === 'submit' ? 'Evaluating...' : 'Submit All Tests'}</span>
@@ -355,7 +355,7 @@ export const ICTCodeRunnerLab: React.FC = () => {
 
           {/* Results & Stdout Panel */}
           {runResult && (
-            <div className="rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] p-5 space-y-4 shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028]">
+            <div className="rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] p-5 space-y-4 elev-1">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   {runResult.success ? (
@@ -375,13 +375,13 @@ export const ICTCodeRunnerLab: React.FC = () => {
               </div>
 
               {syncMessage && (
-                <div className="p-3 rounded-xl bg-[#DDF7ED] dark:bg-[#0D2E23] border-2 border-[#34B88A] dark:border-[#1E6F54] text-xs font-bold text-emerald-700 dark:text-emerald-300">
+                <div className="p-3 rounded-xl bg-[#DDF7ED] dark:bg-[#0D2E23] border border-[#34B88A] dark:border-[#1E6F54] text-xs font-bold text-emerald-700 dark:text-emerald-300">
                   {syncMessage}
                 </div>
               )}
 
               {runResult.compileError && (
-                <div className="p-3 rounded-xl bg-[#FFE0E2] dark:bg-[#361116] border-2 border-[#E86D72] dark:border-[#8F2833] text-xs font-mono text-rose-700 dark:text-rose-300">
+                <div className="p-3 rounded-xl bg-[#FFE0E2] dark:bg-[#361116] border border-[#E86D72] dark:border-[#8F2833] text-xs font-mono text-rose-700 dark:text-rose-300">
                   {runResult.compileError}
                 </div>
               )}
@@ -391,7 +391,7 @@ export const ICTCodeRunnerLab: React.FC = () => {
                   {runResult.caseResults.map((c) => (
                     <div
                       key={c.id}
-                      className="p-3 rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F7F5FF] dark:bg-[#18181F] text-xs space-y-1"
+                      className="p-3 rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#F0F0F9] dark:bg-[#1B1B22] text-xs space-y-1"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2 font-bold text-[#191536] dark:text-white">
@@ -424,7 +424,7 @@ export const ICTCodeRunnerLab: React.FC = () => {
               )}
 
               {runResult.logs.length > 0 && (
-                <div className="p-3 rounded-xl bg-[#09090B] border-2 border-[#2C2C38] text-slate-200 font-mono text-[11px] space-y-1">
+                <div className="p-3 rounded-xl bg-[#0B0B10] border border-[#2A2A36] text-slate-200 font-mono text-[11px] space-y-1">
                   <div className="flex items-center gap-1.5 text-[#9494A3] font-sans font-bold text-xs mb-1">
                     <Terminal className="w-3.5 h-3.5" />
                     <span>Console Output</span>

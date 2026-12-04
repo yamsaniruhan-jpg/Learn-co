@@ -33,7 +33,7 @@ export default function Mentorship() {
 
         <div className="mt-14 grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
           <Reveal>
-            <div className="border-2 border-border bg-card shadow-[0_4px_0_#1D1D26]">
+            <div className="border border-border bg-card elev-2">
               <div className="flex items-center gap-2.5 border-b-2 border-border bg-background px-6 py-4">
                 <Clock className="h-4 w-4 text-primary" strokeWidth={2} />
                 <span className="micro font-bold text-foreground">Synchronous mentorship</span>
@@ -55,7 +55,7 @@ export default function Mentorship() {
 
           <Reveal delay={0.1}>
             <div className="flex h-full flex-col gap-6">
-              <div className="border-2 border-border bg-card p-6 shadow-[0_4px_0_#1D1D26]">
+              <div className="border border-border bg-card p-6 elev-2">
                 <div className="flex items-center gap-2.5">
                   <Zap className="h-4 w-4 text-primary" strokeWidth={2} />
                   <span className="micro font-bold text-primary">24/7 platform access</span>
@@ -72,14 +72,14 @@ export default function Mentorship() {
                   ))}
                 </ul>
               </div>
-              <div className="flex-1 overflow-hidden border-2 border-border bg-card shadow-[0_4px_0_#1D1D26]">
+              <div className="flex-1 overflow-hidden rounded-2xl border border-border bg-card elev-2">
                 <div className="flex items-center justify-between border-b-2 border-border bg-background px-4 py-2">
                   <span className="micro font-bold text-foreground">
                     {fig.code} — {fig.title}
                   </span>
                   <Zap className="h-3.5 w-3.5 text-primary" />
                 </div>
-                <div className="min-h-[180px] overflow-hidden bg-[#0E0E12]">
+                <div className="min-h-[180px] overflow-hidden bg-[#101017]">
                   <img
                     src={fig.src}
                     alt={fig.alt}

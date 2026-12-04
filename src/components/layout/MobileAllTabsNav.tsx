@@ -70,7 +70,7 @@ export const MobileAllTabsNav: React.FC<MobileAllTabsNavProps> = ({
           full catalogue is available from the labelled drawer. */}
       <nav
         aria-label="Mobile feature navigation"
-        className="md:hidden grid grid-cols-5 items-stretch gap-1 border-t-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#FFFFFF] dark:bg-[#111114] px-1.5 pt-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom,0px))] sticky bottom-0 z-40"
+        className="md:hidden grid grid-cols-5 items-stretch gap-1 border-t-2 border-[#E4E2F2] dark:border-[#2A2A36] bg-[#FFFFFF] dark:bg-[#141419] px-1.5 pt-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom,0px))] sticky bottom-0 z-40"
       >
         {primaryBottomTabs.map((item) => {
           const Icon = item.icon;
@@ -82,9 +82,9 @@ export const MobileAllTabsNav: React.FC<MobileAllTabsNavProps> = ({
               type="button"
               onClick={() => handleSelect(item.id)}
               aria-current={isActive ? 'page' : undefined}
-              className={`relative flex min-w-0 min-h-[48px] flex-col items-center justify-center py-1 px-1 rounded-lg text-[10px] tracking-tight border-2 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#6C5CE7] dark:focus-visible:outline-[#CCFF00] ${
+              className={`relative flex min-w-0 min-h-[48px] flex-col items-center justify-center py-1 px-1 rounded-lg text-[10px] tracking-tight border transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#6C5CE7] dark:focus-visible:outline-[#CCFF00] ${
                 isActive
-                  ? 'bg-[#EAE5FC] dark:bg-[#18181F] text-[#6C5CE7] dark:text-[#CCFF00] font-black border-[#6C5CE7] dark:border-[#CCFF00]'
+                  ? 'bg-[#ECECF6] dark:bg-[#1B1B22] text-[#6C5CE7] dark:text-[#CCFF00] font-black border-[#6C5CE7] dark:border-[#CCFF00]'
                   : 'border-transparent font-bold text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#FFFFFF]'
               }`}
             >
@@ -105,9 +105,9 @@ export const MobileAllTabsNav: React.FC<MobileAllTabsNavProps> = ({
           onClick={() => setIsOpenAllDrawer(true)}
           aria-expanded={isOpenAllDrawer}
           aria-haspopup="dialog"
-          className={`flex min-w-0 min-h-[48px] flex-col items-center justify-center py-1 px-1 rounded-lg text-[10px] tracking-tight font-bold border-2 transition-colors cursor-pointer ${
+          className={`flex min-w-0 min-h-[48px] flex-col items-center justify-center py-1 px-1 rounded-lg text-[10px] tracking-tight font-bold border transition-colors cursor-pointer ${
             isOpenAllDrawer
-              ? 'bg-[#EAE5FC] dark:bg-[#18181F] border-[#6C5CE7] dark:border-[#CCFF00] text-[#6C5CE7] dark:text-[#CCFF00] font-black'
+              ? 'bg-[#ECECF6] dark:bg-[#1B1B22] border-[#6C5CE7] dark:border-[#CCFF00] text-[#6C5CE7] dark:text-[#CCFF00] font-black'
               : 'border-transparent text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#FFFFFF]'
           }`}
         >
@@ -134,13 +134,13 @@ export const MobileAllTabsNav: React.FC<MobileAllTabsNavProps> = ({
             aria-labelledby={drawerTitleId}
             aria-describedby={drawerDescriptionId}
             tabIndex={-1}
-            className="relative z-10 bg-[#FFFFFF] dark:bg-[#111114] rounded-t-2xl border-t-2 border-[#2D2A4A] dark:border-[#3A3A4A] max-h-[85vh] flex flex-col overflow-hidden animate-in slide-in-from-bottom duration-200"
+            className="relative z-10 bg-[#FFFFFF] dark:bg-[#141419] rounded-t-2xl border-t-2 border-[#D9D5F0] dark:border-[#3A3A4A] max-h-[85vh] flex flex-col overflow-hidden animate-in slide-in-from-bottom duration-200"
           >
             {/* Grab Handle Affordance */}
-            <div className="w-10 h-1 bg-[#C8BFEB] dark:bg-[#2C2C38] rounded-sm mx-auto mt-2.5" aria-hidden="true" />
+            <div className="w-10 h-1 bg-[#E4E2F2] dark:bg-[#2A2A36] rounded-sm mx-auto mt-2.5" aria-hidden="true" />
 
             {/* Drawer Header */}
-            <div className="p-4 sm:p-5 border-b-2 border-[#EAE5FC] dark:border-[#24242E] flex items-center justify-between gap-2">
+            <div className="p-4 sm:p-5 border-b-2 border-[#ECECF6] dark:border-[#23232D] flex items-center justify-between gap-2">
               <div className="min-w-0">
                 <h2 id={drawerTitleId} className="text-base font-black text-[#191536] dark:text-[#FFFFFF] font-display flex items-center gap-2">
                   <Menu className="w-5 h-5 text-[#6C5CE7] dark:text-[#CCFF00] shrink-0" />
@@ -155,7 +155,7 @@ export const MobileAllTabsNav: React.FC<MobileAllTabsNavProps> = ({
                 <PWAInstallButton compact compactLabel="App" />
                 <button
                   onClick={() => setIsOpenAllDrawer(false)}
-                  className="p-2 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg hover:bg-[#EAE5FC] dark:hover:bg-[#18181F] text-[#48436E] dark:text-[#B8B8C6] cursor-pointer"
+                  className="p-2 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg hover:bg-[#ECECF6] dark:hover:bg-[#1B1B22] text-[#48436E] dark:text-[#B8B8C6] cursor-pointer"
                   aria-label="Close all tabs drawer"
                 >
                   <X className="w-5 h-5" />
@@ -164,7 +164,7 @@ export const MobileAllTabsNav: React.FC<MobileAllTabsNavProps> = ({
             </div>
 
             {/* Quick Mobile Install & Offline Pack Sync Strip */}
-            <div className="px-4 py-3 bg-[#F3F0FF] dark:bg-[#09090B] border-b-2 border-[#C8BFEB] dark:border-[#232329] flex flex-wrap items-center justify-between gap-2">
+            <div className="px-4 py-3 bg-[#F5F5FB] dark:bg-[#0B0B10] border-b-2 border-[#E4E2F2] dark:border-[#23232D] flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2 flex-1">
                 <button
                   type="button"
@@ -179,7 +179,7 @@ export const MobileAllTabsNav: React.FC<MobileAllTabsNavProps> = ({
                       setMobileSyncing(false);
                     }
                   }}
-                  className="min-h-[44px] px-3 py-2 rounded-xl bg-[#00B8A9] hover:bg-[#00998C] border-2 border-[#007D73] disabled:bg-[#ECE8FF] dark:disabled:bg-[#18181F] disabled:text-[#5F5A88] dark:disabled:text-[#9494A3] disabled:border-[#C8BFEB] dark:disabled:border-[#2C2C38] disabled:cursor-not-allowed text-white text-xs font-extrabold flex items-center gap-1.5 cursor-pointer"
+                  className="min-h-[44px] px-3 py-2 rounded-xl bg-[#00B8A9] hover:bg-[#00998C] border border-[#007D73] disabled:bg-[#EDEDF8] dark:disabled:bg-[#1B1B22] disabled:text-[#5F5A88] dark:disabled:text-[#9494A3] disabled:border-[#E4E2F2] dark:disabled:border-[#2A2A36] disabled:cursor-not-allowed text-white text-xs font-extrabold flex items-center gap-1.5 cursor-pointer"
                 >
                   {mobileSyncing ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />}
                   <span>{mobileSyncing ? 'Syncing...' : mobilePackStatus || 'Offline Pack & Sync'}</span>
@@ -187,7 +187,7 @@ export const MobileAllTabsNav: React.FC<MobileAllTabsNavProps> = ({
                 <button
                   type="button"
                   onClick={() => handleSelect('offline-sync')}
-                  className="min-h-[42px] px-3 py-2 rounded-lg bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-[#191536] dark:text-[#FFFFFF] text-xs font-extrabold cursor-pointer"
+                  className="min-h-[42px] px-3 py-2 rounded-lg bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#191536] dark:text-[#FFFFFF] text-xs font-extrabold cursor-pointer"
                 >
                   Sync Center
                 </button>
@@ -212,17 +212,17 @@ export const MobileAllTabsNav: React.FC<MobileAllTabsNavProps> = ({
                           type="button"
                           onClick={() => handleSelect(feat.id)}
                           aria-current={isActive ? 'page' : undefined}
-                          className={`min-h-[52px] p-2.5 rounded-xl border-2 text-left flex items-start gap-2.5 transition-colors cursor-pointer ${
+                          className={`min-h-[52px] p-2.5 rounded-xl border text-left flex items-start gap-2.5 transition-colors cursor-pointer ${
                             isActive
-                              ? 'border-[#6C5CE7] dark:border-[#CCFF00] bg-[#ECE8FF] dark:bg-[#26204A]'
-                              : 'border-[#C8BFEB] dark:border-[#2C2C38] bg-[#FFFFFF] dark:bg-[#18181F] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00]'
+                              ? 'border-[#6C5CE7] dark:border-[#CCFF00] bg-[#EDEDF8] dark:bg-[#26204A]'
+                              : 'border-[#E4E2F2] dark:border-[#2A2A36] bg-[#FFFFFF] dark:bg-[#1B1B22] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00]'
                           }`}
                         >
                           <div
-                            className={`w-8 h-8 rounded-lg border border-[#C8BFEB] dark:border-[#2C2C38] flex items-center justify-center shrink-0 ${
+                            className={`w-8 h-8 rounded-lg border border-[#E4E2F2] dark:border-[#2A2A36] flex items-center justify-center shrink-0 ${
                               isActive
-                                ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B]'
-                                : 'bg-[#F7F5FF] dark:bg-[#18181F] text-[#6C5CE7] dark:text-[#CCFF00]'
+                                ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10]'
+                                : 'bg-[#F0F0F9] dark:bg-[#1B1B22] text-[#6C5CE7] dark:text-[#CCFF00]'
                             }`}
                           >
                             <Icon className="w-4 h-4" />

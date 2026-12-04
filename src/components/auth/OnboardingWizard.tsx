@@ -295,7 +295,7 @@ export const OnboardingWizard: React.FC = () => {
                       aria-pressed={isSelected}
                       className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer flex items-start gap-3 ${
                         isSelected
-                          ? 'border-indigo-600 bg-[#ECE8FF] dark:bg-[#1E193A] text-slate-900 dark:text-slate-100 ring-2 ring-indigo-500'
+                          ? 'border-indigo-600 bg-[#EDEDF8] dark:bg-[#1E193A] text-slate-900 dark:text-slate-100 ring-2 ring-indigo-500'
                           : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300'
                       }`}
                     >
@@ -327,7 +327,7 @@ export const OnboardingWizard: React.FC = () => {
               </div>
 
               {/* Study Time Slider */}
-              <div className="space-y-2 p-3.5 rounded-xl bg-slate-50 dark:bg-[#18181F] border border-slate-200 dark:border-slate-700">
+              <div className="space-y-2 p-3.5 rounded-xl bg-slate-50 dark:bg-[#1B1B22] border border-slate-200 dark:border-slate-700">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-semibold text-slate-700 dark:text-slate-300">
                     Daily Targeted Study Session

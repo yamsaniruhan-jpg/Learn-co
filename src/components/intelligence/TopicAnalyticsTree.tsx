@@ -81,7 +81,7 @@ export const TopicAnalyticsTree: React.FC<TopicAnalyticsTreeProps> = ({
   return (
     <div className="space-y-6">
       {/* Subject Pill Selector */}
-      <div className="flex gap-2 overflow-x-auto p-1 bg-slate-100 dark:bg-[#18181F] rounded-2xl border border-slate-200 dark:border-[#2C2C38]">
+      <div className="flex gap-2 overflow-x-auto p-1 bg-slate-100 dark:bg-[#1B1B22] rounded-2xl border border-slate-200 dark:border-[#2A2A36]">
         {subjects.map((sub) => (
           <button
             key={sub.id}
@@ -154,7 +154,7 @@ export const TopicAnalyticsTree: React.FC<TopicAnalyticsTreeProps> = ({
                   {topic.concepts.map((concept) => (
                     <div
                       key={concept.conceptId}
-                      className="p-3 rounded-xl bg-[#F3F0FF] dark:bg-[#0E0E12] border border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                      className="p-3 rounded-xl bg-[#F5F5FB] dark:bg-[#101017] border border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                     >
                       <div className="space-y-1">
                         <div className="flex flex-wrap items-center gap-2">

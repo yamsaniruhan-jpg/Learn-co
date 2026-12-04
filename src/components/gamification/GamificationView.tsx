@@ -58,7 +58,7 @@ export const GamificationView: React.FC = () => {
   return (
     <div className="max-w-6xl mx-auto space-y-4 sm:space-y-5 animate-in fade-in duration-200">
       {/* Compact Header & Key Metrics */}
-      <div className="rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] p-3.5 sm:p-5 space-y-3.5 shadow-[0_3px_0_#D0C6F2] dark:shadow-[0_3px_0_#1D1D26]">
+      <div className="rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] p-3.5 sm:p-5 space-y-3.5 elev-1">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="min-w-0 space-y-1">
             <div className="flex items-center gap-2 text-[11px] font-bold text-[#6C5CE7] dark:text-[#A89CF7]">
@@ -74,7 +74,7 @@ export const GamificationView: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-3 shrink-0 tabular-nums">
-            <div className="px-3 py-2 rounded-xl bg-[#F3F0FF] dark:bg-[#18181F] border border-[#C8BFEB] dark:border-[#2C2C38] flex items-center gap-2">
+            <div className="px-3 py-2 rounded-xl bg-[#F5F5FB] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] flex items-center gap-2">
               <Zap className="w-4 h-4 text-[#FFB84D] fill-[#FFB84D]" />
               <div>
                 <span className="text-[10px] font-bold text-[#48436E] dark:text-[#B8B8C6] block">Total XP</span>
@@ -82,7 +82,7 @@ export const GamificationView: React.FC = () => {
               </div>
             </div>
 
-            <div className="px-3 py-2 rounded-xl bg-[#F3F0FF] dark:bg-[#18181F] border border-[#C8BFEB] dark:border-[#2C2C38] flex items-center gap-2">
+            <div className="px-3 py-2 rounded-xl bg-[#F5F5FB] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] flex items-center gap-2">
               <Flame className="w-4 h-4 text-[#FFB84D] fill-[#FFB84D]" />
               <div>
                 <span className="text-[10px] font-bold text-[#48436E] dark:text-[#B8B8C6] block">Streak</span>
@@ -93,14 +93,14 @@ export const GamificationView: React.FC = () => {
         </div>
 
         {/* Level Progress Strip */}
-        <div className="pt-3 border-t border-[#C8BFEB] dark:border-[#2C2C38] space-y-2">
+        <div className="pt-3 border-t border-[#E4E2F2] dark:border-[#2A2A36] space-y-2">
           <div className="flex items-center justify-between gap-2 text-xs tabular-nums">
             <span className="font-bold text-[#191536] dark:text-[#FFFFFF]">
               Level {levelInfo.level} · {levelInfo.xpRemainingToNextLevel} XP to Level {levelInfo.level + 1}
             </span>
             <span className="font-black text-[#6C5CE7] dark:text-[#A89CF7]">{levelInfo.progressPercent}%</span>
           </div>
-          <div className="w-full h-2 rounded-full bg-[#EAE5FC] dark:bg-[#18181F] overflow-hidden">
+          <div className="w-full h-2 rounded-full bg-[#ECECF6] dark:bg-[#1B1B22] overflow-hidden">
             <div
               className="h-full bg-[#6C5CE7] rounded-full transition-all duration-300"
               style={{ width: `${levelInfo.progressPercent}%` }}
@@ -119,7 +119,7 @@ export const GamificationView: React.FC = () => {
 
       {/* Compact Badges & Cohort Leaderboard */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5">
-        <div className="lg:col-span-2 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] p-3.5 sm:p-5 space-y-3 shadow-[0_3px_0_#D0C6F2] dark:shadow-[0_3px_0_#1D1D26]">
+        <div className="lg:col-span-2 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] p-3.5 sm:p-5 space-y-3 elev-1">
           <div className="flex items-center justify-between gap-2">
             <h3 className="text-sm font-bold text-[#191536] dark:text-[#FFFFFF] flex items-center gap-1.5">
               <Trophy className="w-4 h-4 text-[#FFB84D]" />
@@ -138,13 +138,13 @@ export const GamificationView: React.FC = () => {
             {evaluatedBadges.map((badge) => (
               <div
                 key={badge.id}
-                className={`p-3 rounded-xl border-2 flex items-start gap-2.5 transition-colors ${
+                className={`p-3 rounded-xl border flex items-start gap-2.5 transition-colors ${
                   badge.unlocked
-                    ? 'bg-[#F3F0FF] dark:bg-[#18181F] border-[#6C5CE7] dark:border-[#CCFF00]'
-                    : 'bg-[#EAE5FC] dark:bg-[#18181F] border-[#C8BFEB] dark:border-[#2C2C38]'
+                    ? 'bg-[#F5F5FB] dark:bg-[#1B1B22] border-[#6C5CE7] dark:border-[#CCFF00]'
+                    : 'bg-[#ECECF6] dark:bg-[#1B1B22] border-[#E4E2F2] dark:border-[#2A2A36]'
                 }`}
               >
-                <div className="w-9 h-9 rounded-lg bg-[#EAE5FC] dark:bg-[#18181F] border border-[#C8BFEB] dark:border-[#2C2C38] flex items-center justify-center text-base shrink-0">
+                <div className="w-9 h-9 rounded-lg bg-[#ECECF6] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] flex items-center justify-center text-base shrink-0">
                   {badge.tier === 'gold' ? '🏆' : badge.tier === 'silver' ? '🥈' : '🥉'}
                 </div>
                 <div className="min-w-0 flex-1 space-y-0.5">

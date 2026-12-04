@@ -7,7 +7,7 @@ interface SkeletonProps {
 export const Skeleton: React.FC<SkeletonProps> = ({ className = '' }) => (
   <div
     aria-hidden="true"
-    className={`animate-pulse rounded-xl bg-[#D8D0F5] dark:bg-[#24242E] ${className}`}
+    className={`animate-pulse rounded-xl bg-[#E6E3F5] dark:bg-[#23232D] ${className}`}
   />
 );
 
@@ -18,7 +18,7 @@ export const CardSkeleton: React.FC<{ lines?: number; className?: string }> = ({
   <div
     role="status"
     aria-label="Loading content"
-    className={`rounded-2xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#FFFFFF] dark:bg-[#111114] p-5 space-y-3 ${className}`}
+    className={`rounded-2xl border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#FFFFFF] dark:bg-[#141419] p-5 space-y-3 ${className}`}
   >
     <div className="flex items-center justify-between gap-3">
       <Skeleton className="h-4 w-1/3 rounded-lg" />
@@ -47,7 +47,7 @@ export const ChartSkeleton: React.FC<{ label?: string }> = ({
         <CardSkeleton key={idx} lines={2} />
       ))}
     </div>
-    <div className="rounded-2xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#FFFFFF] dark:bg-[#111114] p-6 space-y-4">
+    <div className="rounded-2xl border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#FFFFFF] dark:bg-[#141419] p-6 space-y-4">
       <div className="flex items-center justify-between">
         <Skeleton className="h-5 w-48" />
         <Skeleton className="h-4 w-24" />
@@ -56,7 +56,7 @@ export const ChartSkeleton: React.FC<{ label?: string }> = ({
         {[45, 72, 58, 88, 64, 92, 52].map((pct, i) => (
           <div key={i} className="flex-1 flex flex-col justify-end h-full">
             <div
-              className="animate-pulse w-full rounded-t-lg bg-[#D8D0F5] dark:bg-[#24242E]"
+              className="animate-pulse w-full rounded-t-lg bg-[#E6E3F5] dark:bg-[#23232D]"
               style={{ height: `${pct}%` }}
             />
           </div>
@@ -73,7 +73,7 @@ export const CanvasSkeleton: React.FC<{ label?: string }> = ({
   <div
     role="status"
     aria-label={label}
-    className="relative aspect-[16/9] w-full rounded-2xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#EAE5FC] dark:bg-[#18181F] overflow-hidden flex flex-col items-center justify-center p-6 gap-4"
+    className="relative aspect-[16/9] w-full rounded-2xl border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#ECECF6] dark:bg-[#1B1B22] overflow-hidden flex flex-col items-center justify-center p-6 gap-4"
   >
     <Skeleton className="w-16 h-16 rounded-2xl" />
     <Skeleton className="h-4 w-56 rounded-lg" />

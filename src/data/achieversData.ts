@@ -716,7 +716,7 @@ public class Main {
 }
 .metric-card {
   background: #ffffff;
-  border: 2px solid #C8BFEB;
+  border: 2px solid #E4E2F2;
   border-radius: 12px;
   padding: 16px;
 }

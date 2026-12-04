@@ -67,15 +67,15 @@ export const MentorshipChat: React.FC<MentorshipChatProps> = ({
   return (
     <div
       id={`mentorship-chat-${relationship.id}`}
-      className="flex flex-col h-[560px] bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] rounded-2xl overflow-hidden shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028]"
+      className="flex flex-col h-[560px] bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] rounded-2xl overflow-hidden elev-1"
     >
       {/* Chat Top Banner */}
-      <div className="p-3.5 px-4 border-b-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F7F5FF] dark:bg-[#18181F] flex items-center justify-between gap-3">
+      <div className="p-3.5 px-4 border-b-2 border-[#E4E2F2] dark:border-[#2A2A36] bg-[#F0F0F9] dark:bg-[#1B1B22] flex items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <img
             src={relationship.mentorAvatar}
             alt={relationship.mentorName}
-            className="w-10 h-10 rounded-xl object-cover border-2 border-[#34B88A] dark:border-[#1E6F54]"
+            className="w-10 h-10 rounded-xl object-cover border border-[#34B88A] dark:border-[#1E6F54]"
           />
           <div>
             <div className="flex items-center gap-1.5">
@@ -97,7 +97,7 @@ export const MentorshipChat: React.FC<MentorshipChatProps> = ({
           id="btn-prep-copilot-session"
           variant="outline"
           size="sm"
-          className="text-xs font-bold flex items-center gap-1.5 border-2 border-[#34B88A] dark:border-[#1E6F54] bg-[#FFFFFF] dark:bg-[#111114] text-emerald-700 dark:text-emerald-300 hover:bg-[#DDF7ED] dark:hover:bg-[#0D2E23]"
+          className="text-xs font-bold flex items-center gap-1.5 border border-[#34B88A] dark:border-[#1E6F54] bg-[#FFFFFF] dark:bg-[#141419] text-emerald-700 dark:text-emerald-300 hover:bg-[#DDF7ED] dark:hover:bg-[#0D2E23]"
           onClick={onPrepareSessionWithCopilot}
         >
           <Sparkles className="w-3.5 h-3.5 text-emerald-500" />
@@ -106,10 +106,10 @@ export const MentorshipChat: React.FC<MentorshipChatProps> = ({
       </div>
 
       {/* Messages List */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-[#FFFFFF] dark:bg-[#09090B]">
+      <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-[#FFFFFF] dark:bg-[#0B0B10]">
         {messages.length === 0 ? (
           <div className="h-full flex flex-col items-center justify-center text-center p-6 text-[#5F5A88] dark:text-[#9494A3] space-y-2">
-            <BookOpen className="w-10 h-10 stroke-1 text-[#C8BFEB] dark:text-[#2C2C38]" />
+            <BookOpen className="w-10 h-10 stroke-1 text-[#E4E2F2] dark:text-[#2A2A36]" />
             <p className="text-xs font-bold text-[#191536] dark:text-white">No messages yet</p>
             <p className="text-[11px] text-[#5F5A88] dark:text-[#9494A3] max-w-xs">
               Send an introductory message to start discussing conceptual targets with {relationship.mentorName}.
@@ -127,21 +127,21 @@ export const MentorshipChat: React.FC<MentorshipChatProps> = ({
                   <img
                     src={msg.senderAvatar || relationship.mentorAvatar}
                     alt={msg.senderName}
-                    className="w-7 h-7 rounded-lg object-cover border border-[#C8BFEB] dark:border-[#2C2C38] shrink-0 mb-1"
+                    className="w-7 h-7 rounded-lg object-cover border border-[#E4E2F2] dark:border-[#2A2A36] shrink-0 mb-1"
                   />
                 )}
 
                 <div
                   className={`max-w-[78%] rounded-2xl p-3 text-xs leading-relaxed space-y-2 ${
                     isMe
-                      ? 'bg-emerald-600 text-white border-2 border-emerald-700 rounded-br-sm'
-                      : 'bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-[#191536] dark:text-white rounded-bl-sm'
+                      ? 'bg-emerald-600 text-white border border-emerald-700 rounded-br-sm'
+                      : 'bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#191536] dark:text-white rounded-bl-sm'
                   }`}
                 >
                   {/* Attached Resource Embed if present */}
                   {msg.attachedResource && (
                     <div
-                      className={`p-2.5 rounded-xl border-2 text-xs flex items-start gap-2 ${
+                      className={`p-2.5 rounded-xl border text-xs flex items-start gap-2 ${
                         isMe
                           ? 'bg-[#0D2E23] border-[#1E6F54] text-white'
                           : 'bg-[#DDF7ED] dark:bg-[#0D2E23] border-[#34B88A] dark:border-[#1E6F54] text-[#191536] dark:text-emerald-200'
@@ -210,19 +210,19 @@ export const MentorshipChat: React.FC<MentorshipChatProps> = ({
       )}
 
       {/* Input Box Form */}
-      <form onSubmit={handleSend} className="p-3 border-t-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#FFFFFF] dark:bg-[#111114] flex items-center gap-2">
+      <form onSubmit={handleSend} className="p-3 border-t-2 border-[#E4E2F2] dark:border-[#2A2A36] bg-[#FFFFFF] dark:bg-[#141419] flex items-center gap-2">
         <div className="relative">
           <button
             type="button"
             id="btn-toggle-attach"
             onClick={() => setShowAttachMenu(!showAttachMenu)}
-            className="p-2.5 rounded-xl text-[#5F5A88] dark:text-[#9494A3] hover:text-[#191536] dark:hover:text-white hover:bg-[#F7F5FF] dark:hover:bg-[#18181F] border-2 border-transparent hover:border-[#C8BFEB] dark:hover:border-[#2C2C38] transition-colors"
+            className="p-2.5 rounded-xl text-[#5F5A88] dark:text-[#9494A3] hover:text-[#191536] dark:hover:text-white hover:bg-[#F0F0F9] dark:hover:bg-[#1B1B22] border border-transparent hover:border-[#E4E2F2] dark:hover:border-[#2A2A36] transition-colors"
           >
             <Paperclip className="w-4 h-4" />
           </button>
 
           {showAttachMenu && (
-            <div className="absolute bottom-12 left-0 w-56 bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] rounded-xl shadow-[0_4px_0_#C8BFEB] dark:shadow-[0_4px_0_#202028] p-2 space-y-1 z-20 text-xs">
+            <div className="absolute bottom-12 left-0 w-56 bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] rounded-xl elev-2 p-2 space-y-1 z-20 text-xs">
               <button
                 type="button"
                 onClick={() => {
@@ -234,7 +234,7 @@ export const MentorshipChat: React.FC<MentorshipChatProps> = ({
                   });
                   setShowAttachMenu(false);
                 }}
-                className="w-full text-left p-2 rounded-lg hover:bg-[#F7F5FF] dark:hover:bg-[#18181F] flex items-center gap-2 font-medium text-[#191536] dark:text-white"
+                className="w-full text-left p-2 rounded-lg hover:bg-[#F0F0F9] dark:hover:bg-[#1B1B22] flex items-center gap-2 font-medium text-[#191536] dark:text-white"
               >
                 <FileText className="w-3.5 h-3.5 text-emerald-500" />
                 <span className="truncate">Attach Calculus Notes</span>
@@ -251,7 +251,7 @@ export const MentorshipChat: React.FC<MentorshipChatProps> = ({
                   });
                   setShowAttachMenu(false);
                 }}
-                className="w-full text-left p-2 rounded-lg hover:bg-[#F7F5FF] dark:hover:bg-[#18181F] flex items-center gap-2 font-medium text-[#191536] dark:text-white"
+                className="w-full text-left p-2 rounded-lg hover:bg-[#F0F0F9] dark:hover:bg-[#1B1B22] flex items-center gap-2 font-medium text-[#191536] dark:text-white"
               >
                 <Target className="w-3.5 h-3.5 text-[#6C5CE7] dark:text-[#CCFF00]" />
                 <span className="truncate">Attach Weak Concept Drill</span>
@@ -266,7 +266,7 @@ export const MentorshipChat: React.FC<MentorshipChatProps> = ({
           value={content}
           onChange={(e) => setContent(e.target.value)}
           placeholder={`Message ${relationship.mentorName}...`}
-          className="flex-1 text-xs px-3.5 py-2.5 rounded-xl bg-[#F7F5FF] dark:bg-[#09090B] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-[#191536] dark:text-white focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
+          className="flex-1 text-xs px-3.5 py-2.5 rounded-xl bg-[#F0F0F9] dark:bg-[#0B0B10] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#191536] dark:text-white focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
         />
 
         <Button
@@ -275,7 +275,7 @@ export const MentorshipChat: React.FC<MentorshipChatProps> = ({
           variant="primary"
           size="sm"
           disabled={isSending || (!content.trim() && !attachedResource)}
-          className="bg-emerald-600 hover:bg-emerald-500 text-white px-3 border-2 border-emerald-700"
+          className="bg-emerald-600 hover:bg-emerald-500 text-white px-3 border border-emerald-700"
         >
           <Send className="w-4 h-4" />
         </Button>

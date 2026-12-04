@@ -27,17 +27,17 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
   return (
     <div
       role={isError ? 'alert' : undefined}
-      className={`flex flex-col items-center justify-center p-8 sm:p-10 text-center rounded-2xl border-2 ${
+      className={`flex flex-col items-center justify-center p-8 sm:p-10 text-center rounded-2xl border ${
         isError
           ? 'border-[#E86D72] dark:border-[#8F2833] bg-[#FFE0E2] dark:bg-[#2B1216]'
-          : 'border-dashed border-[#9D91DB] dark:border-[#3A3A4A] bg-[#FFFFFF] dark:bg-[#111114]'
+          : 'border-dashed border-[#A79BE0] dark:border-[#3A3A4A] bg-[#FFFFFF] dark:bg-[#141419]'
       } ${className}`}
     >
       <div
-        className={`w-14 h-14 rounded-2xl border-2 flex items-center justify-center mb-4 ${
+        className={`w-14 h-14 rounded-2xl border flex items-center justify-center mb-4 ${
           isError
             ? 'bg-[#FFFFFF] dark:bg-[#3A161C] text-[#E53935] dark:text-[#FF8A8A] border-[#E86D72] dark:border-[#8F2833]'
-            : 'bg-[#EAE5FC] dark:bg-[#18181F] text-[#6C5CE7] dark:text-[#CCFF00] border-[#C8BFEB] dark:border-[#323240]'
+            : 'bg-[#ECECF6] dark:bg-[#1B1B22] text-[#6C5CE7] dark:text-[#CCFF00] border-[#E4E2F2] dark:border-[#323240]'
         }`}
       >
         {icon || <HelpCircle className="w-7 h-7" />}

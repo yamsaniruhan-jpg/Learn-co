@@ -52,12 +52,12 @@ export const AmiVoiceInputButton: React.FC<AmiVoiceInputButtonProps> = ({
           ? 'Stop recording & transcribe'
           : 'Click to speak your input'
       }
-      className={`min-h-[44px] px-3 py-2 rounded-lg border-2 text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer transition-colors shrink-0 disabled:bg-[#ECE8FF] dark:disabled:bg-[#18181F] disabled:text-[#5F5A88] dark:disabled:text-[#9494A3] disabled:border-[#C8BFEB] dark:disabled:border-[#2C2C38] disabled:cursor-not-allowed ${
+      className={`min-h-[44px] px-3 py-2 rounded-lg border text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer transition-colors shrink-0 disabled:bg-[#EDEDF8] dark:disabled:bg-[#1B1B22] disabled:text-[#5F5A88] dark:disabled:text-[#9494A3] disabled:border-[#E4E2F2] dark:disabled:border-[#2A2A36] disabled:cursor-not-allowed ${
         isListening
           ? 'bg-[#E53935] hover:bg-[#D32F2F] border-[#B71C1C] text-white'
           : isTranscribing
           ? 'bg-[#FEF3C7] dark:bg-[#3A270B] border-[#D97706] text-[#78350F] dark:text-[#FCD34D]'
-          : 'bg-[#F3F0FF] dark:bg-[#18181D] border-[#C8BFEB] dark:border-[#2C2C38] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] text-[#191536] dark:text-[#FFFFFF]'
+          : 'bg-[#F5F5FB] dark:bg-[#1B1B22] border-[#E4E2F2] dark:border-[#2A2A36] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] text-[#191536] dark:text-[#FFFFFF]'
       } ${className}`}
     >
       {isTranscribing ? (

@@ -103,24 +103,24 @@ export const MentorProfileModal: React.FC<MentorProfileModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#16132A] dark:bg-[#09090B] animate-in fade-in duration-200 overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#16132A] dark:bg-[#0B0B10] animate-in fade-in duration-200 overflow-y-auto">
       <div
         id="modal-mentor-profile"
-        className="bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] rounded-2xl w-full max-w-2xl max-h-[90vh] flex flex-col shadow-[0_6px_0_#C4B9EE] dark:shadow-[0_6px_0_#252530] overflow-hidden animate-in zoom-in-95 duration-200"
+        className="bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] rounded-2xl w-full max-w-2xl max-h-[90vh] flex flex-col elev-3 overflow-hidden animate-in zoom-in-95 duration-200"
       >
         {/* Modal Top Header */}
-        <div className="p-4 sm:p-6 border-b-2 border-[#C8BFEB] dark:border-[#2C2C38] flex items-start justify-between gap-4 bg-[#F7F5FF] dark:bg-[#18181F]">
+        <div className="p-4 sm:p-6 border-b-2 border-[#E4E2F2] dark:border-[#2A2A36] flex items-start justify-between gap-4 bg-[#F0F0F9] dark:bg-[#1B1B22]">
           <div className="flex items-start gap-4">
             <div className="relative shrink-0">
               <img
                 src={mentor.avatarUrl}
                 alt={mentor.name}
-                className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border-2 border-[#C8BFEB] dark:border-[#2C2C38]"
+                className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border border-[#E4E2F2] dark:border-[#2A2A36]"
               />
               {mentor.isVerified && (
                 <span
                   title="Verified Learn.co Educator"
-                  className="absolute -bottom-1 -right-1 p-1 bg-emerald-600 text-white rounded-lg border-2 border-[#FFFFFF] dark:border-[#111114]"
+                  className="absolute -bottom-1 -right-1 p-1 bg-emerald-600 text-white rounded-lg border border-[#FFFFFF] dark:border-[#141419]"
                 >
                   <ShieldCheck className="w-3.5 h-3.5" />
                 </span>
@@ -160,14 +160,14 @@ export const MentorProfileModal: React.FC<MentorProfileModalProps> = ({
           <button
             id="btn-close-mentor-modal"
             onClick={onClose}
-            className="p-2 rounded-xl text-[#5F5A88] dark:text-[#9494A3] hover:text-[#191536] dark:hover:text-white hover:bg-[#ECE8FF] dark:hover:bg-[#23232D] transition-colors"
+            className="p-2 rounded-xl text-[#5F5A88] dark:text-[#9494A3] hover:text-[#191536] dark:hover:text-white hover:bg-[#EDEDF8] dark:hover:bg-[#23232D] transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Tab Toggle (Overview vs Request) */}
-        <div className="flex border-b-2 border-[#C8BFEB] dark:border-[#2C2C38] px-6 bg-[#F7F5FF] dark:bg-[#18181F] overflow-x-auto">
+        <div className="flex border-b-2 border-[#E4E2F2] dark:border-[#2A2A36] px-6 bg-[#F0F0F9] dark:bg-[#1B1B22] overflow-x-auto">
           <button
             id="tab-mentor-overview"
             onClick={() => setActiveTab('overview')}
@@ -207,7 +207,7 @@ export const MentorProfileModal: React.FC<MentorProfileModalProps> = ({
                 <p className="text-sm text-[#191536] dark:text-[#E2E0F0] leading-relaxed">
                   {mentor.bio}
                 </p>
-                <div className="mt-3 p-3.5 rounded-xl bg-[#DDF7ED] dark:bg-[#0D2E23] border-2 border-[#34B88A] dark:border-[#1E6F54] text-xs text-emerald-800 dark:text-emerald-200">
+                <div className="mt-3 p-3.5 rounded-xl bg-[#DDF7ED] dark:bg-[#0D2E23] border border-[#34B88A] dark:border-[#1E6F54] text-xs text-emerald-800 dark:text-emerald-200">
                   <span className="font-bold">Pedagogical Approach: </span>
                   {mentor.mentoringStyle}
                 </div>
@@ -222,7 +222,7 @@ export const MentorProfileModal: React.FC<MentorProfileModalProps> = ({
                   {mentor.areasOfExpertise.map((exp, i) => (
                     <div
                       key={i}
-                      className="p-2.5 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] flex items-center gap-2 text-xs font-bold text-[#191536] dark:text-[#E2E0F0]"
+                      className="p-2.5 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] flex items-center gap-2 text-xs font-bold text-[#191536] dark:text-[#E2E0F0]"
                     >
                       <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
                       <span>{exp}</span>
@@ -264,7 +264,7 @@ export const MentorProfileModal: React.FC<MentorProfileModalProps> = ({
               </div>
 
               {/* Availability & Languages Grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38]">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36]">
                 <div className="space-y-1">
                   <div className="flex items-center gap-1.5 text-xs font-bold text-[#191536] dark:text-white">
                     <Calendar className="w-3.5 h-3.5 text-[#6C5CE7] dark:text-[#CCFF00]" />
@@ -293,7 +293,7 @@ export const MentorProfileModal: React.FC<MentorProfileModalProps> = ({
           ) : (
             <form onSubmit={handleSubmitRequest} className="space-y-4">
               {submitResult ? (
-                <div className="p-6 text-center space-y-3 bg-[#DDF7ED] dark:bg-[#0D2E23] border-2 border-[#34B88A] dark:border-[#1E6F54] rounded-xl animate-in zoom-in-95">
+                <div className="p-6 text-center space-y-3 bg-[#DDF7ED] dark:bg-[#0D2E23] border border-[#34B88A] dark:border-[#1E6F54] rounded-xl animate-in zoom-in-95">
                   <div className="w-12 h-12 rounded-xl bg-emerald-600 text-white flex items-center justify-center mx-auto">
                     <CheckCircle2 className="w-6 h-6" />
                   </div>
@@ -321,13 +321,13 @@ export const MentorProfileModal: React.FC<MentorProfileModalProps> = ({
               ) : (
                 <>
                   {!AuthClient.hasSession() && (
-                    <div className="p-3 text-xs rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#A99DF5] dark:border-[#6A8500] text-[#191536] dark:text-white">
+                    <div className="p-3 text-xs rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#A99DF5] dark:border-[#6A8500] text-[#191536] dark:text-white">
                       <strong>Guest Mode Preview:</strong> Sign in or create an account to send a real mentorship request.
                     </div>
                   )}
 
                   {submitError && (
-                    <div className="p-3 text-xs font-bold rounded-xl bg-[#FFE0E2] dark:bg-[#361116] border-2 border-[#E86D72] dark:border-[#8F2833] text-rose-700 dark:text-rose-300">
+                    <div className="p-3 text-xs font-bold rounded-xl bg-[#FFE0E2] dark:bg-[#361116] border border-[#E86D72] dark:border-[#8F2833] text-rose-700 dark:text-rose-300">
                       {submitError}
                     </div>
                   )}
@@ -345,14 +345,14 @@ export const MentorProfileModal: React.FC<MentorProfileModalProps> = ({
                         value={learnerEmail}
                         onChange={(e) => setLearnerEmail(e.target.value)}
                         placeholder="you@example.com"
-                        className="w-full text-xs px-3 py-2 rounded-xl bg-[#F7F5FF] dark:bg-[#09090B] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-[#191536] dark:text-white focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
+                        className="w-full text-xs px-3 py-2 rounded-xl bg-[#F0F0F9] dark:bg-[#0B0B10] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#191536] dark:text-white focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
                       />
                     </div>
                     <div>
                       <label className="text-xs font-bold text-[#191536] dark:text-white block mb-1">
                         Mentor Email Recipient
                       </label>
-                      <div className="w-full text-xs px-3 py-2 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-[#48436E] dark:text-[#B8B8C6] flex items-center gap-1.5 truncate">
+                      <div className="w-full text-xs px-3 py-2 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#48436E] dark:text-[#B8B8C6] flex items-center gap-1.5 truncate">
                         <Mail className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
                         <span className="truncate">{mentor.email || 'Educator Portal Inbox'}</span>
                       </div>
@@ -370,10 +370,10 @@ export const MentorProfileModal: React.FC<MentorProfileModalProps> = ({
                           key={subj}
                           type="button"
                           onClick={() => setSelectedSubject(subj as SubjectId)}
-                          className={`px-3 py-1.5 rounded-lg text-xs font-bold border-2 transition-all ${
+                          className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-all ${
                             selectedSubject === subj
                               ? 'bg-emerald-600 text-white border-emerald-700'
-                              : 'bg-[#F7F5FF] dark:bg-[#18181F] text-[#48436E] dark:text-[#B8B8C6] border-[#C8BFEB] dark:border-[#2C2C38] hover:border-[#6C5CE7]'
+                              : 'bg-[#F0F0F9] dark:bg-[#1B1B22] text-[#48436E] dark:text-[#B8B8C6] border-[#E4E2F2] dark:border-[#2A2A36] hover:border-[#6C5CE7]'
                           }`}
                         >
                           {subj === 'cs' ? 'Computer Science' : subj.toUpperCase()}
@@ -393,7 +393,7 @@ export const MentorProfileModal: React.FC<MentorProfileModalProps> = ({
                       value={targetTrack}
                       onChange={(e) => setTargetTrack(e.target.value)}
                       placeholder="e.g. Advanced STEM Mastery & JEE/AP, College Calculus"
-                      className="w-full text-xs px-3 py-2 rounded-xl bg-[#F7F5FF] dark:bg-[#09090B] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-[#191536] dark:text-white focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
+                      className="w-full text-xs px-3 py-2 rounded-xl bg-[#F0F0F9] dark:bg-[#0B0B10] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#191536] dark:text-white focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
                     />
                   </div>
 
@@ -412,10 +412,10 @@ export const MentorProfileModal: React.FC<MentorProfileModalProps> = ({
                           key={cad.id}
                           type="button"
                           onClick={() => setPreferredCadence(cad.id as any)}
-                          className={`py-2 px-2 text-xs rounded-xl border-2 text-center transition-all ${
+                          className={`py-2 px-2 text-xs rounded-xl border text-center transition-all ${
                             preferredCadence === cad.id
                               ? 'bg-[#DDF7ED] dark:bg-[#0D2E23] border-[#34B88A] dark:border-[#1E6F54] text-emerald-700 dark:text-emerald-300 font-bold'
-                              : 'bg-[#F7F5FF] dark:bg-[#18181F] border-[#C8BFEB] dark:border-[#2C2C38] text-[#48436E] dark:text-[#B8B8C6] font-medium'
+                              : 'bg-[#F0F0F9] dark:bg-[#1B1B22] border-[#E4E2F2] dark:border-[#2A2A36] text-[#48436E] dark:text-[#B8B8C6] font-medium'
                           }`}
                         >
                           {cad.label}
@@ -435,7 +435,7 @@ export const MentorProfileModal: React.FC<MentorProfileModalProps> = ({
                       value={goalDescription}
                       onChange={(e) => setGoalDescription(e.target.value)}
                       placeholder="e.g. Master second-derivative test inflection geometry and achieve 95% on JEE multivariable optimization."
-                      className="w-full text-xs px-3 py-2 rounded-xl bg-[#F7F5FF] dark:bg-[#09090B] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-[#191536] dark:text-white focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
+                      className="w-full text-xs px-3 py-2 rounded-xl bg-[#F0F0F9] dark:bg-[#0B0B10] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#191536] dark:text-white focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
                     />
                   </div>
 
@@ -450,12 +450,12 @@ export const MentorProfileModal: React.FC<MentorProfileModalProps> = ({
                       value={initialMessage}
                       onChange={(e) => setInitialMessage(e.target.value)}
                       placeholder="Introduce your background, current study routine, and specific challenges where mentorship will help..."
-                      className="w-full text-xs px-3 py-2 rounded-xl bg-[#F7F5FF] dark:bg-[#09090B] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-[#191536] dark:text-white focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
+                      className="w-full text-xs px-3 py-2 rounded-xl bg-[#F0F0F9] dark:bg-[#0B0B10] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#191536] dark:text-white focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
                     />
                   </div>
 
                   {/* Privacy Notice Banner */}
-                  <div className="p-3 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#ECE8FF] dark:border-[#2C2C38] text-[11px] text-[#5F5A88] dark:text-[#9494A3] flex items-start gap-2">
+                  <div className="p-3 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#EDEDF8] dark:border-[#2A2A36] text-[11px] text-[#5F5A88] dark:text-[#9494A3] flex items-start gap-2">
                     <Lock className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />
                     <span>
                       <strong className="text-[#191536] dark:text-white">Privacy Protected:</strong> Accepting mentorship shares only authorized learning progress (mastery matrix and practice stats). Private Creator Studio notebooks and Copilot conversations are never shared.
@@ -468,7 +468,7 @@ export const MentorProfileModal: React.FC<MentorProfileModalProps> = ({
         </div>
 
         {/* Modal Footer Actions */}
-        <div className="p-4 sm:p-6 border-t-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F7F5FF] dark:bg-[#18181F] flex items-center justify-between gap-3">
+        <div className="p-4 sm:p-6 border-t-2 border-[#E4E2F2] dark:border-[#2A2A36] bg-[#F0F0F9] dark:bg-[#1B1B22] flex items-center justify-between gap-3">
           <Button
             id="btn-cancel-mentor-modal"
             variant="outline"

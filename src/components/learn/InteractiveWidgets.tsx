@@ -94,7 +94,7 @@ const SignChartWidget: React.FC = () => {
             style={{ left: `${(testPoint / 3) * 100}%` }}
           >
             <div
-              className={`w-5 h-5 rounded-full border-2 border-white shadow-lg flex items-center justify-center text-[10px] font-bold ${
+              className={`w-5 h-5 rounded-full border border-white shadow-lg flex items-center justify-center text-[10px] font-bold ${
                 isIncreasing ? 'bg-emerald-500' : isDecreasing ? 'bg-rose-500' : 'bg-amber-500'
               }`}
             >
@@ -218,7 +218,7 @@ const GradientDescentWidget: React.FC = () => {
       </div>
 
       {/* Visual representation */}
-      <div className="bg-[#0E0E12] p-3 rounded border border-slate-800 text-xs">
+      <div className="bg-[#101017] p-3 rounded border border-slate-800 text-xs">
         <div className="text-slate-400 mb-2 flex items-center justify-between">
           <span>Convergence Path:</span>
           {isOptimal && (

@@ -244,8 +244,8 @@ export const OlympiadContestView: React.FC = () => {
   if (phase === 'setup') {
     return (
       <div className="space-y-6">
-        <div className="rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] p-6 sm:p-8 shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028] space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#C8BFEB] dark:border-[#2C2C38] pb-5">
+        <div className="rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] p-6 sm:p-8 elev-1 space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E4E2F2] dark:border-[#2A2A36] pb-5">
             <div className="space-y-1">
               <div className="text-xs font-bold uppercase tracking-wider text-[#6C5CE7] dark:text-[#CCFF00]">
                 Delayed-Grading Exam Mode &middot; Non-Repeating Variants
@@ -264,7 +264,7 @@ export const OlympiadContestView: React.FC = () => {
           </div>
 
           {errorMsg && (
-            <div className="p-3.5 rounded-xl bg-[#FFE0E2] dark:bg-[#361116] border-2 border-[#E86D72] dark:border-[#8F2833] text-xs font-semibold text-rose-800 dark:text-rose-200 flex items-center gap-2">
+            <div className="p-3.5 rounded-xl bg-[#FFE0E2] dark:bg-[#361116] border border-[#E86D72] dark:border-[#8F2833] text-xs font-semibold text-rose-800 dark:text-rose-200 flex items-center gap-2">
               <AlertTriangle className="w-4 h-4 shrink-0" />
               <span>{errorMsg}</span>
             </div>
@@ -283,10 +283,10 @@ export const OlympiadContestView: React.FC = () => {
                     key={t.id}
                     type="button"
                     onClick={() => setSelectedTrack(t.id)}
-                    className={`min-h-[44px] p-4 rounded-xl border-2 text-left transition-colors cursor-pointer ${
+                    className={`min-h-[44px] p-4 rounded-xl border text-left transition-colors cursor-pointer ${
                       active
-                        ? 'border-[#6C5CE7] dark:border-[#CCFF00] bg-[#ECE8FF] dark:bg-[#1E1E26]'
-                        : 'border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F7F5FF] dark:bg-[#18181F] hover:border-[#8C7DF2] dark:hover:border-[#525263]'
+                        ? 'border-[#6C5CE7] dark:border-[#CCFF00] bg-[#EDEDF8] dark:bg-[#22222B]'
+                        : 'border-[#E4E2F2] dark:border-[#2A2A36] bg-[#F0F0F9] dark:bg-[#1B1B22] hover:border-[#8C7DF2] dark:hover:border-[#525263]'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
@@ -322,10 +322,10 @@ export const OlympiadContestView: React.FC = () => {
                     key={preset.id}
                     type="button"
                     onClick={() => setSelectedPreset(preset)}
-                    className={`min-h-[44px] p-4 rounded-xl border-2 text-left transition-colors cursor-pointer ${
+                    className={`min-h-[44px] p-4 rounded-xl border text-left transition-colors cursor-pointer ${
                       active
-                        ? 'border-[#6C5CE7] dark:border-[#CCFF00] bg-[#ECE8FF] dark:bg-[#1E1E26]'
-                        : 'border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F7F5FF] dark:bg-[#18181F] hover:border-[#8C7DF2] dark:hover:border-[#525263]'
+                        ? 'border-[#6C5CE7] dark:border-[#CCFF00] bg-[#EDEDF8] dark:bg-[#22222B]'
+                        : 'border-[#E4E2F2] dark:border-[#2A2A36] bg-[#F0F0F9] dark:bg-[#1B1B22] hover:border-[#8C7DF2] dark:hover:border-[#525263]'
                     }`}
                   >
                     <div className="text-sm font-black text-[#191536] dark:text-[#FFFFFF] tabular-nums">
@@ -340,7 +340,7 @@ export const OlympiadContestView: React.FC = () => {
             </div>
           </div>
 
-          <div className="pt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-[#C8BFEB] dark:border-[#2C2C38]">
+          <div className="pt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-[#E4E2F2] dark:border-[#2A2A36]">
             <div className="text-xs text-[#48436E] dark:text-[#B8B8C6]">
               Timer auto-submits at <span className="font-mono font-bold tabular-nums text-[#191536] dark:text-[#FFFFFF]">00:00</span>. Medal thresholds: Gold &ge;85% &middot; Silver &ge;70% &middot; Bronze &ge;50%.
             </div>
@@ -348,7 +348,7 @@ export const OlympiadContestView: React.FC = () => {
               type="button"
               onClick={handleStartContest}
               disabled={isStarting}
-              className="min-h-[44px] px-6 py-2.5 rounded-xl bg-[#6C5CE7] hover:bg-[#5B4BC4] border-2 border-[#4737C9] text-white dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] dark:border-[#99BF00] dark:text-[#09090B] disabled:bg-[#ECE8FF] dark:disabled:bg-[#18181F] disabled:text-[#5F5A88] dark:disabled:text-[#9494A3] disabled:border-[#C8BFEB] dark:disabled:border-[#2C2C38] disabled:cursor-not-allowed text-sm font-black transition-colors cursor-pointer shrink-0"
+              className="min-h-[44px] px-6 py-2.5 rounded-xl bg-[#6C5CE7] hover:bg-[#5B4BC4] border border-[#4737C9] text-white dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] dark:border-[#99BF00] dark:text-[#0B0B10] disabled:bg-[#EDEDF8] dark:disabled:bg-[#1B1B22] disabled:text-[#5F5A88] dark:disabled:text-[#9494A3] disabled:border-[#E4E2F2] dark:disabled:border-[#2A2A36] disabled:cursor-not-allowed text-sm font-black transition-colors cursor-pointer shrink-0"
             >
               {isStarting ? 'Generating Exam Paper...' : 'Start Timed Contest'}
             </button>
@@ -371,8 +371,8 @@ export const OlympiadContestView: React.FC = () => {
 
     return (
       <div className="space-y-6">
-        <div className="rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] p-6 sm:p-8 shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028] space-y-6">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 border-b border-[#C8BFEB] dark:border-[#2C2C38] pb-6">
+        <div className="rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] p-6 sm:p-8 elev-1 space-y-6">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 border-b border-[#E4E2F2] dark:border-[#2A2A36] pb-6">
             <div className="space-y-1.5">
               <div className="text-xs font-bold uppercase tracking-wider text-[#6C5CE7] dark:text-[#CCFF00]">
                 Contest Score Report &middot; {results.title}
@@ -393,19 +393,19 @@ export const OlympiadContestView: React.FC = () => {
             </div>
 
             <div className="grid grid-cols-3 gap-3 shrink-0">
-              <div className="p-3.5 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-center">
+              <div className="p-3.5 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-center">
                 <div className="text-[11px] text-[#5F5A88] dark:text-[#9494A3] font-semibold">Score</div>
                 <div className="text-xl font-black text-[#191536] dark:text-[#FFFFFF] tabular-nums">
                   {results.correctCount}/{results.totalQuestions}
                 </div>
               </div>
-              <div className="p-3.5 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-center">
+              <div className="p-3.5 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-center">
                 <div className="text-[11px] text-[#5F5A88] dark:text-[#9494A3] font-semibold">Accuracy</div>
                 <div className="text-xl font-black text-[#6C5CE7] dark:text-[#CCFF00] tabular-nums">
                   {results.accuracy}%
                 </div>
               </div>
-              <div className="p-3.5 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-center">
+              <div className="p-3.5 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-center">
                 <div className="text-[11px] text-[#5F5A88] dark:text-[#9494A3] font-semibold">XP Earned</div>
                 <div className="text-xl font-black text-emerald-600 dark:text-emerald-400 tabular-nums">
                   +{results.totalXpEarned}
@@ -433,7 +433,7 @@ export const OlympiadContestView: React.FC = () => {
               return (
                 <div
                   key={rev.question.id}
-                  className="rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F7F5FF] dark:bg-[#18181F] overflow-hidden"
+                  className="rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#F0F0F9] dark:bg-[#1B1B22] overflow-hidden"
                 >
                   <button
                     type="button"
@@ -445,7 +445,7 @@ export const OlympiadContestView: React.FC = () => {
                         return next;
                       })
                     }
-                    className="w-full min-h-[44px] p-4 flex items-center justify-between gap-3 text-left cursor-pointer hover:bg-[#ECE8FF] dark:hover:bg-[#23232C] transition-colors"
+                    className="w-full min-h-[44px] p-4 flex items-center justify-between gap-3 text-left cursor-pointer hover:bg-[#EDEDF8] dark:hover:bg-[#23232C] transition-colors"
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       {rev.isCorrect ? (
@@ -473,11 +473,11 @@ export const OlympiadContestView: React.FC = () => {
                   </button>
 
                   {expanded && (
-                    <div className="p-4 pt-3 border-t border-[#C8BFEB] dark:border-[#2C2C38] space-y-3 bg-[#FFFFFF] dark:bg-[#111114]">
+                    <div className="p-4 pt-3 border-t border-[#E4E2F2] dark:border-[#2A2A36] space-y-3 bg-[#FFFFFF] dark:bg-[#141419]">
                       <div className="text-sm text-[#191536] dark:text-[#FFFFFF] leading-relaxed">
                         <FormattedMathText text={rev.question.questionText} />
                       </div>
-                      <div className="p-3 rounded-xl bg-[#DDF7ED] dark:bg-[#0D2E23] border-2 border-[#34B88A] dark:border-[#1E6F54] text-xs text-emerald-950 dark:text-emerald-100 space-y-1.5">
+                      <div className="p-3 rounded-xl bg-[#DDF7ED] dark:bg-[#0D2E23] border border-[#34B88A] dark:border-[#1E6F54] text-xs text-emerald-950 dark:text-emerald-100 space-y-1.5">
                         <div className="font-bold text-emerald-800 dark:text-emerald-300">
                           Explanation &amp; Key Derivation
                         </div>
@@ -500,14 +500,14 @@ export const OlympiadContestView: React.FC = () => {
             })}
           </div>
 
-          <div className="pt-2 flex flex-wrap items-center justify-end gap-3 border-t border-[#C8BFEB] dark:border-[#2C2C38]">
+          <div className="pt-2 flex flex-wrap items-center justify-end gap-3 border-t border-[#E4E2F2] dark:border-[#2A2A36]">
             <button
               type="button"
               onClick={() => {
                 setPhase('setup');
                 setResults(null);
               }}
-              className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#6C5CE7] hover:bg-[#5B4BC4] border-2 border-[#4737C9] text-white dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] dark:border-[#99BF00] dark:text-[#09090B] text-xs font-black flex items-center gap-2 cursor-pointer"
+              className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#6C5CE7] hover:bg-[#5B4BC4] border border-[#4737C9] text-white dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] dark:border-[#99BF00] dark:text-[#0B0B10] text-xs font-black flex items-center gap-2 cursor-pointer"
             >
               <RotateCcw className="w-4 h-4" />
               <span>Take Another Olympiad Contest</span>
@@ -529,7 +529,7 @@ export const OlympiadContestView: React.FC = () => {
   return (
     <div className="space-y-4">
       {/* Top Contest Header Bar */}
-      <div className="rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] p-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] p-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="text-[11px] font-bold uppercase tracking-wider text-[#6C5CE7] dark:text-[#CCFF00]">
             {contestTitle} &middot; Delayed Grading Active
@@ -541,10 +541,10 @@ export const OlympiadContestView: React.FC = () => {
 
         <div className="flex items-center gap-3">
           <div
-            className={`px-3.5 py-2 rounded-xl border-2 font-mono text-sm font-black tabular-nums flex items-center gap-2 ${
+            className={`px-3.5 py-2 rounded-xl border font-mono text-sm font-black tabular-nums flex items-center gap-2 ${
               isLowTime
                 ? 'bg-[#FFF0C7] dark:bg-[#2F2107] border-[#E6B84D] dark:border-[#996B15] text-amber-800 dark:text-amber-300'
-                : 'bg-[#F7F5FF] dark:bg-[#18181F] border-[#C8BFEB] dark:border-[#2C2C38] text-[#191536] dark:text-[#FFFFFF]'
+                : 'bg-[#F0F0F9] dark:bg-[#1B1B22] border-[#E4E2F2] dark:border-[#2A2A36] text-[#191536] dark:text-[#FFFFFF]'
             }`}
           >
             <Clock className="w-4 h-4 shrink-0" />
@@ -555,7 +555,7 @@ export const OlympiadContestView: React.FC = () => {
             type="button"
             onClick={() => void submitContest(false)}
             disabled={isSubmitting}
-            className="min-h-[44px] px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 border-2 border-emerald-700 disabled:bg-[#ECE8FF] dark:disabled:bg-[#18181F] disabled:text-[#5F5A88] dark:disabled:text-[#9494A3] disabled:border-[#C8BFEB] dark:disabled:border-[#2C2C38] disabled:cursor-not-allowed text-white text-xs font-bold cursor-pointer"
+            className="min-h-[44px] px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 border border-emerald-700 disabled:bg-[#EDEDF8] dark:disabled:bg-[#1B1B22] disabled:text-[#5F5A88] dark:disabled:text-[#9494A3] disabled:border-[#E4E2F2] dark:disabled:border-[#2A2A36] disabled:cursor-not-allowed text-white text-xs font-bold cursor-pointer"
           >
             {isSubmitting ? 'Submitting...' : 'Submit Contest'}
           </button>
@@ -563,7 +563,7 @@ export const OlympiadContestView: React.FC = () => {
       </div>
 
       {errorMsg && (
-        <div className="p-3 rounded-xl bg-[#FFE0E2] dark:bg-[#361116] border-2 border-[#E86D72] dark:border-[#8F2833] text-xs font-semibold text-rose-800 dark:text-rose-200 flex items-center gap-2">
+        <div className="p-3 rounded-xl bg-[#FFE0E2] dark:bg-[#361116] border border-[#E86D72] dark:border-[#8F2833] text-xs font-semibold text-rose-800 dark:text-rose-200 flex items-center gap-2">
           <AlertTriangle className="w-4 h-4 shrink-0" />
           <span>{errorMsg}</span>
         </div>
@@ -571,8 +571,8 @@ export const OlympiadContestView: React.FC = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         {/* Question Surface */}
-        <div className="lg:col-span-8 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] p-5 sm:p-7 space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#C8BFEB] dark:border-[#2C2C38] pb-3">
+        <div className="lg:col-span-8 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] p-5 sm:p-7 space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E4E2F2] dark:border-[#2A2A36] pb-3">
             <div className="text-xs font-semibold text-[#48436E] dark:text-[#B8B8C6]">
               <span className="font-bold text-[#6C5CE7] dark:text-[#CCFF00] uppercase">{q.subjectId}</span>{' '}
               &middot; {q.topicId} &middot;{' '}
@@ -582,10 +582,10 @@ export const OlympiadContestView: React.FC = () => {
             <button
               type="button"
               onClick={() => toggleFlag(q.id)}
-              className={`min-h-[44px] px-3 py-1.5 rounded-xl border-2 text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors ${
+              className={`min-h-[44px] px-3 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors ${
                 isFlagged
                   ? 'border-[#E6B84D] dark:border-[#996B15] bg-[#FFF0C7] dark:bg-[#2F2107] text-amber-800 dark:text-amber-300'
-                  : 'border-[#C8BFEB] dark:border-[#2C2C38] text-[#48436E] dark:text-[#B8B8C6] hover:bg-[#F7F5FF] dark:hover:bg-[#18181F]'
+                  : 'border-[#E4E2F2] dark:border-[#2A2A36] text-[#48436E] dark:text-[#B8B8C6] hover:bg-[#F0F0F9] dark:hover:bg-[#1B1B22]'
               }`}
             >
               <Flag className="w-3.5 h-3.5" />
@@ -598,7 +598,7 @@ export const OlympiadContestView: React.FC = () => {
           </div>
 
           {q.codeSnippet && (
-            <pre className="p-4 rounded-xl bg-[#09090B] text-[#F4F4F6] font-mono text-xs overflow-x-auto border-2 border-[#2C2C38]">
+            <pre className="p-4 rounded-xl bg-[#0B0B10] text-[#F4F4F6] font-mono text-xs overflow-x-auto border border-[#2A2A36]">
               <code>{q.codeSnippet.code}</code>
             </pre>
           )}
@@ -615,7 +615,7 @@ export const OlympiadContestView: React.FC = () => {
                 value={currentAnswer ?? ''}
                 onChange={(e) => setAnswer(q.id, e.target.value)}
                 placeholder="Enter numeric value..."
-                className="w-full max-w-xs min-h-[44px] px-4 py-2.5 rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F7F5FF] dark:bg-[#18181F] text-[#191536] dark:text-[#FFFFFF] font-mono text-sm focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
+                className="w-full max-w-xs min-h-[44px] px-4 py-2.5 rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#F0F0F9] dark:bg-[#1B1B22] text-[#191536] dark:text-[#FFFFFF] font-mono text-sm focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
               />
             </div>
           ) : q.questionType === 'multiple_choice' && Array.isArray(q.options) ? (
@@ -631,17 +631,17 @@ export const OlympiadContestView: React.FC = () => {
                     key={idx}
                     type="button"
                     onClick={() => toggleMultiOption(q.id, opt)}
-                    className={`w-full min-h-[44px] p-3.5 rounded-xl border-2 text-left text-sm flex items-center gap-3 cursor-pointer transition-colors ${
+                    className={`w-full min-h-[44px] p-3.5 rounded-xl border text-left text-sm flex items-center gap-3 cursor-pointer transition-colors ${
                       checked
-                        ? 'border-[#6C5CE7] dark:border-[#CCFF00] bg-[#ECE8FF] dark:bg-[#1E1E26] text-[#191536] dark:text-[#FFFFFF]'
-                        : 'border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F7F5FF] dark:bg-[#18181F] hover:border-[#8C7DF2] dark:hover:border-[#525263] text-[#191536] dark:text-[#E2E0F0]'
+                        ? 'border-[#6C5CE7] dark:border-[#CCFF00] bg-[#EDEDF8] dark:bg-[#22222B] text-[#191536] dark:text-[#FFFFFF]'
+                        : 'border-[#E4E2F2] dark:border-[#2A2A36] bg-[#F0F0F9] dark:bg-[#1B1B22] hover:border-[#8C7DF2] dark:hover:border-[#525263] text-[#191536] dark:text-[#E2E0F0]'
                     }`}
                   >
                     <span
-                      className={`w-5 h-5 rounded-md flex items-center justify-center text-xs font-bold shrink-0 border-2 ${
+                      className={`w-5 h-5 rounded-md flex items-center justify-center text-xs font-bold shrink-0 border ${
                         checked
-                          ? 'bg-[#6C5CE7] border-[#4737C9] text-white dark:bg-[#CCFF00] dark:border-[#99BF00] dark:text-[#09090B]'
-                          : 'border-[#C8BFEB] dark:border-[#2C2C38]'
+                          ? 'bg-[#6C5CE7] border-[#4737C9] text-white dark:bg-[#CCFF00] dark:border-[#99BF00] dark:text-[#0B0B10]'
+                          : 'border-[#E4E2F2] dark:border-[#2A2A36]'
                       }`}
                     >
                       {checked ? '✓' : String.fromCharCode(65 + idx)}
@@ -662,17 +662,17 @@ export const OlympiadContestView: React.FC = () => {
                     key={idx}
                     type="button"
                     onClick={() => setAnswer(q.id, opt)}
-                    className={`w-full min-h-[44px] p-3.5 rounded-xl border-2 text-left text-sm flex items-center gap-3 cursor-pointer transition-colors ${
+                    className={`w-full min-h-[44px] p-3.5 rounded-xl border text-left text-sm flex items-center gap-3 cursor-pointer transition-colors ${
                       selected
-                        ? 'border-[#6C5CE7] dark:border-[#CCFF00] bg-[#ECE8FF] dark:bg-[#1E1E26] text-[#191536] dark:text-[#FFFFFF]'
-                        : 'border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F7F5FF] dark:bg-[#18181F] hover:border-[#8C7DF2] dark:hover:border-[#525263] text-[#191536] dark:text-[#E2E0F0]'
+                        ? 'border-[#6C5CE7] dark:border-[#CCFF00] bg-[#EDEDF8] dark:bg-[#22222B] text-[#191536] dark:text-[#FFFFFF]'
+                        : 'border-[#E4E2F2] dark:border-[#2A2A36] bg-[#F0F0F9] dark:bg-[#1B1B22] hover:border-[#8C7DF2] dark:hover:border-[#525263] text-[#191536] dark:text-[#E2E0F0]'
                     }`}
                   >
                     <span
-                      className={`w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 border-2 ${
+                      className={`w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 border ${
                         selected
-                          ? 'bg-[#6C5CE7] border-[#4737C9] text-white dark:bg-[#CCFF00] dark:border-[#99BF00] dark:text-[#09090B]'
-                          : 'border-[#C8BFEB] dark:border-[#2C2C38] text-[#5F5A88] dark:text-[#9494A3]'
+                          ? 'bg-[#6C5CE7] border-[#4737C9] text-white dark:bg-[#CCFF00] dark:border-[#99BF00] dark:text-[#0B0B10]'
+                          : 'border-[#E4E2F2] dark:border-[#2A2A36] text-[#5F5A88] dark:text-[#9494A3]'
                       }`}
                     >
                       {String.fromCharCode(65 + idx)}
@@ -687,11 +687,11 @@ export const OlympiadContestView: React.FC = () => {
           )}
 
           {/* Footer Navigation */}
-          <div className="pt-4 border-t border-[#C8BFEB] dark:border-[#2C2C38] flex flex-wrap items-center justify-between gap-2">
+          <div className="pt-4 border-t border-[#E4E2F2] dark:border-[#2A2A36] flex flex-wrap items-center justify-between gap-2">
             <button
               type="button"
               onClick={() => setAnswer(q.id, undefined)}
-              className="min-h-[44px] px-3.5 py-2 rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-xs font-semibold text-[#48436E] dark:text-[#B8B8C6] hover:bg-[#F7F5FF] dark:hover:bg-[#18181F] cursor-pointer"
+              className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-semibold text-[#48436E] dark:text-[#B8B8C6] hover:bg-[#F0F0F9] dark:hover:bg-[#1B1B22] cursor-pointer"
             >
               Clear Response
             </button>
@@ -701,7 +701,7 @@ export const OlympiadContestView: React.FC = () => {
                 type="button"
                 disabled={currentIndex === 0}
                 onClick={() => goToIndex(currentIndex - 1)}
-                className="min-h-[44px] px-4 py-2 rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-xs font-bold text-[#191536] dark:text-[#FFFFFF] disabled:bg-[#EAE5FC] dark:disabled:bg-[#141419] disabled:text-[#9A94BC] dark:disabled:text-[#555566] disabled:border-[#DDD6FE] dark:disabled:border-[#1E1E26] disabled:cursor-not-allowed flex items-center gap-1 cursor-pointer"
+                className="min-h-[44px] px-4 py-2 rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-bold text-[#191536] dark:text-[#FFFFFF] disabled:bg-[#ECECF6] dark:disabled:bg-[#141419] disabled:text-[#9A94BC] dark:disabled:text-[#555566] disabled:border-[#DDD6FE] dark:disabled:border-[#22222B] disabled:cursor-not-allowed flex items-center gap-1 cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4" />
                 <span>Prev</span>
@@ -710,7 +710,7 @@ export const OlympiadContestView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => goToIndex(currentIndex + 1)}
-                  className="min-h-[44px] px-4 py-2 rounded-xl bg-[#6C5CE7] hover:bg-[#5B4BC4] border-2 border-[#4737C9] text-white dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] dark:border-[#99BF00] dark:text-[#09090B] text-xs font-black flex items-center gap-1 cursor-pointer"
+                  className="min-h-[44px] px-4 py-2 rounded-xl bg-[#6C5CE7] hover:bg-[#5B4BC4] border border-[#4737C9] text-white dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] dark:border-[#99BF00] dark:text-[#0B0B10] text-xs font-black flex items-center gap-1 cursor-pointer"
                 >
                   <span>Next</span>
                   <ChevronRight className="w-4 h-4" />
@@ -720,7 +720,7 @@ export const OlympiadContestView: React.FC = () => {
                   type="button"
                   onClick={() => void submitContest(false)}
                   disabled={isSubmitting}
-                  className="min-h-[44px] px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 border-2 border-emerald-700 disabled:bg-[#ECE8FF] dark:disabled:bg-[#18181F] disabled:text-[#5F5A88] dark:disabled:text-[#9494A3] disabled:border-[#C8BFEB] dark:disabled:border-[#2C2C38] disabled:cursor-not-allowed text-white text-xs font-bold flex items-center gap-1 cursor-pointer"
+                  className="min-h-[44px] px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 border border-emerald-700 disabled:bg-[#EDEDF8] dark:disabled:bg-[#1B1B22] disabled:text-[#5F5A88] dark:disabled:text-[#9494A3] disabled:border-[#E4E2F2] dark:disabled:border-[#2A2A36] disabled:cursor-not-allowed text-white text-xs font-bold flex items-center gap-1 cursor-pointer"
                 >
                   <Award className="w-4 h-4" />
                   <span>Finish &amp; Grade</span>
@@ -731,7 +731,7 @@ export const OlympiadContestView: React.FC = () => {
         </div>
 
         {/* Question Palette */}
-        <div className="lg:col-span-4 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] p-5 space-y-4">
+        <div className="lg:col-span-4 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] p-5 space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-xs font-bold uppercase tracking-wider text-[#48436E] dark:text-[#B8B8C6]">
               Question Palette
@@ -750,7 +750,7 @@ export const OlympiadContestView: React.FC = () => {
               const isVisited = visitedIds.has(item.id);
 
               let cls =
-                'bg-[#F7F5FF] dark:bg-[#18181F] text-[#48436E] dark:text-[#B8B8C6] border-[#C8BFEB] dark:border-[#2C2C38]';
+                'bg-[#F0F0F9] dark:bg-[#1B1B22] text-[#48436E] dark:text-[#B8B8C6] border-[#E4E2F2] dark:border-[#2A2A36]';
               if (itemFlagged) {
                 cls =
                   'bg-[#FFF0C7] dark:bg-[#2F2107] text-amber-800 dark:text-amber-300 border-[#E6B84D] dark:border-[#996B15]';
@@ -759,7 +759,7 @@ export const OlympiadContestView: React.FC = () => {
                   'bg-[#DDF7ED] dark:bg-[#0D2E23] text-emerald-800 dark:text-emerald-300 border-[#34B88A] dark:border-[#1E6F54]';
               } else if (isVisited) {
                 cls =
-                  'bg-[#ECE8FF] dark:bg-[#1E193A] text-[#6C5CE7] dark:text-[#C5BAFF] border-[#A99DF5] dark:border-[#5547B8]';
+                  'bg-[#EDEDF8] dark:bg-[#1E193A] text-[#6C5CE7] dark:text-[#C5BAFF] border-[#A99DF5] dark:border-[#5547B8]';
               }
 
               return (
@@ -768,8 +768,8 @@ export const OlympiadContestView: React.FC = () => {
                   type="button"
                   onClick={() => goToIndex(idx)}
                   aria-label={`Jump to question ${idx + 1}`}
-                  className={`min-h-[44px] min-w-[44px] rounded-xl border-2 text-xs font-bold tabular-nums transition-colors cursor-pointer ${cls} ${
-                    isCurrent ? 'ring-2 ring-[#6C5CE7] dark:ring-[#CCFF00] ring-offset-1 dark:ring-offset-[#111114]' : ''
+                  className={`min-h-[44px] min-w-[44px] rounded-xl border text-xs font-bold tabular-nums transition-colors cursor-pointer ${cls} ${
+                    isCurrent ? 'ring-2 ring-[#6C5CE7] dark:ring-[#CCFF00] ring-offset-1 dark:ring-offset-[#141419]' : ''
                   }`}
                 >
                   {idx + 1}
@@ -778,7 +778,7 @@ export const OlympiadContestView: React.FC = () => {
             })}
           </div>
 
-          <div className="pt-2 border-t border-[#C8BFEB] dark:border-[#2C2C38] grid grid-cols-2 gap-2 text-[11px] text-[#48436E] dark:text-[#B8B8C6]">
+          <div className="pt-2 border-t border-[#E4E2F2] dark:border-[#2A2A36] grid grid-cols-2 gap-2 text-[11px] text-[#48436E] dark:text-[#B8B8C6]">
             <div className="flex items-center gap-1.5">
               <span className="w-3 h-3 rounded-sm bg-[#34B88A] inline-block" />
               <span>Answered</span>
@@ -792,7 +792,7 @@ export const OlympiadContestView: React.FC = () => {
               <span>Visited</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded-sm bg-[#C8BFEB] dark:bg-[#2C2C38] inline-block" />
+              <span className="w-3 h-3 rounded-sm bg-[#E4E2F2] dark:bg-[#2A2A36] inline-block" />
               <span>Unvisited</span>
             </div>
           </div>

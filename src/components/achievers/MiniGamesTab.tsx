@@ -280,7 +280,7 @@ export const MiniGamesTab: React.FC<MiniGamesTabProps> = ({ profile, busy, onCom
   return (
     <div className="space-y-5">
       {/* Arena Header & Game Switcher */}
-      <div className="p-4 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-3">
+      <div className="p-4 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-sm font-black text-[#191536] dark:text-[#FFFFFF] flex items-center gap-2">
             <Gamepad2 className="w-4 h-4 text-[#6C5CE7] dark:text-[#CCFF00]" />
@@ -300,10 +300,10 @@ export const MiniGamesTab: React.FC<MiniGamesTabProps> = ({ profile, busy, onCom
                 key={g.id}
                 type="button"
                 onClick={() => setActiveGame(g.id)}
-                className={`min-h-[48px] p-2.5 rounded-xl border-2 text-left cursor-pointer transition-colors ${
+                className={`min-h-[48px] p-2.5 rounded-xl border text-left cursor-pointer transition-colors ${
                   active
-                    ? 'bg-[#6C5CE7] text-white border-[#4737C9] dark:bg-[#CCFF00] dark:text-[#09090B] dark:border-[#99BF00]'
-                    : 'bg-[#F7F5FF] dark:bg-[#18181F] text-[#191536] dark:text-[#FFFFFF] border-[#C8BFEB] dark:border-[#2C2C38]'
+                    ? 'bg-[#6C5CE7] text-white border-[#4737C9] dark:bg-[#CCFF00] dark:text-[#0B0B10] dark:border-[#99BF00]'
+                    : 'bg-[#F0F0F9] dark:bg-[#1B1B22] text-[#191536] dark:text-[#FFFFFF] border-[#E4E2F2] dark:border-[#2A2A36]'
                 }`}
               >
                 <div className="flex items-center justify-between gap-1">
@@ -319,7 +319,7 @@ export const MiniGamesTab: React.FC<MiniGamesTabProps> = ({ profile, busy, onCom
 
       {/* GAME 1: EQUATION BLITZ */}
       {activeGame === 'blitz' && (
-        <div className="p-6 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-5">
+        <div className="p-6 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h4 className="text-base font-black text-[#191536] dark:text-[#FFFFFF]">45-Second Equation Blitz</h4>
@@ -328,20 +328,20 @@ export const MiniGamesTab: React.FC<MiniGamesTabProps> = ({ profile, busy, onCom
               </p>
             </div>
             <div className="flex items-center gap-4 font-mono tabular-nums">
-              <span className="px-3 py-1 rounded-lg bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-xs font-black">
+              <span className="px-3 py-1 rounded-lg bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-black">
                 Score: {blitzScore}
               </span>
-              <span className="px-3 py-1 rounded-lg bg-[#FFF0C7] dark:bg-[#2F2107] border-2 border-[#D97706] text-xs font-black text-[#78350F] dark:text-[#FCD34D]">
+              <span className="px-3 py-1 rounded-lg bg-[#FFF0C7] dark:bg-[#2F2107] border border-[#D97706] text-xs font-black text-[#78350F] dark:text-[#FCD34D]">
                 Combo: {blitzCombo}x
               </span>
-              <span className="px-3 py-1 rounded-lg bg-[#FFE0E2] dark:bg-[#361116] border-2 border-[#E53935] text-xs font-black text-[#9E1C24] dark:text-[#FCA5A5]">
+              <span className="px-3 py-1 rounded-lg bg-[#FFE0E2] dark:bg-[#361116] border border-[#E53935] text-xs font-black text-[#9E1C24] dark:text-[#FCA5A5]">
                 {blitzTime}s
               </span>
             </div>
           </div>
 
           {!blitzActive ? (
-            <div className="p-6 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-center space-y-3">
+            <div className="p-6 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-center space-y-3">
               {blitzScore > 0 && (
                 <div className="text-sm font-black text-[#0E5E40] dark:text-[#6EE7B7]">
                   Round Complete! Final Score: {blitzScore} (Boss Strike Committed)
@@ -351,14 +351,14 @@ export const MiniGamesTab: React.FC<MiniGamesTabProps> = ({ profile, busy, onCom
                 type="button"
                 disabled={busy}
                 onClick={startBlitz}
-                className="min-h-[44px] px-6 py-2.5 rounded-xl bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B] text-sm font-black cursor-pointer"
+                className="min-h-[44px] px-6 py-2.5 rounded-xl bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] text-sm font-black cursor-pointer"
               >
                 {blitzScore > 0 ? 'Play Blitz Again' : 'Start 45s Equation Blitz'}
               </button>
             </div>
           ) : (
             <div className="space-y-4">
-              <div className="p-6 rounded-xl bg-[#191536] text-white border-2 border-[#6C5CE7] text-center text-2xl font-mono font-black tabular-nums">
+              <div className="p-6 rounded-xl bg-[#191536] text-white border border-[#6C5CE7] text-center text-2xl font-mono font-black tabular-nums">
                 {blitzQ.prompt}
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -367,7 +367,7 @@ export const MiniGamesTab: React.FC<MiniGamesTabProps> = ({ profile, busy, onCom
                     key={opt}
                     type="button"
                     onClick={() => answerBlitz(opt)}
-                    className="min-h-[52px] rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] hover:bg-[#6C5CE7] hover:text-white dark:hover:bg-[#CCFF00] dark:hover:text-[#09090B] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-lg font-mono font-black tabular-nums cursor-pointer transition-colors"
+                    className="min-h-[52px] rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] hover:bg-[#6C5CE7] hover:text-white dark:hover:bg-[#CCFF00] dark:hover:text-[#0B0B10] border border-[#E4E2F2] dark:border-[#2A2A36] text-lg font-mono font-black tabular-nums cursor-pointer transition-colors"
                   >
                     {opt}
                   </button>
@@ -380,7 +380,7 @@ export const MiniGamesTab: React.FC<MiniGamesTabProps> = ({ profile, busy, onCom
 
       {/* GAME 2: STEM MEMORY MATCH */}
       {activeGame === 'memory' && (
-        <div className="p-6 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-4">
+        <div className="p-6 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h4 className="text-base font-black text-[#191536] dark:text-[#FFFFFF]">STEM Memory Match (8 Pairs)</h4>
@@ -395,7 +395,7 @@ export const MiniGamesTab: React.FC<MiniGamesTabProps> = ({ profile, busy, onCom
               <button
                 type="button"
                 onClick={resetMemory}
-                className="min-h-[40px] px-3 py-1.5 rounded-lg bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-xs font-black cursor-pointer flex items-center gap-1"
+                className="min-h-[40px] px-3 py-1.5 rounded-lg bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-black cursor-pointer flex items-center gap-1"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 Reset
@@ -404,7 +404,7 @@ export const MiniGamesTab: React.FC<MiniGamesTabProps> = ({ profile, busy, onCom
           </div>
 
           {memoryWon && (
-            <div className="p-3 rounded-xl bg-[#DDF7ED] dark:bg-[#113325] border-2 border-[#2FA87A] text-xs font-black text-[#0E5E40] dark:text-[#6EE7B7] flex items-center gap-2">
+            <div className="p-3 rounded-xl bg-[#DDF7ED] dark:bg-[#113325] border border-[#2FA87A] text-xs font-black text-[#0E5E40] dark:text-[#6EE7B7] flex items-center gap-2">
               <Trophy className="w-4 h-4" />
               Board Cleared in {memoryMoves} moves! Rewards &amp; Boss Damage credited.
             </div>
@@ -419,12 +419,12 @@ export const MiniGamesTab: React.FC<MiniGamesTabProps> = ({ profile, busy, onCom
                   key={card.uid}
                   type="button"
                   onClick={() => handleFlipCard(card)}
-                  className={`min-h-[72px] p-2 rounded-xl border-2 text-xs sm:text-sm font-black transition-colors cursor-pointer ${
+                  className={`min-h-[72px] p-2 rounded-xl border text-xs sm:text-sm font-black transition-colors cursor-pointer ${
                     matched
                       ? 'bg-[#DDF7ED] dark:bg-[#113325] border-[#2FA87A] text-[#0E5E40] dark:text-[#6EE7B7]'
                       : revealed
-                      ? 'bg-[#6C5CE7] text-white border-[#4737C9] dark:bg-[#CCFF00] dark:text-[#09090B] dark:border-[#99BF00]'
-                      : 'bg-[#F7F5FF] dark:bg-[#18181F] border-[#C8BFEB] dark:border-[#2C2C38] text-[#48436E] dark:text-[#B8B8C6]'
+                      ? 'bg-[#6C5CE7] text-white border-[#4737C9] dark:bg-[#CCFF00] dark:text-[#0B0B10] dark:border-[#99BF00]'
+                      : 'bg-[#F0F0F9] dark:bg-[#1B1B22] border-[#E4E2F2] dark:border-[#2A2A36] text-[#48436E] dark:text-[#B8B8C6]'
                   }`}
                 >
                   {revealed ? card.label : '?'}
@@ -437,7 +437,7 @@ export const MiniGamesTab: React.FC<MiniGamesTabProps> = ({ profile, busy, onCom
 
       {/* GAME 3: PRECISION REFLEX GRID */}
       {activeGame === 'reflex' && (
-        <div className="p-6 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-4">
+        <div className="p-6 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h4 className="text-base font-black text-[#191536] dark:text-[#FFFFFF]">Precision Focus Reflex Grid</h4>
@@ -452,7 +452,7 @@ export const MiniGamesTab: React.FC<MiniGamesTabProps> = ({ profile, busy, onCom
                 <button
                   type="button"
                   onClick={startReflex}
-                  className="min-h-[40px] px-4 py-1.5 rounded-lg bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B] cursor-pointer"
+                  className="min-h-[40px] px-4 py-1.5 rounded-lg bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] cursor-pointer"
                 >
                   {reflexScore > 0 ? 'Restart 30s Sprint' : 'Start 30s Sprint'}
                 </button>
@@ -470,12 +470,12 @@ export const MiniGamesTab: React.FC<MiniGamesTabProps> = ({ profile, busy, onCom
                   type="button"
                   disabled={!reflexActive}
                   onClick={() => hitReflexCell(idx)}
-                  className={`h-16 rounded-xl border-2 text-xs font-black cursor-pointer transition-colors ${
+                  className={`h-16 rounded-xl border text-xs font-black cursor-pointer transition-colors ${
                     isTarget
                       ? 'bg-[#00B8A9] border-[#007D73] text-white'
                       : isDecoy
                       ? 'bg-[#F25F5C] border-[#B91C1C] text-white'
-                      : 'bg-[#F7F5FF] dark:bg-[#18181F] border-[#C8BFEB] dark:border-[#2C2C38] text-[#48436E] dark:text-[#9494A3]'
+                      : 'bg-[#F0F0F9] dark:bg-[#1B1B22] border-[#E4E2F2] dark:border-[#2A2A36] text-[#48436E] dark:text-[#9494A3]'
                   }`}
                 >
                   {isTarget ? 'FOCUS' : isDecoy ? 'TRAP' : '·'}
@@ -488,7 +488,7 @@ export const MiniGamesTab: React.FC<MiniGamesTabProps> = ({ profile, busy, onCom
 
       {/* GAME 4: FORMULA SNIPER */}
       {activeGame === 'sniper' && (
-        <div className="p-6 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-4">
+        <div className="p-6 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h4 className="text-base font-black text-[#191536] dark:text-[#FFFFFF]">STEM Formula Sniper</h4>
@@ -501,21 +501,21 @@ export const MiniGamesTab: React.FC<MiniGamesTabProps> = ({ profile, busy, onCom
           </div>
 
           {sniperFinished ? (
-            <div className="p-6 rounded-xl bg-[#DDF7ED] dark:bg-[#113325] border-2 border-[#2FA87A] text-center space-y-3">
+            <div className="p-6 rounded-xl bg-[#DDF7ED] dark:bg-[#113325] border border-[#2FA87A] text-center space-y-3">
               <div className="text-base font-black text-[#0E5E40] dark:text-[#6EE7B7]">
                 Drill Completed — Final Score: {sniperScore}
               </div>
               <button
                 type="button"
                 onClick={resetSniper}
-                className="min-h-[44px] px-5 py-2 rounded-xl bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B] text-xs font-black cursor-pointer"
+                className="min-h-[44px] px-5 py-2 rounded-xl bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] text-xs font-black cursor-pointer"
               >
                 Run Formula Sniper Again
               </button>
             </div>
           ) : (
             <div className="space-y-4">
-              <div className="p-5 rounded-xl bg-[#191536] text-white border-2 border-[#6C5CE7] text-center text-lg font-black">
+              <div className="p-5 rounded-xl bg-[#191536] text-white border border-[#6C5CE7] text-center text-lg font-black">
                 {sniperQuestion.clue}
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -524,7 +524,7 @@ export const MiniGamesTab: React.FC<MiniGamesTabProps> = ({ profile, busy, onCom
                     key={opt}
                     type="button"
                     onClick={() => answerSniper(opt)}
-                    className="min-h-[48px] px-4 py-2.5 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] hover:bg-[#6C5CE7] hover:text-white dark:hover:bg-[#CCFF00] dark:hover:text-[#09090B] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-sm font-black cursor-pointer"
+                    className="min-h-[48px] px-4 py-2.5 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] hover:bg-[#6C5CE7] hover:text-white dark:hover:bg-[#CCFF00] dark:hover:text-[#0B0B10] border border-[#E4E2F2] dark:border-[#2A2A36] text-sm font-black cursor-pointer"
                   >
                     {opt}
                   </button>
@@ -537,7 +537,7 @@ export const MiniGamesTab: React.FC<MiniGamesTabProps> = ({ profile, busy, onCom
 
       {/* GAME 5: CODE OUTPUT PREDICTOR */}
       {activeGame === 'code' && (
-        <div className="p-6 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-4">
+        <div className="p-6 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h4 className="text-base font-black text-[#191536] dark:text-[#FFFFFF]">
@@ -551,27 +551,27 @@ export const MiniGamesTab: React.FC<MiniGamesTabProps> = ({ profile, busy, onCom
           </div>
 
           {codeFeedback && (
-            <div className="p-3 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-xs font-bold">
+            <div className="p-3 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-bold">
               {codeFeedback}
             </div>
           )}
 
           {codeFinished ? (
-            <div className="p-6 rounded-xl bg-[#DDF7ED] dark:bg-[#113325] border-2 border-[#2FA87A] text-center space-y-3">
+            <div className="p-6 rounded-xl bg-[#DDF7ED] dark:bg-[#113325] border border-[#2FA87A] text-center space-y-3">
               <div className="text-base font-black text-[#0E5E40] dark:text-[#6EE7B7]">
                 All Code Puzzles Evaluated! Score: {codeScore}
               </div>
               <button
                 type="button"
                 onClick={resetCodeGame}
-                className="min-h-[44px] px-5 py-2 rounded-xl bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B] text-xs font-black cursor-pointer"
+                className="min-h-[44px] px-5 py-2 rounded-xl bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] text-xs font-black cursor-pointer"
               >
                 Play Code Predictor Again
               </button>
             </div>
           ) : (
             <div className="space-y-4">
-              <pre className="p-4 rounded-xl bg-[#09090B] text-[#CCFF00] border-2 border-[#2C2C38] text-xs sm:text-sm font-mono overflow-x-auto">
+              <pre className="p-4 rounded-xl bg-[#0B0B10] text-[#CCFF00] border border-[#2A2A36] text-xs sm:text-sm font-mono overflow-x-auto">
                 {currentCodePuzzle.code}
               </pre>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -580,7 +580,7 @@ export const MiniGamesTab: React.FC<MiniGamesTabProps> = ({ profile, busy, onCom
                     key={opt}
                     type="button"
                     onClick={() => answerCodePuzzle(opt)}
-                    className="min-h-[48px] px-3 py-2 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] hover:bg-[#6C5CE7] hover:text-white dark:hover:bg-[#CCFF00] dark:hover:text-[#09090B] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-sm font-mono font-black cursor-pointer"
+                    className="min-h-[48px] px-3 py-2 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] hover:bg-[#6C5CE7] hover:text-white dark:hover:bg-[#CCFF00] dark:hover:text-[#0B0B10] border border-[#E4E2F2] dark:border-[#2A2A36] text-sm font-mono font-black cursor-pointer"
                   >
                     {opt}
                   </button>

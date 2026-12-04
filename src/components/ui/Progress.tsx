@@ -54,7 +54,7 @@ export const Progress: React.FC<ProgressProps> = ({
         aria-valuemax={max}
         aria-valuenow={Math.round(value)}
         aria-valuetext={`${Math.round(percentage)}%`}
-        className={`w-full bg-[#D8D0F5] dark:bg-[#24242E] rounded-full overflow-hidden ${sizeStyles[size]}`}
+        className={`w-full bg-[#E6E3F5] dark:bg-[#23232D] rounded-full overflow-hidden ${sizeStyles[size]}`}
       >
         <div
           aria-hidden="true"

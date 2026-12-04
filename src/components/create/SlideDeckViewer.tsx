@@ -93,7 +93,7 @@ export const SlideDeckViewer: React.FC<SlideDeckViewerProps> = ({ slides, title 
   return (
     <div className="space-y-6">
       {/* Header bar with Clean PDF, Copy & Save symbol actions */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#ECE8FF] dark:border-[#2C2C38] pb-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#EDEDF8] dark:border-[#2A2A36] pb-3">
         <div className="flex items-center gap-2">
           <Badge variant="primary" size="sm">
             {slides.length} LECTURE SLIDES
@@ -148,10 +148,10 @@ export const SlideDeckViewer: React.FC<SlideDeckViewerProps> = ({ slides, title 
       </div>
 
       {/* Main 16:9 Presentation Canvas */}
-      <div className="relative aspect-[16/9] w-full rounded-2xl bg-[#191536] dark:bg-[#111114] border-2 border-[#4737C9] dark:border-[#2C2C38] text-white p-6 sm:p-10 flex flex-col justify-between shadow-[0_4px_0_#4737C9] dark:shadow-[0_4px_0_#202028] overflow-hidden select-none">
+      <div className="relative aspect-[16/9] w-full rounded-2xl bg-[#191536] dark:bg-[#141419] border border-[#4737C9] dark:border-[#2A2A36] text-white p-6 sm:p-10 flex flex-col justify-between elev-2 overflow-hidden select-none">
         {/* Slide Top Metadata */}
         <div className="flex items-center justify-between z-10 text-xs font-semibold">
-          <span className="inline-flex items-center gap-2 uppercase tracking-widest text-[10px] font-bold bg-[#26204E] dark:bg-[#18181F] text-[#CCFF00] px-3 py-1 rounded-lg border border-[#6C5CE7] dark:border-[#2C2C38]">
+          <span className="inline-flex items-center gap-2 uppercase tracking-widest text-[10px] font-bold bg-[#26204E] dark:bg-[#1B1B22] text-[#CCFF00] px-3 py-1 rounded-lg border border-[#6C5CE7] dark:border-[#2A2A36]">
             <img src="/logo-mark.png" alt="LearnCo" className="w-4 h-4 rounded-md object-cover" />
             <span>LearnCo Lecture Series</span>
           </span>
@@ -186,8 +186,8 @@ export const SlideDeckViewer: React.FC<SlideDeckViewerProps> = ({ slides, title 
 
           {/* Clean Normal Formula Callout */}
           {slide.calloutFormula && (
-            <div className="mt-3 p-3.5 rounded-xl bg-[#26204E] dark:bg-[#18181F] border-2 border-[#6C5CE7] dark:border-[#2C2C38] text-white text-xs font-semibold inline-flex items-center gap-2.5">
-              <span className="px-2.5 py-0.5 rounded-md bg-[#CCFF00] text-[#09090B] text-[10px] uppercase font-black">
+            <div className="mt-3 p-3.5 rounded-xl bg-[#26204E] dark:bg-[#1B1B22] border border-[#6C5CE7] dark:border-[#2A2A36] text-white text-xs font-semibold inline-flex items-center gap-2.5">
+              <span className="px-2.5 py-0.5 rounded-md bg-[#CCFF00] text-[#0B0B10] text-[10px] uppercase font-black">
                 Formula
               </span>
               <span>{latexToPlainText(slide.calloutFormula)}</span>
@@ -196,7 +196,7 @@ export const SlideDeckViewer: React.FC<SlideDeckViewerProps> = ({ slides, title 
         </div>
 
         {/* Slide Bottom Bar */}
-        <div className="flex items-center justify-between z-10 text-[10px] text-[#B8B8C6] border-t border-[#3D3670] dark:border-[#2C2C38] pt-3">
+        <div className="flex items-center justify-between z-10 text-[10px] text-[#B8B8C6] border-t border-[#3D3670] dark:border-[#2A2A36] pt-3">
           <span>{title ? latexToPlainText(title) : 'First-Principles Pedagogical Masterclass'}</span>
           <span>Press Next or arrows to advance</span>
         </div>
@@ -225,7 +225,7 @@ export const SlideDeckViewer: React.FC<SlideDeckViewerProps> = ({ slides, title 
               className={`h-2.5 rounded-md transition-all cursor-pointer min-h-[10px] ${
                 idx === currentSlide
                   ? 'w-7 bg-[#6C5CE7] dark:bg-[#CCFF00]'
-                  : 'w-2.5 bg-[#C8BFEB] dark:bg-[#2C2C38] hover:bg-[#A99DF5]'
+                  : 'w-2.5 bg-[#E4E2F2] dark:bg-[#2A2A36] hover:bg-[#A99DF5]'
               }`}
             />
           ))}
@@ -245,7 +245,7 @@ export const SlideDeckViewer: React.FC<SlideDeckViewerProps> = ({ slides, title 
 
       {/* Presenter Lecture Notes Box with Clean Text */}
       {showNotes && slide.speakerNotes && (
-        <div className="p-4 rounded-2xl bg-[#FFF0C7] dark:bg-[#2F2107] border-2 border-[#E6B84D] dark:border-[#996B15] space-y-1.5 text-xs text-amber-900 dark:text-amber-200 animate-in fade-in duration-150">
+        <div className="p-4 rounded-2xl bg-[#FFF0C7] dark:bg-[#2F2107] border border-[#E6B84D] dark:border-[#996B15] space-y-1.5 text-xs text-amber-900 dark:text-amber-200 animate-in fade-in duration-150">
           <div className="flex items-center gap-1.5 font-bold text-amber-800 dark:text-amber-300">
             <Volume2 className="w-3.5 h-3.5" />
             <span>Speaker Script &amp; Pedagogical Talking Points:</span>

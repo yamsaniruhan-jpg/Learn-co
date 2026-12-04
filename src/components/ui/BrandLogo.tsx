@@ -31,7 +31,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
     <div className={`flex items-center gap-2.5 select-none ${className}`}>
       {/* LearnCo Official Architectural Emblem */}
       <div
-        className={`${iconSizes[size]} relative flex items-center justify-center overflow-hidden bg-[#09090B] border-2 border-[#6C5CE7] dark:border-[#CCFF00] shrink-0 group`}
+        className={`${iconSizes[size]} relative flex items-center justify-center overflow-hidden bg-[#0B0B10] border border-[#6C5CE7] dark:border-[#CCFF00] shrink-0 group`}
       >
         <img
           src="/logo-mark.png"

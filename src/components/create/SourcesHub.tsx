@@ -83,7 +83,7 @@ export const SourcesHub: React.FC<SourcesHubProps> = ({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search ingested source documents, PDFs or lecture notes..."
-            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#18181F] text-xs sm:text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#1B1B22] text-xs sm:text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
           />
         </div>
 
@@ -144,7 +144,7 @@ export const SourcesHub: React.FC<SourcesHubProps> = ({
                   {source.title}
                 </h3>
 
-                <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-3 bg-slate-50 dark:bg-[#18181F] p-2.5 rounded-lg font-mono text-[11px]">
+                <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-3 bg-slate-50 dark:bg-[#1B1B22] p-2.5 rounded-lg font-mono text-[11px]">
                   {source.extractedText}
                 </p>
               </div>

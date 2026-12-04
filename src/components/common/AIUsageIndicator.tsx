@@ -58,7 +58,7 @@ export const AIUsageIndicator: React.FC<AIUsageIndicatorProps> = ({
 
   return (
     <div
-      className={`ai-usage-badge inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border-2 font-extrabold text-xs tabular-nums transition-colors min-h-[36px] select-none whitespace-nowrap ${
+      className={`ai-usage-badge inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border font-extrabold text-xs tabular-nums transition-colors min-h-[36px] select-none whitespace-nowrap ${
         isCritical
           ? 'bg-[#E53935] border-[#B71C1C] text-white'
           : isWarning
@@ -74,7 +74,7 @@ export const AIUsageIndicator: React.FC<AIUsageIndicatorProps> = ({
       {isCritical && effectiveTier === 'free' && (
         <button
           onClick={onUpgradeClick}
-          className="ml-1 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-[#FFFFFF] text-[#B71C1C] hover:bg-[#ECE8FF] font-black cursor-pointer transition-colors"
+          className="ml-1 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-[#FFFFFF] text-[#B71C1C] hover:bg-[#EDEDF8] font-black cursor-pointer transition-colors"
         >
           <span>Upgrade</span>
           <ArrowUpRight className="w-3 h-3" />

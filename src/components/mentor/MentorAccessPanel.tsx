@@ -174,15 +174,15 @@ export const MentorAccessPanel: React.FC<MentorAccessPanelProps> = ({
   return (
     <div className="space-y-8 animate-in fade-in duration-200">
       {/* 1. Header Banner */}
-      <div className="bg-[#FFFFFF] dark:bg-[#111114] p-6 sm:p-8 rounded-2xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-[#191536] dark:text-white shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+      <div className="bg-[#FFFFFF] dark:bg-[#141419] p-6 sm:p-8 rounded-2xl border border-[#E4E2F2] dark:border-[#2A2A36] text-[#191536] dark:text-white elev-1 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="px-3 py-1 rounded-lg text-xs font-bold uppercase tracking-wider bg-[#ECE8FF] dark:bg-[#1A2107] text-[#6C5CE7] dark:text-[#CCFF00] border border-[#A99DF5] dark:border-[#6A8500] flex items-center gap-1.5">
+            <span className="px-3 py-1 rounded-lg text-xs font-bold uppercase tracking-wider bg-[#EDEDF8] dark:bg-[#1A2107] text-[#6C5CE7] dark:text-[#CCFF00] border border-[#A99DF5] dark:border-[#6A8500] flex items-center gap-1.5">
               <ShieldCheck className="w-3.5 h-3.5" />
               <span>Mentor Accreditation</span>
             </span>
             {isGuestSession ? (
-              <span className="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-[#F7F5FF] dark:bg-[#18181F] border border-[#C8BFEB] dark:border-[#2C2C38] text-[#48436E] dark:text-[#B8B8C6]">
+              <span className="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#48436E] dark:text-[#B8B8C6]">
                 Status: Guest Preview
               </span>
             ) : isOwnerOrAdmin ? (
@@ -194,7 +194,7 @@ export const MentorAccessPanel: React.FC<MentorAccessPanelProps> = ({
                 Status: Accredited Mentor
               </span>
             ) : (
-              <span className="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-[#F7F5FF] dark:bg-[#18181F] border border-[#C8BFEB] dark:border-[#2C2C38] text-[#48436E] dark:text-[#B8B8C6]">
+              <span className="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#48436E] dark:text-[#B8B8C6]">
                 Status: Learner Account
               </span>
             )}
@@ -215,7 +215,7 @@ export const MentorAccessPanel: React.FC<MentorAccessPanelProps> = ({
           <button
             type="button"
             onClick={onOpenPortal}
-            className="px-5 py-2.5 rounded-xl bg-[#6C5CE7] hover:bg-[#5B4BC4] dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] text-white dark:text-[#09090B] border-2 border-[#4737C9] dark:border-[#99BF00] font-bold text-xs transition-all flex items-center gap-2 cursor-pointer shrink-0"
+            className="px-5 py-2.5 rounded-xl bg-[#6C5CE7] hover:bg-[#5B4BC4] dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] text-white dark:text-[#0B0B10] border border-[#4737C9] dark:border-[#99BF00] font-bold text-xs transition-all flex items-center gap-2 cursor-pointer shrink-0"
           >
             <span>Open Educator Portal</span>
             <ArrowRight className="w-4 h-4" />
@@ -230,7 +230,7 @@ export const MentorAccessPanel: React.FC<MentorAccessPanelProps> = ({
 
       {/* 3. Applicant's Submitted Application Status Tracker */}
       {!isLoadingMine && myApplications.length > 0 && (
-        <div className="p-6 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028] space-y-4">
+        <div className="p-6 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] elev-1 space-y-4">
           <div className="flex items-center justify-between gap-3">
             <div>
               <h3 className="text-sm font-bold text-[#191536] dark:text-white flex items-center gap-2">
@@ -245,7 +245,7 @@ export const MentorAccessPanel: React.FC<MentorAccessPanelProps> = ({
               <button
                 type="button"
                 onClick={onOpenPortal}
-                className="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white border-2 border-emerald-700 text-xs font-bold cursor-pointer"
+                className="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white border border-emerald-700 text-xs font-bold cursor-pointer"
               >
                 Open Educator Portal
               </button>
@@ -256,7 +256,7 @@ export const MentorAccessPanel: React.FC<MentorAccessPanelProps> = ({
             {myApplications.map((app) => (
               <div
                 key={app.id}
-                className={`p-4 rounded-xl border-2 text-xs space-y-2 ${
+                className={`p-4 rounded-xl border text-xs space-y-2 ${
                   app.status === 'APPROVED'
                     ? 'bg-[#DDF7ED] dark:bg-[#0D2E23] border-[#34B88A] dark:border-[#1E6F54]'
                     : app.status === 'REJECTED'
@@ -305,7 +305,7 @@ export const MentorAccessPanel: React.FC<MentorAccessPanelProps> = ({
       )}
 
       {/* 4. Formal Mentor Application Form */}
-      <div className="p-6 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028] space-y-6">
+      <div className="p-6 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] elev-1 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h3 className="text-base font-bold text-[#191536] dark:text-white flex items-center gap-2">
@@ -317,14 +317,14 @@ export const MentorAccessPanel: React.FC<MentorAccessPanelProps> = ({
               <strong className="text-[#191536] dark:text-white">{routedToEmail}</strong> before you can join as a mentor.
             </p>
           </div>
-          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-[11px] font-bold text-[#48436E] dark:text-[#B8B8C6] shrink-0">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-[11px] font-bold text-[#48436E] dark:text-[#B8B8C6] shrink-0">
             <Mail className="w-3.5 h-3.5 text-[#6C5CE7] dark:text-[#CCFF00]" />
             <span>Owner Approver: {routedToEmail}</span>
           </div>
         </div>
 
         {isGuestSession && (
-          <div className="p-3.5 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#A99DF5] dark:border-[#6A8500] text-[#191536] dark:text-white text-xs flex items-start gap-2">
+          <div className="p-3.5 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#A99DF5] dark:border-[#6A8500] text-[#191536] dark:text-white text-xs flex items-start gap-2">
             <AlertCircle className="w-4 h-4 text-[#6C5CE7] dark:text-[#CCFF00] shrink-0 mt-0.5" />
             <span>
               <strong>Guest Mode Preview:</strong> You can inspect the mentor accreditation requirements and application fields here. Sign in or create an account when you are ready to submit an application for owner review.
@@ -333,7 +333,7 @@ export const MentorAccessPanel: React.FC<MentorAccessPanelProps> = ({
         )}
 
         {!isGuestSession && mailRelayConfigured === false && !submitBanner && (
-          <div className="p-3.5 rounded-xl bg-[#FFF0C7] dark:bg-[#2F2107] border-2 border-[#E6B84D] dark:border-[#996B15] text-[#191536] dark:text-amber-200 text-xs flex items-start gap-2">
+          <div className="p-3.5 rounded-xl bg-[#FFF0C7] dark:bg-[#2F2107] border border-[#E6B84D] dark:border-[#996B15] text-[#191536] dark:text-amber-200 text-xs flex items-start gap-2">
             <AlertCircle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
             <span>
               Notice: No server email relay (<code>RESEND_API_KEY</code>, <code>GMAIL_USER</code> + <code>GMAIL_APP_PASSWORD</code>, or <code>SMTP_URL</code>) is configured yet. Your application will still be saved in Firestore and the Owner Queue, and we will give you a one-click <strong>Send Copy via Email App</strong> button right after submission.
@@ -343,7 +343,7 @@ export const MentorAccessPanel: React.FC<MentorAccessPanelProps> = ({
 
         {submitBanner && (
           <div
-            className={`p-4 rounded-xl border-2 text-xs font-semibold flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-in fade-in ${
+            className={`p-4 rounded-xl border text-xs font-semibold flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-in fade-in ${
               submitBanner.emailDispatched
                 ? 'bg-emerald-600 border-emerald-700 text-white'
                 : 'bg-[#6C5CE7] border-[#4737C9] text-white'
@@ -356,7 +356,7 @@ export const MentorAccessPanel: React.FC<MentorAccessPanelProps> = ({
             {!submitBanner.emailDispatched && submitBanner.mailtoUrl && (
               <a
                 href={submitBanner.mailtoUrl}
-                className="px-3.5 py-2 rounded-lg bg-white text-[#6C5CE7] font-bold text-xs shrink-0 hover:bg-[#ECE8FF] transition-colors inline-flex items-center gap-1.5"
+                className="px-3.5 py-2 rounded-lg bg-white text-[#6C5CE7] font-bold text-xs shrink-0 hover:bg-[#EDEDF8] transition-colors inline-flex items-center gap-1.5"
               >
                 <Mail className="w-3.5 h-3.5" />
                 <span>Send Copy via Email App</span>
@@ -366,7 +366,7 @@ export const MentorAccessPanel: React.FC<MentorAccessPanelProps> = ({
         )}
 
         {submitError && (
-          <div className="p-4 rounded-xl bg-[#FFE0E2] dark:bg-[#361116] border-2 border-[#E86D72] dark:border-[#8F2833] text-rose-700 dark:text-rose-300 text-xs font-bold flex items-center gap-2">
+          <div className="p-4 rounded-xl bg-[#FFE0E2] dark:bg-[#361116] border border-[#E86D72] dark:border-[#8F2833] text-rose-700 dark:text-rose-300 text-xs font-bold flex items-center gap-2">
             <AlertCircle className="w-4 h-4 shrink-0" />
             <span>{submitError}</span>
           </div>
@@ -384,7 +384,7 @@ export const MentorAccessPanel: React.FC<MentorAccessPanelProps> = ({
                 onChange={(e) => setFullName(e.target.value)}
                 required
                 placeholder="e.g. Dr. Jane Doe"
-                className="w-full p-2.5 rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F7F5FF] dark:bg-[#09090B] text-xs text-[#191536] dark:text-white focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
+                className="w-full p-2.5 rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#F0F0F9] dark:bg-[#0B0B10] text-xs text-[#191536] dark:text-white focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
               />
             </div>
 
@@ -395,7 +395,7 @@ export const MentorAccessPanel: React.FC<MentorAccessPanelProps> = ({
               <select
                 value={subject}
                 onChange={(e) => setSubject(e.target.value as SubjectId)}
-                className="w-full p-2.5 rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F7F5FF] dark:bg-[#09090B] text-xs text-[#191536] dark:text-white focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00] font-semibold"
+                className="w-full p-2.5 rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#F0F0F9] dark:bg-[#0B0B10] text-xs text-[#191536] dark:text-white focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00] font-semibold"
               >
                 <option value="math">Mathematics (Pure & Applied)</option>
                 <option value="physics">Physics & Dynamics</option>
@@ -417,7 +417,7 @@ export const MentorAccessPanel: React.FC<MentorAccessPanelProps> = ({
                 onChange={(e) => setDegree(e.target.value)}
                 required
                 placeholder="e.g. M.Sc in Applied Mathematics"
-                className="w-full p-2.5 rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F7F5FF] dark:bg-[#09090B] text-xs text-[#191536] dark:text-white focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
+                className="w-full p-2.5 rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#F0F0F9] dark:bg-[#0B0B10] text-xs text-[#191536] dark:text-white focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
               />
             </div>
 
@@ -431,7 +431,7 @@ export const MentorAccessPanel: React.FC<MentorAccessPanelProps> = ({
                 onChange={(e) => setInstitution(e.target.value)}
                 required
                 placeholder="e.g. University or Research Institute"
-                className="w-full p-2.5 rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F7F5FF] dark:bg-[#09090B] text-xs text-[#191536] dark:text-white focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
+                className="w-full p-2.5 rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#F0F0F9] dark:bg-[#0B0B10] text-xs text-[#191536] dark:text-white focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
               />
             </div>
 
@@ -445,7 +445,7 @@ export const MentorAccessPanel: React.FC<MentorAccessPanelProps> = ({
                 max="60"
                 value={experienceYears}
                 onChange={(e) => setExperienceYears(e.target.value)}
-                className="w-full p-2.5 rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F7F5FF] dark:bg-[#09090B] text-xs text-[#191536] dark:text-white focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00] tabular-nums"
+                className="w-full p-2.5 rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#F0F0F9] dark:bg-[#0B0B10] text-xs text-[#191536] dark:text-white focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00] tabular-nums"
               />
             </div>
 
@@ -460,7 +460,7 @@ export const MentorAccessPanel: React.FC<MentorAccessPanelProps> = ({
                   max="50"
                   value={capacity}
                   onChange={(e) => setCapacity(e.target.value)}
-                  className="w-full p-2.5 rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F7F5FF] dark:bg-[#09090B] text-xs text-[#191536] dark:text-white focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00] tabular-nums"
+                  className="w-full p-2.5 rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#F0F0F9] dark:bg-[#0B0B10] text-xs text-[#191536] dark:text-white focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00] tabular-nums"
                 />
               </div>
               <div className="space-y-1">
@@ -473,7 +473,7 @@ export const MentorAccessPanel: React.FC<MentorAccessPanelProps> = ({
                   max="1000"
                   value={hourlyRate}
                   onChange={(e) => setHourlyRate(e.target.value)}
-                  className="w-full p-2.5 rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F7F5FF] dark:bg-[#09090B] text-xs text-[#191536] dark:text-white focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00] tabular-nums"
+                  className="w-full p-2.5 rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#F0F0F9] dark:bg-[#0B0B10] text-xs text-[#191536] dark:text-white focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00] tabular-nums"
                 />
               </div>
             </div>
@@ -489,7 +489,7 @@ export const MentorAccessPanel: React.FC<MentorAccessPanelProps> = ({
               value={bio}
               onChange={(e) => setBio(e.target.value)}
               placeholder="Describe your pedagogical approach, experience with competitive exams, or research background..."
-              className="w-full p-3 rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F7F5FF] dark:bg-[#09090B] text-xs text-[#191536] dark:text-white focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00] resize-none"
+              className="w-full p-3 rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#F0F0F9] dark:bg-[#0B0B10] text-xs text-[#191536] dark:text-white focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00] resize-none"
             />
           </div>
 
@@ -504,7 +504,7 @@ export const MentorAccessPanel: React.FC<MentorAccessPanelProps> = ({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-6 py-2.5 rounded-xl bg-[#6C5CE7] hover:bg-[#5B4BC4] dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] text-white dark:text-[#09090B] border-2 border-[#4737C9] dark:border-[#99BF00] text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer disabled:bg-[#9494A3] disabled:border-[#5F5A88]"
+              className="px-6 py-2.5 rounded-xl bg-[#6C5CE7] hover:bg-[#5B4BC4] dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] text-white dark:text-[#0B0B10] border border-[#4737C9] dark:border-[#99BF00] text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer disabled:bg-[#9494A3] disabled:border-[#5F5A88]"
             >
               <Send className="w-3.5 h-3.5" />
               <span>{isSubmitting ? 'Submitting Application...' : 'Submit Application to Owner'}</span>

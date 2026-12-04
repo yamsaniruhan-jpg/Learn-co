@@ -180,8 +180,8 @@ export const CSAlgorithmVisualizerLab: React.FC = () => {
   }, [arr, queryL, queryR]);
 
   return (
-    <div className="bg-[#FFFFFF] dark:bg-[#111114] rounded-2xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] p-5 sm:p-6 shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028] space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b-2 border-[#ECE8FF] dark:border-[#2C2C38] pb-4">
+    <div className="bg-[#FFFFFF] dark:bg-[#141419] rounded-2xl border border-[#E4E2F2] dark:border-[#2A2A36] p-5 sm:p-6 elev-1 space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b-2 border-[#EDEDF8] dark:border-[#2A2A36] pb-4">
         <div>
           <span className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
             ICT International Coding Test Virtual Lab
@@ -194,13 +194,13 @@ export const CSAlgorithmVisualizerLab: React.FC = () => {
           </p>
         </div>
 
-        <div className="flex items-center gap-1 p-1 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] self-start sm:self-auto">
+        <div className="flex items-center gap-1 p-1 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] self-start sm:self-auto">
           <button
             type="button"
             onClick={() => setTab('graph')}
             className={`min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer transition-colors ${
               tab === 'graph'
-                ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B]'
+                ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10]'
                 : 'text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#FFFFFF]'
             }`}
           >
@@ -211,7 +211,7 @@ export const CSAlgorithmVisualizerLab: React.FC = () => {
             onClick={() => setTab('segtree')}
             className={`min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer transition-colors ${
               tab === 'segtree'
-                ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B]'
+                ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10]'
                 : 'text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#FFFFFF]'
             }`}
           >
@@ -223,15 +223,15 @@ export const CSAlgorithmVisualizerLab: React.FC = () => {
       {tab === 'graph' ? (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="space-y-4">
-            <div className="p-4 rounded-2xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-3">
+            <div className="p-4 rounded-2xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-3">
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
                   onClick={() => { setAlgo('dijkstra'); setStepLimit(999); setIsAnimating(false); }}
-                  className={`min-h-[40px] py-2 px-3 rounded-xl text-xs font-extrabold border-2 cursor-pointer transition-colors ${
+                  className={`min-h-[40px] py-2 px-3 rounded-xl text-xs font-extrabold border cursor-pointer transition-colors ${
                     algo === 'dijkstra'
                       ? 'bg-emerald-600 text-white border-emerald-800'
-                      : 'bg-[#FFFFFF] dark:bg-[#111114] border-[#C8BFEB] dark:border-[#2C2C38] text-[#191536] dark:text-[#FFFFFF]'
+                      : 'bg-[#FFFFFF] dark:bg-[#141419] border-[#E4E2F2] dark:border-[#2A2A36] text-[#191536] dark:text-[#FFFFFF]'
                   }`}
                 >
                   Dijkstra (Weighted)
@@ -239,10 +239,10 @@ export const CSAlgorithmVisualizerLab: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => { setAlgo('bfs'); setStepLimit(999); setIsAnimating(false); }}
-                  className={`min-h-[40px] py-2 px-3 rounded-xl text-xs font-extrabold border-2 cursor-pointer transition-colors ${
+                  className={`min-h-[40px] py-2 px-3 rounded-xl text-xs font-extrabold border cursor-pointer transition-colors ${
                     algo === 'bfs'
                       ? 'bg-amber-600 text-white border-amber-800'
-                      : 'bg-[#FFFFFF] dark:bg-[#111114] border-[#C8BFEB] dark:border-[#2C2C38] text-[#191536] dark:text-[#FFFFFF]'
+                      : 'bg-[#FFFFFF] dark:bg-[#141419] border-[#E4E2F2] dark:border-[#2A2A36] text-[#191536] dark:text-[#FFFFFF]'
                   }`}
                 >
                   BFS (Unweighted)
@@ -253,10 +253,10 @@ export const CSAlgorithmVisualizerLab: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setBrushMode('wall')}
-                  className={`min-h-[38px] py-1.5 px-2.5 rounded-lg text-xs font-extrabold border-2 cursor-pointer transition-colors ${
+                  className={`min-h-[38px] py-1.5 px-2.5 rounded-lg text-xs font-extrabold border cursor-pointer transition-colors ${
                     brushMode === 'wall'
-                      ? 'bg-[#191536] text-white border-[#191536] dark:bg-[#CCFF00] dark:text-[#09090B] dark:border-[#99BF00]'
-                      : 'bg-[#FFFFFF] dark:bg-[#111114] border-[#C8BFEB] dark:border-[#2C2C38] text-[#191536] dark:text-[#FFFFFF]'
+                      ? 'bg-[#191536] text-white border-[#191536] dark:bg-[#CCFF00] dark:text-[#0B0B10] dark:border-[#99BF00]'
+                      : 'bg-[#FFFFFF] dark:bg-[#141419] border-[#E4E2F2] dark:border-[#2A2A36] text-[#191536] dark:text-[#FFFFFF]'
                   }`}
                 >
                   Paint Walls (∞)
@@ -264,10 +264,10 @@ export const CSAlgorithmVisualizerLab: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setBrushMode('mud')}
-                  className={`min-h-[38px] py-1.5 px-2.5 rounded-lg text-xs font-extrabold border-2 cursor-pointer transition-colors ${
+                  className={`min-h-[38px] py-1.5 px-2.5 rounded-lg text-xs font-extrabold border cursor-pointer transition-colors ${
                     brushMode === 'mud'
                       ? 'bg-amber-700 text-white border-amber-900'
-                      : 'bg-[#FFFFFF] dark:bg-[#111114] border-[#C8BFEB] dark:border-[#2C2C38] text-[#191536] dark:text-[#FFFFFF]'
+                      : 'bg-[#FFFFFF] dark:bg-[#141419] border-[#E4E2F2] dark:border-[#2A2A36] text-[#191536] dark:text-[#FFFFFF]'
                   }`}
                 >
                   Paint Mud (Cost 5)
@@ -285,7 +285,7 @@ export const CSAlgorithmVisualizerLab: React.FC = () => {
                       setIsAnimating(false);
                     }
                   }}
-                  className="flex-1 min-h-[44px] py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 border-2 border-emerald-800 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                  className="flex-1 min-h-[44px] py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 border border-emerald-800 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
                 >
                   {isAnimating ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
                   {isAnimating ? 'Pause' : 'Animate Search'}
@@ -293,7 +293,7 @@ export const CSAlgorithmVisualizerLab: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => { setIsAnimating(false); setStepLimit((s) => Math.min(maxSteps, s >= maxSteps ? 1 : s + 1)); }}
-                  className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-xs font-bold text-[#191536] dark:text-[#FFFFFF] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] cursor-pointer transition-colors"
+                  className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-bold text-[#191536] dark:text-[#FFFFFF] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] cursor-pointer transition-colors"
                   aria-label="Step forward"
                 >
                   <StepForward className="w-4 h-4" />
@@ -301,7 +301,7 @@ export const CSAlgorithmVisualizerLab: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => { setIsAnimating(false); setWalls(new Set(DEFAULT_WALLS)); setWeighted(new Set(DEFAULT_WEIGHTS)); setStepLimit(999); }}
-                  className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-xs font-bold text-[#191536] dark:text-[#FFFFFF] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] cursor-pointer transition-colors"
+                  className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-bold text-[#191536] dark:text-[#FFFFFF] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] cursor-pointer transition-colors"
                   aria-label="Reset grid"
                 >
                   <RotateCcw className="w-4 h-4" />
@@ -309,7 +309,7 @@ export const CSAlgorithmVisualizerLab: React.FC = () => {
               </div>
             </div>
 
-            <div className="p-4 rounded-2xl bg-[#DDF7ED] dark:bg-[#0D2E23] border-2 border-[#34B88A] dark:border-[#1E6F54] text-xs font-mono space-y-1.5">
+            <div className="p-4 rounded-2xl bg-[#DDF7ED] dark:bg-[#0D2E23] border border-[#34B88A] dark:border-[#1E6F54] text-xs font-mono space-y-1.5">
               <div className="flex justify-between">
                 <span className="text-[#48436E] dark:text-[#B8B8C6]">Algorithm Path Cost:</span>
                 <span className="font-extrabold tabular-nums text-emerald-800 dark:text-emerald-300">
@@ -327,7 +327,7 @@ export const CSAlgorithmVisualizerLab: React.FC = () => {
             </div>
           </div>
 
-          <div className="lg:col-span-2 rounded-2xl bg-[#09090B] border-2 border-[#2C2C38] p-4 space-y-3">
+          <div className="lg:col-span-2 rounded-2xl bg-[#0B0B10] border border-[#2A2A36] p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-[#E4E4EA]">
               <span>Click grid cells to toggle {brushMode === 'wall' ? 'walls' : 'weight-5 mud'}</span>
               <span>S = Start · G = Goal · Amber = Cost 5</span>
@@ -342,11 +342,11 @@ export const CSAlgorithmVisualizerLab: React.FC = () => {
                 const isPath = pathSet.has(idx);
                 const isVisited = visibleVisited.has(idx);
 
-                let cls = 'bg-[#18181F] border-[#2C2C38] text-[#9494A3]';
-                if (isWall) cls = 'bg-[#3F3F4E] border-[#55556A] text-[#09090B]';
+                let cls = 'bg-[#1B1B22] border-[#2A2A36] text-[#9494A3]';
+                if (isWall) cls = 'bg-[#3F3F4E] border-[#55556A] text-[#0B0B10]';
                 else if (isStart) cls = 'bg-[#6C5CE7] border-[#4737C9] text-white font-black';
                 else if (isGoal) cls = 'bg-rose-600 border-rose-400 text-white font-black';
-                else if (isPath) cls = 'bg-emerald-500 border-emerald-300 text-[#09090B] font-black';
+                else if (isPath) cls = 'bg-emerald-500 border-emerald-300 text-[#0B0B10] font-black';
                 else if (isMud && isVisited) cls = 'bg-amber-600 border-amber-400 text-white';
                 else if (isMud) cls = 'bg-[#2F2107] border-[#996B15] text-amber-300';
                 else if (isVisited) cls = 'bg-[#132F4C] border-sky-600 text-sky-200';
@@ -356,7 +356,7 @@ export const CSAlgorithmVisualizerLab: React.FC = () => {
                     key={idx}
                     type="button"
                     onClick={() => toggleCell(idx)}
-                    className={`aspect-square rounded-lg border-2 text-xs font-mono flex items-center justify-center transition-colors cursor-pointer ${cls}`}
+                    className={`aspect-square rounded-lg border text-xs font-mono flex items-center justify-center transition-colors cursor-pointer ${cls}`}
                   >
                     {isStart ? 'S' : isGoal ? 'G' : isWall ? '■' : isMud ? '5' : isPath ? '•' : '1'}
                   </button>
@@ -368,7 +368,7 @@ export const CSAlgorithmVisualizerLab: React.FC = () => {
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="space-y-4">
-            <div className="p-4 rounded-2xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-3">
+            <div className="p-4 rounded-2xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-3">
               <div className="text-xs font-extrabold text-[#191536] dark:text-[#FFFFFF]">
                 Range Query Interval [L, R]
               </div>
@@ -406,10 +406,10 @@ export const CSAlgorithmVisualizerLab: React.FC = () => {
                     key={i}
                     type="button"
                     onClick={() => setArr((prev) => prev.map((v, idx) => (idx === i ? (v % 12) + 1 : v)))}
-                    className={`p-2 rounded-lg border-2 text-xs font-mono font-extrabold tabular-nums cursor-pointer transition-colors ${
+                    className={`p-2 rounded-lg border text-xs font-mono font-extrabold tabular-nums cursor-pointer transition-colors ${
                       i >= segData.safeL && i <= segData.safeR
                         ? 'bg-emerald-600 text-white border-emerald-800'
-                        : 'bg-[#FFFFFF] dark:bg-[#111114] border-[#C8BFEB] dark:border-[#2C2C38] text-[#191536] dark:text-[#FFFFFF]'
+                        : 'bg-[#FFFFFF] dark:bg-[#141419] border-[#E4E2F2] dark:border-[#2A2A36] text-[#191536] dark:text-[#FFFFFF]'
                     }`}
                   >
                     A[{i}]={val}
@@ -418,7 +418,7 @@ export const CSAlgorithmVisualizerLab: React.FC = () => {
               </div>
             </div>
 
-            <div className="p-4 rounded-2xl bg-[#DDF7ED] dark:bg-[#0D2E23] border-2 border-[#34B88A] dark:border-[#1E6F54] text-xs font-mono space-y-1.5">
+            <div className="p-4 rounded-2xl bg-[#DDF7ED] dark:bg-[#0D2E23] border border-[#34B88A] dark:border-[#1E6F54] text-xs font-mono space-y-1.5">
               <div className="flex justify-between">
                 <span className="text-[#48436E] dark:text-[#B8B8C6]">Query Sum [{segData.safeL}..{segData.safeR}]:</span>
                 <span className="font-extrabold tabular-nums text-emerald-800 dark:text-emerald-300">{segData.sum}</span>
@@ -430,7 +430,7 @@ export const CSAlgorithmVisualizerLab: React.FC = () => {
             </div>
           </div>
 
-          <div className="lg:col-span-2 rounded-2xl bg-[#09090B] border-2 border-[#2C2C38] p-5 flex flex-col justify-between text-white">
+          <div className="lg:col-span-2 rounded-2xl bg-[#0B0B10] border border-[#2A2A36] p-5 flex flex-col justify-between text-white">
             <div className="text-xs font-mono text-emerald-300 mb-3">
               Binary Segment Tree (Green Nodes = Minimal O(log N) Decomposed Cover)
             </div>
@@ -447,10 +447,10 @@ export const CSAlgorithmVisualizerLab: React.FC = () => {
                     return (
                       <div
                         key={node.idx}
-                        className={`p-2 rounded-lg border-2 text-center font-mono ${
+                        className={`p-2 rounded-lg border text-center font-mono ${
                           hit
                             ? 'bg-[#0D2E23] border-[#34B88A] text-emerald-300'
-                            : 'bg-[#111114] border-[#2C2C38] text-[#B8B8C6]'
+                            : 'bg-[#141419] border-[#2A2A36] text-[#B8B8C6]'
                         }`}
                       >
                         <div className="text-[10px] font-bold">[{node.label}]</div>

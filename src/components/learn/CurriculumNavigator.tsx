@@ -118,7 +118,7 @@ export const CurriculumNavigator: React.FC<CurriculumNavigatorProps> = ({
               onClick={() => onSelectSubject(subject.id)}
               className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between min-h-[44px] ${
                 isSelected
-                  ? 'bg-indigo-600 text-white border-indigo-600 shadow-[0_3px_0_#4B3CC4]'
+                  ? 'bg-indigo-600 text-white border-indigo-600 elev-1'
                   : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:border-slate-300 dark:hover:border-slate-700'
               }`}
             >
@@ -196,7 +196,7 @@ export const CurriculumNavigator: React.FC<CurriculumNavigatorProps> = ({
                 {/* Chapter Header Accordion */}
                 <button
                   onClick={() => toggleChapter(chapter.id)}
-                  className="w-full p-4 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-[#18181F] transition-colors cursor-pointer border-b border-slate-100 dark:border-[#2C2C38]"
+                  className="w-full p-4 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-[#1B1B22] transition-colors cursor-pointer border-b border-slate-100 dark:border-[#2A2A36]"
                 >
                   <div className="flex items-center gap-3">
                     <div className="w-7 h-7 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-xs font-bold font-mono">
@@ -226,13 +226,13 @@ export const CurriculumNavigator: React.FC<CurriculumNavigatorProps> = ({
 
                 {/* Chapter Topics */}
                 {isExpanded && (
-                  <div className="p-4 space-y-4 bg-[#F3F0FF] dark:bg-[#0E0E12]">
+                  <div className="p-4 space-y-4 bg-[#F5F5FB] dark:bg-[#101017]">
                     {chapter.topics.map((topic) => (
                       <div
                         key={topic.id}
                         className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3"
                       >
-                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-[#2C2C38] pb-2.5">
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-[#2A2A36] pb-2.5">
                           <div>
                             <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
                               <BookOpen className="w-3.5 h-3.5 text-indigo-500" />
@@ -284,7 +284,7 @@ export const CurriculumNavigator: React.FC<CurriculumNavigatorProps> = ({
                                 {subtopic.concepts.map((concept) => (
                                   <div
                                     key={concept.id}
-                                    className="p-3 rounded-lg bg-slate-50 dark:bg-slate-950 border border-[#C8BFEB] dark:border-[#2C2C38] hover:border-indigo-400 dark:hover:border-indigo-500 transition-all flex flex-col justify-between"
+                                    className="p-3 rounded-lg bg-slate-50 dark:bg-slate-950 border border-[#E4E2F2] dark:border-[#2A2A36] hover:border-indigo-400 dark:hover:border-indigo-500 transition-all flex flex-col justify-between"
                                   >
                                     <div className="mb-2">
                                       <div className="flex items-center justify-between gap-1 mb-1">
@@ -300,7 +300,7 @@ export const CurriculumNavigator: React.FC<CurriculumNavigatorProps> = ({
                                       </div>
                                     </div>
 
-                                    <div className="flex items-center justify-between pt-2 border-t border-[#C8BFEB] dark:border-[#2C2C38] text-[11px]">
+                                    <div className="flex items-center justify-between pt-2 border-t border-[#E4E2F2] dark:border-[#2A2A36] text-[11px]">
                                       <div className="flex items-center gap-1.5 text-slate-400">
                                         <Clock className="w-3 h-3" />
                                         <span>{concept.estimatedMinutes}m</span>

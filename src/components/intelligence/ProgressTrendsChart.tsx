@@ -41,7 +41,7 @@ export const ProgressTrendsChart: React.FC<ProgressTrendsChartProps> = ({
           </h3>
         </div>
 
-        <div className="flex p-1 bg-slate-100 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-[#2C2C38]">
+        <div className="flex p-1 bg-slate-100 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-[#2A2A36]">
           {(['daily', 'weekly', 'monthly'] as const).map((mode) => (
             <button
               key={mode}
@@ -124,7 +124,7 @@ export const ProgressTrendsChart: React.FC<ProgressTrendsChartProps> = ({
         </div>
 
         {/* Cognitive Retention / Ebbinghaus Insights Box */}
-        <div className="p-4 rounded-xl bg-[#ECE8FF] dark:bg-[#1E193A] border border-indigo-100 dark:border-[#5547B8] flex items-start gap-3">
+        <div className="p-4 rounded-xl bg-[#EDEDF8] dark:bg-[#1E193A] border border-indigo-100 dark:border-[#5547B8] flex items-start gap-3">
           <Clock className="w-5 h-5 text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5" />
           <div className="space-y-1 text-xs text-slate-600 dark:text-slate-300">
             <h4 className="font-bold text-slate-900 dark:text-slate-100">

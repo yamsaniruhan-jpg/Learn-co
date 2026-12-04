@@ -60,10 +60,10 @@ export const NamedMentorsTab: React.FC<NamedMentorsTabProps> = ({ onAddGoalFromM
               key={m.id}
               type="button"
               onClick={() => setSelectedId(m.id)}
-              className={`w-full p-3.5 rounded-xl border-2 text-left cursor-pointer transition-colors ${
+              className={`w-full p-3.5 rounded-xl border text-left cursor-pointer transition-colors ${
                 active
-                  ? 'bg-[#6C5CE7] text-white border-[#4737C9] dark:bg-[#CCFF00] dark:text-[#09090B] dark:border-[#99BF00]'
-                  : 'bg-[#FFFFFF] dark:bg-[#111114] text-[#191536] dark:text-[#FFFFFF] border-[#C8BFEB] dark:border-[#2C2C38]'
+                  ? 'bg-[#6C5CE7] text-white border-[#4737C9] dark:bg-[#CCFF00] dark:text-[#0B0B10] dark:border-[#99BF00]'
+                  : 'bg-[#FFFFFF] dark:bg-[#141419] text-[#191536] dark:text-[#FFFFFF] border-[#E4E2F2] dark:border-[#2A2A36]'
               }`}
             >
               <div className="flex items-center justify-between gap-2">
@@ -86,8 +86,8 @@ export const NamedMentorsTab: React.FC<NamedMentorsTabProps> = ({ onAddGoalFromM
 
       {/* Chat & One-Click Daily Tasks */}
       <div className="lg:col-span-8 flex flex-col gap-4">
-        <div className="p-5 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-[#EAE5FC] dark:border-[#24242E]">
+        <div className="p-5 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-[#ECECF6] dark:border-[#23232D]">
             <div>
               <h3 className="text-base font-black text-[#191536] dark:text-[#FFFFFF] flex items-center gap-2">
                 <MessageSquare className="w-4 h-4 text-[#6C5CE7] dark:text-[#CCFF00]" />
@@ -101,10 +101,10 @@ export const NamedMentorsTab: React.FC<NamedMentorsTabProps> = ({ onAddGoalFromM
             {messages.map((msg, idx) => (
               <div
                 key={idx}
-                className={`p-3.5 rounded-xl border-2 text-xs leading-relaxed ${
+                className={`p-3.5 rounded-xl border text-xs leading-relaxed ${
                   msg.role === 'user'
                     ? 'bg-[#6C5CE7] text-white border-[#4737C9] ml-8'
-                    : 'bg-[#F7F5FF] dark:bg-[#18181F] text-[#191536] dark:text-[#FFFFFF] border-[#C8BFEB] dark:border-[#2C2C38] mr-8'
+                    : 'bg-[#F0F0F9] dark:bg-[#1B1B22] text-[#191536] dark:text-[#FFFFFF] border-[#E4E2F2] dark:border-[#2A2A36] mr-8'
                 }`}
               >
                 <div className="whitespace-pre-wrap">{msg.content}</div>
@@ -112,7 +112,7 @@ export const NamedMentorsTab: React.FC<NamedMentorsTabProps> = ({ onAddGoalFromM
                   <button
                     type="button"
                     onClick={() => void onAddGoalFromMentor(msg.suggestedTask!, isWorkoutMentor ? 'workout' : 'study')}
-                    className="mt-2.5 min-h-[36px] px-3 py-1 rounded-lg bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#6C5CE7] dark:border-[#CCFF00] text-[#6C5CE7] dark:text-[#CCFF00] text-[11px] font-black cursor-pointer inline-flex items-center gap-1.5"
+                    className="mt-2.5 min-h-[36px] px-3 py-1 rounded-lg bg-[#FFFFFF] dark:bg-[#141419] border border-[#6C5CE7] dark:border-[#CCFF00] text-[#6C5CE7] dark:text-[#CCFF00] text-[11px] font-black cursor-pointer inline-flex items-center gap-1.5"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     Add to Daily Goals: {msg.suggestedTask}
@@ -131,13 +131,13 @@ export const NamedMentorsTab: React.FC<NamedMentorsTabProps> = ({ onAddGoalFromM
               onKeyDown={(e) => {
                 if (e.key === 'Enter') void sendMessage();
               }}
-              className="flex-1 min-h-[44px] px-3.5 py-2 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-xs font-bold text-[#191536] dark:text-[#FFFFFF]"
+              className="flex-1 min-h-[44px] px-3.5 py-2 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-bold text-[#191536] dark:text-[#FFFFFF]"
             />
             <button
               type="button"
               disabled={sending || !input.trim()}
               onClick={() => void sendMessage()}
-              className="min-h-[44px] px-4 py-2 rounded-xl bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B] text-xs font-black cursor-pointer flex items-center gap-1.5 disabled:opacity-50"
+              className="min-h-[44px] px-4 py-2 rounded-xl bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] text-xs font-black cursor-pointer flex items-center gap-1.5 disabled:opacity-50"
             >
               <Send className="w-4 h-4" />
               {sending ? 'Sending...' : 'Ask'}
@@ -146,7 +146,7 @@ export const NamedMentorsTab: React.FC<NamedMentorsTabProps> = ({ onAddGoalFromM
         </div>
 
         {/* Recommended Quick Tasks */}
-        <div className="p-4 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-2.5">
+        <div className="p-4 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-2.5">
           <h4 className="text-xs font-black uppercase tracking-wider text-[#48436E] dark:text-[#9494A3]">
             {mentor.name}’s Recommended Quests (1-Click Add to Daily Goals)
           </h4>
@@ -154,13 +154,13 @@ export const NamedMentorsTab: React.FC<NamedMentorsTabProps> = ({ onAddGoalFromM
             {mentor.defaultTasks.map((t) => (
               <div
                 key={t}
-                className="p-2.5 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border border-[#C8BFEB] dark:border-[#2C2C38] flex items-center justify-between gap-3"
+                className="p-2.5 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] flex items-center justify-between gap-3"
               >
                 <span className="text-xs font-bold text-[#191536] dark:text-[#FFFFFF]">{t}</span>
                 <button
                   type="button"
                   onClick={() => void onAddGoalFromMentor(t, isWorkoutMentor ? 'workout' : 'study')}
-                  className="min-h-[36px] px-3 py-1 rounded-lg bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B] text-[11px] font-black cursor-pointer shrink-0 flex items-center gap-1"
+                  className="min-h-[36px] px-3 py-1 rounded-lg bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] text-[11px] font-black cursor-pointer shrink-0 flex items-center gap-1"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   Add

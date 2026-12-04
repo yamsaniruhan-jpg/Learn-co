@@ -28,14 +28,14 @@ export default function Workflow() {
               </p>
             </Reveal>
             <Reveal delay={0.1}>
-              <div className="mt-10 overflow-hidden border-2 border-border bg-card shadow-[0_6px_0_#1D1D26]">
+              <div className="mt-10 overflow-hidden rounded-2xl border border-border bg-card elev-3">
                 <div className="flex items-center justify-between border-b-2 border-border bg-background px-4 py-2">
                   <span className="micro font-bold text-foreground">
                     {fig.code} — {fig.title}
                   </span>
                   <span className="micro font-bold text-primary">{fig.badge}</span>
                 </div>
-                <div className="aspect-[3/2] overflow-hidden bg-[#0E0E12]">
+                <div className="aspect-[3/2] overflow-hidden bg-[#101017]">
                   <img
                     src={fig.src}
                     alt={fig.alt}
@@ -55,7 +55,7 @@ export default function Workflow() {
             {STEPS.map((step, i) => (
               <Reveal key={step.title} delay={i * 0.06}>
                 <li className="relative flex gap-6 pb-10 last:pb-0">
-                  <span className="relative z-10 grid h-8 w-8 shrink-0 place-items-center border-2 border-primary bg-card micro font-bold text-primary">
+                  <span className="relative z-10 grid h-8 w-8 shrink-0 place-items-center border border-primary bg-card micro font-bold text-primary">
                     {String(i + 1).padStart(2, "0")}
                   </span>
                   <div className="pt-1">

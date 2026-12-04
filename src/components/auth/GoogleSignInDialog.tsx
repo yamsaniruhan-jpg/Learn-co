@@ -106,7 +106,7 @@ export const GoogleSignInDialog: React.FC<GoogleSignInDialogProps> = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#16132A] dark:bg-[#050507] animate-in fade-in duration-150">
       <div
         ref={dialogRef}
-        className="w-full max-w-md max-h-[calc(100vh-2rem)] overflow-y-auto overscroll-contain bg-[#FFFFFF] dark:bg-[#111114] rounded-2xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] shadow-[0_6px_0_#C4B9EE] dark:shadow-[0_6px_0_#252530] animate-in zoom-in-95 duration-150"
+        className="w-full max-w-md max-h-[calc(100vh-2rem)] overflow-y-auto overscroll-contain bg-[#FFFFFF] dark:bg-[#141419] rounded-2xl border border-[#E4E2F2] dark:border-[#2A2A36] elev-3 animate-in zoom-in-95 duration-150"
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
@@ -114,9 +114,9 @@ export const GoogleSignInDialog: React.FC<GoogleSignInDialogProps> = ({
         tabIndex={-1}
       >
         {/* Google Header */}
-        <div className="p-6 pb-4 border-b-2 border-[#ECE8FF] dark:border-[#2C2C38] flex items-center justify-between">
+        <div className="p-6 pb-4 border-b-2 border-[#EDEDF8] dark:border-[#2A2A36] flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] flex items-center justify-center">
               <svg className="w-5 h-5" viewBox="0 0 24 24">
                 <path
                   fill="#4285F4"
@@ -156,7 +156,7 @@ export const GoogleSignInDialog: React.FC<GoogleSignInDialogProps> = ({
 
         {/* Intent Mode Selector */}
         <div className="px-6 pt-4">
-          <div className="p-1 bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] rounded-xl flex items-center gap-1">
+          <div className="p-1 bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] rounded-xl flex items-center gap-1">
             <button
               type="button"
               onClick={() => {
@@ -166,7 +166,7 @@ export const GoogleSignInDialog: React.FC<GoogleSignInDialogProps> = ({
               }}
               className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
                 intent === 'signin'
-                  ? 'bg-[#6C5CE7] text-white dark:bg-[#CCFF00] dark:text-[#09090B]'
+                  ? 'bg-[#6C5CE7] text-white dark:bg-[#CCFF00] dark:text-[#0B0B10]'
                   : 'text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-white'
               }`}
             >
@@ -182,7 +182,7 @@ export const GoogleSignInDialog: React.FC<GoogleSignInDialogProps> = ({
               }}
               className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
                 intent === 'signup'
-                  ? 'bg-[#6C5CE7] text-white dark:bg-[#CCFF00] dark:text-[#09090B]'
+                  ? 'bg-[#6C5CE7] text-white dark:bg-[#CCFF00] dark:text-[#0B0B10]'
                   : 'text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-white'
               }`}
             >
@@ -260,10 +260,10 @@ export const GoogleSignInDialog: React.FC<GoogleSignInDialogProps> = ({
                   <button
                     type="button"
                     onClick={() => handlePopupGoogleAuth(intent)}
-                    className="w-full p-3 rounded-xl bg-[#ECE8FF] dark:bg-[#18181F] border-2 border-[#A99DF5] dark:border-[#2C2C38] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] transition-colors flex items-center justify-between text-left group cursor-pointer"
+                    className="w-full p-3 rounded-xl bg-[#EDEDF8] dark:bg-[#1B1B22] border border-[#A99DF5] dark:border-[#2A2A36] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] transition-colors flex items-center justify-between text-left group cursor-pointer"
                   >
                     <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-full bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B] font-bold text-xs flex items-center justify-center uppercase">
+                      <div className="w-8 h-8 rounded-full bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] font-bold text-xs flex items-center justify-center uppercase">
                         {savedGoogleEmail.charAt(0)}
                       </div>
                       <div>
@@ -301,7 +301,7 @@ export const GoogleSignInDialog: React.FC<GoogleSignInDialogProps> = ({
                         value={optionalEmailHint}
                         onChange={(e) => setOptionalEmailHint(e.target.value)}
                         placeholder="your.email@gmail.com"
-                        className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#18181F] text-slate-900 dark:text-slate-100 focus:outline-hidden focus:ring-2 focus:ring-indigo-500 focus:border-indigo-600"
+                        className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#1B1B22] text-slate-900 dark:text-slate-100 focus:outline-hidden focus:ring-2 focus:ring-indigo-500 focus:border-indigo-600"
                       />
                     </div>
                   )}
@@ -320,7 +320,7 @@ export const GoogleSignInDialog: React.FC<GoogleSignInDialogProps> = ({
                 </div>
               )}
 
-              <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#18181F] border border-slate-200 dark:border-slate-700 text-[11px] text-slate-500 dark:text-slate-400 space-y-1.5">
+              <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#1B1B22] border border-slate-200 dark:border-slate-700 text-[11px] text-slate-500 dark:text-slate-400 space-y-1.5">
                 <div className="flex items-center gap-1.5 font-bold text-slate-700 dark:text-slate-300">
                   <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
                   <span>Google OAuth 2.0 Verification</span>
@@ -355,7 +355,7 @@ export const GoogleSignInDialog: React.FC<GoogleSignInDialogProps> = ({
         </div>
 
         {/* Footer info */}
-        <div className="px-6 py-3 bg-slate-50 dark:bg-[#18181F] border-t border-slate-100 dark:border-slate-800 text-[10px] text-slate-400 flex items-center justify-between">
+        <div className="px-6 py-3 bg-slate-50 dark:bg-[#1B1B22] border-t border-slate-100 dark:border-slate-800 text-[10px] text-slate-400 flex items-center justify-between">
           <span className="flex items-center gap-1.5">
             <Lock className="w-3 h-3 text-emerald-500" />
             <span>Cryptographic Firebase ID Token Auth</span>

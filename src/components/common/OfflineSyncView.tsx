@@ -183,7 +183,7 @@ export const OfflineSyncView: React.FC<OfflineSyncViewProps> = ({ onNavigateToTa
 
   return (
     <div className="max-w-5xl mx-auto space-y-6 animate-in fade-in duration-200 pb-12">
-      <div className="rounded-2xl bg-[#191536] dark:bg-[#111114] text-white p-6 sm:p-8 shadow-[0_6px_0_#4B3CC4] dark:shadow-[0_6px_0_#252530] border-2 border-[#6C5CE7] dark:border-[#2C2C38] flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+      <div className="rounded-2xl bg-[#191536] dark:bg-[#141419] text-white p-6 sm:p-8 elev-3 border border-[#6C5CE7] dark:border-[#2A2A36] flex flex-col lg:flex-row lg:items-center justify-between gap-6">
         <div className="space-y-2">
           <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#CCFF00]">
             <ShieldCheck className="w-4 h-4 text-emerald-400" />
@@ -210,7 +210,7 @@ export const OfflineSyncView: React.FC<OfflineSyncViewProps> = ({ onNavigateToTa
       </div>
 
       {/* Offline Olympiad Study Pack */}
-      <div className="rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028] p-6 sm:p-8 space-y-5">
+      <div className="rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] elev-1 p-6 sm:p-8 space-y-5">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="text-xs font-bold uppercase tracking-wider text-[#6C5CE7] dark:text-[#CCFF00]">
@@ -229,7 +229,7 @@ export const OfflineSyncView: React.FC<OfflineSyncViewProps> = ({ onNavigateToTa
               type="button"
               disabled={isDownloadingPack}
               onClick={() => void handleDownloadOlympiadPack()}
-              className="min-h-[44px] px-4 py-2.5 rounded-xl bg-[#6C5CE7] hover:bg-[#5B4BC4] border-2 border-[#4737C9] text-white dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] dark:border-[#99BF00] dark:text-[#09090B] disabled:bg-[#ECE8FF] dark:disabled:bg-[#18181F] disabled:text-[#5F5A88] dark:disabled:text-[#9494A3] disabled:border-[#C8BFEB] dark:disabled:border-[#2C2C38] disabled:cursor-not-allowed text-xs font-bold flex items-center gap-2 cursor-pointer shadow-[0_3px_0_#4737C9] dark:shadow-[0_3px_0_#99BF00]"
+              className="min-h-[44px] px-4 py-2.5 rounded-xl bg-[#6C5CE7] hover:bg-[#5B4BC4] border border-[#4737C9] text-white dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] dark:border-[#99BF00] dark:text-[#0B0B10] disabled:bg-[#EDEDF8] dark:disabled:bg-[#1B1B22] disabled:text-[#5F5A88] dark:disabled:text-[#9494A3] disabled:border-[#E4E2F2] dark:disabled:border-[#2A2A36] disabled:cursor-not-allowed text-xs font-bold flex items-center gap-2 cursor-pointer elev-1"
             >
               <Download className="w-4 h-4" />
               <span>
@@ -246,7 +246,7 @@ export const OfflineSyncView: React.FC<OfflineSyncViewProps> = ({ onNavigateToTa
                 <button
                   type="button"
                   onClick={handleLaunchOfflinePack}
-                  className="min-h-[44px] px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 border-2 border-emerald-800 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                  className="min-h-[44px] px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 border border-emerald-800 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
                 >
                   <Play className="w-3.5 h-3.5" />
                   <span>Practice Offline Pack</span>
@@ -255,7 +255,7 @@ export const OfflineSyncView: React.FC<OfflineSyncViewProps> = ({ onNavigateToTa
                   type="button"
                   onClick={handleClearPack}
                   aria-label="Clear offline Olympiad pack"
-                  className="min-h-[44px] min-w-[44px] px-3 py-2.5 rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-[#48436E] dark:text-[#B8B8C6] hover:text-rose-600 dark:hover:text-rose-400 hover:border-[#E86D72] dark:hover:border-[#8F2833] flex items-center justify-center cursor-pointer"
+                  className="min-h-[44px] min-w-[44px] px-3 py-2.5 rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36] text-[#48436E] dark:text-[#B8B8C6] hover:text-rose-600 dark:hover:text-rose-400 hover:border-[#E86D72] dark:hover:border-[#8F2833] flex items-center justify-center cursor-pointer"
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>
@@ -265,7 +265,7 @@ export const OfflineSyncView: React.FC<OfflineSyncViewProps> = ({ onNavigateToTa
         </div>
 
         {packMessage && (
-          <div className="p-3 rounded-xl bg-[#ECE8FF] dark:bg-[#1E193A] border-2 border-[#8C7DF2] dark:border-[#5547B8] text-xs font-medium text-[#191536] dark:text-[#E0DBFF]">
+          <div className="p-3 rounded-xl bg-[#EDEDF8] dark:bg-[#1E193A] border border-[#8C7DF2] dark:border-[#5547B8] text-xs font-medium text-[#191536] dark:text-[#E0DBFF]">
             {packMessage}
           </div>
         )}
@@ -273,25 +273,25 @@ export const OfflineSyncView: React.FC<OfflineSyncViewProps> = ({ onNavigateToTa
         {olympiadPack && (
           <div className="space-y-4">
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <div className="p-3.5 rounded-2xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38]">
+              <div className="p-3.5 rounded-2xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36]">
                 <div className="text-[11px] text-[#48436E] dark:text-[#9494A3] font-semibold">Cached Problems</div>
                 <div className="text-lg font-black text-[#191536] dark:text-[#FFFFFF] tabular-nums">
                   {olympiadPack.questions.length}
                 </div>
               </div>
-              <div className="p-3.5 rounded-2xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38]">
+              <div className="p-3.5 rounded-2xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36]">
                 <div className="text-[11px] text-[#48436E] dark:text-[#9494A3] font-semibold">Formula Sheets</div>
                 <div className="text-lg font-black text-[#191536] dark:text-[#FFFFFF] tabular-nums">
                   {olympiadPack.cheatSheets.length}
                 </div>
               </div>
-              <div className="p-3.5 rounded-2xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38]">
+              <div className="p-3.5 rounded-2xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36]">
                 <div className="text-[11px] text-[#48436E] dark:text-[#9494A3] font-semibold">Device Footprint</div>
                 <div className="text-lg font-black text-[#6C5CE7] dark:text-[#CCFF00] tabular-nums">
                   {olympiadPack.approxSizeKb} KB
                 </div>
               </div>
-              <div className="p-3.5 rounded-2xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38]">
+              <div className="p-3.5 rounded-2xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36]">
                 <div className="text-[11px] text-[#48436E] dark:text-[#9494A3] font-semibold">Last Saved</div>
                 <div className="text-xs font-bold text-[#191536] dark:text-[#FFFFFF] mt-1 tabular-nums">
                   {new Date(olympiadPack.downloadedAt).toLocaleString()}
@@ -307,7 +307,7 @@ export const OfflineSyncView: React.FC<OfflineSyncViewProps> = ({ onNavigateToTa
               <button
                 type="button"
                 onClick={() => setShowCheatSheets((prev) => !prev)}
-                className="min-h-[44px] px-3.5 py-2 rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#FFFFFF] dark:bg-[#18181F] text-xs font-bold text-[#191536] dark:text-[#FFFFFF] hover:bg-[#ECE8FF] dark:hover:bg-[#1E1E26] flex items-center gap-2 cursor-pointer"
+                className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#FFFFFF] dark:bg-[#1B1B22] text-xs font-bold text-[#191536] dark:text-[#FFFFFF] hover:bg-[#EDEDF8] dark:hover:bg-[#22222B] flex items-center gap-2 cursor-pointer"
               >
                 <BookOpen className="w-4 h-4 text-[#6C5CE7] dark:text-[#CCFF00]" />
                 <span>{showCheatSheets ? 'Hide Offline Formula Cheat Sheets' : 'View Cached Olympiad Formula Cheat Sheets'}</span>
@@ -319,7 +319,7 @@ export const OfflineSyncView: React.FC<OfflineSyncViewProps> = ({ onNavigateToTa
                   {olympiadPack.cheatSheets.map((sheet) => (
                     <div
                       key={sheet.track}
-                      className="p-4 rounded-2xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-2"
+                      className="p-4 rounded-2xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-2"
                     >
                       <div className="text-xs font-black text-[#6C5CE7] dark:text-[#CCFF00]">
                         {sheet.track} &middot; {sheet.title}
@@ -343,10 +343,10 @@ export const OfflineSyncView: React.FC<OfflineSyncViewProps> = ({ onNavigateToTa
         )}
       </div>
 
-      <div className="rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028] p-6 sm:p-8 space-y-6">
+      <div className="rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] elev-1 p-6 sm:p-8 space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {/* 1. Network Connectivity */}
-          <div className="p-4 rounded-2xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-2">
+          <div className="p-4 rounded-2xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-2">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-bold text-[#191536] dark:text-[#FFFFFF]">Network State</span>
               <span
@@ -368,7 +368,7 @@ export const OfflineSyncView: React.FC<OfflineSyncViewProps> = ({ onNavigateToTa
           </div>
 
           {/* 2. API & Auth Session */}
-          <div className="p-4 rounded-2xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-2">
+          <div className="p-4 rounded-2xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-2">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-bold text-[#191536] dark:text-[#FFFFFF] flex items-center gap-1.5">
                 <Server className="w-3.5 h-3.5 text-[#6C5CE7] dark:text-[#CCFF00]" />
@@ -392,7 +392,7 @@ export const OfflineSyncView: React.FC<OfflineSyncViewProps> = ({ onNavigateToTa
           </div>
 
           {/* 3. Firestore Cloud Sync */}
-          <div className="p-4 rounded-2xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-2">
+          <div className="p-4 rounded-2xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-2">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-bold text-[#191536] dark:text-[#FFFFFF] flex items-center gap-1.5">
                 <Cloud className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
@@ -403,8 +403,8 @@ export const OfflineSyncView: React.FC<OfflineSyncViewProps> = ({ onNavigateToTa
                   firebaseConfigured && firebaseUserConnected
                     ? 'bg-[#DDF7ED] dark:bg-[#0D2E23] text-emerald-800 dark:text-emerald-300 border-[#34B88A] dark:border-[#1E6F54]'
                     : firebaseConfigured
-                    ? 'bg-[#ECE8FF] dark:bg-[#1E193A] text-[#4737C9] dark:text-[#A598FF] border-[#8C7DF2] dark:border-[#5547B8]'
-                    : 'bg-[#FFFFFF] dark:bg-[#111114] text-[#48436E] dark:text-[#B8B8C6] border-[#C8BFEB] dark:border-[#2C2C38]'
+                    ? 'bg-[#EDEDF8] dark:bg-[#1E193A] text-[#4737C9] dark:text-[#A598FF] border-[#8C7DF2] dark:border-[#5547B8]'
+                    : 'bg-[#FFFFFF] dark:bg-[#141419] text-[#48436E] dark:text-[#B8B8C6] border-[#E4E2F2] dark:border-[#2A2A36]'
                 }`}
               >
                 {firebaseConfigured && firebaseUserConnected
@@ -424,7 +424,7 @@ export const OfflineSyncView: React.FC<OfflineSyncViewProps> = ({ onNavigateToTa
           </div>
 
           {/* 4. Service Worker Status */}
-          <div className="p-4 rounded-2xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-2">
+          <div className="p-4 rounded-2xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-2">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-bold text-[#191536] dark:text-[#FFFFFF] flex items-center gap-1.5">
                 <Smartphone className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
@@ -436,7 +436,7 @@ export const OfflineSyncView: React.FC<OfflineSyncViewProps> = ({ onNavigateToTa
                     ? 'bg-[#DDF7ED] dark:bg-[#0D2E23] text-emerald-800 dark:text-emerald-300 border-[#34B88A] dark:border-[#1E6F54]'
                     : swStatus === 'INSTALLING'
                     ? 'bg-[#FFF0C7] dark:bg-[#2F2107] text-amber-800 dark:text-amber-300 border-[#E6B84D] dark:border-[#996B15]'
-                    : 'bg-[#FFFFFF] dark:bg-[#111114] text-[#48436E] dark:text-[#B8B8C6] border-[#C8BFEB] dark:border-[#2C2C38]'
+                    : 'bg-[#FFFFFF] dark:bg-[#141419] text-[#48436E] dark:text-[#B8B8C6] border-[#E4E2F2] dark:border-[#2A2A36]'
                 }`}
               >
                 {swStatus}
@@ -450,13 +450,13 @@ export const OfflineSyncView: React.FC<OfflineSyncViewProps> = ({ onNavigateToTa
           </div>
 
           {/* 5. Pending Sync Queue */}
-          <div className="p-4 rounded-2xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-2 md:col-span-2 lg:col-span-2">
+          <div className="p-4 rounded-2xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-2 md:col-span-2 lg:col-span-2">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-bold text-[#191536] dark:text-[#FFFFFF] flex items-center gap-1.5">
                 <UserCheck className="w-3.5 h-3.5 text-[#6C5CE7] dark:text-[#CCFF00]" />
                 <span>Pending Sync Queue</span>
               </span>
-              <span className="px-2 py-0.5 rounded-lg border border-[#8C7DF2] dark:border-[#5547B8] bg-[#ECE8FF] dark:bg-[#1E193A] text-[#4737C9] dark:text-[#A598FF] font-bold text-[10px] tabular-nums whitespace-nowrap">
+              <span className="px-2 py-0.5 rounded-lg border border-[#8C7DF2] dark:border-[#5547B8] bg-[#EDEDF8] dark:bg-[#1E193A] text-[#4737C9] dark:text-[#A598FF] font-bold text-[10px] tabular-nums whitespace-nowrap">
                 {pendingOfflineCount} QUEUED
               </span>
             </div>
@@ -472,7 +472,7 @@ export const OfflineSyncView: React.FC<OfflineSyncViewProps> = ({ onNavigateToTa
           </div>
         </div>
 
-        <div className="pt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t-2 border-[#ECE8FF] dark:border-[#2C2C38]">
+        <div className="pt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t-2 border-[#EDEDF8] dark:border-[#2A2A36]">
           <span role="status" aria-live="polite" className="text-xs text-[#48436E] dark:text-[#B8B8C6]">
             {syncNotice ||
               'The workspace automatically syncs eligible attempts when online or reconnecting.'}

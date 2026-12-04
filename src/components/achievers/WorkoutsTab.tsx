@@ -140,10 +140,10 @@ export const WorkoutsTab: React.FC<WorkoutsTabProps> = ({ profile, onProfileUpda
               key={m}
               type="button"
               onClick={() => setViewMode(m)}
-              className={`min-h-[44px] px-4 py-2 rounded-xl border-2 text-xs font-black capitalize cursor-pointer ${
+              className={`min-h-[44px] px-4 py-2 rounded-xl border text-xs font-black capitalize cursor-pointer ${
                 viewMode === m
-                  ? 'bg-[#6C5CE7] text-white border-[#4737C9] dark:bg-[#CCFF00] dark:text-[#09090B] dark:border-[#99BF00]'
-                  : 'bg-[#FFFFFF] dark:bg-[#111114] text-[#48436E] dark:text-[#B8B8C6] border-[#C8BFEB] dark:border-[#2C2C38]'
+                  ? 'bg-[#6C5CE7] text-white border-[#4737C9] dark:bg-[#CCFF00] dark:text-[#0B0B10] dark:border-[#99BF00]'
+                  : 'bg-[#FFFFFF] dark:bg-[#141419] text-[#48436E] dark:text-[#B8B8C6] border-[#E4E2F2] dark:border-[#2A2A36]'
               }`}
             >
               {m} Schedule
@@ -159,10 +159,10 @@ export const WorkoutsTab: React.FC<WorkoutsTabProps> = ({ profile, onProfileUpda
             const updated = await AchieversClient.toggleLowEnergy(nextLow);
             onProfileUpdate(updated);
           }}
-          className={`min-h-[44px] px-4 py-2 rounded-xl border-2 text-xs font-black flex items-center gap-2 cursor-pointer ${
+          className={`min-h-[44px] px-4 py-2 rounded-xl border text-xs font-black flex items-center gap-2 cursor-pointer ${
             profile.isLowEnergy
               ? 'bg-[#FFF0C7] dark:bg-[#2F2107] border-[#D97706] text-[#78350F] dark:text-[#FCD34D]'
-              : 'bg-[#FFFFFF] dark:bg-[#111114] border-[#C8BFEB] dark:border-[#2C2C38] text-[#191536] dark:text-[#FFFFFF]'
+              : 'bg-[#FFFFFF] dark:bg-[#141419] border-[#E4E2F2] dark:border-[#2A2A36] text-[#191536] dark:text-[#FFFFFF]'
           }`}
         >
           <BatteryLow className="w-4 h-4" />
@@ -172,7 +172,7 @@ export const WorkoutsTab: React.FC<WorkoutsTabProps> = ({ profile, onProfileUpda
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div className="lg:col-span-7 space-y-4">
-          <div className="p-5 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-4">
+          <div className="p-5 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-sm font-black text-[#191536] dark:text-[#FFFFFF] flex items-center gap-2">
                 <Dumbbell className="w-4 h-4 text-[#6C5CE7] dark:text-[#CCFF00]" />
@@ -182,7 +182,7 @@ export const WorkoutsTab: React.FC<WorkoutsTabProps> = ({ profile, onProfileUpda
                 type="button"
                 disabled={loadingPlan}
                 onClick={() => void handleGeneratePlan(energy)}
-                className="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B] text-xs font-black cursor-pointer flex items-center gap-1.5 disabled:opacity-50"
+                className="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] text-xs font-black cursor-pointer flex items-center gap-1.5 disabled:opacity-50"
               >
                 <Sparkles className="w-3.5 h-3.5" />
                 {loadingPlan ? 'Generating...' : 'AI Tailor Plan'}
@@ -194,10 +194,10 @@ export const WorkoutsTab: React.FC<WorkoutsTabProps> = ({ profile, onProfileUpda
               placeholder="Soreness or joint note (e.g., tight hamstrings)..."
               value={soreness}
               onChange={(e) => setSoreness(e.target.value)}
-              className="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-xs font-bold text-[#191536] dark:text-[#FFFFFF]"
+              className="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-bold text-[#191536] dark:text-[#FFFFFF]"
             />
 
-            <p className="text-xs font-semibold text-[#48436E] dark:text-[#B8B8C6] p-3 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border border-[#C8BFEB] dark:border-[#2C2C38]">
+            <p className="text-xs font-semibold text-[#48436E] dark:text-[#B8B8C6] p-3 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36]">
               Coach Note: {coachNote}
             </p>
 
@@ -206,10 +206,10 @@ export const WorkoutsTab: React.FC<WorkoutsTabProps> = ({ profile, onProfileUpda
                 {dailyExercises.map((ex, i) => (
                   <label
                     key={`${ex.exercise}-${i}`}
-                    className={`p-3.5 rounded-xl border-2 flex items-start gap-3 cursor-pointer transition-colors ${
+                    className={`p-3.5 rounded-xl border flex items-start gap-3 cursor-pointer transition-colors ${
                       checked[i]
                         ? 'bg-[#DDF7ED] dark:bg-[#113325] border-[#2FA87A]'
-                        : 'bg-[#F7F5FF] dark:bg-[#18181F] border-[#C8BFEB] dark:border-[#2C2C38]'
+                        : 'bg-[#F0F0F9] dark:bg-[#1B1B22] border-[#E4E2F2] dark:border-[#2A2A36]'
                     }`}
                   >
                     <input
@@ -235,7 +235,7 @@ export const WorkoutsTab: React.FC<WorkoutsTabProps> = ({ profile, onProfileUpda
                 {weeklyPlan.map((d) => (
                   <div
                     key={d.day}
-                    className="p-3 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] flex items-center justify-between gap-3"
+                    className="p-3 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] flex items-center justify-between gap-3"
                   >
                     <div>
                       <span className="text-xs font-black text-[#6C5CE7] dark:text-[#CCFF00]">{d.day}</span>
@@ -251,7 +251,7 @@ export const WorkoutsTab: React.FC<WorkoutsTabProps> = ({ profile, onProfileUpda
             )}
 
             {/* Macro & Workout Commit */}
-            <div className="pt-3 border-t-2 border-[#EAE5FC] dark:border-[#24242E] space-y-3">
+            <div className="pt-3 border-t-2 border-[#ECECF6] dark:border-[#23232D] space-y-3">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <label className="text-xs font-bold text-[#191536] dark:text-[#FFFFFF]">
                   Post-Workout Recovery Meal
@@ -259,7 +259,7 @@ export const WorkoutsTab: React.FC<WorkoutsTabProps> = ({ profile, onProfileUpda
                     type="text"
                     value={mealNote}
                     onChange={(e) => setMealNote(e.target.value)}
-                    className="mt-1 w-full min-h-[42px] px-3 py-2 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-xs font-bold"
+                    className="mt-1 w-full min-h-[42px] px-3 py-2 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-bold"
                   />
                 </label>
                 <label className="text-xs font-bold text-[#191536] dark:text-[#FFFFFF]">
@@ -270,14 +270,14 @@ export const WorkoutsTab: React.FC<WorkoutsTabProps> = ({ profile, onProfileUpda
                     max={250}
                     value={proteinGrams}
                     onChange={(e) => setProteinGrams(Number(e.target.value))}
-                    className="mt-1 w-full min-h-[42px] px-3 py-2 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-xs font-bold tabular-nums"
+                    className="mt-1 w-full min-h-[42px] px-3 py-2 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-bold tabular-nums"
                   />
                 </label>
               </div>
               <button
                 type="button"
                 onClick={() => void handleLogSession()}
-                className="w-full min-h-[44px] px-4 py-2 rounded-xl bg-[#00B8A9] hover:bg-[#00998C] text-white border-2 border-[#007D73] text-xs font-black cursor-pointer flex items-center justify-center gap-2"
+                className="w-full min-h-[44px] px-4 py-2 rounded-xl bg-[#00B8A9] hover:bg-[#00998C] text-white border border-[#007D73] text-xs font-black cursor-pointer flex items-center justify-center gap-2"
               >
                 <Flame className="w-4 h-4" />
                 Log Workout &amp; Strike Boss (+{totalSelectedKcal || 180} kcal · +55 XP)
@@ -288,7 +288,7 @@ export const WorkoutsTab: React.FC<WorkoutsTabProps> = ({ profile, onProfileUpda
 
         {/* Camera Biomechanical Form Check */}
         <div className="lg:col-span-5 space-y-4">
-          <div className="p-5 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-4">
+          <div className="p-5 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-4">
             <h3 className="text-sm font-black text-[#191536] dark:text-[#FFFFFF] flex items-center gap-2">
               <Camera className="w-4 h-4 text-[#6C5CE7] dark:text-[#CCFF00]" />
               AI Vision Exercise Form Check
@@ -297,7 +297,7 @@ export const WorkoutsTab: React.FC<WorkoutsTabProps> = ({ profile, onProfileUpda
             <select
               value={exerciseName}
               onChange={(e) => setExerciseName(e.target.value)}
-              className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-xs font-bold text-[#191536] dark:text-[#FFFFFF]"
+              className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-bold text-[#191536] dark:text-[#FFFFFF]"
             >
               <option value="Squat">Squat Posture</option>
               <option value="Pushup">Pushup Alignment</option>
@@ -305,7 +305,7 @@ export const WorkoutsTab: React.FC<WorkoutsTabProps> = ({ profile, onProfileUpda
               <option value="Deadlift Hinge">Hip Hinge / Deadlifts</option>
             </select>
 
-            <div className="rounded-xl bg-[#09090B] border-2 border-[#2C2C38] overflow-hidden aspect-video flex items-center justify-center">
+            <div className="rounded-xl bg-[#0B0B10] border border-[#2A2A36] overflow-hidden aspect-video flex items-center justify-center">
               <video ref={videoRef} className={`w-full h-full object-cover ${camActive ? 'block' : 'hidden'}`} muted playsInline />
               {!camActive && (
                 <span className="text-xs font-mono text-[#9494A3]">Camera standby · Enable webcam or upload photo</span>
@@ -317,7 +317,7 @@ export const WorkoutsTab: React.FC<WorkoutsTabProps> = ({ profile, onProfileUpda
                 <button
                   type="button"
                   onClick={() => void startCamera()}
-                  className="flex-1 min-h-[44px] px-3 py-2 rounded-xl bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B] text-xs font-black cursor-pointer"
+                  className="flex-1 min-h-[44px] px-3 py-2 rounded-xl bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] text-xs font-black cursor-pointer"
                 >
                   Open Camera
                 </button>
@@ -327,21 +327,21 @@ export const WorkoutsTab: React.FC<WorkoutsTabProps> = ({ profile, onProfileUpda
                     type="button"
                     disabled={checkingForm}
                     onClick={captureFromWebcam}
-                    className="flex-1 min-h-[44px] px-3 py-2 rounded-xl bg-[#CCFF00] text-[#09090B] text-xs font-black cursor-pointer"
+                    className="flex-1 min-h-[44px] px-3 py-2 rounded-xl bg-[#CCFF00] text-[#0B0B10] text-xs font-black cursor-pointer"
                   >
                     {checkingForm ? 'Analyzing...' : 'Analyze Pose'}
                   </button>
                   <button
                     type="button"
                     onClick={stopCamera}
-                    className="min-h-[44px] px-3 py-2 rounded-xl bg-[#FFE0E2] text-[#9E1C24] border-2 border-[#E53935] text-xs font-black cursor-pointer"
+                    className="min-h-[44px] px-3 py-2 rounded-xl bg-[#FFE0E2] text-[#9E1C24] border border-[#E53935] text-xs font-black cursor-pointer"
                   >
                     Stop
                   </button>
                 </>
               )}
 
-              <label className="min-h-[44px] px-3 py-2 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-xs font-extrabold text-[#191536] dark:text-[#FFFFFF] cursor-pointer flex items-center gap-1.5">
+              <label className="min-h-[44px] px-3 py-2 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-extrabold text-[#191536] dark:text-[#FFFFFF] cursor-pointer flex items-center gap-1.5">
                 <Upload className="w-4 h-4" />
                 Upload Photo
                 <input
@@ -362,13 +362,13 @@ export const WorkoutsTab: React.FC<WorkoutsTabProps> = ({ profile, onProfileUpda
             </div>
 
             {formFeedback && (
-              <div className="p-3.5 rounded-xl bg-[#DDF7ED] dark:bg-[#113325] border-2 border-[#2FA87A] text-xs font-medium text-[#191536] dark:text-[#E4E4E7] whitespace-pre-wrap">
+              <div className="p-3.5 rounded-xl bg-[#DDF7ED] dark:bg-[#113325] border border-[#2FA87A] text-xs font-medium text-[#191536] dark:text-[#E4E4E7] whitespace-pre-wrap">
                 {formFeedback}
               </div>
             )}
 
             {profile.workoutLogs.length > 0 && (
-              <div className="pt-2 border-t-2 border-[#EAE5FC] dark:border-[#24242E] space-y-1.5">
+              <div className="pt-2 border-t-2 border-[#ECECF6] dark:border-[#23232D] space-y-1.5">
                 <div className="text-[11px] font-black uppercase tracking-wider text-[#48436E] dark:text-[#9494A3]">
                   Recent Workout &amp; Macro Logs
                 </div>

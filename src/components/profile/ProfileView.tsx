@@ -277,12 +277,12 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 src={profile?.avatarUrl}
                 name={profile?.displayName || profile?.fullName || 'Scholar'}
                 size="xl"
-                className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] object-cover"
+                className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl border border-[#E4E2F2] dark:border-[#2A2A36] object-cover"
               />
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="absolute inset-0 bg-[#191536] dark:bg-[#09090B] rounded-2xl flex flex-col items-center justify-center text-white opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer text-[10px] font-bold gap-1 border-2 border-[#6C5CE7] dark:border-[#CCFF00]"
+                className="absolute inset-0 bg-[#191536] dark:bg-[#0B0B10] rounded-2xl flex flex-col items-center justify-center text-white opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer text-[10px] font-bold gap-1 border border-[#6C5CE7] dark:border-[#CCFF00]"
                 title="Upload Profile Picture"
               >
                 <Camera className="w-5 h-5" />
@@ -339,13 +339,13 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         </div>
 
         {avatarError && (
-          <div className="mt-4 p-3 rounded-xl bg-[#FFE0E2] dark:bg-[#361116] border-2 border-[#E86D72] dark:border-[#8F2833] text-xs font-semibold text-rose-800 dark:text-rose-200">
+          <div className="mt-4 p-3 rounded-xl bg-[#FFE0E2] dark:bg-[#361116] border border-[#E86D72] dark:border-[#8F2833] text-xs font-semibold text-rose-800 dark:text-rose-200">
             {avatarError}
           </div>
         )}
 
         {saveSuccessMsg && (
-          <div className="mt-4 p-3 rounded-xl bg-[#DDF7ED] dark:bg-[#0D2E23] border-2 border-[#34B88A] dark:border-[#1E6F54] text-xs font-semibold text-emerald-800 dark:text-emerald-200 flex items-center gap-2">
+          <div className="mt-4 p-3 rounded-xl bg-[#DDF7ED] dark:bg-[#0D2E23] border border-[#34B88A] dark:border-[#1E6F54] text-xs font-semibold text-emerald-800 dark:text-emerald-200 flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4 shrink-0" />
             <span>{saveSuccessMsg}</span>
           </div>
@@ -353,7 +353,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
       </Card>
 
       {/* Main Tab Navigation */}
-      <div className="flex border-b-2 border-[#C8BFEB] dark:border-[#2C2C38] space-x-1 sm:space-x-3 overflow-x-auto">
+      <div className="flex border-b-2 border-[#E4E2F2] dark:border-[#2A2A36] space-x-1 sm:space-x-3 overflow-x-auto">
         <button
           onClick={() => setActiveTab('analytics')}
           className={`py-3 px-3 text-xs sm:text-sm font-bold border-b-2 transition-colors flex items-center gap-2 cursor-pointer whitespace-nowrap shrink-0 ${
@@ -499,7 +499,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               </span>
             </div>
 
-            <div className="w-full h-3 rounded-md bg-[#EAE5FC] dark:bg-[#18181F] border border-[#C8BFEB] dark:border-[#2C2C38] overflow-hidden">
+            <div className="w-full h-3 rounded-md bg-[#ECECF6] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] overflow-hidden">
               <div
                 className="h-full bg-[#6C5CE7] dark:bg-[#CCFF00] transition-all duration-500"
                 style={{ width: `${levelInfo.progressPercent}%` }}
@@ -541,7 +541,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 return (
                   <div
                     key={sub.key}
-                    className="p-3.5 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-2"
+                    className="p-3.5 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-2"
                   >
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-bold text-[#191536] dark:text-[#FFFFFF] flex items-center gap-1.5">
@@ -553,7 +553,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                       </span>
                     </div>
 
-                    <div className="w-full h-2 rounded-sm bg-[#EAE5FC] dark:bg-[#0E0E12] overflow-hidden">
+                    <div className="w-full h-2 rounded-sm bg-[#ECECF6] dark:bg-[#101017] overflow-hidden">
                       <div
                         className="h-full bg-[#6C5CE7] dark:bg-[#CCFF00]"
                         style={{ width: `${subStats.accuracy}%` }}
@@ -590,10 +590,10 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 <button
                   key={item.id}
                   onClick={() => setSettingsSection(item.id as any)}
-                  className={`w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold transition-colors flex items-center gap-2.5 cursor-pointer border-2 ${
+                  className={`w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold transition-colors flex items-center gap-2.5 cursor-pointer border ${
                     isSelected
-                      ? 'bg-[#ECE8FF] dark:bg-[#1E1E26] border-[#6C5CE7] dark:border-[#CCFF00] text-[#6C5CE7] dark:text-[#CCFF00]'
-                      : 'border-transparent text-[#48436E] dark:text-[#B8B8C6] hover:bg-[#F7F5FF] dark:hover:bg-[#18181F]'
+                      ? 'bg-[#EDEDF8] dark:bg-[#22222B] border-[#6C5CE7] dark:border-[#CCFF00] text-[#6C5CE7] dark:text-[#CCFF00]'
+                      : 'border-transparent text-[#48436E] dark:text-[#B8B8C6] hover:bg-[#F0F0F9] dark:hover:bg-[#1B1B22]'
                   }`}
                 >
                   <Icon className="w-4 h-4 shrink-0" />
@@ -602,7 +602,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               );
             })}
 
-            <div className="pt-2 border-t border-[#C8BFEB] dark:border-[#2C2C38] mt-2">
+            <div className="pt-2 border-t border-[#E4E2F2] dark:border-[#2A2A36] mt-2">
               <Button
                 variant="ghost"
                 size="sm"
@@ -621,7 +621,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 {/* SECTION: ACCOUNT & IDENTITY */}
                 {settingsSection === 'account' && (
                   <div className="space-y-4 animate-in fade-in">
-                    <div className="border-b border-[#C8BFEB] dark:border-[#2C2C38] pb-3">
+                    <div className="border-b border-[#E4E2F2] dark:border-[#2A2A36] pb-3">
                       <h3 className="text-sm font-bold text-[#191536] dark:text-[#FFFFFF]">
                         Personal & Account Information
                       </h3>
@@ -639,7 +639,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                           type="text"
                           value={displayName}
                           onChange={(e) => setDisplayName(e.target.value)}
-                          className="w-full px-3 py-2 text-xs rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F7F5FF] dark:bg-[#18181F] text-[#191536] dark:text-[#FFFFFF] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
+                          className="w-full px-3 py-2 text-xs rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#F0F0F9] dark:bg-[#1B1B22] text-[#191536] dark:text-[#FFFFFF] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
                         />
                       </div>
 
@@ -654,7 +654,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                           type="email"
                           disabled
                           value={profile?.email || ''}
-                          className="w-full px-3 py-2 text-xs rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#EAE5FC] dark:bg-[#0E0E12] text-[#5F5A88] dark:text-[#9494A3] cursor-not-allowed"
+                          className="w-full px-3 py-2 text-xs rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#ECECF6] dark:bg-[#101017] text-[#5F5A88] dark:text-[#9494A3] cursor-not-allowed"
                         />
                       </div>
 
@@ -667,7 +667,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                           value={institution}
                           onChange={(e) => setInstitution(e.target.value)}
                           placeholder="e.g. Institute of Applied Sciences"
-                          className="w-full px-3 py-2 text-xs rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F7F5FF] dark:bg-[#18181F] text-[#191536] dark:text-[#FFFFFF] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
+                          className="w-full px-3 py-2 text-xs rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#F0F0F9] dark:bg-[#1B1B22] text-[#191536] dark:text-[#FFFFFF] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
                         />
                       </div>
 
@@ -679,7 +679,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                           type="text"
                           value={profile?.timezone || 'America/New_York'}
                           disabled
-                          className="w-full px-3 py-2 text-xs rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#EAE5FC] dark:bg-[#0E0E12] text-[#5F5A88] dark:text-[#9494A3] cursor-not-allowed"
+                          className="w-full px-3 py-2 text-xs rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#ECECF6] dark:bg-[#101017] text-[#5F5A88] dark:text-[#9494A3] cursor-not-allowed"
                         />
                       </div>
                     </div>
@@ -693,7 +693,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                         value={bio}
                         onChange={(e) => setBio(e.target.value)}
                         placeholder="Share your learning focus or research areas..."
-                        className="w-full px-3 py-2 text-xs rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F7F5FF] dark:bg-[#18181F] text-[#191536] dark:text-[#FFFFFF] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
+                        className="w-full px-3 py-2 text-xs rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#F0F0F9] dark:bg-[#1B1B22] text-[#191536] dark:text-[#FFFFFF] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
                       />
                     </div>
                   </div>
@@ -702,7 +702,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 {/* SECTION: APPEARANCE */}
                 {settingsSection === 'appearance' && (
                   <div className="space-y-4 animate-in fade-in">
-                    <div className="border-b border-[#C8BFEB] dark:border-[#2C2C38] pb-3">
+                    <div className="border-b border-[#E4E2F2] dark:border-[#2A2A36] pb-3">
                       <h3 className="text-sm font-bold text-[#191536] dark:text-[#FFFFFF]">
                         Appearance & Interface Theme
                       </h3>
@@ -721,10 +721,10 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                           key={item.id}
                           type="button"
                           onClick={() => setTheme(item.id as any)}
-                          className={`p-3.5 rounded-xl border-2 text-left transition-colors cursor-pointer ${
+                          className={`p-3.5 rounded-xl border text-left transition-colors cursor-pointer ${
                             theme === item.id
-                              ? 'border-[#6C5CE7] dark:border-[#CCFF00] bg-[#ECE8FF] dark:bg-[#1E1E26] text-[#191536] dark:text-[#FFFFFF]'
-                              : 'border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F7F5FF] dark:bg-[#18181F] text-[#48436E] dark:text-[#B8B8C6] hover:border-[#8C7DF2] dark:hover:border-[#525263]'
+                              ? 'border-[#6C5CE7] dark:border-[#CCFF00] bg-[#EDEDF8] dark:bg-[#22222B] text-[#191536] dark:text-[#FFFFFF]'
+                              : 'border-[#E4E2F2] dark:border-[#2A2A36] bg-[#F0F0F9] dark:bg-[#1B1B22] text-[#48436E] dark:text-[#B8B8C6] hover:border-[#8C7DF2] dark:hover:border-[#525263]'
                           }`}
                         >
                           <span className="text-xs font-bold block mb-1">{item.label}</span>
@@ -738,7 +738,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 {/* SECTION: LEARNING & GOALS */}
                 {settingsSection === 'learning' && (
                   <div className="space-y-4 animate-in fade-in">
-                    <div className="border-b border-[#C8BFEB] dark:border-[#2C2C38] pb-3">
+                    <div className="border-b border-[#E4E2F2] dark:border-[#2A2A36] pb-3">
                       <h3 className="text-sm font-bold text-[#191536] dark:text-[#FFFFFF]">
                         Curriculum & Examination Benchmarks
                       </h3>
@@ -756,7 +756,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                           type="text"
                           value={targetExam}
                           onChange={(e) => setTargetExam(e.target.value)}
-                          className="w-full px-3 py-2 text-xs rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F7F5FF] dark:bg-[#18181F] text-[#191536] dark:text-[#FFFFFF] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
+                          className="w-full px-3 py-2 text-xs rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#F0F0F9] dark:bg-[#1B1B22] text-[#191536] dark:text-[#FFFFFF] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
                         />
                       </div>
 
@@ -768,7 +768,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                           type="text"
                           value={targetScore}
                           onChange={(e) => setTargetScore(e.target.value)}
-                          className="w-full px-3 py-2 text-xs rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F7F5FF] dark:bg-[#18181F] text-[#191536] dark:text-[#FFFFFF] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
+                          className="w-full px-3 py-2 text-xs rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#F0F0F9] dark:bg-[#1B1B22] text-[#191536] dark:text-[#FFFFFF] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
                         />
                       </div>
 
@@ -780,7 +780,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                           type="date"
                           value={examDate}
                           onChange={(e) => setExamDate(e.target.value)}
-                          className="w-full px-3 py-2 text-xs rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F7F5FF] dark:bg-[#18181F] text-[#191536] dark:text-[#FFFFFF] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
+                          className="w-full px-3 py-2 text-xs rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#F0F0F9] dark:bg-[#1B1B22] text-[#191536] dark:text-[#FFFFFF] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
                         />
                       </div>
 
@@ -795,7 +795,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                           step={15}
                           value={preferredStudyTime}
                           onChange={(e) => setPreferredStudyTime(Number(e.target.value))}
-                          className="w-full px-3 py-2 text-xs rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F7F5FF] dark:bg-[#18181F] text-[#191536] dark:text-[#FFFFFF] tabular-nums focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
+                          className="w-full px-3 py-2 text-xs rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#F0F0F9] dark:bg-[#1B1B22] text-[#191536] dark:text-[#FFFFFF] tabular-nums focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
                         />
                       </div>
                     </div>
@@ -805,7 +805,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 {/* SECTION: NOTIFICATIONS */}
                 {settingsSection === 'notifications' && (
                   <div className="space-y-4 animate-in fade-in">
-                    <div className="border-b border-[#C8BFEB] dark:border-[#2C2C38] pb-3">
+                    <div className="border-b border-[#E4E2F2] dark:border-[#2A2A36] pb-3">
                       <h3 className="text-sm font-bold text-[#191536] dark:text-[#FFFFFF]">
                         Study Reminders & Streak Alerts
                       </h3>
@@ -841,7 +841,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                         return (
                           <label
                             key={item.key}
-                            className="p-3.5 rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F7F5FF] dark:bg-[#18181F] flex items-center justify-between cursor-pointer"
+                            className="p-3.5 rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#F0F0F9] dark:bg-[#1B1B22] flex items-center justify-between cursor-pointer"
                           >
                             <div className="space-y-0.5 pr-4">
                               <span className="text-xs font-bold text-[#191536] dark:text-[#FFFFFF] block">
@@ -868,7 +868,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 {settingsSection === 'privacy' && (
                   <div className="space-y-6 animate-in fade-in">
                     {/* Header */}
-                    <div className="border-b border-[#C8BFEB] dark:border-[#2C2C38] pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div className="border-b border-[#E4E2F2] dark:border-[#2A2A36] pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                       <div>
                         <h3 className="text-base font-black text-[#191536] dark:text-[#FFFFFF] flex items-center gap-2">
                           <ShieldCheck className="w-5 h-5 text-[#6C5CE7] dark:text-[#CCFF00]" />
@@ -881,7 +881,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                       <button
                         type="button"
                         onClick={handleExportData}
-                        className="px-3 py-1.5 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] hover:bg-[#ECE8FF] dark:hover:bg-[#23232C] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-[#191536] dark:text-[#FFFFFF] font-bold text-xs flex items-center gap-1.5 transition-colors self-start sm:self-auto cursor-pointer"
+                        className="px-3 py-1.5 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] hover:bg-[#EDEDF8] dark:hover:bg-[#23232C] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#191536] dark:text-[#FFFFFF] font-bold text-xs flex items-center gap-1.5 transition-colors self-start sm:self-auto cursor-pointer"
                       >
                         <Download className="w-3.5 h-3.5 text-[#6C5CE7] dark:text-[#CCFF00]" />
                         <span>Export My Data (.json)</span>
@@ -895,12 +895,12 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                       </h4>
 
                       {/* Profile Visibility Tier */}
-                      <div className="p-3.5 rounded-2xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F7F5FF] dark:bg-[#18181F] space-y-2">
+                      <div className="p-3.5 rounded-2xl border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#F0F0F9] dark:bg-[#1B1B22] space-y-2">
                         <div className="flex items-center justify-between">
                           <span className="text-xs font-bold text-[#191536] dark:text-[#FFFFFF]">
                             Profile Visibility Mode
                           </span>
-                          <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-[#ECE8FF] dark:bg-[#1A2107] border border-[#A99DF5] dark:border-[#6A8500] text-[#6C5CE7] dark:text-[#CCFF00] font-bold uppercase">
+                          <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-[#EDEDF8] dark:bg-[#1A2107] border border-[#A99DF5] dark:border-[#6A8500] text-[#6C5CE7] dark:text-[#CCFF00] font-bold uppercase">
                             {privacy.profileVisibility}
                           </span>
                         </div>
@@ -913,10 +913,10 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                               key={mode}
                               type="button"
                               onClick={() => setPrivacy({ ...privacy, profileVisibility: mode })}
-                              className={`py-1.5 px-2.5 rounded-xl text-xs font-bold capitalize transition-colors cursor-pointer border-2 ${
+                              className={`py-1.5 px-2.5 rounded-xl text-xs font-bold capitalize transition-colors cursor-pointer border ${
                                 privacy.profileVisibility === mode
-                                  ? 'bg-[#6C5CE7] border-[#4737C9] text-white dark:bg-[#CCFF00] dark:border-[#99BF00] dark:text-[#09090B]'
-                                  : 'bg-[#FFFFFF] dark:bg-[#111114] text-[#48436E] dark:text-[#B8B8C6] border-[#C8BFEB] dark:border-[#2C2C38] hover:border-[#8C7DF2]'
+                                  ? 'bg-[#6C5CE7] border-[#4737C9] text-white dark:bg-[#CCFF00] dark:border-[#99BF00] dark:text-[#0B0B10]'
+                                  : 'bg-[#FFFFFF] dark:bg-[#141419] text-[#48436E] dark:text-[#B8B8C6] border-[#E4E2F2] dark:border-[#2A2A36] hover:border-[#8C7DF2]'
                               }`}
                             >
                               {mode === 'private' ? 'Anonymous' : mode}
@@ -926,7 +926,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                       </div>
 
                       {/* Public Leaderboard Toggle */}
-                      <label className="p-3.5 rounded-2xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F7F5FF] dark:bg-[#18181F] flex items-center justify-between cursor-pointer">
+                      <label className="p-3.5 rounded-2xl border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#F0F0F9] dark:bg-[#1B1B22] flex items-center justify-between cursor-pointer">
                         <div className="space-y-0.5 pr-4">
                           <span className="text-xs font-bold text-[#191536] dark:text-[#FFFFFF] block">
                             Public Leaderboard Enrollment & Standings
@@ -946,7 +946,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                       </label>
 
                       {/* Diagnostic Analytics Sharing */}
-                      <label className="p-3.5 rounded-2xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F7F5FF] dark:bg-[#18181F] flex items-center justify-between cursor-pointer">
+                      <label className="p-3.5 rounded-2xl border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#F0F0F9] dark:bg-[#1B1B22] flex items-center justify-between cursor-pointer">
                         <div className="space-y-0.5 pr-4">
                           <span className="text-xs font-bold text-[#191536] dark:text-[#FFFFFF] block">
                             Diagnostic Mistake History Sharing for Socratic Calibration
@@ -974,7 +974,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                       </h4>
 
                       <div className="space-y-2.5">
-                        <div className="p-3.5 rounded-2xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F7F5FF] dark:bg-[#18181F] space-y-1.5">
+                        <div className="p-3.5 rounded-2xl border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#F0F0F9] dark:bg-[#1B1B22] space-y-1.5">
                           <div className="flex items-center gap-2">
                             <span className="p-1.5 rounded-lg bg-[#DDF7ED] dark:bg-[#0D2E23] text-emerald-700 dark:text-emerald-300 font-bold text-xs">
                               <ShieldCheck className="w-3.5 h-3.5" />
@@ -988,9 +988,9 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                           </p>
                         </div>
 
-                        <div className="p-3.5 rounded-2xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F7F5FF] dark:bg-[#18181F] space-y-1.5">
+                        <div className="p-3.5 rounded-2xl border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#F0F0F9] dark:bg-[#1B1B22] space-y-1.5">
                           <div className="flex items-center gap-2">
-                            <span className="p-1.5 rounded-lg bg-[#ECE8FF] dark:bg-[#1A2107] text-[#6C5CE7] dark:text-[#CCFF00] font-bold text-xs">
+                            <span className="p-1.5 rounded-lg bg-[#EDEDF8] dark:bg-[#1A2107] text-[#6C5CE7] dark:text-[#CCFF00] font-bold text-xs">
                               <Lock className="w-3.5 h-3.5" />
                             </span>
                             <span className="text-xs font-bold text-[#191536] dark:text-[#FFFFFF]">
@@ -1002,7 +1002,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                           </p>
                         </div>
 
-                        <div className="p-3.5 rounded-2xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F7F5FF] dark:bg-[#18181F] space-y-1.5">
+                        <div className="p-3.5 rounded-2xl border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#F0F0F9] dark:bg-[#1B1B22] space-y-1.5">
                           <div className="flex items-center gap-2">
                             <span className="p-1.5 rounded-lg bg-[#E2EEFF] dark:bg-[#0F243D] text-sky-700 dark:text-sky-300 font-bold text-xs">
                               <Scale className="w-3.5 h-3.5" />
@@ -1016,7 +1016,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                           </p>
                         </div>
 
-                        <div className="p-3.5 rounded-2xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F7F5FF] dark:bg-[#18181F] space-y-1.5">
+                        <div className="p-3.5 rounded-2xl border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#F0F0F9] dark:bg-[#1B1B22] space-y-1.5">
                           <div className="flex items-center gap-2">
                             <span className="p-1.5 rounded-lg bg-[#FFF0C7] dark:bg-[#2F2107] text-amber-800 dark:text-amber-300 font-bold text-xs">
                               <Lock className="w-3.5 h-3.5" />
@@ -1076,7 +1076,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                         ].map((rule) => (
                           <div
                             key={rule.title}
-                            className="p-3.5 rounded-2xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F7F5FF] dark:bg-[#18181F] space-y-1"
+                            className="p-3.5 rounded-2xl border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#F0F0F9] dark:bg-[#1B1B22] space-y-1"
                           >
                             <span className="text-xs font-bold text-[#191536] dark:text-[#FFFFFF] flex items-center gap-1.5">
                               <span>{rule.title}</span>
@@ -1092,7 +1092,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 )}
 
                 {/* Save Button */}
-                <div className="pt-4 border-t border-[#C8BFEB] dark:border-[#2C2C38] flex items-center justify-between">
+                <div className="pt-4 border-t border-[#E4E2F2] dark:border-[#2A2A36] flex items-center justify-between">
                   <span className="text-xs text-[#5F5A88] dark:text-[#9494A3]">
                     Changes are automatically verified and synced to server.
                   </span>
@@ -1115,7 +1115,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
       {/* TAB 3: MISTAKE NOTEBOOK */}
       {activeTab === 'mistakes' && (
         <div className="space-y-4">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-[#FFFFFF] dark:bg-[#111114] p-4 rounded-2xl border-2 border-[#C8BFEB] dark:border-[#2C2C38]">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-[#FFFFFF] dark:bg-[#141419] p-4 rounded-2xl border border-[#E4E2F2] dark:border-[#2A2A36]">
             <div>
               <h3 className="text-sm font-bold text-[#191536] dark:text-[#FFFFFF] tabular-nums">
                 Active Mistake Notebook ({mistakes?.length || 0})
@@ -1131,10 +1131,10 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 <button
                   key={sub}
                   onClick={() => setMistakeFilter(sub)}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-bold capitalize transition-colors cursor-pointer border-2 ${
+                  className={`px-2.5 py-1 rounded-lg text-xs font-bold capitalize transition-colors cursor-pointer border ${
                     mistakeFilter === sub
-                      ? 'bg-[#6C5CE7] border-[#4737C9] text-white dark:bg-[#CCFF00] dark:border-[#99BF00] dark:text-[#09090B]'
-                      : 'bg-[#F7F5FF] dark:bg-[#18181F] border-[#C8BFEB] dark:border-[#2C2C38] text-[#48436E] dark:text-[#B8B8C6] hover:border-[#8C7DF2]'
+                      ? 'bg-[#6C5CE7] border-[#4737C9] text-white dark:bg-[#CCFF00] dark:border-[#99BF00] dark:text-[#0B0B10]'
+                      : 'bg-[#F0F0F9] dark:bg-[#1B1B22] border-[#E4E2F2] dark:border-[#2A2A36] text-[#48436E] dark:text-[#B8B8C6] hover:border-[#8C7DF2]'
                   }`}
                 >
                   {sub}
@@ -1187,14 +1187,14 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-                    <div className="p-3 rounded-xl bg-[#FFE0E2] dark:bg-[#361116] border-2 border-[#E86D72] dark:border-[#8F2833] text-rose-900 dark:text-rose-200">
+                    <div className="p-3 rounded-xl bg-[#FFE0E2] dark:bg-[#361116] border border-[#E86D72] dark:border-[#8F2833] text-rose-900 dark:text-rose-200">
                       <strong className="block text-[10px] uppercase font-bold text-rose-700 dark:text-rose-400">
                         Your Submitted Answer
                       </strong>
                       <FormattedMathText text={String(mistake.userAnswer)} inline preferNormalText />
                     </div>
 
-                    <div className="p-3 rounded-xl bg-[#DDF7ED] dark:bg-[#0D2E23] border-2 border-[#34B88A] dark:border-[#1E6F54] text-emerald-900 dark:text-emerald-200">
+                    <div className="p-3 rounded-xl bg-[#DDF7ED] dark:bg-[#0D2E23] border border-[#34B88A] dark:border-[#1E6F54] text-emerald-900 dark:text-emerald-200">
                       <strong className="block text-[10px] uppercase font-bold text-emerald-700 dark:text-emerald-400">
                         Authoritative Correct Answer
                       </strong>
@@ -1202,7 +1202,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                     </div>
                   </div>
 
-                  <div className="p-3 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-xs text-[#48436E] dark:text-[#B8B8C6] leading-relaxed">
+                  <div className="p-3 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs text-[#48436E] dark:text-[#B8B8C6] leading-relaxed">
                     <strong className="block text-[10px] uppercase font-bold text-[#5F5A88] dark:text-[#9494A3] mb-0.5">
                       Analytical Explanation:
                     </strong>
@@ -1219,7 +1219,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
       {activeTab === 'xp_trail' && (
         <div className="space-y-4">
           <Card variant="elevated" padding="md" className="space-y-4">
-            <div className="flex items-center justify-between border-b border-[#C8BFEB] dark:border-[#2C2C38] pb-3">
+            <div className="flex items-center justify-between border-b border-[#E4E2F2] dark:border-[#2A2A36] pb-3">
               <div>
                 <h3 className="text-sm font-bold text-[#191536] dark:text-[#FFFFFF]">
                   Server Authoritative XP Ledger
@@ -1240,7 +1240,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 (xpTransactions || []).map((tx) => (
                   <div
                     key={tx.id}
-                    className="flex items-center justify-between p-3 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-xs"
+                    className="flex items-center justify-between p-3 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs"
                   >
                     <div className="space-y-0.5">
                       <div className="flex items-center gap-2">

@@ -150,7 +150,7 @@ export const NotesViewer: React.FC<NotesViewerProps> = ({
             {notes.keyDerivations.map((d, idx) => (
               <div
                 key={idx}
-                className="p-5 rounded-xl border border-indigo-200 dark:border-indigo-900 bg-[#ECE8FF] dark:bg-[#1E193A] space-y-3"
+                className="p-5 rounded-xl border border-indigo-200 dark:border-indigo-900 bg-[#EDEDF8] dark:bg-[#1E193A] space-y-3"
               >
                 <h5 className="text-xs sm:text-sm font-bold text-indigo-950 dark:text-indigo-200">
                   {renderMathContent(d.name)}

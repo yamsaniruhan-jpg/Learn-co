@@ -24,11 +24,18 @@ export default function Hero({ onLaunchApp, onExploreGuest }) {
   return (
     <section id="overview" className="relative overflow-hidden border-b-2 border-border bg-background">
       <div className="pointer-events-none absolute inset-0 grid-field" />
+      <div
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(55% 50% at 18% 18%, rgba(178, 255, 0, 0.12), transparent 70%), radial-gradient(45% 45% at 85% 22%, rgba(178, 255, 0, 0.06), transparent 70%)",
+        }}
+      />
       <div className="relative mx-auto max-w-7xl px-5 pb-16 pt-28 sm:px-6 lg:px-10 lg:pb-24 lg:pt-36">
         <div className="grid items-center gap-14 lg:grid-cols-[1.05fr_0.95fr] lg:gap-20">
           <div>
             <Reveal>
-              <div className="inline-flex items-center gap-2.5 border-2 border-border bg-card px-3.5 py-1.5">
+              <div className="inline-flex items-center gap-2.5 rounded-full border border-border bg-card px-3.5 py-1.5">
                 <Sparkles className="h-3.5 w-3.5 text-primary" />
                 <span className="micro font-bold text-foreground">AI-powered educational ecosystem</span>
               </div>
@@ -40,7 +47,7 @@ export default function Hero({ onLaunchApp, onExploreGuest }) {
                 <br />
                 Think deeper.
                 <br />
-                <span className="text-primary">Master everything.</span>
+                <span className="text-gradient-lime">Master everything.</span>
               </h1>
             </Reveal>
 
@@ -57,7 +64,7 @@ export default function Hero({ onLaunchApp, onExploreGuest }) {
                 {SUBJECTS.map((subject) => (
                   <span
                     key={subject}
-                    className="border-2 border-border bg-card px-3 py-1.5 text-[11px] font-bold tracking-wide text-foreground transition-colors hover:border-primary hover:text-primary"
+                    className="rounded-full border border-border bg-card px-3 py-1.5 text-[11px] font-bold tracking-wide text-foreground transition-colors hover:border-primary hover:text-primary"
                   >
                     {subject}
                   </span>
@@ -70,7 +77,7 @@ export default function Hero({ onLaunchApp, onExploreGuest }) {
                 <a
                   href="#auth-portal"
                   onClick={(e) => triggerLaunch(e, "signin")}
-                  className="group inline-flex items-center gap-2.5 border-2 border-primary bg-primary px-6 py-3.5 text-sm font-extrabold text-primary-foreground shadow-[0_4px_0_#7A9900] transition-transform hover:-translate-y-0.5 cursor-pointer"
+                  className="group inline-flex items-center gap-2.5 rounded-xl border border-primary bg-primary px-6 py-3.5 text-sm font-extrabold text-primary-foreground elev-brand transition-transform hover:-translate-y-0.5 cursor-pointer"
                 >
                   Start first session
                   <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -78,7 +85,7 @@ export default function Hero({ onLaunchApp, onExploreGuest }) {
                 <a
                   href="#auth-portal"
                   onClick={(e) => triggerLaunch(e, "signup")}
-                  className="inline-flex items-center gap-2 border-2 border-border bg-card px-5 py-3.5 text-sm font-bold text-foreground transition-colors hover:border-primary hover:text-primary cursor-pointer"
+                  className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-5 py-3.5 text-sm font-bold text-foreground transition-colors hover:border-primary hover:text-primary cursor-pointer"
                 >
                   Create LearnCo account
                 </a>
@@ -86,7 +93,7 @@ export default function Hero({ onLaunchApp, onExploreGuest }) {
                   <button
                     type="button"
                     onClick={onExploreGuest}
-                    className="inline-flex items-center gap-2 border-2 border-[#6C5CE7] bg-[#1E193A] px-5 py-3.5 text-sm font-bold text-white transition-colors hover:bg-[#6C5CE7] cursor-pointer"
+                    className="inline-flex items-center gap-2 rounded-xl border border-[#6C5CE7] bg-[#1E193A] px-5 py-3.5 text-sm font-bold text-white transition-colors hover:bg-[#6C5CE7] cursor-pointer"
                   >
                     Explore as guest
                   </button>
@@ -98,7 +105,7 @@ export default function Hero({ onLaunchApp, onExploreGuest }) {
             </Reveal>
 
             <Reveal delay={0.2}>
-              <dl className="mt-10 grid grid-cols-2 gap-px overflow-hidden border-2 border-border bg-border sm:grid-cols-4">
+              <dl className="mt-10 grid grid-cols-2 gap-px overflow-hidden border border-border bg-border sm:grid-cols-4">
                 {SPECS.map((spec) => (
                   <div key={spec.value} className="bg-card px-4 py-4">
                     <dt className="font-display text-sm font-bold tracking-tight text-foreground">{spec.value}</dt>
@@ -111,14 +118,14 @@ export default function Hero({ onLaunchApp, onExploreGuest }) {
 
           <Reveal delay={0.15} y={30}>
             <div className="relative">
-              <div className="border-2 border-border bg-card shadow-[0_8px_0_#1D1D26]">
+              <div className="border border-border bg-card elev-3">
                 <div className="flex items-center justify-between border-b-2 border-border bg-background px-4 py-2.5">
                   <span className="micro font-bold text-foreground">
                     {fig.code} — {fig.title}
                   </span>
                   <span className="micro font-bold text-primary">{fig.badge}</span>
                 </div>
-                <div className="aspect-[4/4] overflow-hidden bg-[#0E0E12]">
+                <div className="aspect-[4/4] overflow-hidden bg-[#101017]">
                   <img
                     src={fig.src}
                     alt={fig.alt}
@@ -131,7 +138,7 @@ export default function Hero({ onLaunchApp, onExploreGuest }) {
                     <div className="font-display text-sm font-bold text-foreground">All-in-one learning ecosystem</div>
                     <div className="mt-0.5 text-[11px] text-muted-foreground">{fig.subtitle}</div>
                   </div>
-                  <span className="border-2 border-primary bg-[#16180B] px-2.5 py-1 micro font-bold text-primary shrink-0">
+                  <span className="border border-primary bg-[#16180B] px-2.5 py-1 micro font-bold text-primary shrink-0">
                     Active
                   </span>
                 </div>

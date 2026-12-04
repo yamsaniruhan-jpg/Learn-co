@@ -75,7 +75,7 @@ export const SlidingTaskbar: React.FC<SlidingTaskbarProps> = ({ activeTab, setAc
   return (
     <nav
       aria-label="Quick tab switcher"
-      className="w-full bg-[#FFFFFF] dark:bg-[#111114] border-b-2 border-[#C8BFEB] dark:border-[#2C2C38] py-1.5 px-2.5 sm:px-6 sticky top-14 sm:top-16 z-20"
+      className="w-full bg-[#FFFFFF] dark:bg-[#141419] border-b-2 border-[#E4E2F2] dark:border-[#2A2A36] py-1.5 px-2.5 sm:px-6 sticky top-14 sm:top-16 z-20"
     >
       <div className="max-w-[1600px] mx-auto flex items-center gap-1.5">
         {/* Left Scroll Button */}
@@ -83,7 +83,7 @@ export const SlidingTaskbar: React.FC<SlidingTaskbarProps> = ({ activeTab, setAc
           type="button"
           onClick={() => scrollBy(-260)}
           disabled={!canScrollLeft}
-          className="hidden sm:flex h-8 w-8 items-center justify-center rounded-lg bg-[#F3F0FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#FFFFFF] disabled:bg-[#EAE5FC] dark:disabled:bg-[#141419] disabled:text-[#9A94BC] dark:disabled:text-[#555566] disabled:border-[#DDD6FE] dark:disabled:border-[#1E1E26] disabled:cursor-default transition-colors shrink-0 cursor-pointer"
+          className="hidden sm:flex h-8 w-8 items-center justify-center rounded-lg bg-[#F5F5FB] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#FFFFFF] disabled:bg-[#ECECF6] dark:disabled:bg-[#141419] disabled:text-[#9A94BC] dark:disabled:text-[#555566] disabled:border-[#DDD6FE] dark:disabled:border-[#22222B] disabled:cursor-default transition-colors shrink-0 cursor-pointer"
           aria-label="Scroll tabs left"
         >
           <ChevronLeft className="w-4 h-4" />
@@ -118,11 +118,11 @@ export const SlidingTaskbar: React.FC<SlidingTaskbarProps> = ({ activeTab, setAc
                   onClick={() => setActiveTab(feat.id)}
                   className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs transition-colors shrink-0 cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6C5CE7] ${
                     isActive
-                      ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B] border-2 border-[#4B3CC4] dark:border-[#CCFF00] font-extrabold shadow-[0_2px_0_#4B3CC4] dark:shadow-[0_2px_0_#85AD00]'
-                      : 'bg-transparent border-2 border-transparent hover:bg-[#F3F0FF] dark:hover:bg-[#18181F] text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#FFFFFF] font-bold'
+                      ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] border border-[#4B3CC4] dark:border-[#CCFF00] font-extrabold elev-1'
+                      : 'bg-transparent border border-transparent hover:bg-[#F5F5FB] dark:hover:bg-[#1B1B22] text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#FFFFFF] font-bold'
                   }`}
                 >
-                  <Icon className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-white dark:text-[#09090B]' : 'text-[#6C5CE7] dark:text-[#8577ED]'}`} />
+                  <Icon className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-white dark:text-[#0B0B10]' : 'text-[#6C5CE7] dark:text-[#8577ED]'}`} />
                   <span className="whitespace-nowrap">{feat.shortLabel || feat.label}</span>
                 </button>
               );
@@ -135,7 +135,7 @@ export const SlidingTaskbar: React.FC<SlidingTaskbarProps> = ({ activeTab, setAc
           type="button"
           onClick={() => scrollBy(260)}
           disabled={!canScrollRight}
-          className="hidden sm:flex h-8 w-8 items-center justify-center rounded-lg bg-[#F3F0FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#FFFFFF] disabled:bg-[#EAE5FC] dark:disabled:bg-[#141419] disabled:text-[#9A94BC] dark:disabled:text-[#555566] disabled:border-[#DDD6FE] dark:disabled:border-[#1E1E26] disabled:cursor-default transition-colors shrink-0 cursor-pointer"
+          className="hidden sm:flex h-8 w-8 items-center justify-center rounded-lg bg-[#F5F5FB] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#FFFFFF] disabled:bg-[#ECECF6] dark:disabled:bg-[#141419] disabled:text-[#9A94BC] dark:disabled:text-[#555566] disabled:border-[#DDD6FE] dark:disabled:border-[#22222B] disabled:cursor-default transition-colors shrink-0 cursor-pointer"
           aria-label="Scroll tabs right"
         >
           <ChevronRight className="w-4 h-4" />

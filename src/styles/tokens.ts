@@ -20,12 +20,12 @@ export const DESIGN_TOKENS = {
     },
     // Semantic surfaces, mirroring the CSS custom properties in index.css.
     surface: {
-      canvas: '#F3F0FF',
+      canvas: '#F5F5FB',
       surface: '#FFFFFF',
-      subtle: '#EAE5FC',
-      canvasDark: '#09090B',
-      surfaceDark: '#111114',
-      subtleDark: '#18181F',
+      subtle: '#ECECF6',
+      canvasDark: '#0B0B10',
+      surfaceDark: '#141419',
+      subtleDark: '#1B1B22',
     },
     text: {
       primary: '#191536',
@@ -35,9 +35,9 @@ export const DESIGN_TOKENS = {
       secondaryDark: '#B8B8C6',
     },
     border: {
-      subtle: '#D8D1F5',
-      strong: '#9D91DB',
-      dark: '#2C2C38',
+      subtle: '#EDEBF8',
+      strong: '#A79BE0',
+      dark: '#2A2A36',
     },
     status: {
       success: '#2FA87A',
@@ -136,13 +136,14 @@ export const DESIGN_TOKENS = {
       '5xl': '3rem',     // 48px
     },
   },
+  // Soft layered elevation — mirrors `--elev-*` in src/index.css.
   shadows: {
-    sm: '0 2px 0 #D8D0F5',
-    card: '0 4px 0 #D0C6F2',
-    elevated: '0 6px 0 #C4B9EE',
-    modal: '0 8px 0 #B6A9E8',
-    glow: '0 4px 0 #4B3CC4',
-    glowXp: '0 4px 0 #D97706',
+    sm: '0 1px 2px rgba(25, 21, 54, 0.06), 0 2px 6px rgba(25, 21, 54, 0.05)',
+    card: '0 2px 4px rgba(25, 21, 54, 0.06), 0 8px 20px rgba(25, 21, 54, 0.08)',
+    elevated: '0 4px 8px rgba(25, 21, 54, 0.08), 0 20px 40px rgba(25, 21, 54, 0.12)',
+    modal: '0 4px 8px rgba(25, 21, 54, 0.08), 0 20px 40px rgba(25, 21, 54, 0.12)',
+    glow: '0 4px 12px rgba(108, 92, 231, 0.28), 0 12px 28px rgba(108, 92, 231, 0.18)',
+    glowXp: '0 4px 12px rgba(255, 184, 77, 0.35), 0 12px 28px rgba(255, 184, 77, 0.2)',
   },
   transitions: {
     fast: '150ms cubic-bezier(0.4, 0, 0.2, 1)',

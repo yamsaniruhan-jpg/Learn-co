@@ -46,7 +46,7 @@ export default function LandingSite({ authSlot, pwaInstallSlot, onOpenAuth, onEx
                 </div>
                 {pwaInstallSlot ? <div className="shrink-0">{pwaInstallSlot}</div> : null}
               </div>
-              <div className="border-2 border-border bg-[#FFFFFF] dark:bg-[#111114] text-[#191536] dark:text-[#FFFFFF] p-4 sm:p-8 shadow-[0_6px_0_#1D1D26]">
+              <div className="rounded-2xl border border-border bg-[#FFFFFF] dark:bg-[#141419] text-[#191536] dark:text-[#FFFFFF] p-4 sm:p-8 elev-3">
                 {authSlot}
               </div>
             </div>

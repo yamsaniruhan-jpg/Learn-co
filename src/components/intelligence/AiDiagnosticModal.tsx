@@ -61,7 +61,7 @@ export const AiDiagnosticModal: React.FC<AiDiagnosticModalProps> = ({
     <Dialog isOpen={isOpen} onClose={onClose} title="Socratic Cognitive Diagnostic Synthesis" maxWidth="lg">
       <div className="space-y-6">
         {/* Header explanation */}
-        <div className="flex items-start gap-3 p-3.5 rounded-xl bg-[#ECE8FF] dark:bg-[#1E193A] border border-indigo-100 dark:border-[#5547B8]">
+        <div className="flex items-start gap-3 p-3.5 rounded-xl bg-[#EDEDF8] dark:bg-[#1E193A] border border-indigo-100 dark:border-[#5547B8]">
           <Brain className="w-5 h-5 text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5" />
           <div className="text-xs text-slate-600 dark:text-slate-300">
             <span className="font-bold text-slate-900 dark:text-slate-100">
@@ -120,7 +120,7 @@ export const AiDiagnosticModal: React.FC<AiDiagnosticModalProps> = ({
         {diagnostic && (
           <div className="space-y-4 pt-2 border-t border-slate-100 dark:border-slate-800 animate-in fade-in duration-200">
             {/* Headline */}
-            <div className="p-3.5 rounded-xl bg-slate-900 text-white dark:bg-slate-800 border border-[#2C2C38]">
+            <div className="p-3.5 rounded-xl bg-slate-900 text-white dark:bg-slate-800 border border-[#2A2A36]">
               <span className="text-[10px] font-bold text-indigo-400 uppercase tracking-wider block mb-1">
                 Cognitive State Headline
               </span>
@@ -128,7 +128,7 @@ export const AiDiagnosticModal: React.FC<AiDiagnosticModalProps> = ({
             </div>
 
             {/* Cognitive Profile */}
-            <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#0E0E12] border border-slate-100 dark:border-slate-800 text-xs leading-relaxed text-slate-700 dark:text-slate-300">
+            <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#101017] border border-slate-100 dark:border-slate-800 text-xs leading-relaxed text-slate-700 dark:text-slate-300">
               <span className="font-semibold text-slate-900 dark:text-slate-100 block mb-1">
                 Empirical Cognitive Profile:
               </span>
