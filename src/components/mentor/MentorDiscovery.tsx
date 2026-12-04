@@ -85,10 +85,10 @@ export const MentorDiscovery: React.FC<MentorDiscoveryProps> = ({
     <div className="space-y-6 animate-in fade-in duration-200">
       {/* Top Banner with AI Match Recommendations */}
       {recommendations.length > 0 && (
-        <div className="p-5 rounded-2xl bg-[#DDF7ED] dark:bg-[#0D2E23] border-2 border-[#34B88A] dark:border-[#1E6F54] shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028] space-y-4">
+        <div className="p-5 rounded-2xl bg-[#DDF7ED] dark:bg-[#0D2E23] border border-[#34B88A] dark:border-[#1E6F54] elev-1 space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <div className="p-2 rounded-xl bg-emerald-600 text-white border-2 border-emerald-700">
+              <div className="p-2 rounded-xl bg-emerald-600 text-white border border-emerald-700">
                 <Sparkles className="w-4 h-4" />
               </div>
               <div>
@@ -119,7 +119,7 @@ export const MentorDiscovery: React.FC<MentorDiscoveryProps> = ({
 
       {/* Pending Requests Alert if any exist */}
       {pendingRequests.length > 0 && (
-        <div className="p-4 rounded-xl bg-[#FFF0C7] dark:bg-[#2F2107] border-2 border-[#E6B84D] dark:border-[#996B15] space-y-2">
+        <div className="p-4 rounded-xl bg-[#FFF0C7] dark:bg-[#2F2107] border border-[#E6B84D] dark:border-[#996B15] space-y-2">
           <div className="flex items-center gap-2 text-xs font-bold text-amber-800 dark:text-amber-300 tabular-nums">
             <Clock className="w-4 h-4" />
             <span>You have {pendingRequests.length} pending mentorship application(s)</span>
@@ -128,7 +128,7 @@ export const MentorDiscovery: React.FC<MentorDiscoveryProps> = ({
             {pendingRequests.map((req) => (
               <div
                 key={req.id}
-                className="flex items-center justify-between text-xs p-2.5 rounded-xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#E6B84D] dark:border-[#996B15]"
+                className="flex items-center justify-between text-xs p-2.5 rounded-xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E6B84D] dark:border-[#996B15]"
               >
                 <div>
                   <span className="font-bold text-[#191536] dark:text-[#FFFFFF]">{req.mentorName}</span>
@@ -152,7 +152,7 @@ export const MentorDiscovery: React.FC<MentorDiscoveryProps> = ({
       )}
 
       {/* Search and Filters Bar */}
-      <div className="p-4 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028] space-y-4">
+      <div className="p-4 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] elev-1 space-y-4">
         <div className="flex flex-col sm:flex-row items-center gap-3">
           <div className="relative flex-1 w-full">
             <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#5F5A88] dark:text-[#9494A3]" />
@@ -162,7 +162,7 @@ export const MentorDiscovery: React.FC<MentorDiscoveryProps> = ({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search mentors by name, research topic, university, or concept..."
-              className="w-full text-xs pl-10 pr-4 py-2.5 rounded-xl bg-[#F7F5FF] dark:bg-[#09090B] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-[#191536] dark:text-[#FFFFFF] placeholder-[#5F5A88] dark:placeholder-[#9494A3] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
+              className="w-full text-xs pl-10 pr-4 py-2.5 rounded-xl bg-[#F0F0F9] dark:bg-[#0B0B10] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#191536] dark:text-[#FFFFFF] placeholder-[#5F5A88] dark:placeholder-[#9494A3] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
             />
           </div>
 
@@ -175,7 +175,7 @@ export const MentorDiscovery: React.FC<MentorDiscoveryProps> = ({
               id="select-mentor-sort"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as any)}
-              className="text-xs font-bold px-3 py-2 rounded-xl bg-[#F7F5FF] dark:bg-[#09090B] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-[#191536] dark:text-[#FFFFFF] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
+              className="text-xs font-bold px-3 py-2 rounded-xl bg-[#F0F0F9] dark:bg-[#0B0B10] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#191536] dark:text-[#FFFFFF] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
             >
               <option value="recommended">Best Matched</option>
               <option value="rating">Highest Rating</option>
@@ -193,10 +193,10 @@ export const MentorDiscovery: React.FC<MentorDiscoveryProps> = ({
                 key={sub.id}
                 id={`filter-subject-${sub.id}`}
                 onClick={() => onSubjectChange(sub.id === 'all' ? undefined : (sub.id as SubjectId))}
-                className={`text-xs font-bold px-3 py-1.5 rounded-xl border-2 whitespace-nowrap transition-colors shrink-0 cursor-pointer ${
+                className={`text-xs font-bold px-3 py-1.5 rounded-xl border whitespace-nowrap transition-colors shrink-0 cursor-pointer ${
                   isSelected
-                    ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B] border-[#4737C9] dark:border-[#99BF00]'
-                    : 'bg-[#F7F5FF] dark:bg-[#18181F] text-[#48436E] dark:text-[#B8B8C6] border-[#C8BFEB] dark:border-[#2C2C38] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00]'
+                    ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] border-[#4737C9] dark:border-[#99BF00]'
+                    : 'bg-[#F0F0F9] dark:bg-[#1B1B22] text-[#48436E] dark:text-[#B8B8C6] border-[#E4E2F2] dark:border-[#2A2A36] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00]'
                 }`}
               >
                 {sub.label}
@@ -218,7 +218,7 @@ export const MentorDiscovery: React.FC<MentorDiscoveryProps> = ({
         </div>
 
         {sortedMentors.length === 0 ? (
-          <div className="p-12 text-center bg-[#F7F5FF] dark:bg-[#18181F] rounded-2xl border-2 border-[#C8BFEB] dark:border-[#2C2C38]">
+          <div className="p-12 text-center bg-[#F0F0F9] dark:bg-[#1B1B22] rounded-2xl border border-[#E4E2F2] dark:border-[#2A2A36]">
             <GraduationCap className="w-12 h-12 stroke-1 mx-auto mb-2 text-[#5F5A88] dark:text-[#9494A3]" />
             <p className="text-sm font-bold text-[#191536] dark:text-[#FFFFFF]">No mentors match your filters</p>
             <p className="text-xs text-[#48436E] dark:text-[#B8B8C6] mt-1">Try clearing search filters or selecting another subject.</p>

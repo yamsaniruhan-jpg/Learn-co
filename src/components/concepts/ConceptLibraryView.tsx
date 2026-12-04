@@ -805,10 +805,10 @@ export const ConceptLibraryView: React.FC<ConceptLibraryViewProps> = ({
   return (
     <div className="max-w-7xl mx-auto space-y-6 sm:space-y-8 animate-in fade-in duration-200">
       {/* Top Banner */}
-      <div className="relative overflow-hidden rounded-2xl bg-[#191536] dark:bg-[#111114] text-white border-2 border-[#4737C9] dark:border-[#2C2C38] p-6 sm:p-8 lg:p-10 shadow-[0_3px_0_#4737C9] dark:shadow-[0_3px_0_#202028]">
+      <div className="relative overflow-hidden rounded-2xl bg-[#191536] dark:bg-[#141419] text-white border border-[#4737C9] dark:border-[#2A2A36] p-6 sm:p-8 lg:p-10 elev-1">
         <div className="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
           <div className="space-y-3 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-lg bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B] border-2 border-[#4737C9] dark:border-[#99BF00] text-xs font-black">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-lg bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] border border-[#4737C9] dark:border-[#99BF00] text-xs font-black">
               <Library className="w-3.5 h-3.5" />
               <span>STEM Concept Library & Interactive Textbooks</span>
             </div>
@@ -821,8 +821,8 @@ export const ConceptLibraryView: React.FC<ConceptLibraryViewProps> = ({
           </div>
 
           {/* Quick Stats Card */}
-          <div className="bg-[#FFFFFF] dark:bg-[#18181F] p-5 rounded-2xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] flex items-center gap-4 shrink-0 shadow-[0_3px_0_#C4B9EE] dark:shadow-[0_3px_0_#202028]">
-            <div className="w-12 h-12 rounded-xl bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B] border-2 border-[#4737C9] dark:border-[#99BF00] flex items-center justify-center font-black">
+          <div className="bg-[#FFFFFF] dark:bg-[#1B1B22] p-5 rounded-2xl border border-[#E4E2F2] dark:border-[#2A2A36] flex items-center gap-4 shrink-0 elev-1">
+            <div className="w-12 h-12 rounded-xl bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] border border-[#4737C9] dark:border-[#99BF00] flex items-center justify-center font-black">
               <GraduationCap className="w-6 h-6" />
             </div>
             <div>
@@ -838,7 +838,7 @@ export const ConceptLibraryView: React.FC<ConceptLibraryViewProps> = ({
       {/* Main Navigation Bar & Search Filters */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
         {/* Tab switchers */}
-        <div className="flex flex-wrap p-1 bg-[#ECE8FF] dark:bg-[#18181F] rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] gap-1">
+        <div className="flex flex-wrap p-1 bg-[#EDEDF8] dark:bg-[#1B1B22] rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36] gap-1">
           <button
             onClick={() => {
               setActiveTab('books');
@@ -846,9 +846,9 @@ export const ConceptLibraryView: React.FC<ConceptLibraryViewProps> = ({
               setSelectedAIDoc(null);
               setSelectedConcept(null);
             }}
-            className={`px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold whitespace-nowrap transition-colors flex items-center gap-2 border-2 cursor-pointer ${
+            className={`px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold whitespace-nowrap transition-colors flex items-center gap-2 border cursor-pointer ${
               activeTab === 'books'
-                ? 'bg-[#FFFFFF] dark:bg-[#111114] text-[#4737C9] dark:text-[#CCFF00] border-[#A99DF5] dark:border-[#2C2C38]'
+                ? 'bg-[#FFFFFF] dark:bg-[#141419] text-[#4737C9] dark:text-[#CCFF00] border-[#A99DF5] dark:border-[#2A2A36]'
                 : 'border-transparent text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#FFFFFF]'
             }`}
           >
@@ -863,9 +863,9 @@ export const ConceptLibraryView: React.FC<ConceptLibraryViewProps> = ({
               setSelectedAIDoc(null);
               setSelectedConcept(null);
             }}
-            className={`px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold whitespace-nowrap transition-colors flex items-center gap-2 border-2 cursor-pointer ${
+            className={`px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold whitespace-nowrap transition-colors flex items-center gap-2 border cursor-pointer ${
               activeTab === 'ai-docs'
-                ? 'bg-[#FFFFFF] dark:bg-[#111114] text-[#4737C9] dark:text-[#CCFF00] border-[#A99DF5] dark:border-[#2C2C38]'
+                ? 'bg-[#FFFFFF] dark:bg-[#141419] text-[#4737C9] dark:text-[#CCFF00] border-[#A99DF5] dark:border-[#2A2A36]'
                 : 'border-transparent text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#FFFFFF]'
             }`}
           >
@@ -879,9 +879,9 @@ export const ConceptLibraryView: React.FC<ConceptLibraryViewProps> = ({
               setSelectedBook(null);
               setSelectedAIDoc(null);
             }}
-            className={`px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold whitespace-nowrap tabular-nums transition-colors flex items-center gap-2 border-2 cursor-pointer ${
+            className={`px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold whitespace-nowrap tabular-nums transition-colors flex items-center gap-2 border cursor-pointer ${
               activeTab === 'syllabus'
-                ? 'bg-[#FFFFFF] dark:bg-[#111114] text-[#4737C9] dark:text-[#CCFF00] border-[#A99DF5] dark:border-[#2C2C38]'
+                ? 'bg-[#FFFFFF] dark:bg-[#141419] text-[#4737C9] dark:text-[#CCFF00] border-[#A99DF5] dark:border-[#2A2A36]'
                 : 'border-transparent text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#FFFFFF]'
             }`}
           >
@@ -898,7 +898,7 @@ export const ConceptLibraryView: React.FC<ConceptLibraryViewProps> = ({
               value={selectedSubject}
               onChange={(e) => setSelectedSubject(e.target.value)}
               aria-label="Filter concepts by subject category"
-              className="px-3.5 py-2 text-xs sm:text-sm rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#FFFFFF] dark:bg-[#111114] text-[#191536] dark:text-[#FFFFFF] font-bold focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00] cursor-pointer"
+              className="px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#FFFFFF] dark:bg-[#141419] text-[#191536] dark:text-[#FFFFFF] font-bold focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00] cursor-pointer"
             >
               <option value="all">All Disciplines (7 Subjects)</option>
               <option value="math">Mathematics &amp; AP Calculus</option>
@@ -919,7 +919,7 @@ export const ConceptLibraryView: React.FC<ConceptLibraryViewProps> = ({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search concepts, AP Calculus, formulas..."
-              className="w-full pl-10 pr-4 py-2 text-xs sm:text-sm rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#FFFFFF] dark:bg-[#111114] text-[#191536] dark:text-[#FFFFFF] placeholder-[#5F5A88] dark:placeholder-[#9494A3] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
+              className="w-full pl-10 pr-4 py-2 text-xs sm:text-sm rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#FFFFFF] dark:bg-[#141419] text-[#191536] dark:text-[#FFFFFF] placeholder-[#5F5A88] dark:placeholder-[#9494A3] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
             />
           </div>
         </div>
@@ -943,10 +943,10 @@ export const ConceptLibraryView: React.FC<ConceptLibraryViewProps> = ({
             <button
               key={subject.id}
               onClick={() => setSelectedSubject(subject.id)}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap border-2 transition-colors flex items-center gap-1.5 cursor-pointer ${
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap border transition-colors flex items-center gap-1.5 cursor-pointer ${
                 isSelected
-                  ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B] border-[#4737C9] dark:border-[#99BF00]'
-                  : 'bg-[#FFFFFF] dark:bg-[#111114] text-[#48436E] dark:text-[#B8B8C6] border-[#C8BFEB] dark:border-[#2C2C38] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00]'
+                  ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] border-[#4737C9] dark:border-[#99BF00]'
+                  : 'bg-[#FFFFFF] dark:bg-[#141419] text-[#48436E] dark:text-[#B8B8C6] border-[#E4E2F2] dark:border-[#2A2A36] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00]'
               }`}
             >
               <Icon className="w-3.5 h-3.5" />
@@ -1025,7 +1025,7 @@ export const ConceptLibraryView: React.FC<ConceptLibraryViewProps> = ({
                     className={`w-full p-2.5 rounded-xl text-left transition-all flex items-start gap-2.5 cursor-pointer ${
                       selectedChapterIndex === idx
                         ? 'bg-indigo-50 dark:bg-[#1E193A] border border-indigo-200 dark:border-indigo-800 text-indigo-900 dark:text-indigo-200 font-bold'
-                        : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#18181F]'
+                        : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#1B1B22]'
                     }`}
                   >
                     <span className="w-5 h-5 rounded-md bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-[10px] font-black flex items-center justify-center shrink-0">
@@ -1057,7 +1057,7 @@ export const ConceptLibraryView: React.FC<ConceptLibraryViewProps> = ({
                     <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-slate-100 font-display">
                       {activeChapter.title}
                     </h2>
-                    <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed bg-slate-50 dark:bg-[#18181F] p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700">
+                    <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed bg-slate-50 dark:bg-[#1B1B22] p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700">
                       <span className="font-bold text-slate-900 dark:text-slate-100">Overview: </span>
                       {activeChapter.summary}
                     </p>
@@ -1083,7 +1083,7 @@ export const ConceptLibraryView: React.FC<ConceptLibraryViewProps> = ({
 
                         {/* Key points bullets */}
                         {sec.keyPoints && sec.keyPoints.length > 0 && (
-                          <div className="p-3.5 rounded-2xl bg-[#ECE8FF] dark:bg-[#1E193A] border border-indigo-100 dark:border-[#5547B8] space-y-1.5">
+                          <div className="p-3.5 rounded-2xl bg-[#EDEDF8] dark:bg-[#1E193A] border border-indigo-100 dark:border-[#5547B8] space-y-1.5">
                             <span className="text-xs font-bold text-indigo-900 dark:text-indigo-300 flex items-center gap-1.5">
                               <Lightbulb className="w-3.5 h-3.5 text-amber-500" />
                               <span>Key Invariants:</span>
@@ -1124,7 +1124,7 @@ export const ConceptLibraryView: React.FC<ConceptLibraryViewProps> = ({
 
                   {/* Chapter Checkup Quiz */}
                   {activeChapter.quizCheck && (
-                    <div className="p-5 rounded-2xl bg-[#ECE8FF] dark:bg-[#18181F] border border-indigo-200 dark:border-[#5547B8] space-y-4">
+                    <div className="p-5 rounded-2xl bg-[#EDEDF8] dark:bg-[#1B1B22] border border-indigo-200 dark:border-[#5547B8] space-y-4">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2 text-indigo-700 dark:text-indigo-300 font-bold text-sm">
                           <CheckCircle2 className="w-4 h-4 text-indigo-600" />
@@ -1150,16 +1150,16 @@ export const ConceptLibraryView: React.FC<ConceptLibraryViewProps> = ({
                                 setQuizAnswer(oIdx);
                                 setQuizSubmitted(true);
                               }}
-                              className={`w-full p-3 rounded-xl text-left text-xs font-medium transition-all flex items-center justify-between cursor-pointer border-2 ${
+                              className={`w-full p-3 rounded-xl text-left text-xs font-medium transition-all flex items-center justify-between cursor-pointer border ${
                                 quizSubmitted
                                   ? isCorrect
                                     ? 'bg-emerald-50 dark:bg-[#0D2E23] border-emerald-500 text-emerald-900 dark:text-emerald-200 font-bold'
                                     : isSelected
                                     ? 'bg-rose-50 dark:bg-[#361116] border-rose-500 text-rose-900 dark:text-rose-200 font-bold'
-                                    : 'bg-[#EAE5FC] dark:bg-[#18181F] border-[#C8BFEB] dark:border-[#2C2C38] text-[#5F5A88] dark:text-[#9494A3]'
+                                    : 'bg-[#ECECF6] dark:bg-[#1B1B22] border-[#E4E2F2] dark:border-[#2A2A36] text-[#5F5A88] dark:text-[#9494A3]'
                                   : isSelected
-                                  ? 'bg-[#ECE8FF] dark:bg-[#1C1A2E] border-[#6C5CE7] dark:border-[#CCFF00] text-[#191536] dark:text-[#FFFFFF] font-bold'
-                                  : 'bg-white dark:bg-[#111114] border-[#C8BFEB] dark:border-[#2C2C38] hover:bg-[#F3F0FF] dark:hover:bg-[#18181F]'
+                                  ? 'bg-[#EDEDF8] dark:bg-[#1C1A2E] border-[#6C5CE7] dark:border-[#CCFF00] text-[#191536] dark:text-[#FFFFFF] font-bold'
+                                  : 'bg-white dark:bg-[#141419] border-[#E4E2F2] dark:border-[#2A2A36] hover:bg-[#F5F5FB] dark:hover:bg-[#1B1B22]'
                               }`}
                             >
                               <span>{opt}</span>
@@ -1179,7 +1179,7 @@ export const ConceptLibraryView: React.FC<ConceptLibraryViewProps> = ({
                   )}
 
                   {/* Chapter Footer Navigation */}
-                  <div className="pt-4 border-t-2 border-[#C8BFEB] dark:border-[#2C2C38] flex items-center justify-between">
+                  <div className="pt-4 border-t-2 border-[#E4E2F2] dark:border-[#2A2A36] flex items-center justify-between">
                     <button
                       disabled={selectedChapterIndex === 0}
                       onClick={() => {
@@ -1187,7 +1187,7 @@ export const ConceptLibraryView: React.FC<ConceptLibraryViewProps> = ({
                         setQuizAnswer(null);
                         setQuizSubmitted(false);
                       }}
-                      className="px-4 py-2 rounded-xl text-xs font-bold border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#FFFFFF] dark:bg-[#111114] text-[#191536] dark:text-[#FFFFFF] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] disabled:bg-[#EAE5FC] dark:disabled:bg-[#18181F] disabled:text-[#5F5A88] dark:disabled:text-[#555566] disabled:border-[#C8BFEB] dark:disabled:border-[#2C2C38] disabled:cursor-not-allowed transition-colors flex items-center gap-1.5 cursor-pointer"
+                      className="px-4 py-2 rounded-xl text-xs font-bold border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#FFFFFF] dark:bg-[#141419] text-[#191536] dark:text-[#FFFFFF] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] disabled:bg-[#ECECF6] dark:disabled:bg-[#1B1B22] disabled:text-[#5F5A88] dark:disabled:text-[#555566] disabled:border-[#E4E2F2] dark:disabled:border-[#2A2A36] disabled:cursor-not-allowed transition-colors flex items-center gap-1.5 cursor-pointer"
                     >
                       <ChevronLeft className="w-4 h-4" />
                       <span>Previous Chapter</span>
@@ -1213,7 +1213,7 @@ export const ConceptLibraryView: React.FC<ConceptLibraryViewProps> = ({
                         setQuizAnswer(null);
                         setQuizSubmitted(false);
                       }}
-                      className="px-4 py-2 rounded-xl text-xs font-bold border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#FFFFFF] dark:bg-[#111114] text-[#191536] dark:text-[#FFFFFF] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] disabled:bg-[#EAE5FC] dark:disabled:bg-[#18181F] disabled:text-[#5F5A88] dark:disabled:text-[#555566] disabled:border-[#C8BFEB] dark:disabled:border-[#2C2C38] disabled:cursor-not-allowed transition-colors flex items-center gap-1.5 cursor-pointer"
+                      className="px-4 py-2 rounded-xl text-xs font-bold border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#FFFFFF] dark:bg-[#141419] text-[#191536] dark:text-[#FFFFFF] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] disabled:bg-[#ECECF6] dark:disabled:bg-[#1B1B22] disabled:text-[#5F5A88] dark:disabled:text-[#555566] disabled:border-[#E4E2F2] dark:disabled:border-[#2A2A36] disabled:cursor-not-allowed transition-colors flex items-center gap-1.5 cursor-pointer"
                     >
                       <span>Next Chapter</span>
                       <ChevronRight className="w-4 h-4" />
@@ -1278,7 +1278,7 @@ export const ConceptLibraryView: React.FC<ConceptLibraryViewProps> = ({
               <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-slate-100 font-display">
                 {selectedAIDoc.title}
               </h1>
-              <div className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed bg-[#ECE8FF] dark:bg-[#1E193A] p-4 rounded-2xl border border-indigo-100 dark:border-[#5547B8]">
+              <div className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed bg-[#EDEDF8] dark:bg-[#1E193A] p-4 rounded-2xl border border-indigo-100 dark:border-[#5547B8]">
                 <span className="font-bold text-indigo-900 dark:text-indigo-200">Abstract: </span>
                 {selectedAIDoc.abstract}
               </div>
@@ -1305,12 +1305,12 @@ export const ConceptLibraryView: React.FC<ConceptLibraryViewProps> = ({
                 {selectedAIDoc.rigorAndFormulas.map((item, fIdx) => (
                   <div
                     key={fIdx}
-                    className="p-4 rounded-2xl bg-slate-50 dark:bg-[#18181F] border border-slate-200 dark:border-slate-700 space-y-2"
+                    className="p-4 rounded-2xl bg-slate-50 dark:bg-[#1B1B22] border border-slate-200 dark:border-slate-700 space-y-2"
                   >
                     <span className="text-xs font-bold text-slate-900 dark:text-slate-100 block">
                       {item.title}
                     </span>
-                    <div className="p-3 rounded-2xl bg-[#ECE8FF] dark:bg-slate-900 text-indigo-950 dark:text-emerald-300 border border-[#8C7DF2] dark:border-slate-700 font-semibold text-xs sm:text-sm overflow-x-auto">
+                    <div className="p-3 rounded-2xl bg-[#EDEDF8] dark:bg-slate-900 text-indigo-950 dark:text-emerald-300 border border-[#8C7DF2] dark:border-slate-700 font-semibold text-xs sm:text-sm overflow-x-auto">
                       {cleanLatexToNormalText(item.latexOrEquation)}
                     </div>
                     <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
@@ -1397,16 +1397,16 @@ export const ConceptLibraryView: React.FC<ConceptLibraryViewProps> = ({
               >
                 <div>
                   {/* Card Banner */}
-                  <div className="p-6 bg-[#191536] dark:bg-[#18181F] text-white space-y-3 relative border-b-2 border-[#C8BFEB] dark:border-[#2C2C38]">
+                  <div className="p-6 bg-[#191536] dark:bg-[#1B1B22] text-white space-y-3 relative border-b-2 border-[#E4E2F2] dark:border-[#2A2A36]">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="px-2.5 py-0.5 rounded-lg bg-[#6C5CE7] dark:bg-[#CCFF00] text-[10px] font-black uppercase tracking-wider text-white dark:text-[#09090B] border-2 border-[#4737C9] dark:border-[#99BF00]">
+                      <span className="px-2.5 py-0.5 rounded-lg bg-[#6C5CE7] dark:bg-[#CCFF00] text-[10px] font-black uppercase tracking-wider text-white dark:text-[#0B0B10] border border-[#4737C9] dark:border-[#99BF00]">
                         {book.subjectLabel}
                       </span>
                       <span className="text-[10px] text-[#E2E0F0] font-bold">{book.edition}</span>
                     </div>
 
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B] border-2 border-[#4737C9] dark:border-[#99BF00] flex items-center justify-center shrink-0">
+                      <div className="w-10 h-10 rounded-xl bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] border border-[#4737C9] dark:border-[#99BF00] flex items-center justify-center shrink-0">
                         <Icon className="w-5 h-5" />
                       </div>
                       <h3 className="text-base font-black text-white font-display line-clamp-1">
@@ -1422,7 +1422,7 @@ export const ConceptLibraryView: React.FC<ConceptLibraryViewProps> = ({
                       {book.description}
                     </p>
 
-                    <div className="pt-2 flex items-center justify-between text-[11px] text-[#5F5A88] dark:text-[#9494A3] border-t-2 border-[#C8BFEB] dark:border-[#2C2C38] tabular-nums">
+                    <div className="pt-2 flex items-center justify-between text-[11px] text-[#5F5A88] dark:text-[#9494A3] border-t-2 border-[#E4E2F2] dark:border-[#2A2A36] tabular-nums">
                       <span>{book.chapters.length} Interactive Chapters</span>
                       <Badge variant="outline" size="sm">
                         {book.difficulty}
@@ -1432,7 +1432,7 @@ export const ConceptLibraryView: React.FC<ConceptLibraryViewProps> = ({
                 </div>
 
                 {/* Card CTA */}
-                <div className="p-4 bg-[#F7F5FF] dark:bg-[#18181F] border-t-2 border-[#C8BFEB] dark:border-[#2C2C38]">
+                <div className="p-4 bg-[#F0F0F9] dark:bg-[#1B1B22] border-t-2 border-[#E4E2F2] dark:border-[#2A2A36]">
                   <Button
                     variant="primary"
                     size="sm"
@@ -1537,7 +1537,7 @@ export const ConceptLibraryView: React.FC<ConceptLibraryViewProps> = ({
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="p-4 rounded-2xl bg-slate-50 dark:bg-[#18181F] border border-slate-200 dark:border-slate-700 space-y-2">
+                <div className="p-4 rounded-2xl bg-slate-50 dark:bg-[#1B1B22] border border-slate-200 dark:border-slate-700 space-y-2">
                   <span className="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Formal Definition</span>
                   <div className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
                     <FormattedMathText text={selectedConcept.formalDefinition} />
@@ -1590,7 +1590,7 @@ export const ConceptLibraryView: React.FC<ConceptLibraryViewProps> = ({
               )}
 
               {selectedConcept.miniCheckQuestion && (
-                <div className="p-4 rounded-2xl bg-[#ECE8FF] dark:bg-[#18181F] border border-indigo-200 dark:border-indigo-800 space-y-3">
+                <div className="p-4 rounded-2xl bg-[#EDEDF8] dark:bg-[#1B1B22] border border-indigo-200 dark:border-indigo-800 space-y-3">
                   <div className="text-xs font-bold text-indigo-700 dark:text-indigo-300">Quick Mastery Check</div>
                   <div className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-100">
                     <FormattedMathText text={selectedConcept.miniCheckQuestion.prompt} />
@@ -1604,14 +1604,14 @@ export const ConceptLibraryView: React.FC<ConceptLibraryViewProps> = ({
                         <button
                           key={oIdx}
                           onClick={() => setSyllabusQuizAnswer(oIdx)}
-                          className={`w-full p-2.5 rounded-xl text-left text-xs border-2 cursor-pointer flex items-center justify-between ${
+                          className={`w-full p-2.5 rounded-xl text-left text-xs border cursor-pointer flex items-center justify-between ${
                             answered
                               ? isCorrect
                                 ? 'bg-emerald-50 dark:bg-[#0D2E23] border-emerald-500 font-bold text-emerald-900 dark:text-emerald-200'
                                 : isPicked
                                 ? 'bg-rose-50 dark:bg-[#361116] border-rose-500 font-bold text-rose-900 dark:text-rose-200'
-                                : 'bg-[#EAE5FC] dark:bg-[#18181F] border-[#C8BFEB] dark:border-[#2C2C38] text-[#5F5A88] dark:text-[#9494A3]'
-                              : 'bg-white dark:bg-[#111114] border-[#C8BFEB] dark:border-[#2C2C38] hover:bg-[#F3F0FF] dark:hover:bg-[#18181F]'
+                                : 'bg-[#ECECF6] dark:bg-[#1B1B22] border-[#E4E2F2] dark:border-[#2A2A36] text-[#5F5A88] dark:text-[#9494A3]'
+                              : 'bg-white dark:bg-[#141419] border-[#E4E2F2] dark:border-[#2A2A36] hover:bg-[#F5F5FB] dark:hover:bg-[#1B1B22]'
                           }`}
                         >
                           <FormattedMathText text={opt} />
@@ -1671,7 +1671,7 @@ export const ConceptLibraryView: React.FC<ConceptLibraryViewProps> = ({
                               setSelectedConcept(concept);
                               setSyllabusQuizAnswer(null);
                             }}
-                            className="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-[#18181F] hover:bg-indigo-50 dark:hover:bg-[#1E193A] border border-[#C8BFEB] dark:border-slate-700 text-left flex items-center justify-between gap-2 transition-colors cursor-pointer"
+                            className="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-[#1B1B22] hover:bg-indigo-50 dark:hover:bg-[#1E193A] border border-[#E4E2F2] dark:border-slate-700 text-left flex items-center justify-between gap-2 transition-colors cursor-pointer"
                           >
                             <div className="min-w-0">
                               <div className="text-xs font-bold text-slate-900 dark:text-slate-100 truncate">

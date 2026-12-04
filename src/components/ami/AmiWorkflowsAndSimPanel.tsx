@@ -152,7 +152,7 @@ export const AmiWorkflowsAndSimPanel: React.FC<AmiWorkflowsAndSimPanelProps> = (
       <div className="space-y-5">
         <form
           onSubmit={handlePlanWorkflow}
-          className="rounded-xl p-5 bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-3"
+          className="rounded-xl p-5 bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-3"
         >
           <h3 className="text-base font-black text-[#191536] dark:text-[#FFFFFF] flex items-center gap-2">
             <Workflow className="w-4 h-4 text-[#6C5CE7] dark:text-[#CCFF00]" />
@@ -176,27 +176,27 @@ export const AmiWorkflowsAndSimPanel: React.FC<AmiWorkflowsAndSimPanelProps> = (
                 value={goal}
                 onChange={(e) => setGoal(e.target.value)}
                 placeholder="Speak or type goal (e.g., Master linear algebra eigenvalues for Friday)..."
-                className="flex-1 min-h-[44px] px-3.5 py-2.5 rounded-lg bg-[#F7F5FF] dark:bg-[#18181D] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-xs font-bold text-[#191536] dark:text-[#FFFFFF] placeholder-[#5F5A88] dark:placeholder-[#9494A3] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
+                className="flex-1 min-h-[44px] px-3.5 py-2.5 rounded-lg bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-bold text-[#191536] dark:text-[#FFFFFF] placeholder-[#5F5A88] dark:placeholder-[#9494A3] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
               />
             </div>
             <button
               type="submit"
               disabled={!goal.trim() || isPlanning}
-              className="min-h-[44px] px-5 py-2.5 rounded-lg bg-[#6C5CE7] hover:bg-[#5B4BD6] dark:bg-[#CCFF00] dark:hover:bg-[#BCEE00] border-2 border-[#4737C9] dark:border-[#99BF00] text-white dark:text-[#09090B] text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer disabled:bg-[#ECE8FF] dark:disabled:bg-[#18181F] disabled:text-[#5F5A88] dark:disabled:text-[#9494A3] disabled:border-[#C8BFEB] dark:disabled:border-[#2C2C38] disabled:cursor-not-allowed transition-colors"
+              className="min-h-[44px] px-5 py-2.5 rounded-lg bg-[#6C5CE7] hover:bg-[#5B4BD6] dark:bg-[#CCFF00] dark:hover:bg-[#BCEE00] border border-[#4737C9] dark:border-[#99BF00] text-white dark:text-[#0B0B10] text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer disabled:bg-[#EDEDF8] dark:disabled:bg-[#1B1B22] disabled:text-[#5F5A88] dark:disabled:text-[#9494A3] disabled:border-[#E4E2F2] dark:disabled:border-[#2A2A36] disabled:cursor-not-allowed transition-colors"
             >
               {isPlanning ? <Loader2 className="w-4 h-4 animate-spin" /> : <Compass className="w-4 h-4" />}
               Build Plan
             </button>
           </div>
           {errorMsg && (
-            <div className="p-3 rounded-lg bg-[#FFE0E2] dark:bg-[#361116] border-2 border-[#E53935] text-xs font-bold text-[#9E1C24] dark:text-[#FCA5A5]">
+            <div className="p-3 rounded-lg bg-[#FFE0E2] dark:bg-[#361116] border border-[#E53935] text-xs font-bold text-[#9E1C24] dark:text-[#FCA5A5]">
               {errorMsg}
             </div>
           )}
         </form>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <div className="lg:col-span-4 rounded-xl p-4 bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-2.5">
+          <div className="lg:col-span-4 rounded-xl p-4 bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-2.5">
             <h4 className="text-xs font-black uppercase text-[#48436E] dark:text-[#B8B8C6]">
               Saved Plans ({workflows.length})
             </h4>
@@ -209,10 +209,10 @@ export const AmiWorkflowsAndSimPanel: React.FC<AmiWorkflowsAndSimPanelProps> = (
                 <div
                   key={wf.id}
                   onClick={() => setActiveWf(wf)}
-                  className={`p-3 rounded-lg border-2 cursor-pointer flex items-start justify-between gap-2 ${
+                  className={`p-3 rounded-lg border cursor-pointer flex items-start justify-between gap-2 ${
                     activeWf?.id === wf.id
                       ? 'bg-[#ECE7FF] dark:bg-[#1A1A22] border-[#6C5CE7] dark:border-[#CCFF00]'
-                      : 'bg-[#F3F0FF] dark:bg-[#18181D] border-[#C8BFEB] dark:border-[#2C2C38]'
+                      : 'bg-[#F5F5FB] dark:bg-[#1B1B22] border-[#E4E2F2] dark:border-[#2A2A36]'
                   }`}
                 >
                   <div>
@@ -240,7 +240,7 @@ export const AmiWorkflowsAndSimPanel: React.FC<AmiWorkflowsAndSimPanelProps> = (
             )}
           </div>
 
-          <div className="lg:col-span-8 rounded-xl p-5 bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-3">
+          <div className="lg:col-span-8 rounded-xl p-5 bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-3">
             {activeWf ? (
               <>
                 <div className="pb-2 border-b-2 border-[#E6E0FA] dark:border-[#27272A]">
@@ -251,15 +251,15 @@ export const AmiWorkflowsAndSimPanel: React.FC<AmiWorkflowsAndSimPanelProps> = (
                   {activeWf.steps.map((st, idx) => (
                     <div
                       key={st.id}
-                      className="p-3.5 rounded-xl bg-[#F3F0FF] dark:bg-[#18181D] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-2"
+                      className="p-3.5 rounded-xl bg-[#F5F5FB] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-2"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
-                          <span className="w-6 h-6 rounded-md bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B] text-xs font-black flex items-center justify-center">
+                          <span className="w-6 h-6 rounded-md bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] text-xs font-black flex items-center justify-center">
                             {idx + 1}
                           </span>
                           <span className="text-xs font-black text-[#191536] dark:text-[#FFFFFF]">{st.title}</span>
-                          <span className="px-2 py-0.5 rounded bg-[#FFFFFF] dark:bg-[#111114] border border-[#C8BFEB] dark:border-[#2C2C38] text-[10px] font-black uppercase text-[#48436E] dark:text-[#B8B8C6]">
+                          <span className="px-2 py-0.5 rounded bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] text-[10px] font-black uppercase text-[#48436E] dark:text-[#B8B8C6]">
                             {st.actionType}
                           </span>
                         </div>
@@ -272,7 +272,7 @@ export const AmiWorkflowsAndSimPanel: React.FC<AmiWorkflowsAndSimPanelProps> = (
                             type="button"
                             disabled={st.status === 'running'}
                             onClick={() => (st.requiresConfirm ? setConfirmStep(st) : void runWorkflowStep(st))}
-                            className="min-h-[36px] px-3 py-1.5 rounded-lg bg-[#6C5CE7] hover:bg-[#5B4BD6] dark:bg-[#CCFF00] dark:hover:bg-[#BCEE00] border-2 border-[#4737C9] dark:border-[#99BF00] text-white dark:text-[#09090B] text-[11px] font-black flex items-center gap-1 cursor-pointer disabled:bg-[#ECE8FF] dark:disabled:bg-[#18181F] disabled:text-[#5F5A88] dark:disabled:text-[#9494A3] disabled:border-[#C8BFEB] dark:disabled:border-[#2C2C38] disabled:cursor-not-allowed transition-colors"
+                            className="min-h-[36px] px-3 py-1.5 rounded-lg bg-[#6C5CE7] hover:bg-[#5B4BD6] dark:bg-[#CCFF00] dark:hover:bg-[#BCEE00] border border-[#4737C9] dark:border-[#99BF00] text-white dark:text-[#0B0B10] text-[11px] font-black flex items-center gap-1 cursor-pointer disabled:bg-[#EDEDF8] dark:disabled:bg-[#1B1B22] disabled:text-[#5F5A88] dark:disabled:text-[#9494A3] disabled:border-[#E4E2F2] dark:disabled:border-[#2A2A36] disabled:cursor-not-allowed transition-colors"
                           >
                             {st.status === 'running' ? (
                               <Loader2 className="w-3 h-3 animate-spin" />
@@ -295,7 +295,7 @@ export const AmiWorkflowsAndSimPanel: React.FC<AmiWorkflowsAndSimPanelProps> = (
                         </a>
                       )}
                       {st.output && (
-                        <div className="p-2.5 rounded-lg bg-[#FFFFFF] dark:bg-[#111114] border border-[#2FA87A] text-[11px] font-bold text-[#0E5E40] dark:text-[#6EE7B7]">
+                        <div className="p-2.5 rounded-lg bg-[#FFFFFF] dark:bg-[#141419] border border-[#2FA87A] text-[11px] font-bold text-[#0E5E40] dark:text-[#6EE7B7]">
                           {st.output}
                         </div>
                       )}
@@ -313,8 +313,8 @@ export const AmiWorkflowsAndSimPanel: React.FC<AmiWorkflowsAndSimPanelProps> = (
 
         {/* Step Confirmation Dialog */}
         {confirmStep && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#09090B]">
-            <div className="max-w-md w-full rounded-xl p-5 bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#6C5CE7] dark:border-[#CCFF00] space-y-4">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0B0B10]">
+            <div className="max-w-md w-full rounded-xl p-5 bg-[#FFFFFF] dark:bg-[#141419] border border-[#6C5CE7] dark:border-[#CCFF00] space-y-4">
               <div className="flex items-center gap-2 text-sm font-black text-[#191536] dark:text-[#FFFFFF]">
                 <AlertTriangle className="w-5 h-5 text-[#D97706]" />
                 Confirm Workflow Step
@@ -322,14 +322,14 @@ export const AmiWorkflowsAndSimPanel: React.FC<AmiWorkflowsAndSimPanelProps> = (
               <p className="text-xs font-bold text-[#48436E] dark:text-[#B8B8C6]">
                 Execute <strong>{confirmStep.title}</strong> ({confirmStep.actionType})?
               </p>
-              <p className="text-xs font-medium text-[#191536] dark:text-[#F4F4F5] p-3 rounded-lg bg-[#F3F0FF] dark:bg-[#18181D] border border-[#C8BFEB] dark:border-[#2C2C38]">
+              <p className="text-xs font-medium text-[#191536] dark:text-[#F4F4F5] p-3 rounded-lg bg-[#F5F5FB] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36]">
                 {confirmStep.instruction}
               </p>
               <div className="flex justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setConfirmStep(null)}
-                  className="px-4 py-2 rounded-lg bg-[#F3F0FF] dark:bg-[#18181D] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-xs font-black text-[#191536] dark:text-[#FFFFFF] cursor-pointer"
+                  className="px-4 py-2 rounded-lg bg-[#F5F5FB] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-black text-[#191536] dark:text-[#FFFFFF] cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -340,7 +340,7 @@ export const AmiWorkflowsAndSimPanel: React.FC<AmiWorkflowsAndSimPanelProps> = (
                     setConfirmStep(null);
                     void runWorkflowStep(step);
                   }}
-                  className="px-4 py-2 rounded-lg bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B] text-xs font-black cursor-pointer"
+                  className="px-4 py-2 rounded-lg bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] text-xs font-black cursor-pointer"
                 >
                   Proceed
                 </button>
@@ -357,7 +357,7 @@ export const AmiWorkflowsAndSimPanel: React.FC<AmiWorkflowsAndSimPanelProps> = (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
       <form
         onSubmit={handleRunSimulation}
-        className="lg:col-span-5 rounded-xl p-5 bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-4"
+        className="lg:col-span-5 rounded-xl p-5 bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-4"
       >
         <div>
           <h3 className="text-base font-black text-[#191536] dark:text-[#FFFFFF] flex items-center gap-2">
@@ -389,7 +389,7 @@ export const AmiWorkflowsAndSimPanel: React.FC<AmiWorkflowsAndSimPanelProps> = (
             value={scenario}
             onChange={(e) => setScenario(e.target.value)}
             placeholder="Speak or describe the decision/scenario (e.g., Balancing Olympiad prep + AP CS while working 10 hrs/wk)..."
-            className="w-full px-3 py-2.5 rounded-lg bg-[#F3F0FF] dark:bg-[#18181D] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-xs font-bold text-[#191536] dark:text-[#FFFFFF] placeholder-[#6B6496] dark:placeholder-[#71717A]"
+            className="w-full px-3 py-2.5 rounded-lg bg-[#F5F5FB] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-bold text-[#191536] dark:text-[#FFFFFF] placeholder-[#6B6496] dark:placeholder-[#71717A]"
           />
         </div>
 
@@ -401,7 +401,7 @@ export const AmiWorkflowsAndSimPanel: React.FC<AmiWorkflowsAndSimPanelProps> = (
             <select
               value={domain}
               onChange={(e) => setDomain(e.target.value as AmiScenarioDomain)}
-              className="w-full px-2.5 py-2 rounded-lg bg-[#F3F0FF] dark:bg-[#18181D] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-xs font-bold text-[#191536] dark:text-[#FFFFFF]"
+              className="w-full px-2.5 py-2 rounded-lg bg-[#F5F5FB] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-bold text-[#191536] dark:text-[#FFFFFF]"
             >
               <option value="academic">Academic</option>
               <option value="career">Career</option>
@@ -416,7 +416,7 @@ export const AmiWorkflowsAndSimPanel: React.FC<AmiWorkflowsAndSimPanelProps> = (
             <select
               value={horizon}
               onChange={(e) => setHorizon(e.target.value)}
-              className="w-full px-2.5 py-2 rounded-lg bg-[#F3F0FF] dark:bg-[#18181D] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-xs font-bold text-[#191536] dark:text-[#FFFFFF]"
+              className="w-full px-2.5 py-2 rounded-lg bg-[#F5F5FB] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-bold text-[#191536] dark:text-[#FFFFFF]"
             >
               <option value="1 month">1 Month</option>
               <option value="3 months">3 Months</option>
@@ -448,7 +448,7 @@ export const AmiWorkflowsAndSimPanel: React.FC<AmiWorkflowsAndSimPanelProps> = (
                   setVariables((prev) => prev.map((x, i) => (i === idx ? { ...x, name: e.target.value } : x)))
                 }
                 placeholder="Variable name"
-                className="px-2.5 py-1.5 rounded-lg bg-[#F3F0FF] dark:bg-[#18181D] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-xs font-bold text-[#191536] dark:text-[#FFFFFF]"
+                className="px-2.5 py-1.5 rounded-lg bg-[#F5F5FB] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-bold text-[#191536] dark:text-[#FFFFFF]"
               />
               <input
                 type="text"
@@ -457,7 +457,7 @@ export const AmiWorkflowsAndSimPanel: React.FC<AmiWorkflowsAndSimPanelProps> = (
                   setVariables((prev) => prev.map((x, i) => (i === idx ? { ...x, value: e.target.value } : x)))
                 }
                 placeholder="Value"
-                className="px-2.5 py-1.5 rounded-lg bg-[#F3F0FF] dark:bg-[#18181D] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-xs font-bold text-[#191536] dark:text-[#FFFFFF]"
+                className="px-2.5 py-1.5 rounded-lg bg-[#F5F5FB] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-bold text-[#191536] dark:text-[#FFFFFF]"
               />
             </div>
           ))}
@@ -468,26 +468,26 @@ export const AmiWorkflowsAndSimPanel: React.FC<AmiWorkflowsAndSimPanelProps> = (
           value={contextText}
           onChange={(e) => setContextText(e.target.value)}
           placeholder="Optional constraints or baseline metrics..."
-          className="w-full px-3 py-2 rounded-lg bg-[#F3F0FF] dark:bg-[#18181D] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-xs font-bold text-[#191536] dark:text-[#FFFFFF] placeholder-[#6B6496] dark:placeholder-[#71717A]"
+          className="w-full px-3 py-2 rounded-lg bg-[#F5F5FB] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-bold text-[#191536] dark:text-[#FFFFFF] placeholder-[#6B6496] dark:placeholder-[#71717A]"
         />
 
         <button
           type="submit"
           disabled={!scenario.trim() || isSimulating}
-          className="w-full min-h-[44px] py-2.5 rounded-lg bg-[#6C5CE7] hover:bg-[#5B4BD6] dark:bg-[#CCFF00] dark:hover:bg-[#BCEE00] border-2 border-[#4737C9] dark:border-[#99BF00] text-white dark:text-[#09090B] text-xs font-black flex items-center justify-center gap-2 cursor-pointer disabled:bg-[#ECE8FF] dark:disabled:bg-[#18181F] disabled:text-[#5F5A88] dark:disabled:text-[#9494A3] disabled:border-[#C8BFEB] dark:disabled:border-[#2C2C38] disabled:cursor-not-allowed transition-colors"
+          className="w-full min-h-[44px] py-2.5 rounded-lg bg-[#6C5CE7] hover:bg-[#5B4BD6] dark:bg-[#CCFF00] dark:hover:bg-[#BCEE00] border border-[#4737C9] dark:border-[#99BF00] text-white dark:text-[#0B0B10] text-xs font-black flex items-center justify-center gap-2 cursor-pointer disabled:bg-[#EDEDF8] dark:disabled:bg-[#1B1B22] disabled:text-[#5F5A88] dark:disabled:text-[#9494A3] disabled:border-[#E4E2F2] dark:disabled:border-[#2A2A36] disabled:cursor-not-allowed transition-colors"
         >
           {isSimulating ? <Loader2 className="w-4 h-4 animate-spin" /> : <TrendingUp className="w-4 h-4" />}
           Run Trajectory Simulation
         </button>
 
         {errorMsg && (
-          <div className="p-3 rounded-lg bg-[#FFE0E2] dark:bg-[#361116] border-2 border-[#E53935] text-xs font-bold text-[#9E1C24] dark:text-[#FCA5A5]">
+          <div className="p-3 rounded-lg bg-[#FFE0E2] dark:bg-[#361116] border border-[#E53935] text-xs font-bold text-[#9E1C24] dark:text-[#FCA5A5]">
             {errorMsg}
           </div>
         )}
       </form>
 
-      <div className="lg:col-span-7 rounded-xl p-5 bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-4">
+      <div className="lg:col-span-7 rounded-xl p-5 bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-4">
         {simResult ? (
           <>
             <div className="pb-3 border-b-2 border-[#E6E0FA] dark:border-[#27272A]">
@@ -504,11 +504,11 @@ export const AmiWorkflowsAndSimPanel: React.FC<AmiWorkflowsAndSimPanelProps> = (
               {simResult.scenarios.map((sc, i) => (
                 <div
                   key={i}
-                  className="p-3.5 rounded-xl bg-[#F7F5FF] dark:bg-[#18181D] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-2"
+                  className="p-3.5 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-2"
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-black text-[#191536] dark:text-[#FFFFFF]">{sc.name}</span>
-                    <span className="px-2 py-0.5 rounded bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B] text-[10px] font-black tabular-nums">
+                    <span className="px-2 py-0.5 rounded bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] text-[10px] font-black tabular-nums">
                       {sc.probabilityPct}% Probability
                     </span>
                   </div>
@@ -520,7 +520,7 @@ export const AmiWorkflowsAndSimPanel: React.FC<AmiWorkflowsAndSimPanelProps> = (
                           <span>Phase {qIdx + 1}</span>
                           <span>{pt}%</span>
                         </div>
-                        <div className="h-2.5 rounded bg-[#FFFFFF] dark:bg-[#111114] border border-[#C8BFEB] dark:border-[#2C2C38] overflow-hidden">
+                        <div className="h-2.5 rounded bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] overflow-hidden">
                           <div className="h-full bg-[#6C5CE7] dark:bg-[#CCFF00]" style={{ width: `${pt}%` }} />
                         </div>
                       </div>
@@ -531,7 +531,7 @@ export const AmiWorkflowsAndSimPanel: React.FC<AmiWorkflowsAndSimPanelProps> = (
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <div className="p-3.5 rounded-xl bg-[#FFE0E2] dark:bg-[#361116] border-2 border-[#E53935] space-y-1.5">
+              <div className="p-3.5 rounded-xl bg-[#FFE0E2] dark:bg-[#361116] border border-[#E53935] space-y-1.5">
                 <div className="text-[11px] font-black uppercase text-[#9E1C24] dark:text-[#FCA5A5]">Key Risks</div>
                 <ul className="space-y-1 text-xs font-semibold text-[#191536] dark:text-[#FFFFFF]">
                   {simResult.risks.map((r, i) => (
@@ -539,7 +539,7 @@ export const AmiWorkflowsAndSimPanel: React.FC<AmiWorkflowsAndSimPanelProps> = (
                   ))}
                 </ul>
               </div>
-              <div className="p-3.5 rounded-xl bg-[#D9F7EA] dark:bg-[#113325] border-2 border-[#2FA87A] space-y-1.5">
+              <div className="p-3.5 rounded-xl bg-[#D9F7EA] dark:bg-[#113325] border border-[#2FA87A] space-y-1.5">
                 <div className="text-[11px] font-black uppercase text-[#0E5E40] dark:text-[#6EE7B7]">Recommended Actions</div>
                 <ul className="space-y-1 text-xs font-semibold text-[#191536] dark:text-[#FFFFFF]">
                   {simResult.recommendedActions.map((a, i) => (

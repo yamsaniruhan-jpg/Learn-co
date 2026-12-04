@@ -235,10 +235,10 @@ export const CodingAndGraphsTab: React.FC<CodingAndGraphsTabProps> = ({
         <button
           type="button"
           onClick={() => setStudioMode('coding')}
-          className={`min-h-[44px] px-4 py-2 rounded-xl border-2 text-xs font-black flex items-center gap-2 cursor-pointer ${
+          className={`min-h-[44px] px-4 py-2 rounded-xl border text-xs font-black flex items-center gap-2 cursor-pointer ${
             studioMode === 'coding'
-              ? 'bg-[#6C5CE7] text-white border-[#4737C9] dark:bg-[#CCFF00] dark:text-[#09090B] dark:border-[#99BF00]'
-              : 'bg-[#FFFFFF] dark:bg-[#111114] text-[#48436E] dark:text-[#B8B8C6] border-[#C8BFEB] dark:border-[#2C2C38]'
+              ? 'bg-[#6C5CE7] text-white border-[#4737C9] dark:bg-[#CCFF00] dark:text-[#0B0B10] dark:border-[#99BF00]'
+              : 'bg-[#FFFFFF] dark:bg-[#141419] text-[#48436E] dark:text-[#B8B8C6] border-[#E4E2F2] dark:border-[#2A2A36]'
           }`}
         >
           <Code2 className="w-4 h-4" />
@@ -250,10 +250,10 @@ export const CodingAndGraphsTab: React.FC<CodingAndGraphsTabProps> = ({
             setStudioMode('graphs');
             void claimGraphBadge();
           }}
-          className={`min-h-[44px] px-4 py-2 rounded-xl border-2 text-xs font-black flex items-center gap-2 cursor-pointer ${
+          className={`min-h-[44px] px-4 py-2 rounded-xl border text-xs font-black flex items-center gap-2 cursor-pointer ${
             studioMode === 'graphs'
-              ? 'bg-[#6C5CE7] text-white border-[#4737C9] dark:bg-[#CCFF00] dark:text-[#09090B] dark:border-[#99BF00]'
-              : 'bg-[#FFFFFF] dark:bg-[#111114] text-[#48436E] dark:text-[#B8B8C6] border-[#C8BFEB] dark:border-[#2C2C38]'
+              ? 'bg-[#6C5CE7] text-white border-[#4737C9] dark:bg-[#CCFF00] dark:text-[#0B0B10] dark:border-[#99BF00]'
+              : 'bg-[#FFFFFF] dark:bg-[#141419] text-[#48436E] dark:text-[#B8B8C6] border-[#E4E2F2] dark:border-[#2A2A36]'
           }`}
         >
           <LineChart className="w-4 h-4" />
@@ -265,7 +265,7 @@ export const CodingAndGraphsTab: React.FC<CodingAndGraphsTabProps> = ({
       {studioMode === 'coding' && (
         <div className="space-y-6">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div className="lg:col-span-7 p-5 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-3">
+            <div className="lg:col-span-7 p-5 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-3">
               {/* Language Switcher */}
               <div className="flex flex-wrap gap-1.5">
                 {(Object.keys(CODING_LANGUAGES) as CodingLanguageSpec['id'][]).map((l) => (
@@ -273,10 +273,10 @@ export const CodingAndGraphsTab: React.FC<CodingAndGraphsTabProps> = ({
                     key={l}
                     type="button"
                     onClick={() => switchLanguage(l)}
-                    className={`min-h-[38px] px-3 py-1 rounded-lg border-2 text-xs font-black cursor-pointer ${
+                    className={`min-h-[38px] px-3 py-1 rounded-lg border text-xs font-black cursor-pointer ${
                       lang === l
-                        ? 'bg-[#6C5CE7] text-white border-[#4737C9] dark:bg-[#CCFF00] dark:text-[#09090B]'
-                        : 'bg-[#F7F5FF] dark:bg-[#18181F] text-[#48436E] dark:text-[#B8B8C6] border-[#C8BFEB] dark:border-[#2C2C38]'
+                        ? 'bg-[#6C5CE7] text-white border-[#4737C9] dark:bg-[#CCFF00] dark:text-[#0B0B10]'
+                        : 'bg-[#F0F0F9] dark:bg-[#1B1B22] text-[#48436E] dark:text-[#B8B8C6] border-[#E4E2F2] dark:border-[#2A2A36]'
                     }`}
                   >
                     {l}
@@ -291,13 +291,13 @@ export const CodingAndGraphsTab: React.FC<CodingAndGraphsTabProps> = ({
                   value={aiPrompt}
                   onChange={(e) => setAiPrompt(e.target.value)}
                   placeholder={`Ask AI to write ${lang} code (or pick a prompt below)...`}
-                  className="flex-1 min-h-[42px] px-3 py-2 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-xs font-bold"
+                  className="flex-1 min-h-[42px] px-3 py-2 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-bold"
                 />
                 <button
                   type="button"
                   disabled={codingBusy || !aiPrompt.trim()}
                   onClick={() => void handleAiGenerate()}
-                  className="min-h-[42px] px-3.5 py-2 rounded-xl bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B] text-xs font-black cursor-pointer flex items-center gap-1.5"
+                  className="min-h-[42px] px-3.5 py-2 rounded-xl bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] text-xs font-black cursor-pointer flex items-center gap-1.5"
                 >
                   <Sparkles className="w-3.5 h-3.5" />
                   Generate
@@ -310,7 +310,7 @@ export const CodingAndGraphsTab: React.FC<CodingAndGraphsTabProps> = ({
                     key={p}
                     type="button"
                     onClick={() => setAiPrompt(p)}
-                    className="px-2.5 py-1 rounded-md bg-[#F7F5FF] dark:bg-[#18181F] border border-[#C8BFEB] dark:border-[#2C2C38] text-[10px] font-bold text-[#48436E] dark:text-[#B8B8C6] cursor-pointer"
+                    className="px-2.5 py-1 rounded-md bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-[10px] font-bold text-[#48436E] dark:text-[#B8B8C6] cursor-pointer"
                   >
                     {p}
                   </button>
@@ -322,7 +322,7 @@ export const CodingAndGraphsTab: React.FC<CodingAndGraphsTabProps> = ({
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
                 spellCheck={false}
-                className="w-full p-3.5 rounded-xl bg-[#09090B] text-[#F4F4F6] border-2 border-[#2C2C38] font-mono text-xs leading-relaxed"
+                className="w-full p-3.5 rounded-xl bg-[#0B0B10] text-[#F4F4F6] border border-[#2A2A36] font-mono text-xs leading-relaxed"
               />
 
               {lang !== 'HTML' && lang !== 'CSS' && (
@@ -331,7 +331,7 @@ export const CodingAndGraphsTab: React.FC<CodingAndGraphsTabProps> = ({
                   value={stdin}
                   onChange={(e) => setStdin(e.target.value)}
                   placeholder="Optional STDIN..."
-                  className="w-full min-h-[40px] px-3 py-1.5 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] font-mono text-xs"
+                  className="w-full min-h-[40px] px-3 py-1.5 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] font-mono text-xs"
                 />
               )}
 
@@ -349,7 +349,7 @@ export const CodingAndGraphsTab: React.FC<CodingAndGraphsTabProps> = ({
                   type="button"
                   disabled={codingBusy}
                   onClick={() => void handleAiDebug()}
-                  className="min-h-[44px] px-4 py-2 rounded-xl bg-[#FFF0C7] dark:bg-[#2F2107] border-2 border-[#D97706] text-[#78350F] dark:text-[#FCD34D] text-xs font-black cursor-pointer flex items-center gap-1.5"
+                  className="min-h-[44px] px-4 py-2 rounded-xl bg-[#FFF0C7] dark:bg-[#2F2107] border border-[#D97706] text-[#78350F] dark:text-[#FCD34D] text-xs font-black cursor-pointer flex items-center gap-1.5"
                 >
                   <Bug className="w-4 h-4" />
                   AI Debug &amp; Fix
@@ -357,7 +357,7 @@ export const CodingAndGraphsTab: React.FC<CodingAndGraphsTabProps> = ({
                 <button
                   type="button"
                   onClick={handleDownloadCode}
-                  className="min-h-[44px] px-4 py-2 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-xs font-black cursor-pointer flex items-center gap-1.5"
+                  className="min-h-[44px] px-4 py-2 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-black cursor-pointer flex items-center gap-1.5"
                 >
                   <Download className="w-4 h-4" />
                   Download
@@ -366,7 +366,7 @@ export const CodingAndGraphsTab: React.FC<CodingAndGraphsTabProps> = ({
             </div>
 
             {/* Output / Sandboxed Preview */}
-            <div className="lg:col-span-5 p-5 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-3">
+            <div className="lg:col-span-5 p-5 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-3">
               <h4 className="text-sm font-black text-[#191536] dark:text-[#FFFFFF]">
                 {lang === 'HTML' || lang === 'CSS' ? 'Sandboxed Live Browser Preview' : 'Execution Console (AI-simulated where labelled)'}
               </h4>
@@ -376,15 +376,15 @@ export const CodingAndGraphsTab: React.FC<CodingAndGraphsTabProps> = ({
                   title="Live HTML CSS Preview"
                   sandbox="allow-scripts"
                   srcDoc={htmlPreviewDoc}
-                  className="w-full h-[360px] rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-white"
+                  className="w-full h-[360px] rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36] bg-white"
                 />
               ) : (
                 <div className="space-y-3">
-                  <pre className="p-4 rounded-xl bg-[#09090B] text-[#CCFF00] border-2 border-[#2C2C38] font-mono text-xs min-h-[220px] whitespace-pre-wrap overflow-auto">
+                  <pre className="p-4 rounded-xl bg-[#0B0B10] text-[#CCFF00] border border-[#2A2A36] font-mono text-xs min-h-[220px] whitespace-pre-wrap overflow-auto">
                     {stdout || 'Run code to see output. Server-side execution may be unavailable while the isolated runtime is being deployed.'}
                   </pre>
                   {stderr && (
-                    <pre className="p-3 rounded-xl bg-[#361116] text-[#FCA5A5] border-2 border-[#E53935] font-mono text-xs whitespace-pre-wrap overflow-auto">
+                    <pre className="p-3 rounded-xl bg-[#361116] text-[#FCA5A5] border border-[#E53935] font-mono text-xs whitespace-pre-wrap overflow-auto">
                       {stderr}
                     </pre>
                   )}
@@ -394,7 +394,7 @@ export const CodingAndGraphsTab: React.FC<CodingAndGraphsTabProps> = ({
           </div>
 
           {/* Interactive Coding Courses */}
-          <div className="p-5 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-4">
+          <div className="p-5 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h4 className="text-sm font-black text-[#191536] dark:text-[#FFFFFF] flex items-center gap-2">
                 <BookOpen className="w-4 h-4 text-[#6C5CE7] dark:text-[#CCFF00]" />
@@ -406,10 +406,10 @@ export const CodingAndGraphsTab: React.FC<CodingAndGraphsTabProps> = ({
                     key={track.id}
                     type="button"
                     onClick={() => setSelectedTrackId(track.id)}
-                    className={`min-h-[38px] px-3 py-1 rounded-lg border-2 text-xs font-black cursor-pointer ${
+                    className={`min-h-[38px] px-3 py-1 rounded-lg border text-xs font-black cursor-pointer ${
                       selectedTrackId === track.id
-                        ? 'bg-[#6C5CE7] text-white border-[#4737C9] dark:bg-[#CCFF00] dark:text-[#09090B]'
-                        : 'bg-[#F7F5FF] dark:bg-[#18181F] border-[#C8BFEB] dark:border-[#2C2C38]'
+                        ? 'bg-[#6C5CE7] text-white border-[#4737C9] dark:bg-[#CCFF00] dark:text-[#0B0B10]'
+                        : 'bg-[#F0F0F9] dark:bg-[#1B1B22] border-[#E4E2F2] dark:border-[#2A2A36]'
                     }`}
                   >
                     {track.name}
@@ -425,10 +425,10 @@ export const CodingAndGraphsTab: React.FC<CodingAndGraphsTabProps> = ({
                 return (
                   <div
                     key={lesson.id}
-                    className={`p-4 rounded-xl border-2 space-y-3 ${
+                    className={`p-4 rounded-xl border space-y-3 ${
                       done
                         ? 'bg-[#DDF7ED] dark:bg-[#113325] border-[#2FA87A]'
-                        : 'bg-[#F7F5FF] dark:bg-[#18181F] border-[#C8BFEB] dark:border-[#2C2C38]'
+                        : 'bg-[#F0F0F9] dark:bg-[#1B1B22] border-[#E4E2F2] dark:border-[#2A2A36]'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
@@ -442,12 +442,12 @@ export const CodingAndGraphsTab: React.FC<CodingAndGraphsTabProps> = ({
                         setLang(activeTrack.name as CodingLanguageSpec['id']);
                         setCode(lesson.starterCode);
                       }}
-                      className="w-full min-h-[36px] px-3 py-1 rounded-lg bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-xs font-black cursor-pointer"
+                      className="w-full min-h-[36px] px-3 py-1 rounded-lg bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-black cursor-pointer"
                     >
                       Load Starter Code in Studio
                     </button>
 
-                    <div className="pt-2 border-t border-[#C8BFEB] dark:border-[#2C2C38] space-y-1.5">
+                    <div className="pt-2 border-t border-[#E4E2F2] dark:border-[#2A2A36] space-y-1.5">
                       <div className="text-[11px] font-black">{lesson.checkpointQuestion}</div>
                       {lesson.checkpointOptions.map((opt, oi) => (
                         <button
@@ -456,8 +456,8 @@ export const CodingAndGraphsTab: React.FC<CodingAndGraphsTabProps> = ({
                           onClick={() => setCheckpointPick((prev) => ({ ...prev, [lesson.id]: oi }))}
                           className={`w-full px-2.5 py-1.5 rounded border text-left text-[11px] font-bold cursor-pointer ${
                             pick === oi
-                              ? 'bg-[#6C5CE7] text-white border-[#4737C9] dark:bg-[#CCFF00] dark:text-[#09090B]'
-                              : 'bg-[#FFFFFF] dark:bg-[#111114] border-[#C8BFEB] dark:border-[#2C2C38]'
+                              ? 'bg-[#6C5CE7] text-white border-[#4737C9] dark:bg-[#CCFF00] dark:text-[#0B0B10]'
+                              : 'bg-[#FFFFFF] dark:bg-[#141419] border-[#E4E2F2] dark:border-[#2A2A36]'
                           }`}
                         >
                           {opt}
@@ -485,7 +485,7 @@ export const CodingAndGraphsTab: React.FC<CodingAndGraphsTabProps> = ({
 
       {/* INTERACTIVE GRAPHS STUDIO */}
       {studioMode === 'graphs' && (
-        <div className="p-5 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-5">
+        <div className="p-5 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 className="text-sm font-black text-[#191536] dark:text-[#FFFFFF]">
@@ -506,10 +506,10 @@ export const CodingAndGraphsTab: React.FC<CodingAndGraphsTabProps> = ({
                   key={p.id}
                   type="button"
                   onClick={() => setPreset(p.id)}
-                  className={`min-h-[38px] px-3 py-1 rounded-lg border-2 text-xs font-black cursor-pointer ${
+                  className={`min-h-[38px] px-3 py-1 rounded-lg border text-xs font-black cursor-pointer ${
                     preset === p.id
-                      ? 'bg-[#6C5CE7] text-white border-[#4737C9] dark:bg-[#CCFF00] dark:text-[#09090B]'
-                      : 'bg-[#F7F5FF] dark:bg-[#18181F] border-[#C8BFEB] dark:border-[#2C2C38]'
+                      ? 'bg-[#6C5CE7] text-white border-[#4737C9] dark:bg-[#CCFF00] dark:text-[#0B0B10]'
+                      : 'bg-[#F0F0F9] dark:bg-[#1B1B22] border-[#E4E2F2] dark:border-[#2A2A36]'
                   }`}
                 >
                   {p.label}
@@ -519,7 +519,7 @@ export const CodingAndGraphsTab: React.FC<CodingAndGraphsTabProps> = ({
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
-            <div className="lg:col-span-8 rounded-xl bg-[#09090B] border-2 border-[#2C2C38] p-3">
+            <div className="lg:col-span-8 rounded-xl bg-[#0B0B10] border border-[#2A2A36] p-3">
               <svg viewBox="0 0 560 300" className="w-full h-auto block">
                 <line x1="0" y1="150" x2="560" y2="150" stroke="#3A3A4A" strokeWidth="1.5" />
                 <line x1="280" y1="0" x2="280" y2="300" stroke="#3A3A4A" strokeWidth="1.5" />
@@ -609,7 +609,7 @@ export const CodingAndGraphsTab: React.FC<CodingAndGraphsTabProps> = ({
                     />
                   </label>
 
-                  <div className="p-3.5 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] font-mono tabular-nums space-y-1.5">
+                  <div className="p-3.5 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] font-mono tabular-nums space-y-1.5">
                     <div>f({probeX.toFixed(1)}) = {graphData.fx.toFixed(3)}</div>
                     <div className="text-[#F25F5C]">Tangent Slope f′(x₀) = {graphData.dfx.toFixed(3)}</div>
                     <div className="text-[#00B8A9]">Integral ∫₀^x₀ f(t)dt ≈ {graphData.integral.toFixed(3)}</div>

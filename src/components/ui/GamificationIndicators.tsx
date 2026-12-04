@@ -17,7 +17,7 @@ export const XPIndicator: React.FC<{ xp: number; showIcon?: boolean; className?:
 
   return (
     <div
-      className={`inline-flex items-center rounded-lg bg-[#FFB84D] border-2 border-[#D4830D] text-[#191536] font-black tabular-nums shadow-[0_2px_0_#D4830D] select-none whitespace-nowrap ${sizeStyles[size]} ${className}`}
+      className={`inline-flex items-center rounded-lg bg-[#FFB84D] border border-[#D4830D] text-[#191536] font-black tabular-nums elev-1 select-none whitespace-nowrap ${sizeStyles[size]} ${className}`}
     >
       {showIcon && <Zap className="w-3.5 h-3.5 fill-[#191536] text-[#191536] shrink-0" />}
       <span>{xp.toLocaleString()} XP</span>
@@ -60,7 +60,7 @@ export const StreakIndicator: React.FC<{
         type="button"
         onClick={handleClick}
         title="Click to view daily streak details & rules"
-        className={`inline-flex items-center rounded-lg bg-[#FFFFFF] dark:bg-[#18181F] border-2 border-[#FFB84D] text-[#191536] dark:text-[#FFFFFF] font-black tabular-nums shadow-[0_2px_0_#D4830D] select-none whitespace-nowrap transition-transform hover:-translate-y-0.5 active:translate-y-0.5 cursor-pointer ${sizeStyles[size]} ${className}`}
+        className={`inline-flex items-center rounded-lg bg-[#FFFFFF] dark:bg-[#1B1B22] border border-[#FFB84D] text-[#191536] dark:text-[#FFFFFF] font-black tabular-nums elev-1 select-none whitespace-nowrap transition-transform hover:-translate-y-0.5 active:translate-y-0.5 cursor-pointer ${sizeStyles[size]} ${className}`}
       >
         <Flame className="w-3.5 h-3.5 fill-[#FF9F43] text-[#FF9F43] shrink-0" />
         <span>{streak}d Streak</span>
@@ -92,7 +92,7 @@ export const MasteryIndicator: React.FC<{ score: number; className?: string; sho
 
   return (
     <div
-      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-extrabold tabular-nums border-2 whitespace-nowrap ${color} ${className}`}
+      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-extrabold tabular-nums border whitespace-nowrap ${color} ${className}`}
     >
       <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
       <span>{score}%</span>
@@ -117,7 +117,7 @@ export const DifficultyBadge: React.FC<{ difficulty: DifficultyLevel; className?
 
   return (
     <span
-      className={`inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-black border-2 ${item.bg} ${className}`}
+      className={`inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-black border ${item.bg} ${className}`}
     >
       {item.label}
     </span>

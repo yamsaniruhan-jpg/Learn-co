@@ -36,17 +36,17 @@ export const Dialog: React.FC<DialogProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
-      {/* 100% Solid Opaque Backdrop (Zero translucency, zero blur) */}
+      {/* Translucent backdrop for depth (no blur) */}
       <div
-        className="fixed inset-0 bg-[#16132A] dark:bg-[#050507]"
+        className="fixed inset-0 bg-[#16132A]/70 dark:bg-[#050507]/80"
         onClick={onClose}
         aria-hidden="true"
       />
 
-      {/* Modal Container: Bold Solid Opaque Surface */}
+      {/* Modal Container */}
       <div
         ref={dialogRef}
-        className={`relative w-full ${maxWidthStyles[maxWidth]} bg-[#FFFFFF] dark:bg-[#111114] rounded-2xl border-2 border-[#2D2A4A] dark:border-[#3A3A4A] shadow-[0_8px_0_#0B0914] dark:shadow-[0_8px_0_#000000] overflow-hidden z-10 my-8`}
+        className={`relative w-full ${maxWidthStyles[maxWidth]} bg-[#FFFFFF] dark:bg-[#141419] rounded-2xl border border-[#D9D5F0] dark:border-[#3A3A4A] elev-3 overflow-hidden z-10 my-8`}
         role="dialog"
         aria-modal="true"
         aria-labelledby={title ? titleId : undefined}
@@ -56,7 +56,7 @@ export const Dialog: React.FC<DialogProps> = ({
       >
         {/* Header */}
         {(title || description) && (
-          <div className="flex items-start justify-between p-6 pb-4 border-b-2 border-[#EAE5FC] dark:border-[#24242E]">
+          <div className="flex items-start justify-between p-6 pb-4 border-b border-[#ECECF6] dark:border-[#23232D]">
             <div>
               {title && (
                 <h3
@@ -74,7 +74,7 @@ export const Dialog: React.FC<DialogProps> = ({
             </div>
             <button
               onClick={onClose}
-              className="p-2 rounded-xl border-2 border-transparent hover:border-[#C8BFEB] dark:hover:border-[#3A3A4A] text-[#48436E] hover:text-[#191536] dark:text-[#B8B8C6] dark:hover:text-[#FFFFFF] hover:bg-[#EAE5FC] dark:hover:bg-[#18181F] transition-colors cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center"
+              className="p-2 rounded-xl border border-transparent hover:border-[#E4E2F2] dark:hover:border-[#3A3A4A] text-[#48436E] hover:text-[#191536] dark:text-[#B8B8C6] dark:hover:text-[#FFFFFF] hover:bg-[#ECECF6] dark:hover:bg-[#1B1B22] transition-colors cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center"
               aria-label="Close dialog"
             >
               <X className="w-5 h-5" />

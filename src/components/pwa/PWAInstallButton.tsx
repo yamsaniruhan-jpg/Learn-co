@@ -108,8 +108,8 @@ export const PWAInstallButton: React.FC<{
         className={
           className ||
           (compact
-            ? 'w-full flex items-center justify-center gap-1.5 px-2.5 py-1.5 min-h-[36px] rounded-lg border-2 border-[#4737C9] dark:border-[#99BF00] bg-[#6C5CE7] hover:bg-[#5645D4] dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] text-white dark:text-[#09090B] text-[11px] font-black transition-colors cursor-pointer whitespace-nowrap'
-            : 'flex items-center justify-center gap-1.5 px-3.5 py-1.5 min-h-[36px] rounded-lg border-2 border-[#4737C9] dark:border-[#99BF00] bg-[#6C5CE7] hover:bg-[#5645D4] dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] text-white dark:text-[#09090B] text-xs font-black shadow-[0_2px_0_#4737C9] dark:shadow-[0_2px_0_#80A300] transition-colors cursor-pointer whitespace-nowrap')
+            ? 'w-full flex items-center justify-center gap-1.5 px-2.5 py-1.5 min-h-[36px] rounded-lg border border-[#4737C9] dark:border-[#99BF00] bg-[#6C5CE7] hover:bg-[#5645D4] dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] text-white dark:text-[#0B0B10] text-[11px] font-black transition-colors cursor-pointer whitespace-nowrap'
+            : 'flex items-center justify-center gap-1.5 px-3.5 py-1.5 min-h-[36px] rounded-lg border border-[#4737C9] dark:border-[#99BF00] bg-[#6C5CE7] hover:bg-[#5645D4] dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] text-white dark:text-[#0B0B10] text-xs font-black elev-1 transition-colors cursor-pointer whitespace-nowrap')
         }
         title="Add LearnCo directly to your Home Screen"
       >
@@ -129,11 +129,11 @@ export const PWAInstallButton: React.FC<{
             aria-modal="true"
             aria-labelledby={installTitleId}
             tabIndex={-1}
-            className="w-full max-w-md max-h-[90vh] overflow-y-auto overscroll-contain rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] p-6 shadow-[0_6px_0_#191536] dark:shadow-[0_6px_0_#000000] border-2 border-[#2D2A4A] dark:border-[#3A3A4A] space-y-5 text-left"
+            className="w-full max-w-md max-h-[90vh] overflow-y-auto overscroll-contain rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] p-6 elev-3 border border-[#D9D5F0] dark:border-[#3A3A4A] space-y-5 text-left"
           >
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-xl bg-[#09090B] flex items-center justify-center border-2 border-[#6C5CE7] dark:border-[#CCFF00] overflow-hidden shrink-0">
+                <div className="w-12 h-12 rounded-xl bg-[#0B0B10] flex items-center justify-center border border-[#6C5CE7] dark:border-[#CCFF00] overflow-hidden shrink-0">
                   <img
                     src="/icons/icon-192.png"
                     alt="LearnCo Home Screen Icon"
@@ -152,7 +152,7 @@ export const PWAInstallButton: React.FC<{
               <button
                 type="button"
                 onClick={() => setShowInstallGuide(false)}
-                className="w-9 h-9 min-h-[44px] min-w-[44px] rounded-lg flex items-center justify-center text-[#48436E] dark:text-[#B8B8C6] hover:bg-[#EAE5FC] dark:hover:bg-[#18181F] cursor-pointer shrink-0"
+                className="w-9 h-9 min-h-[44px] min-w-[44px] rounded-lg flex items-center justify-center text-[#48436E] dark:text-[#B8B8C6] hover:bg-[#ECECF6] dark:hover:bg-[#1B1B22] cursor-pointer shrink-0"
                 aria-label="Close install instructions"
               >
                 <X className="w-5 h-5" />
@@ -161,11 +161,11 @@ export const PWAInstallButton: React.FC<{
 
             {/* Live App Readiness Indicators */}
             <div className="grid grid-cols-2 gap-2">
-              <div className="p-2.5 rounded-xl bg-[#F3F0FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] flex items-center gap-2 text-[11px] font-bold text-[#191536] dark:text-[#FFFFFF]">
+              <div className="p-2.5 rounded-xl bg-[#F5F5FB] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] flex items-center gap-2 text-[11px] font-bold text-[#191536] dark:text-[#FFFFFF]">
                 <CheckCircle2 className={`w-4 h-4 shrink-0 ${isInstallable || isInstalled ? 'text-[#2FA87A]' : 'text-[#D97706]'}`} />
                 <span>{isInstallable ? '1-Tap Install Ready' : 'Use Browser Install'}</span>
               </div>
-              <div className="p-2.5 rounded-xl bg-[#F3F0FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] flex items-center gap-2 text-[11px] font-bold text-[#191536] dark:text-[#FFFFFF]">
+              <div className="p-2.5 rounded-xl bg-[#F5F5FB] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] flex items-center gap-2 text-[11px] font-bold text-[#191536] dark:text-[#FFFFFF]">
                 <Wifi className={`w-4 h-4 shrink-0 ${swReady || swSupported ? 'text-[#2FA87A]' : 'text-[#5F5A88]'}`} />
                 <span>{swReady ? 'Service Worker Active' : swSupported ? 'Offline Cache Ready' : 'Offline Unsupported'}</span>
               </div>
@@ -178,7 +178,7 @@ export const PWAInstallButton: React.FC<{
                   const res = await install();
                   if (res === 'accepted') setShowInstallGuide(false);
                 }}
-                className="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-[#00B8A9] hover:bg-[#00998C] border-2 border-[#007D73] text-white font-black text-xs flex items-center justify-center gap-2 shadow-[0_3px_0_#007D73] cursor-pointer"
+                className="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-[#00B8A9] hover:bg-[#00998C] border border-[#007D73] text-white font-black text-xs flex items-center justify-center gap-2 elev-1 cursor-pointer"
               >
                 <Smartphone className="w-4 h-4" />
                 <span>Add Directly to Home Screen Now</span>
@@ -186,7 +186,7 @@ export const PWAInstallButton: React.FC<{
             )}
 
             {isInIframe && (
-              <div className="p-3.5 rounded-xl bg-[#FFF6E0] dark:bg-[#2F2107] border-2 border-[#FFB84D] dark:border-[#996B15] text-xs text-[#6B4000] dark:text-[#FCD34D] space-y-2.5">
+              <div className="p-3.5 rounded-xl bg-[#FFF6E0] dark:bg-[#2F2107] border border-[#FFB84D] dark:border-[#996B15] text-xs text-[#6B4000] dark:text-[#FCD34D] space-y-2.5">
                 <p className="font-black flex items-center gap-1.5">
                   <ExternalLink className="w-3.5 h-3.5 shrink-0" />
                   <span>Open Outside Embedded Preview to Install</span>
@@ -207,7 +207,7 @@ export const PWAInstallButton: React.FC<{
                   <button
                     type="button"
                     onClick={handleCopyUrl}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#D4830D] text-[#6B4000] dark:text-[#FCD34D] font-bold text-xs cursor-pointer transition-colors"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#FFFFFF] dark:bg-[#141419] border border-[#D4830D] text-[#6B4000] dark:text-[#FCD34D] font-bold text-xs cursor-pointer transition-colors"
                   >
                     {copiedUrl ? <Check className="w-3.5 h-3.5 text-[#2FA87A]" /> : <Copy className="w-3.5 h-3.5" />}
                     <span>{copiedUrl ? 'Link Copied' : 'Copy App Link'}</span>
@@ -221,7 +221,7 @@ export const PWAInstallButton: React.FC<{
             </p>
 
             {isIOS ? (
-              <ol className="text-xs sm:text-sm text-[#191536] dark:text-[#FFFFFF] space-y-2.5 bg-[#F3F0FF] dark:bg-[#18181F] p-4 rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] leading-relaxed">
+              <ol className="text-xs sm:text-sm text-[#191536] dark:text-[#FFFFFF] space-y-2.5 bg-[#F5F5FB] dark:bg-[#1B1B22] p-4 rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36] leading-relaxed">
                 <li className="flex items-start gap-2">
                   <Share className="w-4 h-4 text-[#6C5CE7] dark:text-[#CCFF00] shrink-0 mt-0.5" />
                   <span>
@@ -237,7 +237,7 @@ export const PWAInstallButton: React.FC<{
               </ol>
             ) : (
               <div className="space-y-2.5 text-xs text-[#191536] dark:text-[#FFFFFF]">
-                <div className="p-3.5 rounded-xl bg-[#F3F0FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-1">
+                <div className="p-3.5 rounded-xl bg-[#F5F5FB] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-1">
                   <p className="font-black text-[#008C81] dark:text-[#00D1C1] flex items-center gap-1.5">
                     <Smartphone className="w-3.5 h-3.5" />
                     <span>Android (Chrome / Edge / Samsung Internet)</span>
@@ -247,7 +247,7 @@ export const PWAInstallButton: React.FC<{
                   </p>
                 </div>
                 {!isMobile && (
-                  <div className="p-3.5 rounded-xl bg-[#F3F0FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-1">
+                  <div className="p-3.5 rounded-xl bg-[#F5F5FB] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-1">
                     <p className="font-black text-[#6C5CE7] dark:text-[#CCFF00]">
                       Desktop Direct App Install (Chrome / Edge)
                     </p>
@@ -267,7 +267,7 @@ export const PWAInstallButton: React.FC<{
                   setPackMessage(null);
                   await runHomeScreenFileSync(true);
                 }}
-                className="w-full min-h-[44px] rounded-xl bg-[#00B8A9] hover:bg-[#00998C] border-2 border-[#007D73] px-4 py-2 font-black text-white disabled:bg-[#ECE8FF] dark:disabled:bg-[#18181F] disabled:text-[#5F5A88] dark:disabled:text-[#9494A3] disabled:border-[#C8BFEB] dark:disabled:border-[#2C2C38] disabled:cursor-not-allowed cursor-pointer"
+                className="w-full min-h-[44px] rounded-xl bg-[#00B8A9] hover:bg-[#00998C] border border-[#007D73] px-4 py-2 font-black text-white disabled:bg-[#EDEDF8] dark:disabled:bg-[#1B1B22] disabled:text-[#5F5A88] dark:disabled:text-[#9494A3] disabled:border-[#E4E2F2] dark:disabled:border-[#2A2A36] disabled:cursor-not-allowed cursor-pointer"
               >
                 {syncingPack ? 'Storing files & Home Screen pack...' : 'Cache & Sync Offline Study Pack'}
               </button>
@@ -277,7 +277,7 @@ export const PWAInstallButton: React.FC<{
             <button
               type="button"
               onClick={() => setShowInstallGuide(false)}
-              className="w-full py-2.5 min-h-[44px] rounded-xl bg-[#6C5CE7] hover:bg-[#5645D4] dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] border-2 border-[#4737C9] dark:border-[#99BF00] text-white dark:text-[#09090B] font-black text-sm transition-colors cursor-pointer"
+              className="w-full py-2.5 min-h-[44px] rounded-xl bg-[#6C5CE7] hover:bg-[#5645D4] dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] border border-[#4737C9] dark:border-[#99BF00] text-white dark:text-[#0B0B10] font-black text-sm transition-colors cursor-pointer"
             >
               Done
             </button>

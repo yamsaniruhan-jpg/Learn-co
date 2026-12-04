@@ -45,7 +45,7 @@ export const PlannerHeader: React.FC<PlannerHeaderProps> = ({
   ] as const;
 
   return (
-    <div className="bg-[#FFFFFF] dark:bg-[#111114] border-b border-[#C8BFEB] dark:border-[#232329] shrink-0">
+    <div className="bg-[#FFFFFF] dark:bg-[#141419] border-b border-[#E4E2F2] dark:border-[#23232D] shrink-0">
       {/* Top Banner Row */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
@@ -75,7 +75,7 @@ export const PlannerHeader: React.FC<PlannerHeaderProps> = ({
             <button
               id="btn-version-history"
               onClick={onOpenVersionHistory}
-              className="min-h-[44px] flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-[#191536] dark:text-[#F4F4F6] bg-[#F3F0FF] dark:bg-[#16161C] hover:bg-[#EDE9FE] dark:hover:bg-[#1C1C24] border border-[#C8BFEB] dark:border-[#232329] transition-all cursor-pointer"
+              className="min-h-[44px] flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-[#191536] dark:text-[#F4F4F6] bg-[#F5F5FB] dark:bg-[#16161C] hover:bg-[#EDE9FE] dark:hover:bg-[#1C1C24] border border-[#E4E2F2] dark:border-[#23232D] transition-all cursor-pointer"
               title="Plan Version History & Rollback"
             >
               <History className="w-3.5 h-3.5 text-[#48436E] dark:text-[#9E9EA9]" />
@@ -95,7 +95,7 @@ export const PlannerHeader: React.FC<PlannerHeaderProps> = ({
           <button
             id="btn-new-task-header"
             onClick={onOpenNewTask}
-            className="min-h-[44px] flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-[#191536] dark:text-[#F4F4F6] bg-[#F3F0FF] dark:bg-[#16161C] hover:bg-[#EDE9FE] dark:hover:bg-[#1C1C24] border border-[#C8BFEB] dark:border-[#232329] transition-all cursor-pointer"
+            className="min-h-[44px] flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-[#191536] dark:text-[#F4F4F6] bg-[#F5F5FB] dark:bg-[#16161C] hover:bg-[#EDE9FE] dark:hover:bg-[#1C1C24] border border-[#E4E2F2] dark:border-[#23232D] transition-all cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>Add Task</span>
@@ -104,7 +104,7 @@ export const PlannerHeader: React.FC<PlannerHeaderProps> = ({
           <button
             id="btn-open-ai-planner-wizard"
             onClick={onOpenAiWizard}
-            className="min-h-[44px] flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-[#6C5CE7] dark:bg-[#CCFF00] hover:bg-[#5B4BC4] dark:hover:bg-[#d8ff33] text-white dark:text-[#09090B] shadow-sm transition-all cursor-pointer"
+            className="min-h-[44px] flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-[#6C5CE7] dark:bg-[#CCFF00] hover:bg-[#5B4BC4] dark:hover:bg-[#d8ff33] text-white dark:text-[#0B0B10] shadow-sm transition-all cursor-pointer"
           >
             <Sparkles className="w-4 h-4" />
             <span>AI Plan Generator</span>
@@ -123,7 +123,7 @@ export const PlannerHeader: React.FC<PlannerHeaderProps> = ({
               onClick={() => onTabChange(tab.id as any)}
               className={`min-h-[44px] flex items-center gap-2 px-3 sm:px-4 py-2.5 text-xs font-semibold border-b-2 whitespace-nowrap transition-all cursor-pointer ${
                 isActive
-                  ? 'border-[#6C5CE7] dark:border-[#CCFF00] text-[#6C5CE7] dark:text-[#CCFF00] bg-[#ECE8FF] dark:bg-[#1A2107]'
+                  ? 'border-[#6C5CE7] dark:border-[#CCFF00] text-[#6C5CE7] dark:text-[#CCFF00] bg-[#EDEDF8] dark:bg-[#1A2107]'
                   : 'border-transparent text-[#48436E] dark:text-[#9E9EA9] hover:text-[#191536] dark:hover:text-[#F4F4F6]'
               }`}
             >

@@ -475,7 +475,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
             </div>
 
             {/* Daily Practice Limit Live Quota */}
-            <div className="p-4 rounded-2xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] shrink-0 text-center min-w-[176px]">
+            <div className="p-4 rounded-2xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] shrink-0 text-center min-w-[176px]">
               <div className="text-[11px] uppercase tracking-wider text-[#48436E] dark:text-[#9494A3] font-bold mb-1">
                 {isAuthenticated && user ? 'Daily Quota' : 'Guest Practice Limit'}
               </div>
@@ -493,14 +493,14 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
 
           {/* Creator Studio Imported Resource Banner */}
           {creatorImportSession && creatorImportSession.accountId === (user?.id || 'guest') && (
-            <div className="p-5 rounded-2xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#6C5CE7] dark:border-[#CCFF00] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028] animate-in fade-in slide-in-from-top-2">
+            <div className="p-5 rounded-2xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#6C5CE7] dark:border-[#CCFF00] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 elev-1 animate-in fade-in slide-in-from-top-2">
               <div className="flex items-center gap-3">
-                <div className="p-2.5 rounded-xl bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B] shrink-0">
+                <div className="p-2.5 rounded-xl bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] shrink-0">
                   <Sparkles className="w-5 h-5" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-[#ECE8FF] dark:bg-[#1E1E26] text-[#6C5CE7] dark:text-[#CCFF00]">
+                    <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-[#EDEDF8] dark:bg-[#22222B] text-[#6C5CE7] dark:text-[#CCFF00]">
                       {user?.id ? 'Creator Studio Import' : 'Creator Guest Preview'}
                     </span>
                     <h3 className="text-sm font-bold text-[#191536] dark:text-white">
@@ -523,7 +523,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                     }
                     setCreatorImportSession(null);
                   }}
-                  className="flex-1 sm:flex-none px-3.5 py-2 text-xs font-bold rounded-xl text-[#48436E] dark:text-[#B8B8C6] hover:bg-[#ECE8FF] dark:hover:bg-[#23232D] transition-colors cursor-pointer"
+                  className="flex-1 sm:flex-none px-3.5 py-2 text-xs font-bold rounded-xl text-[#48436E] dark:text-[#B8B8C6] hover:bg-[#EDEDF8] dark:hover:bg-[#23232D] transition-colors cursor-pointer"
                 >
                   Dismiss
                 </button>
@@ -547,7 +547,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                     }
                     setCreatorImportSession(null);
                   }}
-                  className="flex-1 sm:flex-none px-5 py-2 text-xs font-bold rounded-xl bg-[#6C5CE7] hover:bg-[#5B4BC4] dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] text-white dark:text-[#09090B] border-2 border-[#4737C9] dark:border-[#99BF00] transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="flex-1 sm:flex-none px-5 py-2 text-xs font-bold rounded-xl bg-[#6C5CE7] hover:bg-[#5B4BC4] dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] text-white dark:text-[#0B0B10] border border-[#4737C9] dark:border-[#99BF00] transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <Zap className="w-3.5 h-3.5" />
                   <span>Start Practice Now</span>
@@ -557,7 +557,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
           )}
 
           {/* Sub Navigation Bar */}
-          <div className="flex border-b-2 border-[#C8BFEB] dark:border-[#2C2C38] gap-1 overflow-x-auto pb-1">
+          <div className="flex border-b-2 border-[#E4E2F2] dark:border-[#2A2A36] gap-1 overflow-x-auto pb-1">
             {[
               { id: 'hub', label: 'Practice Hub & Ladders', icon: Target },
               { id: 'contest', label: 'Olympiad Mock Contest', icon: Trophy },
@@ -575,8 +575,8 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                   onClick={() => setActiveTab(tab.id as any)}
                   className={`min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap tabular-nums ${
                     isActive
-                      ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B]'
-                      : 'text-[#48436E] dark:text-[#9494A3] hover:bg-[#F7F5FF] dark:hover:bg-[#18181F]'
+                      ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10]'
+                      : 'text-[#48436E] dark:text-[#9494A3] hover:bg-[#F0F0F9] dark:hover:bg-[#1B1B22]'
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5" />
@@ -609,8 +609,8 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
 
               {/* Guided 4-Step Subtopic Drill Workflow: Subject -> Topic -> Subtopic -> Create Sub-Questions */}
               {curriculumSubjects.length > 0 && (
-                <div className="rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] p-5 sm:p-6 shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028] space-y-4">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b-2 border-[#ECE8FF] dark:border-[#2C2C38] pb-3">
+                <div className="rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] p-5 sm:p-6 elev-1 space-y-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b-2 border-[#EDEDF8] dark:border-[#2A2A36] pb-3">
                     <div>
                       <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#6C5CE7] dark:text-[#CCFF00]">
                         <Sparkles className="w-3.5 h-3.5" />
@@ -624,7 +624,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                       aria-label="Exam track filter"
                       value={drillExamTrack}
                       onChange={(e) => setDrillExamTrack(e.target.value as ExamTrackId)}
-                      className="min-h-[40px] px-3 py-1.5 rounded-xl border border-[#C8BFEB] dark:border-[#232329] bg-[#F3F0FF] dark:bg-[#16161C] text-xs font-semibold text-[#191536] dark:text-[#E2E0F0] cursor-pointer"
+                      className="min-h-[40px] px-3 py-1.5 rounded-xl border border-[#E4E2F2] dark:border-[#23232D] bg-[#F5F5FB] dark:bg-[#16161C] text-xs font-semibold text-[#191536] dark:text-[#E2E0F0] cursor-pointer"
                     >
                       <option value="all">All Exams (Universal)</option>
                       <option value="jee_advanced">JEE Advanced</option>
@@ -646,7 +646,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                         <button
                           type="button"
                           onClick={() => handleLaunchSession(lastFailedConfig, drillNeedsGuestRetry)}
-                          className="min-h-[36px] px-3.5 py-1.5 rounded-xl bg-[#CCFF00] hover:bg-[#B8E600] text-[#09090B] font-extrabold text-xs inline-flex items-center gap-1.5 shadow-sm cursor-pointer shrink-0"
+                          className="min-h-[36px] px-3.5 py-1.5 rounded-xl bg-[#CCFF00] hover:bg-[#B8E600] text-[#0B0B10] font-extrabold text-xs inline-flex items-center gap-1.5 shadow-sm cursor-pointer shrink-0"
                         >
                           <RefreshCw className="w-3.5 h-3.5" />
                           <span>
@@ -669,7 +669,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                         aria-label="Select Subject"
                         value={activeDrillSubject?.id || drillSubjectId}
                         onChange={(e) => setDrillSubjectId(e.target.value as SubjectId)}
-                        className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#C8BFEB] dark:border-[#232329] bg-[#F3F0FF] dark:bg-[#16161C] text-xs font-bold text-[#191536] dark:text-white cursor-pointer"
+                        className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#E4E2F2] dark:border-[#23232D] bg-[#F5F5FB] dark:bg-[#16161C] text-xs font-bold text-[#191536] dark:text-white cursor-pointer"
                       >
                         {curriculumSubjects.map((s) => (
                           <option key={s.id} value={s.id}>
@@ -688,7 +688,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                         aria-label="Select Topic"
                         value={activeDrillTopic?.id || ''}
                         onChange={(e) => setDrillTopicId(e.target.value)}
-                        className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#C8BFEB] dark:border-[#232329] bg-[#F3F0FF] dark:bg-[#16161C] text-xs font-bold text-[#191536] dark:text-white cursor-pointer"
+                        className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#E4E2F2] dark:border-[#23232D] bg-[#F5F5FB] dark:bg-[#16161C] text-xs font-bold text-[#191536] dark:text-white cursor-pointer"
                       >
                         {availableDrillTopics.map((t) => (
                           <option key={t.id} value={t.id}>
@@ -707,7 +707,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                         aria-label="Select Subtopic"
                         value={activeDrillSubtopic?.id || ''}
                         onChange={(e) => setDrillSubtopicId(e.target.value)}
-                        className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#C8BFEB] dark:border-[#232329] bg-[#F3F0FF] dark:bg-[#16161C] text-xs font-bold text-[#191536] dark:text-white cursor-pointer"
+                        className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#E4E2F2] dark:border-[#23232D] bg-[#F5F5FB] dark:bg-[#16161C] text-xs font-bold text-[#191536] dark:text-white cursor-pointer"
                       >
                         {availableDrillSubtopics.map((st) => (
                           <option key={st.id} value={st.id}>
@@ -729,7 +729,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                           {activeDrillSubtopic.concepts.map((c) => (
                             <span
                               key={c.id}
-                              className="px-2 py-0.5 rounded-lg bg-[#F3F0FF] dark:bg-[#1C1A2E] text-[#6C5CE7] dark:text-[#C5BAFF] text-[11px] font-semibold border border-[#A99DF5]"
+                              className="px-2 py-0.5 rounded-lg bg-[#F5F5FB] dark:bg-[#1C1A2E] text-[#6C5CE7] dark:text-[#C5BAFF] text-[11px] font-semibold border border-[#A99DF5]"
                             >
                               {c.title}
                             </span>
@@ -743,7 +743,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                         aria-label="Question count"
                         value={drillCount}
                         onChange={(e) => setDrillCount(Number(e.target.value))}
-                        className="min-h-[44px] px-3 py-2 rounded-xl border border-[#C8BFEB] dark:border-[#232329] bg-[#F3F0FF] dark:bg-[#16161C] text-xs font-bold text-[#191536] dark:text-[#E2E0F0] cursor-pointer"
+                        className="min-h-[44px] px-3 py-2 rounded-xl border border-[#E4E2F2] dark:border-[#23232D] bg-[#F5F5FB] dark:bg-[#16161C] text-xs font-bold text-[#191536] dark:text-[#E2E0F0] cursor-pointer"
                       >
                         {[5, 10, 15, 20].map((cnt) => (
                           <option key={cnt} value={cnt}>
@@ -756,7 +756,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                         aria-label="Difficulty mode"
                         value={drillDifficulty}
                         onChange={(e) => setDrillDifficulty(e.target.value as any)}
-                        className="min-h-[44px] px-3 py-2 rounded-xl border border-[#C8BFEB] dark:border-[#232329] bg-[#F3F0FF] dark:bg-[#16161C] text-xs font-bold text-[#191536] dark:text-[#E2E0F0] cursor-pointer"
+                        className="min-h-[44px] px-3 py-2 rounded-xl border border-[#E4E2F2] dark:border-[#23232D] bg-[#F5F5FB] dark:bg-[#16161C] text-xs font-bold text-[#191536] dark:text-[#E2E0F0] cursor-pointer"
                       >
                         <option value="calibrated_ladder">Multi-Model Ladder</option>
                         <option value="easy">Easy Foundation</option>
@@ -784,9 +784,9 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                             mode: 'standard',
                           });
                         }}
-                        className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#6C5CE7] hover:bg-[#5B4BC4] dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] border-2 border-[#4737C9] dark:border-[#99BF00] disabled:bg-[#9494A3] text-white dark:text-[#09090B] text-xs font-extrabold flex items-center gap-2 transition cursor-pointer"
+                        className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#6C5CE7] hover:bg-[#5B4BC4] dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] border border-[#4737C9] dark:border-[#99BF00] disabled:bg-[#9494A3] text-white dark:text-[#0B0B10] text-xs font-extrabold flex items-center gap-2 transition cursor-pointer"
                       >
-                        <Zap className="w-4 h-4 fill-current text-[#CCFF00] dark:text-[#09090B]" />
+                        <Zap className="w-4 h-4 fill-current text-[#CCFF00] dark:text-[#0B0B10]" />
                         <span>{launchingDrill ? 'Creating...' : '4. Create Sub-Questions'}</span>
                       </button>
                     </div>
@@ -799,7 +799,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setActiveTab('contest')}
-                  className="min-h-[44px] p-5 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] text-left shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028] flex items-center justify-between gap-4 transition-all cursor-pointer"
+                  className="min-h-[44px] p-5 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] text-left elev-1 flex items-center justify-between gap-4 transition-all cursor-pointer"
                 >
                   <div className="space-y-1">
                     <div className="text-[11px] font-bold uppercase tracking-wider text-[#6C5CE7] dark:text-[#CCFF00]">
@@ -812,7 +812,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                       30 / 60 / 120 min timed papers with question flagging palette, sealed keys until submission, and medal standing.
                     </p>
                   </div>
-                  <div className="w-11 h-11 rounded-xl bg-[#ECE8FF] dark:bg-[#1E1E26] border border-[#C8BFEB] dark:border-[#2C2C38] flex items-center justify-center shrink-0">
+                  <div className="w-11 h-11 rounded-xl bg-[#EDEDF8] dark:bg-[#22222B] border border-[#E4E2F2] dark:border-[#2A2A36] flex items-center justify-center shrink-0">
                     <Trophy className="w-5 h-5 text-[#6C5CE7] dark:text-[#CCFF00]" />
                   </div>
                 </button>
@@ -820,7 +820,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setActiveTab('ict_runner')}
-                  className="min-h-[44px] p-5 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] hover:border-[#34B88A] dark:hover:border-[#1E6F54] text-left shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028] flex items-center justify-between gap-4 transition-all cursor-pointer"
+                  className="min-h-[44px] p-5 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] hover:border-[#34B88A] dark:hover:border-[#1E6F54] text-left elev-1 flex items-center justify-between gap-4 transition-all cursor-pointer"
                 >
                   <div className="space-y-1">
                     <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
@@ -861,7 +861,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                     <button
                       key={subj.id}
                       onClick={() => handleStartQuickSubject(subj.id as SubjectId)}
-                      className="p-4 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-left hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028] flex flex-col justify-between space-y-3 transition-colors cursor-pointer"
+                      className="p-4 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] text-left hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] elev-1 flex flex-col justify-between space-y-3 transition-colors cursor-pointer"
                     >
                       <div>
                         <div className="text-xs font-bold text-[#191536] dark:text-white mb-1">
@@ -872,7 +872,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                         </div>
                       </div>
 
-                      <div className="flex items-center justify-between pt-2 border-t border-[#ECE8FF] dark:border-[#2C2C38] text-[11px] text-[#6C5CE7] dark:text-[#CCFF00] font-bold">
+                      <div className="flex items-center justify-between pt-2 border-t border-[#EDEDF8] dark:border-[#2A2A36] text-[11px] text-[#6C5CE7] dark:text-[#CCFF00] font-bold">
                         <span>Start 5-Q Ladder</span>
                         <Zap className="w-3.5 h-3.5 fill-current text-amber-500" />
                       </div>
@@ -891,7 +891,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
 
               {/* Weak Topics Quick Widget */}
               {weakTopics.length > 0 && (
-                <div className="p-5 rounded-2xl bg-[#FFE0E2] dark:bg-[#361116] border-2 border-[#E86D72] dark:border-[#8F2833] space-y-3">
+                <div className="p-5 rounded-2xl bg-[#FFE0E2] dark:bg-[#361116] border border-[#E86D72] dark:border-[#8F2833] space-y-3">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2 text-rose-800 dark:text-rose-200 font-bold text-xs tabular-nums">
                       <ShieldAlert className="w-4 h-4" />
@@ -908,7 +908,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                     {weakTopics.slice(0, 2).map((w) => (
                       <div
                         key={w.topicId}
-                        className="p-3 rounded-xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#E86D72] dark:border-[#8F2833] flex items-center justify-between text-xs"
+                        className="p-3 rounded-xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E86D72] dark:border-[#8F2833] flex items-center justify-between text-xs"
                       >
                         <div>
                           <div className="font-bold text-[#191536] dark:text-white">{w.topicTitle}</div>
@@ -958,13 +958,13 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
           {/* TAB 5: QUESTION BANK EXPLORER */}
           {activeTab === 'bank' && (
             <div className="space-y-4">
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-[#FFFFFF] dark:bg-[#111114] p-4 rounded-2xl border-2 border-[#C8BFEB] dark:border-[#2C2C38]">
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-[#FFFFFF] dark:bg-[#141419] p-4 rounded-2xl border border-[#E4E2F2] dark:border-[#2A2A36]">
                 <div className="flex items-center gap-2">
                   <Filter className="w-4 h-4 text-[#48436E] dark:text-[#9494A3]" />
                   <select
                     value={bankSubjectFilter}
                     onChange={(e) => setBankSubjectFilter(e.target.value)}
-                    className="text-xs font-bold bg-[#F7F5FF] dark:bg-[#09090B] border-2 border-[#C8BFEB] dark:border-[#2C2C38] rounded-xl px-2.5 py-1.5 text-[#191536] dark:text-white cursor-pointer"
+                    className="text-xs font-bold bg-[#F0F0F9] dark:bg-[#0B0B10] border border-[#E4E2F2] dark:border-[#2A2A36] rounded-xl px-2.5 py-1.5 text-[#191536] dark:text-white cursor-pointer"
                   >
                     <option value="all">All Subjects</option>
                     <option value="math">Mathematics</option>
@@ -984,7 +984,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                     placeholder="Search question bank..."
                     value={bankSearchQuery}
                     onChange={(e) => setBankSearchQuery(e.target.value)}
-                    className="w-full text-xs pl-9 pr-3 py-1.5 bg-[#F7F5FF] dark:bg-[#09090B] border-2 border-[#C8BFEB] dark:border-[#2C2C38] rounded-xl text-[#191536] dark:text-white placeholder-[#5F5A88] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
+                    className="w-full text-xs pl-9 pr-3 py-1.5 bg-[#F0F0F9] dark:bg-[#0B0B10] border border-[#E4E2F2] dark:border-[#2A2A36] rounded-xl text-[#191536] dark:text-white placeholder-[#5F5A88] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
                   />
                 </div>
               </div>
@@ -1008,7 +1008,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                   bankQuestions.map((q) => (
                     <div
                       key={q.id}
-                      className="bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] rounded-2xl p-5 space-y-3"
+                      className="bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] rounded-2xl p-5 space-y-3"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2">

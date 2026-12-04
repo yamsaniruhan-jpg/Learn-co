@@ -96,7 +96,7 @@ export const ConceptDetailView: React.FC<ConceptDetailViewProps> = ({
             type="button"
             onClick={handleDownloadMarkdown}
             title="Download clean Markdown study sheet"
-            className="px-3 py-2 rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#FFFFFF] dark:bg-[#111114] text-[#191536] dark:text-[#FFFFFF] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="px-3 py-2 rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#FFFFFF] dark:bg-[#141419] text-[#191536] dark:text-[#FFFFFF] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
           >
             <Download className="w-3.5 h-3.5 text-[#6C5CE7] dark:text-[#CCFF00]" />
             <span>Export .md</span>
@@ -105,7 +105,7 @@ export const ConceptDetailView: React.FC<ConceptDetailViewProps> = ({
             type="button"
             onClick={() => printCleanConceptPdf(concept, { subjectName, chapterTitle, topicTitle })}
             title="Print or Save Clean Study Sheet PDF"
-            className="px-3 py-2 rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#FFFFFF] dark:bg-[#111114] text-[#191536] dark:text-[#FFFFFF] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="px-3 py-2 rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#FFFFFF] dark:bg-[#141419] text-[#191536] dark:text-[#FFFFFF] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
           >
             <Printer className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
             <span>Print / PDF</span>
@@ -113,7 +113,7 @@ export const ConceptDetailView: React.FC<ConceptDetailViewProps> = ({
           <button
             type="button"
             onClick={() => onStartPractice(concept.id, concept.subjectId, topicTitle)}
-            className="px-4 py-2 bg-[#6C5CE7] dark:bg-[#CCFF00] hover:bg-[#5B4BD5] dark:hover:bg-[#B8E600] text-white dark:text-[#09090B] border-2 border-[#4737C9] dark:border-[#99BF00] rounded-xl text-xs font-bold shadow-[0_3px_0_#4737C9] dark:shadow-[0_3px_0_#99BF00] flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="px-4 py-2 bg-[#6C5CE7] dark:bg-[#CCFF00] hover:bg-[#5B4BD5] dark:hover:bg-[#B8E600] text-white dark:text-[#0B0B10] border border-[#4737C9] dark:border-[#99BF00] rounded-xl text-xs font-bold elev-1 flex items-center gap-1.5 transition-colors cursor-pointer"
           >
             <Zap className="w-3.5 h-3.5 fill-current" />
             <span>Practice This Concept (5 Questions)</span>
@@ -122,12 +122,12 @@ export const ConceptDetailView: React.FC<ConceptDetailViewProps> = ({
       </div>
 
       {/* Header Banner */}
-      <div className="p-6 rounded-2xl bg-[#191536] dark:bg-[#111114] border-2 border-[#4737C9] dark:border-[#2C2C38] text-white shadow-[0_3px_0_#4737C9] dark:shadow-[0_3px_0_#202028]">
+      <div className="p-6 rounded-2xl bg-[#191536] dark:bg-[#141419] border border-[#4737C9] dark:border-[#2A2A36] text-white elev-1">
         <div className="flex flex-wrap items-center gap-2 mb-3">
-          <span className="px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B] border-2 border-[#4737C9] dark:border-[#99BF00] uppercase tracking-wider">
+          <span className="px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] border border-[#4737C9] dark:border-[#99BF00] uppercase tracking-wider">
             {concept.subjectId.toUpperCase()} Core Concept
           </span>
-          <span className="px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-[#2A2454] dark:bg-[#1E1E26] text-[#E2E0F0] border-2 border-[#48436E] dark:border-[#2C2C38] capitalize">
+          <span className="px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-[#2A2454] dark:bg-[#22222B] text-[#E2E0F0] border border-[#48436E] dark:border-[#2A2A36] capitalize">
             {concept.difficulty.replace('_', ' ')}
           </span>
           <div className="flex items-center gap-1 text-[#E2E0F0] text-xs ml-auto tabular-nums">
@@ -148,7 +148,7 @@ export const ConceptDetailView: React.FC<ConceptDetailViewProps> = ({
       </div>
 
       {/* Navigation Tabs */}
-      <div className="flex border-b-2 border-[#C8BFEB] dark:border-[#2C2C38] gap-1 overflow-x-auto">
+      <div className="flex border-b-2 border-[#E4E2F2] dark:border-[#2A2A36] gap-1 overflow-x-auto">
         <button
           onClick={() => setActiveTab('theory')}
           className={`px-4 py-2.5 text-xs font-bold flex items-center gap-1.5 border-b-2 transition-colors whitespace-nowrap cursor-pointer ${
@@ -222,7 +222,7 @@ export const ConceptDetailView: React.FC<ConceptDetailViewProps> = ({
         {activeTab === 'theory' && (
           <div className="space-y-6">
             {/* Formal Definition */}
-            <div className="p-5 rounded-xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028]">
+            <div className="p-5 rounded-xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] elev-1">
               <h3 className="text-xs font-bold uppercase tracking-wider text-[#4737C9] dark:text-[#CCFF00] mb-2 flex items-center gap-1.5">
                 <BookOpen className="w-4 h-4" />
                 Formal Mathematical / Scientific Definition
@@ -233,7 +233,7 @@ export const ConceptDetailView: React.FC<ConceptDetailViewProps> = ({
             </div>
 
             {/* First Principles Intuition */}
-            <div className="p-5 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38]">
+            <div className="p-5 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36]">
               <h3 className="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300 mb-2 flex items-center gap-1.5">
                 <Sparkles className="w-4 h-4" />
                 First-Principles Intuition
@@ -245,13 +245,13 @@ export const ConceptDetailView: React.FC<ConceptDetailViewProps> = ({
 
             {/* Key Formulas */}
             {concept.keyFormulas && concept.keyFormulas.length > 0 && (
-              <div className="p-5 rounded-xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028]">
+              <div className="p-5 rounded-xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] elev-1">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-[#48436E] dark:text-[#B8B8C6] mb-3">
                   Key Governing Invariants & Formulas
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {concept.keyFormulas.map((f, i) => (
-                    <div key={i} className="p-3.5 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38]">
+                    <div key={i} className="p-3.5 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36]">
                       <div className="text-xs font-bold text-[#4737C9] dark:text-[#CCFF00] mb-1">{f.label}</div>
                       <div className="text-sm font-medium text-[#191536] dark:text-[#FFFFFF] mb-1.5 overflow-x-auto py-1">
                         <FormattedMathText text={f.latex.startsWith('$') ? f.latex : `$${f.latex}$`} />
@@ -267,7 +267,7 @@ export const ConceptDetailView: React.FC<ConceptDetailViewProps> = ({
 
             {/* Key Observations */}
             {concept.keyObservations && concept.keyObservations.length > 0 && (
-              <div className="p-5 rounded-xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028]">
+              <div className="p-5 rounded-xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] elev-1">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300 mb-3">
                   Critical Observations & Pro Tips
                 </h3>
@@ -286,7 +286,7 @@ export const ConceptDetailView: React.FC<ConceptDetailViewProps> = ({
 
             {/* Mini Diagnostic Check */}
             {concept.miniCheckQuestion && (
-              <div className="p-5 rounded-xl bg-[#ECE8FF] dark:bg-[#18181F] border-2 border-[#A99DF5] dark:border-[#2C2C38]">
+              <div className="p-5 rounded-xl bg-[#EDEDF8] dark:bg-[#1B1B22] border border-[#A99DF5] dark:border-[#2A2A36]">
                 <div className="flex items-center gap-2 mb-3">
                   <HelpCircle className="w-4 h-4 text-[#4737C9] dark:text-[#CCFF00]" />
                   <h4 className="text-xs font-bold uppercase tracking-wider text-[#4737C9] dark:text-[#CCFF00]">
@@ -309,14 +309,14 @@ export const ConceptDetailView: React.FC<ConceptDetailViewProps> = ({
                           setSelectedMiniAnswer(idx);
                           setShowMiniExplanation(true);
                         }}
-                        className={`w-full text-left p-3 rounded-xl text-xs font-bold border-2 transition-colors cursor-pointer ${
+                        className={`w-full text-left p-3 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
                           showMiniExplanation && isCorrect
                             ? 'bg-[#DDF7ED] dark:bg-[#0D2E23] border-[#34B88A] dark:border-[#1E6F54] text-emerald-800 dark:text-emerald-300'
                             : showMiniExplanation && isSelected && !isCorrect
                             ? 'bg-[#FFE0E2] dark:bg-[#361116] border-[#E86D72] dark:border-[#8F2833] text-rose-800 dark:text-rose-300'
                             : isSelected
-                            ? 'bg-[#FFFFFF] dark:bg-[#1E1E26] border-[#6C5CE7] dark:border-[#CCFF00] text-[#191536] dark:text-[#FFFFFF]'
-                            : 'bg-[#FFFFFF] dark:bg-[#111114] border-[#C8BFEB] dark:border-[#2C2C38] text-[#48436E] dark:text-[#E2E0F0] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00]'
+                            ? 'bg-[#FFFFFF] dark:bg-[#22222B] border-[#6C5CE7] dark:border-[#CCFF00] text-[#191536] dark:text-[#FFFFFF]'
+                            : 'bg-[#FFFFFF] dark:bg-[#141419] border-[#E4E2F2] dark:border-[#2A2A36] text-[#48436E] dark:text-[#E2E0F0] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00]'
                         }`}
                       >
                         <div className="flex items-center justify-between">
@@ -331,7 +331,7 @@ export const ConceptDetailView: React.FC<ConceptDetailViewProps> = ({
 
                 {showMiniExplanation && (
                   <div
-                    className={`p-3 rounded-xl text-xs leading-relaxed border-2 ${
+                    className={`p-3 rounded-xl text-xs leading-relaxed border ${
                       isMiniCorrect
                         ? 'bg-[#DDF7ED] dark:bg-[#0D2E23] text-emerald-800 dark:text-emerald-300 border-[#34B88A] dark:border-[#1E6F54]'
                         : 'bg-[#FFE0E2] dark:bg-[#361116] text-rose-800 dark:text-rose-300 border-[#E86D72] dark:border-[#8F2833]'
@@ -352,17 +352,17 @@ export const ConceptDetailView: React.FC<ConceptDetailViewProps> = ({
             {concept.workedExamples.map((ex, index) => {
               const isRevealed = revealedSolutionSteps[ex.id] || false;
               return (
-                <div key={ex.id} className="p-5 rounded-xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028] space-y-3">
+                <div key={ex.id} className="p-5 rounded-xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] elev-1 space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold uppercase tracking-wider text-[#4737C9] dark:text-[#CCFF00] tabular-nums">
                       Worked Example {index + 1}: {ex.title}
                     </span>
-                    <span className="text-[11px] px-2.5 py-0.5 rounded-lg bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-[#48436E] dark:text-[#B8B8C6] font-bold capitalize">
+                    <span className="text-[11px] px-2.5 py-0.5 rounded-lg bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#48436E] dark:text-[#B8B8C6] font-bold capitalize">
                       {ex.difficulty}
                     </span>
                   </div>
 
-                  <div className="text-sm font-bold text-[#191536] dark:text-[#FFFFFF] p-3.5 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38]">
+                  <div className="text-sm font-bold text-[#191536] dark:text-[#FFFFFF] p-3.5 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36]">
                     <FormattedMathText text={ex.problemStatement} />
                   </div>
 
@@ -376,7 +376,7 @@ export const ConceptDetailView: React.FC<ConceptDetailViewProps> = ({
                   </div>
 
                   {isRevealed && (
-                    <div className="space-y-3 pt-2 border-t-2 border-[#C8BFEB] dark:border-[#2C2C38]">
+                    <div className="space-y-3 pt-2 border-t-2 border-[#E4E2F2] dark:border-[#2A2A36]">
                       <div className="space-y-1.5">
                         {ex.stepByStepSolution.map((step, sIdx) => (
                           <div key={sIdx} className="text-xs text-[#191536] dark:text-[#E2E0F0] flex items-start gap-2">
@@ -388,7 +388,7 @@ export const ConceptDetailView: React.FC<ConceptDetailViewProps> = ({
                         ))}
                       </div>
 
-                      <div className="p-3 rounded-xl bg-[#DDF7ED] dark:bg-[#0D2E23] border-2 border-[#34B88A] dark:border-[#1E6F54] text-xs">
+                      <div className="p-3 rounded-xl bg-[#DDF7ED] dark:bg-[#0D2E23] border border-[#34B88A] dark:border-[#1E6F54] text-xs">
                         <span className="font-bold text-emerald-800 dark:text-emerald-300">Final Answer: </span>
                         <span className="text-emerald-900 dark:text-emerald-200 font-bold">
                           <FormattedMathText text={ex.finalAnswer} inline />
@@ -411,21 +411,21 @@ export const ConceptDetailView: React.FC<ConceptDetailViewProps> = ({
         {activeTab === 'pitfalls' && (
           <div className="space-y-4">
             {concept.commonPitfalls.map((pit, idx) => (
-              <div key={pit.id || idx} className="p-5 rounded-xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#E86D72] dark:border-[#8F2833] shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028] space-y-3">
+              <div key={pit.id || idx} className="p-5 rounded-xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E86D72] dark:border-[#8F2833] elev-1 space-y-3">
                 <div className="flex items-center gap-2 text-rose-700 dark:text-rose-300 font-bold text-sm">
                   <AlertTriangle className="w-4 h-4" />
                   <h4 className="tabular-nums">Trap #{idx + 1}: {pit.trapTitle}</h4>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-                  <div className="p-3 rounded-xl bg-[#FFE0E2] dark:bg-[#361116] border-2 border-[#E86D72] dark:border-[#8F2833] text-rose-900 dark:text-rose-200">
+                  <div className="p-3 rounded-xl bg-[#FFE0E2] dark:bg-[#361116] border border-[#E86D72] dark:border-[#8F2833] text-rose-900 dark:text-rose-200">
                     <span className="font-bold uppercase tracking-wider block text-[10px] text-rose-700 dark:text-rose-300 mb-1">
                       Flawed Reasoning (The Trap)
                     </span>
                     <FormattedMathText text={pit.flawedReasoning} inline />
                   </div>
 
-                  <div className="p-3 rounded-xl bg-[#DDF7ED] dark:bg-[#0D2E23] border-2 border-[#34B88A] dark:border-[#1E6F54] text-emerald-900 dark:text-emerald-200">
+                  <div className="p-3 rounded-xl bg-[#DDF7ED] dark:bg-[#0D2E23] border border-[#34B88A] dark:border-[#1E6F54] text-emerald-900 dark:text-emerald-200">
                     <span className="font-bold uppercase tracking-wider block text-[10px] text-emerald-700 dark:text-emerald-300 mb-1">
                       Correct Invariant Understanding
                     </span>
@@ -434,7 +434,7 @@ export const ConceptDetailView: React.FC<ConceptDetailViewProps> = ({
                 </div>
 
                 {pit.counterExample && (
-                  <div className="p-3 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-xs font-mono text-[#191536] dark:text-[#E2E0F0]">
+                  <div className="p-3 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-mono text-[#191536] dark:text-[#E2E0F0]">
                     <span className="font-bold text-[#5F5A88] dark:text-[#9494A3] uppercase text-[10px] block mb-0.5">Counterexample:</span>
                     <FormattedMathText text={pit.counterExample} inline />
                   </div>
@@ -454,7 +454,7 @@ export const ConceptDetailView: React.FC<ConceptDetailViewProps> = ({
         {/* 5. PREREQUISITES & GRAPH TAB */}
         {activeTab === 'graph' && (
           <div className="space-y-5">
-            <div className="p-5 rounded-xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028]">
+            <div className="p-5 rounded-xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] elev-1">
               <h3 className="text-xs font-bold uppercase tracking-wider text-[#48436E] dark:text-[#B8B8C6] mb-3">
                 Prerequisites (Master Before Studying This)
               </h3>
@@ -464,7 +464,7 @@ export const ConceptDetailView: React.FC<ConceptDetailViewProps> = ({
                     <button
                       key={p.id}
                       onClick={() => onNavigateConcept(p.id)}
-                      className="p-3 text-left rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] transition-colors flex items-center justify-between text-xs cursor-pointer"
+                      className="p-3 text-left rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] transition-colors flex items-center justify-between text-xs cursor-pointer"
                     >
                       <span className="font-bold text-[#191536] dark:text-[#FFFFFF]">{p.title}</span>
                       <ArrowRight className="w-3.5 h-3.5 text-[#5F5A88] dark:text-[#9494A3] shrink-0" />
@@ -476,7 +476,7 @@ export const ConceptDetailView: React.FC<ConceptDetailViewProps> = ({
               )}
             </div>
 
-            <div className="p-5 rounded-xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028]">
+            <div className="p-5 rounded-xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] elev-1">
               <h3 className="text-xs font-bold uppercase tracking-wider text-[#48436E] dark:text-[#B8B8C6] mb-3">
                 Related Next Concepts in Curriculum
               </h3>
@@ -486,7 +486,7 @@ export const ConceptDetailView: React.FC<ConceptDetailViewProps> = ({
                     <button
                       key={r.id}
                       onClick={() => onNavigateConcept(r.id)}
-                      className="p-3 text-left rounded-xl bg-[#ECE8FF] dark:bg-[#1E1E26] border-2 border-[#A99DF5] dark:border-[#2C2C38] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] transition-colors flex items-center justify-between text-xs cursor-pointer"
+                      className="p-3 text-left rounded-xl bg-[#EDEDF8] dark:bg-[#22222B] border border-[#A99DF5] dark:border-[#2A2A36] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] transition-colors flex items-center justify-between text-xs cursor-pointer"
                     >
                       <span className="font-bold text-[#191536] dark:text-[#FFFFFF]">{r.title}</span>
                       <ArrowRight className="w-3.5 h-3.5 text-[#4737C9] dark:text-[#CCFF00] shrink-0" />
@@ -502,7 +502,7 @@ export const ConceptDetailView: React.FC<ConceptDetailViewProps> = ({
       </div>
 
       {/* Ready to Practice Sticky Trigger */}
-      <div className="p-4 rounded-xl bg-[#ECE8FF] dark:bg-[#18181F] border-2 border-[#A99DF5] dark:border-[#2C2C38] flex flex-wrap items-center justify-between gap-3 shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028]">
+      <div className="p-4 rounded-xl bg-[#EDEDF8] dark:bg-[#1B1B22] border border-[#A99DF5] dark:border-[#2A2A36] flex flex-wrap items-center justify-between gap-3 elev-1">
         <div>
           <div className="text-sm font-bold text-[#191536] dark:text-[#FFFFFF] flex items-center gap-1.5">
             <Award className="w-4 h-4 text-amber-500" />
@@ -515,7 +515,7 @@ export const ConceptDetailView: React.FC<ConceptDetailViewProps> = ({
 
         <button
           onClick={() => onStartPractice(concept.id, concept.subjectId, topicTitle)}
-          className="px-5 py-2.5 bg-[#6C5CE7] dark:bg-[#CCFF00] hover:bg-[#5B4BD5] dark:hover:bg-[#B8E600] text-white dark:text-[#09090B] border-2 border-[#4737C9] dark:border-[#99BF00] rounded-xl text-xs font-bold shadow-[0_3px_0_#4737C9] dark:shadow-[0_3px_0_#99BF00] flex items-center gap-2 transition-colors cursor-pointer"
+          className="px-5 py-2.5 bg-[#6C5CE7] dark:bg-[#CCFF00] hover:bg-[#5B4BD5] dark:hover:bg-[#B8E600] text-white dark:text-[#0B0B10] border border-[#4737C9] dark:border-[#99BF00] rounded-xl text-xs font-bold elev-1 flex items-center gap-2 transition-colors cursor-pointer"
         >
           <Zap className="w-4 h-4 fill-current" />
           <span>Launch 5-Question Ladder</span>

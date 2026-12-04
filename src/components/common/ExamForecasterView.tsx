@@ -41,9 +41,9 @@ export const ExamForecasterView: React.FC<ExamForecasterViewProps> = ({ onNaviga
 
   return (
     <div className="max-w-6xl mx-auto space-y-6 animate-in fade-in duration-200 pb-12">
-      <div className="rounded-2xl bg-[#191536] dark:bg-[#111114] text-white p-6 sm:p-8 shadow-[0_6px_0_#4B3CC4] dark:shadow-[0_6px_0_#252530] border-2 border-[#6C5CE7] dark:border-[#2C2C38] flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+      <div className="rounded-2xl bg-[#191536] dark:bg-[#141419] text-white p-6 sm:p-8 elev-3 border border-[#6C5CE7] dark:border-[#2A2A36] flex flex-col sm:flex-row sm:items-center justify-between gap-6">
         <div className="space-y-2">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#2A2452] dark:bg-[#18181F] text-xs font-bold text-[#CCFF00] border-2 border-[#5547B8] dark:border-[#2C2C38] whitespace-nowrap">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#2A2452] dark:bg-[#1B1B22] text-xs font-bold text-[#CCFF00] border border-[#5547B8] dark:border-[#2A2A36] whitespace-nowrap">
             <BarChart3 className="w-3.5 h-3.5 text-[#CCFF00]" />
             <span>Predictive Grade Forecasting & Readiness Intelligence</span>
           </div>
@@ -65,12 +65,12 @@ export const ExamForecasterView: React.FC<ExamForecasterViewProps> = ({ onNaviga
       </div>
 
       {isLoading ? (
-        <div className="p-10 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028] flex items-center justify-center gap-3 text-sm text-[#48436E] dark:text-[#B8B8C6]">
+        <div className="p-10 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] elev-1 flex items-center justify-center gap-3 text-sm text-[#48436E] dark:text-[#B8B8C6]">
           <Loader2 className="w-5 h-5 animate-spin text-[#6C5CE7] dark:text-[#CCFF00]" />
           <span>Calculating predictive exam readiness from telemetry...</span>
         </div>
       ) : error ? (
-        <div className="p-8 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028] flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="p-8 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] elev-1 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <AlertCircle className="w-6 h-6 text-amber-600 dark:text-amber-400 shrink-0" />
             <div>
@@ -85,8 +85,8 @@ export const ExamForecasterView: React.FC<ExamForecasterViewProps> = ({ onNaviga
           </Button>
         </div>
       ) : isColdStart || !readiness ? (
-        <div className="p-8 sm:p-10 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028] text-center space-y-4">
-          <div className="w-12 h-12 rounded-2xl bg-[#ECE8FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-[#6C5CE7] dark:text-[#CCFF00] flex items-center justify-center mx-auto">
+        <div className="p-8 sm:p-10 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] elev-1 text-center space-y-4">
+          <div className="w-12 h-12 rounded-2xl bg-[#EDEDF8] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#6C5CE7] dark:text-[#CCFF00] flex items-center justify-center mx-auto">
             <Target className="w-6 h-6" />
           </div>
           <div className="space-y-1 max-w-md mx-auto">
@@ -104,7 +104,7 @@ export const ExamForecasterView: React.FC<ExamForecasterViewProps> = ({ onNaviga
       ) : (
         <>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="p-6 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028] space-y-2">
+            <div className="p-6 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] elev-1 space-y-2">
               <span className="text-xs font-bold text-[#48436E] dark:text-[#9494A3] uppercase tracking-wider">
                 {readiness.examName || 'Overall Exam Readiness'}
               </span>
@@ -117,7 +117,7 @@ export const ExamForecasterView: React.FC<ExamForecasterViewProps> = ({ onNaviga
               </p>
             </div>
 
-            <div className="p-6 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028] space-y-2">
+            <div className="p-6 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] elev-1 space-y-2">
               <span className="text-xs font-bold text-[#48436E] dark:text-[#9494A3] uppercase tracking-wider">
                 Syllabus & Concept Mastery
               </span>
@@ -130,7 +130,7 @@ export const ExamForecasterView: React.FC<ExamForecasterViewProps> = ({ onNaviga
               </p>
             </div>
 
-            <div className="p-6 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028] space-y-2">
+            <div className="p-6 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] elev-1 space-y-2">
               <span className="text-xs font-bold text-[#48436E] dark:text-[#9494A3] uppercase tracking-wider">
                 Verified Diagnostic Accuracy
               </span>
@@ -145,7 +145,7 @@ export const ExamForecasterView: React.FC<ExamForecasterViewProps> = ({ onNaviga
           </div>
 
           {readiness.summaryNarrative && (
-            <div className="p-5 rounded-2xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-xs sm:text-sm text-[#191536] dark:text-[#FFFFFF] leading-relaxed">
+            <div className="p-5 rounded-2xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs sm:text-sm text-[#191536] dark:text-[#FFFFFF] leading-relaxed">
               <span className="font-bold text-[#191536] dark:text-[#FFFFFF] mr-1.5">Readiness Brief:</span>
               {readiness.summaryNarrative}
             </div>
@@ -156,7 +156,7 @@ export const ExamForecasterView: React.FC<ExamForecasterViewProps> = ({ onNaviga
               {activeSubjects.map((subj) => (
                 <div
                   key={subj.subjectId}
-                  className="p-5 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028] space-y-2"
+                  className="p-5 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] elev-1 space-y-2"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-sm font-bold text-[#191536] dark:text-[#FFFFFF]">

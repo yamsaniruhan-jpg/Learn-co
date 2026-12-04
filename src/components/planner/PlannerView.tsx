@@ -441,7 +441,7 @@ export const PlannerView: React.FC = () => {
   };
 
   return (
-    <div className="flex flex-col min-h-[calc(100vh-4rem)] bg-[#F3F0FF] dark:bg-[#09090B] text-[#191536] dark:text-[#F4F4F6] rounded-2xl overflow-hidden border-2 border-[#C8BFEB] dark:border-[#2C2C38]">
+    <div className="flex flex-col min-h-[calc(100vh-4rem)] bg-[#F5F5FB] dark:bg-[#0B0B10] text-[#191536] dark:text-[#F4F4F6] rounded-2xl overflow-hidden border border-[#E4E2F2] dark:border-[#2A2A36]">
       {/* Planner Header & Navigation Sub-tabs */}
       <PlannerHeader
         plan={activePlan}
@@ -458,7 +458,7 @@ export const PlannerView: React.FC = () => {
 
       {isGuestSession && (
         <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-4">
-          <div className="p-3 rounded-xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="p-3 rounded-xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] flex flex-wrap items-center justify-between gap-2 text-xs">
             <div className="flex items-center gap-2 text-[#191536] dark:text-[#F4F4F6]">
               <Sparkles className="w-4 h-4 text-[#6C5CE7] dark:text-[#CCFF00] shrink-0" />
               <span>

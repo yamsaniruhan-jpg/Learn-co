@@ -221,7 +221,7 @@ export const LearnView: React.FC<LearnViewProps> = ({
           <Card variant="elevated" padding="lg" className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div>
               <div className="flex flex-wrap items-center gap-2 mb-2">
-                <span className="px-3 py-1 rounded-full text-xs font-bold bg-[#EAE5FC] dark:bg-[#18181F] text-[#6C5CE7] dark:text-[#A594FF] border border-[#C8BFEB] dark:border-[#2C2C38]">
+                <span className="px-3 py-1 rounded-full text-xs font-bold bg-[#ECECF6] dark:bg-[#1B1B22] text-[#6C5CE7] dark:text-[#A594FF] border border-[#E4E2F2] dark:border-[#2A2A36]">
                   STEM Curriculum
                 </span>
                 <XPIndicator xp={gamification?.xp ?? 0} size="sm" />
@@ -275,14 +275,14 @@ export const LearnView: React.FC<LearnViewProps> = ({
           </Card>
 
           {/* Mode Switcher Tabs */}
-          <div className="flex items-center gap-2 border-b border-[#C8BFEB] dark:border-[#2C2C38] pb-2">
+          <div className="flex items-center gap-2 border-b border-[#E4E2F2] dark:border-[#2A2A36] pb-2">
             <button
               type="button"
               onClick={() => setActiveTabMode('curriculum')}
               className={`min-h-[44px] px-4 py-2 text-xs sm:text-sm font-bold rounded-xl flex items-center gap-2 transition-colors cursor-pointer ${
                 activeTabMode === 'curriculum'
                   ? 'bg-[#6C5CE7] dark:bg-[#8577ED] text-white shadow-xs'
-                  : 'text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#FFFFFF] hover:bg-[#FFFFFF] dark:hover:bg-[#18181F]'
+                  : 'text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#FFFFFF] hover:bg-[#FFFFFF] dark:hover:bg-[#1B1B22]'
               }`}
             >
               <BookOpen className="w-4 h-4" />
@@ -295,7 +295,7 @@ export const LearnView: React.FC<LearnViewProps> = ({
               className={`min-h-[44px] px-4 py-2 text-xs sm:text-sm font-bold rounded-xl flex items-center gap-2 transition-colors cursor-pointer ${
                 activeTabMode === 'archives'
                   ? 'bg-[#6C5CE7] dark:bg-[#8577ED] text-white shadow-xs'
-                  : 'text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#FFFFFF] hover:bg-[#FFFFFF] dark:hover:bg-[#18181F]'
+                  : 'text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#FFFFFF] hover:bg-[#FFFFFF] dark:hover:bg-[#1B1B22]'
               }`}
             >
               <Library className="w-4 h-4" />

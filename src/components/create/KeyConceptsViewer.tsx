@@ -110,7 +110,7 @@ export const KeyConceptsViewer: React.FC<KeyConceptsViewerProps> = ({
 
             <div className="space-y-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-[11px]">
               {item.invariant && (
-                <div className="text-indigo-900 dark:text-indigo-300 bg-[#ECE8FF] dark:bg-[#1E193A] p-2 rounded-md">
+                <div className="text-indigo-900 dark:text-indigo-300 bg-[#EDEDF8] dark:bg-[#1E193A] p-2 rounded-md">
                   <strong>Conservation Rule:</strong> {renderMathContent(item.invariant)}
                 </div>
               )}

@@ -44,8 +44,8 @@ export const BiologyEnzymeKineticsLab: React.FC = () => {
   }, [vmax, km, params]);
 
   return (
-    <div className="bg-[#FFFFFF] dark:bg-[#111114] rounded-2xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] p-5 sm:p-6 shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028] space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b-2 border-[#ECE8FF] dark:border-[#2C2C38] pb-4">
+    <div className="bg-[#FFFFFF] dark:bg-[#141419] rounded-2xl border border-[#E4E2F2] dark:border-[#2A2A36] p-5 sm:p-6 elev-1 space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b-2 border-[#EDEDF8] dark:border-[#2A2A36] pb-4">
         <div>
           <span className="text-[11px] font-extrabold uppercase tracking-wider text-rose-700 dark:text-rose-300">
             IBHO &amp; IJSO Enzymology Virtual Lab
@@ -61,7 +61,7 @@ export const BiologyEnzymeKineticsLab: React.FC = () => {
         <button
           type="button"
           onClick={() => { setVmax(100); setKm(20); setInhibitorType('none'); setInhibitorRatio(1.5); }}
-          className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-xs font-extrabold text-[#191536] dark:text-[#FFFFFF] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] flex items-center gap-1.5 self-start sm:self-auto cursor-pointer transition-colors"
+          className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-extrabold text-[#191536] dark:text-[#FFFFFF] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] flex items-center gap-1.5 self-start sm:self-auto cursor-pointer transition-colors"
         >
           <RotateCcw className="w-3.5 h-3.5" />
           Reset Assay
@@ -70,7 +70,7 @@ export const BiologyEnzymeKineticsLab: React.FC = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="space-y-4">
-          <div className="p-4 rounded-2xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-3">
+          <div className="p-4 rounded-2xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-3">
             <div>
               <div className="flex justify-between text-xs font-bold mb-1">
                 <span className="text-[#191536] dark:text-[#FFFFFF]">Baseline V_max</span>
@@ -95,10 +95,10 @@ export const BiologyEnzymeKineticsLab: React.FC = () => {
                     key={t}
                     type="button"
                     onClick={() => setInhibitorType(t)}
-                    className={`min-h-[38px] py-1.5 px-2 rounded-lg text-[11px] font-extrabold capitalize border-2 cursor-pointer transition-colors ${
+                    className={`min-h-[38px] py-1.5 px-2 rounded-lg text-[11px] font-extrabold capitalize border cursor-pointer transition-colors ${
                       inhibitorType === t
                         ? 'bg-rose-600 text-white border-rose-800'
-                        : 'bg-[#FFFFFF] dark:bg-[#111114] border-[#C8BFEB] dark:border-[#2C2C38] text-[#191536] dark:text-[#FFFFFF] hover:border-rose-500'
+                        : 'bg-[#FFFFFF] dark:bg-[#141419] border-[#E4E2F2] dark:border-[#2A2A36] text-[#191536] dark:text-[#FFFFFF] hover:border-rose-500'
                     }`}
                   >
                     {t}
@@ -118,7 +118,7 @@ export const BiologyEnzymeKineticsLab: React.FC = () => {
             )}
           </div>
 
-          <div className="p-4 rounded-2xl bg-[#FFE0E2] dark:bg-[#361116] border-2 border-[#E86D72] dark:border-[#8F2833] text-xs font-mono space-y-1.5">
+          <div className="p-4 rounded-2xl bg-[#FFE0E2] dark:bg-[#361116] border border-[#E86D72] dark:border-[#8F2833] text-xs font-mono space-y-1.5">
             <div className="flex justify-between">
               <span className="text-[#48436E] dark:text-[#B8B8C6]">Apparent V_max:</span>
               <span className="font-extrabold tabular-nums text-rose-800 dark:text-rose-200">{params.vmaxApp.toFixed(1)} μM/min</span>
@@ -134,7 +134,7 @@ export const BiologyEnzymeKineticsLab: React.FC = () => {
           </div>
         </div>
 
-        <div className="lg:col-span-2 rounded-2xl bg-[#09090B] border-2 border-[#2C2C38] p-5 flex flex-col justify-between text-white">
+        <div className="lg:col-span-2 rounded-2xl bg-[#0B0B10] border border-[#2A2A36] p-5 flex flex-col justify-between text-white">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
             <span className="text-rose-300">Velocity v₀ vs Substrate [S]</span>
             <span className="text-slate-400">Dashed: Baseline · Solid: Active Assay</span>

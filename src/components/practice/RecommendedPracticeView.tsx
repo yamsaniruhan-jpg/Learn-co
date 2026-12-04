@@ -19,7 +19,7 @@ export const RecommendedPracticeView: React.FC<RecommendedPracticeViewProps> = (
         return <span className="px-2 py-0.5 rounded-lg text-[10px] font-bold uppercase bg-[#FFF0C7] text-amber-800 dark:bg-[#2F2107] dark:text-amber-300 border border-[#E6B84D] dark:border-[#996B15]">Exam Benchmark</span>;
       case 'curriculum_progression':
       default:
-        return <span className="px-2 py-0.5 rounded-lg text-[10px] font-bold uppercase bg-[#ECE8FF] text-[#4737C9] dark:bg-[#1E1E26] dark:text-[#CCFF00] border border-[#C8BFEB] dark:border-[#2C2C38]">Next Concept</span>;
+        return <span className="px-2 py-0.5 rounded-lg text-[10px] font-bold uppercase bg-[#EDEDF8] text-[#4737C9] dark:bg-[#22222B] dark:text-[#CCFF00] border border-[#E4E2F2] dark:border-[#2A2A36]">Next Concept</span>;
     }
   };
 
@@ -37,11 +37,11 @@ export const RecommendedPracticeView: React.FC<RecommendedPracticeViewProps> = (
         {recommendations.map((rec) => (
           <div
             key={rec.id}
-            className="bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] rounded-2xl p-5 shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028] flex flex-col justify-between space-y-4 transition-colors hover:border-[#6C5CE7] dark:hover:border-[#CCFF00]"
+            className="bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] rounded-2xl p-5 elev-1 flex flex-col justify-between space-y-4 transition-colors hover:border-[#6C5CE7] dark:hover:border-[#CCFF00]"
           >
             <div className="space-y-2.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="px-2 py-0.5 rounded-md text-[10px] font-bold font-mono uppercase bg-[#F7F5FF] dark:bg-[#18181F] border border-[#C8BFEB] dark:border-[#2C2C38] text-[#48436E] dark:text-[#B8B8C6]">
+                <span className="px-2 py-0.5 rounded-md text-[10px] font-bold font-mono uppercase bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#48436E] dark:text-[#B8B8C6]">
                   {rec.subjectId}
                 </span>
                 {getTypeBadge(rec.type)}
@@ -55,13 +55,13 @@ export const RecommendedPracticeView: React.FC<RecommendedPracticeViewProps> = (
                 {rec.description}
               </p>
 
-              <div className="p-2.5 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-[11px] text-[#48436E] dark:text-[#B8B8C6]">
+              <div className="p-2.5 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-[11px] text-[#48436E] dark:text-[#B8B8C6]">
                 <span className="font-bold text-[#6C5CE7] dark:text-[#CCFF00]">Why recommended: </span>
                 {rec.reason}
               </div>
             </div>
 
-            <div className="pt-3 border-t-2 border-[#ECE8FF] dark:border-[#2C2C38] flex items-center justify-between">
+            <div className="pt-3 border-t-2 border-[#EDEDF8] dark:border-[#2A2A36] flex items-center justify-between">
               <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#5F5A88] dark:text-[#9494A3] tabular-nums">
                 <Clock className="w-3.5 h-3.5" />
                 <span>{rec.estimatedMinutes}m</span>
@@ -71,7 +71,7 @@ export const RecommendedPracticeView: React.FC<RecommendedPracticeViewProps> = (
 
               <button
                 onClick={() => onLaunchRecommendation(rec)}
-                className="px-3.5 py-1.5 bg-[#6C5CE7] hover:bg-[#5B4BC4] dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] text-white dark:text-[#09090B] border-2 border-[#4737C9] dark:border-[#99BF00] rounded-xl text-xs font-bold flex items-center gap-1 transition-colors cursor-pointer"
+                className="px-3.5 py-1.5 bg-[#6C5CE7] hover:bg-[#5B4BC4] dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] text-white dark:text-[#0B0B10] border border-[#4737C9] dark:border-[#99BF00] rounded-xl text-xs font-bold flex items-center gap-1 transition-colors cursor-pointer"
               >
                 <span>Launch</span>
                 <ArrowRight className="w-3 h-3" />

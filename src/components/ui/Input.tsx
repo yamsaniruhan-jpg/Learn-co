@@ -33,12 +33,12 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             ref={ref}
             aria-invalid={error ? true : undefined}
             aria-describedby={errorId || helperId}
-            className={`w-full min-h-[44px] rounded-xl border-2 bg-[#FFFFFF] dark:bg-[#18181F] px-4 py-2.5 text-sm font-semibold text-[#191536] dark:text-[#FFFFFF] transition-all placeholder:text-[#5F5A88] dark:placeholder:text-[#9494A3] focus:outline-none focus:ring-2 focus:ring-[#6C5CE7] dark:focus:ring-[#CCFF00] focus:border-[#6C5CE7] dark:focus:border-[#CCFF00] disabled:bg-[#EAE5FC] dark:disabled:bg-[#111114] disabled:text-[#5F5A88] dark:disabled:text-[#9494A3] disabled:border-[#C8BFEB] dark:disabled:border-[#2C2C38] disabled:cursor-not-allowed ${
+            className={`w-full min-h-[44px] rounded-xl border bg-[#FFFFFF] dark:bg-[#1B1B22] px-4 py-2.5 text-sm font-semibold text-[#191536] dark:text-[#FFFFFF] transition-all placeholder:text-[#5F5A88] dark:placeholder:text-[#9494A3] focus:outline-none focus:ring-2 focus:ring-[#6C5CE7] dark:focus:ring-[#CCFF00] focus:border-[#6C5CE7] dark:focus:border-[#CCFF00] disabled:bg-[#ECECF6] dark:disabled:bg-[#141419] disabled:text-[#5F5A88] dark:disabled:text-[#9494A3] disabled:border-[#E4E2F2] dark:disabled:border-[#2A2A36] disabled:cursor-not-allowed ${
               leftIcon ? 'pl-10' : ''
             } ${rightIcon ? 'pr-10' : ''} ${
               error
                 ? 'border-[#E53935] focus:border-[#E53935] focus:ring-[#E53935]'
-                : 'border-[#C8BFEB] dark:border-[#323240]'
+                : 'border-[#E4E2F2] dark:border-[#323240]'
             } ${className}`}
             {...props}
           />
@@ -81,10 +81,10 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           ref={ref}
           aria-invalid={error ? true : undefined}
           aria-describedby={errorId || helperId}
-          className={`w-full min-h-[96px] rounded-xl border-2 bg-[#FFFFFF] dark:bg-[#18181F] p-3.5 text-sm font-semibold text-[#191536] dark:text-[#FFFFFF] transition-all placeholder:text-[#5F5A88] dark:placeholder:text-[#9494A3] focus:outline-none focus:ring-2 focus:ring-[#6C5CE7] dark:focus:ring-[#CCFF00] focus:border-[#6C5CE7] dark:focus:border-[#CCFF00] disabled:bg-[#EAE5FC] dark:disabled:bg-[#111114] disabled:text-[#5F5A88] dark:disabled:text-[#9494A3] disabled:border-[#C8BFEB] dark:disabled:border-[#2C2C38] disabled:cursor-not-allowed ${
+          className={`w-full min-h-[96px] rounded-xl border bg-[#FFFFFF] dark:bg-[#1B1B22] p-3.5 text-sm font-semibold text-[#191536] dark:text-[#FFFFFF] transition-all placeholder:text-[#5F5A88] dark:placeholder:text-[#9494A3] focus:outline-none focus:ring-2 focus:ring-[#6C5CE7] dark:focus:ring-[#CCFF00] focus:border-[#6C5CE7] dark:focus:border-[#CCFF00] disabled:bg-[#ECECF6] dark:disabled:bg-[#141419] disabled:text-[#5F5A88] dark:disabled:text-[#9494A3] disabled:border-[#E4E2F2] dark:disabled:border-[#2A2A36] disabled:cursor-not-allowed ${
             error
               ? 'border-[#E53935] focus:border-[#E53935] focus:ring-[#E53935]'
-              : 'border-[#C8BFEB] dark:border-[#323240]'
+              : 'border-[#E4E2F2] dark:border-[#323240]'
           } ${className}`}
           {...props}
         />

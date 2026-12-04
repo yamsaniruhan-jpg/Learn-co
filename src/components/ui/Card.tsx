@@ -19,18 +19,18 @@ export const Card: React.FC<CardProps> = ({
     lg: 'p-5 sm:p-6',
   };
 
-  // Bold, 100% opaque architectural surfaces with crisp border-2 outlines and solid offset depth
+  // Soft modern surfaces: generous radius, quiet borders, layered elevation
   const variantStyles = {
     default:
-      'bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] rounded-xl shadow-[0_2px_0_#D8D0F5] dark:shadow-[0_2px_0_#1C1C24]',
+      'bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] rounded-2xl elev-1',
     subtle:
-      'bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] rounded-xl',
+      'bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] rounded-2xl',
     elevated:
-      'bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#2D2A4A] dark:border-[#3A3A4A] rounded-xl shadow-[0_4px_0_#D0C6F2] dark:shadow-[0_4px_0_#20202A]',
+      'bg-[#FFFFFF] dark:bg-[#141419] border border-[#D9D5F0] dark:border-[#3A3A4A] rounded-2xl elev-2',
     interactive:
-      'bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] rounded-xl shadow-[0_3px_0_#D8D0F5] dark:shadow-[0_3px_0_#1C1C24] hover:shadow-[0_5px_0_#6C5CE7] dark:hover:shadow-[0_5px_0_#CCFF00] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] hover:-translate-y-0.5 transition-all duration-150 cursor-pointer',
+      'bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] rounded-2xl elev-1 hover:elev-2 hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] hover:-translate-y-0.5 transition-all duration-200 cursor-pointer',
     bordered:
-      'bg-[#F3F0FF] dark:bg-[#0E0E12] border-2 border-dashed border-[#9D91DB] dark:border-[#3A3A4A] rounded-xl',
+      'bg-[#F5F5FB] dark:bg-[#101017] border border-dashed border-[#A79BE0] dark:border-[#3A3A4A] rounded-2xl',
   };
 
   return (

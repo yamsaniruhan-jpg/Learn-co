@@ -180,7 +180,7 @@ export const FlashCheckModal: React.FC<FlashCheckModalProps> = ({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="relative w-full max-w-xl max-h-[90vh] overflow-y-auto bg-[#FFFFFF] dark:bg-[#111114] rounded-2xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] shadow-[0_6px_0_#C4B9EE] dark:shadow-[0_6px_0_#252530] flex flex-col"
+        className="relative w-full max-w-xl max-h-[90vh] overflow-y-auto bg-[#FFFFFF] dark:bg-[#141419] rounded-2xl border border-[#E4E2F2] dark:border-[#2A2A36] elev-3 flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Progress & Timer Bar */}
@@ -190,7 +190,7 @@ export const FlashCheckModal: React.FC<FlashCheckModalProps> = ({
           aria-valuemin={0}
           aria-valuemax={60}
           aria-valuenow={timeLeft}
-          className="h-2 w-full bg-[#ECE8FF] dark:bg-[#1E1E26]"
+          className="h-2 w-full bg-[#EDEDF8] dark:bg-[#22222B]"
         >
           <div
             aria-hidden="true"
@@ -202,9 +202,9 @@ export const FlashCheckModal: React.FC<FlashCheckModalProps> = ({
         </div>
 
         {/* Header */}
-        <div className="px-5 py-3.5 border-b-2 border-[#C8BFEB] dark:border-[#2C2C38] flex items-center justify-between bg-[#F7F5FF] dark:bg-[#18181F]">
+        <div className="px-5 py-3.5 border-b-2 border-[#E4E2F2] dark:border-[#2A2A36] flex items-center justify-between bg-[#F0F0F9] dark:bg-[#1B1B22]">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-[#FFB84D] text-[#191536] border-2 border-[#E69A28] flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-lg bg-[#FFB84D] text-[#191536] border border-[#E69A28] flex items-center justify-center shrink-0">
               <Zap className="w-4 h-4 fill-current" />
             </div>
             <div>
@@ -233,7 +233,7 @@ export const FlashCheckModal: React.FC<FlashCheckModalProps> = ({
               type="button"
               onClick={onClose}
               aria-label="Close flash check"
-              className="p-2 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-[#5F5A88] dark:text-[#9494A3] hover:text-[#191536] dark:hover:text-white hover:bg-[#ECE8FF] dark:hover:bg-[#23232D] cursor-pointer"
+              className="p-2 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-[#5F5A88] dark:text-[#9494A3] hover:text-[#191536] dark:hover:text-white hover:bg-[#EDEDF8] dark:hover:bg-[#23232D] cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -244,7 +244,7 @@ export const FlashCheckModal: React.FC<FlashCheckModalProps> = ({
         {!isFinished ? (
           <div className="p-5 space-y-4">
             {/* Question Card */}
-            <div className="p-4 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-[#191536] dark:text-white text-sm font-medium leading-relaxed">
+            <div className="p-4 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#191536] dark:text-white text-sm font-medium leading-relaxed">
               <FormattedMathText text={currentQ.questionText} />
             </div>
 
@@ -254,7 +254,7 @@ export const FlashCheckModal: React.FC<FlashCheckModalProps> = ({
                 const isSelected = selectedOption === opt;
                 const isCorrect = opt === currentQ.correctAnswer;
 
-                let btnStyle = 'border-[#C8BFEB] dark:border-[#2C2C38] bg-[#FFFFFF] dark:bg-[#111114] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] text-[#191536] dark:text-white';
+                let btnStyle = 'border-[#E4E2F2] dark:border-[#2A2A36] bg-[#FFFFFF] dark:bg-[#141419] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] text-[#191536] dark:text-white';
 
                 if (isAnswered) {
                   if (isCorrect) {
@@ -262,7 +262,7 @@ export const FlashCheckModal: React.FC<FlashCheckModalProps> = ({
                   } else if (isSelected && !isCorrect) {
                     btnStyle = 'border-[#E86D72] dark:border-[#8F2833] bg-[#FFE0E2] dark:bg-[#361116] text-rose-800 dark:text-rose-200 font-bold';
                   } else {
-                    btnStyle = 'border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F7F5FF] dark:bg-[#18181F] text-[#5F5A88] dark:text-[#9494A3]';
+                    btnStyle = 'border-[#E4E2F2] dark:border-[#2A2A36] bg-[#F0F0F9] dark:bg-[#1B1B22] text-[#5F5A88] dark:text-[#9494A3]';
                   }
                 }
 
@@ -271,10 +271,10 @@ export const FlashCheckModal: React.FC<FlashCheckModalProps> = ({
                     key={i}
                     onClick={() => handleSelectOption(opt)}
                     disabled={isAnswered}
-                    className={`w-full p-3 rounded-xl border-2 text-left text-xs sm:text-sm flex items-center justify-between transition-all cursor-pointer ${btnStyle}`}
+                    className={`w-full p-3 rounded-xl border text-left text-xs sm:text-sm flex items-center justify-between transition-all cursor-pointer ${btnStyle}`}
                   >
                     <div className="flex items-center gap-2.5">
-                      <span className="w-6 h-6 rounded-md flex items-center justify-center font-mono text-[11px] font-bold bg-[#ECE8FF] dark:bg-[#1E1E26] border border-[#C8BFEB] dark:border-[#2C2C38] text-[#191536] dark:text-white shrink-0">
+                      <span className="w-6 h-6 rounded-md flex items-center justify-center font-mono text-[11px] font-bold bg-[#EDEDF8] dark:bg-[#22222B] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#191536] dark:text-white shrink-0">
                         {String.fromCharCode(65 + i)}
                       </span>
                       <FormattedMathText text={opt} inline />
@@ -293,7 +293,7 @@ export const FlashCheckModal: React.FC<FlashCheckModalProps> = ({
 
             {/* Explanation & Invariant Tip after answering */}
             {isAnswered && (
-              <div className="p-3.5 rounded-xl bg-[#ECE8FF] dark:bg-[#1E193A] border-2 border-[#A99DF5] dark:border-[#5547B8] space-y-2 text-xs animate-in fade-in">
+              <div className="p-3.5 rounded-xl bg-[#EDEDF8] dark:bg-[#1E193A] border border-[#A99DF5] dark:border-[#5547B8] space-y-2 text-xs animate-in fade-in">
                 <div className="space-y-1">
                   <span className="text-[10px] font-bold text-[#4737C9] dark:text-[#A99DF5] uppercase tracking-wider block">
                     Step-by-Step Reason
@@ -315,7 +315,7 @@ export const FlashCheckModal: React.FC<FlashCheckModalProps> = ({
         ) : (
           /* Completion Screen */
           <div className="p-6 text-center space-y-4">
-            <div className="w-16 h-16 rounded-2xl bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B] border-2 border-[#4737C9] dark:border-[#99BF00] flex items-center justify-center mx-auto">
+            <div className="w-16 h-16 rounded-2xl bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] border border-[#4737C9] dark:border-[#99BF00] flex items-center justify-center mx-auto">
               <Award className="w-8 h-8" />
             </div>
 
@@ -328,7 +328,7 @@ export const FlashCheckModal: React.FC<FlashCheckModalProps> = ({
               </p>
             </div>
 
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-[#DDF7ED] dark:bg-[#0D2E23] border-2 border-[#34B88A] dark:border-[#1E6F54] text-xs font-bold text-emerald-700 dark:text-emerald-300 tabular-nums">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-[#DDF7ED] dark:bg-[#0D2E23] border border-[#34B88A] dark:border-[#1E6F54] text-xs font-bold text-emerald-700 dark:text-emerald-300 tabular-nums">
               <Sparkles className="w-3.5 h-3.5" />
               <span>+{15 + score * 5} device-local activity points</span>
             </div>
@@ -336,7 +336,7 @@ export const FlashCheckModal: React.FC<FlashCheckModalProps> = ({
         )}
 
         {/* Footer Navigation */}
-        <div className="px-5 py-3 border-t-2 border-[#C8BFEB] dark:border-[#2C2C38] flex items-center justify-between bg-[#F7F5FF] dark:bg-[#18181F]">
+        <div className="px-5 py-3 border-t-2 border-[#E4E2F2] dark:border-[#2A2A36] flex items-center justify-between bg-[#F0F0F9] dark:bg-[#1B1B22]">
           {!isFinished ? (
             <>
               {onAskCopilot && isAnswered ? (
@@ -361,7 +361,7 @@ export const FlashCheckModal: React.FC<FlashCheckModalProps> = ({
                 <button
                   type="button"
                   onClick={handleNext}
-                  className="px-4 py-1.5 rounded-xl bg-[#6C5CE7] hover:bg-[#5B4BC4] dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] text-white dark:text-[#09090B] border-2 border-[#4737C9] dark:border-[#99BF00] text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+                  className="px-4 py-1.5 rounded-xl bg-[#6C5CE7] hover:bg-[#5B4BC4] dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] text-white dark:text-[#0B0B10] border border-[#4737C9] dark:border-[#99BF00] text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <span>{currentIndex < questions.length - 1 ? 'Next Question' : 'View Results'}</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -373,7 +373,7 @@ export const FlashCheckModal: React.FC<FlashCheckModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="px-5 py-2 rounded-xl bg-[#6C5CE7] hover:bg-[#5B4BC4] dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] text-white dark:text-[#09090B] border-2 border-[#4737C9] dark:border-[#99BF00] text-xs font-bold cursor-pointer"
+                className="px-5 py-2 rounded-xl bg-[#6C5CE7] hover:bg-[#5B4BC4] dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] text-white dark:text-[#0B0B10] border border-[#4737C9] dark:border-[#99BF00] text-xs font-bold cursor-pointer"
               >
                 Done
               </button>

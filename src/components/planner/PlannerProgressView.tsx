@@ -62,7 +62,7 @@ export const PlannerProgressView: React.FC<PlannerProgressViewProps> = ({
     <div className="space-y-6">
       {/* 4 Top Metric Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="p-4 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border border-[#C8BFEB] dark:border-[#232329]">
+        <div className="p-4 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#23232D]">
           <div className="flex items-center justify-between text-xs text-[#48436E] dark:text-[#9E9EA9] mb-1">
             <span>Overall Completion</span>
             <CheckCircle2 className="w-4 h-4 text-[#008C80] dark:text-[#CCFF00]" />
@@ -75,7 +75,7 @@ export const PlannerProgressView: React.FC<PlannerProgressViewProps> = ({
           </p>
         </div>
 
-        <div className="p-4 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border border-[#C8BFEB] dark:border-[#232329]">
+        <div className="p-4 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#23232D]">
           <div className="flex items-center justify-between text-xs text-[#48436E] dark:text-[#9E9EA9] mb-1">
             <span>Consistency Streak</span>
             <Flame className="w-4 h-4 text-[#D98200] dark:text-[#FFB84D] fill-current" />
@@ -86,7 +86,7 @@ export const PlannerProgressView: React.FC<PlannerProgressViewProps> = ({
           <p className="text-[11px] text-[#48436E] dark:text-[#9E9EA9]">Active study consistency</p>
         </div>
 
-        <div className="p-4 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border border-[#C8BFEB] dark:border-[#232329]">
+        <div className="p-4 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#23232D]">
           <div className="flex items-center justify-between text-xs text-[#48436E] dark:text-[#9E9EA9] mb-1">
             <span>Total Study Time</span>
             <Clock className="w-4 h-4 text-[#6C5CE7] dark:text-[#CCFF00]" />
@@ -99,7 +99,7 @@ export const PlannerProgressView: React.FC<PlannerProgressViewProps> = ({
           </p>
         </div>
 
-        <div className="p-4 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border border-[#C8BFEB] dark:border-[#232329]">
+        <div className="p-4 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#23232D]">
           <div className="flex items-center justify-between text-xs text-[#48436E] dark:text-[#9E9EA9] mb-1">
             <span>Remediation &amp; Spaced</span>
             <Sparkles className="w-4 h-4 text-[#6C5CE7] dark:text-[#A99DF5]" />
@@ -114,8 +114,8 @@ export const PlannerProgressView: React.FC<PlannerProgressViewProps> = ({
       </div>
 
       {/* 7-Day Workload Forecast vs Daily Capacity */}
-      <div className="p-5 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border border-[#C8BFEB] dark:border-[#232329]">
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-4 mb-4 border-b border-[#C8BFEB] dark:border-[#232329]">
+      <div className="p-5 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#23232D]">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-4 mb-4 border-b border-[#E4E2F2] dark:border-[#23232D]">
           <div>
             <h4 className="text-sm font-bold text-[#191536] dark:text-[#F4F4F6]">7-Day Paced Workload Forecast</h4>
             <p className="text-xs text-[#48436E] dark:text-[#9E9EA9] mt-0.5 tabular-nums">
@@ -139,8 +139,8 @@ export const PlannerProgressView: React.FC<PlannerProgressViewProps> = ({
               <YAxis stroke="#71717A" fontSize={11} tickLine={false} unit="m" />
               <Tooltip
                 contentStyle={{
-                  backgroundColor: '#111114',
-                  borderColor: '#232329',
+                  backgroundColor: '#141419',
+                  borderColor: '#23232D',
                   color: '#F4F4F6',
                   borderRadius: '0.75rem',
                   fontSize: '12px',
@@ -173,7 +173,7 @@ export const PlannerProgressView: React.FC<PlannerProgressViewProps> = ({
 
       {/* Adaptive AI Recommendations */}
       {recommendations.length > 0 && (
-        <div className="p-5 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border border-[#C8BFEB] dark:border-[#232329]">
+        <div className="p-5 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#23232D]">
           <div className="flex items-center gap-2 mb-3">
             <Sparkles className="w-4 h-4 text-[#6C5CE7] dark:text-[#CCFF00]" />
             <h4 className="text-sm font-bold text-[#191536] dark:text-[#F4F4F6]">Adaptive Study Recommendations</h4>
@@ -183,7 +183,7 @@ export const PlannerProgressView: React.FC<PlannerProgressViewProps> = ({
             {recommendations.map((rec) => (
               <div
                 key={rec.id}
-                className="p-3.5 rounded-xl bg-[#F3F0FF] dark:bg-[#16161C] border border-[#C8BFEB] dark:border-[#232329] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
+                className="p-3.5 rounded-xl bg-[#F5F5FB] dark:bg-[#16161C] border border-[#E4E2F2] dark:border-[#23232D] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
               >
                 <div>
                   <h5 className="font-semibold text-[#191536] dark:text-[#F4F4F6]">{rec.title}</h5>
@@ -193,7 +193,7 @@ export const PlannerProgressView: React.FC<PlannerProgressViewProps> = ({
                 {onApplyRecommendation && (
                   <button
                     onClick={() => onApplyRecommendation(rec)}
-                    className="px-3.5 py-1.5 rounded-lg bg-[#6C5CE7] dark:bg-[#CCFF00] hover:bg-[#5B4BC4] dark:hover:bg-[#d8ff33] text-white dark:text-[#09090B] font-semibold shrink-0 transition-colors cursor-pointer"
+                    className="px-3.5 py-1.5 rounded-lg bg-[#6C5CE7] dark:bg-[#CCFF00] hover:bg-[#5B4BC4] dark:hover:bg-[#d8ff33] text-white dark:text-[#0B0B10] font-semibold shrink-0 transition-colors cursor-pointer"
                   >
                     Apply Adjustment
                   </button>

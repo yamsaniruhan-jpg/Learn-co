@@ -469,7 +469,7 @@ export default function App() {
   // Loading state
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#F3F0FF] dark:bg-[#09090B] text-[#191536] dark:text-[#F4F4F6] flex flex-col items-center justify-center p-6 space-y-4">
+      <div className="min-h-screen bg-[#F5F5FB] dark:bg-[#0B0B10] text-[#191536] dark:text-[#F4F4F6] flex flex-col items-center justify-center p-6 space-y-4">
         <Loader2 className="w-10 h-10 text-[#CCFF00] animate-spin" />
         <div className="text-center space-y-1">
           <h2 className="text-lg font-bold font-display">Initializing LearnCo Workspace</h2>
@@ -482,8 +482,8 @@ export default function App() {
   // If user arrives from a password reset link: show focused reset screen immediately
   if (resetToken) {
     return (
-      <div className="min-h-screen bg-[#F3F0FF] dark:bg-[#09090B] text-[#191536] dark:text-[#F4F4F6] flex flex-col font-sans selection:bg-[#6C5CE7] dark:selection:bg-[#CCFF00] selection:text-white dark:selection:text-[#09090B]">
-        <header className="w-full border-b border-[#C8BFEB] dark:border-[#232329] bg-[#FFFFFF] dark:bg-[#111114] px-4 sm:px-6 py-3.5 flex items-center justify-between gap-2">
+      <div className="min-h-screen bg-[#F5F5FB] dark:bg-[#0B0B10] text-[#191536] dark:text-[#F4F4F6] flex flex-col font-sans selection:bg-[#6C5CE7] dark:selection:bg-[#CCFF00] selection:text-white dark:selection:text-[#0B0B10]">
+        <header className="w-full border-b border-[#E4E2F2] dark:border-[#23232D] bg-[#FFFFFF] dark:bg-[#141419] px-4 sm:px-6 py-3.5 flex items-center justify-between gap-2">
           <div className="flex items-center gap-3 min-w-0">
             <BrandLogo size="md" />
           </div>
@@ -491,7 +491,7 @@ export default function App() {
             <PWAInstallButton />
             <button
               onClick={toggleTheme}
-              className="p-2 min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-[#48436E] dark:text-[#9E9EA9] hover:bg-[#F3F0FF] dark:hover:bg-[#16161C] transition-colors cursor-pointer"
+              className="p-2 min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-[#48436E] dark:text-[#9E9EA9] hover:bg-[#F5F5FB] dark:hover:bg-[#16161C] transition-colors cursor-pointer"
               aria-label="Toggle theme"
             >
               {isDarkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
@@ -501,7 +501,7 @@ export default function App() {
         <main className="flex-1 w-full max-w-xl mx-auto px-4 sm:px-6 py-10">
           <Suspense
             fallback={
-              <div className="p-8 rounded-xl bg-[#FFFFFF] dark:bg-[#111114] border border-[#C8BFEB] dark:border-[#232329] flex items-center justify-center">
+              <div className="p-8 rounded-xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#23232D] flex items-center justify-center">
                 <Loader2 className="w-6 h-6 text-[#6C5CE7] dark:text-[#CCFF00] animate-spin" />
               </div>
             }
@@ -522,7 +522,7 @@ export default function App() {
     return (
       <Suspense
         fallback={
-          <div className="min-h-screen bg-[#F3F0FF] dark:bg-[#09090B] text-[#191536] dark:text-[#FFFFFF] flex items-center justify-center">
+          <div className="min-h-screen bg-[#F5F5FB] dark:bg-[#0B0B10] text-[#191536] dark:text-[#FFFFFF] flex items-center justify-center">
             <Loader2 className="w-8 h-8 text-[#6C5CE7] dark:text-[#CCFF00] animate-spin" />
           </div>
         }
@@ -540,7 +540,7 @@ export default function App() {
           authSlot={
             <Suspense
               fallback={
-                <div className="p-8 rounded-xl bg-[#FFFFFF] dark:bg-[#111114] border border-[#C8BFEB] dark:border-[#232329] flex items-center justify-center">
+                <div className="p-8 rounded-xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#23232D] flex items-center justify-center">
                   <Loader2 className="w-6 h-6 text-[#6C5CE7] dark:text-[#CCFF00] animate-spin" />
                 </div>
               }
@@ -584,7 +584,7 @@ export default function App() {
     return (
       <Suspense
         fallback={
-          <div className="min-h-screen bg-[#F3F0FF] dark:bg-[#09090B] flex items-center justify-center" role="status" aria-label="Loading study environment">
+          <div className="min-h-screen bg-[#F5F5FB] dark:bg-[#0B0B10] flex items-center justify-center" role="status" aria-label="Loading study environment">
             <Loader2 className="w-8 h-8 text-[#6C5CE7] dark:text-[#CCFF00] animate-spin" />
           </div>
         }
@@ -595,19 +595,19 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F3F0FF] dark:bg-[#09090B] text-[#191536] dark:text-[#FFFFFF] flex flex-col font-sans selection:bg-[#6C5CE7] dark:selection:bg-[#CCFF00] selection:text-white dark:selection:text-[#09090B]">
+    <div className="min-h-screen bg-[#F5F5FB] dark:bg-[#0B0B10] text-[#191536] dark:text-[#FFFFFF] flex flex-col font-sans selection:bg-[#6C5CE7] dark:selection:bg-[#CCFF00] selection:text-white dark:selection:text-[#0B0B10]">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2.5 focus:rounded-xl focus:bg-[#6C5CE7] focus:text-white focus:border-2 focus:border-[#4737C9] focus:font-extrabold focus:text-sm dark:focus:bg-[#CCFF00] dark:focus:text-[#09090B]"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2.5 focus:rounded-xl focus:bg-[#6C5CE7] focus:text-white focus:border focus:border-[#4737C9] focus:font-extrabold focus:text-sm dark:focus:bg-[#CCFF00] dark:focus:text-[#0B0B10]"
       >
         Skip to main content
       </a>
       {isGuestMode && !isAuthenticated && (
-        <div role="status" className="bg-[#191536] dark:bg-[#18181F] border-b-2 border-[#6C5CE7] dark:border-[#CCFF00] text-white px-4 py-2 flex items-center justify-between gap-3 text-xs font-bold z-40">
+        <div role="status" className="bg-[#191536] dark:bg-[#1B1B22] border-b-2 border-[#6C5CE7] dark:border-[#CCFF00] text-white px-4 py-2 flex items-center justify-between gap-3 text-xs font-bold z-40">
           <div className="flex items-center gap-2 min-w-0 tabular-nums">
             <Sparkles className="w-4 h-4 shrink-0 text-[#CCFF00]" />
             <span className="truncate">
-              Guest Preview <span className="text-[#C8BFEB]">(unsaved)</span> · {guestRemaining.practiceRemaining}/{GUEST_LIMITS.practiceQuestions} problems · {guestRemaining.doubtsRemaining}/{GUEST_LIMITS.doubts} doubts · {guestRemaining.creationsRemaining}/{GUEST_LIMITS.creations} PDFs
+              Guest Preview <span className="text-[#E4E2F2]">(unsaved)</span> · {guestRemaining.practiceRemaining}/{GUEST_LIMITS.practiceQuestions} problems · {guestRemaining.doubtsRemaining}/{GUEST_LIMITS.doubts} doubts · {guestRemaining.creationsRemaining}/{GUEST_LIMITS.creations} PDFs
             </span>
           </div>
           <div className="flex items-center gap-2 shrink-0">
@@ -616,7 +616,7 @@ export default function App() {
                 setAuthModalMode('signin');
                 setIsAuthModalOpen(true);
               }}
-              className="px-3 py-1.5 rounded-lg bg-[#CCFF00] hover:bg-[#D9FF33] text-[#09090B] text-[11px] font-black cursor-pointer transition-colors whitespace-nowrap"
+              className="px-3 py-1.5 rounded-lg bg-[#CCFF00] hover:bg-[#D9FF33] text-[#0B0B10] text-[11px] font-black cursor-pointer transition-colors whitespace-nowrap"
             >
               Sign In / Save Progress
             </button>
@@ -625,7 +625,7 @@ export default function App() {
                 clearGuestSessionData();
                 setIsGuestMode(false);
               }}
-              className="p-1.5 rounded-lg bg-[#2A2447] dark:bg-[#24242E] hover:bg-[#3A3260] text-white cursor-pointer"
+              className="p-1.5 rounded-lg bg-[#2A2447] dark:bg-[#23232D] hover:bg-[#3A3260] text-white cursor-pointer"
               aria-label="Exit guest mode"
             >
               <X className="w-4 h-4" />
@@ -634,7 +634,7 @@ export default function App() {
         </div>
       )}
       {/* Top Universal Navigation Bar */}
-      <Suspense fallback={<div className="h-16 border-b-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#FFFFFF] dark:bg-[#111114]" />}>
+      <Suspense fallback={<div className="h-16 border-b-2 border-[#E4E2F2] dark:border-[#2A2A36] bg-[#FFFFFF] dark:bg-[#141419]" />}>
         <Navbar
           activeTab={activeTab}
           setActiveTab={setActiveTab}
@@ -673,15 +673,15 @@ export default function App() {
         {/* Dynamic Center Stage Canvas with Zen Focus Canvas */}
         <Suspense fallback={<div className="flex-1" />}>
           <ZenFocusCanvas isActive={isZenMode} onExit={() => setIsZenMode(false)}>
-          <main id="main-content" tabIndex={-1} className="flex-1 min-w-0 w-full overflow-y-auto overflow-x-hidden px-3 py-4 sm:p-6 lg:p-8 pb-24 md:pb-8 bg-[#F3F0FF] dark:bg-[#09090B] transition-colors focus:outline-none">
+          <main id="main-content" tabIndex={-1} className="flex-1 min-w-0 w-full overflow-y-auto overflow-x-hidden px-3 py-4 sm:p-6 lg:p-8 pb-24 md:pb-8 bg-[#F5F5FB] dark:bg-[#0B0B10] transition-colors focus:outline-none">
             <ErrorBoundary
               fallbackTitle="STEM Workspace View Error"
               fallbackMessage="An unexpected issue occurred while rendering this tab. You can reload this view below."
             >
             {arrivalReminder && arrivalReminder.accountId === practiceAccountId && !isWalkthroughOpen && (
-              <div className="max-w-6xl mx-auto mb-5 p-4 rounded-xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] shadow-[0_2px_0_#D8D0F5] dark:shadow-[0_2px_0_#1C1C24] text-[#191536] dark:text-[#FFFFFF] flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-in fade-in slide-in-from-top-2 duration-200">
+              <div className="max-w-6xl mx-auto mb-5 p-4 rounded-xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] elev-1 text-[#191536] dark:text-[#FFFFFF] flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-in fade-in slide-in-from-top-2 duration-200">
                 <div className="flex items-start gap-3">
-                  <div className="p-2 rounded-lg bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B] shrink-0 mt-0.5">
+                  <div className="p-2 rounded-lg bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] shrink-0 mt-0.5">
                     <Sparkles className="w-4.5 h-4.5" />
                   </div>
                   <div>
@@ -705,13 +705,13 @@ export default function App() {
                       setActiveTab(arrivalReminder.actionUrl);
                       setArrivalReminder(null);
                     }}
-                    className="px-4 py-2 min-h-[38px] rounded-lg bg-[#6C5CE7] dark:bg-[#CCFF00] hover:bg-[#5645D4] dark:hover:bg-[#B8E600] text-white dark:text-[#09090B] text-xs font-black transition-colors cursor-pointer whitespace-nowrap"
+                    className="px-4 py-2 min-h-[38px] rounded-lg bg-[#6C5CE7] dark:bg-[#CCFF00] hover:bg-[#5645D4] dark:hover:bg-[#B8E600] text-white dark:text-[#0B0B10] text-xs font-black transition-colors cursor-pointer whitespace-nowrap"
                   >
                     {arrivalReminder.actionLabel}
                   </button>
                   <button
                     onClick={() => setArrivalReminder(null)}
-                    className="p-2 min-h-[38px] min-w-[38px] flex items-center justify-center rounded-lg text-[#48436E] hover:text-[#191536] dark:text-[#B8B8C6] dark:hover:text-[#FFFFFF] hover:bg-[#EAE5FC] dark:hover:bg-[#18181F] transition-colors cursor-pointer"
+                    className="p-2 min-h-[38px] min-w-[38px] flex items-center justify-center rounded-lg text-[#48436E] hover:text-[#191536] dark:text-[#B8B8C6] dark:hover:text-[#FFFFFF] hover:bg-[#ECECF6] dark:hover:bg-[#1B1B22] transition-colors cursor-pointer"
                     aria-label="Dismiss smart reminder"
                   >
                     <X className="w-4 h-4" />
@@ -843,8 +843,8 @@ export default function App() {
                 (isAdmin ? (
                   <AdminStudioView />
                 ) : (
-                  <div className="max-w-xl mx-auto mt-12 p-8 rounded-xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-center space-y-4">
-                    <div className="w-12 h-12 rounded-lg bg-[#FFE0E2] dark:bg-[#361116] border-2 border-[#E86D72] dark:border-[#8F2833] text-[#9E1C24] dark:text-[#FCA5A5] flex items-center justify-center mx-auto">
+                  <div className="max-w-xl mx-auto mt-12 p-8 rounded-xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] text-center space-y-4">
+                    <div className="w-12 h-12 rounded-lg bg-[#FFE0E2] dark:bg-[#361116] border border-[#E86D72] dark:border-[#8F2833] text-[#9E1C24] dark:text-[#FCA5A5] flex items-center justify-center mx-auto">
                       <ShieldCheck className="w-6 h-6" />
                     </div>
                     <h2 className="text-lg font-black text-[#191536] dark:text-[#FFFFFF]">
@@ -855,7 +855,7 @@ export default function App() {
                     </p>
                     <button
                       onClick={() => setActiveTab('dashboard')}
-                      className="px-5 py-2.5 rounded-lg bg-[#6C5CE7] dark:bg-[#CCFF00] hover:bg-[#5B4BC4] dark:hover:bg-[#d9ff33] text-white dark:text-[#09090B] text-xs font-bold cursor-pointer"
+                      className="px-5 py-2.5 rounded-lg bg-[#6C5CE7] dark:bg-[#CCFF00] hover:bg-[#5B4BC4] dark:hover:bg-[#d9ff33] text-white dark:text-[#0B0B10] text-xs font-bold cursor-pointer"
                     >
                       Back to Dashboard
                     </button>

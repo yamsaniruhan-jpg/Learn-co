@@ -54,7 +54,7 @@ export const Tabs: React.FC<TabsProps> = ({
       <div
         role="tablist"
         aria-label={ariaLabel}
-        className={`flex p-1 bg-[#EAE5FC] dark:bg-[#18181F] rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] overflow-x-auto ${className}`}
+        className={`flex p-1 bg-[#ECECF6] dark:bg-[#1B1B22] rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36] overflow-x-auto ${className}`}
       >
         {tabs.map((tab, index) => {
           const isActive = activeTab === tab.id;
@@ -64,7 +64,7 @@ export const Tabs: React.FC<TabsProps> = ({
               {...tabProps(tab, index)}
               className={`flex-1 min-w-fit min-h-[40px] flex items-center justify-center gap-2 py-2 px-4 rounded-lg text-xs font-extrabold transition-all duration-150 select-none cursor-pointer ${
                 isActive
-                  ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B] shadow-[0_2px_0_#4737C9] dark:shadow-[0_2px_0_#80A300]'
+                  ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] elev-1'
                   : 'text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#FFFFFF]'
               }`}
             >
@@ -74,8 +74,8 @@ export const Tabs: React.FC<TabsProps> = ({
                 <span
                   className={`text-[10px] px-2 py-0.5 rounded-md font-black ${
                     isActive
-                      ? 'bg-[#4737C9] dark:bg-[#09090B] text-white dark:text-[#CCFF00]'
-                      : 'bg-[#D8D0F5] dark:bg-[#2C2C38] text-[#191536] dark:text-[#FFFFFF]'
+                      ? 'bg-[#4737C9] dark:bg-[#0B0B10] text-white dark:text-[#CCFF00]'
+                      : 'bg-[#E6E3F5] dark:bg-[#2A2A36] text-[#191536] dark:text-[#FFFFFF]'
                   }`}
                 >
                   {tab.badge}
@@ -90,7 +90,7 @@ export const Tabs: React.FC<TabsProps> = ({
 
   if (variant === 'underline') {
     return (
-      <div role="tablist" aria-label={ariaLabel} className={`flex border-b-2 border-[#C8BFEB] dark:border-[#2C2C38] overflow-x-auto gap-4 sm:gap-6 ${className}`}>
+      <div role="tablist" aria-label={ariaLabel} className={`flex border-b-2 border-[#E4E2F2] dark:border-[#2A2A36] overflow-x-auto gap-4 sm:gap-6 ${className}`}>
         {tabs.map((tab, index) => {
           const isActive = activeTab === tab.id;
           return (
@@ -109,8 +109,8 @@ export const Tabs: React.FC<TabsProps> = ({
                 <span
                   className={`text-[10px] px-1.5 py-0.5 rounded-md font-black ${
                     isActive
-                      ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B]'
-                      : 'bg-[#EAE5FC] dark:bg-[#18181F] text-[#48436E] dark:text-[#B8B8C6]'
+                      ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10]'
+                      : 'bg-[#ECECF6] dark:bg-[#1B1B22] text-[#48436E] dark:text-[#B8B8C6]'
                   }`}
                 >
                   {tab.badge}
@@ -132,10 +132,10 @@ export const Tabs: React.FC<TabsProps> = ({
           <button
             key={tab.id}
             {...tabProps(tab, index)}
-            className={`min-h-[40px] flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold border-2 transition-all select-none cursor-pointer ${
+            className={`min-h-[40px] flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold border transition-all select-none cursor-pointer ${
               isActive
-                ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] border-[#4737C9] dark:border-[#99BF00] text-white dark:text-[#09090B] shadow-[0_3px_0_#4737C9] dark:shadow-[0_3px_0_#80A300]'
-                : 'bg-[#FFFFFF] dark:bg-[#18181F] text-[#48436E] dark:text-[#B8B8C6] border-[#C8BFEB] dark:border-[#2C2C38] hover:bg-[#EAE5FC] dark:hover:bg-[#22222C] hover:text-[#191536] dark:hover:text-[#FFFFFF]'
+                ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] border-[#4737C9] dark:border-[#99BF00] text-white dark:text-[#0B0B10] elev-1'
+                : 'bg-[#FFFFFF] dark:bg-[#1B1B22] text-[#48436E] dark:text-[#B8B8C6] border-[#E4E2F2] dark:border-[#2A2A36] hover:bg-[#ECECF6] dark:hover:bg-[#22222B] hover:text-[#191536] dark:hover:text-[#FFFFFF]'
             }`}
           >
             {tab.icon && <span className="shrink-0">{tab.icon}</span>}
@@ -144,8 +144,8 @@ export const Tabs: React.FC<TabsProps> = ({
               <span
                 className={`text-[10px] px-1.5 py-0.5 rounded-md font-black ${
                   isActive
-                    ? 'bg-white dark:bg-[#09090B] text-[#6C5CE7] dark:text-[#CCFF00]'
-                    : 'bg-[#EAE5FC] dark:bg-[#2C2C38] text-[#191536] dark:text-[#FFFFFF]'
+                    ? 'bg-white dark:bg-[#0B0B10] text-[#6C5CE7] dark:text-[#CCFF00]'
+                    : 'bg-[#ECECF6] dark:bg-[#2A2A36] text-[#191536] dark:text-[#FFFFFF]'
                 }`}
               >
                 {tab.badge}

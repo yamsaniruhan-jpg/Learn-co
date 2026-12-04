@@ -166,7 +166,7 @@ export const MindMapViewer: React.FC<MindMapViewerProps> = ({ mindmap, title }) 
             </div>
 
             {selectedNode.description && (
-              <div className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed bg-slate-50 dark:bg-[#18181F] p-3 rounded-2xl border border-slate-100 dark:border-slate-800">
+              <div className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed bg-slate-50 dark:bg-[#1B1B22] p-3 rounded-2xl border border-slate-100 dark:border-slate-800">
                 {latexToPlainText(selectedNode.description)}
               </div>
             )}

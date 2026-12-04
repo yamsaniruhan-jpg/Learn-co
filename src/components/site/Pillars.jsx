@@ -22,7 +22,7 @@ export default function Pillars() {
         <div className="mt-14 grid gap-6 lg:grid-cols-3">
           {PILLARS.map((pillar, i) => (
             <Reveal key={pillar.index} delay={i * 0.08}>
-              <div className="flex h-full flex-col border-2 border-border bg-card p-7 shadow-[0_4px_0_#1D1D26] transition-colors hover:border-primary">
+              <div className="flex h-full flex-col rounded-2xl border border-border bg-card p-7 elev-2 transition-colors hover:border-primary">
                 <span className="micro font-bold text-primary">{pillar.index}</span>
                 <h3 className="mt-6 font-display text-xl font-bold tracking-tight">{pillar.title}</h3>
                 <p className="mt-4 text-[14px] leading-relaxed text-muted-foreground">{pillar.desc}</p>

@@ -87,11 +87,11 @@ export const PracticeConfigModal: React.FC<PracticeConfigModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#16132A] dark:bg-[#050507] p-4 animate-in fade-in duration-150">
-      <div className="bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] rounded-2xl max-w-lg w-full p-6 shadow-[0_6px_0_#C4B9EE] dark:shadow-[0_6px_0_#252530] space-y-5">
+      <div className="bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] rounded-2xl max-w-lg w-full p-6 elev-3 space-y-5">
         {/* Header */}
-        <div className="flex items-center justify-between border-b-2 border-[#ECE8FF] dark:border-[#2C2C38] pb-3">
+        <div className="flex items-center justify-between border-b-2 border-[#EDEDF8] dark:border-[#2A2A36] pb-3">
           <div className="flex items-center gap-2">
-            <div className="p-2 rounded-xl bg-[#ECE8FF] dark:bg-[#1E1E26] border border-[#C8BFEB] dark:border-[#2C2C38] text-[#6C5CE7] dark:text-[#CCFF00]">
+            <div className="p-2 rounded-xl bg-[#EDEDF8] dark:bg-[#22222B] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#6C5CE7] dark:text-[#CCFF00]">
               <Zap className="w-5 h-5 fill-current text-amber-500" />
             </div>
             <div>
@@ -101,14 +101,14 @@ export const PracticeConfigModal: React.FC<PracticeConfigModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 text-[#5F5A88] dark:text-[#9494A3] hover:text-[#191536] dark:hover:text-white rounded-lg hover:bg-[#ECE8FF] dark:hover:bg-[#2C2C38] cursor-pointer"
+            className="p-1.5 text-[#5F5A88] dark:text-[#9494A3] hover:text-[#191536] dark:hover:text-white rounded-lg hover:bg-[#EDEDF8] dark:hover:bg-[#2A2A36] cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Daily Quota Notice */}
-        <div className="p-3 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] flex items-center justify-between text-xs">
+        <div className="p-3 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] flex items-center justify-between text-xs">
           <div className="flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
             <span className="text-[#191536] dark:text-white font-semibold">Daily Limit Quota:</span>
@@ -126,7 +126,7 @@ export const PracticeConfigModal: React.FC<PracticeConfigModalProps> = ({
           <select
             value={examTrack}
             onChange={(e) => setExamTrack(e.target.value as ExamTrackId)}
-            className="w-full min-h-[44px] px-3 py-2 rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F7F5FF] dark:bg-[#18181F] text-xs font-semibold text-[#191536] dark:text-white focus:border-[#6C5CE7] dark:focus:border-[#CCFF00] outline-none cursor-pointer"
+            className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#F0F0F9] dark:bg-[#1B1B22] text-xs font-semibold text-[#191536] dark:text-white focus:border-[#6C5CE7] dark:focus:border-[#CCFF00] outline-none cursor-pointer"
           >
             {MODAL_EXAM_TRACK_OPTIONS.map((opt) => (
               <option key={opt.id} value={opt.id}>
@@ -142,10 +142,10 @@ export const PracticeConfigModal: React.FC<PracticeConfigModalProps> = ({
           <div className="grid grid-cols-2 gap-2">
             <button
               onClick={() => setDifficultyMode('calibrated_ladder')}
-              className={`p-3 rounded-xl border-2 text-left transition-colors cursor-pointer ${
+              className={`p-3 rounded-xl border text-left transition-colors cursor-pointer ${
                 difficultyMode === 'calibrated_ladder'
-                  ? 'border-[#6C5CE7] dark:border-[#CCFF00] bg-[#ECE8FF] dark:bg-[#1E1E26] text-[#191536] dark:text-white'
-                  : 'border-[#C8BFEB] dark:border-[#2C2C38] bg-[#FFFFFF] dark:bg-[#111114] hover:border-[#A99DF5] text-[#48436E] dark:text-[#B8B8C6]'
+                  ? 'border-[#6C5CE7] dark:border-[#CCFF00] bg-[#EDEDF8] dark:bg-[#22222B] text-[#191536] dark:text-white'
+                  : 'border-[#E4E2F2] dark:border-[#2A2A36] bg-[#FFFFFF] dark:bg-[#141419] hover:border-[#A99DF5] text-[#48436E] dark:text-[#B8B8C6]'
               }`}
             >
               <div className="flex items-center gap-1.5 font-bold text-xs mb-1 text-[#6C5CE7] dark:text-[#CCFF00]">
@@ -159,10 +159,10 @@ export const PracticeConfigModal: React.FC<PracticeConfigModalProps> = ({
 
             <button
               onClick={() => setDifficultyMode('medium')}
-              className={`p-3 rounded-xl border-2 text-left transition-colors cursor-pointer ${
+              className={`p-3 rounded-xl border text-left transition-colors cursor-pointer ${
                 difficultyMode === 'medium'
-                  ? 'border-[#6C5CE7] dark:border-[#CCFF00] bg-[#ECE8FF] dark:bg-[#1E1E26] text-[#191536] dark:text-white'
-                  : 'border-[#C8BFEB] dark:border-[#2C2C38] bg-[#FFFFFF] dark:bg-[#111114] hover:border-[#A99DF5] text-[#48436E] dark:text-[#B8B8C6]'
+                  ? 'border-[#6C5CE7] dark:border-[#CCFF00] bg-[#EDEDF8] dark:bg-[#22222B] text-[#191536] dark:text-white'
+                  : 'border-[#E4E2F2] dark:border-[#2A2A36] bg-[#FFFFFF] dark:bg-[#141419] hover:border-[#A99DF5] text-[#48436E] dark:text-[#B8B8C6]'
               }`}
             >
               <div className="font-bold text-xs mb-1 text-[#191536] dark:text-white">Standard Medium</div>
@@ -181,10 +181,10 @@ export const PracticeConfigModal: React.FC<PracticeConfigModalProps> = ({
               <button
                 key={cnt}
                 onClick={() => setQuestionCount(cnt)}
-                className={`py-2 px-2 rounded-xl border-2 text-center text-xs font-bold transition-colors cursor-pointer whitespace-nowrap tabular-nums ${
+                className={`py-2 px-2 rounded-xl border text-center text-xs font-bold transition-colors cursor-pointer whitespace-nowrap tabular-nums ${
                   questionCount === cnt
-                    ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B] border-[#4737C9] dark:border-[#99BF00]'
-                    : 'bg-[#F7F5FF] dark:bg-[#18181F] border-[#C8BFEB] dark:border-[#2C2C38] text-[#48436E] dark:text-[#B8B8C6] hover:border-[#A99DF5]'
+                    ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] border-[#4737C9] dark:border-[#99BF00]'
+                    : 'bg-[#F0F0F9] dark:bg-[#1B1B22] border-[#E4E2F2] dark:border-[#2A2A36] text-[#48436E] dark:text-[#B8B8C6] hover:border-[#A99DF5]'
                 }`}
               >
                 {cnt} Questions
@@ -194,7 +194,7 @@ export const PracticeConfigModal: React.FC<PracticeConfigModalProps> = ({
         </div>
 
         {/* Timed Drill Mode */}
-        <div className="p-3.5 rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F7F5FF] dark:bg-[#18181F] flex items-center justify-between">
+        <div className="p-3.5 rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#F0F0F9] dark:bg-[#1B1B22] flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <Clock className="w-4 h-4 text-[#6C5CE7] dark:text-[#CCFF00]" />
             <div>
@@ -205,11 +205,11 @@ export const PracticeConfigModal: React.FC<PracticeConfigModalProps> = ({
           <button
             onClick={() => setIsTimed(!isTimed)}
             className={`w-10 h-6 rounded-full transition-colors relative cursor-pointer ${
-              isTimed ? 'bg-[#6C5CE7] dark:bg-[#CCFF00]' : 'bg-[#C8BFEB] dark:bg-[#2C2C38]'
+              isTimed ? 'bg-[#6C5CE7] dark:bg-[#CCFF00]' : 'bg-[#E4E2F2] dark:bg-[#2A2A36]'
             }`}
           >
             <div
-              className={`w-4 h-4 rounded-full bg-white dark:bg-[#09090B] absolute top-1 transition-transform ${
+              className={`w-4 h-4 rounded-full bg-white dark:bg-[#0B0B10] absolute top-1 transition-transform ${
                 isTimed ? 'left-5' : 'left-1'
               }`}
             />
@@ -235,10 +235,10 @@ export const PracticeConfigModal: React.FC<PracticeConfigModalProps> = ({
                 <button
                   key={type.id}
                   onClick={() => toggleType(type.id as QuestionTypeId)}
-                  className={`p-2 rounded-lg border-2 text-left flex items-center justify-between text-[11px] font-semibold transition-colors cursor-pointer ${
+                  className={`p-2 rounded-lg border text-left flex items-center justify-between text-[11px] font-semibold transition-colors cursor-pointer ${
                     isChecked
-                      ? 'border-[#6C5CE7] dark:border-[#CCFF00] bg-[#ECE8FF] dark:bg-[#1E1E26] text-[#191536] dark:text-white'
-                      : 'border-[#C8BFEB] dark:border-[#2C2C38] bg-[#FFFFFF] dark:bg-[#111114] text-[#5F5A88] dark:text-[#9494A3]'
+                      ? 'border-[#6C5CE7] dark:border-[#CCFF00] bg-[#EDEDF8] dark:bg-[#22222B] text-[#191536] dark:text-white'
+                      : 'border-[#E4E2F2] dark:border-[#2A2A36] bg-[#FFFFFF] dark:bg-[#141419] text-[#5F5A88] dark:text-[#9494A3]'
                   }`}
                 >
                   <span>{type.label}</span>
@@ -253,16 +253,16 @@ export const PracticeConfigModal: React.FC<PracticeConfigModalProps> = ({
         <div className="pt-2 flex items-center gap-3">
           <button
             onClick={onClose}
-            className="flex-1 py-2.5 bg-[#F7F5FF] dark:bg-[#18181F] hover:bg-[#ECE8FF] dark:hover:bg-[#2C2C38] text-[#191536] dark:text-white border-2 border-[#C8BFEB] dark:border-[#2C2C38] rounded-xl text-xs font-bold transition-colors cursor-pointer"
+            className="flex-1 py-2.5 bg-[#F0F0F9] dark:bg-[#1B1B22] hover:bg-[#EDEDF8] dark:hover:bg-[#2A2A36] text-[#191536] dark:text-white border border-[#E4E2F2] dark:border-[#2A2A36] rounded-xl text-xs font-bold transition-colors cursor-pointer"
           >
             Cancel
           </button>
           <button
             onClick={handleLaunch}
             disabled={dailyQuotaRemaining <= 0}
-            className="flex-2 py-2.5 bg-[#6C5CE7] hover:bg-[#5B4BC4] dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] disabled:bg-[#ECE8FF] dark:disabled:bg-[#18181F] disabled:text-[#5F5A88] disabled:border-[#C8BFEB] disabled:cursor-not-allowed text-white dark:text-[#09090B] border-2 border-[#4737C9] dark:border-[#99BF00] rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer tabular-nums"
+            className="flex-2 py-2.5 bg-[#6C5CE7] hover:bg-[#5B4BC4] dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] disabled:bg-[#EDEDF8] dark:disabled:bg-[#1B1B22] disabled:text-[#5F5A88] disabled:border-[#E4E2F2] disabled:cursor-not-allowed text-white dark:text-[#0B0B10] border border-[#4737C9] dark:border-[#99BF00] rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer tabular-nums"
           >
-            <Zap className="w-4 h-4 fill-current text-amber-300 dark:text-[#09090B]" />
+            <Zap className="w-4 h-4 fill-current text-amber-300 dark:text-[#0B0B10]" />
             <span>Launch {questionCount}-Question Session</span>
           </button>
         </div>

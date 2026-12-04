@@ -37,7 +37,7 @@ type TelemetryItem = {
 };
 
 const INTENSITY_CLASSES: Record<0 | 1 | 2 | 3 | 4, string> = {
-  0: 'bg-[#EAE5FC] dark:bg-[#18181F] text-[#48436E] dark:text-[#9494A3] border-[#C8BFEB] dark:border-[#2C2C38]',
+  0: 'bg-[#ECECF6] dark:bg-[#1B1B22] text-[#48436E] dark:text-[#9494A3] border-[#E4E2F2] dark:border-[#2A2A36]',
   1: 'bg-[#DDD6FE] dark:bg-[#3E3385] text-[#191536] dark:text-[#FFFFFF] border-[#C4B5FD] dark:border-[#5547B2]',
   2: 'bg-[#A78BFA] dark:bg-[#6C5CE7] text-white border-[#8B5CF6] dark:border-[#8577ED]',
   3: 'bg-[#6C5CE7] dark:bg-[#8577ED] text-white border-[#5B4BC4] dark:border-[#A497F7]',
@@ -105,7 +105,7 @@ export const StreakHeatmapCard: React.FC<StreakHeatmapCardProps> = ({
   return (
     <section
       aria-label="Study streak consistency tracker"
-      className={`rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] shadow-[0_3px_0_#D0C6F2] dark:shadow-[0_3px_0_#1D1D26] ${
+      className={`rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] elev-1 ${
         compact ? 'p-3.5 space-y-3' : 'p-3.5 sm:p-5 space-y-3.5'
       }`}
     >
@@ -136,7 +136,7 @@ export const StreakHeatmapCard: React.FC<StreakHeatmapCardProps> = ({
           <div
             role="tablist"
             aria-label="Streak view mode"
-            className="inline-flex items-center p-0.5 rounded-lg bg-[#EAE5FC] dark:bg-[#18181F] border border-[#C8BFEB] dark:border-[#2C2C38]"
+            className="inline-flex items-center p-0.5 rounded-lg bg-[#ECECF6] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36]"
           >
             <button
               type="button"
@@ -145,7 +145,7 @@ export const StreakHeatmapCard: React.FC<StreakHeatmapCardProps> = ({
               onClick={() => setViewMode('calendar')}
               className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-bold transition-colors cursor-pointer ${
                 viewMode === 'calendar'
-                  ? 'bg-[#FFFFFF] dark:bg-[#111114] text-[#191536] dark:text-[#FFFFFF] shadow-xs'
+                  ? 'bg-[#FFFFFF] dark:bg-[#141419] text-[#191536] dark:text-[#FFFFFF] shadow-xs'
                   : 'text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536]'
               }`}
             >
@@ -159,7 +159,7 @@ export const StreakHeatmapCard: React.FC<StreakHeatmapCardProps> = ({
               onClick={() => setViewMode('heatmap')}
               className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-bold transition-colors cursor-pointer ${
                 viewMode === 'heatmap'
-                  ? 'bg-[#FFFFFF] dark:bg-[#111114] text-[#191536] dark:text-[#FFFFFF] shadow-xs'
+                  ? 'bg-[#FFFFFF] dark:bg-[#141419] text-[#191536] dark:text-[#FFFFFF] shadow-xs'
                   : 'text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536]'
               }`}
             >
@@ -172,7 +172,7 @@ export const StreakHeatmapCard: React.FC<StreakHeatmapCardProps> = ({
             <button
               type="button"
               onClick={onOpenStreakModal}
-              className="px-2.5 py-1 rounded-lg border border-[#C8BFEB] dark:border-[#2C2C38] text-[11px] font-bold text-[#6C5CE7] dark:text-[#A89CF7] hover:bg-[#F3F0FF] dark:hover:bg-[#18181F] transition-colors cursor-pointer"
+              className="px-2.5 py-1 rounded-lg border border-[#E4E2F2] dark:border-[#2A2A36] text-[11px] font-bold text-[#6C5CE7] dark:text-[#A89CF7] hover:bg-[#F5F5FB] dark:hover:bg-[#1B1B22] transition-colors cursor-pointer"
             >
               Rules
             </button>
@@ -191,7 +191,7 @@ export const StreakHeatmapCard: React.FC<StreakHeatmapCardProps> = ({
           </span>
         </div>
 
-        <div className="w-full h-2.5 rounded-lg bg-[#EAE5FC] dark:bg-[#18181F] overflow-hidden border border-[#C8BFEB] dark:border-[#2C2C38]">
+        <div className="w-full h-2.5 rounded-lg bg-[#ECECF6] dark:bg-[#1B1B22] overflow-hidden border border-[#E4E2F2] dark:border-[#2A2A36]">
           <div
             className="h-full rounded-lg bg-[#6C5CE7] dark:bg-[#CCFF00] transition-all duration-300"
             style={{ width: `${Math.max(4, milestone.progressPercent)}%` }}
@@ -225,7 +225,7 @@ export const StreakHeatmapCard: React.FC<StreakHeatmapCardProps> = ({
       </div>
 
       {/* Calendar or 12-Week Grid Body (fits inside 375px with zero horizontal scroll) */}
-      <div className="pt-2 border-t border-[#C8BFEB] dark:border-[#2C2C38] space-y-2">
+      <div className="pt-2 border-t border-[#E4E2F2] dark:border-[#2A2A36] space-y-2">
         {viewMode === 'calendar' ? (
           <div className="space-y-1.5">
             <div className="flex items-center justify-between gap-2">
@@ -242,7 +242,7 @@ export const StreakHeatmapCard: React.FC<StreakHeatmapCardProps> = ({
                   type="button"
                   onClick={() => stepMonth(-1)}
                   aria-label="Previous month"
-                  className="w-7 h-7 flex items-center justify-center rounded-lg border border-[#C8BFEB] dark:border-[#2C2C38] text-[#48436E] dark:text-[#B8B8C6] hover:bg-[#F3F0FF] dark:hover:bg-[#18181F] cursor-pointer"
+                  className="w-7 h-7 flex items-center justify-center rounded-lg border border-[#E4E2F2] dark:border-[#2A2A36] text-[#48436E] dark:text-[#B8B8C6] hover:bg-[#F5F5FB] dark:hover:bg-[#1B1B22] cursor-pointer"
                 >
                   <ChevronLeft className="w-3.5 h-3.5" />
                 </button>
@@ -251,7 +251,7 @@ export const StreakHeatmapCard: React.FC<StreakHeatmapCardProps> = ({
                   onClick={() => stepMonth(1)}
                   disabled={isViewingCurrentMonth}
                   aria-label="Next month"
-                  className="w-7 h-7 flex items-center justify-center rounded-lg border border-[#C8BFEB] dark:border-[#2C2C38] text-[#48436E] dark:text-[#B8B8C6] hover:bg-[#F3F0FF] dark:hover:bg-[#18181F] disabled:bg-[#EAE5FC] dark:disabled:bg-[#141419] disabled:text-[#9A94BC] dark:disabled:text-[#555566] disabled:border-[#DDD6FE] dark:disabled:border-[#1E1E26] disabled:cursor-default cursor-pointer"
+                  className="w-7 h-7 flex items-center justify-center rounded-lg border border-[#E4E2F2] dark:border-[#2A2A36] text-[#48436E] dark:text-[#B8B8C6] hover:bg-[#F5F5FB] dark:hover:bg-[#1B1B22] disabled:bg-[#ECECF6] dark:disabled:bg-[#141419] disabled:text-[#9A94BC] dark:disabled:text-[#555566] disabled:border-[#DDD6FE] dark:disabled:border-[#22222B] disabled:cursor-default cursor-pointer"
                 >
                   <ChevronRight className="w-3.5 h-3.5" />
                 </button>
@@ -288,7 +288,7 @@ export const StreakHeatmapCard: React.FC<StreakHeatmapCardProps> = ({
                     }`}
                     className={`h-8 rounded-lg border text-[11px] font-bold tabular-nums flex items-center justify-center transition-colors ${
                       cell.isFuture
-                        ? 'bg-[#F3F0FF] dark:bg-[#141419] border-[#EAE5FC] dark:border-[#1E1E26] text-[#9A94BC] dark:text-[#555566] cursor-default'
+                        ? 'bg-[#F5F5FB] dark:bg-[#141419] border-[#ECECF6] dark:border-[#22222B] text-[#9A94BC] dark:text-[#555566] cursor-default'
                         : `${INTENSITY_CLASSES[cell.intensity]} cursor-pointer`
                     } ${
                       cell.isToday

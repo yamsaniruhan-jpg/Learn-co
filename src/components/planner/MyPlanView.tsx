@@ -92,14 +92,14 @@ export const MyPlanView: React.FC<MyPlanViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Plan Header Card */}
-      <div className="p-6 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] shadow-sm">
+      <div className="p-6 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] shadow-sm">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-[#ECE8FF] text-[#6C5CE7] dark:text-[#A99DF5]">
+              <span className="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-[#EDEDF8] text-[#6C5CE7] dark:text-[#A99DF5]">
                 ACTIVE PLAN
               </span>
-              <span className="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-[#F3F0FF] dark:bg-[#18181F] text-[#48436E] dark:text-[#B8B8C6] border border-[#C8BFEB] dark:border-[#2C2C38]">
+              <span className="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-[#F5F5FB] dark:bg-[#1B1B22] text-[#48436E] dark:text-[#B8B8C6] border border-[#E4E2F2] dark:border-[#2A2A36]">
                 Version {plan.version}
               </span>
               {plan.aiGenerated && (
@@ -115,7 +115,7 @@ export const MyPlanView: React.FC<MyPlanViewProps> = ({
           <div className="flex items-center gap-2 shrink-0">
             <button
               onClick={onOpenVersionHistory}
-              className="min-h-[44px] flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-[#191536] dark:text-[#FFFFFF] bg-[#F3F0FF] dark:bg-[#18181F] hover:bg-[#EDE9FE] dark:hover:bg-[#1D1D24] border border-[#C8BFEB] dark:border-[#2C2C38] transition-colors cursor-pointer"
+              className="min-h-[44px] flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-[#191536] dark:text-[#FFFFFF] bg-[#F5F5FB] dark:bg-[#1B1B22] hover:bg-[#EDE9FE] dark:hover:bg-[#1D1D24] border border-[#E4E2F2] dark:border-[#2A2A36] transition-colors cursor-pointer"
             >
               <History className="w-3.5 h-3.5" /> History
             </button>
@@ -129,7 +129,7 @@ export const MyPlanView: React.FC<MyPlanViewProps> = ({
         </div>
 
         {/* Plan Metrics Row */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6 pt-5 border-t border-[#C8BFEB] dark:border-[#2C2C38]">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6 pt-5 border-t border-[#E4E2F2] dark:border-[#2A2A36]">
           <div>
             <span className="text-[11px] text-[#48436E] dark:text-[#B8B8C6]">Total Paced Tasks</span>
             <div className="text-lg font-bold text-[#191536] dark:text-[#FFFFFF]">
@@ -154,7 +154,7 @@ export const MyPlanView: React.FC<MyPlanViewProps> = ({
               {plan.subjects.map((sub) => (
                 <span
                   key={sub}
-                  className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#F3F0FF] dark:bg-[#18181F] text-[#191536] dark:text-[#FFFFFF] border border-[#C8BFEB] dark:border-[#2C2C38] uppercase"
+                  className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#F5F5FB] dark:bg-[#1B1B22] text-[#191536] dark:text-[#FFFFFF] border border-[#E4E2F2] dark:border-[#2A2A36] uppercase"
                 >
                   {sub}
                 </span>
@@ -171,7 +171,7 @@ export const MyPlanView: React.FC<MyPlanViewProps> = ({
           className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
             activeSubjectFilter === 'ALL'
               ? 'bg-[#6C5CE7] text-white'
-              : 'bg-[#FFFFFF] dark:bg-[#111114] border border-[#C8BFEB] dark:border-[#2C2C38] text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#F1EFFF]'
+              : 'bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#F1EFFF]'
           }`}
         >
           All Subjects ({tasks.length})
@@ -185,7 +185,7 @@ export const MyPlanView: React.FC<MyPlanViewProps> = ({
               className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-semibold uppercase transition-all cursor-pointer ${
                 activeSubjectFilter === sub
                   ? 'bg-[#6C5CE7] text-white'
-                  : 'bg-[#FFFFFF] dark:bg-[#111114] border border-[#C8BFEB] dark:border-[#2C2C38] text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#F1EFFF]'
+                  : 'bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#F1EFFF]'
               }`}
             >
               {sub} ({count})
@@ -218,12 +218,12 @@ export const MyPlanView: React.FC<MyPlanViewProps> = ({
                 key={dateStr}
                 className={`p-5 rounded-2xl border transition-all ${
                   isToday
-                    ? 'bg-[#FFFFFF] dark:bg-[#111114] border-[#6C5CE7] shadow-sm'
-                    : 'bg-[#FFFFFF] dark:bg-[#111114] border-[#C8BFEB] dark:border-[#2C2C38]'
+                    ? 'bg-[#FFFFFF] dark:bg-[#141419] border-[#6C5CE7] shadow-sm'
+                    : 'bg-[#FFFFFF] dark:bg-[#141419] border-[#E4E2F2] dark:border-[#2A2A36]'
                 }`}
               >
                 {/* Date Header */}
-                <div className="flex items-center justify-between pb-3 mb-4 border-b border-[#C8BFEB] dark:border-[#2C2C38]">
+                <div className="flex items-center justify-between pb-3 mb-4 border-b border-[#E4E2F2] dark:border-[#2A2A36]">
                   <div className="flex items-center gap-2.5">
                     <Calendar className="w-4 h-4 text-[#6C5CE7] dark:text-[#A99DF5]" />
                     <span className="text-sm font-bold text-[#191536] dark:text-[#FFFFFF]">{dateStr}</span>
@@ -246,10 +246,10 @@ export const MyPlanView: React.FC<MyPlanViewProps> = ({
                     return (
                       <div
                         key={t.id}
-                        className={`flex items-center justify-between p-3 rounded-xl border-2 text-xs transition-all ${
+                        className={`flex items-center justify-between p-3 rounded-xl border text-xs transition-all ${
                           isDone
-                            ? 'bg-[#EAE5FC] dark:bg-[#18181F] border-[#C8BFEB] dark:border-[#323240]'
-                            : 'bg-[#F3F0FF] dark:bg-[#18181F] border-[#C8BFEB] dark:border-[#2C2C38]'
+                            ? 'bg-[#ECECF6] dark:bg-[#1B1B22] border-[#E4E2F2] dark:border-[#323240]'
+                            : 'bg-[#F5F5FB] dark:bg-[#1B1B22] border-[#E4E2F2] dark:border-[#2A2A36]'
                         }`}
                       >
                         <div className="flex items-center gap-3 min-w-0">
@@ -267,7 +267,7 @@ export const MyPlanView: React.FC<MyPlanViewProps> = ({
 
                           <div className="min-w-0">
                             <div className="flex items-center gap-2">
-                              <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-[#ECE8FF] text-[#6C5CE7] dark:text-[#A99DF5] uppercase">
+                              <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-[#EDEDF8] text-[#6C5CE7] dark:text-[#A99DF5] uppercase">
                                 {t.subjectId}
                               </span>
                               <span className="font-semibold text-[#191536] dark:text-[#FFFFFF] truncate">
@@ -289,7 +289,7 @@ export const MyPlanView: React.FC<MyPlanViewProps> = ({
                           {!isDone && (
                             <button
                               onClick={() => onStartFocusSession(t)}
-                              className="min-w-[44px] min-h-[44px] flex items-center justify-center text-[#6C5CE7] dark:text-[#A99DF5] hover:bg-[#ECE8FF] rounded-xl cursor-pointer"
+                              className="min-w-[44px] min-h-[44px] flex items-center justify-center text-[#6C5CE7] dark:text-[#A99DF5] hover:bg-[#EDEDF8] rounded-xl cursor-pointer"
                               title="Focus Mode"
                               aria-label="Focus Mode"
                             >

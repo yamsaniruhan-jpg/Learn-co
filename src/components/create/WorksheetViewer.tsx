@@ -122,7 +122,7 @@ export const WorksheetViewer: React.FC<WorksheetViewerProps> = ({ worksheet, tit
 
               {/* Verified Solution Steps & Boxed Final Answer */}
               {showSol && (
-                <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#18181F] border border-slate-200 dark:border-slate-700 text-xs space-y-3 animate-in fade-in duration-150">
+                <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#1B1B22] border border-slate-200 dark:border-slate-700 text-xs space-y-3 animate-in fade-in duration-150">
                   <div className="font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
                     <CheckCircle2 className="w-4 h-4 text-emerald-500" />
                     <span>Step-by-Step Derivation:</span>

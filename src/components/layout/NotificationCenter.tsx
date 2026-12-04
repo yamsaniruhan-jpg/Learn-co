@@ -82,19 +82,19 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="relative w-full max-w-sm sm:max-w-md bg-[#FFFFFF] dark:bg-[#111114] border-l-2 border-[#2D2A4A] dark:border-[#3A3A4A] shadow-[-8px_0_0_#0B0914] dark:shadow-[-8px_0_0_#000000] h-full flex flex-col z-10 animate-in slide-in-from-right duration-200"
+        className="relative w-full max-w-sm sm:max-w-md bg-[#FFFFFF] dark:bg-[#141419] border-l-2 border-[#D9D5F0] dark:border-[#3A3A4A] elev-3 h-full flex flex-col z-10 animate-in slide-in-from-right duration-200"
       >
         {/* Header */}
-        <div className="p-5 border-b-2 border-[#EAE5FC] dark:border-[#24242E] flex items-center justify-between">
+        <div className="p-5 border-b-2 border-[#ECECF6] dark:border-[#23232D] flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B]">
+            <div className="p-2.5 rounded-xl bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10]">
               <Bell className="w-5 h-5" />
             </div>
             <div>
               <h2 id={titleId} className="text-base font-black text-[#191536] dark:text-[#FFFFFF] flex items-center gap-2 font-display">
                 Notifications
                 {unreadCount > 0 && (
-                  <span className="px-2 py-0.5 text-xs bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B] rounded-md font-black">
+                  <span className="px-2 py-0.5 text-xs bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] rounded-md font-black">
                     {unreadCount} new
                   </span>
                 )}
@@ -106,7 +106,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="p-2 min-h-[44px] min-w-[44px] flex items-center justify-center text-[#48436E] hover:text-[#191536] dark:text-[#B8B8C6] dark:hover:text-[#FFFFFF] rounded-xl hover:bg-[#EAE5FC] dark:hover:bg-[#18181F] cursor-pointer"
+            className="p-2 min-h-[44px] min-w-[44px] flex items-center justify-center text-[#48436E] hover:text-[#191536] dark:text-[#B8B8C6] dark:hover:text-[#FFFFFF] rounded-xl hover:bg-[#ECECF6] dark:hover:bg-[#1B1B22] cursor-pointer"
             aria-label="Close notification center"
           >
             <X className="w-5 h-5" />
@@ -114,7 +114,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
         </div>
 
         {/* Quick action bar */}
-        <div className="px-4 py-2 bg-[#EAE5FC] dark:bg-[#18181F] border-b-2 border-[#C8BFEB] dark:border-[#2C2C38] flex justify-between items-center text-xs">
+        <div className="px-4 py-2 bg-[#ECECF6] dark:bg-[#1B1B22] border-b-2 border-[#E4E2F2] dark:border-[#2A2A36] flex justify-between items-center text-xs">
           <span className="text-[#48436E] dark:text-[#B8B8C6] font-bold">
             {notifications.length} total alerts
           </span>
@@ -141,14 +141,14 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
                 key={item.id}
                 type="button"
                 onClick={() => handleNotificationClick(item)}
-                className={`w-full text-left p-3.5 rounded-xl border-2 transition-all cursor-pointer ${
+                className={`w-full text-left p-3.5 rounded-xl border transition-all cursor-pointer ${
                   item.isRead
-                    ? 'bg-[#F3F0FF] dark:bg-[#18181F] border-[#D8D0F5] dark:border-[#24242E]'
-                    : 'bg-[#FFFFFF] dark:bg-[#111114] border-[#6C5CE7] dark:border-[#CCFF00] shadow-[0_2px_0_#D8D0F5] dark:shadow-[0_2px_0_#1D1D24]'
+                    ? 'bg-[#F5F5FB] dark:bg-[#1B1B22] border-[#E6E3F5] dark:border-[#23232D]'
+                    : 'bg-[#FFFFFF] dark:bg-[#141419] border-[#6C5CE7] dark:border-[#CCFF00] elev-1'
                 }`}
               >
                 <div className="flex items-start gap-3">
-                  <div className="p-2 rounded-lg bg-[#EAE5FC] dark:bg-[#24242E] shrink-0 mt-0.5">
+                  <div className="p-2 rounded-lg bg-[#ECECF6] dark:bg-[#23232D] shrink-0 mt-0.5">
                     {getIcon(item.type)}
                   </div>
                   <div className="flex-1 min-w-0">
@@ -178,7 +178,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="p-4 border-t-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#EAE5FC] dark:bg-[#18181F]">
+        <div className="p-4 border-t-2 border-[#E4E2F2] dark:border-[#2A2A36] bg-[#ECECF6] dark:bg-[#1B1B22]">
           <Button variant="outline" size="sm" className="w-full" onClick={onClose}>
             Close Notifications
           </Button>

@@ -98,8 +98,8 @@ export const EnglishRhetoricScansionLab: React.FC = () => {
   }, [text, meterStyle]);
 
   return (
-    <div className="bg-[#FFFFFF] dark:bg-[#111114] rounded-2xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] p-5 sm:p-6 shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028] space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b-2 border-[#ECE8FF] dark:border-[#2C2C38] pb-4">
+    <div className="bg-[#FFFFFF] dark:bg-[#141419] rounded-2xl border border-[#E4E2F2] dark:border-[#2A2A36] p-5 sm:p-6 elev-1 space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b-2 border-[#EDEDF8] dark:border-[#2A2A36] pb-4">
         <div>
           <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#6C5CE7] dark:text-[#CCFF00]">
             English Prosody &amp; Rhetoric Virtual Lab
@@ -115,7 +115,7 @@ export const EnglishRhetoricScansionLab: React.FC = () => {
         <button
           type="button"
           onClick={() => { setText(PRESETS[0].text); setMeterStyle('iambic'); }}
-          className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-xs font-extrabold text-[#191536] dark:text-[#FFFFFF] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] flex items-center gap-1.5 self-start sm:self-auto cursor-pointer transition-colors"
+          className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-extrabold text-[#191536] dark:text-[#FFFFFF] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] flex items-center gap-1.5 self-start sm:self-auto cursor-pointer transition-colors"
         >
           <RotateCcw className="w-3.5 h-3.5" />
           Reset Passage
@@ -124,7 +124,7 @@ export const EnglishRhetoricScansionLab: React.FC = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="space-y-4">
-          <div className="p-4 rounded-2xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-3">
+          <div className="p-4 rounded-2xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-3">
             <div className="text-xs font-extrabold text-[#191536] dark:text-[#FFFFFF] flex items-center gap-1.5">
               <BookOpen className="w-3.5 h-3.5 text-[#6C5CE7] dark:text-[#CCFF00]" />
               Canonical Presets
@@ -138,14 +138,14 @@ export const EnglishRhetoricScansionLab: React.FC = () => {
                     setText(p.text);
                     setMeterStyle(p.label.toLowerCase().includes('trochaic') ? 'trochaic' : 'iambic');
                   }}
-                  className={`w-full text-left p-2.5 rounded-xl border-2 text-xs transition-colors cursor-pointer ${
+                  className={`w-full text-left p-2.5 rounded-xl border text-xs transition-colors cursor-pointer ${
                     text === p.text
-                      ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B] border-[#4737C9] dark:border-[#99BF00]'
-                      : 'bg-[#FFFFFF] dark:bg-[#111114] border-[#C8BFEB] dark:border-[#2C2C38] text-[#191536] dark:text-[#FFFFFF] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00]'
+                      ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] border-[#4737C9] dark:border-[#99BF00]'
+                      : 'bg-[#FFFFFF] dark:bg-[#141419] border-[#E4E2F2] dark:border-[#2A2A36] text-[#191536] dark:text-[#FFFFFF] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00]'
                   }`}
                 >
                   <div className="font-extrabold">{p.label}</div>
-                  <div className={`text-[10px] font-medium mt-0.5 ${text === p.text ? 'text-[#ECE8FF] dark:text-[#18181B]' : 'text-[#48436E] dark:text-[#B8B8C6]'}`}>
+                  <div className={`text-[10px] font-medium mt-0.5 ${text === p.text ? 'text-[#EDEDF8] dark:text-[#18181B]' : 'text-[#48436E] dark:text-[#B8B8C6]'}`}>
                     {p.meterHint}
                   </div>
                 </button>
@@ -156,10 +156,10 @@ export const EnglishRhetoricScansionLab: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setMeterStyle('iambic')}
-                className={`min-h-[40px] flex-1 py-1.5 rounded-lg text-xs font-extrabold border-2 cursor-pointer transition-colors ${
+                className={`min-h-[40px] flex-1 py-1.5 rounded-lg text-xs font-extrabold border cursor-pointer transition-colors ${
                   meterStyle === 'iambic'
-                    ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B] border-[#4737C9] dark:border-[#99BF00]'
-                    : 'bg-[#FFFFFF] dark:bg-[#111114] border-[#C8BFEB] dark:border-[#2C2C38] text-[#191536] dark:text-[#FFFFFF]'
+                    ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] border-[#4737C9] dark:border-[#99BF00]'
+                    : 'bg-[#FFFFFF] dark:bg-[#141419] border-[#E4E2F2] dark:border-[#2A2A36] text-[#191536] dark:text-[#FFFFFF]'
                 }`}
               >
                 Iambic (˘ ´)
@@ -167,10 +167,10 @@ export const EnglishRhetoricScansionLab: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setMeterStyle('trochaic')}
-                className={`min-h-[40px] flex-1 py-1.5 rounded-lg text-xs font-extrabold border-2 cursor-pointer transition-colors ${
+                className={`min-h-[40px] flex-1 py-1.5 rounded-lg text-xs font-extrabold border cursor-pointer transition-colors ${
                   meterStyle === 'trochaic'
-                    ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B] border-[#4737C9] dark:border-[#99BF00]'
-                    : 'bg-[#FFFFFF] dark:bg-[#111114] border-[#C8BFEB] dark:border-[#2C2C38] text-[#191536] dark:text-[#FFFFFF]'
+                    ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] border-[#4737C9] dark:border-[#99BF00]'
+                    : 'bg-[#FFFFFF] dark:bg-[#141419] border-[#E4E2F2] dark:border-[#2A2A36] text-[#191536] dark:text-[#FFFFFF]'
                 }`}
               >
                 Trochaic (´ ˘)
@@ -180,7 +180,7 @@ export const EnglishRhetoricScansionLab: React.FC = () => {
         </div>
 
         <div className="lg:col-span-2 space-y-4">
-          <div className="p-4 rounded-2xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-2">
+          <div className="p-4 rounded-2xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-2">
             <label htmlFor="scansion-input" className="text-xs font-extrabold text-[#191536] dark:text-[#FFFFFF] block">
               Line / Rhetorical Excerpt
             </label>
@@ -189,12 +189,12 @@ export const EnglishRhetoricScansionLab: React.FC = () => {
               rows={2}
               value={text}
               onChange={(e) => setText(e.target.value)}
-              className="w-full p-3 rounded-xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-sm font-serif text-[#191536] dark:text-[#FFFFFF] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
+              className="w-full p-3 rounded-xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] text-sm font-serif text-[#191536] dark:text-[#FFFFFF] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
             />
           </div>
 
           {/* Scansion Strip */}
-          <div className="rounded-2xl bg-[#09090B] border-2 border-[#2C2C38] p-5 text-white space-y-4">
+          <div className="rounded-2xl bg-[#0B0B10] border border-[#2A2A36] p-5 text-white space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
               <span className="text-violet-300">Metrical Grid ({analysis.feetLabel})</span>
               <span className="text-[#E4E4EA] tabular-nums">{analysis.totalSyllables} Syllables · {analysis.words.length} Words</span>
@@ -202,7 +202,7 @@ export const EnglishRhetoricScansionLab: React.FC = () => {
 
             <div className="flex flex-wrap gap-3 py-2">
               {analysis.wordBreakdown.map((item, idx) => (
-                <div key={`${item.word}-${idx}`} className="px-3 py-2 rounded-xl bg-[#111114] border-2 border-[#2C2C38] text-center">
+                <div key={`${item.word}-${idx}`} className="px-3 py-2 rounded-xl bg-[#141419] border border-[#2A2A36] text-center">
                   <div className="text-sm font-serif text-[#FFFFFF]">{item.word}</div>
                   <div className="text-[10px] font-mono text-[#CCFF00] tabular-nums mt-1">
                     {item.syllables} syl
@@ -211,11 +211,11 @@ export const EnglishRhetoricScansionLab: React.FC = () => {
               ))}
             </div>
 
-            <div className="p-3 rounded-xl bg-[#18181F] border-2 border-[#2C2C38] font-mono text-sm tracking-widest text-amber-300 overflow-x-auto">
+            <div className="p-3 rounded-xl bg-[#1B1B22] border border-[#2A2A36] font-mono text-sm tracking-widest text-amber-300 overflow-x-auto">
               {analysis.symbols.join(' ')}
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs pt-2 border-t-2 border-[#2C2C38]">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs pt-2 border-t-2 border-[#2A2A36]">
               <div>
                 <span className="text-[#9494A3] block">Clause Boundaries</span>
                 <span className="font-bold text-[#FFFFFF] tabular-nums">

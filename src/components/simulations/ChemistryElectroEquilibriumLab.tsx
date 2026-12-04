@@ -52,8 +52,8 @@ export const ChemistryElectroEquilibriumLab: React.FC = () => {
   };
 
   return (
-    <div className="bg-[#FFFFFF] dark:bg-[#111114] rounded-2xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] p-5 sm:p-6 shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028] space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b-2 border-[#ECE8FF] dark:border-[#2C2C38] pb-4">
+    <div className="bg-[#FFFFFF] dark:bg-[#141419] rounded-2xl border border-[#E4E2F2] dark:border-[#2A2A36] p-5 sm:p-6 elev-1 space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b-2 border-[#EDEDF8] dark:border-[#2A2A36] pb-4">
         <div>
           <span className="text-[11px] font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-300">
             IChO Thermodynamics &amp; Electrochemistry Lab
@@ -69,7 +69,7 @@ export const ChemistryElectroEquilibriumLab: React.FC = () => {
         <button
           type="button"
           onClick={resetAll}
-          className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-xs font-extrabold text-[#191536] dark:text-[#FFFFFF] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] flex items-center gap-1.5 self-start sm:self-auto cursor-pointer transition-colors"
+          className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-extrabold text-[#191536] dark:text-[#FFFFFF] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] flex items-center gap-1.5 self-start sm:self-auto cursor-pointer transition-colors"
         >
           <RotateCcw className="w-3.5 h-3.5" />
           Reset Cell
@@ -78,7 +78,7 @@ export const ChemistryElectroEquilibriumLab: React.FC = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="space-y-4">
-          <div className="p-4 rounded-2xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-3">
+          <div className="p-4 rounded-2xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-3">
             <div>
               <div className="flex justify-between text-xs font-bold mb-1">
                 <span className="text-[#191536] dark:text-[#FFFFFF] flex items-center gap-1">
@@ -96,7 +96,7 @@ export const ChemistryElectroEquilibriumLab: React.FC = () => {
                 step="3"
                 value={deltaHKJ}
                 onChange={(e) => setDeltaHKJ(Number(e.target.value))}
-                className="w-full h-2 rounded-lg appearance-none cursor-pointer accent-amber-600 bg-[#ECE8FF] dark:bg-[#2C2C38]"
+                className="w-full h-2 rounded-lg appearance-none cursor-pointer accent-amber-600 bg-[#EDEDF8] dark:bg-[#2A2A36]"
               />
               <div className="flex justify-between text-[10px] font-semibold text-[#48436E] dark:text-[#B8B8C6] mt-1 tabular-nums">
                 <span>Exothermic (-90)</span>
@@ -147,7 +147,7 @@ export const ChemistryElectroEquilibriumLab: React.FC = () => {
                 <select
                   value={eStandard}
                   onChange={(e) => setEStandard(Number(e.target.value))}
-                  className="w-full px-2 py-1.5 rounded-lg border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#FFFFFF] dark:bg-[#111114] text-[#191536] dark:text-[#FFFFFF] text-xs font-mono font-bold focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
+                  className="w-full px-2 py-1.5 rounded-lg border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#FFFFFF] dark:bg-[#141419] text-[#191536] dark:text-[#FFFFFF] text-xs font-mono font-bold focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
                 >
                   <option value={1.10}>1.10 V (Zn/Cu)</option>
                   <option value={0.76}>0.76 V (Zn/H₂)</option>
@@ -159,7 +159,7 @@ export const ChemistryElectroEquilibriumLab: React.FC = () => {
                 <select
                   value={nElectrons}
                   onChange={(e) => setNElectrons(Number(e.target.value))}
-                  className="w-full px-2 py-1.5 rounded-lg border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#FFFFFF] dark:bg-[#111114] text-[#191536] dark:text-[#FFFFFF] text-xs font-mono font-bold focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
+                  className="w-full px-2 py-1.5 rounded-lg border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#FFFFFF] dark:bg-[#141419] text-[#191536] dark:text-[#FFFFFF] text-xs font-mono font-bold focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
                 >
                   <option value={1}>n = 1 e⁻</option>
                   <option value={2}>n = 2 e⁻</option>
@@ -169,7 +169,7 @@ export const ChemistryElectroEquilibriumLab: React.FC = () => {
             </div>
           </div>
 
-          <div className="p-4 rounded-2xl bg-[#FFF0C7] dark:bg-[#2F2107] border-2 border-[#E6B84D] dark:border-[#996B15] text-xs font-mono space-y-1.5">
+          <div className="p-4 rounded-2xl bg-[#FFF0C7] dark:bg-[#2F2107] border border-[#E6B84D] dark:border-[#996B15] text-xs font-mono space-y-1.5">
             <div className="flex justify-between">
               <span className="text-[#48436E] dark:text-[#B8B8C6]">E_cell (Nernst):</span>
               <span className={`font-extrabold tabular-nums ${metrics.spontaneous ? 'text-emerald-800 dark:text-emerald-300' : 'text-rose-800 dark:text-rose-300'}`}>
@@ -195,7 +195,7 @@ export const ChemistryElectroEquilibriumLab: React.FC = () => {
 
         <div className="lg:col-span-2 grid grid-cols-1 gap-4">
           {/* Galvanic Cell Schematic */}
-          <div className="rounded-2xl bg-[#09090B] border-2 border-[#2C2C38] p-4 text-white">
+          <div className="rounded-2xl bg-[#0B0B10] border border-[#2A2A36] p-4 text-white">
             <div className="flex items-center justify-between text-xs font-mono text-amber-300 mb-2">
               <span>Galvanic Cell Potential Readout</span>
               <span>Voltmeter: {metrics.eCell.toFixed(3)} V</span>
@@ -229,7 +229,7 @@ export const ChemistryElectroEquilibriumLab: React.FC = () => {
           </div>
 
           {/* Van 't Hoff Plot */}
-          <div className="rounded-2xl bg-[#09090B] border-2 border-[#2C2C38] p-4 text-white">
+          <div className="rounded-2xl bg-[#0B0B10] border border-[#2A2A36] p-4 text-white">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs mb-1">
               <span className="font-mono text-sky-300">Van &apos;t Hoff Plot: ln(K) vs 1/T</span>
               <span className="font-mono text-slate-400">Slope = -ΔH° / R</span>

@@ -97,13 +97,13 @@ export default function ProgressDashboard() {
 
 function StatCard({ icon, label, value, color }) {
   const colors = {
-    orange: 'bg-[#FFF0C7] dark:bg-[#2F2107] text-amber-800 dark:text-amber-300 border-2 border-[#E6B84D] dark:border-[#996B15]',
-    blue: 'bg-[#ECE8FF] dark:bg-[#1E1E26] text-[#5B4BC4] dark:text-[#A594FF] border-2 border-[#C8BFEB] dark:border-[#2C2C38]',
-    green: 'bg-[#DDF7ED] dark:bg-[#0D2E23] text-emerald-800 dark:text-emerald-300 border-2 border-[#34B88A] dark:border-[#1E6F54]',
-    purple: 'bg-[#ECE8FF] dark:bg-[#1E1E26] text-[#6C5CE7] dark:text-[#CCFF00] border-2 border-[#C8BFEB] dark:border-[#2C2C38]',
+    orange: 'bg-[#FFF0C7] dark:bg-[#2F2107] text-amber-800 dark:text-amber-300 border border-[#E6B84D] dark:border-[#996B15]',
+    blue: 'bg-[#EDEDF8] dark:bg-[#22222B] text-[#5B4BC4] dark:text-[#A594FF] border border-[#E4E2F2] dark:border-[#2A2A36]',
+    green: 'bg-[#DDF7ED] dark:bg-[#0D2E23] text-emerald-800 dark:text-emerald-300 border border-[#34B88A] dark:border-[#1E6F54]',
+    purple: 'bg-[#EDEDF8] dark:bg-[#22222B] text-[#6C5CE7] dark:text-[#CCFF00] border border-[#E4E2F2] dark:border-[#2A2A36]',
   };
   return (
-    <div className={`${colors[color] || 'bg-[#F7F5FF] dark:bg-[#18181F] text-[#191536] dark:text-[#FFFFFF] border-2 border-[#C8BFEB] dark:border-[#2C2C38]'} rounded-xl p-4 text-center shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028]`}>
+    <div className={`${colors[color] || 'bg-[#F0F0F9] dark:bg-[#1B1B22] text-[#191536] dark:text-[#FFFFFF] border border-[#E4E2F2] dark:border-[#2A2A36]'} rounded-xl p-4 text-center elev-1`}>
       <div className="text-2xl mb-1">{icon}</div>
       <div className="text-2xl font-extrabold tabular-nums">{value}</div>
       <div className="text-xs font-bold mt-0.5">{label}</div>

@@ -58,7 +58,7 @@ export const IOSInstallBanner: React.FC = () => {
         aria-label="Install LearnCo on Mobile Home Screen"
         className="fixed inset-x-0 bottom-20 md:bottom-4 z-40 px-3 pt-2 pointer-events-none"
       >
-        <div className="max-w-lg mx-auto pointer-events-auto rounded-2xl bg-[#191536] dark:bg-[#111114] text-white border-2 border-[#4737C9] dark:border-[#2C2C38] shadow-[0_4px_0_#4737C9] dark:shadow-[0_4px_0_#202028] px-3.5 py-2 flex items-center justify-between gap-2.5 max-h-[15vh]">
+        <div className="max-w-lg mx-auto pointer-events-auto rounded-2xl bg-[#191536] dark:bg-[#141419] text-white border border-[#4737C9] dark:border-[#2A2A36] elev-2 px-3.5 py-2 flex items-center justify-between gap-2.5 max-h-[15vh]">
           <div className="flex items-center gap-2.5 min-w-0">
             <img
               src="/icons/icon-192.png"
@@ -106,14 +106,14 @@ export const IOSInstallBanner: React.FC = () => {
       </div>
 
       {showStepsModal && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#0E0E12] p-4">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#101017] p-4">
           <div
             ref={stepsDialogRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby={stepsTitleId}
             tabIndex={-1}
-            className="w-full max-w-sm max-h-[90vh] overflow-y-auto overscroll-contain rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] p-5 space-y-4 shadow-[0_6px_0_#C4B9EE] dark:shadow-[0_6px_0_#252530]"
+            className="w-full max-w-sm max-h-[90vh] overflow-y-auto overscroll-contain rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] p-5 space-y-4 elev-3"
           >
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">

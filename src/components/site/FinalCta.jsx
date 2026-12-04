@@ -14,7 +14,7 @@ export default function FinalCta({ onLaunchApp }) {
       <div className="pointer-events-none absolute inset-0 grid-field" />
       <div className="relative mx-auto max-w-7xl px-5 sm:px-6 lg:px-10">
         <Reveal>
-          <div className="flex flex-col items-start justify-between gap-10 border-2 border-border bg-card p-8 sm:p-12 lg:flex-row lg:items-center shadow-[0_6px_0_#1D1D26]">
+          <div className="flex flex-col items-start justify-between gap-10 rounded-2xl border border-border bg-card p-8 sm:p-12 lg:flex-row lg:items-center elev-3">
             <div>
               <span className="micro font-bold text-primary">Ready when you are</span>
               <h2 className="mt-5 max-w-xl font-display text-3xl font-extrabold leading-[1.1] tracking-tight sm:text-4xl">
@@ -29,7 +29,7 @@ export default function FinalCta({ onLaunchApp }) {
               <a
                 href="#auth-portal"
                 onClick={(e) => handleLaunchClick(e, "signin")}
-                className="group inline-flex shrink-0 items-center gap-2.5 border-2 border-primary bg-primary px-7 py-4 micro font-bold text-primary-foreground shadow-[0_4px_0_#7A9900] transition-transform hover:-translate-y-0.5 cursor-pointer"
+                className="group inline-flex shrink-0 items-center gap-2.5 rounded-xl border border-primary bg-primary px-7 py-4 micro font-bold text-primary-foreground elev-brand transition-transform hover:-translate-y-0.5 cursor-pointer"
               >
                 Sign in to LearnCo
                 <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -37,7 +37,7 @@ export default function FinalCta({ onLaunchApp }) {
               <button
                 type="button"
                 onClick={(e) => handleLaunchClick(e, "signup")}
-                className="inline-flex shrink-0 items-center border-2 border-border bg-background px-6 py-4 micro font-bold text-foreground transition-colors hover:border-primary hover:text-primary cursor-pointer"
+                className="inline-flex shrink-0 items-center border border-border bg-background px-6 py-4 micro font-bold text-foreground transition-colors hover:border-primary hover:text-primary cursor-pointer"
               >
                 Create account
               </button>

@@ -154,13 +154,13 @@ export const FormulaInspectorModal: React.FC<FormulaInspectorModalProps> = ({
         aria-labelledby={titleId}
         aria-describedby={descriptionId}
         tabIndex={-1}
-        className="relative w-full max-w-lg bg-[#FFFFFF] dark:bg-[#111114] rounded-2xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] shadow-[0_6px_0_#C4B9EE] dark:shadow-[0_6px_0_#252530] overflow-hidden flex flex-col max-h-[90vh]"
+        className="relative w-full max-w-lg bg-[#FFFFFF] dark:bg-[#141419] rounded-2xl border border-[#E4E2F2] dark:border-[#2A2A36] elev-3 overflow-hidden flex flex-col max-h-[90vh]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="px-6 py-4.5 border-b-2 border-[#C8BFEB] dark:border-[#2C2C38] flex items-center justify-between bg-[#F7F5FF] dark:bg-[#18181F]">
+        <div className="px-6 py-4.5 border-b-2 border-[#E4E2F2] dark:border-[#2A2A36] flex items-center justify-between bg-[#F0F0F9] dark:bg-[#1B1B22]">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-[#6C5CE7] dark:bg-[#CCFF00] border-2 border-[#4737C9] dark:border-[#99BF00] text-white dark:text-[#09090B] flex items-center justify-center">
+            <div className="w-9 h-9 rounded-xl bg-[#6C5CE7] dark:bg-[#CCFF00] border border-[#4737C9] dark:border-[#99BF00] text-white dark:text-[#0B0B10] flex items-center justify-center">
               <Sparkles className="w-4 h-4" />
             </div>
             <div>
@@ -176,7 +176,7 @@ export const FormulaInspectorModal: React.FC<FormulaInspectorModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close formula inspector"
-            className="min-h-[44px] min-w-[44px] p-1.5 rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#FFFFFF] hover:bg-[#ECE8FF] dark:hover:bg-[#1E1E26] flex items-center justify-center transition-colors cursor-pointer"
+            className="min-h-[44px] min-w-[44px] p-1.5 rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36] text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#FFFFFF] hover:bg-[#EDEDF8] dark:hover:bg-[#22222B] flex items-center justify-center transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -185,7 +185,7 @@ export const FormulaInspectorModal: React.FC<FormulaInspectorModalProps> = ({
         {/* Content Body */}
         <div className="p-5 space-y-4 overflow-y-auto">
           {/* Main Equation Visual Showcase */}
-          <div className="p-4 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-center space-y-2">
+          <div className="p-4 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-center space-y-2">
             <span className="text-[10px] font-bold text-[#48436E] dark:text-[#9494A3] uppercase tracking-wider block">
               Symbolic Equation
             </span>
@@ -196,14 +196,14 @@ export const FormulaInspectorModal: React.FC<FormulaInspectorModalProps> = ({
             <div className="flex items-center justify-center gap-2 pt-1">
               <button
                 onClick={handleCopyLatex}
-                className="min-h-[36px] px-2.5 py-1 rounded-lg bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-[11px] font-semibold text-[#191536] dark:text-[#FFFFFF] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] flex items-center gap-1 transition-colors cursor-pointer"
+                className="min-h-[36px] px-2.5 py-1 rounded-lg bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] text-[11px] font-semibold text-[#191536] dark:text-[#FFFFFF] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] flex items-center gap-1 transition-colors cursor-pointer"
               >
                 {copiedLatex ? <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-400" /> : <Copy className="w-3 h-3 text-[#48436E] dark:text-[#9494A3]" />}
                 <span>{copiedLatex ? 'Copied LaTeX' : 'Copy LaTeX'}</span>
               </button>
               <button
                 onClick={handleCopyText}
-                className="min-h-[36px] px-2.5 py-1 rounded-lg bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-[11px] font-semibold text-[#191536] dark:text-[#FFFFFF] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] flex items-center gap-1 transition-colors cursor-pointer"
+                className="min-h-[36px] px-2.5 py-1 rounded-lg bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] text-[11px] font-semibold text-[#191536] dark:text-[#FFFFFF] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] flex items-center gap-1 transition-colors cursor-pointer"
               >
                 {copiedText ? <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-400" /> : <Copy className="w-3 h-3 text-[#48436E] dark:text-[#9494A3]" />}
                 <span>{copiedText ? 'Copied Plain Text' : 'Copy Normal Text'}</span>
@@ -213,7 +213,7 @@ export const FormulaInspectorModal: React.FC<FormulaInspectorModalProps> = ({
 
           {/* Core Invariant & Dimensional Analysis */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-            <div className="p-3 rounded-xl bg-[#ECE8FF] dark:bg-[#1E193A] border-2 border-[#8C7DF2] dark:border-[#5547B8] space-y-1">
+            <div className="p-3 rounded-xl bg-[#EDEDF8] dark:bg-[#1E193A] border border-[#8C7DF2] dark:border-[#5547B8] space-y-1">
               <span className="text-[10px] font-bold text-[#4737C9] dark:text-[#A598FF] uppercase tracking-wider block">
                 Governing Invariant
               </span>
@@ -222,7 +222,7 @@ export const FormulaInspectorModal: React.FC<FormulaInspectorModalProps> = ({
               </p>
             </div>
 
-            <div className="p-3 rounded-xl bg-[#ECE8FF] dark:bg-[#1E193A] border-2 border-[#8C7DF2] dark:border-[#5547B8] space-y-1">
+            <div className="p-3 rounded-xl bg-[#EDEDF8] dark:bg-[#1E193A] border border-[#8C7DF2] dark:border-[#5547B8] space-y-1">
               <span className="text-[10px] font-bold text-[#4737C9] dark:text-[#A598FF] uppercase tracking-wider block">
                 Dimensional Units
               </span>
@@ -233,14 +233,14 @@ export const FormulaInspectorModal: React.FC<FormulaInspectorModalProps> = ({
           </div>
 
           {/* Variable Breakdown */}
-          <div className="p-3 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-2 text-xs">
+          <div className="p-3 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-2 text-xs">
             <span className="text-[10px] font-bold text-[#48436E] dark:text-[#9494A3] uppercase tracking-wider block">
               Parameter & Variable Decomposition
             </span>
             <div className="space-y-1.5">
               {Object.entries(meta.variableMap).map(([sym, def], i) => (
                 <div key={i} className="flex items-start gap-2 text-[11px]">
-                  <span className="px-1.5 py-0.5 rounded-lg bg-[#FFFFFF] dark:bg-[#111114] border border-[#C8BFEB] dark:border-[#2C2C38] font-mono font-bold text-[#6C5CE7] dark:text-[#CCFF00] shrink-0">
+                  <span className="px-1.5 py-0.5 rounded-lg bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] font-mono font-bold text-[#6C5CE7] dark:text-[#CCFF00] shrink-0">
                     {sym}
                   </span>
                   <span className="text-[#48436E] dark:text-[#B8B8C6]">{def}</span>
@@ -250,7 +250,7 @@ export const FormulaInspectorModal: React.FC<FormulaInspectorModalProps> = ({
           </div>
 
           {/* Key Pedagogical Takeaway */}
-          <div className="p-3 rounded-xl bg-[#DDF7ED] dark:bg-[#0D2E23] border-2 border-[#34B88A] dark:border-[#1E6F54] text-xs space-y-1">
+          <div className="p-3 rounded-xl bg-[#DDF7ED] dark:bg-[#0D2E23] border border-[#34B88A] dark:border-[#1E6F54] text-xs space-y-1">
             <span className="text-[10px] font-bold text-emerald-800 dark:text-emerald-300 uppercase tracking-wider block">
               First-Principles Takeaway
             </span>
@@ -261,10 +261,10 @@ export const FormulaInspectorModal: React.FC<FormulaInspectorModalProps> = ({
         </div>
 
         {/* Footer Actions */}
-        <div className="px-5 py-3 border-t-2 border-[#C8BFEB] dark:border-[#2C2C38] flex items-center justify-between bg-[#F7F5FF] dark:bg-[#18181F]">
+        <div className="px-5 py-3 border-t-2 border-[#E4E2F2] dark:border-[#2A2A36] flex items-center justify-between bg-[#F0F0F9] dark:bg-[#1B1B22]">
           <button
             onClick={onClose}
-            className="min-h-[44px] px-3.5 py-1.5 rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-xs font-semibold text-[#48436E] dark:text-[#B8B8C6] hover:bg-[#ECE8FF] dark:hover:bg-[#1E1E26] transition-colors cursor-pointer"
+            className="min-h-[44px] px-3.5 py-1.5 rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-semibold text-[#48436E] dark:text-[#B8B8C6] hover:bg-[#EDEDF8] dark:hover:bg-[#22222B] transition-colors cursor-pointer"
           >
             Close
           </button>
@@ -272,7 +272,7 @@ export const FormulaInspectorModal: React.FC<FormulaInspectorModalProps> = ({
           {onAskCopilot && (
             <button
               onClick={handleConsultCopilot}
-              className="min-h-[44px] px-3.5 py-1.5 rounded-xl bg-[#6C5CE7] hover:bg-[#5B4BC4] border-2 border-[#4737C9] text-white dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] dark:border-[#99BF00] dark:text-[#09090B] text-xs font-bold flex items-center gap-1.5 shadow-[0_2px_0_#4737C9] dark:shadow-[0_2px_0_#99BF00] transition-colors cursor-pointer"
+              className="min-h-[44px] px-3.5 py-1.5 rounded-xl bg-[#6C5CE7] hover:bg-[#5B4BC4] border border-[#4737C9] text-white dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] dark:border-[#99BF00] dark:text-[#0B0B10] text-xs font-bold flex items-center gap-1.5 elev-1 transition-colors cursor-pointer"
             >
               <Sparkles className="w-3.5 h-3.5" />
               <span>Ask Copilot About Invariant</span>

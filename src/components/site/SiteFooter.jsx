@@ -18,7 +18,7 @@ export default function SiteFooter({ onLaunchApp }) {
         <div className="grid gap-12 lg:grid-cols-[1.4fr_2fr]">
           <div>
             <div className="flex items-center gap-3">
-              <span className="grid h-8 w-8 place-items-center border-2 border-primary bg-[#16180B]">
+              <span className="grid h-8 w-8 place-items-center border border-primary bg-[#16180B]">
                 <span className="h-2.5 w-2.5 bg-primary" />
               </span>
               <span className="font-display text-[13px] font-bold uppercase tracking-[0.3em]">LearnCo</span>

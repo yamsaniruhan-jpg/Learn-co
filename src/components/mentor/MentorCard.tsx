@@ -35,7 +35,7 @@ export const MentorCard: React.FC<MentorCardProps> = ({
       case 'math':
         return 'bg-[#E2EEFF] dark:bg-[#13203A] text-blue-800 dark:text-blue-300 border-[#6EA2F7] dark:border-[#2B5AA6]';
       case 'cs':
-        return 'bg-[#ECE8FF] dark:bg-[#1E1E26] text-[#4737C9] dark:text-[#CCFF00] border-[#A99DF5] dark:border-[#2C2C38]';
+        return 'bg-[#EDEDF8] dark:bg-[#22222B] text-[#4737C9] dark:text-[#CCFF00] border-[#A99DF5] dark:border-[#2A2A36]';
       case 'physics':
         return 'bg-[#FFF0C7] dark:bg-[#2F2107] text-amber-800 dark:text-amber-300 border-[#E6B84D] dark:border-[#996B15]';
       case 'chemistry':
@@ -43,7 +43,7 @@ export const MentorCard: React.FC<MentorCardProps> = ({
       case 'biology':
         return 'bg-[#FFE0E2] dark:bg-[#361116] text-rose-800 dark:text-rose-300 border-[#E86D72] dark:border-[#8F2833]';
       default:
-        return 'bg-[#F7F5FF] dark:bg-[#18181F] text-[#48436E] dark:text-[#B8B8C6] border-[#C8BFEB] dark:border-[#2C2C38]';
+        return 'bg-[#F0F0F9] dark:bg-[#1B1B22] text-[#48436E] dark:text-[#B8B8C6] border-[#E4E2F2] dark:border-[#2A2A36]';
     }
   };
 
@@ -69,7 +69,7 @@ export const MentorCard: React.FC<MentorCardProps> = ({
       id={`mentor-card-${mentor.id}`}
       variant="default"
       padding="md"
-      className="flex flex-col justify-between bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028] transition-colors group relative overflow-hidden"
+      className="flex flex-col justify-between bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] elev-1 transition-colors group relative overflow-hidden"
     >
       {/* Optional AI Match Banner */}
       {matchScore !== undefined && (
@@ -91,12 +91,12 @@ export const MentorCard: React.FC<MentorCardProps> = ({
             <img
               src={mentor.avatarUrl}
               alt={mentor.name}
-              className="w-13 h-13 rounded-xl object-cover border-2 border-[#C8BFEB] dark:border-[#2C2C38]"
+              className="w-13 h-13 rounded-xl object-cover border border-[#E4E2F2] dark:border-[#2A2A36]"
             />
             {mentor.isVerified && (
               <span
                 title="Verified Learn.co Educator"
-                className="absolute -bottom-1 -right-1 p-0.5 bg-emerald-600 text-white rounded-full border-2 border-[#FFFFFF] dark:border-[#111114]"
+                className="absolute -bottom-1 -right-1 p-0.5 bg-emerald-600 text-white rounded-full border border-[#FFFFFF] dark:border-[#141419]"
               >
                 <ShieldCheck className="w-3.5 h-3.5" />
               </span>
@@ -108,7 +108,7 @@ export const MentorCard: React.FC<MentorCardProps> = ({
               <h3 className="font-bold font-display text-base text-[#191536] dark:text-[#FFFFFF] truncate group-hover:text-[#6C5CE7] dark:group-hover:text-[#CCFF00] transition-colors">
                 {mentor.name}
               </h3>
-              <div className="flex items-center gap-1 shrink-0 bg-[#FFF0C7] dark:bg-[#2F2107] border-2 border-[#E6B84D] dark:border-[#996B15] text-amber-800 dark:text-amber-300 px-2 py-0.5 rounded-lg text-xs font-bold tabular-nums">
+              <div className="flex items-center gap-1 shrink-0 bg-[#FFF0C7] dark:bg-[#2F2107] border border-[#E6B84D] dark:border-[#996B15] text-amber-800 dark:text-amber-300 px-2 py-0.5 rounded-lg text-xs font-bold tabular-nums">
                 <Star className="w-3 h-3 fill-amber-500 text-amber-500" />
                 <span>{mentor.rating.toFixed(2)}</span>
                 <span className="text-[10px] text-[#48436E] dark:text-[#B8B8C6] font-normal">({mentor.reviewCount})</span>
@@ -140,7 +140,7 @@ export const MentorCard: React.FC<MentorCardProps> = ({
           {mentor.subjects.map((sub) => (
             <span
               key={sub}
-              className={`text-[11px] font-bold px-2.5 py-0.5 rounded-lg border-2 ${getSubjectColor(sub)}`}
+              className={`text-[11px] font-bold px-2.5 py-0.5 rounded-lg border ${getSubjectColor(sub)}`}
             >
               {getSubjectLabel(sub)}
             </span>
@@ -156,7 +156,7 @@ export const MentorCard: React.FC<MentorCardProps> = ({
             {mentor.areasOfExpertise.slice(0, 2).map((exp, i) => (
               <span
                 key={i}
-                className="text-[11px] font-medium bg-[#F7F5FF] dark:bg-[#18181F] border border-[#C8BFEB] dark:border-[#2C2C38] text-[#191536] dark:text-[#E2E0F0] px-2 py-0.5 rounded-lg truncate max-w-full"
+                className="text-[11px] font-medium bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#191536] dark:text-[#E2E0F0] px-2 py-0.5 rounded-lg truncate max-w-full"
               >
                 {exp}
               </span>
@@ -170,7 +170,7 @@ export const MentorCard: React.FC<MentorCardProps> = ({
         </div>
 
         {/* Availability & Cadence */}
-        <div className="pt-2 border-t-2 border-[#C8BFEB] dark:border-[#2C2C38] flex items-center justify-between text-[11px] text-[#48436E] dark:text-[#B8B8C6]">
+        <div className="pt-2 border-t-2 border-[#E4E2F2] dark:border-[#2A2A36] flex items-center justify-between text-[11px] text-[#48436E] dark:text-[#B8B8C6]">
           <div className="flex items-center gap-1">
             <Calendar className="w-3 h-3 text-[#5F5A88] dark:text-[#9494A3]" />
             <span className="truncate max-w-[140px]">
@@ -191,7 +191,7 @@ export const MentorCard: React.FC<MentorCardProps> = ({
       </div>
 
       {/* Action Buttons */}
-      <div className="pt-3.5 mt-3.5 border-t-2 border-[#C8BFEB] dark:border-[#2C2C38] flex items-center gap-2">
+      <div className="pt-3.5 mt-3.5 border-t-2 border-[#E4E2F2] dark:border-[#2A2A36] flex items-center gap-2">
         <Button
           id={`btn-view-mentor-${mentor.id}`}
           variant="outline"

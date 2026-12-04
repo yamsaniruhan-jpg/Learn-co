@@ -70,12 +70,12 @@ export const SafetyReportModal: React.FC<SafetyReportModalProps> = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#16132A] dark:bg-[#050507] animate-in fade-in duration-200">
       <div
         id="modal-safety-report"
-        className="bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] rounded-2xl w-full max-w-lg flex flex-col shadow-[0_6px_0_#C4B9EE] dark:shadow-[0_6px_0_#252530] overflow-hidden animate-in zoom-in-95"
+        className="bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] rounded-2xl w-full max-w-lg flex flex-col elev-3 overflow-hidden animate-in zoom-in-95"
       >
         {/* Header */}
         <div className="p-4 sm:p-6 border-b-2 border-[#E86D72] dark:border-[#8F2833] flex items-start justify-between gap-4 bg-[#FFE0E2] dark:bg-[#361116]">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#E86D72] dark:border-[#8F2833] text-rose-700 dark:text-rose-300">
+            <div className="p-2.5 rounded-xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E86D72] dark:border-[#8F2833] text-rose-700 dark:text-rose-300">
               <ShieldAlert className="w-6 h-6" />
             </div>
             <div>
@@ -92,7 +92,7 @@ export const SafetyReportModal: React.FC<SafetyReportModalProps> = ({
             id="btn-close-report-modal"
             onClick={onClose}
             aria-label="Close safety report modal"
-            className="p-2 rounded-xl text-rose-800 dark:text-rose-200 hover:bg-[#FFFFFF] dark:hover:bg-[#111114] border-2 border-transparent hover:border-[#E86D72] dark:hover:border-[#8F2833] transition-colors cursor-pointer"
+            className="p-2 rounded-xl text-rose-800 dark:text-rose-200 hover:bg-[#FFFFFF] dark:hover:bg-[#141419] border border-transparent hover:border-[#E86D72] dark:hover:border-[#8F2833] transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -101,8 +101,8 @@ export const SafetyReportModal: React.FC<SafetyReportModalProps> = ({
         {/* Body */}
         <div className="p-4 sm:p-6 space-y-4">
           {submitted ? (
-            <div className="p-6 text-center space-y-3 bg-[#DDF7ED] dark:bg-[#0D2E23] border-2 border-[#34B88A] dark:border-[#1E6F54] rounded-xl">
-              <div className="w-12 h-12 rounded-xl bg-emerald-600 text-white border-2 border-emerald-700 flex items-center justify-center mx-auto">
+            <div className="p-6 text-center space-y-3 bg-[#DDF7ED] dark:bg-[#0D2E23] border border-[#34B88A] dark:border-[#1E6F54] rounded-xl">
+              <div className="w-12 h-12 rounded-xl bg-emerald-600 text-white border border-emerald-700 flex items-center justify-center mx-auto">
                 <CheckCircle2 className="w-6 h-6" />
               </div>
               <h4 className="text-base font-bold font-display text-[#191536] dark:text-[#FFFFFF]">
@@ -115,7 +115,7 @@ export const SafetyReportModal: React.FC<SafetyReportModalProps> = ({
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
               {error && (
-                <div className="p-3 rounded-xl bg-[#FFE0E2] dark:bg-[#361116] text-rose-800 dark:text-rose-300 text-xs font-bold border-2 border-[#E86D72] dark:border-[#8F2833]">
+                <div className="p-3 rounded-xl bg-[#FFE0E2] dark:bg-[#361116] text-rose-800 dark:text-rose-300 text-xs font-bold border border-[#E86D72] dark:border-[#8F2833]">
                   {error}
                 </div>
               )}
@@ -128,7 +128,7 @@ export const SafetyReportModal: React.FC<SafetyReportModalProps> = ({
                   id="select-report-reason"
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
-                  className="w-full text-xs px-3 py-2 rounded-xl bg-[#F7F5FF] dark:bg-[#09090B] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-[#191536] dark:text-[#FFFFFF] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
+                  className="w-full text-xs px-3 py-2 rounded-xl bg-[#F0F0F9] dark:bg-[#0B0B10] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#191536] dark:text-[#FFFFFF] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
                 >
                   <option value="inappropriate_conduct">Inappropriate Conduct or Language</option>
                   <option value="harassment">Harassment or Intimidation</option>
@@ -148,11 +148,11 @@ export const SafetyReportModal: React.FC<SafetyReportModalProps> = ({
                   value={details}
                   onChange={(e) => setDetails(e.target.value)}
                   placeholder="Describe what occurred, including relevant session or message timestamps..."
-                  className="w-full text-xs px-3 py-2 rounded-xl bg-[#F7F5FF] dark:bg-[#09090B] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-[#191536] dark:text-[#FFFFFF] placeholder-[#5F5A88] dark:placeholder-[#9494A3] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
+                  className="w-full text-xs px-3 py-2 rounded-xl bg-[#F0F0F9] dark:bg-[#0B0B10] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#191536] dark:text-[#FFFFFF] placeholder-[#5F5A88] dark:placeholder-[#9494A3] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
                 />
               </div>
 
-              <div className="p-3 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-[11px] text-[#48436E] dark:text-[#B8B8C6] flex items-start gap-2">
+              <div className="p-3 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-[11px] text-[#48436E] dark:text-[#B8B8C6] flex items-start gap-2">
                 <Lock className="w-3.5 h-3.5 text-[#5F5A88] dark:text-[#9494A3] shrink-0 mt-0.5" />
                 <span>
                   All reports are encrypted and strictly reviewed by Learn.co trust &amp; safety administrators. The reported user will not be informed of your identity.
@@ -163,7 +163,7 @@ export const SafetyReportModal: React.FC<SafetyReportModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="p-4 sm:p-6 border-t-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#F7F5FF] dark:bg-[#18181F] flex items-center justify-between">
+        <div className="p-4 sm:p-6 border-t-2 border-[#E4E2F2] dark:border-[#2A2A36] bg-[#F0F0F9] dark:bg-[#1B1B22] flex items-center justify-between">
           <Button
             id="btn-cancel-report"
             variant="outline"
@@ -179,7 +179,7 @@ export const SafetyReportModal: React.FC<SafetyReportModalProps> = ({
               variant="primary"
               size="sm"
               disabled={isSubmitting}
-              className="bg-rose-600 hover:bg-rose-700 border-rose-800 text-white shadow-[0_3px_0_#9F1239] dark:bg-rose-600 dark:hover:bg-rose-500 dark:text-white dark:border-rose-800 dark:shadow-[0_3px_0_#881337]"
+              className="bg-rose-600 hover:bg-rose-700 border-rose-800 text-white elev-1 dark:bg-rose-600 dark:hover:bg-rose-500 dark:text-white dark:border-rose-800"
               onClick={handleSubmit}
             >
               {isSubmitting ? 'Submitting...' : 'Submit Confidential Report'}

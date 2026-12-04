@@ -149,7 +149,7 @@ export const MistakeNotebookView: React.FC<MistakeNotebookViewProps> = ({
 
       {/* Repeated Mistake Clusters (if any) */}
       {summary.repeatedMistakeConcepts && summary.repeatedMistakeConcepts.length > 0 && (
-        <Card variant="default" padding="md" className="space-y-3 bg-[#FFF0C7] dark:bg-[#2F2107] border-2 border-[#E6B84D] dark:border-[#996B15]">
+        <Card variant="default" padding="md" className="space-y-3 bg-[#FFF0C7] dark:bg-[#2F2107] border border-[#E6B84D] dark:border-[#996B15]">
           <div className="flex items-center gap-2">
             <Flame className="w-4 h-4 text-amber-600 dark:text-amber-400" />
             <h4 className="text-xs font-bold text-amber-900 dark:text-amber-200 uppercase tracking-wider">
@@ -160,7 +160,7 @@ export const MistakeNotebookView: React.FC<MistakeNotebookViewProps> = ({
             {summary.repeatedMistakeConcepts.map((item, idx) => (
               <div
                 key={idx}
-                className="p-3 rounded-xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#E6B84D] dark:border-[#996B15] flex items-center justify-between gap-2"
+                className="p-3 rounded-xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E6B84D] dark:border-[#996B15] flex items-center justify-between gap-2"
               >
                 <div>
                   <span className="text-xs font-bold text-[#191536] dark:text-white block">
@@ -193,9 +193,9 @@ export const MistakeNotebookView: React.FC<MistakeNotebookViewProps> = ({
       )}
 
       {/* Filter, Reader Format & PDF Export Bar */}
-      <div className="flex flex-col gap-3 bg-[#FFFFFF] dark:bg-[#111114] p-4 rounded-2xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028]">
+      <div className="flex flex-col gap-3 bg-[#FFFFFF] dark:bg-[#141419] p-4 rounded-2xl border border-[#E4E2F2] dark:border-[#2A2A36] elev-1">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 w-full md:w-80 px-3.5 py-2 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] focus-within:border-[#6C5CE7] dark:focus-within:border-[#CCFF00]">
+          <div className="flex items-center gap-2.5 w-full md:w-80 px-3.5 py-2 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] focus-within:border-[#6C5CE7] dark:focus-within:border-[#CCFF00]">
             <Search className="w-4 h-4 text-[#5F5A88] dark:text-[#9494A3] shrink-0" />
             <input
               type="text"
@@ -208,13 +208,13 @@ export const MistakeNotebookView: React.FC<MistakeNotebookViewProps> = ({
 
           <div className="flex flex-wrap items-center gap-2">
             {/* Readable Format Switch */}
-            <div className="flex p-1 bg-[#F7F5FF] dark:bg-[#18181F] rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38]">
+            <div className="flex p-1 bg-[#F0F0F9] dark:bg-[#1B1B22] rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36]">
               <button
                 type="button"
                 onClick={() => setMathViewMode('normal')}
                 className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
                   mathViewMode === 'normal'
-                    ? 'bg-[#6C5CE7] text-white dark:bg-[#CCFF00] dark:text-[#09090B]'
+                    ? 'bg-[#6C5CE7] text-white dark:bg-[#CCFF00] dark:text-[#0B0B10]'
                     : 'text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-white'
                 }`}
                 title="Show clean, human-readable notation without LaTeX markup"
@@ -227,7 +227,7 @@ export const MistakeNotebookView: React.FC<MistakeNotebookViewProps> = ({
                 onClick={() => setMathViewMode('typeset')}
                 className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
                   mathViewMode === 'typeset'
-                    ? 'bg-[#6C5CE7] text-white dark:bg-[#CCFF00] dark:text-[#09090B]'
+                    ? 'bg-[#6C5CE7] text-white dark:bg-[#CCFF00] dark:text-[#0B0B10]'
                     : 'text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-white'
                 }`}
                 title="Render formatted mathematical symbols"
@@ -251,9 +251,9 @@ export const MistakeNotebookView: React.FC<MistakeNotebookViewProps> = ({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t-2 border-[#ECE8FF] dark:border-[#2C2C38]">
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t-2 border-[#EDEDF8] dark:border-[#2A2A36]">
           {/* Resolved filter toggle */}
-          <div className="flex p-1 bg-[#F7F5FF] dark:bg-[#18181F] rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38]">
+          <div className="flex p-1 bg-[#F0F0F9] dark:bg-[#1B1B22] rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36]">
             {(['unresolved', 'resolved', 'all'] as const).map((mode) => (
               <button
                 key={mode}
@@ -261,7 +261,7 @@ export const MistakeNotebookView: React.FC<MistakeNotebookViewProps> = ({
                 onClick={() => setFilterResolved(mode)}
                 className={`px-3.5 py-1 rounded-lg text-xs font-bold capitalize transition-colors cursor-pointer whitespace-nowrap ${
                   filterResolved === mode
-                    ? 'bg-[#6C5CE7] text-white dark:bg-[#CCFF00] dark:text-[#09090B]'
+                    ? 'bg-[#6C5CE7] text-white dark:bg-[#CCFF00] dark:text-[#0B0B10]'
                     : 'text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-white'
                 }`}
               >
@@ -279,8 +279,8 @@ export const MistakeNotebookView: React.FC<MistakeNotebookViewProps> = ({
                 onClick={() => setSelectedSubject(sub)}
                 className={`px-3 py-1 rounded-lg text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer whitespace-nowrap border ${
                   selectedSubject === sub
-                    ? 'bg-[#6C5CE7] text-white border-[#4737C9] dark:bg-[#CCFF00] dark:text-[#09090B] dark:border-[#99BF00]'
-                    : 'bg-[#F7F5FF] dark:bg-[#18181F] text-[#48436E] dark:text-[#B8B8C6] border-[#C8BFEB] dark:border-[#2C2C38] hover:text-[#191536] dark:hover:text-white'
+                    ? 'bg-[#6C5CE7] text-white border-[#4737C9] dark:bg-[#CCFF00] dark:text-[#0B0B10] dark:border-[#99BF00]'
+                    : 'bg-[#F0F0F9] dark:bg-[#1B1B22] text-[#48436E] dark:text-[#B8B8C6] border-[#E4E2F2] dark:border-[#2A2A36] hover:text-[#191536] dark:hover:text-white'
                 }`}
               >
                 {sub.replace('_', ' ')}
@@ -318,7 +318,7 @@ export const MistakeNotebookView: React.FC<MistakeNotebookViewProps> = ({
                 padding="md"
                 className={`transition-all space-y-3.5 ${
                   mistake.resolved
-                    ? 'border-2 border-[#34B88A] dark:border-[#1E6F54] bg-[#DDF7ED] dark:bg-[#0D2E23]'
+                    ? 'border border-[#34B88A] dark:border-[#1E6F54] bg-[#DDF7ED] dark:bg-[#0D2E23]'
                     : 'hover:border-rose-300 dark:hover:border-[#8F2833]'
                 }`}
               >
@@ -350,7 +350,7 @@ export const MistakeNotebookView: React.FC<MistakeNotebookViewProps> = ({
                 </div>
 
                 {/* Question Statement */}
-                <div className="bg-[#F7F5FF] dark:bg-[#18181F] p-3.5 rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38]">
+                <div className="bg-[#F0F0F9] dark:bg-[#1B1B22] p-3.5 rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36]">
                   <span className="text-[10px] font-bold text-[#5F5A88] dark:text-[#9494A3] uppercase tracking-wider block mb-1">
                     Problem Statement
                   </span>
@@ -362,7 +362,7 @@ export const MistakeNotebookView: React.FC<MistakeNotebookViewProps> = ({
                 {/* Answers Comparison */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {/* Your Answer */}
-                  <div className="p-3.5 rounded-xl bg-[#FFE0E2] dark:bg-[#361116] border-2 border-[#E86D72] dark:border-[#8F2833]">
+                  <div className="p-3.5 rounded-xl bg-[#FFE0E2] dark:bg-[#361116] border border-[#E86D72] dark:border-[#8F2833]">
                     <span className="text-[10px] font-bold text-rose-700 dark:text-rose-300 uppercase tracking-wider block mb-1">
                       Your Answer (Trap / Misconception)
                     </span>
@@ -376,7 +376,7 @@ export const MistakeNotebookView: React.FC<MistakeNotebookViewProps> = ({
                   </div>
 
                   {/* Correct Invariant */}
-                  <div className="p-3.5 rounded-xl bg-[#DDF7ED] dark:bg-[#0D2E23] border-2 border-[#34B88A] dark:border-[#1E6F54]">
+                  <div className="p-3.5 rounded-xl bg-[#DDF7ED] dark:bg-[#0D2E23] border border-[#34B88A] dark:border-[#1E6F54]">
                     <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-300 uppercase tracking-wider block mb-1">
                       Correct Invariant / Solution
                     </span>
@@ -392,7 +392,7 @@ export const MistakeNotebookView: React.FC<MistakeNotebookViewProps> = ({
 
                 {/* Invariant Explanation */}
                 {mistake.explanation && (
-                  <div className="text-xs text-[#48436E] dark:text-[#B8B8C6] leading-relaxed bg-[#ECE8FF] dark:bg-[#18181F] p-3.5 rounded-xl border-2 border-[#C8BFEB] dark:border-[#2C2C38]">
+                  <div className="text-xs text-[#48436E] dark:text-[#B8B8C6] leading-relaxed bg-[#EDEDF8] dark:bg-[#1B1B22] p-3.5 rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36]">
                     <span className="font-bold text-[#191536] dark:text-white block mb-1">
                       Derivation Invariant:{' '}
                     </span>
@@ -401,7 +401,7 @@ export const MistakeNotebookView: React.FC<MistakeNotebookViewProps> = ({
                 )}
 
                 {/* Action Bar */}
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t-2 border-[#ECE8FF] dark:border-[#2C2C38]">
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t-2 border-[#EDEDF8] dark:border-[#2A2A36]">
                   <div className="flex flex-wrap items-center gap-2">
                     <Button
                       size="sm"

@@ -103,7 +103,7 @@ export const AmiMemoryPanel: React.FC<AmiMemoryPanelProps> = ({ memories, onRefr
       {/* Editor Column */}
       <form
         onSubmit={handleSubmit}
-        className="lg:col-span-5 rounded-xl p-5 bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-4"
+        className="lg:col-span-5 rounded-xl p-5 bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-4"
       >
         <div className="flex items-center justify-between">
           <div>
@@ -119,7 +119,7 @@ export const AmiMemoryPanel: React.FC<AmiMemoryPanelProps> = ({ memories, onRefr
             <button
               type="button"
               onClick={resetForm}
-              className="px-2.5 py-1 rounded bg-[#F3F0FF] dark:bg-[#18181D] border border-[#C8BFEB] dark:border-[#2C2C38] text-[10px] font-black text-[#191536] dark:text-[#FFFFFF] cursor-pointer"
+              className="px-2.5 py-1 rounded bg-[#F5F5FB] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-[10px] font-black text-[#191536] dark:text-[#FFFFFF] cursor-pointer"
             >
               <X className="w-3 h-3 inline mr-1" /> Cancel
             </button>
@@ -131,7 +131,7 @@ export const AmiMemoryPanel: React.FC<AmiMemoryPanelProps> = ({ memories, onRefr
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           placeholder="Short memory title (e.g., Linear Algebra Focus)"
-          className="w-full px-3 py-2.5 rounded-lg bg-[#F7F5FF] dark:bg-[#18181D] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-xs font-bold text-[#191536] dark:text-[#FFFFFF] placeholder-[#5F5A88] dark:placeholder-[#9494A3] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
+          className="w-full px-3 py-2.5 rounded-lg bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-bold text-[#191536] dark:text-[#FFFFFF] placeholder-[#5F5A88] dark:placeholder-[#9494A3] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
         />
 
         <div className="space-y-2">
@@ -154,7 +154,7 @@ export const AmiMemoryPanel: React.FC<AmiMemoryPanelProps> = ({ memories, onRefr
             value={content}
             onChange={(e) => setContent(e.target.value)}
             placeholder="Speak or type details, study constraints, goals, or instructions for AMI..."
-            className="w-full px-3 py-2.5 rounded-lg bg-[#F7F5FF] dark:bg-[#18181D] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-xs font-bold text-[#191536] dark:text-[#FFFFFF] placeholder-[#5F5A88] dark:placeholder-[#9494A3] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
+            className="w-full px-3 py-2.5 rounded-lg bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-bold text-[#191536] dark:text-[#FFFFFF] placeholder-[#5F5A88] dark:placeholder-[#9494A3] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
           />
         </div>
 
@@ -166,7 +166,7 @@ export const AmiMemoryPanel: React.FC<AmiMemoryPanelProps> = ({ memories, onRefr
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value as AmiMemoryCategory)}
-              className="w-full px-2.5 py-2 rounded-lg bg-[#F7F5FF] dark:bg-[#18181D] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-xs font-bold text-[#191536] dark:text-[#FFFFFF] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
+              className="w-full px-2.5 py-2 rounded-lg bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-bold text-[#191536] dark:text-[#FFFFFF] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
             >
               {CATEGORIES.map((c) => (
                 <option key={c} value={c}>
@@ -182,7 +182,7 @@ export const AmiMemoryPanel: React.FC<AmiMemoryPanelProps> = ({ memories, onRefr
             <select
               value={importance}
               onChange={(e) => setImportance(e.target.value as AmiMemoryImportance)}
-              className="w-full px-2.5 py-2 rounded-lg bg-[#F7F5FF] dark:bg-[#18181D] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-xs font-bold text-[#191536] dark:text-[#FFFFFF] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
+              className="w-full px-2.5 py-2 rounded-lg bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-bold text-[#191536] dark:text-[#FFFFFF] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
             >
               {IMPORTANCE_LEVELS.map((imp) => (
                 <option key={imp} value={imp}>
@@ -196,7 +196,7 @@ export const AmiMemoryPanel: React.FC<AmiMemoryPanelProps> = ({ memories, onRefr
         <button
           type="submit"
           disabled={!title.trim() || !content.trim() || isSaving}
-          className="w-full min-h-[44px] py-2.5 rounded-lg bg-[#6C5CE7] hover:bg-[#5B4BD6] dark:bg-[#CCFF00] dark:hover:bg-[#BCEE00] border-2 border-[#4737C9] dark:border-[#99BF00] text-white dark:text-[#09090B] text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer disabled:bg-[#ECE8FF] dark:disabled:bg-[#18181F] disabled:text-[#5F5A88] dark:disabled:text-[#9494A3] disabled:border-[#C8BFEB] dark:disabled:border-[#2C2C38] disabled:cursor-not-allowed transition-colors"
+          className="w-full min-h-[44px] py-2.5 rounded-lg bg-[#6C5CE7] hover:bg-[#5B4BD6] dark:bg-[#CCFF00] dark:hover:bg-[#BCEE00] border border-[#4737C9] dark:border-[#99BF00] text-white dark:text-[#0B0B10] text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer disabled:bg-[#EDEDF8] dark:disabled:bg-[#1B1B22] disabled:text-[#5F5A88] dark:disabled:text-[#9494A3] disabled:border-[#E4E2F2] dark:disabled:border-[#2A2A36] disabled:cursor-not-allowed transition-colors"
         >
           {isSaving ? (
             <Loader2 className="w-4 h-4 animate-spin" />
@@ -209,14 +209,14 @@ export const AmiMemoryPanel: React.FC<AmiMemoryPanelProps> = ({ memories, onRefr
         </button>
 
         {errorMsg && (
-          <div className="p-3 rounded-lg bg-[#FFE0E2] dark:bg-[#361116] border-2 border-[#E53935] text-xs font-bold text-[#9E1C24] dark:text-[#FCA5A5]">
+          <div className="p-3 rounded-lg bg-[#FFE0E2] dark:bg-[#361116] border border-[#E53935] text-xs font-bold text-[#9E1C24] dark:text-[#FCA5A5]">
             {errorMsg}
           </div>
         )}
       </form>
 
       {/* Vault List & Digest */}
-      <div className="lg:col-span-7 rounded-xl p-5 bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-4">
+      <div className="lg:col-span-7 rounded-xl p-5 bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-[#E6E0FA] dark:border-[#27272A]">
           <h4 className="text-sm font-black text-[#191536] dark:text-[#FFFFFF]">
             Stored Memories ({memories.length})
@@ -225,7 +225,7 @@ export const AmiMemoryPanel: React.FC<AmiMemoryPanelProps> = ({ memories, onRefr
             type="button"
             onClick={() => void handleSummarize()}
             disabled={isSummarizing}
-            className="px-3 py-1.5 rounded-lg bg-[#F3F0FF] dark:bg-[#18181D] border-2 border-[#6C5CE7] dark:border-[#CCFF00] text-xs font-black text-[#6C5CE7] dark:text-[#CCFF00] flex items-center gap-1.5 cursor-pointer"
+            className="px-3 py-1.5 rounded-lg bg-[#F5F5FB] dark:bg-[#1B1B22] border border-[#6C5CE7] dark:border-[#CCFF00] text-xs font-black text-[#6C5CE7] dark:text-[#CCFF00] flex items-center gap-1.5 cursor-pointer"
           >
             {isSummarizing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
             AI Memory Digest
@@ -233,7 +233,7 @@ export const AmiMemoryPanel: React.FC<AmiMemoryPanelProps> = ({ memories, onRefr
         </div>
 
         {summaryText && (
-          <div className="p-3.5 rounded-xl bg-[#ECE7FF] dark:bg-[#1A1A22] border-2 border-[#6C5CE7] dark:border-[#CCFF00] text-xs font-semibold text-[#191536] dark:text-[#FFFFFF] whitespace-pre-wrap">
+          <div className="p-3.5 rounded-xl bg-[#ECE7FF] dark:bg-[#1A1A22] border border-[#6C5CE7] dark:border-[#CCFF00] text-xs font-semibold text-[#191536] dark:text-[#FFFFFF] whitespace-pre-wrap">
             {summaryText}
           </div>
         )}
@@ -247,13 +247,13 @@ export const AmiMemoryPanel: React.FC<AmiMemoryPanelProps> = ({ memories, onRefr
             {memories.map((m) => (
               <div
                 key={m.id}
-                className="p-3.5 rounded-xl bg-[#F3F0FF] dark:bg-[#18181D] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-1.5"
+                className="p-3.5 rounded-xl bg-[#F5F5FB] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-1.5"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="text-xs font-black text-[#191536] dark:text-[#FFFFFF]">{m.title}</span>
-                      <span className="px-2 py-0.5 rounded bg-[#FFFFFF] dark:bg-[#111114] border border-[#C8BFEB] dark:border-[#2C2C38] text-[10px] font-black uppercase text-[#6C5CE7] dark:text-[#CCFF00]">
+                      <span className="px-2 py-0.5 rounded bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] text-[10px] font-black uppercase text-[#6C5CE7] dark:text-[#CCFF00]">
                         {m.category}
                       </span>
                       <span
@@ -262,7 +262,7 @@ export const AmiMemoryPanel: React.FC<AmiMemoryPanelProps> = ({ memories, onRefr
                             ? 'bg-[#FFE0E2] dark:bg-[#361116] border-[#E53935] text-[#9E1C24] dark:text-[#FCA5A5]'
                             : m.importance === 'medium'
                             ? 'bg-[#FEF3C7] dark:bg-[#3A270B] border-[#D97706] text-[#78350F] dark:text-[#FCD34D]'
-                            : 'bg-[#FFFFFF] dark:bg-[#111114] border-[#C8BFEB] dark:border-[#2C2C38] text-[#48436E] dark:text-[#B8B8C6]'
+                            : 'bg-[#FFFFFF] dark:bg-[#141419] border-[#E4E2F2] dark:border-[#2A2A36] text-[#48436E] dark:text-[#B8B8C6]'
                         }`}
                       >
                         {m.importance}
@@ -273,7 +273,7 @@ export const AmiMemoryPanel: React.FC<AmiMemoryPanelProps> = ({ memories, onRefr
                     <button
                       type="button"
                       onClick={() => handleEdit(m)}
-                      className="p-1.5 rounded bg-[#FFFFFF] dark:bg-[#111114] border border-[#C8BFEB] dark:border-[#2C2C38] text-[#191536] dark:text-[#FFFFFF] cursor-pointer"
+                      className="p-1.5 rounded bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#191536] dark:text-[#FFFFFF] cursor-pointer"
                     >
                       <Edit3 className="w-3.5 h-3.5" />
                     </button>

@@ -662,7 +662,7 @@ export const MentorView: React.FC<MentorViewProps> = ({
       {actionFeedback && (
         <div
           role="status"
-          className={`p-3.5 rounded-xl border-2 text-xs font-bold flex flex-wrap items-center justify-between gap-2 ${
+          className={`p-3.5 rounded-xl border text-xs font-bold flex flex-wrap items-center justify-between gap-2 ${
             actionFeedback.type === 'error'
               ? 'bg-[#FFE0E2] dark:bg-[#361116] border-[#E86D72] dark:border-[#8F2833] text-rose-800 dark:text-rose-300'
               : 'bg-[#DDF7ED] dark:bg-[#0D2E23] border-[#34B88A] dark:border-[#1E6F54] text-emerald-800 dark:text-emerald-300'
@@ -689,11 +689,11 @@ export const MentorView: React.FC<MentorViewProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-2 mb-1">
-            <span className="px-2.5 py-1 rounded-lg bg-[#ECE8FF] dark:bg-[#1E1E26] border-2 border-[#A99DF5] dark:border-[#2C2C38] text-[#4737C9] dark:text-[#CCFF00] font-bold text-xs flex items-center gap-1">
+            <span className="px-2.5 py-1 rounded-lg bg-[#EDEDF8] dark:bg-[#22222B] border border-[#A99DF5] dark:border-[#2A2A36] text-[#4737C9] dark:text-[#CCFF00] font-bold text-xs flex items-center gap-1">
               <Compass className="w-3.5 h-3.5" />
               <span>STEM Mentorship Network</span>
             </span>
-            <span className="px-2.5 py-1 rounded-lg bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-[#48436E] dark:text-[#B8B8C6] text-[11px] font-bold tabular-nums">
+            <span className="px-2.5 py-1 rounded-lg bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#48436E] dark:text-[#B8B8C6] text-[11px] font-bold tabular-nums">
               {isGuestSession
                 ? 'Guest Preview Mode (Not Saved)'
                 : `Synced${lastSyncedAt ? ` • ${lastSyncedAt}` : ''}`}
@@ -709,7 +709,7 @@ export const MentorView: React.FC<MentorViewProps> = ({
 
         <div className="flex items-center gap-2 flex-wrap">
           {relationships.length > 0 && (
-            <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#ECE8FF] dark:bg-[#1E1E26] text-[#4737C9] dark:text-[#CCFF00] text-xs font-bold border-2 border-[#A99DF5] dark:border-[#99BF00]">
+            <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#EDEDF8] dark:bg-[#22222B] text-[#4737C9] dark:text-[#CCFF00] text-xs font-bold border border-[#A99DF5] dark:border-[#99BF00]">
               <ShieldCheck className="w-4 h-4" />
               <span className="tabular-nums">{relationships.length} Active Mentor(s)</span>
             </div>
@@ -733,7 +733,7 @@ export const MentorView: React.FC<MentorViewProps> = ({
       {isGuestSession && (
         <div
           role="note"
-          className="p-3.5 rounded-xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#A99DF5] dark:border-[#99BF00] text-xs text-[#191536] dark:text-[#FFFFFF] flex flex-wrap items-center justify-between gap-2 shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028]"
+          className="p-3.5 rounded-xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#A99DF5] dark:border-[#99BF00] text-xs text-[#191536] dark:text-[#FFFFFF] flex flex-wrap items-center justify-between gap-2 elev-1"
         >
           <div className="flex items-center gap-2.5">
             <Compass className="w-4 h-4 text-[#6C5CE7] dark:text-[#CCFF00] shrink-0" />
@@ -748,7 +748,7 @@ export const MentorView: React.FC<MentorViewProps> = ({
       )}
 
       {/* Main Tab Navigation */}
-      <div className="flex border-b-2 border-[#C8BFEB] dark:border-[#2C2C38] space-x-2 overflow-x-auto pb-0.5">
+      <div className="flex border-b-2 border-[#E4E2F2] dark:border-[#2A2A36] space-x-2 overflow-x-auto pb-0.5">
         <button
           id="main-tab-my-mentorship"
           onClick={() => setActiveMainTab('my_mentorship')}
@@ -831,7 +831,7 @@ export const MentorView: React.FC<MentorViewProps> = ({
           <Lock className="w-4 h-4" />
           <span>Mentor Access &amp; Approvals</span>
           {isOwnerOrAdmin ? (
-            <span className="px-1.5 py-0.5 rounded-lg text-[10px] font-bold bg-[#ECE8FF] dark:bg-[#1E1E26] border border-[#A99DF5] dark:border-[#2C2C38] text-[#4737C9] dark:text-[#CCFF00]">
+            <span className="px-1.5 py-0.5 rounded-lg text-[10px] font-bold bg-[#EDEDF8] dark:bg-[#22222B] border border-[#A99DF5] dark:border-[#2A2A36] text-[#4737C9] dark:text-[#CCFF00]">
               Owner Queue
             </span>
           ) : (
@@ -870,8 +870,8 @@ export const MentorView: React.FC<MentorViewProps> = ({
           {relationships.length === 0 ? (
             <div className="space-y-6">
               {/* Onboarding Empty State */}
-              <div className="p-8 sm:p-12 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028] text-center space-y-4">
-                <div className="w-16 h-16 rounded-2xl bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B] border-2 border-[#4737C9] dark:border-[#99BF00] flex items-center justify-center mx-auto">
+              <div className="p-8 sm:p-12 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] elev-1 text-center space-y-4">
+                <div className="w-16 h-16 rounded-2xl bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] border border-[#4737C9] dark:border-[#99BF00] flex items-center justify-center mx-auto">
                   <Compass className="w-8 h-8" />
                 </div>
                 <h2 className="text-xl sm:text-2xl font-bold text-[#191536] dark:text-[#FFFFFF] font-display">
@@ -1071,7 +1071,7 @@ export const MentorView: React.FC<MentorViewProps> = ({
                   </div>
 
                   {sess.sharedNotes && (
-                    <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-[#18181F] font-mono text-[11px] text-slate-600 dark:text-slate-400 line-clamp-2">
+                    <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-[#1B1B22] font-mono text-[11px] text-slate-600 dark:text-slate-400 line-clamp-2">
                       {sess.sharedNotes}
                     </div>
                   )}
@@ -1162,7 +1162,7 @@ export const MentorView: React.FC<MentorViewProps> = ({
         <div className="space-y-8 animate-in fade-in">
           {/* Top 3 Diagnostic Metric Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <Card variant="default" padding="md" className="space-y-2 bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38]">
+            <Card variant="default" padding="md" className="space-y-2 bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36]">
               <span className="text-xs font-bold text-[#48436E] dark:text-[#B8B8C6] uppercase tracking-wider block">
                 Mean Memory Stability
               </span>
@@ -1173,7 +1173,7 @@ export const MentorView: React.FC<MentorViewProps> = ({
               <Progress value={averageRetention} variant="success" size="sm" />
             </Card>
 
-            <Card variant="default" padding="md" className="space-y-2 bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38]">
+            <Card variant="default" padding="md" className="space-y-2 bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36]">
               <span className="text-xs font-bold text-[#48436E] dark:text-[#B8B8C6] uppercase tracking-wider block">
                 At-Risk Concepts
               </span>
@@ -1184,7 +1184,7 @@ export const MentorView: React.FC<MentorViewProps> = ({
               <p className="text-[11px] text-[#5F5A88] dark:text-[#9494A3]">Scheduled for spaced repetition</p>
             </Card>
 
-            <Card variant="default" padding="md" className="space-y-2 bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38]">
+            <Card variant="default" padding="md" className="space-y-2 bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36]">
               <span className="text-xs font-bold text-[#48436E] dark:text-[#B8B8C6] uppercase tracking-wider block">
                 Total Mastered Nodes
               </span>
@@ -1215,7 +1215,7 @@ export const MentorView: React.FC<MentorViewProps> = ({
               {weeklyPrescriptions.map((rx) => (
                 <div
                   key={rx.id}
-                  className="p-4 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                  className="p-4 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] elev-1 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                 >
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">

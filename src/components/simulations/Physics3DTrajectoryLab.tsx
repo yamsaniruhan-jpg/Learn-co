@@ -280,7 +280,7 @@ export const Physics3DTrajectoryLab: React.FC<Physics3DTrajectoryLabProps> = ({ 
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b-2 border-[#ECE8FF] dark:border-[#2C2C38]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b-2 border-[#EDEDF8] dark:border-[#2A2A36]">
         <div>
           <span className="text-[10px] font-black uppercase tracking-wider text-sky-700 dark:text-[#CCFF00]">
             Interactive 3D Physics Suite
@@ -293,13 +293,13 @@ export const Physics3DTrajectoryLab: React.FC<Physics3DTrajectoryLabProps> = ({ 
           </p>
         </div>
 
-        <div className="flex items-center gap-1.5 p-1 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38]">
+        <div className="flex items-center gap-1.5 p-1 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36]">
           <button
             type="button"
             onClick={() => setMode('trajectory')}
             className={`min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer transition-colors ${
               mode === 'trajectory'
-                ? 'bg-[#6C5CE7] text-white dark:bg-[#CCFF00] dark:text-[#09090B]'
+                ? 'bg-[#6C5CE7] text-white dark:bg-[#CCFF00] dark:text-[#0B0B10]'
                 : 'text-[#48436E] dark:text-[#B8B8C6]'
             }`}
           >
@@ -313,7 +313,7 @@ export const Physics3DTrajectoryLab: React.FC<Physics3DTrajectoryLabProps> = ({ 
             }}
             className={`min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer transition-colors ${
               mode === 'vectors'
-                ? 'bg-[#6C5CE7] text-white dark:bg-[#CCFF00] dark:text-[#09090B]'
+                ? 'bg-[#6C5CE7] text-white dark:bg-[#CCFF00] dark:text-[#0B0B10]'
                 : 'text-[#48436E] dark:text-[#B8B8C6]'
             }`}
           >
@@ -325,7 +325,7 @@ export const Physics3DTrajectoryLab: React.FC<Physics3DTrajectoryLabProps> = ({ 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div className="lg:col-span-4 space-y-4">
           {mode === 'trajectory' ? (
-            <div className="p-4 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-3.5">
+            <div className="p-4 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-3.5">
               <div>
                 <div className="flex justify-between text-xs font-bold mb-1">
                   <span className="text-[#191536] dark:text-[#FFFFFF]">Launch Velocity (v₀)</span>
@@ -364,13 +364,13 @@ export const Physics3DTrajectoryLab: React.FC<Physics3DTrajectoryLabProps> = ({ 
                   setLaunchCount((c) => c + 1);
                   onExperimentRun?.();
                 }}
-                className="w-full min-h-[44px] px-4 py-2 rounded-xl bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B] border-2 border-[#4737C9] dark:border-[#99BF00] text-xs font-black cursor-pointer flex items-center justify-center gap-1.5"
+                className="w-full min-h-[44px] px-4 py-2 rounded-xl bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] border border-[#4737C9] dark:border-[#99BF00] text-xs font-black cursor-pointer flex items-center justify-center gap-1.5"
               >
                 <Play className="w-4 h-4" />
                 Fire Calibration Shot
               </button>
 
-              <div className="p-3 rounded-lg bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] font-mono text-xs space-y-1.5 tabular-nums">
+              <div className="p-3 rounded-lg bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] font-mono text-xs space-y-1.5 tabular-nums">
                 <div className="flex justify-between">
                   <span className="text-[#48436E] dark:text-[#9494A3]">Range (w/ Drag):</span>
                   <span className="font-black text-[#191536] dark:text-[#FFFFFF]">{trajectorySummary.rangeDrag.toFixed(1)} m</span>
@@ -388,7 +388,7 @@ export const Physics3DTrajectoryLab: React.FC<Physics3DTrajectoryLabProps> = ({ 
               </div>
             </div>
           ) : (
-            <div className="p-4 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-3">
+            <div className="p-4 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-3">
               <div className="text-xs font-black text-[#6C5CE7] dark:text-[#CCFF00]">Vector A (Purple Arrow)</div>
               <div className="grid grid-cols-3 gap-2">
                 {(['X', 'Y', 'Z'] as const).map((axis, i) => {
@@ -417,7 +417,7 @@ export const Physics3DTrajectoryLab: React.FC<Physics3DTrajectoryLabProps> = ({ 
                 })}
               </div>
 
-              <div className="p-3 rounded-lg bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] font-mono text-xs space-y-1.5 tabular-nums">
+              <div className="p-3 rounded-lg bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] font-mono text-xs space-y-1.5 tabular-nums">
                 <div className="flex justify-between">
                   <span className="text-[#48436E] dark:text-[#9494A3]">Dot Product A·B:</span>
                   <span className="font-black text-[#191536] dark:text-[#FFFFFF]">{vectorSummary.dot.toFixed(2)}</span>
@@ -438,8 +438,8 @@ export const Physics3DTrajectoryLab: React.FC<Physics3DTrajectoryLabProps> = ({ 
         </div>
 
         <div className="lg:col-span-8">
-          <div className="rounded-xl bg-[#09090B] border-2 border-[#2C2C38] overflow-hidden shadow-[0_3px_0_#202028]">
-            <div className="px-4 py-2.5 bg-[#111114] border-b-2 border-[#232329] flex items-center justify-between text-xs font-mono text-[#D4D4D8]">
+          <div className="rounded-xl bg-[#0B0B10] border border-[#2A2A36] overflow-hidden elev-1">
+            <div className="px-4 py-2.5 bg-[#141419] border-b-2 border-[#23232D] flex items-center justify-between text-xs font-mono text-[#D4D4D8]">
               <span className="flex items-center gap-2 font-bold">
                 {mode === 'trajectory' ? <Target className="w-4 h-4 text-[#CCFF00]" /> : <Compass className="w-4 h-4 text-sky-400" />}
                 {mode === 'trajectory' ? '3D Ballistic Arena (Target Ring = 24m)' : '3D Euclidean Vector Basis'}

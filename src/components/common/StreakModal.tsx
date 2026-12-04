@@ -37,7 +37,7 @@ export const StreakModal: React.FC<StreakModalProps> = ({ isOpen, onClose }) => 
     >
       <div className="space-y-3.5 text-[#191536] dark:text-[#FFFFFF]">
         {/* Compact Status Summary */}
-        <div className="p-3.5 rounded-2xl bg-[#F3F0FF] dark:bg-[#18181F] border border-[#C8BFEB] dark:border-[#2C2C38] flex items-center justify-between gap-3">
+        <div className="p-3.5 rounded-2xl bg-[#F5F5FB] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-10 h-10 rounded-xl bg-[#FFB84D] text-[#191536] flex items-center justify-center shrink-0">
               <Flame className="w-5 h-5 fill-[#2D2A4A]" />
@@ -63,7 +63,7 @@ export const StreakModal: React.FC<StreakModalProps> = ({ isOpen, onClose }) => 
         <StreakHeatmapCard streakData={streakData} compact />
 
         {/* Concise Rules */}
-        <div className="p-3.5 rounded-2xl bg-[#F3F0FF] dark:bg-[#18181F] border border-[#C8BFEB] dark:border-[#2C2C38] space-y-2 text-xs">
+        <div className="p-3.5 rounded-2xl bg-[#F5F5FB] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-2 text-xs">
           <h4 className="font-bold text-[#191536] dark:text-[#FFFFFF] flex items-center gap-1.5">
             <ShieldCheck className="w-4 h-4 text-[#6C5CE7]" />
             <span>How Streaks Work</span>

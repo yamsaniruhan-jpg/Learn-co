@@ -133,7 +133,7 @@ export const AmiVisionPanel: React.FC<AmiVisionPanelProps> = ({ onMemorySaved })
       {/* Input Column */}
       <form
         onSubmit={handleAnalyze}
-        className="lg:col-span-5 rounded-xl p-5 bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-4"
+        className="lg:col-span-5 rounded-xl p-5 bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-4"
       >
         <div>
           <h3 className="text-base font-black text-[#191536] dark:text-[#FFFFFF] flex items-center gap-2">
@@ -151,10 +151,10 @@ export const AmiVisionPanel: React.FC<AmiVisionPanelProps> = ({ onMemorySaved })
               key={m.id}
               type="button"
               onClick={() => setMode(m.id)}
-              className={`p-2 rounded-lg border-2 text-left cursor-pointer transition-colors ${
+              className={`p-2 rounded-lg border text-left cursor-pointer transition-colors ${
                 mode === m.id
-                  ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] border-[#4737C9] dark:border-[#99BF00] text-white dark:text-[#09090B]'
-                  : 'bg-[#F7F5FF] dark:bg-[#18181D] border-[#C8BFEB] dark:border-[#2C2C38] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] text-[#191536] dark:text-[#FFFFFF]'
+                  ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] border-[#4737C9] dark:border-[#99BF00] text-white dark:text-[#0B0B10]'
+                  : 'bg-[#F0F0F9] dark:bg-[#1B1B22] border-[#E4E2F2] dark:border-[#2A2A36] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] text-[#191536] dark:text-[#FFFFFF]'
               }`}
             >
               <div className="text-xs font-black">{m.label}</div>
@@ -181,7 +181,7 @@ export const AmiVisionPanel: React.FC<AmiVisionPanelProps> = ({ onMemorySaved })
             const f = img?.getAsFile();
             if (f) loadFile(f);
           }}
-          className="p-4 rounded-xl border-2 border-dashed border-[#6C5CE7] dark:border-[#CCFF00] bg-[#F3F0FF] dark:bg-[#18181D] text-center space-y-3"
+          className="p-4 rounded-xl border border-dashed border-[#6C5CE7] dark:border-[#CCFF00] bg-[#F5F5FB] dark:bg-[#1B1B22] text-center space-y-3"
         >
           <input
             ref={fileInputRef}
@@ -196,7 +196,7 @@ export const AmiVisionPanel: React.FC<AmiVisionPanelProps> = ({ onMemorySaved })
 
           {previewDataUrl ? (
             <div className="relative">
-              <img src={previewDataUrl} alt="Upload preview" className="max-h-44 mx-auto rounded-lg border-2 border-[#C8BFEB] dark:border-[#2C2C38]" />
+              <img src={previewDataUrl} alt="Upload preview" className="max-h-44 mx-auto rounded-lg border border-[#E4E2F2] dark:border-[#2A2A36]" />
               <button
                 type="button"
                 onClick={() => {
@@ -209,7 +209,7 @@ export const AmiVisionPanel: React.FC<AmiVisionPanelProps> = ({ onMemorySaved })
               </button>
             </div>
           ) : attachment ? (
-            <div className="flex items-center justify-between px-3 py-2 rounded-lg bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#6C5CE7] dark:border-[#CCFF00] text-xs font-black text-[#191536] dark:text-[#FFFFFF]">
+            <div className="flex items-center justify-between px-3 py-2 rounded-lg bg-[#FFFFFF] dark:bg-[#141419] border border-[#6C5CE7] dark:border-[#CCFF00] text-xs font-black text-[#191536] dark:text-[#FFFFFF]">
               <span className="truncate">{attachment.name}</span>
               <button type="button" onClick={() => setAttachment(null)} className="cursor-pointer">
                 <X className="w-4 h-4" />
@@ -225,14 +225,14 @@ export const AmiVisionPanel: React.FC<AmiVisionPanelProps> = ({ onMemorySaved })
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="px-3 py-1.5 rounded-lg bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-xs font-black text-[#191536] dark:text-[#FFFFFF] flex items-center gap-1.5 cursor-pointer"
+              className="px-3 py-1.5 rounded-lg bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-black text-[#191536] dark:text-[#FFFFFF] flex items-center gap-1.5 cursor-pointer"
             >
               <Upload className="w-3.5 h-3.5" /> Choose File
             </button>
             <button
               type="button"
               onClick={() => (webcamActive ? stopWebcam() : void openWebcam())}
-              className="px-3 py-1.5 rounded-lg bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-xs font-black text-[#191536] dark:text-[#FFFFFF] flex items-center gap-1.5 cursor-pointer"
+              className="px-3 py-1.5 rounded-lg bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-black text-[#191536] dark:text-[#FFFFFF] flex items-center gap-1.5 cursor-pointer"
             >
               <Camera className="w-3.5 h-3.5" /> {webcamActive ? 'Close Cam' : 'Webcam Snapshot'}
             </button>
@@ -240,12 +240,12 @@ export const AmiVisionPanel: React.FC<AmiVisionPanelProps> = ({ onMemorySaved })
         </div>
 
         {webcamActive && (
-          <div className="space-y-2 rounded-xl overflow-hidden border-2 border-[#6C5CE7] dark:border-[#CCFF00] bg-[#09090B] p-2">
+          <div className="space-y-2 rounded-xl overflow-hidden border border-[#6C5CE7] dark:border-[#CCFF00] bg-[#0B0B10] p-2">
             <video ref={videoRef} autoPlay playsInline muted className="w-full h-40 object-cover rounded-lg" />
             <button
               type="button"
               onClick={captureSnapshot}
-              className="w-full py-2 rounded-lg bg-[#CCFF00] text-[#09090B] text-xs font-black cursor-pointer"
+              className="w-full py-2 rounded-lg bg-[#CCFF00] text-[#0B0B10] text-xs font-black cursor-pointer"
             >
               Capture Snapshot Frame
             </button>
@@ -266,33 +266,33 @@ export const AmiVisionPanel: React.FC<AmiVisionPanelProps> = ({ onMemorySaved })
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
             placeholder="Speak or type optional question (e.g., solve Q3)..."
-            className="flex-1 min-h-[44px] px-3 py-2.5 rounded-lg bg-[#F7F5FF] dark:bg-[#18181D] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-xs font-bold text-[#191536] dark:text-[#FFFFFF] placeholder-[#5F5A88] dark:placeholder-[#9494A3] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
+            className="flex-1 min-h-[44px] px-3 py-2.5 rounded-lg bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-bold text-[#191536] dark:text-[#FFFFFF] placeholder-[#5F5A88] dark:placeholder-[#9494A3] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
           />
         </div>
 
         <button
           type="submit"
           disabled={!attachment || isAnalyzing}
-          className="w-full min-h-[44px] py-2.5 rounded-lg bg-[#6C5CE7] hover:bg-[#5B4BD6] dark:bg-[#CCFF00] dark:hover:bg-[#BCEE00] border-2 border-[#4737C9] dark:border-[#99BF00] text-white dark:text-[#09090B] text-xs font-black flex items-center justify-center gap-2 cursor-pointer disabled:bg-[#ECE8FF] dark:disabled:bg-[#18181F] disabled:text-[#5F5A88] dark:disabled:text-[#9494A3] disabled:border-[#C8BFEB] dark:disabled:border-[#2C2C38] disabled:cursor-not-allowed transition-colors"
+          className="w-full min-h-[44px] py-2.5 rounded-lg bg-[#6C5CE7] hover:bg-[#5B4BD6] dark:bg-[#CCFF00] dark:hover:bg-[#BCEE00] border border-[#4737C9] dark:border-[#99BF00] text-white dark:text-[#0B0B10] text-xs font-black flex items-center justify-center gap-2 cursor-pointer disabled:bg-[#EDEDF8] dark:disabled:bg-[#1B1B22] disabled:text-[#5F5A88] dark:disabled:text-[#9494A3] disabled:border-[#E4E2F2] dark:disabled:border-[#2A2A36] disabled:cursor-not-allowed transition-colors"
         >
           {isAnalyzing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Eye className="w-4 h-4" />}
           Analyze Input
         </button>
 
         {errorMsg && (
-          <div className="p-3 rounded-lg bg-[#FFE0E2] dark:bg-[#361116] border-2 border-[#E53935] text-xs font-bold text-[#9E1C24] dark:text-[#FCA5A5]">
+          <div className="p-3 rounded-lg bg-[#FFE0E2] dark:bg-[#361116] border border-[#E53935] text-xs font-bold text-[#9E1C24] dark:text-[#FCA5A5]">
             {errorMsg}
           </div>
         )}
         {notice && (
-          <div className="p-2.5 rounded-lg bg-[#D9F7EA] dark:bg-[#113325] border-2 border-[#2FA87A] text-xs font-bold text-[#0E5E40] dark:text-[#6EE7B7]">
+          <div className="p-2.5 rounded-lg bg-[#D9F7EA] dark:bg-[#113325] border border-[#2FA87A] text-xs font-bold text-[#0E5E40] dark:text-[#6EE7B7]">
             {notice}
           </div>
         )}
       </form>
 
       {/* Output Column */}
-      <div className="lg:col-span-7 rounded-xl p-5 bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-4">
+      <div className="lg:col-span-7 rounded-xl p-5 bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-4">
         {result ? (
           <>
             <div className="flex flex-wrap items-start justify-between gap-2 pb-3 border-b-2 border-[#E6E0FA] dark:border-[#27272A]">
@@ -305,18 +305,18 @@ export const AmiVisionPanel: React.FC<AmiVisionPanelProps> = ({ onMemorySaved })
               <button
                 type="button"
                 onClick={() => void handleSaveMemory()}
-                className="px-3 py-1.5 rounded-lg bg-[#F7F5FF] dark:bg-[#18181D] border-2 border-[#C8BFEB] dark:border-[#2C2C38] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] text-xs font-black text-[#191536] dark:text-[#FFFFFF] flex items-center gap-1.5 cursor-pointer transition-colors"
+                className="px-3 py-1.5 rounded-lg bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] text-xs font-black text-[#191536] dark:text-[#FFFFFF] flex items-center gap-1.5 cursor-pointer transition-colors"
               >
                 <BookmarkPlus className="w-3.5 h-3.5" /> Save to Vault
               </button>
             </div>
 
-            <div className="p-3.5 rounded-lg bg-[#F7F5FF] dark:bg-[#18181D] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-xs font-medium text-[#191536] dark:text-[#F4F4F5] leading-relaxed">
+            <div className="p-3.5 rounded-lg bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-medium text-[#191536] dark:text-[#F4F4F5] leading-relaxed">
               {result.summary}
             </div>
 
             {result.chartSeries && result.chartSeries.length > 0 && (
-              <div className="p-4 rounded-xl bg-[#F7F5FF] dark:bg-[#0E0E12] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-2.5">
+              <div className="p-4 rounded-xl bg-[#F0F0F9] dark:bg-[#101017] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-2.5">
                 <div className="text-xs font-black text-[#191536] dark:text-[#FFFFFF] flex items-center gap-1.5">
                   <BarChart2 className="w-4 h-4 text-[#6C5CE7] dark:text-[#CCFF00]" />
                   Extracted Quantitative Series
@@ -328,7 +328,7 @@ export const AmiVisionPanel: React.FC<AmiVisionPanelProps> = ({ onMemorySaved })
                         <span>{pt.label}</span>
                         <span>{pt.value}</span>
                       </div>
-                      <div className="w-full h-3 rounded bg-[#ECE7FF] dark:bg-[#18181D] border border-[#C8BFEB] dark:border-[#2C2C38] overflow-hidden">
+                      <div className="w-full h-3 rounded bg-[#ECE7FF] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] overflow-hidden">
                         <div
                           className="h-full bg-[#6C5CE7] dark:bg-[#CCFF00]"
                           style={{ width: `${Math.min(100, Math.round((Math.abs(pt.value) / maxBar) * 100))}%` }}
@@ -347,7 +347,7 @@ export const AmiVisionPanel: React.FC<AmiVisionPanelProps> = ({ onMemorySaved })
                   {result.insights.map((ins, i) => (
                     <li
                       key={i}
-                      className="p-2.5 rounded-lg bg-[#F3F0FF] dark:bg-[#18181D] border border-[#C8BFEB] dark:border-[#2C2C38] text-xs font-semibold text-[#191536] dark:text-[#FFFFFF]"
+                      className="p-2.5 rounded-lg bg-[#F5F5FB] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-semibold text-[#191536] dark:text-[#FFFFFF]"
                     >
                       {ins}
                     </li>
@@ -359,7 +359,7 @@ export const AmiVisionPanel: React.FC<AmiVisionPanelProps> = ({ onMemorySaved })
             {result.extractedContent && (
               <div className="space-y-1.5">
                 <h5 className="text-xs font-black uppercase text-[#48436E] dark:text-[#B8B8C6]">Extracted Breakdown</h5>
-                <pre className="p-3 rounded-lg bg-[#FAF8FF] dark:bg-[#09090B] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-[11px] font-mono text-[#191536] dark:text-[#E4E4E7] whitespace-pre-wrap max-h-56 overflow-y-auto">
+                <pre className="p-3 rounded-lg bg-[#FAF8FF] dark:bg-[#0B0B10] border border-[#E4E2F2] dark:border-[#2A2A36] text-[11px] font-mono text-[#191536] dark:text-[#E4E4E7] whitespace-pre-wrap max-h-56 overflow-y-auto">
                   {result.extractedContent}
                 </pre>
               </div>

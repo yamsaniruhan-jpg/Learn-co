@@ -49,7 +49,7 @@ export const SummaryViewer: React.FC<SummaryViewerProps> = ({
   const renderFormulaBlock = (formula: string) => {
     if (readerMode === 'normal') {
       return (
-        <div className="p-3 rounded-xl bg-[#ECE8FF] dark:bg-[#18181F] border-2 border-[#A99DF5] dark:border-[#2C2C38] text-xs font-semibold text-[#191536] dark:text-white text-center font-sans">
+        <div className="p-3 rounded-xl bg-[#EDEDF8] dark:bg-[#1B1B22] border border-[#A99DF5] dark:border-[#2A2A36] text-xs font-semibold text-[#191536] dark:text-white text-center font-sans">
           <span className="text-[10px] font-bold text-[#6C5CE7] dark:text-[#CCFF00] block uppercase tracking-wider mb-0.5">
             Equation (Reader Mode)
           </span>
@@ -59,7 +59,7 @@ export const SummaryViewer: React.FC<SummaryViewerProps> = ({
     }
 
     return (
-      <div className="p-3 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-xs text-center">
+      <div className="p-3 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs text-center">
         <FormattedMathText text={`$$${formula.replace(/^\$\$|\$\$/g, '')}$$`} />
       </div>
     );
@@ -68,17 +68,17 @@ export const SummaryViewer: React.FC<SummaryViewerProps> = ({
   return (
     <div className="space-y-6">
       {/* Mode Control Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#ECE8FF] dark:border-[#2C2C38] pb-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#EDEDF8] dark:border-[#2A2A36] pb-3">
         <Badge variant="primary" size="sm">
           EXECUTIVE CONCEPTUAL SYNTHESIS
         </Badge>
 
-        <div className="flex items-center gap-1 p-1 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-xs font-bold select-none">
+        <div className="flex items-center gap-1 p-1 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-bold select-none">
           <button
             onClick={() => setReaderMode('normal')}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-colors cursor-pointer min-h-[36px] whitespace-nowrap ${
               readerMode === 'normal'
-                ? 'bg-[#6C5CE7] text-white dark:bg-[#CCFF00] dark:text-[#09090B]'
+                ? 'bg-[#6C5CE7] text-white dark:bg-[#CCFF00] dark:text-[#0B0B10]'
                 : 'text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-white'
             }`}
             title="Normal Reader Mode: Human-readable plain text without raw LaTeX syntax"
@@ -90,7 +90,7 @@ export const SummaryViewer: React.FC<SummaryViewerProps> = ({
             onClick={() => setReaderMode('typeset')}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-colors cursor-pointer min-h-[36px] whitespace-nowrap ${
               readerMode === 'typeset'
-                ? 'bg-[#6C5CE7] text-white dark:bg-[#CCFF00] dark:text-[#09090B]'
+                ? 'bg-[#6C5CE7] text-white dark:bg-[#CCFF00] dark:text-[#0B0B10]'
                 : 'text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-white'
             }`}
             title="Typeset Mode: Formatted TeX typography"
@@ -102,7 +102,7 @@ export const SummaryViewer: React.FC<SummaryViewerProps> = ({
       </div>
 
       {/* Executive Summary Card */}
-      <div className="p-6 rounded-2xl border-2 border-[#A99DF5] dark:border-[#2C2C38] bg-[#ECE8FF] dark:bg-[#18181F] shadow-[0_3px_0_#DDD6FE] dark:shadow-[0_3px_0_#202028] space-y-3">
+      <div className="p-6 rounded-2xl border border-[#A99DF5] dark:border-[#2A2A36] bg-[#EDEDF8] dark:bg-[#1B1B22] elev-1 space-y-3">
         <div className="flex items-center gap-2 text-[#6C5CE7] dark:text-[#CCFF00]">
           <Sparkles className="w-4 h-4" />
           <h3 className="text-xs font-bold uppercase tracking-wider">
@@ -131,14 +131,14 @@ export const SummaryViewer: React.FC<SummaryViewerProps> = ({
               return (
                 <div
                   key={idx}
-                  className="p-4 rounded-2xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#FFFFFF] dark:bg-[#111114] transition-colors space-y-3"
+                  className="p-4 rounded-2xl border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#FFFFFF] dark:bg-[#141419] transition-colors space-y-3"
                 >
                   <div
                     onClick={() => toggleTheorem(idx)}
                     className="flex items-center justify-between cursor-pointer select-none"
                   >
                     <div className="flex items-center gap-2.5">
-                      <span className="w-5 h-5 rounded-md bg-[#ECE8FF] dark:bg-[#1E1E26] text-[#6C5CE7] dark:text-[#CCFF00] font-bold text-xs flex items-center justify-center tabular-nums">
+                      <span className="w-5 h-5 rounded-md bg-[#EDEDF8] dark:bg-[#22222B] text-[#6C5CE7] dark:text-[#CCFF00] font-bold text-xs flex items-center justify-center tabular-nums">
                         {idx + 1}
                       </span>
                       <h5 className="text-sm font-bold text-[#191536] dark:text-white">
@@ -151,7 +151,7 @@ export const SummaryViewer: React.FC<SummaryViewerProps> = ({
                   </div>
 
                   {isExpanded && (
-                    <div className="space-y-3 pt-3 text-xs text-[#48436E] dark:text-[#B8B8C6] border-t-2 border-[#ECE8FF] dark:border-[#2C2C38]">
+                    <div className="space-y-3 pt-3 text-xs text-[#48436E] dark:text-[#B8B8C6] border-t-2 border-[#EDEDF8] dark:border-[#2A2A36]">
                       <div className="leading-relaxed font-medium text-[#191536] dark:text-white">{renderMathContent(theorem.statement)}</div>
 
                       {theorem.formula && renderFormulaBlock(theorem.formula)}
@@ -181,7 +181,7 @@ export const SummaryViewer: React.FC<SummaryViewerProps> = ({
             {summary.misconceptions.map((m, idx) => (
               <div
                 key={idx}
-                className="p-4 rounded-2xl border-2 border-[#C8BFEB] dark:border-[#2C2C38] bg-[#FFFFFF] dark:bg-[#111114] space-y-3"
+                className="p-4 rounded-2xl border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#FFFFFF] dark:bg-[#141419] space-y-3"
               >
                 <div className="flex items-start gap-2 text-rose-600 dark:text-rose-400">
                   <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
@@ -195,7 +195,7 @@ export const SummaryViewer: React.FC<SummaryViewerProps> = ({
                   </div>
                 </div>
 
-                <div className="flex items-start gap-2 text-emerald-600 dark:text-emerald-400 border-t-2 border-[#ECE8FF] dark:border-[#2C2C38] pt-3">
+                <div className="flex items-start gap-2 text-emerald-600 dark:text-emerald-400 border-t-2 border-[#EDEDF8] dark:border-[#2A2A36] pt-3">
                   <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
                   <div>
                     <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
@@ -214,7 +214,7 @@ export const SummaryViewer: React.FC<SummaryViewerProps> = ({
 
       {/* Actionable Takeaways */}
       {summary.actionableTakeaways && summary.actionableTakeaways.length > 0 && (
-        <div className="p-4 rounded-2xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-2">
+        <div className="p-4 rounded-2xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-2">
           <div className="flex items-center gap-2 text-xs font-bold text-[#191536] dark:text-white">
             <ListChecks className="w-4 h-4 text-[#6C5CE7] dark:text-[#CCFF00]" />
             <span>Mastery Next Steps</span>

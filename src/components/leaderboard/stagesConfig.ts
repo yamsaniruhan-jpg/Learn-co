@@ -114,11 +114,11 @@ export const LEADERBOARD_STAGES: LeaderboardStage[] = [
         maxXp: 449,
         promotionCutoffRank: 10,
         colorScheme: {
-          badgeBg: 'bg-[#18181F] dark:bg-[#18181F]',
+          badgeBg: 'bg-[#1B1B22] dark:bg-[#1B1B22]',
           badgeText: 'text-slate-300 dark:text-slate-200',
-          border: 'border-[#C8BFEB]',
+          border: 'border-[#E4E2F2]',
           accent: 'slate-300',
-          gradient: 'bg-[#18181F]',
+          gradient: 'bg-[#1B1B22]',
         },
       },
       {
@@ -132,11 +132,11 @@ export const LEADERBOARD_STAGES: LeaderboardStage[] = [
         maxXp: 599,
         promotionCutoffRank: 10,
         colorScheme: {
-          badgeBg: 'bg-[#24242E] dark:bg-[#24242E]',
+          badgeBg: 'bg-[#23232D] dark:bg-[#23232D]',
           badgeText: 'text-slate-200 dark:text-slate-100',
-          border: 'border-[#C8BFEB]',
+          border: 'border-[#E4E2F2]',
           accent: 'slate-200',
-          gradient: 'bg-[#24242E]',
+          gradient: 'bg-[#23232D]',
         },
       },
       {
@@ -150,11 +150,11 @@ export const LEADERBOARD_STAGES: LeaderboardStage[] = [
         maxXp: 749,
         promotionCutoffRank: 10,
         colorScheme: {
-          badgeBg: 'bg-[#ECE8FF] dark:bg-[#24242E]',
+          badgeBg: 'bg-[#EDEDF8] dark:bg-[#23232D]',
           badgeText: 'text-[#191536] dark:text-[#FFFFFF]',
-          border: 'border-[#C8BFEB] dark:border-[#55556A]',
+          border: 'border-[#E4E2F2] dark:border-[#55556A]',
           accent: 'slate-100',
-          gradient: 'bg-[#ECE8FF]',
+          gradient: 'bg-[#EDEDF8]',
         },
       },
     ],
@@ -670,7 +670,7 @@ export const LEADERBOARD_STAGES: LeaderboardStage[] = [
         maxXp: 999999,
         promotionCutoffRank: 3,
         colorScheme: {
-          badgeBg: 'bg-[#191536] dark:bg-[#1E1E26]',
+          badgeBg: 'bg-[#191536] dark:bg-[#22222B]',
           badgeText: 'text-amber-300 font-extrabold',
           border: 'border-[#E6B84D] dark:border-[#996B15]',
           accent: 'amber-400',
@@ -764,9 +764,9 @@ export function getPromotionZoneInfo(rank: number, totalEntries: number, stageId
   return {
     zone: 'safe',
     label: 'Safe Zone 🛡️',
-    badgeBg: 'bg-[#ECE8FF] dark:bg-[#1E1E26]',
+    badgeBg: 'bg-[#EDEDF8] dark:bg-[#22222B]',
     badgeText: 'text-[#48436E] dark:text-[#B8B8C6] font-bold',
-    border: 'border-[#C8BFEB] dark:border-[#2C2C38]',
+    border: 'border-[#E4E2F2] dark:border-[#2A2A36]',
   };
 }
 

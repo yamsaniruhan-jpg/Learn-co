@@ -124,10 +124,10 @@ export const BossArenaTab: React.FC<BossArenaTabProps> = ({
                 key={tab.id}
                 type="button"
                 onClick={() => setSubView(tab.id)}
-                className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-extrabold border-2 flex items-center gap-2 cursor-pointer transition-colors ${
+                className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-extrabold border flex items-center gap-2 cursor-pointer transition-colors ${
                   active
-                    ? 'bg-[#6C5CE7] text-white border-[#4737C9] dark:bg-[#CCFF00] dark:text-[#09090B] dark:border-[#99BF00]'
-                    : 'bg-[#FFFFFF] dark:bg-[#111114] text-[#48436E] dark:text-[#B8B8C6] border-[#C8BFEB] dark:border-[#2C2C38]'
+                    ? 'bg-[#6C5CE7] text-white border-[#4737C9] dark:bg-[#CCFF00] dark:text-[#0B0B10] dark:border-[#99BF00]'
+                    : 'bg-[#FFFFFF] dark:bg-[#141419] text-[#48436E] dark:text-[#B8B8C6] border-[#E4E2F2] dark:border-[#2A2A36]'
                 }`}
               >
                 <Icon className="w-4 h-4" />
@@ -141,9 +141,9 @@ export const BossArenaTab: React.FC<BossArenaTabProps> = ({
           type="button"
           disabled={busy || chestClaimedToday}
           onClick={() => void onClaimDailyChest()}
-          className={`min-h-[44px] px-4 py-2 rounded-xl border-2 text-xs font-black flex items-center gap-2 cursor-pointer transition-colors ${
+          className={`min-h-[44px] px-4 py-2 rounded-xl border text-xs font-black flex items-center gap-2 cursor-pointer transition-colors ${
             chestClaimedToday
-              ? 'bg-[#ECE8FF] dark:bg-[#18181F] text-[#5F5A88] dark:text-[#9494A3] border-[#C8BFEB] dark:border-[#2C2C38] cursor-not-allowed'
+              ? 'bg-[#EDEDF8] dark:bg-[#1B1B22] text-[#5F5A88] dark:text-[#9494A3] border-[#E4E2F2] dark:border-[#2A2A36] cursor-not-allowed'
               : 'bg-[#FFB84D] text-[#191536] border-[#D4830D] hover:bg-[#FCA92C]'
           }`}
         >
@@ -157,7 +157,7 @@ export const BossArenaTab: React.FC<BossArenaTabProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div className="lg:col-span-7 space-y-4">
             {/* Active Boss Card */}
-            <div className="p-5 rounded-2xl bg-[#191536] dark:bg-[#111114] text-white border-2 border-[#6C5CE7] dark:border-[#2C2C38] space-y-4">
+            <div className="p-5 rounded-2xl bg-[#191536] dark:bg-[#141419] text-white border border-[#6C5CE7] dark:border-[#2A2A36] space-y-4">
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <span className="text-[10px] font-mono font-black uppercase tracking-wider text-[#CCFF00]">
@@ -174,21 +174,21 @@ export const BossArenaTab: React.FC<BossArenaTabProps> = ({
                 </div>
               </div>
 
-              <div className="w-full h-3.5 rounded-sm bg-[#09090B] border border-[#3A3A4A] overflow-hidden">
+              <div className="w-full h-3.5 rounded-sm bg-[#0B0B10] border border-[#3A3A4A] overflow-hidden">
                 <div
                   className="h-full bg-[#F25F5C] transition-all duration-300"
                   style={{ width: `${bossPct}%` }}
                 />
               </div>
 
-              <div className="p-3 rounded-xl bg-[#25204D] dark:bg-[#18181F] border border-[#5547B8] dark:border-[#2C2C38] text-xs font-bold text-[#FDE68A] flex items-center gap-2">
+              <div className="p-3 rounded-xl bg-[#25204D] dark:bg-[#1B1B22] border border-[#5547B8] dark:border-[#2A2A36] text-xs font-bold text-[#FDE68A] flex items-center gap-2">
                 <Timer className="w-4 h-4 shrink-0" />
                 <span>Speed Challenge: {boss.speedChallenge}</span>
               </div>
             </div>
 
             {/* Boss Strike Quests */}
-            <div className="p-5 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-3">
+            <div className="p-5 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-3">
               <h4 className="text-sm font-black text-[#191536] dark:text-[#FFFFFF] flex items-center gap-2">
                 <Swords className="w-4 h-4 text-[#6C5CE7] dark:text-[#CCFF00]" />
                 Boss Strike Quests (Chain Steps deal +15% bonus!)
@@ -199,11 +199,11 @@ export const BossArenaTab: React.FC<BossArenaTabProps> = ({
                   return (
                     <div
                       key={q.id}
-                      className="p-3.5 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                      className="p-3.5 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                     >
                       <div className="space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-[10px] font-mono font-black uppercase px-2 py-0.5 rounded bg-[#FFFFFF] dark:bg-[#111114] border border-[#C8BFEB] dark:border-[#2C2C38] text-[#6C5CE7] dark:text-[#CCFF00]">
+                          <span className="text-[10px] font-mono font-black uppercase px-2 py-0.5 rounded bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#6C5CE7] dark:text-[#CCFF00]">
                             {q.category}
                           </span>
                           {q.isCritical && (
@@ -226,7 +226,7 @@ export const BossArenaTab: React.FC<BossArenaTabProps> = ({
                         type="button"
                         disabled={busy}
                         onClick={() => void onStrikeQuest(q.id)}
-                        className="min-h-[44px] px-4 py-2 rounded-xl bg-[#6C5CE7] hover:bg-[#5645D4] dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] text-white dark:text-[#09090B] border-2 border-[#4737C9] dark:border-[#99BF00] text-xs font-black cursor-pointer whitespace-nowrap shrink-0 flex items-center gap-1.5"
+                        className="min-h-[44px] px-4 py-2 rounded-xl bg-[#6C5CE7] hover:bg-[#5645D4] dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] text-white dark:text-[#0B0B10] border border-[#4737C9] dark:border-[#99BF00] text-xs font-black cursor-pointer whitespace-nowrap shrink-0 flex items-center gap-1.5"
                       >
                         <Zap className="w-3.5 h-3.5" />
                         <span>{done ? `Re-Strike (${q.damage} DMG)` : `Complete & Strike (${q.damage} DMG)`}</span>
@@ -240,7 +240,7 @@ export const BossArenaTab: React.FC<BossArenaTabProps> = ({
 
           {/* Right: Class Selection, Attributes & Consumables */}
           <div className="lg:col-span-5 space-y-4">
-            <div className="p-5 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-3">
+            <div className="p-5 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-3">
               <h4 className="text-sm font-black text-[#191536] dark:text-[#FFFFFF]">RPG Hero Class Specialization</h4>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {(Object.keys(RPG_CLASSES) as RpgClassId[]).map((clsId) => {
@@ -252,10 +252,10 @@ export const BossArenaTab: React.FC<BossArenaTabProps> = ({
                       type="button"
                       disabled={busy}
                       onClick={() => void onChangeClass(clsId)}
-                      className={`p-3 rounded-xl border-2 text-left cursor-pointer transition-colors ${
+                      className={`p-3 rounded-xl border text-left cursor-pointer transition-colors ${
                         active
-                          ? 'bg-[#6C5CE7] text-white border-[#4737C9] dark:bg-[#CCFF00] dark:text-[#09090B] dark:border-[#99BF00]'
-                          : 'bg-[#F7F5FF] dark:bg-[#18181F] text-[#191536] dark:text-[#FFFFFF] border-[#C8BFEB] dark:border-[#2C2C38]'
+                          ? 'bg-[#6C5CE7] text-white border-[#4737C9] dark:bg-[#CCFF00] dark:text-[#0B0B10] dark:border-[#99BF00]'
+                          : 'bg-[#F0F0F9] dark:bg-[#1B1B22] text-[#191536] dark:text-[#FFFFFF] border-[#E4E2F2] dark:border-[#2A2A36]'
                       }`}
                     >
                       <div className="text-xs font-black">{clsId}</div>
@@ -271,26 +271,26 @@ export const BossArenaTab: React.FC<BossArenaTabProps> = ({
               </div>
             </div>
 
-            <div className="p-5 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-3">
+            <div className="p-5 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-3">
               <div className="flex items-center justify-between">
                 <h4 className="text-sm font-black text-[#191536] dark:text-[#FFFFFF]">Character Stats &amp; Training</h4>
                 <span className="text-xs font-mono font-bold text-[#D97706] dark:text-[#FCD34D] tabular-nums">45g / +1 Stat</span>
               </div>
               <div className="grid grid-cols-2 gap-3">
-                <div className="p-3 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-2">
+                <div className="p-3 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-2">
                   <div className="text-xs font-bold text-[#48436E] dark:text-[#B8B8C6]">Intelligence (INT)</div>
                   <div className="text-xl font-black text-[#6C5CE7] dark:text-[#CCFF00] tabular-nums">{profile.intelligence}</div>
                   <button
                     type="button"
                     disabled={busy || profile.gold < 45}
                     onClick={() => void onAllocateStat('intelligence')}
-                    className="w-full min-h-[40px] px-3 py-1.5 rounded-lg bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B] text-xs font-black cursor-pointer disabled:opacity-50"
+                    className="w-full min-h-[40px] px-3 py-1.5 rounded-lg bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] text-xs font-black cursor-pointer disabled:opacity-50"
                   >
                     +1 INT (45g)
                   </button>
                 </div>
 
-                <div className="p-3 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-2">
+                <div className="p-3 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-2">
                   <div className="text-xs font-bold text-[#48436E] dark:text-[#B8B8C6]">Strength (STR)</div>
                   <div className="text-xl font-black text-rose-600 dark:text-[#FCA5A5] tabular-nums">{profile.strength}</div>
                   <button
@@ -305,14 +305,14 @@ export const BossArenaTab: React.FC<BossArenaTabProps> = ({
               </div>
             </div>
 
-            <div className="p-5 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-3">
+            <div className="p-5 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-3">
               <h4 className="text-sm font-black text-[#191536] dark:text-[#FFFFFF]">Quick Consumables &amp; Loadout</h4>
               <div className="grid grid-cols-3 gap-2">
                 <button
                   type="button"
                   disabled={busy || profile.healthPotions <= 0}
                   onClick={() => void onUseConsumable('health-potion')}
-                  className="min-h-[44px] p-2.5 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-xs font-extrabold cursor-pointer disabled:opacity-50"
+                  className="min-h-[44px] p-2.5 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-extrabold cursor-pointer disabled:opacity-50"
                 >
                   <Heart className="w-4 h-4 text-rose-600 mx-auto mb-1" />
                   Potion ({profile.healthPotions})
@@ -321,7 +321,7 @@ export const BossArenaTab: React.FC<BossArenaTabProps> = ({
                   type="button"
                   disabled={busy || profile.phoenixFeathers <= 0}
                   onClick={() => void onUseConsumable('phoenix-feather')}
-                  className="min-h-[44px] p-2.5 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-xs font-extrabold cursor-pointer disabled:opacity-50"
+                  className="min-h-[44px] p-2.5 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-extrabold cursor-pointer disabled:opacity-50"
                 >
                   <Flame className="w-4 h-4 text-amber-500 mx-auto mb-1" />
                   Feather ({profile.phoenixFeathers})
@@ -330,7 +330,7 @@ export const BossArenaTab: React.FC<BossArenaTabProps> = ({
                   type="button"
                   disabled={busy || profile.freezeShields <= 0}
                   onClick={() => void onUseConsumable('freeze-shield')}
-                  className="min-h-[44px] p-2.5 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-xs font-extrabold cursor-pointer disabled:opacity-50"
+                  className="min-h-[44px] p-2.5 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-extrabold cursor-pointer disabled:opacity-50"
                 >
                   <Shield className="w-4 h-4 text-sky-600 mx-auto mb-1" />
                   Shield ({profile.freezeShields})
@@ -355,11 +355,11 @@ export const BossArenaTab: React.FC<BossArenaTabProps> = ({
             return (
               <div
                 key={item.id}
-                className="p-4 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] flex flex-col justify-between gap-4"
+                className="p-4 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] flex flex-col justify-between gap-4"
               >
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[10px] font-mono font-black uppercase px-2 py-0.5 rounded bg-[#F7F5FF] dark:bg-[#18181F] border border-[#C8BFEB] dark:border-[#2C2C38] text-[#6C5CE7] dark:text-[#CCFF00]">
+                    <span className="text-[10px] font-mono font-black uppercase px-2 py-0.5 rounded bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#6C5CE7] dark:text-[#CCFF00]">
                       {item.type}
                     </span>
                     <span className="text-xs font-mono font-black text-[#D97706] dark:text-[#FCD34D] tabular-nums">
@@ -374,7 +374,7 @@ export const BossArenaTab: React.FC<BossArenaTabProps> = ({
                   type="button"
                   disabled={busy || owned || profile.gold < item.cost}
                   onClick={() => void onBuyItem(item.id)}
-                  className="w-full min-h-[44px] px-4 py-2 rounded-xl bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B] border-2 border-[#4737C9] dark:border-[#99BF00] text-xs font-black cursor-pointer disabled:opacity-50"
+                  className="w-full min-h-[44px] px-4 py-2 rounded-xl bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] border border-[#4737C9] dark:border-[#99BF00] text-xs font-black cursor-pointer disabled:opacity-50"
                 >
                   {owned ? 'Equipped' : `Buy for ${item.cost}g`}
                 </button>
@@ -388,7 +388,7 @@ export const BossArenaTab: React.FC<BossArenaTabProps> = ({
       {subView === 'raid' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div className="lg:col-span-6 space-y-4">
-            <div className="p-5 rounded-2xl bg-[#191536] dark:bg-[#111114] text-white border-2 border-[#6C5CE7] dark:border-[#2C2C38] space-y-4">
+            <div className="p-5 rounded-2xl bg-[#191536] dark:bg-[#141419] text-white border border-[#6C5CE7] dark:border-[#2A2A36] space-y-4">
               <div className="flex items-center justify-between gap-2">
                 <div>
                   <span className="text-[10px] font-mono font-black uppercase text-[#CCFF00]">
@@ -405,7 +405,7 @@ export const BossArenaTab: React.FC<BossArenaTabProps> = ({
                 </div>
               </div>
 
-              <div className="w-full h-3.5 rounded-sm bg-[#09090B] border border-[#3A3A4A] overflow-hidden">
+              <div className="w-full h-3.5 rounded-sm bg-[#0B0B10] border border-[#3A3A4A] overflow-hidden">
                 <div className="h-full bg-[#CCFF00]" style={{ width: `${raidPct}%` }} />
               </div>
 
@@ -415,7 +415,7 @@ export const BossArenaTab: React.FC<BossArenaTabProps> = ({
                     type="button"
                     disabled={busy}
                     onClick={() => void onNextGlobalRound()}
-                    className="min-h-[44px] px-4 py-2 rounded-xl bg-[#CCFF00] text-[#09090B] text-xs font-black cursor-pointer"
+                    className="min-h-[44px] px-4 py-2 rounded-xl bg-[#CCFF00] text-[#0B0B10] text-xs font-black cursor-pointer"
                   >
                     Summon Next Round Boss
                   </button>
@@ -424,7 +424,7 @@ export const BossArenaTab: React.FC<BossArenaTabProps> = ({
                     type="button"
                     disabled={busy}
                     onClick={() => void onGlobalStrike(160 + profile.intelligence * 2)}
-                    className="min-h-[44px] px-4 py-2 rounded-xl bg-[#6C5CE7] border-2 border-[#8C7DF2] text-white text-xs font-black cursor-pointer"
+                    className="min-h-[44px] px-4 py-2 rounded-xl bg-[#6C5CE7] border border-[#8C7DF2] text-white text-xs font-black cursor-pointer"
                   >
                     Direct Global Strike (+{160 + profile.intelligence * 2} DMG)
                   </button>
@@ -432,7 +432,7 @@ export const BossArenaTab: React.FC<BossArenaTabProps> = ({
               </div>
 
               {/* 45s Timed Raid Siege */}
-              <div className="p-4 rounded-xl bg-[#25204D] dark:bg-[#18181F] border-2 border-[#5547B8] dark:border-[#2C2C38] space-y-3">
+              <div className="p-4 rounded-xl bg-[#25204D] dark:bg-[#1B1B22] border border-[#5547B8] dark:border-[#2A2A36] space-y-3">
                 <div className="flex items-center justify-between text-xs font-bold">
                   <span>45-Second Rapid Raid Siege (Target: 600 DMG)</span>
                   <span className="font-mono text-[#CCFF00] tabular-nums">{siegeTimeLeft}s</span>
@@ -447,7 +447,7 @@ export const BossArenaTab: React.FC<BossArenaTabProps> = ({
                     <button
                       type="button"
                       onClick={startSiege}
-                      className="min-h-[44px] px-4 py-2 rounded-xl bg-[#CCFF00] text-[#09090B] text-xs font-black cursor-pointer"
+                      className="min-h-[44px] px-4 py-2 rounded-xl bg-[#CCFF00] text-[#0B0B10] text-xs font-black cursor-pointer"
                     >
                       Start 45s Siege Sprint
                     </button>
@@ -466,7 +466,7 @@ export const BossArenaTab: React.FC<BossArenaTabProps> = ({
           </div>
 
           {/* Team Bounty Board */}
-          <div className="lg:col-span-6 p-5 rounded-2xl bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-4">
+          <div className="lg:col-span-6 p-5 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-4">
             <h4 className="text-sm font-black text-[#191536] dark:text-[#FFFFFF]">Cohort Team Bounty Board</h4>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <input
@@ -474,7 +474,7 @@ export const BossArenaTab: React.FC<BossArenaTabProps> = ({
                 placeholder="Post new team bounty..."
                 value={bountyTitle}
                 onChange={(e) => setBountyTitle(e.target.value)}
-                className="sm:col-span-2 min-h-[44px] px-3 py-2 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-xs font-bold text-[#191536] dark:text-[#FFFFFF]"
+                className="sm:col-span-2 min-h-[44px] px-3 py-2 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-bold text-[#191536] dark:text-[#FFFFFF]"
               />
               <button
                 type="button"
@@ -483,7 +483,7 @@ export const BossArenaTab: React.FC<BossArenaTabProps> = ({
                   await onCreateBounty(bountyTitle.trim(), bountySubject, bountyTarget);
                   setBountyTitle('');
                 }}
-                className="min-h-[44px] px-3 py-2 rounded-xl bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B] text-xs font-black cursor-pointer flex items-center justify-center gap-1"
+                className="min-h-[44px] px-3 py-2 rounded-xl bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] text-xs font-black cursor-pointer flex items-center justify-center gap-1"
               >
                 <Plus className="w-4 h-4" />
                 Post
@@ -497,7 +497,7 @@ export const BossArenaTab: React.FC<BossArenaTabProps> = ({
                 return (
                   <div
                     key={b.id}
-                    className="p-3.5 rounded-xl bg-[#F7F5FF] dark:bg-[#18181F] border-2 border-[#C8BFEB] dark:border-[#2C2C38] space-y-2"
+                    className="p-3.5 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-2"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>
@@ -510,7 +510,7 @@ export const BossArenaTab: React.FC<BossArenaTabProps> = ({
                         {b.currentDamage}/{b.targetDamage}
                       </span>
                     </div>
-                    <div className="w-full h-2 rounded-sm bg-[#DDD6FE] dark:bg-[#2C2C38] overflow-hidden">
+                    <div className="w-full h-2 rounded-sm bg-[#DDD6FE] dark:bg-[#2A2A36] overflow-hidden">
                       <div className="h-full bg-[#00B8A9]" style={{ width: `${pct}%` }} />
                     </div>
                     <div className="flex gap-2">
@@ -519,7 +519,7 @@ export const BossArenaTab: React.FC<BossArenaTabProps> = ({
                           type="button"
                           disabled={busy}
                           onClick={() => void onClaimBounty(b.id)}
-                          className="min-h-[38px] px-3 py-1 rounded-lg bg-[#FFFFFF] dark:bg-[#111114] border-2 border-[#C8BFEB] dark:border-[#2C2C38] text-xs font-bold cursor-pointer"
+                          className="min-h-[38px] px-3 py-1 rounded-lg bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-bold cursor-pointer"
                         >
                           Claim Bounty
                         </button>
@@ -529,7 +529,7 @@ export const BossArenaTab: React.FC<BossArenaTabProps> = ({
                           type="button"
                           disabled={busy}
                           onClick={() => void onStrikeBounty(b.id, 180)}
-                          className="min-h-[38px] px-3 py-1 rounded-lg bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#09090B] text-xs font-black cursor-pointer"
+                          className="min-h-[38px] px-3 py-1 rounded-lg bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] text-xs font-black cursor-pointer"
                         >
                           Contribute +180 DMG
                         </button>
@@ -551,10 +551,10 @@ export const BossArenaTab: React.FC<BossArenaTabProps> = ({
             return (
               <div
                 key={ach.id}
-                className={`p-4 rounded-xl border-2 flex items-start gap-3 ${
+                className={`p-4 rounded-xl border flex items-start gap-3 ${
                   unlocked
                     ? 'bg-[#DDF7ED] dark:bg-[#113325] border-[#2FA87A]'
-                    : 'bg-[#FFFFFF] dark:bg-[#111114] border-[#C8BFEB] dark:border-[#2C2C38]'
+                    : 'bg-[#FFFFFF] dark:bg-[#141419] border-[#E4E2F2] dark:border-[#2A2A36]'
                 }`}
               >
                 <CheckCircle2
