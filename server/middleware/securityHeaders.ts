@@ -42,6 +42,12 @@ export const securityHeaders = helmet({
       // Gemini requests are proxied strictly through server /api/* ('self'), so no browser Gemini host is needed.
       connectSrc: [
         "'self'",
+        (req) => {
+          const rawHost = String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim();
+          const proto = String(req.headers['x-forwarded-proto'] || (req as any).protocol || '').split(',')[0].trim().toLowerCase();
+          if (!rawHost || /[\s;'"\\]/.test(rawHost)) return "'self'";
+          return `${proto === 'https' ? 'wss' : 'ws'}://${rawHost}`;
+        },
         ...(() => {
           const wsOrigins: string[] = [];
           for (const raw of [process.env.APP_URL, process.env.APP_ORIGIN]) {

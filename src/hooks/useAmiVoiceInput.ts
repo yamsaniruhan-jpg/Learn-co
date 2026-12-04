@@ -47,6 +47,8 @@ export function useAmiVoiceInput(options: UseAmiVoiceInputOptions): UseAmiVoiceI
   const finalTranscriptRef = useRef('');
   const latestInterimRef = useRef('');
   const speechErroredRef = useRef(false);
+  const recognitionEndPromiseRef = useRef<Promise<void> | null>(null);
+  const recognitionEndResolveRef = useRef<(() => void) | null>(null);
 
   const cleanupHardware = useCallback(() => {
     if (rafRef.current !== null) {
@@ -65,6 +67,11 @@ export function useAmiVoiceInput(options: UseAmiVoiceInputOptions): UseAmiVoiceI
       }
       recognitionRef.current = null;
     }
+    if (recognitionEndResolveRef.current) {
+      recognitionEndResolveRef.current();
+      recognitionEndResolveRef.current = null;
+    }
+    recognitionEndPromiseRef.current = null;
     if (streamRef.current) {
       streamRef.current.getTracks().forEach((t) => t.stop());
       streamRef.current = null;
@@ -216,10 +223,23 @@ export function useAmiVoiceInput(options: UseAmiVoiceInputOptions): UseAmiVoiceI
           }
         };
 
+        rec.onend = () => {
+          recognitionRef.current = null;
+          if (recognitionEndResolveRef.current) {
+            recognitionEndResolveRef.current();
+            recognitionEndResolveRef.current = null;
+          }
+        };
+
+        recognitionEndPromiseRef.current = new Promise<void>((resolve) => {
+          recognitionEndResolveRef.current = resolve;
+        });
         rec.start();
         recognitionRef.current = rec;
       } catch {
         speechErroredRef.current = true;
+        recognitionEndPromiseRef.current = null;
+        recognitionEndResolveRef.current = null;
       }
     }
 
@@ -240,9 +260,14 @@ export function useAmiVoiceInput(options: UseAmiVoiceInputOptions): UseAmiVoiceI
         const mime = recorder.mimeType || mimeType || 'audio/webm';
         const blobs = [...chunksRef.current];
         chunksRef.current = [];
-        cleanupHardware();
+
+        const pendingRecEnd = recognitionEndPromiseRef.current;
+        if (pendingRecEnd && !`${finalTranscriptRef.current} ${latestInterimRef.current}`.trim()) {
+          await Promise.race([pendingRecEnd, new Promise((r) => setTimeout(r, 250))]);
+        }
 
         const browserText = `${finalTranscriptRef.current} ${latestInterimRef.current}`.trim();
+        cleanupHardware();
         if (browserText) {
           onTranscriptRef.current(browserText);
           return;

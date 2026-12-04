@@ -35,6 +35,8 @@ export const AMI_MODELS = {
 
 let cachedAi: GoogleGenAI | null = null;
 let cachedKey: string | undefined;
+let cachedLiveAi: GoogleGenAI | null = null;
+let cachedLiveKey: string | undefined;
 
 export function getAmiGeminiClient(): GoogleGenAI | null {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
@@ -55,6 +57,32 @@ export function getAmiGeminiClient(): GoogleGenAI | null {
     cachedKey = apiKey;
   }
   return cachedAi;
+}
+
+/**
+ * Gemini Live API (BidiGenerateContent) requires v1beta; @google/genai >= 3.x defaults to v1,
+ * whose BidiGenerateContent WebSocket path returns HTTP 404.
+ */
+export function getAmiLiveGeminiClient(): GoogleGenAI | null {
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  if (!apiKey) {
+    cachedLiveAi = null;
+    cachedLiveKey = undefined;
+    return null;
+  }
+  if (!cachedLiveAi || cachedLiveKey !== apiKey) {
+    cachedLiveAi = new GoogleGenAI({
+      apiKey,
+      apiVersion: 'v1beta',
+      httpOptions: {
+        headers: {
+          'User-Agent': 'aistudio-build',
+        },
+      },
+    });
+    cachedLiveKey = apiKey;
+  }
+  return cachedLiveAi;
 }
 
 export function getAmiCapabilities(): AmiModelCapabilities {
@@ -924,11 +952,14 @@ export async function fetchLiveWeather(params: {
 const ALLOWED_AUDIO_MIME_TYPES = new Set([
   'audio/webm',
   'audio/mp4',
+  'audio/m4a',
+  'audio/x-m4a',
   'audio/mpeg',
   'audio/mp3',
   'audio/wav',
   'audio/x-wav',
   'audio/ogg',
+  'audio/opus',
   'audio/aac',
   'audio/flac',
 ]);

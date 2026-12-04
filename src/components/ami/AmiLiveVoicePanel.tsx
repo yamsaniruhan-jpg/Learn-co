@@ -49,7 +49,7 @@ export const AmiLiveVoicePanel: React.FC<AmiLiveVoicePanelProps> = ({
   onNavigateToTab,
   onMemorySaved,
 }) => {
-  const isAuthenticated = AuthClient.hasSession();
+  const [isAuthenticated, setIsAuthenticated] = useState(() => AuthClient.hasSession());
   const [status, setStatus] = useState<'idle' | 'connecting' | 'live' | 'voice_turn' | 'error'>('idle');
   const [voiceName, setVoiceName] = useState<AmiVoiceName>('Zephyr');
   const [micMuted, setMicMuted] = useState(false);
@@ -66,7 +66,7 @@ export const AmiLiveVoicePanel: React.FC<AmiLiveVoicePanelProps> = ({
     {
       id: 'init-1',
       speaker: 'system',
-      text: isAuthenticated
+      text: AuthClient.hasSession()
         ? 'Press Start Live Voice for full-duplex Gemini 3.8 Live voice & optional webcam vision, or speak turns anytime.'
         : 'Guest Voice Turn Mode ready: press Start Voice to speak directly to AMI (microphone dictation + spoken reply). Sign in for real-time Gemini 3.8 Live streaming.',
       timestamp: new Date().toLocaleTimeString(),
@@ -83,6 +83,7 @@ export const AmiLiveVoicePanel: React.FC<AmiLiveVoicePanelProps> = ({
   const camStreamRef = useRef<MediaStream | null>(null);
   const videoElRef = useRef<HTMLVideoElement | null>(null);
   const videoTimerRef = useRef<number | null>(null);
+  const micSourceRef = useRef<MediaStreamAudioSourceNode | null>(null);
   const processorRef = useRef<ScriptProcessorNode | null>(null);
   const gainRef = useRef<GainNode | null>(null);
   const mutedRef = useRef(false);
@@ -90,10 +91,23 @@ export const AmiLiveVoicePanel: React.FC<AmiLiveVoicePanelProps> = ({
   const wakeRecRef = useRef<any>(null);
   const transcriptEndRef = useRef<HTMLDivElement | null>(null);
   const statusRef = useRef(status);
+  const turnMicListeningRef = useRef(false);
+  const stopTurnMicRef = useRef<() => void>(() => {});
+  const stopSessionRef = useRef<() => void>(() => {});
 
   mutedRef.current = micMuted;
   ttsMutedRef.current = ttsMuted;
   statusRef.current = status;
+
+  useEffect(() => {
+    const syncAuth = () => setIsAuthenticated(AuthClient.hasSession());
+    window.addEventListener('focus', syncAuth);
+    window.addEventListener('storage', syncAuth);
+    return () => {
+      window.removeEventListener('focus', syncAuth);
+      window.removeEventListener('storage', syncAuth);
+    };
+  }, []);
 
   useEffect(() => {
     const SpeechRec = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
@@ -236,6 +250,9 @@ export const AmiLiveVoicePanel: React.FC<AmiLiveVoicePanelProps> = ({
     },
   });
 
+  turnMicListeningRef.current = turnMicListening;
+  stopTurnMicRef.current = stopTurnMic;
+
   useEffect(() => {
     if (turnVoiceError) {
       setErrorMsg(turnVoiceError);
@@ -306,28 +323,43 @@ export const AmiLiveVoicePanel: React.FC<AmiLiveVoicePanelProps> = ({
     setCameraOn(false);
   }, []);
 
-  const stopSession = useCallback(() => {
+  const cleanupLiveHardware = useCallback(() => {
     sessionReadyRef.current = false;
-    if (turnMicListening) {
-      stopTurnMic();
-    }
     if (wsRef.current) {
+      const sock = wsRef.current;
+      wsRef.current = null;
       try {
-        if (wsRef.current.readyState === WebSocket.OPEN) {
-          wsRef.current.send(JSON.stringify({ type: 'stop' }));
+        if (sock.readyState === WebSocket.OPEN) {
+          sock.send(JSON.stringify({ type: 'stop' }));
         }
-        wsRef.current.close();
+        sock.close();
       } catch {
         // ignore
       }
-      wsRef.current = null;
+    }
+    if (micSourceRef.current) {
+      try {
+        micSourceRef.current.disconnect();
+      } catch {
+        // ignore
+      }
+      micSourceRef.current = null;
     }
     if (processorRef.current) {
-      processorRef.current.disconnect();
+      try {
+        processorRef.current.onaudioprocess = null;
+        processorRef.current.disconnect();
+      } catch {
+        // ignore
+      }
       processorRef.current = null;
     }
     if (gainRef.current) {
-      gainRef.current.disconnect();
+      try {
+        gainRef.current.disconnect();
+      } catch {
+        // ignore
+      }
       gainRef.current = null;
     }
     if (micStreamRef.current) {
@@ -342,12 +374,21 @@ export const AmiLiveVoicePanel: React.FC<AmiLiveVoicePanelProps> = ({
     stopCamera();
     finalizeStreamingTurns();
     setMicLevel(0);
+  }, [finalizeStreamingTurns, stopCamera, stopPlaybackQueue]);
+
+  const stopSession = useCallback(() => {
+    if (turnMicListeningRef.current) {
+      stopTurnMicRef.current();
+    }
+    cleanupLiveHardware();
     setStatus('idle');
-  }, [finalizeStreamingTurns, stopCamera, stopPlaybackQueue, stopTurnMic, turnMicListening]);
+  }, [cleanupLiveHardware]);
+
+  stopSessionRef.current = stopSession;
 
   useEffect(() => {
     return () => {
-      stopSession();
+      stopSessionRef.current();
       if (wakeRecRef.current) {
         try {
           wakeRecRef.current.stop();
@@ -363,25 +404,28 @@ export const AmiLiveVoicePanel: React.FC<AmiLiveVoicePanelProps> = ({
         }
       }
     };
-  }, [stopSession]);
+  }, []);
 
   const startVoiceTurnFallback = useCallback(async () => {
     setErrorMsg(null);
     setStatus('voice_turn');
     appendLine(
       'system',
-      isAuthenticated
+      AuthClient.hasSession()
         ? 'Voice Turn Mode active — speak naturally, then press Stop & Send to get AMI’s response.'
         : 'Guest Voice Mode active — speak your question, then press Stop & Send.'
     );
     await startTurnMic();
-  }, [appendLine, isAuthenticated, startTurnMic]);
+  }, [appendLine, startTurnMic]);
 
   const startSession = useCallback(async () => {
     setErrorMsg(null);
 
+    const hasSession = AuthClient.hasSession();
+    setIsAuthenticated(hasSession);
+
     // For Guest Mode, immediately capture voice using Voice Turn Mode instead of failing
-    if (!isAuthenticated) {
+    if (!hasSession) {
       await startVoiceTurnFallback();
       return;
     }
@@ -390,18 +434,32 @@ export const AmiLiveVoicePanel: React.FC<AmiLiveVoicePanelProps> = ({
     sessionReadyRef.current = false;
 
     try {
-      // Unlock playback AudioContext during user gesture so Live voice output is never blocked by autoplay rules
+      // Unlock both playback and input AudioContexts during user gesture so browsers never keep them suspended
       const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
-      if (!playbackCtxRef.current && AudioCtx) {
+      if (!AudioCtx) {
+        throw new Error('Web Audio API is not supported in this browser.');
+      }
+      if (!playbackCtxRef.current) {
         try {
           playbackCtxRef.current = new AudioCtx({ sampleRate: 24000 });
         } catch {
           playbackCtxRef.current = new AudioCtx();
         }
       }
-      if (playbackCtxRef.current && playbackCtxRef.current.state === 'suspended') {
-        await playbackCtxRef.current.resume().catch(() => {});
+      if (playbackCtxRef.current.state === 'suspended') {
+        void playbackCtxRef.current.resume().catch(() => {});
       }
+
+      let inputCtx: AudioContext;
+      try {
+        inputCtx = new AudioCtx({ sampleRate: 16000 });
+      } catch {
+        inputCtx = new AudioCtx();
+      }
+      if (inputCtx.state === 'suspended') {
+        void inputCtx.resume().catch(() => {});
+      }
+      inputCtxRef.current = inputCtx;
 
       let micStream: MediaStream;
       try {
@@ -421,6 +479,7 @@ export const AmiLiveVoicePanel: React.FC<AmiLiveVoicePanelProps> = ({
       const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
       const ws = new WebSocket(`${protocol}//${window.location.host}/ws/ami-live`);
       wsRef.current = ws;
+      let serverErrored = false;
 
       ws.onopen = () => {
         ws.send(
@@ -461,12 +520,15 @@ export const AmiLiveVoicePanel: React.FC<AmiLiveVoicePanelProps> = ({
               onNavigateToTab?.(msg.tabId);
             }
           } else if (msg.type === 'error') {
+            serverErrored = true;
             setErrorMsg(msg.error || 'Live session error.');
+            cleanupLiveHardware();
             setStatus('error');
           } else if (msg.type === 'closed') {
-            sessionReadyRef.current = false;
-            finalizeStreamingTurns();
-            setStatus('idle');
+            cleanupLiveHardware();
+            if (!serverErrored) {
+              setStatus('idle');
+            }
           }
         } catch {
           // ignore malformed messages
@@ -475,11 +537,12 @@ export const AmiLiveVoicePanel: React.FC<AmiLiveVoicePanelProps> = ({
 
       ws.onerror = () => {
         const wasReady = sessionReadyRef.current;
-        stopSession();
+        cleanupLiveHardware();
+        setStatus('idle');
         if (!wasReady) {
           // Automatic graceful fallback if Live WebSocket handshake was blocked (e.g. cookie restriction in iframe)
           void startVoiceTurnFallback();
-        } else {
+        } else if (!serverErrored) {
           setErrorMsg('Live Voice connection interrupted. Tap Voice Turn or retry Start Live Voice.');
           setStatus('error');
         }
@@ -489,30 +552,34 @@ export const AmiLiveVoicePanel: React.FC<AmiLiveVoicePanelProps> = ({
         if (wsRef.current === ws) {
           const wasReady = sessionReadyRef.current;
           wsRef.current = null;
-          sessionReadyRef.current = false;
-          finalizeStreamingTurns();
-          if (!wasReady && ev.code !== 1000) {
-            stopSession();
+          cleanupLiveHardware();
+          if (!wasReady && ev.code !== 1000 && !serverErrored) {
+            setStatus('idle');
             void startVoiceTurnFallback();
-          } else {
+          } else if (!serverErrored) {
             setStatus('idle');
           }
         }
       };
 
-      // Capture mic audio and resample reliably from hardware sampleRate down to 16kHz PCM
-      let inputCtx: AudioContext;
+      // Attach mic stream; if browser rejects forced 16kHz AudioContext rate (e.g. Firefox), fall back to native rate
+      let source: MediaStreamAudioSourceNode;
       try {
-        inputCtx = new AudioCtx({ sampleRate: 16000 });
+        if (inputCtx.state === 'suspended') {
+          await inputCtx.resume().catch(() => {});
+        }
+        source = inputCtx.createMediaStreamSource(micStream);
       } catch {
+        await inputCtx.close().catch(() => {});
         inputCtx = new AudioCtx();
+        if (inputCtx.state === 'suspended') {
+          await inputCtx.resume().catch(() => {});
+        }
+        inputCtxRef.current = inputCtx;
+        source = inputCtx.createMediaStreamSource(micStream);
       }
-      if (inputCtx.state === 'suspended') {
-        await inputCtx.resume();
-      }
-      inputCtxRef.current = inputCtx;
+      micSourceRef.current = source;
 
-      const source = inputCtx.createMediaStreamSource(micStream);
       const processor = inputCtx.createScriptProcessor(4096, 1, 1);
       // Route through muted GainNode so raw mic never echoes through user speakers
       const zeroGain = inputCtx.createGain();
@@ -548,7 +615,7 @@ export const AmiLiveVoicePanel: React.FC<AmiLiveVoicePanelProps> = ({
       processor.connect(zeroGain);
       zeroGain.connect(inputCtx.destination);
     } catch (err: any) {
-      stopSession();
+      cleanupLiveHardware();
       setErrorMsg(
         err?.name === 'NotAllowedError'
           ? 'Microphone permission denied. Allow microphone access in your browser bar and retry.'
@@ -558,16 +625,15 @@ export const AmiLiveVoicePanel: React.FC<AmiLiveVoicePanelProps> = ({
     }
   }, [
     appendLine,
+    cleanupLiveHardware,
     enqueueAudioOutput,
     finalizeStreamingTurns,
-    isAuthenticated,
     mergeStreamingTranscript,
     onMemorySaved,
     onNavigateToTab,
     sessionFocus,
     startVoiceTurnFallback,
     stopPlaybackQueue,
-    stopSession,
     voiceName,
   ]);
 
