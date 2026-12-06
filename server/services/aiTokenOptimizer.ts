@@ -1,9 +1,31 @@
+export interface CompactHistoryMessage {
+  role: string;
+  content: string;
+}
+
+export type ChatTurn = CompactHistoryMessage;
+
 export function estimateTokens(text: string): number {
   if (!text) return 0;
   return Math.max(1, Math.ceil(String(text).length / 4));
 }
 
-export function truncateToTokenBudget(text: string, maxTokens: number): {
+export function compactDifficultyDirective(difficulty?: string): string {
+  const tier = String(difficulty || 'intermediate').toLowerCase().trim();
+  if (tier === 'beginner' || tier === 'easy') {
+    return 'Level: Beginner (intuitive analogies, plain definitions, simple step-by-step math).';
+  }
+  if (tier === 'advanced' || tier === 'hard') {
+    return 'Level: Advanced (rigorous derivations, edge cases, formal notation, proof depth).';
+  }
+  return 'Level: Intermediate (clear mechanism, balanced notation, worked check).';
+}
+
+export function truncateToTokenBudget(
+  text: string,
+  maxTokens: number,
+  mode: 'head' | 'head_tail' = 'head_tail'
+): {
   text: string;
   truncated: boolean;
   estimatedTokens: number;
@@ -17,6 +39,15 @@ export function truncateToTokenBudget(text: string, maxTokens: number): {
     return { text: raw, truncated: false, estimatedTokens: estimateTokens(raw) };
   }
 
+  if (mode === 'head') {
+    const compact = `${raw.slice(0, Math.max(24, maxChars - 18)).trim()}\n...[truncated]`;
+    return {
+      text: compact,
+      truncated: true,
+      estimatedTokens: estimateTokens(compact),
+    };
+  }
+
   // Keep head (65%) + tail (35%) so crucial intro and most recent user query remain intact
   const headChars = Math.floor(maxChars * 0.65);
   const tailChars = Math.max(0, maxChars - headChars - 24);
@@ -28,44 +59,62 @@ export function truncateToTokenBudget(text: string, maxTokens: number): {
   };
 }
 
-export interface CompactHistoryMessage {
-  role: string;
-  content: string;
-}
-
 /**
  * Deterministically compacts long multi-turn conversation histories with zero extra LLM calls.
  * Older turns beyond `maxRecentTurns` are distilled into a concise `<conversation_summary>` block.
  */
 export function compactConversationHistory(
   messages: CompactHistoryMessage[],
-  options: {
-    maxRecentTurns?: number;
-    maxTotalTokens?: number;
-  } = {}
+  optionsOrMaxRecent:
+    | {
+        maxRecentTurns?: number;
+        maxTotalTokens?: number;
+      }
+    | number = {},
+  _summaryTriggerTurns?: number,
+  explicitMaxTotalTokens?: number
 ): {
   summaryText: string;
+  summaryBlock: string;
   recentMessages: CompactHistoryMessage[];
+  recentTurns: CompactHistoryMessage[];
   compactedCount: number;
+  tokensSaved: number;
   estimatedTokens: number;
 } {
-  const list = Array.isArray(messages) ? messages.filter((m) => m && typeof m.content === 'string' && m.content.trim()) : [];
-  const maxRecent = Math.max(1, options.maxRecentTurns ?? 6);
-  const maxTokens = Math.max(150, options.maxTotalTokens ?? 900);
+  const list = Array.isArray(messages)
+    ? messages.filter((m) => m && typeof m.content === 'string' && m.content.trim())
+    : [];
 
-  if (list.length <= maxRecent) {
-    const joined = list.map((m) => `${m.role}: ${m.content}`).join('\n');
-    if (estimateTokens(joined) <= maxTokens) {
-      return {
-        summaryText: '',
-        recentMessages: list.map((m) => ({
-          role: m.role,
-          content: m.content.trim().slice(0, 1200),
-        })),
-        compactedCount: 0,
-        estimatedTokens: estimateTokens(joined),
-      };
-    }
+  const maxRecent =
+    typeof optionsOrMaxRecent === 'number'
+      ? Math.max(1, optionsOrMaxRecent)
+      : Math.max(1, optionsOrMaxRecent.maxRecentTurns ?? 6);
+  const maxTokens =
+    typeof explicitMaxTotalTokens === 'number'
+      ? Math.max(150, explicitMaxTotalTokens)
+      : typeof optionsOrMaxRecent === 'object'
+      ? Math.max(150, optionsOrMaxRecent.maxTotalTokens ?? 900)
+      : 900;
+
+  const originalJoined = list.map((m) => `${m.role}: ${m.content}`).join('\n');
+  const originalTokens = estimateTokens(originalJoined);
+
+  if (list.length <= maxRecent && originalTokens <= maxTokens) {
+    const cleanRecent = list.map((m) => ({
+      role: m.role,
+      content: m.content.trim().slice(0, 1200),
+    }));
+    const est = estimateTokens(cleanRecent.map((m) => `${m.role}: ${m.content}`).join('\n'));
+    return {
+      summaryText: '',
+      summaryBlock: '',
+      recentMessages: cleanRecent,
+      recentTurns: cleanRecent,
+      compactedCount: 0,
+      tokensSaved: Math.max(0, originalTokens - est),
+      estimatedTokens: est,
+    };
   }
 
   const splitIdx = Math.max(0, list.length - maxRecent);
@@ -84,16 +133,21 @@ export function compactConversationHistory(
     summaryText = `<conversation_summary turns="${older.length}">\n${bullets.join('\n')}\n</conversation_summary>`;
   }
 
-  // Fit recent messages within remaining token budget
   const summaryTokens = estimateTokens(summaryText);
   const remainingTokens = Math.max(120, maxTokens - summaryTokens);
-  const maxCharsPerRecent = Math.max(160, Math.floor((remainingTokens * 4) / Math.max(1, recentRaw.length)));
+  const maxCharsPerRecent = Math.max(
+    160,
+    Math.floor((remainingTokens * 4) / Math.max(1, recentRaw.length))
+  );
 
   const recentMessages = recentRaw.map((m) => {
     const trimmed = m.content.trim();
     return {
       role: m.role,
-      content: trimmed.length > maxCharsPerRecent ? `${trimmed.slice(0, maxCharsPerRecent - 3)}...` : trimmed,
+      content:
+        trimmed.length > maxCharsPerRecent
+          ? `${trimmed.slice(0, maxCharsPerRecent - 3)}...`
+          : trimmed,
     };
   });
 
@@ -103,10 +157,24 @@ export function compactConversationHistory(
 
   return {
     summaryText,
+    summaryBlock: summaryText,
     recentMessages,
+    recentTurns: recentMessages,
     compactedCount: older.length,
+    tokensSaved: Math.max(0, originalTokens - totalTokens),
     estimatedTokens: totalTokens,
   };
+}
+
+export function optimizeConversationHistory(
+  messages: CompactHistoryMessage[],
+  maxRecentTurns = 4,
+  maxTotalTokens = 650
+) {
+  return compactConversationHistory(messages, {
+    maxRecentTurns,
+    maxTotalTokens,
+  });
 }
 
 /**
@@ -115,16 +183,82 @@ export function compactConversationHistory(
  */
 export function selectRelevantContextChunks(
   query: string,
-  text: string,
-  options: { maxChunks?: number; chunkSizeChars?: number; maxTotalChars?: number } = {}
-): string {
-  const cleanText = String(text || '').trim();
+  textOrChunks: string[],
+  maxChunks?: number,
+  maxTotalTokens?: number
+): string[];
+export function selectRelevantContextChunks(
+  query: string,
+  textOrChunks: string,
+  options?: { maxChunks?: number; chunkSizeChars?: number; maxTotalChars?: number }
+): string;
+export function selectRelevantContextChunks(
+  query: string,
+  textOrChunks: string | string[],
+  optionsOrMaxChunks?:
+    | { maxChunks?: number; chunkSizeChars?: number; maxTotalChars?: number }
+    | number,
+  maxTotalTokens?: number
+): string | string[] {
+  const queryTerms = Array.from(
+    new Set(
+      String(query || '')
+        .toLowerCase()
+        .split(/[^a-z0-9]+/)
+        .filter((w) => w.length >= 3)
+    )
+  );
+
+  if (Array.isArray(textOrChunks)) {
+    const maxChunks =
+      typeof optionsOrMaxChunks === 'number'
+        ? Math.max(1, optionsOrMaxChunks)
+        : optionsOrMaxChunks?.maxChunks ?? 3;
+    const maxChars =
+      typeof maxTotalTokens === 'number'
+        ? Math.max(200, maxTotalTokens * 4)
+        : typeof optionsOrMaxChunks === 'object' && optionsOrMaxChunks?.maxTotalChars
+        ? optionsOrMaxChunks.maxTotalChars
+        : 3200;
+
+    const cleanChunks = textOrChunks.map((c) => String(c || '').trim()).filter(Boolean);
+    if (cleanChunks.length === 0) return [];
+
+    const scored = cleanChunks.map((chunk, idx) => {
+      const lower = chunk.toLowerCase();
+      let score = idx === 0 ? 1.5 : 0;
+      for (const term of queryTerms) {
+        if (lower.includes(term)) score += 3;
+      }
+      return { idx, chunk, score };
+    });
+
+    scored.sort((a, b) => b.score - a.score || a.idx - b.idx);
+    const chosen = scored.slice(0, maxChunks).sort((a, b) => a.idx - b.idx);
+    const out: string[] = [];
+    let usedChars = 0;
+    for (const c of chosen) {
+      if (usedChars + c.chunk.length > maxChars && out.length > 0) break;
+      out.push(c.chunk.slice(0, maxChars));
+      usedChars += c.chunk.length;
+    }
+    return out;
+  }
+
+  const options =
+    typeof optionsOrMaxChunks === 'object' && optionsOrMaxChunks !== null
+      ? optionsOrMaxChunks
+      : {};
+  const cleanText = String(textOrChunks || '').trim();
   if (!cleanText) return '';
   const maxTotalChars = options.maxTotalChars ?? 3600;
   if (cleanText.length <= maxTotalChars) return cleanText;
 
   const chunkSize = options.chunkSizeChars ?? 700;
-  const maxChunks = options.maxChunks ?? 4;
+  const maxChunks =
+    typeof optionsOrMaxChunks === 'number'
+      ? Math.max(1, optionsOrMaxChunks)
+      : options.maxChunks ?? 4;
 
   const paragraphs = cleanText.split(/\n{2,}/).filter((p) => p.trim().length > 0);
   const chunks: string[] = [];
@@ -143,18 +277,9 @@ export function selectRelevantContextChunks(
     return truncateToTokenBudget(cleanText, Math.floor(maxTotalChars / 4)).text;
   }
 
-  const queryTerms = Array.from(
-    new Set(
-      String(query || '')
-        .toLowerCase()
-        .split(/[^a-z0-9]+/)
-        .filter((w) => w.length >= 3)
-    )
-  );
-
   const scored = chunks.map((chunk, idx) => {
     const lower = chunk.toLowerCase();
-    let score = idx === 0 ? 1.5 : 0; // slight preference for intro/definitions
+    let score = idx === 0 ? 1.5 : 0;
     for (const term of queryTerms) {
       if (lower.includes(term)) score += 3;
     }
@@ -169,7 +294,8 @@ export function selectRelevantContextChunks(
 /**
  * Strips unnecessary system prompt verbosity in compact mode.
  */
-export function optimizeSystemPrompt(systemPrompt: string, maxTokens = 450): string {
+export function optimizeSystemPrompt(systemPrompt = '', maxTokens = 450): string {
   const clean = String(systemPrompt || '').replace(/\n{3,}/g, '\n\n').trim();
+  if (!clean) return '';
   return truncateToTokenBudget(clean, maxTokens).text;
 }

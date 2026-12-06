@@ -4646,6 +4646,28 @@ export class Database {
 
   // ==================== AI COST GOVERNANCE, CREDITS, CACHE & BANK ====================
 
+  static getUserById(userId: string): UserAccount | null {
+    return this.findUserById(userId);
+  }
+
+  static addAuditLog(entry: {
+    category: AuditLogEntry['category'];
+    action: string;
+    details: string;
+    status?: AuditLogEntry['status'];
+    userId?: string;
+    metadata?: Record<string, any>;
+  }): AuditLogEntry {
+    return this.logEvent(
+      entry.category,
+      entry.action,
+      entry.details,
+      entry.status || 'INFO',
+      entry.userId,
+      entry.metadata
+    );
+  }
+
   static getStoredAiCostConfig(): AiCostConfigState | null {
     return memoryDb.aiCostConfig || null;
   }
@@ -4655,6 +4677,10 @@ export class Database {
     saveDbToDisk();
     void persistDomainRecordToSql('ai_cost_config', 'global', undefined, config as unknown as Record<string, any>);
     return config;
+  }
+
+  static saveStoredAiCostConfig(config: AiCostConfigState): AiCostConfigState {
+    return this.saveAiCostConfig(config);
   }
 
   static listAiUsageRecords(userId?: string): AiUsageRecord[] {
@@ -4722,11 +4748,18 @@ export class Database {
     return Object.values(memoryDb.aiResponseCache || {});
   }
 
-  static saveAiResponseCacheEntry(entry: AiPersistentCacheEntry): AiPersistentCacheEntry {
+  static getAiResponseCacheEntries(): AiPersistentCacheEntry[] {
+    return this.listAiResponseCacheEntries();
+  }
+
+  static saveAiResponseCacheEntry(entry: AiPersistentCacheEntry, maxEntries = 1200): AiPersistentCacheEntry {
     if (!memoryDb.aiResponseCache) memoryDb.aiResponseCache = {};
+    const limit = Math.max(50, Math.round(maxEntries || 1200));
     const keys = Object.keys(memoryDb.aiResponseCache);
-    if (keys.length >= 1200 && !memoryDb.aiResponseCache[entry.key]) {
-      const oldest = Object.values(memoryDb.aiResponseCache).sort((a, b) => a.lastHitAt - b.lastHitAt)[0];
+    if (keys.length >= limit && !memoryDb.aiResponseCache[entry.key]) {
+      const oldest = Object.values(memoryDb.aiResponseCache).sort(
+        (a, b) => (a.lastHitAt ?? a.lastAccessedAt ?? 0) - (b.lastHitAt ?? b.lastAccessedAt ?? 0)
+      )[0];
       if (oldest) {
         delete memoryDb.aiResponseCache[oldest.key];
         void deleteDomainRecordFromSql('ai_response_cache', oldest.key);
@@ -4736,6 +4769,14 @@ export class Database {
     saveDbToDisk();
     void persistDomainRecordToSql('ai_response_cache', entry.key, entry.userScope, entry as unknown as Record<string, any>);
     return entry;
+  }
+
+  static deleteAiResponseCacheEntry(key: string): boolean {
+    if (!memoryDb.aiResponseCache || !memoryDb.aiResponseCache[key]) return false;
+    delete memoryDb.aiResponseCache[key];
+    saveDbToDisk();
+    void deleteDomainRecordFromSql('ai_response_cache', key);
+    return true;
   }
 
   static clearAiResponseCache(): number {

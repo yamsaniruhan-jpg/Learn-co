@@ -123,7 +123,8 @@ router.post('/question-bank/batch', async (req: AuthenticatedRequest, res: Respo
         .map((q: any) => ({
           id: q.id || `qb-admin-${randomUUID().slice(0, 8)}`,
           subjectId: (q.subjectId || subject) as any,
-          courseId: `${q.subjectId || subject}-core`,
+          examTracks: ['all'],
+          chapterId: String(chapter || `${q.subjectId || subject}-core`),
           topicId: String(q.topicId || topic || chapter || 'General'),
           conceptId: `concept-${String(q.topicId || topic || 'general').toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
           difficulty: (['easy', 'medium', 'hard'].includes(q.difficulty) ? q.difficulty : difficulty) as any,
@@ -138,7 +139,7 @@ router.post('/question-bank/batch', async (req: AuthenticatedRequest, res: Respo
           hints: Array.isArray(q.hints) ? q.hints.map(String) : [],
           tags: [String(q.subjectId || subject), String(q.topicId || topic || 'batch')],
           source: 'Admin Question Bank Import',
-          createdByAi: false,
+          version: 1,
         })) as QuestionBankItem[];
 
       const stored = ReusableQuestionBank.storeGeneratedBatch({
@@ -184,11 +185,12 @@ Return ONLY JSON: { "questions": [{ "id": string, "questionText": string, "optio
       .map((q: any, idx: number) => ({
         id: q.id || `qb-batch-${randomUUID().slice(0, 8)}-${idx}`,
         subjectId: subject as any,
-        courseId: `${subject}-core`,
+        examTracks: ['all'],
+        chapterId: String(chapter || `${subject}-core`),
         topicId: cleanTopic,
         conceptId: `concept-${cleanTopic.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
         difficulty: (['easy', 'medium', 'hard'].includes(difficulty) ? difficulty : 'medium') as any,
-        verificationStatus: 'candidate' as const,
+        verificationStatus: 'ai_synthesized' as const,
         questionType,
         questionText: String(q.questionText),
         options: Array.isArray(q.options) ? q.options.map(String) : [],
@@ -198,7 +200,7 @@ Return ONLY JSON: { "questions": [{ "id": string, "questionText": string, "optio
         hints: [],
         tags: [String(subject), cleanTopic, String(questionType)],
         source: 'Admin Batch Generator',
-        createdByAi: true,
+        version: 1,
       })) as QuestionBankItem[];
 
     const stored = ReusableQuestionBank.storeGeneratedBatch({

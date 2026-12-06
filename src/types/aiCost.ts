@@ -1,8 +1,10 @@
 export type AiModelTier = 'lite' | 'standard' | 'advanced' | 'vision' | 'transcribe' | 'live';
 
-export type AiFeatureName =
+export type AiFeatureKey =
+  | 'ai_chat'
   | 'ai_teacher'
   | 'ai_doubt_solver'
+  | 'ai_quiz_generate'
   | 'ai_quiz_generator'
   | 'ai_notes_maker'
   | 'ai_revision_assistant'
@@ -22,6 +24,7 @@ export type AiFeatureName =
   | 'ami_memory_summary'
   | 'ami_transcribe'
   | 'ami_live'
+  | 'achievers_ai'
   | 'achievers_mentor'
   | 'achievers_quiz'
   | 'achievers_weekly_exam'
@@ -33,16 +36,22 @@ export type AiFeatureName =
   | 'question_bank_batch'
   | 'other';
 
+export type AiFeatureName = AiFeatureKey;
+
 export interface AiModelPricingEntry {
   inputUsdPer1M: number;
   outputUsdPer1M: number;
 }
 
 export interface AiTokenBudget {
+  tier?: AiModelTier;
+  creditCost?: number;
   maxInputTokens: number;
   maxOutputTokens: number;
   maxHistoryTurns: number;
   summaryTriggerTurns: number;
+  cacheable?: boolean;
+  semanticCache?: boolean;
 }
 
 export interface AiTierUsageLimit {
@@ -52,7 +61,7 @@ export interface AiTierUsageLimit {
   monthlyUsdCap: number;
 }
 
-export interface AiCostConfig {
+export interface AiCostConfigState {
   models: {
     lite: string;
     standard: string;
@@ -63,14 +72,29 @@ export interface AiCostConfig {
   };
   fallbackCascades: Record<'lite' | 'standard' | 'advanced' | 'vision' | 'transcribe', string[]>;
   pricingPer1MTokens: Record<string, AiModelPricingEntry>;
+  features: Record<string, AiTokenBudget>;
   featureBudgets: Record<string, AiTokenBudget>;
+  limits: {
+    dailySpendLimitUsd: number;
+    monthlySpendLimitUsd: number;
+    dailyRequestLimitByTier: Record<'free' | 'pro' | 'super' | 'admin', number>;
+    monthlyRequestLimitByTier: Record<'free' | 'pro' | 'super' | 'admin', number>;
+    dailyUsdCapByTier: Record<'free' | 'pro' | 'super' | 'admin', number>;
+    monthlyUsdCapByTier: Record<'free' | 'pro' | 'super' | 'admin', number>;
+  };
   tierLimits: Record<'free' | 'pro' | 'super' | 'admin', AiTierUsageLimit>;
+  credits: {
+    initialGrantByTier: Record<'free' | 'pro' | 'super' | 'admin', number>;
+    dailyGrantByTier: Record<'free' | 'pro' | 'super' | 'admin', number>;
+  };
   creditsPerDayByTier: Record<'free' | 'pro' | 'super' | 'admin', number>;
   featureCreditCosts: Record<string, number>;
   cache: {
     enabled: boolean;
     semanticEnabled: boolean;
+    semanticThreshold: number;
     semanticSimilarityThreshold: number;
+    ttlMs: number;
     ttlSeconds: number;
     maxEntries: number;
   };
@@ -79,6 +103,8 @@ export interface AiCostConfig {
     batchGenerationSize: number;
   };
   alerts: {
+    dailySpendAlertUsd: number;
+    monthlySpendAlertUsd: number;
     dailySpendWarnUsd: number;
     dailySpendCriticalUsd: number;
     monthlySpendWarnUsd: number;
@@ -87,20 +113,26 @@ export interface AiCostConfig {
   updatedAt: string;
 }
 
+export type AiCostConfig = AiCostConfigState;
+
 export interface AiUsageRecord {
   id: string;
   userId: string;
-  feature: AiFeatureName;
+  feature: AiFeatureKey;
   model: string;
   tier: AiModelTier;
   inputTokens: number;
   outputTokens: number;
+  tokensSaved?: number;
   estimatedCostUsd: number;
   cached: boolean;
   cacheMatchType?: 'exact' | 'semantic' | 'faq' | 'question_bank' | 'none';
+  cacheLayer?: 'exact' | 'semantic' | 'faq' | 'question_bank' | 'none';
   questionBankHit?: boolean;
   creditsCharged: number;
   latencyMs: number;
+  success?: boolean;
+  errorCode?: string;
   timestamp: string;
 }
 
@@ -126,6 +158,27 @@ export interface AiCreditTransaction {
   timestamp: string;
 }
 
+export interface AiUserCreditsSummary {
+  userId: string;
+  balance: number;
+  tier: 'free' | 'pro' | 'super' | 'admin';
+  dailyRequestsUsed: number;
+  dailyRequestLimit: number;
+  dailyRequestsLimit: number;
+  monthlyRequestsUsed: number;
+  monthlyRequestLimit: number;
+  monthlyRequestsLimit: number;
+  dailySpendUsd: number;
+  dailySpendCapUsd: number;
+  monthlySpendUsd: number;
+  monthlySpendCapUsd: number;
+  totalEarned: number;
+  totalSpent: number;
+  lifetimeUsed: number;
+  lifetimeGranted: number;
+  transactions: AiCreditTransaction[];
+}
+
 export interface AiCachedResponseContextMeta {
   feature: string;
   subject?: string;
@@ -136,13 +189,17 @@ export interface AiCachedResponseContextMeta {
   questionType?: string;
   outputFormat?: string;
   count?: number;
+  isPrivate?: boolean;
+  userId?: string;
 }
 
-export interface AiCachedResponseEntry {
+export interface AiPersistentCacheEntry {
   key: string;
   feature: string;
   normalizedPrompt: string;
   keywords: string[];
+  scope?: AiCachedResponseContextMeta;
+  scopeKey?: string;
   contextHash: string;
   contextMeta: AiCachedResponseContextMeta;
   userScope: string; // 'public' | userId
@@ -151,12 +208,16 @@ export interface AiCachedResponseEntry {
   modelUsed: string;
   inputTokens: number;
   outputTokens: number;
+  hits: number;
   hitCount: number;
   isFaq: boolean;
   createdAt: number;
   expiresAt: number;
+  lastHitAt: number;
   lastAccessedAt: number;
 }
+
+export type AiCachedResponseEntry = AiPersistentCacheEntry;
 
 export type ReusableQuestionType =
   | 'multiple_choice'
@@ -164,23 +225,30 @@ export type ReusableQuestionType =
   | 'fill_in_blank'
   | 'match';
 
-export interface ReusableQuestionRecord {
+export interface ReusableQuestionEntry {
   id: string;
   subject: string;
+  subjectId?: string;
   chapter: string;
   topic: string;
+  topicId?: string;
   difficulty: 'beginner' | 'intermediate' | 'advanced';
   questionType: ReusableQuestionType;
   questionText: string;
   options: string[];
   correctAnswer: string;
   pairs?: Array<{ left: string; right: string }>;
+  matchPairs?: Array<{ left: string; right: string }>;
   explanation: string;
   tags: string[];
   source: 'master_bank' | 'ai_batch' | 'admin_seed';
+  createdByAi?: boolean;
+  createdByUserId?: string;
   createdAt: string;
   usageCount: number;
 }
+
+export type ReusableQuestionRecord = ReusableQuestionEntry;
 
 export interface AiSpendAlert {
   id: string;
@@ -192,38 +260,56 @@ export interface AiSpendAlert {
   period: 'daily' | 'monthly';
 }
 
-export interface AdminAiDashboardMetrics {
-  totals: {
-    totalExpenditureUsd: number;
-    dailyExpenditureUsd: number;
-    monthlyExpenditureUsd: number;
+export interface AdminAiCostDashboard {
+  summary: {
+    totalSpendUsd: number;
+    totalSavedUsd: number;
+    dailySpendUsd: number;
+    monthlySpendUsd: number;
     totalRequests: number;
     aiRequests: number;
+    activeUsers: number;
+    avgCostPerUserUsd: number;
     cacheHits: number;
+    cacheHitRatePct: number;
     questionBankHits: number;
-    cacheHitRatePercent: number;
+    questionBankSize: number;
     totalInputTokens: number;
     totalOutputTokens: number;
-    avgCostPerActiveUserUsd: number;
-    activeUsersCount: number;
-    estimatedCostSavedUsd: number;
+    totalTokensSaved: number;
   };
-  costPerFeature: Array<{
+  cacheBreakdown: {
+    exactHits: number;
+    semanticHits: number;
+    faqHits: number;
+    questionBankHits: number;
+    persistentEntries: number;
+    redisActive: boolean;
+  };
+  dailySeries: Array<{
+    date: string;
+    spendUsd: number;
+    savedUsd: number;
+    requests: number;
+    cacheHits: number;
+  }>;
+  byFeature: Array<{
     feature: string;
     requests: number;
     cacheHits: number;
     inputTokens: number;
     outputTokens: number;
-    costUsd: number;
+    spendUsd: number;
     creditsCharged: number;
   }>;
-  modelDistribution: Array<{
+  byModel: Array<{
     model: string;
+    tier: AiModelTier;
     requests: number;
     inputTokens: number;
     outputTokens: number;
-    costUsd: number;
-    sharePercent: number;
+    spendUsd: number;
+    sharePct: number;
   }>;
   mostExpensiveOperations: Array<{
     id: string;
@@ -235,26 +321,22 @@ export interface AdminAiDashboardMetrics {
     estimatedCostUsd: number;
     timestamp: string;
   }>;
-  dailySpendTrend: Array<{
-    date: string;
-    costUsd: number;
+  topUsers: Array<{
+    userId: string;
+    displayName?: string;
+    email?: string;
     requests: number;
-    cacheHits: number;
+    spendUsd: number;
+    creditBalance: number;
   }>;
-  cacheStats: {
-    entriesCount: number;
-    exactHits: number;
-    semanticHits: number;
-    faqHits: number;
-    questionBankReuseCount: number;
-    redisConnected: boolean;
-  };
   questionBankStats: {
-    totalQuestions: number;
+    curatedCount: number;
+    generatedCount: number;
+    totalCount: number;
     bySubject: Record<string, number>;
     byType: Record<string, number>;
     totalReuses: number;
   };
   alerts: AiSpendAlert[];
-  config: AiCostConfig;
+  config: AiCostConfigState;
 }

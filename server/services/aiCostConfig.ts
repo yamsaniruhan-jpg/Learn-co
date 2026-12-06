@@ -1,7 +1,12 @@
 import { Database } from '../db';
-import type { AiCostConfig, AiModelPricingEntry, AiModelTier, AiTokenBudget } from '../../src/types/aiCost';
+import type {
+  AiCostConfigState,
+  AiModelPricingEntry,
+  AiModelTier,
+  AiTokenBudget,
+} from '../../src/types/aiCost';
 
-export function buildDefaultAiCostConfig(): AiCostConfig {
+export function buildDefaultAiCostConfig(): AiCostConfigState {
   const lite = process.env.AI_MODEL_LITE || 'gemini-2.5-flash-lite';
   const standard = process.env.AI_MODEL_STANDARD || process.env.COPILOT_MODEL || 'gemini-2.5-flash';
   const advanced = process.env.AI_MODEL_ADVANCED || process.env.COPILOT_REASONING_MODEL || 'gemini-2.5-pro';
@@ -18,7 +23,6 @@ export function buildDefaultAiCostConfig(): AiCostConfig {
     'gemini-4-hydrogen': { inputUsdPer1M: 1.25, outputUsdPer1M: 10.0 },
     'gemini-3.5-transcribe': { inputUsdPer1M: 0.15, outputUsdPer1M: 0.6 },
     'gemini-3.8-live': { inputUsdPer1M: 0.35, outputUsdPer1M: 1.5 },
-    // Ensure overridden custom env models still have deterministic fallback rates
     [lite]: { inputUsdPer1M: 0.1, outputUsdPer1M: 0.4 },
     [standard]: { inputUsdPer1M: 0.3, outputUsdPer1M: 2.5 },
     [advanced]: { inputUsdPer1M: 1.25, outputUsdPer1M: 10.0 },
@@ -26,6 +30,112 @@ export function buildDefaultAiCostConfig(): AiCostConfig {
     [transcribe]: { inputUsdPer1M: 0.15, outputUsdPer1M: 0.6 },
     [live]: { inputUsdPer1M: 0.35, outputUsdPer1M: 1.5 },
   };
+
+  const features: Record<string, AiTokenBudget> = {
+    ai_chat: { tier: 'lite', creditCost: 1, maxInputTokens: 1200, maxOutputTokens: 600, maxHistoryTurns: 4, summaryTriggerTurns: 6, cacheable: true, semanticCache: true },
+    ai_teacher: { tier: 'standard', creditCost: 2, maxInputTokens: 900, maxOutputTokens: 850, maxHistoryTurns: 4, summaryTriggerTurns: 6, cacheable: true, semanticCache: true },
+    ai_doubt_solver: { tier: 'lite', creditCost: 1, maxInputTokens: 1200, maxOutputTokens: 600, maxHistoryTurns: 6, summaryTriggerTurns: 8, cacheable: true, semanticCache: true },
+    ai_quiz_generate: { tier: 'standard', creditCost: 3, maxInputTokens: 900, maxOutputTokens: 1200, maxHistoryTurns: 2, summaryTriggerTurns: 4, cacheable: true, semanticCache: true },
+    ai_quiz_generator: { tier: 'standard', creditCost: 3, maxInputTokens: 900, maxOutputTokens: 1200, maxHistoryTurns: 2, summaryTriggerTurns: 4, cacheable: true, semanticCache: true },
+    ai_notes_maker: { tier: 'standard', creditCost: 2, maxInputTokens: 2800, maxOutputTokens: 950, maxHistoryTurns: 2, summaryTriggerTurns: 4, cacheable: true, semanticCache: true },
+    ai_revision_assistant: { tier: 'standard', creditCost: 2, maxInputTokens: 1400, maxOutputTokens: 950, maxHistoryTurns: 2, summaryTriggerTurns: 4, cacheable: true, semanticCache: false },
+    ai_test_evaluator: { tier: 'standard', creditCost: 2, maxInputTokens: 2200, maxOutputTokens: 900, maxHistoryTurns: 2, summaryTriggerTurns: 4, cacheable: true, semanticCache: false },
+    copilot_chat: { tier: 'standard', creditCost: 2, maxInputTokens: 2200, maxOutputTokens: 950, maxHistoryTurns: 6, summaryTriggerTurns: 8, cacheable: true, semanticCache: true },
+    copilot_hint: { tier: 'lite', creditCost: 1, maxInputTokens: 900, maxOutputTokens: 320, maxHistoryTurns: 4, summaryTriggerTurns: 6, cacheable: true, semanticCache: true },
+    creator_generate: { tier: 'standard', creditCost: 3, maxInputTokens: 3200, maxOutputTokens: 1200, maxHistoryTurns: 2, summaryTriggerTurns: 4, cacheable: true, semanticCache: false },
+    planner_ai: { tier: 'standard', creditCost: 3, maxInputTokens: 2200, maxOutputTokens: 2000, maxHistoryTurns: 2, summaryTriggerTurns: 4, cacheable: true, semanticCache: false },
+    planner_topics: { tier: 'lite', creditCost: 1, maxInputTokens: 900, maxOutputTokens: 1200, maxHistoryTurns: 2, summaryTriggerTurns: 4, cacheable: true, semanticCache: true },
+    socratic_hint: { tier: 'lite', creditCost: 1, maxInputTokens: 650, maxOutputTokens: 220, maxHistoryTurns: 2, summaryTriggerTurns: 4, cacheable: true, semanticCache: true },
+    ami_chat: { tier: 'standard', creditCost: 2, maxInputTokens: 2600, maxOutputTokens: 1000, maxHistoryTurns: 6, summaryTriggerTurns: 8, cacheable: false, semanticCache: false },
+    ami_research: { tier: 'advanced', creditCost: 4, maxInputTokens: 2400, maxOutputTokens: 1800, maxHistoryTurns: 4, summaryTriggerTurns: 6, cacheable: true, semanticCache: false },
+    ami_vision: { tier: 'vision', creditCost: 3, maxInputTokens: 2400, maxOutputTokens: 1200, maxHistoryTurns: 2, summaryTriggerTurns: 4, cacheable: false, semanticCache: false },
+    ami_simulate: { tier: 'advanced', creditCost: 3, maxInputTokens: 1800, maxOutputTokens: 1200, maxHistoryTurns: 2, summaryTriggerTurns: 4, cacheable: true, semanticCache: false },
+    ami_workflow: { tier: 'standard', creditCost: 2, maxInputTokens: 1600, maxOutputTokens: 1100, maxHistoryTurns: 2, summaryTriggerTurns: 4, cacheable: false, semanticCache: false },
+    ami_brief: { tier: 'lite', creditCost: 1, maxInputTokens: 1200, maxOutputTokens: 700, maxHistoryTurns: 2, summaryTriggerTurns: 4, cacheable: false, semanticCache: false },
+    ami_memory_summary: { tier: 'lite', creditCost: 1, maxInputTokens: 1400, maxOutputTokens: 450, maxHistoryTurns: 2, summaryTriggerTurns: 4, cacheable: false, semanticCache: false },
+    ami_transcribe: { tier: 'transcribe', creditCost: 2, maxInputTokens: 1000, maxOutputTokens: 600, maxHistoryTurns: 2, summaryTriggerTurns: 4, cacheable: false, semanticCache: false },
+    ami_live: { tier: 'live', creditCost: 3, maxInputTokens: 1200, maxOutputTokens: 600, maxHistoryTurns: 6, summaryTriggerTurns: 8, cacheable: false, semanticCache: false },
+    achievers_ai: { tier: 'standard', creditCost: 2, maxInputTokens: 1400, maxOutputTokens: 1200, maxHistoryTurns: 4, summaryTriggerTurns: 6, cacheable: true, semanticCache: false },
+    achievers_mentor: { tier: 'lite', creditCost: 1, maxInputTokens: 1000, maxOutputTokens: 350, maxHistoryTurns: 6, summaryTriggerTurns: 8, cacheable: true, semanticCache: false },
+    achievers_quiz: { tier: 'standard', creditCost: 2, maxInputTokens: 900, maxOutputTokens: 900, maxHistoryTurns: 2, summaryTriggerTurns: 4, cacheable: true, semanticCache: true },
+    achievers_weekly_exam: { tier: 'standard', creditCost: 5, maxInputTokens: 1000, maxOutputTokens: 2800, maxHistoryTurns: 2, summaryTriggerTurns: 4, cacheable: false, semanticCache: false },
+    achievers_code: { tier: 'standard', creditCost: 2, maxInputTokens: 1500, maxOutputTokens: 900, maxHistoryTurns: 2, summaryTriggerTurns: 4, cacheable: true, semanticCache: false },
+    achievers_vision: { tier: 'vision', creditCost: 3, maxInputTokens: 1800, maxOutputTokens: 900, maxHistoryTurns: 2, summaryTriggerTurns: 4, cacheable: false, semanticCache: false },
+    achievers_workout: { tier: 'lite', creditCost: 1, maxInputTokens: 800, maxOutputTokens: 800, maxHistoryTurns: 2, summaryTriggerTurns: 4, cacheable: true, semanticCache: false },
+    achievers_goals: { tier: 'lite', creditCost: 1, maxInputTokens: 600, maxOutputTokens: 450, maxHistoryTurns: 2, summaryTriggerTurns: 4, cacheable: true, semanticCache: false },
+    achievers_flashcards: { tier: 'lite', creditCost: 2, maxInputTokens: 700, maxOutputTokens: 600, maxHistoryTurns: 2, summaryTriggerTurns: 4, cacheable: true, semanticCache: true },
+    question_bank_batch: { tier: 'standard', creditCost: 3, maxInputTokens: 900, maxOutputTokens: 1600, maxHistoryTurns: 1, summaryTriggerTurns: 2, cacheable: false, semanticCache: false },
+    default: { tier: 'standard', creditCost: 1, maxInputTokens: 1500, maxOutputTokens: 800, maxHistoryTurns: 4, summaryTriggerTurns: 6, cacheable: true, semanticCache: false },
+  };
+
+  const freeDailyReq = Number(process.env.AI_FREE_DAILY_REQUESTS || 40);
+  const freeMonthlyReq = Number(process.env.AI_FREE_MONTHLY_REQUESTS || 600);
+  const freeDailyUsd = Number(process.env.AI_FREE_DAILY_USD_CAP || 0.25);
+  const freeMonthlyUsd = Number(process.env.AI_FREE_MONTHLY_USD_CAP || 3.0);
+
+  const proDailyReq = Number(process.env.AI_PRO_DAILY_REQUESTS || 200);
+  const proMonthlyReq = Number(process.env.AI_PRO_MONTHLY_REQUESTS || 3500);
+  const proDailyUsd = Number(process.env.AI_PRO_DAILY_USD_CAP || 2.0);
+  const proMonthlyUsd = Number(process.env.AI_PRO_MONTHLY_USD_CAP || 25.0);
+
+  const superDailyReq = Number(process.env.AI_SUPER_DAILY_REQUESTS || 800);
+  const superMonthlyReq = Number(process.env.AI_SUPER_MONTHLY_REQUESTS || 15000);
+  const superDailyUsd = Number(process.env.AI_SUPER_DAILY_USD_CAP || 8.0);
+  const superMonthlyUsd = Number(process.env.AI_SUPER_MONTHLY_USD_CAP || 100.0);
+
+  const dailySpendLimitUsd = Number(process.env.AI_GLOBAL_DAILY_SPEND_LIMIT_USD || 25.0);
+  const monthlySpendLimitUsd = Number(process.env.AI_GLOBAL_MONTHLY_SPEND_LIMIT_USD || 400.0);
+
+  const creditsPerDayByTier = {
+    free: 25,
+    pro: 250,
+    super: 1500,
+    admin: 5000,
+  };
+
+  const featureCreditCosts: Record<string, number> = {
+    socratic_hint: 1,
+    copilot_hint: 1,
+    ai_chat: 1,
+    ai_doubt_solver: 1,
+    ai_teacher: 2,
+    ai_notes_maker: 2,
+    ai_quiz_generate: 3,
+    ai_quiz_generator: 3,
+    ai_revision_assistant: 2,
+    ai_test_evaluator: 2,
+    copilot_chat: 2,
+    creator_generate: 3,
+    planner_ai: 3,
+    planner_topics: 1,
+    ami_chat: 2,
+    ami_research: 4,
+    ami_vision: 3,
+    ami_simulate: 3,
+    ami_workflow: 2,
+    ami_brief: 1,
+    ami_memory_summary: 1,
+    ami_transcribe: 2,
+    ami_live: 3,
+    achievers_ai: 2,
+    achievers_mentor: 1,
+    achievers_quiz: 2,
+    achievers_weekly_exam: 5,
+    achievers_code: 2,
+    achievers_vision: 3,
+    achievers_workout: 1,
+    achievers_goals: 1,
+    achievers_flashcards: 2,
+    question_bank_batch: 3,
+    other: 1,
+  };
+
+  const ttlSeconds = 60 * 60 * 24;
+  const semanticThreshold = 0.78;
+  const dailyWarn = Number(process.env.AI_DAILY_WARN_USD || 5.0);
+  const dailyCrit = Number(process.env.AI_DAILY_CRITICAL_USD || 15.0);
+  const monthlyWarn = Number(process.env.AI_MONTHLY_WARN_USD || 75.0);
+  const monthlyCrit = Number(process.env.AI_MONTHLY_CRITICAL_USD || 200.0);
 
   return {
     models: {
@@ -44,57 +154,54 @@ export function buildDefaultAiCostConfig(): AiCostConfig {
       transcribe: [transcribe, standard, lite],
     },
     pricingPer1MTokens,
-    featureBudgets: {
-      ai_teacher: { maxInputTokens: 900, maxOutputTokens: 700, maxHistoryTurns: 4, summaryTriggerTurns: 6 },
-      ai_doubt_solver: { maxInputTokens: 1200, maxOutputTokens: 600, maxHistoryTurns: 6, summaryTriggerTurns: 8 },
-      ai_quiz_generator: { maxInputTokens: 800, maxOutputTokens: 1200, maxHistoryTurns: 2, summaryTriggerTurns: 4 },
-      ai_notes_maker: { maxInputTokens: 2800, maxOutputTokens: 900, maxHistoryTurns: 2, summaryTriggerTurns: 4 },
-      ai_revision_assistant: { maxInputTokens: 1400, maxOutputTokens: 900, maxHistoryTurns: 2, summaryTriggerTurns: 4 },
-      ai_test_evaluator: { maxInputTokens: 2200, maxOutputTokens: 800, maxHistoryTurns: 2, summaryTriggerTurns: 4 },
-      copilot_chat: { maxInputTokens: 2400, maxOutputTokens: 950, maxHistoryTurns: 6, summaryTriggerTurns: 8 },
-      copilot_hint: { maxInputTokens: 900, maxOutputTokens: 320, maxHistoryTurns: 4, summaryTriggerTurns: 6 },
-      creator_generate: { maxInputTokens: 3200, maxOutputTokens: 1100, maxHistoryTurns: 2, summaryTriggerTurns: 4 },
-      planner_ai: { maxInputTokens: 2200, maxOutputTokens: 2000, maxHistoryTurns: 2, summaryTriggerTurns: 4 },
-      planner_topics: { maxInputTokens: 900, maxOutputTokens: 1200, maxHistoryTurns: 2, summaryTriggerTurns: 4 },
-      socratic_hint: { maxInputTokens: 650, maxOutputTokens: 220, maxHistoryTurns: 2, summaryTriggerTurns: 4 },
-      ami_chat: { maxInputTokens: 2600, maxOutputTokens: 1000, maxHistoryTurns: 6, summaryTriggerTurns: 8 },
-      ami_research: { maxInputTokens: 2400, maxOutputTokens: 1800, maxHistoryTurns: 4, summaryTriggerTurns: 6 },
-      ami_vision: { maxInputTokens: 2400, maxOutputTokens: 1200, maxHistoryTurns: 2, summaryTriggerTurns: 4 },
-      ami_simulate: { maxInputTokens: 1800, maxOutputTokens: 1200, maxHistoryTurns: 2, summaryTriggerTurns: 4 },
-      ami_workflow: { maxInputTokens: 1600, maxOutputTokens: 1100, maxHistoryTurns: 2, summaryTriggerTurns: 4 },
-      ami_brief: { maxInputTokens: 1200, maxOutputTokens: 700, maxHistoryTurns: 2, summaryTriggerTurns: 4 },
-      ami_memory_summary: { maxInputTokens: 1400, maxOutputTokens: 450, maxHistoryTurns: 2, summaryTriggerTurns: 4 },
-      ami_transcribe: { maxInputTokens: 1000, maxOutputTokens: 600, maxHistoryTurns: 2, summaryTriggerTurns: 4 },
-      ami_live: { maxInputTokens: 1200, maxOutputTokens: 600, maxHistoryTurns: 6, summaryTriggerTurns: 8 },
-      achievers_mentor: { maxInputTokens: 1000, maxOutputTokens: 350, maxHistoryTurns: 6, summaryTriggerTurns: 8 },
-      achievers_quiz: { maxInputTokens: 900, maxOutputTokens: 900, maxHistoryTurns: 2, summaryTriggerTurns: 4 },
-      achievers_weekly_exam: { maxInputTokens: 1000, maxOutputTokens: 3200, maxHistoryTurns: 2, summaryTriggerTurns: 4 },
-      achievers_code: { maxInputTokens: 1500, maxOutputTokens: 900, maxHistoryTurns: 2, summaryTriggerTurns: 4 },
-      achievers_vision: { maxInputTokens: 1800, maxOutputTokens: 900, maxHistoryTurns: 2, summaryTriggerTurns: 4 },
-      achievers_workout: { maxInputTokens: 800, maxOutputTokens: 800, maxHistoryTurns: 2, summaryTriggerTurns: 4 },
-      achievers_goals: { maxInputTokens: 600, maxOutputTokens: 450, maxHistoryTurns: 2, summaryTriggerTurns: 4 },
-      achievers_flashcards: { maxInputTokens: 700, maxOutputTokens: 600, maxHistoryTurns: 2, summaryTriggerTurns: 4 },
-      question_bank_batch: { maxInputTokens: 900, maxOutputTokens: 1600, maxHistoryTurns: 1, summaryTriggerTurns: 2 },
-      default: { maxInputTokens: 1500, maxOutputTokens: 800, maxHistoryTurns: 4, summaryTriggerTurns: 6 },
+    features,
+    featureBudgets: features,
+    limits: {
+      dailySpendLimitUsd,
+      monthlySpendLimitUsd,
+      dailyRequestLimitByTier: {
+        free: freeDailyReq,
+        pro: proDailyReq,
+        super: superDailyReq,
+        admin: 2500,
+      },
+      monthlyRequestLimitByTier: {
+        free: freeMonthlyReq,
+        pro: proMonthlyReq,
+        super: superMonthlyReq,
+        admin: 50000,
+      },
+      dailyUsdCapByTier: {
+        free: freeDailyUsd,
+        pro: proDailyUsd,
+        super: superDailyUsd,
+        admin: 50.0,
+      },
+      monthlyUsdCapByTier: {
+        free: freeMonthlyUsd,
+        pro: proMonthlyUsd,
+        super: superMonthlyUsd,
+        admin: 500.0,
+      },
     },
     tierLimits: {
       free: {
-        dailyRequests: Number(process.env.AI_FREE_DAILY_REQUESTS || 40),
-        monthlyRequests: Number(process.env.AI_FREE_MONTHLY_REQUESTS || 600),
-        dailyUsdCap: Number(process.env.AI_FREE_DAILY_USD_CAP || 0.25),
-        monthlyUsdCap: Number(process.env.AI_FREE_MONTHLY_USD_CAP || 3.0),
+        dailyRequests: freeDailyReq,
+        monthlyRequests: freeMonthlyReq,
+        dailyUsdCap: freeDailyUsd,
+        monthlyUsdCap: freeMonthlyUsd,
       },
       pro: {
-        dailyRequests: Number(process.env.AI_PRO_DAILY_REQUESTS || 200),
-        monthlyRequests: Number(process.env.AI_PRO_MONTHLY_REQUESTS || 3500),
-        dailyUsdCap: Number(process.env.AI_PRO_DAILY_USD_CAP || 2.0),
-        monthlyUsdCap: Number(process.env.AI_PRO_MONTHLY_USD_CAP || 25.0),
+        dailyRequests: proDailyReq,
+        monthlyRequests: proMonthlyReq,
+        dailyUsdCap: proDailyUsd,
+        monthlyUsdCap: proMonthlyUsd,
       },
       super: {
-        dailyRequests: Number(process.env.AI_SUPER_DAILY_REQUESTS || 800),
-        monthlyRequests: Number(process.env.AI_SUPER_MONTHLY_REQUESTS || 15000),
-        dailyUsdCap: Number(process.env.AI_SUPER_DAILY_USD_CAP || 8.0),
-        monthlyUsdCap: Number(process.env.AI_SUPER_MONTHLY_USD_CAP || 100.0),
+        dailyRequests: superDailyReq,
+        monthlyRequests: superMonthlyReq,
+        dailyUsdCap: superDailyUsd,
+        monthlyUsdCap: superMonthlyUsd,
       },
       admin: {
         dailyRequests: 2500,
@@ -103,50 +210,19 @@ export function buildDefaultAiCostConfig(): AiCostConfig {
         monthlyUsdCap: 500.0,
       },
     },
-    creditsPerDayByTier: {
-      free: 25,
-      pro: 250,
-      super: 1500,
-      admin: 5000,
+    credits: {
+      initialGrantByTier: { ...creditsPerDayByTier },
+      dailyGrantByTier: { ...creditsPerDayByTier },
     },
-    featureCreditCosts: {
-      socratic_hint: 1,
-      copilot_hint: 1,
-      ai_doubt_solver: 1,
-      ai_teacher: 2,
-      ai_notes_maker: 2,
-      ai_quiz_generator: 3,
-      ai_revision_assistant: 2,
-      ai_test_evaluator: 2,
-      copilot_chat: 2,
-      creator_generate: 3,
-      planner_ai: 3,
-      planner_topics: 1,
-      ami_chat: 2,
-      ami_research: 4,
-      ami_vision: 3,
-      ami_simulate: 3,
-      ami_workflow: 2,
-      ami_brief: 1,
-      ami_memory_summary: 1,
-      ami_transcribe: 2,
-      ami_live: 3,
-      achievers_mentor: 1,
-      achievers_quiz: 2,
-      achievers_weekly_exam: 5,
-      achievers_code: 2,
-      achievers_vision: 3,
-      achievers_workout: 1,
-      achievers_goals: 1,
-      achievers_flashcards: 2,
-      question_bank_batch: 3,
-      other: 1,
-    },
+    creditsPerDayByTier,
+    featureCreditCosts,
     cache: {
       enabled: true,
       semanticEnabled: true,
-      semanticSimilarityThreshold: 0.78,
-      ttlSeconds: 60 * 60 * 24, // 24 hours
+      semanticThreshold,
+      semanticSimilarityThreshold: semanticThreshold,
+      ttlMs: ttlSeconds * 1000,
+      ttlSeconds,
       maxEntries: 600,
     },
     questionBank: {
@@ -154,76 +230,283 @@ export function buildDefaultAiCostConfig(): AiCostConfig {
       batchGenerationSize: 6,
     },
     alerts: {
-      dailySpendWarnUsd: Number(process.env.AI_DAILY_WARN_USD || 5.0),
-      dailySpendCriticalUsd: Number(process.env.AI_DAILY_CRITICAL_USD || 15.0),
-      monthlySpendWarnUsd: Number(process.env.AI_MONTHLY_WARN_USD || 75.0),
-      monthlySpendCriticalUsd: Number(process.env.AI_MONTHLY_CRITICAL_USD || 200.0),
+      dailySpendAlertUsd: dailyCrit,
+      monthlySpendAlertUsd: monthlyCrit,
+      dailySpendWarnUsd: dailyWarn,
+      dailySpendCriticalUsd: dailyCrit,
+      monthlySpendWarnUsd: monthlyWarn,
+      monthlySpendCriticalUsd: monthlyCrit,
     },
     updatedAt: new Date().toISOString(),
   };
 }
 
-export function getAiCostConfig(): AiCostConfig {
+function syncDerivedConfigFields(cfg: AiCostConfigState): AiCostConfigState {
+  // Sync featureBudgets <-> features
+  const mergedFeatures = { ...cfg.features, ...cfg.featureBudgets };
+  cfg.features = mergedFeatures;
+  cfg.featureBudgets = mergedFeatures;
+
+  // Sync featureCreditCosts from features where defined
+  for (const [k, v] of Object.entries(mergedFeatures)) {
+    if (typeof v?.creditCost === 'number') {
+      cfg.featureCreditCosts[k] = v.creditCost;
+    }
+  }
+
+  // Sync limits <-> tierLimits
+  for (const tier of ['free', 'pro', 'super', 'admin'] as const) {
+    cfg.tierLimits[tier] = {
+      dailyRequests: cfg.limits.dailyRequestLimitByTier[tier],
+      monthlyRequests: cfg.limits.monthlyRequestLimitByTier[tier],
+      dailyUsdCap: cfg.limits.dailyUsdCapByTier[tier],
+      monthlyUsdCap: cfg.limits.monthlyUsdCapByTier[tier],
+    };
+  }
+
+  // Sync credits <-> creditsPerDayByTier
+  cfg.creditsPerDayByTier = { ...cfg.credits.dailyGrantByTier };
+
+  // Sync cache threshold/ttl aliases
+  cfg.cache.semanticSimilarityThreshold = cfg.cache.semanticThreshold;
+  cfg.cache.ttlMs = cfg.cache.ttlSeconds * 1000;
+
+  // Sync alerts
+  cfg.alerts.dailySpendCriticalUsd = cfg.alerts.dailySpendAlertUsd;
+  cfg.alerts.monthlySpendCriticalUsd = cfg.alerts.monthlySpendAlertUsd;
+
+  return cfg;
+}
+
+export function getAiCostConfig(): AiCostConfigState {
   const stored = Database.getStoredAiCostConfig();
   const defaults = buildDefaultAiCostConfig();
   if (!stored) return defaults;
 
-  return {
+  const merged: AiCostConfigState = {
     ...defaults,
     ...stored,
     models: { ...defaults.models, ...(stored.models || {}) },
     fallbackCascades: { ...defaults.fallbackCascades, ...(stored.fallbackCascades || {}) },
     pricingPer1MTokens: { ...defaults.pricingPer1MTokens, ...(stored.pricingPer1MTokens || {}) },
-    featureBudgets: { ...defaults.featureBudgets, ...(stored.featureBudgets || {}) },
+    features: { ...defaults.features, ...(stored.features || stored.featureBudgets || {}) },
+    featureBudgets: { ...defaults.featureBudgets, ...(stored.featureBudgets || stored.features || {}) },
+    limits: {
+      dailySpendLimitUsd: stored.limits?.dailySpendLimitUsd ?? defaults.limits.dailySpendLimitUsd,
+      monthlySpendLimitUsd: stored.limits?.monthlySpendLimitUsd ?? defaults.limits.monthlySpendLimitUsd,
+      dailyRequestLimitByTier: {
+        ...defaults.limits.dailyRequestLimitByTier,
+        ...(stored.limits?.dailyRequestLimitByTier || {}),
+      },
+      monthlyRequestLimitByTier: {
+        ...defaults.limits.monthlyRequestLimitByTier,
+        ...(stored.limits?.monthlyRequestLimitByTier || {}),
+      },
+      dailyUsdCapByTier: {
+        ...defaults.limits.dailyUsdCapByTier,
+        ...(stored.limits?.dailyUsdCapByTier || {}),
+      },
+      monthlyUsdCapByTier: {
+        ...defaults.limits.monthlyUsdCapByTier,
+        ...(stored.limits?.monthlyUsdCapByTier || {}),
+      },
+    },
     tierLimits: {
       free: { ...defaults.tierLimits.free, ...(stored.tierLimits?.free || {}) },
       pro: { ...defaults.tierLimits.pro, ...(stored.tierLimits?.pro || {}) },
       super: { ...defaults.tierLimits.super, ...(stored.tierLimits?.super || {}) },
       admin: { ...defaults.tierLimits.admin, ...(stored.tierLimits?.admin || {}) },
     },
+    credits: {
+      initialGrantByTier: { ...defaults.credits.initialGrantByTier, ...(stored.credits?.initialGrantByTier || {}) },
+      dailyGrantByTier: { ...defaults.credits.dailyGrantByTier, ...(stored.credits?.dailyGrantByTier || stored.creditsPerDayByTier || {}) },
+    },
     creditsPerDayByTier: { ...defaults.creditsPerDayByTier, ...(stored.creditsPerDayByTier || {}) },
     featureCreditCosts: { ...defaults.featureCreditCosts, ...(stored.featureCreditCosts || {}) },
-    cache: { ...defaults.cache, ...(stored.cache || {}) },
+    cache: {
+      ...defaults.cache,
+      ...(stored.cache || {}),
+      semanticThreshold:
+        stored.cache?.semanticThreshold ??
+        stored.cache?.semanticSimilarityThreshold ??
+        defaults.cache.semanticThreshold,
+      semanticSimilarityThreshold:
+        stored.cache?.semanticSimilarityThreshold ??
+        stored.cache?.semanticThreshold ??
+        defaults.cache.semanticSimilarityThreshold,
+    },
     questionBank: { ...defaults.questionBank, ...(stored.questionBank || {}) },
-    alerts: { ...defaults.alerts, ...(stored.alerts || {}) },
+    alerts: {
+      ...defaults.alerts,
+      ...(stored.alerts || {}),
+      dailySpendAlertUsd:
+        stored.alerts?.dailySpendAlertUsd ??
+        stored.alerts?.dailySpendCriticalUsd ??
+        defaults.alerts.dailySpendAlertUsd,
+      monthlySpendAlertUsd:
+        stored.alerts?.monthlySpendAlertUsd ??
+        stored.alerts?.monthlySpendCriticalUsd ??
+        defaults.alerts.monthlySpendAlertUsd,
+    },
   };
+
+  return syncDerivedConfigFields(merged);
 }
 
-export function updateAiCostConfig(partial: Partial<AiCostConfig>): AiCostConfig {
+export function updateAiCostConfig(partial: Partial<AiCostConfigState>): AiCostConfigState {
   const current = getAiCostConfig();
-  const next: AiCostConfig = {
+
+  const mergedDailyRequests = {
+    ...current.limits.dailyRequestLimitByTier,
+    ...(partial.limits?.dailyRequestLimitByTier || {}),
+  };
+  const mergedMonthlyRequests = {
+    ...current.limits.monthlyRequestLimitByTier,
+    ...(partial.limits?.monthlyRequestLimitByTier || {}),
+  };
+  const mergedDailyUsdCap = {
+    ...current.limits.dailyUsdCapByTier,
+    ...(partial.limits?.dailyUsdCapByTier || {}),
+  };
+  const mergedMonthlyUsdCap = {
+    ...current.limits.monthlyUsdCapByTier,
+    ...(partial.limits?.monthlyUsdCapByTier || {}),
+  };
+
+  if (partial.tierLimits) {
+    for (const tier of ['free', 'pro', 'super', 'admin'] as const) {
+      if (partial.tierLimits[tier]) {
+        if (typeof partial.tierLimits[tier].dailyRequests === 'number') {
+          mergedDailyRequests[tier] = partial.tierLimits[tier].dailyRequests;
+        }
+        if (typeof partial.tierLimits[tier].monthlyRequests === 'number') {
+          mergedMonthlyRequests[tier] = partial.tierLimits[tier].monthlyRequests;
+        }
+        if (typeof partial.tierLimits[tier].dailyUsdCap === 'number') {
+          mergedDailyUsdCap[tier] = partial.tierLimits[tier].dailyUsdCap;
+        }
+        if (typeof partial.tierLimits[tier].monthlyUsdCap === 'number') {
+          mergedMonthlyUsdCap[tier] = partial.tierLimits[tier].monthlyUsdCap;
+        }
+      }
+    }
+  }
+
+  const nextSemanticThreshold =
+    partial.cache?.semanticThreshold ??
+    partial.cache?.semanticSimilarityThreshold ??
+    current.cache.semanticThreshold;
+
+  const clampedSemantic =
+    nextSemanticThreshold >= 0.5 && nextSemanticThreshold <= 0.99
+      ? nextSemanticThreshold
+      : current.cache.semanticThreshold;
+
+  const nextTtlSeconds =
+    typeof partial.cache?.ttlSeconds === 'number'
+      ? Math.max(60, partial.cache.ttlSeconds)
+      : typeof partial.cache?.ttlMs === 'number'
+      ? Math.max(60, Math.round(partial.cache.ttlMs / 1000))
+      : current.cache.ttlSeconds;
+
+  const nextDailyAlert =
+    partial.alerts?.dailySpendAlertUsd ??
+    partial.alerts?.dailySpendCriticalUsd ??
+    current.alerts.dailySpendAlertUsd;
+
+  const nextMonthlyAlert =
+    partial.alerts?.monthlySpendAlertUsd ??
+    partial.alerts?.monthlySpendCriticalUsd ??
+    current.alerts.monthlySpendAlertUsd;
+
+  const nextFeatures = {
+    ...current.features,
+    ...(partial.features || {}),
+    ...(partial.featureBudgets || {}),
+  };
+
+  const next: AiCostConfigState = {
     ...current,
     models: { ...current.models, ...(partial.models || {}) },
     fallbackCascades: { ...current.fallbackCascades, ...(partial.fallbackCascades || {}) },
     pricingPer1MTokens: { ...current.pricingPer1MTokens, ...(partial.pricingPer1MTokens || {}) },
-    featureBudgets: { ...current.featureBudgets, ...(partial.featureBudgets || {}) },
+    features: nextFeatures,
+    featureBudgets: nextFeatures,
+    limits: {
+      dailySpendLimitUsd: partial.limits?.dailySpendLimitUsd ?? current.limits.dailySpendLimitUsd,
+      monthlySpendLimitUsd: partial.limits?.monthlySpendLimitUsd ?? current.limits.monthlySpendLimitUsd,
+      dailyRequestLimitByTier: mergedDailyRequests,
+      monthlyRequestLimitByTier: mergedMonthlyRequests,
+      dailyUsdCapByTier: mergedDailyUsdCap,
+      monthlyUsdCapByTier: mergedMonthlyUsdCap,
+    },
     tierLimits: {
       free: { ...current.tierLimits.free, ...(partial.tierLimits?.free || {}) },
       pro: { ...current.tierLimits.pro, ...(partial.tierLimits?.pro || {}) },
       super: { ...current.tierLimits.super, ...(partial.tierLimits?.super || {}) },
       admin: { ...current.tierLimits.admin, ...(partial.tierLimits?.admin || {}) },
     },
-    creditsPerDayByTier: { ...current.creditsPerDayByTier, ...(partial.creditsPerDayByTier || {}) },
+    credits: {
+      initialGrantByTier: {
+        ...current.credits.initialGrantByTier,
+        ...(partial.credits?.initialGrantByTier || {}),
+      },
+      dailyGrantByTier: {
+        ...current.credits.dailyGrantByTier,
+        ...(partial.credits?.dailyGrantByTier || {}),
+        ...(partial.creditsPerDayByTier || {}),
+      },
+    },
+    creditsPerDayByTier: {
+      ...current.creditsPerDayByTier,
+      ...(partial.creditsPerDayByTier || {}),
+      ...(partial.credits?.dailyGrantByTier || {}),
+    },
     featureCreditCosts: { ...current.featureCreditCosts, ...(partial.featureCreditCosts || {}) },
-    cache: { ...current.cache, ...(partial.cache || {}) },
+    cache: {
+      ...current.cache,
+      ...(partial.cache || {}),
+      semanticThreshold: clampedSemantic,
+      semanticSimilarityThreshold: clampedSemantic,
+      ttlSeconds: nextTtlSeconds,
+      ttlMs: nextTtlSeconds * 1000,
+    },
     questionBank: { ...current.questionBank, ...(partial.questionBank || {}) },
-    alerts: { ...current.alerts, ...(partial.alerts || {}) },
+    alerts: {
+      ...current.alerts,
+      ...(partial.alerts || {}),
+      dailySpendAlertUsd: nextDailyAlert,
+      dailySpendCriticalUsd: nextDailyAlert,
+      monthlySpendAlertUsd: nextMonthlyAlert,
+      monthlySpendCriticalUsd: nextMonthlyAlert,
+    },
     updatedAt: new Date().toISOString(),
   };
 
-  if (next.cache.semanticSimilarityThreshold < 0.5 || next.cache.semanticSimilarityThreshold > 0.99) {
-    next.cache.semanticSimilarityThreshold = current.cache.semanticSimilarityThreshold;
-  }
   if (next.questionBank.batchGenerationSize < 2 || next.questionBank.batchGenerationSize > 12) {
-    next.questionBank.batchGenerationSize = Math.max(2, Math.min(12, Math.round(next.questionBank.batchGenerationSize || 6)));
+    next.questionBank.batchGenerationSize = Math.max(
+      2,
+      Math.min(12, Math.round(next.questionBank.batchGenerationSize || 6))
+    );
   }
 
-  return Database.saveStoredAiCostConfig(next);
+  // Keep fallback cascades using latest configured primary models cleanly if models changed
+  if (partial.models) {
+    next.fallbackCascades = {
+      lite: [next.models.lite, next.models.standard, 'gemini-flash-latest'],
+      standard: [next.models.standard, next.models.lite, 'gemini-flash-latest'],
+      advanced: [next.models.advanced, next.models.standard, next.models.lite],
+      vision: [next.models.vision, next.models.standard, next.models.lite],
+      transcribe: [next.models.transcribe, next.models.standard, next.models.lite],
+    };
+  }
+
+  return Database.saveStoredAiCostConfig(syncDerivedConfigFields(next));
 }
 
 export function getFeatureTokenBudget(feature: string): AiTokenBudget {
   const cfg = getAiCostConfig();
-  return cfg.featureBudgets[feature] || cfg.featureBudgets.default;
+  return cfg.features[feature] || cfg.featureBudgets[feature] || cfg.features.default;
 }
 
 export function calculateTokenCostUsd(

@@ -1,7 +1,7 @@
 import { GoogleGenAI } from '@google/genai';
-import type { AiCachedResponseContextMeta, AiFeatureName, AiModelTier } from '../../src/types/aiCost';
+import type { AiCachedResponseContextMeta, AiFeatureKey, AiModelTier } from '../../src/types/aiCost';
 import { getAiCostConfig, getFeatureTokenBudget } from './aiCostConfig';
-import { AiCostControlService } from './aiCostControlService';
+import { AiCostControlService, type CreditReservation } from './aiCostControlService';
 import { AiResponseCache } from './aiResponseCache';
 import {
   compactConversationHistory,
@@ -13,28 +13,35 @@ import {
 } from './aiTokenOptimizer';
 import { ModelRouter } from './modelRouter';
 
-export class AiGatewayError extends Error {
+export class AiUnavailableError extends Error {
   statusCode: number;
   code: string;
   details?: Record<string, any>;
 
   constructor(
-    code: string,
-    statusCode: number,
     message: string,
+    code = 'AI_UNAVAILABLE',
+    statusCode = 503,
     details?: Record<string, any>
   ) {
     super(message);
-    this.name = 'AiGatewayError';
+    this.name = 'AiUnavailableError';
     this.code = code;
     this.statusCode = statusCode;
     this.details = details;
   }
 }
 
-export interface AiGatewayExecuteParams {
+export class AiGatewayError extends AiUnavailableError {
+  constructor(code: string, statusCode: number, message: string, details?: Record<string, any>) {
+    super(message, code, statusCode, details);
+    this.name = 'AiGatewayError';
+  }
+}
+
+export interface AiGatewayGenerateParams {
   userId: string;
-  feature: AiFeatureName;
+  feature: AiFeatureKey;
   prompt: string;
   systemInstruction?: string;
   history?: ChatTurn[];
@@ -45,27 +52,36 @@ export interface AiGatewayExecuteParams {
   maxOutputTokens?: number;
   imagePart?: { mimeType: string; data: string };
   audioPart?: { mimeType: string; data: string };
+  extraParts?: Array<Record<string, any>>;
   inlineParts?: Array<Record<string, any>>;
   tools?: any[];
   thinkingLevel?: any;
   responseMimeType?: string;
   responseSchema?: any;
+  cacheScope?: Partial<AiCachedResponseContextMeta>;
   cacheContextMeta?: Partial<AiCachedResponseContextMeta>;
   cachePrompt?: string;
-  userScope?: string; // 'public' for general curriculum explanations, or userId for private/user-specific prompts
+  semanticQueryText?: string;
+  userScope?: string;
   allowCache?: boolean;
+  bypassCache?: boolean;
   allowSemanticCache?: boolean;
+  isFaq?: boolean;
   skipCredits?: boolean;
+  bypassCredits?: boolean;
   idempotencyKey?: string;
   timeoutMs?: number;
   fallbackModels?: string[];
 }
 
-export interface AiGatewayExecuteResult {
+export interface AiGatewayGenerateResult {
   text: string;
   modelUsed: string;
   tier: AiModelTier;
+  citations: Array<{ title: string; url: string }>;
+  cacheHit: boolean;
   cached: boolean;
+  cacheLayer: 'exact' | 'semantic' | 'faq' | 'none';
   cacheMatchType: 'exact' | 'semantic' | 'faq' | 'none';
   inputTokens: number;
   outputTokens: number;
@@ -108,56 +124,95 @@ function withTimeout<T>(promise: Promise<T>, timeoutMs: number, message: string)
   });
 }
 
+function extractGroundingCitations(response: any): Array<{ title: string; url: string }> {
+  const chunks = response?.candidates?.[0]?.groundingMetadata?.groundingChunks;
+  if (!Array.isArray(chunks)) return [];
+  const out: Array<{ title: string; url: string }> = [];
+  const seen = new Set<string>();
+  for (const ch of chunks) {
+    const uri = ch?.web?.uri;
+    if (typeof uri === 'string' && uri.startsWith('http') && !seen.has(uri)) {
+      seen.add(uri);
+      out.push({ title: String(ch.web.title || uri), url: uri });
+    }
+  }
+  return out;
+}
+
+function inferFeatureTier(feature: AiFeatureKey, explicit?: AiGatewayGenerateParams['complexity']): 'lite' | 'standard' | 'advanced' | 'vision' | 'transcribe' {
+  if (explicit) return explicit;
+  const cfg = getAiCostConfig();
+  const tier = cfg.features[feature]?.tier;
+  if (tier === 'lite' || tier === 'standard' || tier === 'advanced' || tier === 'vision' || tier === 'transcribe') {
+    return tier;
+  }
+  return 'standard';
+}
+
 export class AiGateway {
   static readonly DEFAULT_TIMEOUT_MS = 22_000;
 
-  static async execute(params: AiGatewayExecuteParams): Promise<AiGatewayExecuteResult> {
+  static async generateText(params: AiGatewayGenerateParams): Promise<AiGatewayGenerateResult> {
     const startedAt = Date.now();
     const budget = getFeatureTokenBudget(params.feature);
-    const cacheAllowed = params.allowCache !== false && !params.imagePart && !params.audioPart && !params.inlineParts?.length;
+    const mergedParts = params.extraParts || params.inlineParts;
+    const cacheAllowed =
+      params.allowCache !== false &&
+      params.bypassCache !== true &&
+      !params.imagePart &&
+      !params.audioPart &&
+      !(mergedParts && mergedParts.length > 0);
+
+    const rawScope = params.cacheScope || params.cacheContextMeta || {};
     const contextMeta: AiCachedResponseContextMeta = {
       feature: params.feature,
-      ...(params.cacheContextMeta || {}),
+      ...rawScope,
+      ...(rawScope.isPrivate ? { userId: rawScope.userId || params.userId } : {}),
     };
-    const userScope = params.userScope || params.userId;
+    const userScope = params.userScope || (contextMeta.isPrivate ? params.userId : 'public');
     const effectiveCachePrompt = (params.cachePrompt ?? params.prompt).trim();
 
-    // Priority 1: Multi-layer exact / semantic / FAQ response cache (0 tokens, 0 credits)
+    // Priority 1: Persistent multi-layer exact / semantic / FAQ response cache (0 tokens, 0 credits)
     if (cacheAllowed && effectiveCachePrompt) {
-      const hit = await AiResponseCache.lookup({
-        feature: params.feature,
+      const lookup = await AiResponseCache.lookup({
         prompt: effectiveCachePrompt,
-        contextMeta,
+        scope: contextMeta,
         userScope,
+        semanticQueryText: params.semanticQueryText || effectiveCachePrompt,
         allowSemantic: params.allowSemanticCache !== false,
       });
 
-      if (hit) {
-        const acct = await AiCostControlService.getOrInitializeCreditAccount(params.userId);
-        const tier = params.complexity || 'standard';
-        AiCostControlService.recordUsage({
+      if (lookup.hit && lookup.entry) {
+        const tier = inferFeatureTier(params.feature, params.complexity);
+        const savedIn = lookup.entry.inputTokens || estimateTokens(effectiveCachePrompt);
+        const savedOut = lookup.entry.outputTokens || estimateTokens(lookup.entry.responseText);
+        const outcome = await AiCostControlService.recordUsageOutcome({
           userId: params.userId,
           feature: params.feature,
-          model: hit.entry.modelUsed,
+          model: lookup.entry.modelUsed,
           tier,
-          inputTokens: 0,
-          outputTokens: 0,
-          cached: true,
-          cacheMatchType: hit.matchType,
-          creditsCharged: 0,
+          inputTokens: savedIn,
+          outputTokens: savedOut,
+          tokensSaved: savedIn + savedOut,
+          cacheHit: true,
+          cacheLayer: lookup.layer,
           latencyMs: Date.now() - startedAt,
+          success: true,
         });
 
         return {
-          text: hit.entry.responseText,
-          modelUsed: hit.entry.modelUsed,
+          text: lookup.entry.responseText,
+          modelUsed: lookup.entry.modelUsed,
           tier,
+          citations: [],
+          cacheHit: true,
           cached: true,
-          cacheMatchType: hit.matchType,
+          cacheLayer: lookup.layer,
+          cacheMatchType: lookup.matchType,
           inputTokens: 0,
           outputTokens: 0,
           creditsCharged: 0,
-          creditsRemaining: acct.balance,
+          creditsRemaining: outcome.creditsRemaining,
           latencyMs: Date.now() - startedAt,
         };
       }
@@ -166,36 +221,21 @@ export class AiGateway {
     // Check API key availability BEFORE deducting user credits
     const ai = getServerGeminiClient();
     if (!ai) {
-      throw new AiGatewayError(
+      throw new AiUnavailableError(
+        'GEMINI_API_KEY is not configured on the server. Add a Gemini API key to enable live AI generation.',
         'API_KEY_MISSING',
-        503,
-        'GEMINI_API_KEY is not configured on the server. Add a Gemini API key to enable live AI generation.'
+        503
       );
     }
 
     // Priority 2: Server-authoritative usage caps (429) & credit balance reservation (402)
-    const reservation = await AiCostControlService.authorizeAndReserveCredits({
+    // Note: AiLimitError and AiCreditError propagate directly with their statusCode (429 / 402).
+    const reservation: CreditReservation = await AiCostControlService.reserveForRequest({
       userId: params.userId,
       feature: params.feature,
-      skipCredits: params.skipCredits,
+      bypassCredits: Boolean(params.bypassCredits || params.skipCredits),
       idempotencyKey: params.idempotencyKey,
     });
-
-    if (!reservation.allowed) {
-      throw new AiGatewayError(
-        reservation.code || 'AI_LIMIT_OR_CREDIT_ERROR',
-        reservation.statusCode || 429,
-        reservation.error || 'AI usage limit or insufficient credits.',
-        {
-          creditCost: reservation.creditCost,
-          creditsRemaining: reservation.creditsRemaining,
-          dailyRequestsUsed: reservation.dailyRequestsUsed,
-          dailyRequestsLimit: reservation.dailyRequestsLimit,
-          monthlyRequestsUsed: reservation.monthlyRequestsUsed,
-          monthlyRequestsLimit: reservation.monthlyRequestsLimit,
-        }
-      );
-    }
 
     try {
       // Priority 3: Token optimization (history compaction + relevant context chunking + prompt budget)
@@ -204,7 +244,8 @@ export class AiGateway {
         Math.max(120, Math.floor(budget.maxInputTokens * 0.35))
       );
 
-      let promptParts: string[] = [];
+      const promptParts: string[] = [];
+      let tokensSavedByCompaction = 0;
 
       if (params.history && params.history.length > 0) {
         const compacted = compactConversationHistory(
@@ -213,15 +254,14 @@ export class AiGateway {
           budget.summaryTriggerTurns,
           Math.floor(budget.maxInputTokens * 0.3)
         );
+        tokensSavedByCompaction += compacted.tokensSaved;
         if (compacted.summaryBlock) {
           promptParts.push(compacted.summaryBlock);
         }
         if (compacted.recentTurns.length > 0) {
           promptParts.push(
             '[RECENT TURNS]\n' +
-              compacted.recentTurns
-                .map((t) => `${t.role.toUpperCase()}: ${t.content}`)
-                .join('\n')
+              compacted.recentTurns.map((t) => `${t.role.toUpperCase()}: ${t.content}`).join('\n')
           );
         }
       }
@@ -242,16 +282,14 @@ export class AiGateway {
       const mergedPrompt = promptParts.join('\n\n');
       const systemTokenEstimate = estimateTokens(optimizedSystem || '');
       const remainingInputBudget = Math.max(250, budget.maxInputTokens - systemTokenEstimate);
-      const boundedPrompt = truncateToTokenBudget(mergedPrompt, remainingInputBudget);
+      const boundedPrompt = truncateToTokenBudget(mergedPrompt, remainingInputBudget).text;
 
       // Priority 4: Model routing + ordered fallback cascade
-      const inferredTier =
-        params.complexity ||
-        (params.imagePart
-          ? 'vision'
-          : params.audioPart
-          ? 'transcribe'
-          : 'standard');
+      const inferredTier = params.imagePart
+        ? 'vision'
+        : params.audioPart
+        ? 'transcribe'
+        : inferFeatureTier(params.feature, params.complexity);
 
       const routeDecision = ModelRouter.routeFeatureTask(
         params.feature,
@@ -268,8 +306,8 @@ export class AiGateway {
       ).filter(Boolean);
 
       let requestContents: any = boundedPrompt;
-      if (params.inlineParts && params.inlineParts.length > 0) {
-        requestContents = [...params.inlineParts, { text: boundedPrompt }];
+      if (mergedParts && mergedParts.length > 0) {
+        requestContents = [...mergedParts, { text: boundedPrompt }];
       } else if (params.imagePart) {
         requestContents = [
           { inlineData: { mimeType: params.imagePart.mimeType, data: params.imagePart.data } },
@@ -287,23 +325,26 @@ export class AiGateway {
         params.maxOutputTokens || budget.maxOutputTokens
       );
 
-      const configPayload: Record<string, any> = {
-        temperature: params.temperature ?? routeDecision.temperature,
-        maxOutputTokens,
-      };
-      if (optimizedSystem) configPayload.systemInstruction = optimizedSystem;
-      if (params.responseMimeType) configPayload.responseMimeType = params.responseMimeType;
-      if (params.responseSchema) configPayload.responseSchema = params.responseSchema;
-      if (params.tools) configPayload.tools = params.tools;
-      if (params.thinkingLevel) {
-        configPayload.thinkingConfig = { thinkingLevel: params.thinkingLevel };
-      }
-
-      let lastErr: any = null;
       const timeoutMs = params.timeoutMs || AiGateway.DEFAULT_TIMEOUT_MS;
+      let lastErr: any = null;
 
       for (const model of candidateModels) {
         try {
+          const isGemini4 = model.startsWith('gemini-4');
+          const configPayload: Record<string, any> = {
+            maxOutputTokens,
+          };
+          if (!isGemini4) {
+            configPayload.temperature = params.temperature ?? routeDecision.temperature;
+          }
+          if (optimizedSystem) configPayload.systemInstruction = optimizedSystem;
+          if (params.responseMimeType) configPayload.responseMimeType = params.responseMimeType;
+          if (params.responseSchema) configPayload.responseSchema = params.responseSchema;
+          if (params.tools) configPayload.tools = params.tools;
+          if (params.thinkingLevel) {
+            configPayload.thinkingConfig = { thinkingLevel: params.thinkingLevel };
+          }
+
           const response = await withTimeout(
             ai.models.generateContent({
               model,
@@ -315,11 +356,14 @@ export class AiGateway {
           );
 
           const rawText = String(response?.text || '').trim();
-          const hasToolCalls = Array.isArray((response as any)?.functionCalls) && (response as any).functionCalls.length > 0;
+          const hasToolCalls =
+            Array.isArray((response as any)?.functionCalls) &&
+            (response as any).functionCalls.length > 0;
           if (!rawText && !hasToolCalls) {
             throw new Error(`Model ${model} returned an empty response.`);
           }
 
+          const citations = extractGroundingCitations(response);
           const usageMeta = (response as any)?.usageMetadata;
           const inputTokens =
             Number(usageMeta?.promptTokenCount) ||
@@ -327,44 +371,50 @@ export class AiGateway {
           const outputTokens =
             Number(usageMeta?.candidatesTokenCount) || estimateTokens(rawText);
 
-          // Store response in persistent exact/semantic/FAQ cache
           if (cacheAllowed && effectiveCachePrompt && rawText && !hasToolCalls) {
             await AiResponseCache.store({
               feature: params.feature,
               prompt: effectiveCachePrompt,
-              contextMeta,
+              scope: contextMeta,
               userScope,
+              semanticQueryText: params.semanticQueryText || effectiveCachePrompt,
               responseText: rawText,
               modelUsed: model,
               inputTokens,
               outputTokens,
+              isFaq: Boolean(params.isFaq),
             });
           }
 
           const resolvedTier = inferredTier as AiModelTier;
-          AiCostControlService.recordUsage({
+          const outcome = await AiCostControlService.recordUsageOutcome({
+            reservation,
             userId: params.userId,
             feature: params.feature,
             model,
             tier: resolvedTier,
             inputTokens,
             outputTokens,
-            cached: false,
-            cacheMatchType: 'none',
-            creditsCharged: reservation.creditCost,
+            tokensSaved: tokensSavedByCompaction,
+            cacheHit: false,
+            cacheLayer: 'none',
             latencyMs: Date.now() - startedAt,
+            success: true,
           });
 
           return {
             text: rawText,
             modelUsed: model,
             tier: resolvedTier,
+            citations,
+            cacheHit: false,
             cached: false,
+            cacheLayer: 'none',
             cacheMatchType: 'none',
             inputTokens,
             outputTokens,
-            creditsCharged: reservation.creditCost,
-            creditsRemaining: reservation.creditsRemaining,
+            creditsCharged: outcome.record.creditsCharged,
+            creditsRemaining: outcome.creditsRemaining,
             latencyMs: Date.now() - startedAt,
             rawResponse: response,
           };
@@ -376,25 +426,33 @@ export class AiGateway {
 
       throw lastErr || new Error('All AI fallback models failed to generate a response.');
     } catch (err: any) {
-      // Automatically refund reserved credits if upstream AI call failed after reservation
-      if (reservation.creditCost > 0) {
-        await AiCostControlService.refundCredits(
-          params.userId,
-          reservation.creditCost,
-          `Refund: ${params.feature} failed before response`,
-          params.feature,
-          params.idempotencyKey
-        ).catch(() => {});
-      }
+      await AiCostControlService.recordUsageOutcome({
+        reservation,
+        userId: params.userId,
+        feature: params.feature,
+        model: 'unavailable',
+        tier: inferFeatureTier(params.feature, params.complexity),
+        inputTokens: 0,
+        outputTokens: 0,
+        cacheHit: false,
+        cacheLayer: 'none',
+        latencyMs: Date.now() - startedAt,
+        success: false,
+        errorCode: err?.code || 'AI_UPSTREAM_FAILED',
+      }).catch(() => {});
 
-      if (err instanceof AiGatewayError) {
+      if (err instanceof AiUnavailableError) {
         throw err;
       }
-      throw new AiGatewayError(
-        'AI_UPSTREAM_FAILED',
-        503,
-        err?.message || 'AI model service is temporarily unavailable.'
+      throw new AiUnavailableError(
+        err?.message || 'AI model service is temporarily unavailable.',
+        err?.code || 'AI_UPSTREAM_FAILED',
+        503
       );
     }
+  }
+
+  static execute(params: AiGatewayGenerateParams) {
+    return this.generateText(params);
   }
 }

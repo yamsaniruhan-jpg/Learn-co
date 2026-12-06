@@ -2,19 +2,23 @@ import crypto from 'node:crypto';
 import { Database } from '../db';
 import { getAiCostConfig } from './aiCostConfig';
 import { RedisCacheAdapter } from './redisCacheAdapter';
-import type { AiCachedResponseContextMeta, AiCachedResponseEntry } from '../../src/types/aiCost';
+import type { AiCachedResponseContextMeta, AiPersistentCacheEntry } from '../../src/types/aiCost';
 
 export interface CacheLookupParams {
-  feature: string;
   prompt: string;
-  contextMeta: AiCachedResponseContextMeta;
-  userScope: string; // 'public' for shared STEM concepts, or userId for private/user-specific queries
+  scope?: AiCachedResponseContextMeta;
+  feature?: string;
+  contextMeta?: AiCachedResponseContextMeta;
+  userScope?: string;
+  semanticQueryText?: string;
   allowSemantic?: boolean;
 }
 
-export interface CacheLookupHit {
-  entry: AiCachedResponseEntry;
-  matchType: 'exact' | 'semantic' | 'faq';
+export interface CacheLookupResult {
+  hit: boolean;
+  layer: 'exact' | 'semantic' | 'faq' | 'none';
+  matchType: 'exact' | 'semantic' | 'faq' | 'none';
+  entry?: AiPersistentCacheEntry;
   similarity: number;
 }
 
@@ -52,6 +56,7 @@ export function computeContextHash(meta: AiCachedResponseContextMeta): string {
     questionType: String(meta.questionType || '').toLowerCase().trim(),
     outputFormat: String(meta.outputFormat || '').toLowerCase().trim(),
     count: meta.count ?? null,
+    isPrivate: Boolean(meta.isPrivate),
   };
   return crypto.createHash('sha256').update(JSON.stringify(normalizedMeta)).digest('hex');
 }
@@ -81,10 +86,28 @@ export function computeHybridSimilarity(tokensA: string[], tokensB: string[]): n
   }
   const union = setA.size + setB.size - intersection;
   const jaccard = union > 0 ? intersection / union : 0;
-
-  // Binary cosine similarity for balanced short-vs-medium prompts
   const cosine = intersection / Math.sqrt(setA.size * setB.size);
   return 0.65 * cosine + 0.35 * jaccard;
+}
+
+function resolveScopeAndUser(params: {
+  feature?: string;
+  scope?: AiCachedResponseContextMeta;
+  contextMeta?: AiCachedResponseContextMeta;
+  userScope?: string;
+}): { contextMeta: AiCachedResponseContextMeta; userScope: string } {
+  const rawMeta = params.scope || params.contextMeta || { feature: params.feature || 'other' };
+  const contextMeta: AiCachedResponseContextMeta = {
+    ...rawMeta,
+    feature: rawMeta.feature || params.feature || 'other',
+  };
+  const explicitUserScope = params.userScope;
+  const userScope = explicitUserScope
+    ? explicitUserScope
+    : contextMeta.isPrivate
+    ? String(contextMeta.userId || 'private_anonymous')
+    : 'public';
+  return { contextMeta, userScope };
 }
 
 export class AiResponseCache {
@@ -95,16 +118,19 @@ export class AiResponseCache {
     faqHits: 0,
   };
 
-  static async lookup(params: CacheLookupParams): Promise<CacheLookupHit | null> {
+  static async lookup(params: CacheLookupParams): Promise<CacheLookupResult> {
     const cfg = getAiCostConfig();
-    if (!cfg.cache.enabled) return null;
+    if (!cfg.cache.enabled) {
+      return { hit: false, layer: 'none', matchType: 'none', similarity: 0 };
+    }
 
     const now = Date.now();
-    const contextHash = computeContextHash(params.contextMeta);
+    const { contextMeta, userScope } = resolveScopeAndUser(params);
+    const contextHash = computeContextHash(contextMeta);
     const exactKey = computeExactCacheKey({
       prompt: params.prompt,
       contextHash,
-      userScope: params.userScope,
+      userScope,
     });
 
     // 1. Check Redis first if configured
@@ -112,15 +138,22 @@ export class AiResponseCache {
       const redisRaw = await RedisCacheAdapter.get(exactKey);
       if (redisRaw) {
         try {
-          const parsed = JSON.parse(redisRaw) as AiCachedResponseEntry;
-          if (parsed && parsed.expiresAt > now && parsed.userScope === params.userScope && parsed.contextHash === contextHash) {
+          const parsed = JSON.parse(redisRaw) as AiPersistentCacheEntry;
+          if (
+            parsed &&
+            parsed.expiresAt > now &&
+            parsed.userScope === userScope &&
+            parsed.contextHash === contextHash
+          ) {
             const matchType = parsed.isFaq ? 'faq' : 'exact';
-            parsed.hitCount = (parsed.hitCount || 0) + 1;
+            parsed.hits = (parsed.hits ?? parsed.hitCount ?? 0) + 1;
+            parsed.hitCount = parsed.hits;
+            parsed.lastHitAt = now;
             parsed.lastAccessedAt = now;
-            if (parsed.hitCount >= this.FAQ_HIT_THRESHOLD) parsed.isFaq = true;
+            if (parsed.hits >= this.FAQ_HIT_THRESHOLD) parsed.isFaq = true;
             Database.saveAiResponseCacheEntry(parsed, cfg.cache.maxEntries);
             this.recordHitCounter(matchType);
-            return { entry: parsed, matchType, similarity: 1 };
+            return { hit: true, layer: matchType, matchType, entry: parsed, similarity: 1 };
           }
         } catch {
           // fall through to DB cache
@@ -129,31 +162,39 @@ export class AiResponseCache {
     }
 
     // 2. Check persistent DB cache (exact match)
-    const allEntries = Database.getAiResponseCacheEntries();
+    const allEntries = Database.listAiResponseCacheEntries();
     const exactEntry = allEntries.find((e) => e.key === exactKey);
     if (exactEntry) {
       if (exactEntry.expiresAt <= now) {
         Database.deleteAiResponseCacheEntry(exactEntry.key);
       } else {
         const matchType = exactEntry.isFaq ? 'faq' : 'exact';
-        exactEntry.hitCount = (exactEntry.hitCount || 0) + 1;
+        exactEntry.hits = (exactEntry.hits ?? exactEntry.hitCount ?? 0) + 1;
+        exactEntry.hitCount = exactEntry.hits;
+        exactEntry.lastHitAt = now;
         exactEntry.lastAccessedAt = now;
-        if (exactEntry.hitCount >= this.FAQ_HIT_THRESHOLD) exactEntry.isFaq = true;
+        if (exactEntry.hits >= this.FAQ_HIT_THRESHOLD) exactEntry.isFaq = true;
         Database.saveAiResponseCacheEntry(exactEntry, cfg.cache.maxEntries);
         this.recordHitCounter(matchType);
-        return { entry: exactEntry, matchType, similarity: 1 };
+        return { hit: true, layer: matchType, matchType, entry: exactEntry, similarity: 1 };
       }
     }
 
     // 3. Semantic + FAQ similarity match (strictly isolated by userScope + contextHash!)
     const allowSemantic = params.allowSemantic !== false && cfg.cache.semanticEnabled;
-    if (!allowSemantic) return null;
+    if (!allowSemantic) {
+      return { hit: false, layer: 'none', matchType: 'none', similarity: 0 };
+    }
 
-    const queryNorm = normalizePromptForSemantic(params.prompt);
-    const queryKeywords = extractSemanticKeywords(params.prompt);
-    if (queryKeywords.length < 2) return null;
+    const semanticBasis = params.semanticQueryText || params.prompt;
+    const queryNorm = normalizePromptForSemantic(semanticBasis);
+    const queryKeywords = extractSemanticKeywords(semanticBasis);
+    if (queryKeywords.length < 2) {
+      return { hit: false, layer: 'none', matchType: 'none', similarity: 0 };
+    }
 
-    let bestCandidate: AiCachedResponseEntry | null = null;
+    const threshold = cfg.cache.semanticThreshold ?? cfg.cache.semanticSimilarityThreshold ?? 0.78;
+    let bestCandidate: AiPersistentCacheEntry | null = null;
     let bestScore = 0;
 
     for (const candidate of allEntries) {
@@ -161,18 +202,17 @@ export class AiResponseCache {
         Database.deleteAiResponseCacheEntry(candidate.key);
         continue;
       }
-      // Enforce strict educational context & user scope isolation!
       if (candidate.contextHash !== contextHash) continue;
-      if (candidate.userScope !== params.userScope) continue;
+      if (candidate.userScope !== userScope) continue;
 
-      if (candidate.normalizedPrompt === queryNorm) {
+      if (candidate.normalizedPrompt === queryNorm && !/[?!]$/.test(params.prompt.trim())) {
         bestCandidate = candidate;
         bestScore = 1;
         break;
       }
 
       const sim = computeHybridSimilarity(queryKeywords, candidate.keywords || []);
-      if (sim >= cfg.cache.semanticSimilarityThreshold && sim > bestScore) {
+      if (sim >= threshold && sim > bestScore) {
         bestScore = sim;
         bestCandidate = candidate;
       }
@@ -180,61 +220,74 @@ export class AiResponseCache {
 
     if (bestCandidate) {
       const matchType = bestCandidate.isFaq ? 'faq' : 'semantic';
-      bestCandidate.hitCount = (bestCandidate.hitCount || 0) + 1;
+      bestCandidate.hits = (bestCandidate.hits ?? bestCandidate.hitCount ?? 0) + 1;
+      bestCandidate.hitCount = bestCandidate.hits;
+      bestCandidate.lastHitAt = now;
       bestCandidate.lastAccessedAt = now;
-      if (bestCandidate.hitCount >= this.FAQ_HIT_THRESHOLD) bestCandidate.isFaq = true;
+      if (bestCandidate.hits >= this.FAQ_HIT_THRESHOLD) bestCandidate.isFaq = true;
       Database.saveAiResponseCacheEntry(bestCandidate, cfg.cache.maxEntries);
       this.recordHitCounter(matchType);
       return {
-        entry: bestCandidate,
+        hit: true,
+        layer: matchType,
         matchType,
+        entry: bestCandidate,
         similarity: Number(bestScore.toFixed(3)),
       };
     }
 
-    return null;
+    return { hit: false, layer: 'none', matchType: 'none', similarity: 0 };
   }
 
   static async store(params: {
-    feature: string;
+    feature?: string;
     prompt: string;
-    contextMeta: AiCachedResponseContextMeta;
-    userScope: string;
+    scope?: AiCachedResponseContextMeta;
+    contextMeta?: AiCachedResponseContextMeta;
+    userScope?: string;
+    semanticQueryText?: string;
     responseText: string;
     responseMeta?: Record<string, any>;
     modelUsed: string;
     inputTokens: number;
     outputTokens: number;
-  }): Promise<AiCachedResponseEntry | null> {
+    isFaq?: boolean;
+  }): Promise<AiPersistentCacheEntry | null> {
     const cfg = getAiCostConfig();
     if (!cfg.cache.enabled) return null;
-    if (!params.responseText || params.responseText.trim().length < 15) return null;
+    if (!params.responseText || params.responseText.trim().length < 10) return null;
 
     const now = Date.now();
-    const contextHash = computeContextHash(params.contextMeta);
+    const { contextMeta, userScope } = resolveScopeAndUser(params);
+    const contextHash = computeContextHash(contextMeta);
     const key = computeExactCacheKey({
       prompt: params.prompt,
       contextHash,
-      userScope: params.userScope,
+      userScope,
     });
 
-    const entry: AiCachedResponseEntry = {
+    const semanticBasis = params.semanticQueryText || params.prompt;
+    const entry: AiPersistentCacheEntry = {
       key,
-      feature: params.feature,
-      normalizedPrompt: normalizePromptForSemantic(params.prompt),
-      keywords: extractSemanticKeywords(params.prompt),
+      feature: contextMeta.feature,
+      normalizedPrompt: normalizePromptForSemantic(semanticBasis),
+      keywords: extractSemanticKeywords(semanticBasis),
+      scope: contextMeta,
+      scopeKey: contextHash,
       contextHash,
-      contextMeta: { ...params.contextMeta },
-      userScope: params.userScope,
+      contextMeta: { ...contextMeta },
+      userScope,
       responseText: params.responseText,
       responseMeta: params.responseMeta,
       modelUsed: params.modelUsed,
       inputTokens: params.inputTokens,
       outputTokens: params.outputTokens,
+      hits: 0,
       hitCount: 0,
-      isFaq: false,
+      isFaq: Boolean(params.isFaq),
       createdAt: now,
       expiresAt: now + cfg.cache.ttlSeconds * 1000,
+      lastHitAt: now,
       lastAccessedAt: now,
     };
 
@@ -254,7 +307,7 @@ export class AiResponseCache {
   }
 
   static getStats() {
-    const entries = Database.getAiResponseCacheEntries();
+    const entries = Database.listAiResponseCacheEntries();
     return {
       entriesCount: entries.length,
       exactHits: this.stats.exactHits,

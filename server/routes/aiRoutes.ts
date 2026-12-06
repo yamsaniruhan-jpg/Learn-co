@@ -1,5 +1,6 @@
 import { Router, Request, Response } from 'express';
 import { Database } from '../db';
+import { getAiCostConfig } from '../services/aiCostConfig';
 import { AiCostControlService, AiCreditError, AiLimitError } from '../services/aiCostControlService';
 import { AiGateway, AiUnavailableError } from '../services/aiGateway';
 import { ReusableQuestionBank } from '../services/reusableQuestionBank';
@@ -84,7 +85,13 @@ router.get('/credits', (req: Request, res: Response) => {
   try {
     const userId = getAuthenticatedUserId(req);
     const summary = AiCostControlService.getUserCreditsSummary(userId);
-    res.json({ success: true, ...summary });
+    const cfg = getAiCostConfig();
+    res.json({
+      success: true,
+      credits: summary,
+      operations: cfg.featureCreditCosts,
+      ...summary,
+    });
   } catch (err: any) {
     res.status(500).json({ error: err.message || 'Failed to load AI credits.' });
   }
