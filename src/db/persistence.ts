@@ -82,6 +82,15 @@ export interface MemoryStoreShape {
   amiWorkflows: Record<string, any>;
   achieversUsers: Record<string, any>;
   achieversGlobal: Record<string, any>;
+  savedNotes?: Record<string, any>;
+  savedFlashcards?: Record<string, any>;
+  gamificationExtras?: Record<string, any>;
+  aiCostConfig?: any;
+  aiUsageRecords?: any[];
+  aiCreditAccounts?: Record<string, any>;
+  aiCreditTransactions?: any[];
+  aiResponseCache?: Record<string, any>;
+  aiQuestionBank?: Record<string, any>;
 }
 
 /**
@@ -1196,6 +1205,46 @@ export async function hydrateDatabaseFromSql(store: MemoryStoreShape): Promise<v
       else if (row.domain === 'ami_workflow') store.amiWorkflows[id] = payload;
       else if (row.domain === 'achievers_user') store.achieversUsers[id] = payload;
       else if (row.domain === 'achievers_global') store.achieversGlobal[id] = payload;
+      else if (row.domain === 'saved_note') {
+        if (!store.savedNotes) store.savedNotes = {};
+        store.savedNotes[id] = payload;
+      } else if (row.domain === 'saved_flashcard') {
+        if (!store.savedFlashcards) store.savedFlashcards = {};
+        store.savedFlashcards[id] = payload;
+      } else if (row.domain === 'gamification_extras') {
+        if (!store.gamificationExtras) store.gamificationExtras = {};
+        store.gamificationExtras[id] = payload;
+      } else if (row.domain === 'ai_cost_config') {
+        store.aiCostConfig = payload;
+      } else if (row.domain === 'ai_credit_account') {
+        if (!store.aiCreditAccounts) store.aiCreditAccounts = {};
+        store.aiCreditAccounts[id] = payload;
+      } else if (row.domain === 'ai_credit_tx') {
+        if (!store.aiCreditTransactions) store.aiCreditTransactions = [];
+        if (!store.aiCreditTransactions.some((t: any) => t.id === payload.id)) {
+          store.aiCreditTransactions.push(payload);
+        }
+      } else if (row.domain === 'ai_usage_record') {
+        if (!store.aiUsageRecords) store.aiUsageRecords = [];
+        if (!store.aiUsageRecords.some((r: any) => r.id === payload.id)) {
+          store.aiUsageRecords.push(payload);
+        }
+      } else if (row.domain === 'ai_response_cache') {
+        if (!store.aiResponseCache) store.aiResponseCache = {};
+        store.aiResponseCache[id] = payload;
+      } else if (row.domain === 'ai_question_bank') {
+        if (!store.aiQuestionBank) store.aiQuestionBank = {};
+        store.aiQuestionBank[id] = payload;
+      }
+    }
+
+    if (store.aiUsageRecords && store.aiUsageRecords.length > 0) {
+      store.aiUsageRecords.sort((a: any, b: any) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
+      if (store.aiUsageRecords.length > 5000) store.aiUsageRecords.length = 5000;
+    }
+    if (store.aiCreditTransactions && store.aiCreditTransactions.length > 0) {
+      store.aiCreditTransactions.sort((a: any, b: any) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
+      if (store.aiCreditTransactions.length > 5000) store.aiCreditTransactions.length = 5000;
     }
 
     // Backfill any local-only seeded or fallback accounts into Cloud SQL silently

@@ -50,7 +50,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   setActiveTab,
   onOpenSearch,
   onOpenNotifications,
-  unreadNotificationsCount = 2,
+  unreadNotificationsCount = 0,
   onToggleContextPanel,
   isDarkMode,
   onToggleTheme,

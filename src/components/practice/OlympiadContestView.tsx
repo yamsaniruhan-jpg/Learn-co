@@ -98,6 +98,7 @@ export const OlympiadContestView: React.FC = () => {
   const [contestTitle, setContestTitle] = useState<string>('');
   const [questions, setQuestions] = useState<RedactedContestQuestion[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [reviewFilter, setReviewFilter] = useState<'all' | 'incorrect'>('all');
   const [answers, setAnswers] = useState<Record<string, any>>({});
   const [flaggedIds, setFlaggedIds] = useState<Set<string>>(new Set());
   const [visitedIds, setVisitedIds] = useState<Set<string>>(new Set());
@@ -415,10 +416,39 @@ export const OlympiadContestView: React.FC = () => {
           </div>
 
           <div className="space-y-3">
-            <h3 className="text-sm font-bold text-[#191536] dark:text-[#FFFFFF] uppercase tracking-wider">
-              Question-by-Question Solution Review
-            </h3>
-            {results.reviews.map((rev, idx) => {
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-sm font-bold text-[#191536] dark:text-[#FFFFFF] uppercase tracking-wider">
+                Question-by-Question Solution Review
+              </h3>
+              <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36]">
+                <button
+                  type="button"
+                  onClick={() => setReviewFilter('all')}
+                  className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-bold cursor-pointer ${
+                    reviewFilter === 'all'
+                      ? 'bg-[#6C5CE7] text-white dark:bg-[#CCFF00] dark:text-[#0B0B10]'
+                      : 'text-[#48436E] dark:text-[#B8B8C6]'
+                  }`}
+                >
+                  All ({results.reviews.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setReviewFilter('incorrect')}
+                  className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-bold cursor-pointer ${
+                    reviewFilter === 'incorrect'
+                      ? 'bg-rose-600 text-white'
+                      : 'text-[#48436E] dark:text-[#B8B8C6]'
+                  }`}
+                >
+                  Incorrect Only ({results.reviews.filter((r) => !r.isCorrect).length})
+                </button>
+              </div>
+            </div>
+            {(reviewFilter === 'incorrect'
+              ? results.reviews.filter((r) => !r.isCorrect)
+              : results.reviews
+            ).map((rev, idx) => {
               const expanded = expandedReviewIds.has(rev.question.id);
               const formattedUser =
                 rev.userAnswer === undefined || rev.userAnswer === ''
@@ -617,6 +647,83 @@ export const OlympiadContestView: React.FC = () => {
                 placeholder="Enter numeric value..."
                 className="w-full max-w-xs min-h-[44px] px-4 py-2.5 rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#F0F0F9] dark:bg-[#1B1B22] text-[#191536] dark:text-[#FFFFFF] font-mono text-sm focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
               />
+            </div>
+          ) : q.questionType === 'fill_in_blank' ? (
+            <div className="space-y-2">
+              <label className="block text-xs font-bold text-[#191536] dark:text-[#E2E0F0]">
+                Fill in the Blank Answer
+              </label>
+              <input
+                type="text"
+                value={typeof currentAnswer === 'string' ? currentAnswer : Array.isArray(currentAnswer) ? currentAnswer.join(', ') : ''}
+                onChange={(e) => setAnswer(q.id, e.target.value)}
+                placeholder="Enter exact phrase or value..."
+                className="w-full max-w-md min-h-[44px] px-4 py-2.5 rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#F0F0F9] dark:bg-[#1B1B22] text-[#191536] dark:text-[#FFFFFF] text-sm focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
+              />
+            </div>
+          ) : q.questionType === 'match_following' && Array.isArray(q.matchPairs) ? (
+            <div className="space-y-2.5">
+              {q.matchPairs.map((pair, pIdx) => {
+                const currentArr = Array.isArray(currentAnswer) ? (currentAnswer as string[]) : [];
+                const existingMatch = currentArr.find((item) => item.startsWith(`${pair.left}=>`));
+                const chosen = existingMatch ? existingMatch.split('=>')[1] : '';
+                const rightOptions = [...q.matchPairs!.map((mp) => mp.right)].sort();
+                return (
+                  <div key={pIdx} className="p-3 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] grid grid-cols-1 sm:grid-cols-2 gap-2 items-center">
+                    <span className="text-xs font-bold text-[#191536] dark:text-white">{pair.left}</span>
+                    <select
+                      value={chosen}
+                      onChange={(e) => {
+                        const filtered = currentArr.filter((item) => !item.startsWith(`${pair.left}=>`));
+                        const next = e.target.value ? [...filtered, `${pair.left}=>${e.target.value}`] : filtered;
+                        setAnswer(q.id, next);
+                      }}
+                      className="min-h-[40px] px-3 py-1.5 rounded-lg border border-[#E4E2F2] dark:border-[#2A2A36] bg-white dark:bg-[#141419] text-xs font-semibold"
+                    >
+                      <option value="">Select match...</option>
+                      {rightOptions.map((ro, rIdx) => (
+                        <option key={rIdx} value={ro}>{ro}</option>
+                      ))}
+                    </select>
+                  </div>
+                );
+              })}
+            </div>
+          ) : q.questionType === 'drag_drop' && Array.isArray(q.dragItems) ? (
+            <div className="space-y-2">
+              {(Array.isArray(currentAnswer) ? (currentAnswer as string[]) : q.dragItems).map((item, dIdx, arr) => (
+                <div key={`${item}-${dIdx}`} className="p-3 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] flex items-center justify-between gap-2 text-xs font-semibold">
+                  <span>{dIdx + 1}. {item}</span>
+                  <div className="flex gap-1">
+                    <button
+                      type="button"
+                      disabled={dIdx === 0}
+                      onClick={() => {
+                        const copy = [...arr];
+                        const [m] = copy.splice(dIdx, 1);
+                        copy.splice(dIdx - 1, 0, m);
+                        setAnswer(q.id, copy);
+                      }}
+                      className="px-2 py-1 rounded border border-[#E4E2F2] dark:border-[#2A2A36] disabled:opacity-40 cursor-pointer"
+                    >
+                      Up
+                    </button>
+                    <button
+                      type="button"
+                      disabled={dIdx === arr.length - 1}
+                      onClick={() => {
+                        const copy = [...arr];
+                        const [m] = copy.splice(dIdx, 1);
+                        copy.splice(dIdx + 1, 0, m);
+                        setAnswer(q.id, copy);
+                      }}
+                      className="px-2 py-1 rounded border border-[#E4E2F2] dark:border-[#2A2A36] disabled:opacity-40 cursor-pointer"
+                    >
+                      Down
+                    </button>
+                  </div>
+                </div>
+              ))}
             </div>
           ) : q.questionType === 'multiple_choice' && Array.isArray(q.options) ? (
             <div className="space-y-2.5">

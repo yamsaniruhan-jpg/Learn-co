@@ -102,6 +102,55 @@
     --elev-brand-soft: 0 2px 8px rgba(204, 255, 0, 0.16);
   }
 
+  /* Unlockable Study Themes (light & dark compatible) */
+  html.theme-aurora {
+    --color-primary: #2563EB;
+    --color-secondary: #06B6D4;
+    --color-violet-electric: #3B82F6;
+    --color-bg-canvas: #F3F7FD;
+    --color-border-strong: #93C5FD;
+  }
+  html.dark.theme-aurora {
+    --color-primary: #60A5FA;
+    --color-secondary: #22D3EE;
+    --color-violet-electric: #3B82F6;
+    --color-bg-canvas: #080E1A;
+    --color-bg-surface: #0F172A;
+    --color-border-strong: #334155;
+  }
+
+  html.theme-emerald {
+    --color-primary: #059669;
+    --color-secondary: #14B8A6;
+    --color-violet-electric: #10B981;
+    --color-bg-canvas: #F2FAF6;
+    --color-border-strong: #6EE7B7;
+  }
+  html.dark.theme-emerald {
+    --color-primary: #34D399;
+    --color-secondary: #2DD4BF;
+    --color-violet-electric: #10B981;
+    --color-bg-canvas: #071310;
+    --color-bg-surface: #0D1F1A;
+    --color-border-strong: #1E3A32;
+  }
+
+  html.theme-solar {
+    --color-primary: #D97706;
+    --color-secondary: #4F46E5;
+    --color-violet-electric: #F59E0B;
+    --color-bg-canvas: #FDF8F2;
+    --color-border-strong: #FCD34D;
+  }
+  html.dark.theme-solar {
+    --color-primary: #FBBF24;
+    --color-secondary: #818CF8;
+    --color-violet-electric: #F59E0B;
+    --color-bg-canvas: #120E09;
+    --color-bg-surface: #1C1610;
+    --color-border-strong: #443726;
+  }
+
   html {
     scroll-behavior: smooth;
     font-family: 'Nunito', 'Poppins', system-ui, -apple-system, sans-serif;

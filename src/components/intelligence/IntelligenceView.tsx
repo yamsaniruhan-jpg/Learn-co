@@ -38,6 +38,7 @@ import { MistakeNotebookView } from './MistakeNotebookView';
 import { TopicAnalyticsTree } from './TopicAnalyticsTree';
 import { ProgressTrendsChart } from './ProgressTrendsChart';
 import { AiDiagnosticModal } from './AiDiagnosticModal';
+import { RevisionRadarCard } from './RevisionRadarCard';
 
 interface IntelligenceViewProps {
   user: UserProfile;
@@ -318,9 +319,18 @@ export const IntelligenceView: React.FC<IntelligenceViewProps> = ({
             <span className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-slate-100 font-display">
               {data.overallMasteryScore}%
             </span>
-            <span className="text-xs font-semibold text-emerald-500 flex items-center">
+            <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 flex items-center tabular-nums">
               <TrendingUp className="w-3 h-3 mr-0.5" />
-              +3.8% wk
+              {(() => {
+                const wks = data.progressTrends?.weekly || [];
+                if (wks.length >= 2) {
+                  const last = wks[wks.length - 1];
+                  const prev = wks[wks.length - 2];
+                  const delta = (last?.avgMasteryScore ?? 0) - (prev?.avgMasteryScore ?? 0);
+                  if (delta !== 0) return `${delta > 0 ? '+' : ''}${delta}% wk`;
+                }
+                return data.totalAttemptsCount > 0 ? `${data.masterySummary.masteredCount} mastered` : 'Baseline week';
+              })()}
             </span>
           </div>
           <Progress value={data.overallMasteryScore} color="indigo" size="xs" />
@@ -416,6 +426,12 @@ export const IntelligenceView: React.FC<IntelligenceViewProps> = ({
               onRefresh={() => fetchDashboard(true)}
             />
           </div>
+
+          <RevisionRadarCard
+            masteryList={masteriesList}
+            onReviseTopic={(ctx) => onNavigateTab?.('practice', ctx)}
+            onOpenAiRevision={onNavigateTab ? () => onNavigateTab('ai-tools') : undefined}
+          />
 
           {/* 5 Subjects Summary Matrix Grid */}
           <div className="space-y-3">

@@ -45,6 +45,7 @@ export const PracticeResultsView: React.FC<PracticeResultsViewProps> = ({
   onOpenMistakeNotebook,
 }) => {
   const [expandedQuestions, setExpandedQuestions] = useState<Record<string, boolean>>({});
+  const [reviewFilter, setReviewFilter] = useState<'all' | 'incorrect'>('all');
 
   const toggleExpand = (qId: string) => {
     setExpandedQuestions((prev) => ({ ...prev, [qId]: !prev[qId] }));
@@ -52,6 +53,11 @@ export const PracticeResultsView: React.FC<PracticeResultsViewProps> = ({
 
   const accuracy = Math.round((results.correctCount / Math.max(1, results.totalQuestions)) * 100);
   const avgTimePerQuestion = Math.round(results.timeSpentSeconds / Math.max(1, results.totalQuestions));
+  const incorrectCount = results.questionReviews.filter((r) => !r.isCorrect).length;
+  const visibleReviews =
+    reviewFilter === 'incorrect'
+      ? results.questionReviews.filter((r) => !r.isCorrect)
+      : results.questionReviews;
 
   const formatTime = (secs: number) => {
     const m = Math.floor(secs / 60);
@@ -152,11 +158,41 @@ export const PracticeResultsView: React.FC<PracticeResultsViewProps> = ({
 
       {/* Detailed Question Reviews */}
       <div className="space-y-4">
-        <h3 className="text-sm font-bold text-[#191536] dark:text-[#FFFFFF] uppercase tracking-wider tabular-nums">
-          Question-by-Question Solution Analysis ({results.questionReviews.length})
-        </h3>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h3 className="text-sm font-bold text-[#191536] dark:text-[#FFFFFF] uppercase tracking-wider tabular-nums">
+            Question-by-Question Solution Analysis ({visibleReviews.length})
+          </h3>
+          <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36]">
+            <button
+              type="button"
+              onClick={() => setReviewFilter('all')}
+              className={`min-h-[36px] px-3 py-1 rounded-lg text-xs font-bold cursor-pointer ${
+                reviewFilter === 'all'
+                  ? 'bg-[#6C5CE7] text-white dark:bg-[#CCFF00] dark:text-[#0B0B10]'
+                  : 'text-[#48436E] dark:text-[#B8B8C6]'
+              }`}
+            >
+              All Questions ({results.questionReviews.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setReviewFilter('incorrect')}
+              className={`min-h-[36px] px-3 py-1 rounded-lg text-xs font-bold cursor-pointer ${
+                reviewFilter === 'incorrect'
+                  ? 'bg-rose-600 text-white'
+                  : 'text-[#48436E] dark:text-[#B8B8C6]'
+              }`}
+            >
+              Incorrect Only ({incorrectCount})
+            </button>
+          </div>
+        </div>
 
-        {results.questionReviews.map((review, idx) => {
+        {visibleReviews.length === 0 ? (
+          <div className="p-6 rounded-2xl bg-[#DDF7ED] dark:bg-[#0D2E23] border border-[#34B88A] dark:border-[#1E6F54] text-sm font-bold text-emerald-900 dark:text-emerald-200 text-center">
+            No incorrect answers in this session!
+          </div>
+        ) : visibleReviews.map((review, idx) => {
           const isExp = expandedQuestions[review.question.id] || false;
           return (
             <div

@@ -23,6 +23,8 @@ import {
   RefreshCw,
   ShoppingBag,
   Swords,
+  Cpu,
+  GitBranch,
 } from 'lucide-react';
 
 export interface NavFeature {
@@ -95,6 +97,16 @@ export const ALL_APP_FEATURES: NavFeature[] = [
     description: 'Browse curated courses and structured learning modules',
   },
   {
+    id: 'ai-tools',
+    label: 'AI Tools Studio',
+    shortLabel: 'AI Tools',
+    category: 'AI Tools',
+    icon: Cpu,
+    description: 'AI Teacher, Doubt Solver, Quiz Generator, Notes Maker, Revision & Evaluator',
+    badge: '6',
+    highlight: true,
+  },
+  {
     id: 'copilot',
     label: 'Omni AI Copilot',
     shortLabel: 'Doubts',
@@ -137,6 +149,23 @@ export const ALL_APP_FEATURES: NavFeature[] = [
     category: 'Core',
     icon: Library,
     description: 'Interconnected knowledge graph and mastery ratings',
+  },
+  {
+    id: 'knowledge-tree',
+    label: 'Knowledge Tree',
+    shortLabel: 'Skill Tree',
+    category: 'Core',
+    icon: GitBranch,
+    description: 'Prerequisite-gated progression nodes and Chapter Boss Battles',
+    highlight: true,
+  },
+  {
+    id: 'saved',
+    label: 'Saved Notes & Flashcards',
+    shortLabel: 'Library',
+    category: 'Resources',
+    icon: BookMarked,
+    description: 'Personal study notes, SM-2 Flashcard Arena, and saved resources',
   },
   {
     id: 'mentor',

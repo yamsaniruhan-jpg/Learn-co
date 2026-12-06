@@ -54,6 +54,9 @@ export const PracticeConfigModal: React.FC<PracticeConfigModalProps> = ({
     'true_false',
     'assertion_reason',
     'code_output',
+    'fill_in_blank',
+    'match_following',
+    'drag_drop',
   ]);
 
   if (!isOpen) return null;
@@ -229,6 +232,9 @@ export const PracticeConfigModal: React.FC<PracticeConfigModalProps> = ({
               { id: 'assertion_reason', label: 'Assertion & Reasoning' },
               { id: 'true_false', label: 'Conceptual True/False' },
               { id: 'code_output', label: 'Python / Code Output' },
+              { id: 'fill_in_blank', label: 'Fill in the Blanks' },
+              { id: 'match_following', label: 'Match the Following' },
+              { id: 'drag_drop', label: 'Sequence / Drag & Drop' },
             ].map((type) => {
               const isChecked = selectedTypes.includes(type.id as QuestionTypeId);
               return (

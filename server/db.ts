@@ -21,6 +21,9 @@ import {
   UserDailyQuotas,
   XP_PER_CORRECT_QUESTION,
   calculateLevelFromXp,
+  SavedNote,
+  SavedFlashcard,
+  UserGamificationExtras,
 } from '../src/types/auth';
 import {
   CreatorSource,
@@ -113,6 +116,14 @@ import type {
   AchieversGlobalState,
   AchieversProfileState,
 } from '../src/types/achievers';
+import type {
+  AiCostConfigState,
+  AiUsageRecord,
+  AiCreditAccount,
+  AiCreditTransaction,
+  AiPersistentCacheEntry,
+  ReusableQuestionEntry,
+} from '../src/types/aiCost';
 export { hashSessionToken };
 
 export interface AuditLogEntry {
@@ -165,6 +176,15 @@ export interface DatabaseState {
   amiWorkflows: Record<string, AmiWorkflowPlan>;
   achieversUsers: Record<string, AchieversProfileState>;
   achieversGlobal: Record<string, AchieversGlobalState>;
+  savedNotes: Record<string, SavedNote>;
+  savedFlashcards: Record<string, SavedFlashcard>;
+  gamificationExtras: Record<string, UserGamificationExtras>;
+  aiCostConfig?: AiCostConfigState;
+  aiUsageRecords: AiUsageRecord[];
+  aiCreditAccounts: Record<string, AiCreditAccount>;
+  aiCreditTransactions: AiCreditTransaction[];
+  aiResponseCache: Record<string, AiPersistentCacheEntry>;
+  aiQuestionBank: Record<string, ReusableQuestionEntry>;
   auditLogs: AuditLogEntry[];
   notifications: any[];
 }
@@ -222,6 +242,14 @@ let memoryDb: DatabaseState = {
   amiWorkflows: {},
   achieversUsers: {},
   achieversGlobal: {},
+  savedNotes: {},
+  savedFlashcards: {},
+  gamificationExtras: {},
+  aiUsageRecords: [],
+  aiCreditAccounts: {},
+  aiCreditTransactions: [],
+  aiResponseCache: {},
+  aiQuestionBank: {},
   auditLogs: [],
   notifications: [],
 };
@@ -444,6 +472,15 @@ export function loadDbFromDisk() {
         if (parsed.amiWorkflows) memoryDb.amiWorkflows = { ...memoryDb.amiWorkflows, ...parsed.amiWorkflows };
         if (parsed.achieversUsers) memoryDb.achieversUsers = { ...memoryDb.achieversUsers, ...parsed.achieversUsers };
         if (parsed.achieversGlobal) memoryDb.achieversGlobal = { ...memoryDb.achieversGlobal, ...parsed.achieversGlobal };
+        if (parsed.savedNotes) memoryDb.savedNotes = { ...memoryDb.savedNotes, ...parsed.savedNotes };
+        if (parsed.savedFlashcards) memoryDb.savedFlashcards = { ...memoryDb.savedFlashcards, ...parsed.savedFlashcards };
+        if (parsed.gamificationExtras) memoryDb.gamificationExtras = { ...memoryDb.gamificationExtras, ...parsed.gamificationExtras };
+        if (parsed.aiCostConfig) memoryDb.aiCostConfig = parsed.aiCostConfig;
+        if (Array.isArray(parsed.aiUsageRecords)) memoryDb.aiUsageRecords = parsed.aiUsageRecords.slice(0, 5000);
+        if (parsed.aiCreditAccounts) memoryDb.aiCreditAccounts = { ...memoryDb.aiCreditAccounts, ...parsed.aiCreditAccounts };
+        if (Array.isArray(parsed.aiCreditTransactions)) memoryDb.aiCreditTransactions = parsed.aiCreditTransactions.slice(0, 5000);
+        if (parsed.aiResponseCache) memoryDb.aiResponseCache = { ...memoryDb.aiResponseCache, ...parsed.aiResponseCache };
+        if (parsed.aiQuestionBank) memoryDb.aiQuestionBank = { ...memoryDb.aiQuestionBank, ...parsed.aiQuestionBank };
 
         if (purgedLegacySessions) {
           isDirty = true;
@@ -1110,6 +1147,8 @@ export class Database {
     if (updates.bio !== undefined) safeUpdates.bio = updates.bio;
     if (updates.institution !== undefined) safeUpdates.institution = updates.institution;
     if (updates.onboardingStatus !== undefined) safeUpdates.onboardingStatus = updates.onboardingStatus;
+    if (updates.selectedAvatarId !== undefined) safeUpdates.selectedAvatarId = updates.selectedAvatarId;
+    if (updates.selectedThemeId !== undefined) safeUpdates.selectedThemeId = updates.selectedThemeId;
 
     Object.assign(profile, safeUpdates);
     saveDbToDisk();
@@ -1233,6 +1272,7 @@ export class Database {
       xpEarned: data.xpEarned,
     }));
 
+    const extras = memoryDb.gamificationExtras?.[userId];
     return {
       userId,
       totalAttempts: attempts.length,
@@ -1244,7 +1284,7 @@ export class Database {
       totalXp: gam.xp,
       currentStreak: gam.currentStreak,
       longestStreak: gam.longestStreak,
-      totalStudyTimeMinutes: Math.round(totalTimeSeconds / 60),
+      totalStudyTimeMinutes: Math.round(totalTimeSeconds / 60) + (extras?.studyMinutesLogged || 0),
       subjectBreakdown: subjectBreakdown as any,
       recentActivity,
     };
@@ -1411,7 +1451,7 @@ export class Database {
     userId: string;
     amount: number;
     rewardKey: string;
-    reason: 'QUESTION_CORRECT' | 'CONCEPT_COMPLETED';
+    reason: XPTransaction['reason'];
     relatedConceptId?: string;
     metadata?: Record<string, any>;
   }): { awarded: number; xp: number; level: number } {
@@ -4487,6 +4527,247 @@ export class Database {
     saveDbToDisk();
     void persistDomainRecordToSql('achievers_global', globalState.seasonId, null, globalState as unknown as Record<string, any>);
     return globalState;
+  }
+
+  // ==================== PERSONALIZATION & GAMIFICATION EXTRAS ====================
+
+  static listSavedNotes(userId: string): SavedNote[] {
+    return Object.values(memoryDb.savedNotes || {})
+      .filter((n) => n.userId === userId)
+      .sort((a, b) => new Date(b.updatedAt || b.createdAt).getTime() - new Date(a.updatedAt || a.createdAt).getTime());
+  }
+
+  static saveNote(note: SavedNote): SavedNote {
+    if (!memoryDb.savedNotes) memoryDb.savedNotes = {};
+    memoryDb.savedNotes[note.id] = note;
+    saveDbToDisk();
+    void persistDomainRecordToSql('saved_note', note.id, note.userId, note as unknown as Record<string, any>);
+    return note;
+  }
+
+  static deleteNote(userId: string, noteId: string): boolean {
+    const existing = memoryDb.savedNotes?.[noteId];
+    if (!existing || existing.userId !== userId) return false;
+    delete memoryDb.savedNotes[noteId];
+    saveDbToDisk();
+    void deleteDomainRecordFromSql('saved_note', noteId);
+    return true;
+  }
+
+  static listSavedFlashcards(userId: string): SavedFlashcard[] {
+    return Object.values(memoryDb.savedFlashcards || {})
+      .filter((c) => c.userId === userId)
+      .sort((a, b) => new Date(a.nextReviewAt).getTime() - new Date(b.nextReviewAt).getTime());
+  }
+
+  static saveFlashcard(card: SavedFlashcard): SavedFlashcard {
+    if (!memoryDb.savedFlashcards) memoryDb.savedFlashcards = {};
+    memoryDb.savedFlashcards[card.id] = card;
+    saveDbToDisk();
+    void persistDomainRecordToSql('saved_flashcard', card.id, card.userId, card as unknown as Record<string, any>);
+    return card;
+  }
+
+  static reviewFlashcard(userId: string, cardId: string, quality: number): SavedFlashcard | null {
+    const existing = memoryDb.savedFlashcards?.[cardId];
+    if (!existing || existing.userId !== userId) return null;
+
+    const q = Math.min(5, Math.max(0, Math.round(quality)));
+    let repetitions = existing.repetitions || 0;
+    let intervalDays = existing.intervalDays || 1;
+    let easeFactor = existing.easeFactor || 2.5;
+
+    if (q < 3) {
+      repetitions = 0;
+      intervalDays = 1;
+    } else {
+      if (repetitions === 0) intervalDays = 1;
+      else if (repetitions === 1) intervalDays = 6;
+      else intervalDays = Math.round(intervalDays * easeFactor);
+      repetitions += 1;
+      easeFactor = Math.max(1.3, +(easeFactor + (0.1 - (5 - q) * (0.08 + (5 - q) * 0.02))).toFixed(2));
+    }
+
+    const now = new Date();
+    const nextReview = new Date(now.getTime() + intervalDays * 24 * 60 * 60 * 1000).toISOString();
+    const updated: SavedFlashcard = {
+      ...existing,
+      repetitions,
+      intervalDays,
+      easeFactor,
+      lastReviewedAt: now.toISOString(),
+      nextReviewAt: nextReview,
+    };
+
+    memoryDb.savedFlashcards[cardId] = updated;
+    saveDbToDisk();
+    void persistDomainRecordToSql('saved_flashcard', updated.id, updated.userId, updated as unknown as Record<string, any>);
+    return updated;
+  }
+
+  static deleteFlashcard(userId: string, cardId: string): boolean {
+    const existing = memoryDb.savedFlashcards?.[cardId];
+    if (!existing || existing.userId !== userId) return false;
+    delete memoryDb.savedFlashcards[cardId];
+    saveDbToDisk();
+    void deleteDomainRecordFromSql('saved_flashcard', cardId);
+    return true;
+  }
+
+  static getGamificationExtras(userId: string): UserGamificationExtras {
+    if (!memoryDb.gamificationExtras) memoryDb.gamificationExtras = {};
+    const existing = memoryDb.gamificationExtras[userId];
+    if (existing) return existing;
+
+    const created: UserGamificationExtras = {
+      userId,
+      selectedAvatarId: 'avatar-scholar',
+      selectedThemeId: 'theme-default',
+      claimedMissionKeys: [],
+      unlockedBadgeIds: [],
+      survivalBestStreak: 0,
+      completedChapterBosses: [],
+      mysteryCompletedDates: [],
+      studyMinutesLogged: 0,
+      updatedAt: new Date().toISOString(),
+    };
+    memoryDb.gamificationExtras[userId] = created;
+    return created;
+  }
+
+  static saveGamificationExtras(extras: UserGamificationExtras): UserGamificationExtras {
+    if (!memoryDb.gamificationExtras) memoryDb.gamificationExtras = {};
+    extras.updatedAt = new Date().toISOString();
+    memoryDb.gamificationExtras[extras.userId] = extras;
+    saveDbToDisk();
+    void persistDomainRecordToSql('gamification_extras', extras.userId, extras.userId, extras as unknown as Record<string, any>);
+    return extras;
+  }
+
+  // ==================== AI COST GOVERNANCE, CREDITS, CACHE & BANK ====================
+
+  static getStoredAiCostConfig(): AiCostConfigState | null {
+    return memoryDb.aiCostConfig || null;
+  }
+
+  static saveAiCostConfig(config: AiCostConfigState): AiCostConfigState {
+    memoryDb.aiCostConfig = config;
+    saveDbToDisk();
+    void persistDomainRecordToSql('ai_cost_config', 'global', undefined, config as unknown as Record<string, any>);
+    return config;
+  }
+
+  static listAiUsageRecords(userId?: string): AiUsageRecord[] {
+    const records = memoryDb.aiUsageRecords || [];
+    if (!userId) return records;
+    return records.filter((r) => r.userId === userId);
+  }
+
+  static appendAiUsageRecord(record: AiUsageRecord): AiUsageRecord {
+    if (!memoryDb.aiUsageRecords) memoryDb.aiUsageRecords = [];
+    memoryDb.aiUsageRecords.unshift(record);
+    if (memoryDb.aiUsageRecords.length > 5000) {
+      memoryDb.aiUsageRecords.length = 5000;
+    }
+    saveDbToDisk();
+    void persistDomainRecordToSql('ai_usage_record', record.id, record.userId, record as unknown as Record<string, any>);
+    return record;
+  }
+
+  static getAiCreditAccount(userId: string): AiCreditAccount | null {
+    return memoryDb.aiCreditAccounts?.[userId] || null;
+  }
+
+  static listAllAiCreditAccounts(): AiCreditAccount[] {
+    return Object.values(memoryDb.aiCreditAccounts || {});
+  }
+
+  static saveAiCreditAccount(account: AiCreditAccount): AiCreditAccount {
+    if (!memoryDb.aiCreditAccounts) memoryDb.aiCreditAccounts = {};
+    memoryDb.aiCreditAccounts[account.userId] = account;
+    saveDbToDisk();
+    void persistDomainRecordToSql('ai_credit_account', account.userId, account.userId, account as unknown as Record<string, any>);
+    return account;
+  }
+
+  static listAiCreditTransactions(userId?: string, limit = 100): AiCreditTransaction[] {
+    const all = memoryDb.aiCreditTransactions || [];
+    const filtered = userId ? all.filter((t) => t.userId === userId) : all;
+    return filtered.slice(0, limit);
+  }
+
+  static findAiCreditTxByIdempotency(userId: string, idempotencyKey: string): AiCreditTransaction | undefined {
+    if (!idempotencyKey) return undefined;
+    return (memoryDb.aiCreditTransactions || []).find(
+      (t) => t.userId === userId && t.idempotencyKey === idempotencyKey
+    );
+  }
+
+  static appendAiCreditTransaction(tx: AiCreditTransaction): AiCreditTransaction {
+    if (!memoryDb.aiCreditTransactions) memoryDb.aiCreditTransactions = [];
+    memoryDb.aiCreditTransactions.unshift(tx);
+    if (memoryDb.aiCreditTransactions.length > 5000) {
+      memoryDb.aiCreditTransactions.length = 5000;
+    }
+    saveDbToDisk();
+    void persistDomainRecordToSql('ai_credit_tx', tx.id, tx.userId, tx as unknown as Record<string, any>);
+    return tx;
+  }
+
+  static getAiResponseCacheEntry(key: string): AiPersistentCacheEntry | null {
+    return memoryDb.aiResponseCache?.[key] || null;
+  }
+
+  static listAiResponseCacheEntries(): AiPersistentCacheEntry[] {
+    return Object.values(memoryDb.aiResponseCache || {});
+  }
+
+  static saveAiResponseCacheEntry(entry: AiPersistentCacheEntry): AiPersistentCacheEntry {
+    if (!memoryDb.aiResponseCache) memoryDb.aiResponseCache = {};
+    const keys = Object.keys(memoryDb.aiResponseCache);
+    if (keys.length >= 1200 && !memoryDb.aiResponseCache[entry.key]) {
+      const oldest = Object.values(memoryDb.aiResponseCache).sort((a, b) => a.lastHitAt - b.lastHitAt)[0];
+      if (oldest) {
+        delete memoryDb.aiResponseCache[oldest.key];
+        void deleteDomainRecordFromSql('ai_response_cache', oldest.key);
+      }
+    }
+    memoryDb.aiResponseCache[entry.key] = entry;
+    saveDbToDisk();
+    void persistDomainRecordToSql('ai_response_cache', entry.key, entry.userScope, entry as unknown as Record<string, any>);
+    return entry;
+  }
+
+  static clearAiResponseCache(): number {
+    const entries = Object.keys(memoryDb.aiResponseCache || {});
+    memoryDb.aiResponseCache = {};
+    saveDbToDisk();
+    for (const key of entries) {
+      void deleteDomainRecordFromSql('ai_response_cache', key);
+    }
+    return entries.length;
+  }
+
+  static listAiQuestionBank(): ReusableQuestionEntry[] {
+    return Object.values(memoryDb.aiQuestionBank || {});
+  }
+
+  static saveAiQuestionBankItem(item: ReusableQuestionEntry): ReusableQuestionEntry {
+    if (!memoryDb.aiQuestionBank) memoryDb.aiQuestionBank = {};
+    memoryDb.aiQuestionBank[item.id] = item;
+    saveDbToDisk();
+    void persistDomainRecordToSql('ai_question_bank', item.id, undefined, item as unknown as Record<string, any>);
+    return item;
+  }
+
+  static saveAiQuestionBankBatch(items: ReusableQuestionEntry[]): ReusableQuestionEntry[] {
+    if (!memoryDb.aiQuestionBank) memoryDb.aiQuestionBank = {};
+    for (const item of items) {
+      memoryDb.aiQuestionBank[item.id] = item;
+      void persistDomainRecordToSql('ai_question_bank', item.id, undefined, item as unknown as Record<string, any>);
+    }
+    saveDbToDisk();
+    return items;
   }
 }
 

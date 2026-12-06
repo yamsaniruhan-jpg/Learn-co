@@ -75,6 +75,13 @@ export class QuestionSelectionEngine {
     if (candidatePool.length === 0 && config.topicId) {
       candidatePool = MASTER_QUESTION_BANK.filter((q) => q.topicId === config.topicId);
     }
+    if (candidatePool.length === 0 && config.questionTypes && config.questionTypes.length > 0) {
+      const byTypeInSubject = config.subjectId
+        ? MASTER_QUESTION_BANK.filter((q) => q.subjectId === config.subjectId && config.questionTypes!.includes(q.questionType))
+        : [];
+      const byTypeGlobal = MASTER_QUESTION_BANK.filter((q) => config.questionTypes!.includes(q.questionType));
+      candidatePool = byTypeInSubject.length > 0 ? byTypeInSubject : byTypeGlobal;
+    }
     if (candidatePool.length === 0) {
       candidatePool = config.subjectId
         ? MASTER_QUESTION_BANK.filter((q) => q.subjectId === config.subjectId)

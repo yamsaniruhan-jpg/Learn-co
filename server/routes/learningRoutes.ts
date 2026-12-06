@@ -7,7 +7,6 @@ import { CURRICULUM_DATA, EXAM_TRACKS } from '../../src/data/curriculumData';
 import { MASTER_QUESTION_BANK } from '../data/questionBankData';
 import { convertCreatorQuiz } from '../services/creatorQuizConversion';
 import { PracticeSessionConfig, QuestionBankItem } from '../../src/types/curriculum';
-import { GoogleGenAI } from '@google/genai';
 // Legacy CommonJS service (its folder is marked "type": "commonjs").
 import progressService from '../../services/progressService';
 import { adminDb } from '../services/firebaseAdmin';
@@ -18,23 +17,11 @@ import {
 } from '../services/parameterizedQuestionGenerator';
 import { gradeQuestionAnswer, isValidSubmittedAnswer } from '../../src/utils/gradeAnswer';
 import { invalidateUserAnalyticsCache } from '../services/adaptiveAnalyticsEngine';
+import { AiGateway, AiUnavailableError } from '../services/aiGateway';
+import { AiCreditError, AiLimitError } from '../services/aiCostControlService';
 
 const router = Router();
 const userImportedQuestions = new Map<string, QuestionBankItem[]>();
-
-// Lazy Gemini AI initialization with resilience cascade
-function getGeminiClient(): GoogleGenAI | null {
-  const key = process.env.GEMINI_API_KEY;
-  if (!key) return null;
-  return new GoogleGenAI({
-    apiKey: key,
-    httpOptions: {
-      headers: {
-        'User-Agent': 'aistudio-build',
-      },
-    },
-  });
-}
 
 // GET /api/learning/curriculum
 router.get('/curriculum', (req, res: Response) => {
@@ -458,59 +445,39 @@ router.post('/import-creator-quiz', requireAuth, (req: AuthenticatedRequest, res
 
 // POST /api/learning/socratic-hint
 router.post('/socratic-hint', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
+  const { questionText, topic, currentHintCount = 0 } = req.body || {};
+  const userId = req.userId!;
+  const fallbackHint = `Recall the fundamental theorem governing ${topic || 'this topic'}: check your boundary conditions and sign changes. (Hint #${currentHintCount + 1})`;
   try {
-    const { questionText, topic, currentHintCount = 0 } = req.body;
-
-    const ai = getGeminiClient();
-    if (!ai) {
-      res.json({
-        hint: `Focus on the foundational invariant: review how the derivative or conservation law behaves under small variations. (Hint #${currentHintCount + 1})`,
-      });
-      return;
-    }
-
-    const models = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-flash-latest'];
-    let hint = '';
-
-    for (const model of models) {
-      try {
-        const response = await ai.models.generateContent({
-          model,
-          contents: [
-            {
-              role: 'user',
-              parts: [
-                {
-                  text: `You are the Socratic Tutor for Learn.co STEM platform.
-A student is currently solving this question: "${questionText}" in topic "${topic}".
-They requested Hint #${currentHintCount + 1}.
-Provide a concise (1-2 sentences) Socratic hint that guides their first-principles intuition WITHOUT revealing the final answer or option choice.`,
-                },
-              ],
-            },
-          ],
-          config: {
-            maxOutputTokens: 250,
-            temperature: 0.3,
-          },
-        });
-
-        hint = response.text?.trim() || '';
-        if (hint) break;
-      } catch (e) {
-        // Try next fallback model
-      }
-    }
-
-    if (!hint) {
-      hint = `Recall the fundamental theorem governing ${topic || 'this topic'}: check your boundary conditions and sign changes.`;
-    }
-
-    res.json({ success: true, hint });
-  } catch (err: any) {
+    const cleanQ = String(questionText || '').trim().slice(0, 600);
+    const cleanTopic = String(topic || 'STEM').trim().slice(0, 120);
+    const result = await AiGateway.generateText({
+      userId,
+      feature: 'socratic_hint',
+      prompt: `Question: "${cleanQ}"\nTopic: "${cleanTopic}"\nHint #${currentHintCount + 1}. Give 1-2 sentences of Socratic intuition without revealing the answer.`,
+      systemInstruction: 'Socratic STEM tutor. Concise first-principles nudge only.',
+      maxOutputTokens: 200,
+      cacheScope: {
+        topic: cleanTopic,
+        mode: `hint_${Math.min(3, Number(currentHintCount) || 0)}`,
+      },
+    });
     res.json({
       success: true,
-      hint: 'Recall the fundamental invariant governing this problem: check your boundary conditions and sign changes.',
+      hint: result.text?.trim() || fallbackHint,
+      cacheHit: result.cacheHit,
+      creditsCharged: result.creditsCharged,
+    });
+  } catch (err: any) {
+    if (err instanceof AiLimitError || err instanceof AiCreditError) {
+      res.status(err.statusCode).json({ error: err.message, code: err.code });
+      return;
+    }
+    res.json({
+      success: true,
+      hint: err instanceof AiUnavailableError
+        ? `Focus on the foundational invariant: review how the derivative or conservation law behaves under small variations. (Hint #${currentHintCount + 1})`
+        : fallbackHint,
     });
   }
 });

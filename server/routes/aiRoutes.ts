@@ -1,10 +1,15 @@
 import { Router, Request, Response } from 'express';
-import { GoogleGenAI } from '@google/genai';
+import { Database } from '../db';
+import { AiCostControlService, AiCreditError, AiLimitError } from '../services/aiCostControlService';
+import { AiGateway, AiUnavailableError } from '../services/aiGateway';
+import { ReusableQuestionBank } from '../services/reusableQuestionBank';
+import { compactDifficultyDirective } from '../services/aiTokenOptimizer';
 import { chatValidation, handleValidation, sanitizeInput } from '../middleware/validate';
+import type { AiFeatureKey, ReusableQuestionType } from '../../src/types/aiCost';
 
 const router = Router();
 
-// Hourly AI usage tracker per user (bounded to prevent memory leaks)
+// Kept exported for existing callers/tests; real persistence lives in AiCostControlService
 const userAiUsageMap = new Map<string, { count: number; windowStart: number }>();
 const MAX_USAGE_ENTRIES = 2000;
 const USAGE_WINDOW_MS = 60 * 60 * 1000;
@@ -38,156 +43,148 @@ export function getAiHourlyUsage(userId: string): number {
   return entry.count;
 }
 
+function getAuthenticatedUserId(req: Request): string {
+  return (req as any).userId || (req as any).user?.id || 'guest_user';
+}
+
+function getIdempotencyKey(req: Request): string | undefined {
+  const raw = req.body?.idempotencyKey || req.get('x-idempotency-key');
+  return typeof raw === 'string' && raw.trim() ? raw.trim().slice(0, 120) : undefined;
+}
+
 // GET /api/ai/usage
 router.get('/usage', (req: Request, res: Response) => {
   try {
-    const user = (req as any).user;
-    const userId = user?.id || 'guest_user';
-    const userTier = user?.subscription || 'free';
-    const limit = userTier === 'super' ? 500 : userTier === 'pro' ? 100 : 10;
-    const used = getAiHourlyUsage(userId);
+    const userId = getAuthenticatedUserId(req);
+    const summary = AiCostControlService.getUserCreditsSummary(userId);
+    const used = Math.max(getAiHourlyUsage(userId), summary.dailyRequestsUsed);
+    const limit = summary.dailyRequestsLimit;
 
     res.json({
       used,
       limit,
-      tier: userTier,
+      tier: summary.tier,
       remaining: Math.max(0, limit - used),
-      windowMs: 60 * 60 * 1000,
+      windowMs: 24 * 60 * 60 * 1000,
+      dailyUsed: summary.dailyRequestsUsed,
+      dailyLimit: summary.dailyRequestsLimit,
+      monthlyUsed: summary.monthlyRequestsUsed,
+      monthlyLimit: summary.monthlyRequestsLimit,
+      creditsBalance: summary.balance,
+      dailySpendUsd: summary.dailySpendUsd,
+      monthlySpendUsd: summary.monthlySpendUsd,
     });
   } catch (err: any) {
     res.status(500).json({ error: err.message || 'Failed to fetch AI usage.' });
   }
 });
 
-let aiClient: GoogleGenAI | null = null;
-
-function getGeminiClient(): GoogleGenAI | null {
-  if (!aiClient && process.env.GEMINI_API_KEY) {
-    aiClient = new GoogleGenAI({
-      apiKey: process.env.GEMINI_API_KEY,
-      httpOptions: {
-        headers: {
-          'User-Agent': 'aistudio-build',
-        },
-      },
-    });
+// GET /api/ai/credits — Server-authoritative AI credit balance & transaction history
+router.get('/credits', (req: Request, res: Response) => {
+  try {
+    const userId = getAuthenticatedUserId(req);
+    const summary = AiCostControlService.getUserCreditsSummary(userId);
+    res.json({ success: true, ...summary });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message || 'Failed to load AI credits.' });
   }
-  return aiClient;
+});
+
+type DifficultyTier = 'beginner' | 'intermediate' | 'advanced';
+
+function normalizeDifficulty(raw: unknown): DifficultyTier {
+  const val = String(raw || '').toLowerCase().trim();
+  if (val === 'beginner' || val === 'advanced') return val;
+  return 'intermediate';
 }
 
-// In-memory zero-token response cache to reduce AI costs (bounded to prevent memory leaks)
-const aiCostReductionCache = new Map<string, { reply: string; timestamp: number }>();
-const CACHE_TTL_MS = 1000 * 60 * 60 * 24; // 24 hours
-const MAX_AI_CACHE_ENTRIES = 500;
-
-function setBoundedAiCache(key: string, reply: string) {
-  const now = Date.now();
-  if (aiCostReductionCache.size >= MAX_AI_CACHE_ENTRIES && !aiCostReductionCache.has(key)) {
-    for (const [k, v] of aiCostReductionCache.entries()) {
-      if (now - v.timestamp >= CACHE_TTL_MS) aiCostReductionCache.delete(k);
-    }
-    if (aiCostReductionCache.size >= MAX_AI_CACHE_ENTRIES) {
-      const oldestKey = aiCostReductionCache.keys().next().value;
-      if (oldestKey !== undefined) aiCostReductionCache.delete(oldestKey);
-    }
+function normalizeQuestionType(raw: unknown): ReusableQuestionType | 'mixed' {
+  const val = String(raw || '').toLowerCase().trim();
+  if (val === 'true_false' || val === 'fill_in_blank' || val === 'match' || val === 'mixed') {
+    return val;
   }
-  aiCostReductionCache.set(key, { reply, timestamp: now });
+  return 'multiple_choice';
 }
 
-// Resilient Gemini generateContent with cost-optimized model fallbacks and token capping
-async function generateWithFallback(
-  ai: GoogleGenAI,
-  contents: string,
-  systemInstruction: string,
-  maxOutputTokens: number = 350
-): Promise<string> {
-  const cacheKey = `${contents}:::${systemInstruction}:::${maxOutputTokens}`;
-  const cached = aiCostReductionCache.get(cacheKey);
-  if (cached && Date.now() - cached.timestamp < CACHE_TTL_MS) {
-    return cached.reply;
+function handlePolicyError(err: any, res: Response): boolean {
+  if (err instanceof AiLimitError || err instanceof AiCreditError) {
+    res.status(err.statusCode).json({ error: err.message, code: err.code });
+    return true;
   }
-
-  // Cost-optimized valid Gemini model hierarchy
-  const models = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-flash-latest'];
-
-  for (const model of models) {
-    try {
-      const response = await ai.models.generateContent({
-        model,
-        contents,
-        config: {
-          systemInstruction,
-          temperature: 0.3,
-          maxOutputTokens,
-        },
-      });
-
-      if (response.text && response.text.trim()) {
-        const text = response.text.trim();
-        setBoundedAiCache(cacheKey, text);
-        return text;
-      }
-    } catch (err: any) {
-      const isTransient =
-        err?.status === 503 ||
-        err?.status === 429 ||
-        err?.message?.includes?.('503') ||
-        err?.message?.includes?.('429') ||
-        err?.message?.includes?.('high demand') ||
-        err?.message?.includes?.('UNAVAILABLE');
-
-      console.warn(`Gemini generation with ${model} encountered ${isTransient ? 'transient error (retrying/falling back)' : 'error'}:`, err?.message || err);
-      continue;
-    }
-  }
-
-  throw new Error('All Gemini AI models temporarily unavailable.');
+  return false;
 }
 
 // POST /api/ai/chat
 router.post('/chat', chatValidation, handleValidation, async (req: Request, res: Response) => {
   try {
+    const userId = getAuthenticatedUserId(req);
     const prompt = req.body.prompt || req.body.message;
-    const { mode = 'socratic_hint', context } = req.body;
+    const { mode = 'socratic_hint', context, difficulty, subject = 'general', history } = req.body;
 
     if (!prompt) {
       res.status(400).json({ error: 'Prompt is required.' });
       return;
     }
 
-    const systemInstruction =
+    const diffTier = normalizeDifficulty(difficulty);
+    const roleRule =
       mode === 'socratic_hint'
-        ? 'You are the Learn.co Socratic Copilot. You guide students using first-principles questioning and diagnostic hints. NEVER directly state the final answer. Ask guiding questions, point out invariants, and help the student reason through the steps themselves.'
+        ? 'Socratic Tutor: guide with first-principles questions/hints; NEVER reveal final answer.'
         : mode === 'conceptual_explainer'
-        ? 'You are the Learn.co First-Principles Explainer. Break down complex STEM concepts into ground-truth intuitions, physical analogies, and mathematical foundations.'
-        : 'You are the Learn.co Analytical Derivation Engine. Provide step-by-step mathematical proofs with rigorous state definitions, operators, and invariance checks.';
+        ? 'First-Principles Explainer: clear physical analogies and core equations.'
+        : 'Analytical Engine: clear step-by-step derivations and boundary checks.';
+    const systemInstruction = `${roleRule} ${compactDifficultyDirective(diffTier)}`;
 
-    const ai = getGeminiClient();
-
-    if (ai) {
-      try {
-        const fullPrompt = `${context ? `[Context]: ${context}\n\n` : ''}[User Query]: ${prompt}`;
-        const reply = await generateWithFallback(ai, fullPrompt, systemInstruction);
-        res.json({ reply });
-        return;
-      } catch (aiErr) {
-        console.warn('Gemini chat unavailable; serving a labelled generic prompt.');
+    try {
+      const result = await AiGateway.generateText({
+        userId,
+        feature: 'ai_chat',
+        prompt: `${context ? `[Context]: ${String(context).slice(0, 600)}\n` : ''}${prompt}`,
+        systemInstruction,
+        history: Array.isArray(history) ? history : undefined,
+        maxOutputTokens: 450,
+        idempotencyKey: getIdempotencyKey(req),
+        isFaq: !context && !Array.isArray(history),
+        semanticQueryText: String(prompt),
+        cacheScope: {
+          subject: String(subject),
+          difficulty: diffTier,
+          mode: String(mode),
+          isPrivate: Boolean(context),
+        },
+      });
+      recordAiUsage(userId);
+      res.json({
+        reply: result.text,
+        difficulty: diffTier,
+        modelUsed: result.modelUsed,
+        cacheHit: result.cacheHit,
+        cacheLayer: result.cacheLayer,
+        creditsCharged: result.creditsCharged,
+        creditsRemaining: result.creditsRemaining,
+      });
+      return;
+    } catch (err: any) {
+      if (handlePolicyError(err, res)) return;
+      if (!(err instanceof AiUnavailableError)) {
+        console.warn('Gemini chat fallback:', err?.message || err);
       }
     }
 
-    // Context-aware pedagogical fallback response
     let fallbackReply = '';
-    const cleanPrompt = prompt.replace(/[^\w\s\$\+\-\*\/\=\^\(\)]/g, '').trim();
-
     if (mode === 'socratic_hint') {
-      fallbackReply = `### Socratic Diagnostic Guidance\n\nLet's analyze your investigation into: **"${prompt.slice(0, 80)}"**\n\n1. **Fundamental Invariant**: What underlying conservation law or algebraic state balance applies here?\n2. **Boundary & Asymptotic Behavior**: What happens when the primary variable approaches $0$ or $\\infty$?\n3. **Guiding Question**: If you set the first derivative or rate of change to equilibrium ($\Delta = 0$), what relationship does your unknown term satisfy?`;
+      fallbackReply = `### Socratic Diagnostic Guidance\n\nLet's analyze your investigation into: **"${prompt.slice(0, 80)}"**\n\n1. **Fundamental Invariant**: What underlying conservation law or algebraic state balance applies here?\n2. **Boundary & Asymptotic Behavior**: What happens when the primary variable approaches $0$ or $\\infty$?\n3. **Guiding Question**: If you set the first derivative or rate of change to equilibrium ($\\Delta = 0$), what relationship does your unknown term satisfy?`;
     } else if (mode === 'conceptual_explainer') {
       fallbackReply = `### First-Principles Intuitive Breakdown\n\nTo understand **"${prompt.slice(0, 70)}"**:\n\n* **Ground-Truth Foundation**: Physical and mathematical laws emerge from conservation rules, symmetrical invariance, and minimal energy states.\n* **Mental Model**: Visualize the system evolving along the direction of steepest gradient descent toward its local equilibrium well.\n* **Core Takeaway**: Rather than memorizing formulas, identify the invariant quantity that remains constant throughout the transformation.`;
     } else {
       fallbackReply = `### Step-by-Step Analytical Derivation\n\n1. **Step 1 — State & Domain Definition**: Define the objective function $f(\\mathbf{x})$ over its admissible convex domain $\\Omega$.\n2. **Step 2 — Differential Operator**: Compute the total gradient vector $\\nabla f(\\mathbf{x})$.\n3. **Step 3 — Stationarity Condition**: Enforce the first-order necessary condition $\\nabla f(\\mathbf{x}^*) = \\mathbf{0}$ to isolate critical points.\n4. **Step 4 — Curvature & Stability Test**: Compute the Hessian matrix $\\mathbf{H}(\\mathbf{x}^*)$ and verify $\\mathbf{H} \\succ 0$ (all eigenvalues $\\lambda_i > 0$) for strict local minimality.`;
     }
 
-    res.json({ reply: `**AI is unavailable.** The following is generic guidance, not an AI-generated or verified answer.\n\n${fallbackReply}`, fallback: true });
+    res.json({
+      reply: `**AI is unavailable.** The following is generic guidance, not an AI-generated or verified answer.\n\n${fallbackReply}`,
+      fallback: true,
+      difficulty: diffTier,
+    });
   } catch (err: any) {
     res.status(500).json({ error: err.message || 'AI request failed.' });
   }
@@ -195,23 +192,17 @@ router.post('/chat', chatValidation, handleValidation, async (req: Request, res:
 
 // POST /api/ai/generate-resource
 router.post('/generate-resource', (_req: Request, res: Response) => {
-  // This legacy endpoint used to return the same unrelated flashcards for every
-  // source. Creator Studio's authenticated /api/creator/generate is the real
-  // generation path; do not present fabricated content as a generated resource.
-  res.status(503).json({ error: 'This legacy generator is unavailable. Use Creator Studio to generate a resource.', code: 'GENERATOR_UNAVAILABLE' });
+  res.status(503).json({
+    error: 'This legacy generator is unavailable. Use Creator Studio to generate a resource.',
+    code: 'GENERATOR_UNAVAILABLE',
+  });
 });
 
 // POST /api/ai/voice-exam-eval
 // 100% zero-API-cost deterministic oral examination rubric scoring
 router.post('/voice-exam-eval', (req: Request, res: Response) => {
   try {
-    const {
-      rubric = '',
-      thesis = '',
-      derivation = '',
-      constraints = '',
-      transcript = '',
-    } = req.body || {};
+    const { rubric = '', thesis = '', derivation = '', constraints = '', transcript = '' } = req.body || {};
 
     const cleanTranscript = String(transcript || '').trim();
     const cleanThesis = String(thesis || '').trim() || cleanTranscript;
@@ -237,7 +228,6 @@ router.post('/voice-exam-eval', (req: Request, res: Response) => {
     const thesisScore = Math.min(30, Math.round((Math.min(cleanThesis.length, 140) / 140) * 14 + coverage * 16));
     const derivationScore = Math.min(45, Math.round((Math.min(cleanDerivation.length, 240) / 240) * 20 + coverage * 25));
     const boundaryScore = Math.min(25, Math.round((Math.min(cleanConstraints.length, 120) / 120) * 12 + coverage * 13));
-
     const score = Math.max(25, Math.min(100, thesisScore + derivationScore + boundaryScore));
 
     res.json({
@@ -253,11 +243,7 @@ router.post('/voice-exam-eval', (req: Request, res: Response) => {
       verdict: score >= 70 ? 'PASS' : 'REVISE',
       mode: 'deterministic_offline',
       apiCostTokens: 0,
-      rubricBreakdown: {
-        thesisScore,
-        derivationScore,
-        boundaryScore,
-      },
+      rubricBreakdown: { thesisScore, derivationScore, boundaryScore },
     });
   } catch (err: any) {
     res.status(500).json({ error: err.message || 'Evaluation failed.' });
@@ -267,24 +253,50 @@ router.post('/voice-exam-eval', (req: Request, res: Response) => {
 // POST /api/ai/generate-content
 router.post('/generate-content', async (req: Request, res: Response) => {
   try {
-    const { topic, type = 'summary', subject = 'STEM' } = req.body;
-    const ai = getGeminiClient();
+    const userId = getAuthenticatedUserId(req);
+    const { topic, subject = 'STEM', difficulty } = req.body;
+    const diffTier = normalizeDifficulty(difficulty);
 
-    if (ai) {
-      try {
-        const prompt = `Generate high-yield educational study notes for the topic: "${topic || 'Core STEM Concept'}" in subject: "${subject}". Include fundamental definitions, core invariants, and a practical application checklist.`;
-        const systemInstruction = 'You are an elite academic curriculum architect. Provide rigorous, clear, markdown-formatted study notes with key principles highlighted.';
-        const content = await generateWithFallback(ai, prompt, systemInstruction, 500);
-        res.json({ success: true, topic, content, generatedAt: new Date().toISOString() });
-        return;
-      } catch (aiErr) {
-        console.warn('Gemini generate-content fallback:', aiErr);
-      }
+    try {
+      const prompt = `Write crisp study notes on "${topic || 'Core STEM Concept'}" (${subject}). Include definitions, core equations/invariants, and 3 takeaway checks.`;
+      const result = await AiGateway.generateText({
+        userId,
+        feature: 'ai_notes_maker',
+        prompt,
+        systemInstruction: `Curriculum author. ${compactDifficultyDirective(diffTier)} Concise Markdown.`,
+        maxOutputTokens: 600,
+        idempotencyKey: getIdempotencyKey(req),
+        isFaq: true,
+        semanticQueryText: String(topic || 'Core STEM Concept'),
+        cacheScope: {
+          subject: String(subject),
+          topic: String(topic || 'Core STEM Concept'),
+          difficulty: diffTier,
+          mode: 'study_notes',
+          isPrivate: false,
+        },
+      });
+      res.json({
+        success: true,
+        topic,
+        difficulty: diffTier,
+        content: result.text,
+        modelUsed: result.modelUsed,
+        cacheHit: result.cacheHit,
+        cacheLayer: result.cacheLayer,
+        creditsCharged: result.creditsCharged,
+        creditsRemaining: result.creditsRemaining,
+        generatedAt: new Date().toISOString(),
+      });
+      return;
+    } catch (err: any) {
+      if (handlePolicyError(err, res)) return;
     }
 
     res.json({
       success: true,
       topic: topic || 'Core Principle',
+      difficulty: diffTier,
       fallback: true,
       content: `**AI is unavailable.** The following is generic guidance, not a verified topic summary.\n\n### Study Guidance: ${topic || 'Key Concept'}\n\n* **Core Idea**: Understanding ${subject} requires identifying core invariants and boundary conditions.\n* **Key Takeaway**: Apply active recall and spaced practice to lock in retention.`,
       generatedAt: new Date().toISOString(),
@@ -297,31 +309,53 @@ router.post('/generate-content', async (req: Request, res: Response) => {
 // POST /api/ai/copilot/chat
 router.post('/copilot/chat', chatValidation, handleValidation, async (req: Request, res: Response) => {
   try {
+    const userId = getAuthenticatedUserId(req);
     const prompt = req.body.prompt || req.body.message;
-    const { mode = 'socratic_hint', context } = req.body;
+    const { mode = 'socratic_hint', context, difficulty, subject = 'general' } = req.body;
     if (!prompt) {
       res.status(400).json({ error: 'Prompt is required.' });
       return;
     }
 
-    const ai = getGeminiClient();
-    if (ai) {
-      try {
-        const fullPrompt = `${context ? `[Context]: ${context}\n\n` : ''}[Student Query]: ${prompt}`;
-        const systemInstruction = 'You are the Learn.co Socratic Copilot. Guide the learner with probing questions and diagnostic hints rather than giving away answers immediately.';
-        const reply = await generateWithFallback(ai, fullPrompt, systemInstruction, 350);
-        res.json({ reply, mode, context });
-        return;
-      } catch (aiErr) {
-        console.warn('Gemini copilot/chat fallback:', aiErr);
-      }
+    const diffTier = normalizeDifficulty(difficulty);
+    try {
+      const result = await AiGateway.generateText({
+        userId,
+        feature: 'ai_doubt_solver',
+        prompt: `${context ? `[Context]: ${String(context).slice(0, 600)}\n` : ''}${prompt}`,
+        systemInstruction: `Learn.co Socratic Copilot. ${compactDifficultyDirective(diffTier)} Guide with targeted diagnostic hints before giving the solution.`,
+        maxOutputTokens: 400,
+        idempotencyKey: getIdempotencyKey(req),
+        isFaq: !context,
+        semanticQueryText: String(prompt),
+        cacheScope: {
+          subject: String(subject),
+          difficulty: diffTier,
+          mode: String(mode),
+          isPrivate: Boolean(context),
+        },
+      });
+      res.json({
+        reply: result.text,
+        mode,
+        context,
+        difficulty: diffTier,
+        modelUsed: result.modelUsed,
+        cacheHit: result.cacheHit,
+        creditsCharged: result.creditsCharged,
+        creditsRemaining: result.creditsRemaining,
+      });
+      return;
+    } catch (err: any) {
+      if (handlePolicyError(err, res)) return;
     }
 
     res.json({
       fallback: true,
-      reply: `**AI is unavailable.** The following is generic guidance, not an AI-generated or verified answer.\n\n### Socratic Diagnostic Hint\n\nRegarding: "${prompt.slice(0, 100)}"\n\n1. What is the fundamental conservation law or invariant at play?\n2. What does setting the rate of change to zero ($\Delta = 0$) yield?`,
+      reply: `**AI is unavailable.** The following is generic guidance, not an AI-generated or verified answer.\n\n### Socratic Diagnostic Hint\n\nRegarding: "${prompt.slice(0, 100)}"\n\n1. What is the fundamental conservation law or invariant at play?\n2. What does setting the rate of change to zero ($\\Delta = 0$) yield?`,
       mode,
       context,
+      difficulty: diffTier,
     });
   } catch (err: any) {
     res.status(500).json({ error: err.message || 'Copilot chat failed.' });
@@ -329,33 +363,440 @@ router.post('/copilot/chat', chatValidation, handleValidation, async (req: Reque
 });
 
 // POST /api/ai/quiz/generate
+// Prioritizes Reusable Question Bank -> Response Cache -> Batch AI Generation
 router.post('/quiz/generate', async (req: Request, res: Response) => {
+  const started = Date.now();
   try {
-    const { subject = 'Math', topic = 'Calculus', difficulty = 'medium', count = 3 } = req.body;
-    const ai = getGeminiClient();
+    const {
+      subject = 'Math',
+      chapter = '',
+      topic = 'Calculus',
+      difficulty = 'intermediate',
+      count = 4,
+      questionType = 'multiple_choice',
+    } = req.body || {};
+    const diffTier = normalizeDifficulty(difficulty);
+    const qType = normalizeQuestionType(questionType);
+    const safeCount = Math.min(8, Math.max(1, Number(count) || 4));
+    const userId = getAuthenticatedUserId(req);
 
-    if (ai) {
-      try {
-        const prompt = `Generate ${Math.min(count, 5)} multiple-choice practice questions on "${topic}" in ${subject} (${difficulty} difficulty). Return valid JSON array of objects with keys: id, questionText, options (array of 4 strings), correctAnswer (exact matching option string), explanation.`;
-        const raw = await generateWithFallback(ai, prompt, 'You are an expert exam question author. Output strictly valid JSON without code fences or surrounding text.', 600);
-        const jsonMatch = raw.match(/\[\s*\{[\s\S]*\}\s*\]/);
-        if (jsonMatch) {
-          const questions = JSON.parse(jsonMatch[0]);
-          res.json({ success: true, subject, topic, questions });
+    // 1. Check Reusable Question Bank BEFORE calling AI
+    const bankMatch = ReusableQuestionBank.findReusableQuestions({
+      subject: String(subject),
+      chapter: String(chapter || ''),
+      topic: String(topic),
+      difficulty: diffTier,
+      questionType: qType,
+      count: safeCount,
+    });
+
+    if (bankMatch.questions.length >= safeCount) {
+      const outcome = await AiCostControlService.recordUsageOutcome({
+        userId,
+        feature: 'ai_quiz_generate',
+        model: 'question_bank',
+        tier: 'lite',
+        inputTokens: 280,
+        outputTokens: safeCount * 145,
+        tokensSaved: 280 + safeCount * 145,
+        cacheHit: true,
+        cacheLayer: 'question_bank',
+        bankReused: true,
+        latencyMs: Date.now() - started,
+        success: true,
+      });
+      recordAiUsage(userId);
+      res.json({
+        success: true,
+        subject,
+        chapter,
+        topic,
+        difficulty: diffTier,
+        questionType: qType,
+        bankReused: true,
+        bankSource: bankMatch.source,
+        cacheHit: true,
+        creditsCharged: 0,
+        creditsRemaining: outcome.creditsRemaining,
+        questions: bankMatch.questions.slice(0, safeCount).map((q) => ({
+          id: q.id,
+          questionType: q.questionType,
+          questionText: q.questionText,
+          options: q.options,
+          correctAnswer: q.correctAnswer,
+          ...(q.matchPairs ? { matchPairs: q.matchPairs } : {}),
+          explanation: q.explanation,
+        })),
+      });
+      return;
+    }
+
+    // 2. Otherwise generate in a reusable batch (up to 8 questions) via unified AiGateway + cache
+    const batchTarget = Math.min(8, Math.max(safeCount, 6));
+    const chapterInfo = chapter ? ` (Chapter: "${chapter}")` : '';
+    const typeSpec =
+      qType === 'true_false'
+        ? 'true_false questions (options strictly ["True","False"], correctAnswer "True" or "False")'
+        : qType === 'fill_in_blank'
+        ? 'fill_in_blank questions (questionText includes "____", options: 4 candidate choices, correctAnswer matches exact blank term)'
+        : qType === 'match'
+        ? 'match questions (include options: 4 concise A->B pairings and matchPairs:[{left,right}], correctAnswer summarizes correct pairings)'
+        : qType === 'mixed'
+        ? 'mixed questions alternating multiple_choice, true_false, and fill_in_blank (always populate options and questionType)'
+        : 'multiple_choice questions with 4 distinct options';
+
+    const prompt = `Generate ${batchTarget} ${typeSpec} on "${topic}"${chapterInfo} in ${subject}.
+Return STRICT JSON array of objects with keys: id, questionType, questionText, options (array of strings), correctAnswer (exact matching string), explanation (1-2 sentences).`;
+
+    try {
+      const result = await AiGateway.generateText({
+        userId,
+        feature: 'ai_quiz_generate',
+        prompt,
+        systemInstruction: `Assessment author. ${compactDifficultyDirective(diffTier)} Output STRICT valid JSON array only.`,
+        maxOutputTokens: 1200,
+        idempotencyKey: getIdempotencyKey(req),
+        semanticQueryText: `${subject} ${chapter} ${topic} ${qType}`,
+        cacheScope: {
+          subject: String(subject),
+          chapter: String(chapter || ''),
+          topic: String(topic),
+          difficulty: diffTier,
+          questionType: qType,
+          mode: 'quiz_batch',
+          outputFormat: 'json',
+          count: safeCount,
+          isPrivate: false,
+        },
+      });
+
+      const jsonMatch = result.text.match(/\[\s*\{[\s\S]*\}\s*\]/);
+      if (jsonMatch) {
+        const parsed = JSON.parse(jsonMatch[0]);
+        const normalizedAll = (Array.isArray(parsed) ? parsed : []).map((q: any, i: number) => ({
+          id: String(q.id || `ai-q-${Date.now()}-${i}`),
+          questionType: String(q.questionType || (qType === 'mixed' ? 'multiple_choice' : qType)),
+          questionText: String(q.questionText || ''),
+          options: Array.isArray(q.options) ? q.options.map(String) : q.questionType === 'true_false' ? ['True', 'False'] : [],
+          correctAnswer: String(q.correctAnswer || ''),
+          ...(Array.isArray(q.matchPairs) ? { matchPairs: q.matchPairs } : {}),
+          explanation: String(q.explanation || ''),
+        }));
+
+        if (normalizedAll.length > 0) {
+          const savedBatch = ReusableQuestionBank.storeGeneratedBatch({
+            subject: String(subject),
+            chapter: String(chapter || '') || undefined,
+            topic: String(topic),
+            difficulty: diffTier,
+            questionType: qType === 'mixed' ? 'multiple_choice' : qType,
+            questions: normalizedAll,
+          });
+          recordAiUsage(userId);
+          res.json({
+            success: true,
+            subject,
+            chapter,
+            topic,
+            difficulty: diffTier,
+            questionType: qType,
+            bankReused: false,
+            batchStoredCount: savedBatch.length,
+            modelUsed: result.modelUsed,
+            cacheHit: result.cacheHit,
+            cacheLayer: result.cacheLayer,
+            creditsCharged: result.creditsCharged,
+            creditsRemaining: result.creditsRemaining,
+            questions: normalizedAll.slice(0, safeCount),
+          });
           return;
         }
-      } catch (aiErr) {
-        console.warn('Gemini quiz/generate fallback:', aiErr);
+      }
+    } catch (err: any) {
+      if (handlePolicyError(err, res)) return;
+      if (!(err instanceof AiUnavailableError)) {
+        console.warn('Gemini quiz/generate error:', err?.message || err);
       }
     }
 
-    res.status(503).json({ error: 'AI quiz generation is temporarily unavailable. Please try again later.', code: 'AI_UNAVAILABLE' });
+    res.status(503).json({
+      error: 'AI quiz generation is temporarily unavailable. Please try again later.',
+      code: 'AI_UNAVAILABLE',
+    });
   } catch (err: any) {
     res.status(500).json({ error: err.message || 'Quiz generation failed.' });
   }
 });
 
-// POST /api/ai/recommendations
+function buildFeatureFeatureKey(key: AiFeatureKey): AiFeatureKey {
+  return key;
+}
+
+// POST /api/ai/teacher — Interactive AI Teacher explanation tailored by difficulty
+router.post('/teacher', async (req: Request, res: Response) => {
+  try {
+    const topic = sanitizeInput(String(req.body?.topic || '')).trim();
+    const subject = sanitizeInput(String(req.body?.subject || 'STEM')).trim();
+    const goal = sanitizeInput(String(req.body?.goal || '')).trim();
+    const diffTier = normalizeDifficulty(req.body?.difficulty);
+
+    if (!topic) {
+      res.status(400).json({ error: 'Please provide a concept or topic to teach.' });
+      return;
+    }
+
+    const userId = getAuthenticatedUserId(req);
+    const prompt = `Teach "${topic}" in "${subject}". ${goal ? `Goal: "${goal}".` : ''}
+Return STRICT JSON: {"title":"...","overview":"2 sentences","simpleExplanation":"...","keyTakeaways":["..."],"workedExample":{"problem":"...","solution":"..."},"quickCheck":{"question":"...","answer":"..."}}`;
+
+    const result = await AiGateway.generateText({
+      userId,
+      feature: buildFeatureFeatureKey('ai_teacher'),
+      prompt,
+      systemInstruction: `Personal STEM teacher. ${compactDifficultyDirective(diffTier)} Output STRICT valid JSON only.`,
+      maxOutputTokens: 850,
+      idempotencyKey: getIdempotencyKey(req),
+      isFaq: !goal,
+      semanticQueryText: `${subject} ${topic}`,
+      cacheScope: {
+        subject,
+        topic,
+        difficulty: diffTier,
+        mode: goal ? 'custom_goal' : 'standard_lesson',
+        outputFormat: 'json',
+        isPrivate: false,
+      },
+    });
+
+    const jsonMatch = result.text.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) {
+      res.status(503).json({ error: 'AI Teacher returned an unreadable response. Please retry.', code: 'AI_PARSE_ERROR' });
+      return;
+    }
+
+    const lesson = JSON.parse(jsonMatch[0]);
+    recordAiUsage(userId);
+    res.json({
+      success: true,
+      difficulty: diffTier,
+      subject,
+      topic,
+      lesson,
+      modelUsed: result.modelUsed,
+      cacheHit: result.cacheHit,
+      cacheLayer: result.cacheLayer,
+      creditsCharged: result.creditsCharged,
+      creditsRemaining: result.creditsRemaining,
+    });
+  } catch (err: any) {
+    if (handlePolicyError(err, res)) return;
+    res.status(503).json({ error: err.message || 'AI Teacher temporarily unavailable.', code: 'AI_UNAVAILABLE' });
+  }
+});
+
+// POST /api/ai/notes-maker — Convert lesson or study material into structured saved-ready notes
+router.post('/notes-maker', async (req: Request, res: Response) => {
+  try {
+    const titleInput = sanitizeInput(String(req.body?.title || '')).trim();
+    const subject = sanitizeInput(String(req.body?.subject || 'STEM')).trim();
+    const material = String(req.body?.material || req.body?.topic || '').trim();
+    const diffTier = normalizeDifficulty(req.body?.difficulty);
+
+    if (!material) {
+      res.status(400).json({ error: 'Provide a topic or study material to convert into organized notes.' });
+      return;
+    }
+    if (material.length > 15000) {
+      res.status(400).json({ error: 'Study material exceeds the 15,000 character limit.' });
+      return;
+    }
+
+    const userId = getAuthenticatedUserId(req);
+    const prompt = `Convert into exam-ready notes (${subject}). Title: ${titleInput || 'Auto'}.
+Material:
+"""
+${material}
+"""
+Return STRICT JSON: {"title":"...","summary":"2 sentences","keyTerms":["..."],"markdownNotes":"Markdown with ### headings, bullets, formulas, common mistakes"}`;
+
+    const result = await AiGateway.generateText({
+      userId,
+      feature: 'ai_notes_maker',
+      prompt,
+      systemInstruction: `Notes Maker. ${compactDifficultyDirective(diffTier)} Output STRICT valid JSON only.`,
+      maxOutputTokens: 950,
+      idempotencyKey: getIdempotencyKey(req),
+      semanticQueryText: `${titleInput} ${material.slice(0, 300)}`,
+      cacheScope: {
+        subject,
+        topic: titleInput || undefined,
+        difficulty: diffTier,
+        mode: 'notes_json',
+        outputFormat: 'json',
+        isPrivate: material.length > 180,
+      },
+    });
+
+    const jsonMatch = result.text.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) {
+      res.status(503).json({ error: 'AI Notes Maker response could not be parsed. Please retry.', code: 'AI_PARSE_ERROR' });
+      return;
+    }
+
+    const note = JSON.parse(jsonMatch[0]);
+    recordAiUsage(userId);
+    res.json({
+      success: true,
+      difficulty: diffTier,
+      subject,
+      note,
+      modelUsed: result.modelUsed,
+      cacheHit: result.cacheHit,
+      cacheLayer: result.cacheLayer,
+      creditsCharged: result.creditsCharged,
+      creditsRemaining: result.creditsRemaining,
+    });
+  } catch (err: any) {
+    if (handlePolicyError(err, res)) return;
+    res.status(503).json({ error: err.message || 'AI Notes Maker temporarily unavailable.', code: 'AI_UNAVAILABLE' });
+  }
+});
+
+// POST /api/ai/revision-assistant — Real weak-topic-aware revision plan + cheat sheet
+router.post('/revision-assistant', async (req: Request, res: Response) => {
+  try {
+    const userId = getAuthenticatedUserId(req);
+    const { focusSubject = 'all', examTarget = '', daysAvailable = 7, difficulty, weakTopics = [] } = req.body || {};
+    const diffTier = normalizeDifficulty(difficulty);
+    const safeDays = Math.min(30, Math.max(1, Number(daysAvailable) || 7));
+
+    const weakList = Array.isArray(weakTopics) ? weakTopics.slice(0, 8).map(String) : [];
+    const prompt = `Create a ${safeDays}-day revision plan + cheat sheet.
+Subject: ${focusSubject} | Exam: ${examTarget || 'General mastery'} | Weak Topics: ${weakList.join(', ') || 'Cumulative review'}
+Return STRICT JSON: {"headline":"...","priorityTopics":["..."],"dailySchedule":[{"day":"Day 1","focus":"...","tasks":["..."],"minutes":30}],"cheatSheetMarkdown":"High-yield formulas and memory hooks"}`;
+
+    const result = await AiGateway.generateText({
+      userId,
+      feature: 'ai_revision_assistant',
+      prompt,
+      systemInstruction: `Spaced-repetition revision coach. ${compactDifficultyDirective(diffTier)} Output STRICT JSON only.`,
+      maxOutputTokens: 950,
+      idempotencyKey: getIdempotencyKey(req),
+      cacheScope: {
+        subject: String(focusSubject),
+        topic: weakList.join('|'),
+        difficulty: diffTier,
+        mode: `${safeDays}d_${examTarget}`,
+        outputFormat: 'json',
+        isPrivate: true,
+      },
+    });
+
+    const jsonMatch = result.text.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) {
+      res.status(503).json({ error: 'AI Revision Assistant response could not be parsed.', code: 'AI_PARSE_ERROR' });
+      return;
+    }
+
+    const plan = JSON.parse(jsonMatch[0]);
+    recordAiUsage(userId);
+    res.json({
+      success: true,
+      difficulty: diffTier,
+      daysAvailable: safeDays,
+      plan,
+      modelUsed: result.modelUsed,
+      cacheHit: result.cacheHit,
+      creditsCharged: result.creditsCharged,
+      creditsRemaining: result.creditsRemaining,
+    });
+  } catch (err: any) {
+    if (handlePolicyError(err, res)) return;
+    res.status(503).json({ error: err.message || 'AI Revision Assistant temporarily unavailable.', code: 'AI_UNAVAILABLE' });
+  }
+});
+
+// POST /api/ai/evaluate-test — AI Test Evaluator with rubric grading & constructive feedback
+router.post('/evaluate-test', async (req: Request, res: Response) => {
+  try {
+    const questionPrompt = String(req.body?.questionPrompt || '').trim();
+    const studentAnswer = String(req.body?.studentAnswer || '').trim();
+    const rubric = String(req.body?.rubric || '').trim();
+    const subject = sanitizeInput(String(req.body?.subject || 'STEM')).trim();
+    const diffTier = normalizeDifficulty(req.body?.difficulty);
+
+    if (!questionPrompt || !studentAnswer) {
+      res.status(400).json({ error: 'Both question prompt and student answer are required for evaluation.' });
+      return;
+    }
+    if (studentAnswer.length > 10000) {
+      res.status(400).json({ error: 'Student answer exceeds the 10,000 character limit.' });
+      return;
+    }
+
+    const userId = getAuthenticatedUserId(req);
+    const prompt = `Grade honestly (${subject}).
+Question:\n"""\n${questionPrompt}\n"""
+${rubric ? `Rubric:\n"""\n${rubric}\n"""\n` : ''}Answer:\n"""\n${studentAnswer}\n"""
+Return STRICT JSON: {"score":82,"gradeBand":"Strong","strengths":["..."],"gaps":["..."],"constructiveFeedback":"2-3 sentences","modelSolution":"..."}`;
+
+    const result = await AiGateway.generateText({
+      userId,
+      feature: 'ai_test_evaluator',
+      prompt,
+      systemInstruction: `Objective academic test evaluator. Grade strictly without inflating scores. ${compactDifficultyDirective(diffTier)} STRICT JSON only.`,
+      maxOutputTokens: 900,
+      idempotencyKey: getIdempotencyKey(req),
+      cacheScope: {
+        subject,
+        difficulty: diffTier,
+        mode: 'evaluator',
+        outputFormat: 'json',
+        isPrivate: true,
+      },
+    });
+
+    const jsonMatch = result.text.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) {
+      res.status(503).json({ error: 'AI Test Evaluator response could not be parsed.', code: 'AI_PARSE_ERROR' });
+      return;
+    }
+
+    const rawEval = JSON.parse(jsonMatch[0]);
+    const numericScore = Math.max(0, Math.min(100, Math.round(Number(rawEval.score) || 0)));
+    recordAiUsage(userId);
+    res.json({
+      success: true,
+      difficulty: diffTier,
+      modelUsed: result.modelUsed,
+      cacheHit: result.cacheHit,
+      creditsCharged: result.creditsCharged,
+      creditsRemaining: result.creditsRemaining,
+      evaluation: {
+        score: numericScore,
+        gradeBand: String(
+          rawEval.gradeBand ||
+            (numericScore >= 85
+              ? 'Exemplary'
+              : numericScore >= 70
+              ? 'Strong'
+              : numericScore >= 50
+              ? 'Developing'
+              : 'Needs Review')
+        ),
+        strengths: Array.isArray(rawEval.strengths) ? rawEval.strengths.map(String) : [],
+        gaps: Array.isArray(rawEval.gaps) ? rawEval.gaps.map(String) : [],
+        constructiveFeedback: String(rawEval.constructiveFeedback || ''),
+        modelSolution: String(rawEval.modelSolution || ''),
+      },
+    });
+  } catch (err: any) {
+    if (handlePolicyError(err, res)) return;
+    res.status(503).json({ error: err.message || 'AI Test Evaluator temporarily unavailable.', code: 'AI_UNAVAILABLE' });
+  }
+});
+
+// POST /api/ai/recommendations (0-token deterministic)
 router.post('/recommendations', async (req: Request, res: Response) => {
   try {
     const { currentSubject = 'math', weaknesses = [] } = req.body;
@@ -365,9 +806,10 @@ router.post('/recommendations', async (req: Request, res: Response) => {
         {
           type: 'review_concept',
           title: `Review Core Fundamentals in ${currentSubject}`,
-          reason: weaknesses.length > 0
-            ? `Identified lower accuracy in: ${weaknesses.slice(0, 2).join(', ')}.`
-            : 'Reinforces baseline conceptual strength before advancing to higher difficulty.',
+          reason:
+            weaknesses.length > 0
+              ? `Identified lower accuracy in: ${weaknesses.slice(0, 2).join(', ')}.`
+              : 'Reinforces baseline conceptual strength before advancing to higher difficulty.',
           priority: 'high',
         },
         {
@@ -384,4 +826,3 @@ router.post('/recommendations', async (req: Request, res: Response) => {
 });
 
 export default router;
-

@@ -8,7 +8,7 @@ import { PracticeArena } from '../practice/PracticeArena';
 import { PracticeResultsView } from '../practice/PracticeResultsView';
 import { CognitiveWarmUpModal, UserMoodState } from './CognitiveWarmUpModal';
 import { QuestionBankItem } from '../../types/curriculum';
-import { BookOpen, Sparkles, Zap, Bot, ArrowLeft, Brain, Library, AlertCircle, RefreshCw } from 'lucide-react';
+import { BookOpen, Sparkles, Zap, Bot, ArrowLeft, Brain, Library, AlertCircle, RefreshCw, GitBranch } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { sounds } from '../../utils/sound';
 import { DigitalArchiveHub } from './DigitalArchiveHub';
@@ -23,12 +23,14 @@ interface LearnViewProps {
   initialSubjectId?: SubjectId;
   onCompleteConcept?: (conceptId: string, xpEarned: number) => void;
   onOpenCopilotWithContext: (context: string) => void;
+  onOpenKnowledgeTree?: () => void;
 }
 
 export const LearnView: React.FC<LearnViewProps> = ({
   initialSubjectId = 'math',
   onCompleteConcept,
   onOpenCopilotWithContext,
+  onOpenKnowledgeTree,
 }) => {
   const { gamification, refreshUserData } = useAuth();
   const [curriculum, setCurriculum] = useState<SubjectCurriculum[]>([]);
@@ -261,6 +263,18 @@ export const LearnView: React.FC<LearnViewProps> = ({
               >
                 Ask Doubt
               </Button>
+
+              {onOpenKnowledgeTree && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="md"
+                  onClick={onOpenKnowledgeTree}
+                  leftIcon={<GitBranch className="w-4 h-4 text-[#0E5E40] dark:text-[#6EE7B7]" />}
+                >
+                  Knowledge Tree
+                </Button>
+              )}
 
               <Button
                 type="button"

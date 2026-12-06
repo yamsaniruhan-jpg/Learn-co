@@ -4,6 +4,7 @@ import { requireAuth, requireRole, AuthenticatedRequest } from '../middleware/au
 import { CopilotGateway, sanitizeImageAttachment } from '../services/copilotGateway';
 import { CopilotToolRegistry } from '../services/copilotTools';
 import { CopilotCacheEngine } from '../services/copilotCacheEngine';
+import { AiCostControlService, AiCreditError, AiLimitError } from '../services/aiCostControlService';
 import { XpEngine } from '../xpEngine';
 import { DAILY_DOUBTS_LIMIT } from '../../src/types/auth';
 import { MASTER_QUESTION_BANK } from '../data/questionBankData';
@@ -42,7 +43,8 @@ router.get('/quota', requireAuth, (req: AuthenticatedRequest, res: Response) => 
 router.get('/cache-stats', requireAuth, requireRole('admin'), (_req: AuthenticatedRequest, res: Response) => {
   try {
     const stats = CopilotCacheEngine.getStats();
-    res.json({ success: true, stats });
+    const unified = AiCostControlService.getAdminCostDashboard(30);
+    res.json({ success: true, stats, unifiedSummary: unified.summary });
   } catch (err: any) {
     res.status(500).json({ error: err.message || 'Failed to fetch cache stats.' });
   }
@@ -267,18 +269,29 @@ router.post('/chat', requireAuth, async (req: AuthenticatedRequest, res: Respons
       mode,
     });
 
-    const genResult = await CopilotGateway.generate({
-      userId,
-      conversationId: targetConvId,
-      prompt,
-      mode,
-      learnerLevel,
-      context,
-      selectedModel,
-      hintFirst: Boolean(hintFirst),
-      revealFullSolution: Boolean(revealFullSolution),
-      imageAttachment: validImage,
-    });
+    let genResult;
+    try {
+      genResult = await CopilotGateway.generate({
+        userId,
+        conversationId: targetConvId,
+        prompt,
+        mode,
+        learnerLevel,
+        context,
+        selectedModel,
+        hintFirst: Boolean(hintFirst),
+        revealFullSolution: Boolean(revealFullSolution),
+        imageAttachment: validImage,
+        idempotencyKey: typeof (req.body as any)?.idempotencyKey === 'string' ? (req.body as any).idempotencyKey : req.get('x-idempotency-key'),
+      });
+    } catch (policyErr: any) {
+      if (policyErr instanceof AiLimitError || policyErr instanceof AiCreditError) {
+        refundUnavailableDoubt(userId, reservationDate);
+        res.status(policyErr.statusCode).json({ error: policyErr.message, code: policyErr.code });
+        return;
+      }
+      throw policyErr;
+    }
 
     if (genResult.modelUsed === 'unavailable') quotaInfo = refundUnavailableDoubt(userId, reservationDate);
     if (!Database.getCopilotConversation(userId, targetConvId)) {
@@ -311,6 +324,8 @@ router.post('/chat', requireAuth, async (req: AuthenticatedRequest, res: Respons
       unavailableReason: genResult.unavailableReason,
       fallbackPracticeQuestions: genResult.fallbackPracticeQuestions,
       doubtQuota: quotaInfo,
+      creditsCharged: genResult.creditsCharged,
+      creditsRemaining: genResult.creditsRemaining,
     });
   } catch (err: any) {
     console.error('Error in /api/copilot/chat:', err);
@@ -368,11 +383,6 @@ router.post('/stream', requireAuth, async (req: AuthenticatedRequest, res: Respo
 
     const reservationDate = (Database.getGamification(userId) as any)?.lastQuotaResetDate as string | undefined;
 
-    res.setHeader('Content-Type', 'text/event-stream');
-    res.setHeader('Cache-Control', 'no-cache, no-transform');
-    res.setHeader('Connection', 'keep-alive');
-    res.flushHeaders?.();
-
     let targetConvId = conversationId;
     if (!targetConvId) {
       const newConv = Database.createCopilotConversation(userId, {
@@ -390,18 +400,35 @@ router.post('/stream', requireAuth, async (req: AuthenticatedRequest, res: Respo
       mode,
     });
 
-    const genResult = await CopilotGateway.generate({
-      userId,
-      conversationId: targetConvId,
-      prompt,
-      mode,
-      learnerLevel,
-      context,
-      selectedModel,
-      hintFirst: Boolean(hintFirst),
-      revealFullSolution: Boolean(revealFullSolution),
-      imageAttachment: validImage,
-    });
+    let genResult;
+    try {
+      genResult = await CopilotGateway.generate({
+        userId,
+        conversationId: targetConvId,
+        prompt,
+        mode,
+        learnerLevel,
+        context,
+        selectedModel,
+        hintFirst: Boolean(hintFirst),
+        revealFullSolution: Boolean(revealFullSolution),
+        imageAttachment: validImage,
+        idempotencyKey: typeof (req.body as any)?.idempotencyKey === 'string' ? (req.body as any).idempotencyKey : req.get('x-idempotency-key'),
+      });
+    } catch (policyErr: any) {
+      if (policyErr instanceof AiLimitError || policyErr instanceof AiCreditError) {
+        refundUnavailableDoubt(userId, reservationDate);
+        res.status(policyErr.statusCode).json({ error: policyErr.message, code: policyErr.code });
+        return;
+      }
+      throw policyErr;
+    }
+
+    res.setHeader('Content-Type', 'text/event-stream');
+    res.setHeader('Cache-Control', 'no-cache, no-transform');
+    res.setHeader('Connection', 'keep-alive');
+    res.flushHeaders?.();
+
     if (genResult.modelUsed === 'unavailable') refundUnavailableDoubt(userId, reservationDate);
     if (!Database.getCopilotConversation(userId, targetConvId)) {
       res.write(`data: ${JSON.stringify({ type: 'error', error: 'Conversation is no longer available.' })}\n\n`);
@@ -455,6 +482,8 @@ router.post('/stream', requireAuth, async (req: AuthenticatedRequest, res: Respo
         hintOnly: genResult.hintOnly,
         unavailableReason: genResult.unavailableReason,
         fallbackPracticeQuestions: genResult.fallbackPracticeQuestions,
+        creditsCharged: genResult.creditsCharged,
+        creditsRemaining: genResult.creditsRemaining,
       })}\n\n`
     );
     res.end();

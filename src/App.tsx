@@ -7,6 +7,7 @@ import { DAILY_PRACTICE_LIMIT } from './types/auth';
 import { BrandLogo } from './components/ui/BrandLogo';
 import { PWAInstallButton } from './components/pwa/PWAInstallButton';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
+import { LevelUpModal } from './components/common/LevelUpModal';
 import { awardXp } from './utils/xpManager';
 import { useLocalPractice } from './utils/localPractice';
 import { useLocalNotifications } from './utils/localNotifications';
@@ -128,6 +129,14 @@ const Leaderboard = lazyNamed(
 const ConceptLibraryView = lazyNamed(
   () => import('./components/concepts/ConceptLibraryView'),
   'ConceptLibraryView'
+);
+const KnowledgeTreeView = lazyNamed(
+  () => import('./components/concepts/KnowledgeTreeView'),
+  'KnowledgeTreeView'
+);
+const AIToolsView = lazyNamed(
+  () => import('./components/ai/AIToolsView'),
+  'AIToolsView'
 );
 const DigitalArchiveHub = lazyNamed(
   () => import('./components/learn/DigitalArchiveHub'),
@@ -414,11 +423,24 @@ export default function App() {
     if (context?.subjectId) {
       setSelectedSubjectId(context.subjectId);
     }
-    if (tabId === 'practice' && context && (context.subjectId || context.topicId || context.conceptId || context.title)) {
+    if (
+      tabId === 'practice' &&
+      context &&
+      (context.subjectId ||
+        context.topicId ||
+        context.subtopicId ||
+        context.conceptId ||
+        context.chapterId ||
+        context.mode ||
+        context.title)
+    ) {
       setPracticeLaunchContext({
         subjectId: context.subjectId,
         topicId: context.topicId,
+        subtopicId: context.subtopicId,
         conceptId: context.conceptId,
+        chapterId: context.chapterId,
+        mode: context.mode,
         title: context.title,
       });
     }
@@ -750,11 +772,32 @@ export default function App() {
                 />
               )}
 
+              {activeTab === 'knowledge-tree' && (
+                <KnowledgeTreeView
+                  onStartPractice={(ctx) => {
+                    setPracticeLaunchContext(ctx);
+                    setActiveTab('practice');
+                  }}
+                  onStartBossBattle={(subjectId, chapterId, title) => {
+                    setPracticeLaunchContext({
+                      subjectId,
+                      chapterId,
+                      mode: 'boss_battle',
+                      title: `${title} Boss Battle`,
+                    });
+                    setActiveTab('practice');
+                  }}
+                />
+              )}
+
+              {activeTab === 'ai-tools' && <AIToolsView />}
+
               {activeTab === 'learn' && (
                 <LearnView
                   initialSubjectId={selectedSubjectId}
                   onCompleteConcept={() => {}}
                   onOpenCopilotWithContext={handleOpenCopilotWithContext}
+                  onOpenKnowledgeTree={() => setActiveTab('knowledge-tree')}
                 />
               )}
 
@@ -1076,6 +1119,7 @@ export default function App() {
           <OfflineIndicator onOpenOfflineSync={() => setActiveTab('offline-sync')} />
         </Suspense>
       </ErrorBoundary>
+      <LevelUpModal />
     </div>
   );
 }

@@ -41,6 +41,18 @@ import {
 
 const router = Router();
 
+function sendAchieversError(res: Response, err: any, fallbackMessage: string) {
+  const status =
+    err?.statusCode === 429 || err?.statusCode === 402 || err?.statusCode === 503
+      ? err.statusCode
+      : 400;
+  res.status(status).json({
+    success: false,
+    error: err?.message || fallbackMessage,
+    ...(err?.code ? { code: err.code } : {}),
+  });
+}
+
 router.get('/state', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const data = await getAchieversState(req.userId!);
@@ -248,7 +260,7 @@ router.post('/weekly/generate-exam', requireAuth, aiRateLimiter, async (req: Aut
     const result = await generateWeeklyExam(req.userId!, req.body?.customTopic);
     res.json({ success: true, ...result });
   } catch (err: any) {
-    res.status(400).json({ success: false, error: err?.message || 'Weekly exam generation failed.' });
+    sendAchieversError(res, err, 'Weekly exam generation failed.');
   }
 });
 
@@ -271,7 +283,7 @@ router.post('/mentor-chat', requireAuth, aiRateLimiter, async (req: Authenticate
     });
     res.json({ success: true, ...result });
   } catch (err: any) {
-    res.status(400).json({ success: false, error: err?.message || 'Mentor chat failed.' });
+    sendAchieversError(res, err, 'Mentor chat failed.');
   }
 });
 
@@ -285,19 +297,20 @@ router.post('/workout-plan', requireAuth, aiRateLimiter, async (req: Authenticat
     });
     res.json({ success: true, ...result });
   } catch (err: any) {
-    res.status(400).json({ success: false, error: err?.message || 'Workout plan generation failed.' });
+    sendAchieversError(res, err, 'Workout plan generation failed.');
   }
 });
 
 router.post('/form-check', requireAuth, aiRateLimiter, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const result = await checkExerciseForm({
+      userId: req.userId!,
       imageBase64: String(req.body?.imageBase64 || ''),
       exercise: String(req.body?.exercise || 'Squat'),
     });
     res.json({ success: true, ...result });
   } catch (err: any) {
-    res.status(400).json({ success: false, error: err?.message || 'Form check failed.' });
+    sendAchieversError(res, err, 'Form check failed.');
   }
 });
 
@@ -310,7 +323,7 @@ router.post('/ai-goals', requireAuth, aiRateLimiter, async (req: AuthenticatedRe
     });
     res.json({ success: true, ...result });
   } catch (err: any) {
-    res.status(400).json({ success: false, error: err?.message || 'AI goal generation failed.' });
+    sendAchieversError(res, err, 'AI goal generation failed.');
   }
 });
 
@@ -323,7 +336,7 @@ router.post('/code-generate', requireAuth, aiRateLimiter, async (req: Authentica
     });
     res.json({ success: true, ...result });
   } catch (err: any) {
-    res.status(400).json({ success: false, error: err?.message || 'Code generation failed.' });
+    sendAchieversError(res, err, 'Code generation failed.');
   }
 });
 
@@ -337,7 +350,7 @@ router.post('/code-debug', requireAuth, aiRateLimiter, async (req: Authenticated
     });
     res.json({ success: true, ...result });
   } catch (err: any) {
-    res.status(400).json({ success: false, error: err?.message || 'Code debugging failed.' });
+    sendAchieversError(res, err, 'Code debugging failed.');
   }
 });
 
@@ -370,7 +383,7 @@ router.post('/scan-textbook', requireAuth, aiRateLimiter, async (req: Authentica
     });
     res.json({ success: true, ...result });
   } catch (err: any) {
-    res.status(400).json({ success: false, error: err?.message || 'Textbook scan failed.' });
+    sendAchieversError(res, err, 'Textbook scan failed.');
   }
 });
 
@@ -383,7 +396,7 @@ router.post('/custom-test', requireAuth, aiRateLimiter, async (req: Authenticate
     });
     res.json({ success: true, ...result });
   } catch (err: any) {
-    res.status(400).json({ success: false, error: err?.message || 'Custom test generation failed.' });
+    sendAchieversError(res, err, 'Custom test generation failed.');
   }
 });
 
@@ -408,7 +421,7 @@ router.post('/flashcards-generate', requireAuth, aiRateLimiter, async (req: Auth
     });
     res.json({ success: true, profile });
   } catch (err: any) {
-    res.status(400).json({ success: false, error: err?.message || 'AI flashcard generation failed.' });
+    sendAchieversError(res, err, 'AI flashcard generation failed.');
   }
 });
 

@@ -1,6 +1,8 @@
-import { GoogleGenAI } from '@google/genai';
 import { Database, getDateInTimezone, withUserLock } from '../db';
-import { AMI_MODELS, getAmiGeminiClient } from './amiService';
+import { getAiCostConfig } from './aiCostConfig';
+import { AiGateway } from './aiGateway';
+import { ReusableQuestionBank } from './reusableQuestionBank';
+import type { QuestionBankItem } from '../../src/types/curriculum';
 import {
   createInitialAchieversGlobalState,
   CODING_COURSES,
@@ -61,14 +63,6 @@ function boundedInteger(value: unknown, fallback: number, min: number, max: numb
   const numeric = Number(value);
   if (!Number.isFinite(numeric)) return fallback;
   return Math.max(min, Math.min(max, Math.round(numeric)));
-}
-
-function requireGemini(): GoogleGenAI {
-  const ai = getAmiGeminiClient();
-  if (!ai) {
-    throw new Error('GEMINI_API_KEY is not configured on the server. Add your Gemini API key to enable AI features.');
-  }
-  return ai;
 }
 
 function addBadge(profile: AchieversProfileState, badgeId: string) {
@@ -986,7 +980,6 @@ function parseJsonResponse<T>(rawText: string): T {
 }
 
 export async function generateWeeklyExam(userId: string, customTopic?: string) {
-  const ai = requireGemini();
   const globalState = ensureAchieversGlobal();
   const existingExam = globalState.activeWeeklyExam;
   if (existingExam) {
@@ -998,16 +991,47 @@ export async function generateWeeklyExam(userId: string, customTopic?: string) {
   const sortedTopics = [...globalState.weeklyTopics].sort((a, b) => b.votes - a.votes);
   const winningTopic = customTopic?.trim() || sortedTopics[0]?.title || 'Multivariable Calculus & Physics Dynamics';
 
-  const response = await ai.models.generateContent({
-    model: AMI_MODELS.fast,
-    contents: `Generate a 30-question multiple-choice STEM mastery exam on "${winningTopic}". Return ONLY valid JSON with key "questions" containing an array of 30 items, each with: id (string), prompt (string), options (array of exactly 4 strings), correctIndex (integer 0-3), explanation (string), topic (string). No markdown fences.`,
-    config: { responseMimeType: 'application/json' },
+  const aiRes = await AiGateway.generateText({
+    userId,
+    feature: 'achievers_ai',
+    prompt: `Generate a 30-question multiple-choice STEM mastery exam on "${winningTopic}". Return ONLY valid JSON with key "questions" containing 30 items: { id, prompt, options (4 strings), correctIndex (0-3), explanation, topic }.`,
+    responseMimeType: 'application/json',
+    bypassCache: true,
+    maxOutputTokens: 2500,
   });
 
-  const parsed = parseJsonResponse<{ questions: AchieversWeeklyQuestion[] }>(response.text || '{}');
+  const parsed = parseJsonResponse<{ questions: AchieversWeeklyQuestion[] }>(aiRes.text || '{}');
   if (!Array.isArray(parsed.questions) || parsed.questions.length === 0) {
     throw new Error('Failed to generate weekly test questions.');
   }
+
+  const bankItems: QuestionBankItem[] = parsed.questions.slice(0, 30).map((q, idx) => ({
+    id: `qb-wk-${Date.now()}-${idx}`,
+    subjectId: 'math',
+    courseId: 'achievers-weekly',
+    topicId: q.topic || winningTopic,
+    conceptId: `concept-${(q.topic || winningTopic).toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
+    difficulty: 'medium',
+    verificationStatus: 'candidate',
+    questionType: 'multiple_choice',
+    questionText: q.prompt,
+    options: Array.isArray(q.options) ? q.options : [],
+    correctAnswer: Array.isArray(q.options) && q.options[q.correctIndex] ? q.options[q.correctIndex] : '',
+    explanation: q.explanation || '',
+    stepByStepSolution: [],
+    hints: [],
+    tags: ['math', winningTopic],
+    source: 'Achievers Weekly Exam',
+    createdByAi: true,
+  }));
+  ReusableQuestionBank.storeGeneratedBatch({
+    subject: 'math',
+    topic: winningTopic,
+    difficulty: 'medium',
+    questionType: 'multiple_choice',
+    questions: bankItems,
+    createdByUserId: userId,
+  });
 
   return withUserLock('achievers:global', async () => {
     const latestGlobal = ensureAchieversGlobal();
@@ -1091,26 +1115,23 @@ export async function runNamedMentorChat(params: {
   message: string;
   history?: Array<{ role: 'user' | 'assistant'; content: string }>;
 }) {
-  const ai = requireGemini();
   const mentor = NAMED_MENTORS.find((m) => m.id === params.mentorId);
   if (!mentor) throw new Error('Named mentor not found.');
   const profile = ensureAchieversProfile(params.userId);
-  const historyBlock = (params.history || [])
-    .slice(-6)
-    .map((m) => `${m.role === 'user' ? 'Student' : mentor.name}: ${m.content}`)
-    .join('\n');
 
-  const prompt = `You are ${mentor.name}, ${mentor.role} specializing in ${mentor.subject}.
-Student stats: RPG Class ${profile.rpgClass}, Level ${profile.level}, Low-Energy Mode: ${profile.isLowEnergy}.
-Respond concisely, practically, and motivatingly (under 180 words). End with one concrete actionable task line starting with "Suggested Task:".
-${historyBlock ? `\nRecent dialogue:\n${historyBlock}\n` : ''}
-Student message: ${params.message}`;
+  const systemInstruction = `You are ${mentor.name}, ${mentor.role} specializing in ${mentor.subject}.
+Student: RPG ${profile.rpgClass}, Lvl ${profile.level}, LowEnergy=${profile.isLowEnergy}.
+Respond concisely (<180 words) and end with "Suggested Task: <task>".`;
 
-  const response = await ai.models.generateContent({
-    model: AMI_MODELS.fast,
-    contents: prompt,
+  const aiRes = await AiGateway.generateText({
+    userId: params.userId,
+    feature: 'achievers_ai',
+    prompt: params.message,
+    systemInstruction,
+    history: params.history,
+    bypassCache: true,
   });
-  const reply = (response.text || '').trim();
+  const reply = (aiRes.text || '').trim();
   const taskMatch = reply.match(/Suggested Task:\s*(.+)$/im);
   return {
     reply,
@@ -1124,44 +1145,44 @@ export async function generateWorkoutPlan(params: {
   sorenessNote?: string;
   goalFocus?: string;
 }) {
-  const ai = requireGemini();
-  const response = await ai.models.generateContent({
-    model: AMI_MODELS.fast,
-    contents: `Create a tailored daily and 7-day weekly student-athlete workout plan for energyLevel="${params.energyLevel}", soreness="${params.sorenessNote || 'none'}", focus="${params.goalFocus || 'strength and stamina'}".
-Return ONLY valid JSON:
-{
-  "coachNote": string,
-  "dailyWorkout": [{ "exercise": string, "setsReps": string, "calories": number, "cue": string }],
-  "weeklyWorkout": [{ "day": string, "focus": string, "durationMin": number, "intensity": string }]
-}`,
-    config: { responseMimeType: 'application/json' },
+  const aiRes = await AiGateway.generateText({
+    userId: params.userId,
+    feature: 'achievers_ai',
+    prompt: `Daily and 7-day student-athlete workout plan for energy="${params.energyLevel}", soreness="${params.sorenessNote || 'none'}", focus="${params.goalFocus || 'strength and stamina'}".
+Return ONLY JSON: { "coachNote": string, "dailyWorkout": [{ "exercise": string, "setsReps": string, "calories": number, "cue": string }], "weeklyWorkout": [{ "day": string, "focus": string, "durationMin": number, "intensity": string }] }.`,
+    responseMimeType: 'application/json',
+    cacheScope: {
+      difficulty: params.energyLevel,
+      topic: params.goalFocus || 'general',
+    },
   });
   const plan = parseJsonResponse<{
     coachNote: string;
     dailyWorkout: any[];
     weeklyWorkout: any[];
-  }>(response.text || '{}');
+  }>(aiRes.text || '{}');
   return { plan };
 }
 
 export async function checkExerciseForm(params: {
+  userId?: string;
   imageBase64: string;
   exercise: string;
 }) {
-  const ai = requireGemini();
   const match = String(params.imageBase64 || '').match(/^data:([^;]+);base64,(.+)$/);
   const mimeType = match ? match[1] : 'image/jpeg';
   const data = match ? match[2] : params.imageBase64;
   if (!data) throw new Error('Snapshot image data is required.');
 
-  const response = await ai.models.generateContent({
-    model: AMI_MODELS.reasoning,
-    contents: [
-      { inlineData: { data, mimeType } },
-      `Analyze the form and posture shown for "${params.exercise}". Provide: (1) Alignment & Spine check, (2) Joint tracking / leverage cues, (3) Safety adjustment tip. Keep it crisp and actionable under 140 words.`,
-    ],
+  const aiRes = await AiGateway.generateText({
+    userId: params.userId || 'system_achievers',
+    feature: 'achievers_ai',
+    prompt: `Analyze exercise form for "${params.exercise}": (1) Spine alignment, (2) Joint cues, (3) Safety adjustment. Under 140 words.`,
+    extraParts: [{ inlineData: { data, mimeType } }],
+    requestedModel: getAiCostConfig().models.vision,
+    bypassCache: true,
   });
-  return { feedback: (response.text || '').trim() };
+  return { feedback: (aiRes.text || '').trim() };
 }
 
 export async function generateAiGoals(params: {
@@ -1169,14 +1190,18 @@ export async function generateAiGoals(params: {
   focusTopic: string;
   timeframe: AchieversGoal['timeframe'];
 }) {
-  const ai = requireGemini();
-  const response = await ai.models.generateContent({
-    model: AMI_MODELS.fast,
-    contents: `Generate 3 concrete, measurable ${params.timeframe} STEM & fitness RPG goals for focus="${params.focusTopic}". Return ONLY JSON: { "goals": [{ "title": string, "category": "study"|"workout"|"general" }] }.`,
-    config: { responseMimeType: 'application/json' },
+  const aiRes = await AiGateway.generateText({
+    userId: params.userId,
+    feature: 'achievers_ai',
+    prompt: `3 measurable ${params.timeframe} STEM & fitness goals for focus="${params.focusTopic}". Return ONLY JSON: { "goals": [{ "title": string, "category": "study"|"workout"|"general" }] }.`,
+    responseMimeType: 'application/json',
+    cacheScope: {
+      mode: params.timeframe,
+      topic: params.focusTopic,
+    },
   });
   const parsed = parseJsonResponse<{ goals: Array<{ title: string; category: AchieversGoal['category'] }> }>(
-    response.text || '{}'
+    aiRes.text || '{}'
   );
   return withUserLock(`achievers:${params.userId}`, async () => {
     const profile = ensureAchieversProfile(params.userId);
@@ -1208,15 +1233,17 @@ export async function generateCodeSnippet(params: {
   language: string;
   prompt: string;
 }) {
-  const ai = requireGemini();
-  const response = await ai.models.generateContent({
-    model: AMI_MODELS.fast,
-    contents: `Write clean, idiomatic ${params.language} code for: "${params.prompt}".
-Return ONLY valid JSON: { "code": string, "explanation": string, "sampleStdin": string }.`,
-    config: { responseMimeType: 'application/json' },
+  const aiRes = await AiGateway.generateText({
+    userId: params.userId,
+    feature: 'achievers_ai',
+    prompt: `Write idiomatic ${params.language} code for: "${params.prompt}". Return ONLY JSON: { "code": string, "explanation": string, "sampleStdin": string }.`,
+    responseMimeType: 'application/json',
+    cacheScope: {
+      subject: params.language,
+    },
   });
   const generated = parseJsonResponse<{ code: string; explanation: string; sampleStdin: string }>(
-    response.text || '{}'
+    aiRes.text || '{}'
   );
   await awardActivityBadge(params.userId, 'Code Architect');
   return { generated };
@@ -1228,16 +1255,15 @@ export async function debugCodeSnippet(params: {
   code: string;
   stderr: string;
 }) {
-  const ai = requireGemini();
-  const response = await ai.models.generateContent({
-    model: AMI_MODELS.fast,
-    contents: `Debug this ${params.language} code and runtime/compile error:
-Code:\n${params.code}\nError:\n${params.stderr}
-Return ONLY JSON: { "rootCause": string, "fixedCode": string, "explanation": string }.`,
-    config: { responseMimeType: 'application/json' },
+  const aiRes = await AiGateway.generateText({
+    userId: params.userId,
+    feature: 'achievers_ai',
+    prompt: `Debug ${params.language} code & error:\nCode:\n${params.code}\nError:\n${params.stderr}\nReturn ONLY JSON: { "rootCause": string, "fixedCode": string, "explanation": string }.`,
+    responseMimeType: 'application/json',
+    bypassCache: true,
   });
   const fix = parseJsonResponse<{ rootCause: string; fixedCode: string; explanation: string }>(
-    response.text || '{}'
+    aiRes.text || '{}'
   );
   await awardActivityBadge(params.userId, 'Bug Squasher');
   return { fix };
@@ -1251,11 +1277,7 @@ export async function runSandboxCode(params: {
 }) {
   const started = Date.now();
 
-  // P0 containment: Node's `vm` module is not a security boundary. User code
-  // previously escaped the context via host constructors and reached `process`.
-  // Server-side execution is disabled unless BOTH the global kill switch is
-  // lifted and an explicitly isolated executor has been implemented. There is
-  // intentionally no in-process fallback.
+  // P0 containment: Node's `vm` module is not a security boundary.
   if (process.env.CODE_EXECUTION_ENABLED !== 'true') {
     const err: any = new Error(
       'Code execution is temporarily unavailable. No code was executed.'
@@ -1274,18 +1296,14 @@ export async function runSandboxCode(params: {
     throw err;
   }
 
-  // Non-JavaScript languages are AI-generated traces, not real compilation or
-  // execution. Keep the label explicit so the UI cannot present them as a
-  // verified runtime.
-  const ai = requireGemini();
-  const response = await ai.models.generateContent({
-    model: AMI_MODELS.fast,
-    contents: `Evaluate this ${params.language} program with stdin="${params.stdin || ''}" as an exact deterministic compiler & runtime trace.
-Code:\n${params.code}
-Return ONLY JSON: { "stdout": string, "stderr": string, "exitCode": number }.`,
-    config: { responseMimeType: 'application/json' },
+  const aiRes = await AiGateway.generateText({
+    userId: params.userId,
+    feature: 'achievers_ai',
+    prompt: `Evaluate ${params.language} program with stdin="${params.stdin || ''}" trace:\n${params.code}\nReturn ONLY JSON: { "stdout": string, "stderr": string, "exitCode": number }.`,
+    responseMimeType: 'application/json',
+    bypassCache: true,
   });
-  const res = parseJsonResponse<{ stdout: string; stderr: string; exitCode: number }>(response.text || '{}');
+  const res = parseJsonResponse<{ stdout: string; stderr: string; exitCode: number }>(aiRes.text || '{}');
   await awardActivityBadge(params.userId, 'Code Architect');
   return {
     stdout: String(res.stdout || ''),
@@ -1302,30 +1320,28 @@ export async function scanTextbookPage(params: {
   noteText?: string;
   subject?: string;
 }) {
-  const ai = requireGemini();
-  const parts: any[] = [];
+  const extraParts: any[] = [];
   if (params.imageBase64) {
     const match = String(params.imageBase64).match(/^data:([^;]+);base64,(.+)$/);
     const mimeType = match ? match[1] : 'image/jpeg';
     const data = match ? match[2] : params.imageBase64;
-    if (data) parts.push({ inlineData: { data, mimeType } });
+    if (data) extraParts.push({ inlineData: { data, mimeType } });
   }
-  parts.push(
-    `Summarize this ${params.subject || 'STEM'} textbook excerpt / page scan and extract key equations plus 3 study flashcards.
-${params.noteText ? `Note context: ${params.noteText}\n` : ''}
-Return ONLY valid JSON: { "summary": string, "keyEquations": string[], "flashcards": [{ "front": string, "back": string }] }.`
-  );
 
-  const response = await ai.models.generateContent({
-    model: AMI_MODELS.reasoning,
-    contents: parts,
-    config: { responseMimeType: 'application/json' },
+  const aiRes = await AiGateway.generateText({
+    userId: params.userId,
+    feature: 'achievers_ai',
+    prompt: `Summarize ${params.subject || 'STEM'} textbook scan + key equations + 3 flashcards.${params.noteText ? `\nNotes: ${params.noteText}` : ''}\nReturn ONLY JSON: { "summary": string, "keyEquations": [string], "flashcards": [{ "front": string, "back": string }] }.`,
+    extraParts: extraParts.length > 0 ? extraParts : undefined,
+    requestedModel: extraParts.length > 0 ? getAiCostConfig().models.vision : undefined,
+    responseMimeType: 'application/json',
+    bypassCache: true,
   });
   const parsed = parseJsonResponse<{
     summary: string;
     keyEquations: string[];
     flashcards: Array<{ front: string; back: string }>;
-  }>(response.text || '{}');
+  }>(aiRes.text || '{}');
 
   const profile = await withUserLock(`achievers:${params.userId}`, async () => {
     const p = ensureAchieversProfile(params.userId);
@@ -1362,14 +1378,18 @@ export async function generateCustomTopicTest(params: {
   topic: string;
   difficulty?: string;
 }) {
-  const ai = requireGemini();
-  const response = await ai.models.generateContent({
-    model: AMI_MODELS.fast,
-    contents: `Generate a 5-question multiple-choice STEM test on "${params.topic}" (${params.difficulty || 'medium'} difficulty).
-Return ONLY valid JSON: { "questions": [{ "id": string, "prompt": string, "options": [string, string, string, string], "correctIndex": number, "explanation": string, "topic": string }] }.`,
-    config: { responseMimeType: 'application/json' },
+  const aiRes = await AiGateway.generateText({
+    userId: params.userId,
+    feature: 'achievers_ai',
+    prompt: `5-question MCQ STEM test on "${params.topic}" (${params.difficulty || 'medium'}).
+Return ONLY JSON: { "questions": [{ "id": string, "prompt": string, "options": [string,string,string,string], "correctIndex": number, "explanation": string, "topic": string }] }.`,
+    responseMimeType: 'application/json',
+    cacheScope: {
+      topic: params.topic,
+      difficulty: params.difficulty || 'medium',
+    },
   });
-  const parsed = parseJsonResponse<{ questions: AchieversWeeklyQuestion[] }>(response.text || '{}');
+  const parsed = parseJsonResponse<{ questions: AchieversWeeklyQuestion[] }>(aiRes.text || '{}');
   const questions = (Array.isArray(parsed.questions) ? parsed.questions : [])
     .filter(
       (question) =>
@@ -1390,6 +1410,33 @@ Return ONLY valid JSON: { "questions": [{ "id": string, "prompt": string, "optio
     ...question,
     id: `${testId}-q${index + 1}`,
   }));
+
+  ReusableQuestionBank.storeGeneratedBatch({
+    subject: 'math',
+    topic: params.topic,
+    difficulty: params.difficulty || 'medium',
+    questionType: 'multiple_choice',
+    questions: storedQuestions.map((q) => ({
+      id: q.id,
+      subjectId: 'math',
+      courseId: 'achievers-custom',
+      topicId: q.topic || params.topic,
+      conceptId: `concept-${params.topic.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
+      difficulty: (['easy', 'medium', 'hard'].includes(String(params.difficulty)) ? params.difficulty : 'medium') as any,
+      verificationStatus: 'candidate',
+      questionType: 'multiple_choice',
+      questionText: q.prompt,
+      options: q.options,
+      correctAnswer: q.options[q.correctIndex] || '',
+      explanation: q.explanation || '',
+      stepByStepSolution: [],
+      hints: [],
+      tags: [params.topic],
+      source: 'Achievers Custom Test',
+      createdByAi: true,
+    })),
+    createdByUserId: params.userId,
+  });
 
   return withUserLock(`achievers:${params.userId}`, async () => {
     const profile = ensureAchieversProfile(params.userId);
@@ -1458,13 +1505,16 @@ export async function generateAiFlashcards(params: {
   userId: string;
   topic: string;
 }) {
-  const ai = requireGemini();
-  const response = await ai.models.generateContent({
-    model: AMI_MODELS.fast,
-    contents: `Create 4 high-yield active-recall flashcards for "${params.topic}". Return ONLY JSON: { "cards": [{ "front": string, "back": string }] }.`,
-    config: { responseMimeType: 'application/json' },
+  const aiRes = await AiGateway.generateText({
+    userId: params.userId,
+    feature: 'achievers_ai',
+    prompt: `4 high-yield active-recall flashcards for "${params.topic}". Return ONLY JSON: { "cards": [{ "front": string, "back": string }] }.`,
+    responseMimeType: 'application/json',
+    cacheScope: {
+      topic: params.topic,
+    },
   });
-  const parsed = parseJsonResponse<{ cards: Array<{ front: string; back: string }> }>(response.text || '{}');
+  const parsed = parseJsonResponse<{ cards: Array<{ front: string; back: string }> }>(aiRes.text || '{}');
 
   return withUserLock(`achievers:${params.userId}`, async () => {
     const profile = ensureAchieversProfile(params.userId);

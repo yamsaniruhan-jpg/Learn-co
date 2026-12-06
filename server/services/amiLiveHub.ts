@@ -5,6 +5,8 @@ import { Database } from '../db';
 import { resolveSessionFromSql } from '../../src/db/persistence';
 import { AUTH_COOKIE_NAME } from '../middleware/csrf';
 import { AMI_MODELS, createMemoryRecord, getAmiLiveGeminiClient } from './amiService';
+import { getAiCostConfig } from './aiCostConfig';
+import { AiCostControlService, CreditReservation } from './aiCostControlService';
 import type { AmiAgentMode, AmiVoiceName } from '../../src/types/ami';
 
 const VALID_VOICES = new Set<AmiVoiceName>(['Zephyr', 'Puck', 'Charon', 'Kore', 'Fenrir']);
@@ -106,6 +108,49 @@ class AmiLiveHubService {
       let liveSession: any = null;
       let closed = false;
       let sessionSeq = 0;
+      let activeReservation: CreditReservation | null = null;
+      let activeModel = getAiCostConfig().models.live || AMI_MODELS.live;
+      let sessionStartedAt = 0;
+      let sessionReady = false;
+      let estInputChars = 0;
+      let estOutputChars = 0;
+      let estAudioInBytes = 0;
+      let estAudioOutBytes = 0;
+
+      const settleActiveSession = async (success: boolean, errorCode?: string) => {
+        if (!activeReservation && estInputChars === 0 && estOutputChars === 0 && estAudioInBytes === 0 && estAudioOutBytes === 0) {
+          return;
+        }
+        const reservation = activeReservation;
+        activeReservation = null;
+        const inputTokens = Math.max(0, Math.ceil(estInputChars / 4) + Math.ceil(estAudioInBytes / 640));
+        const outputTokens = Math.max(0, Math.ceil(estOutputChars / 4) + Math.ceil(estAudioOutBytes / 640));
+        const latencyMs = sessionStartedAt ? Date.now() - sessionStartedAt : 0;
+        estInputChars = 0;
+        estOutputChars = 0;
+        estAudioInBytes = 0;
+        estAudioOutBytes = 0;
+        sessionStartedAt = 0;
+        try {
+          await AiCostControlService.recordUsageOutcome({
+            reservation: reservation || undefined,
+            userId,
+            feature: 'ami_live',
+            model: activeModel,
+            tier: 'live',
+            inputTokens,
+            outputTokens,
+            cacheHit: false,
+            cacheLayer: 'none',
+            latencyMs,
+            success: success && sessionReady,
+            errorCode,
+          });
+        } catch {
+          // Avoid unhandled rejection inside WS close path
+        }
+        sessionReady = false;
+      };
 
       const sendJson = (payload: unknown) => {
         if (!closed && ws.readyState === WebSocket.OPEN) {
@@ -113,7 +158,7 @@ class AmiLiveHubService {
         }
       };
 
-      const closeUpstream = () => {
+      const closeUpstream = (success = true, errorCode?: string) => {
         if (liveSession) {
           const toClose = liveSession;
           liveSession = null;
@@ -123,6 +168,7 @@ class AmiLiveHubService {
             // ignore close error
           }
         }
+        void settleActiveSession(success, errorCode);
       };
 
       const startLiveSession = async (opts?: {
@@ -131,7 +177,7 @@ class AmiLiveHubService {
         systemPromptAddon?: string;
       }) => {
         const mySeq = ++sessionSeq;
-        closeUpstream();
+        closeUpstream(true);
         const ai = getAmiLiveGeminiClient();
         if (!ai) {
           sendJson({
@@ -141,25 +187,47 @@ class AmiLiveHubService {
           return;
         }
 
+        const cfg = getAiCostConfig();
+        activeModel = cfg.models.live || AMI_MODELS.live;
+        try {
+          activeReservation = await AiCostControlService.reserveForRequest({
+            userId,
+            feature: 'ami_live',
+          });
+        } catch (policyErr: any) {
+          sendJson({
+            type: 'error',
+            error: policyErr?.message || 'AI live voice usage limit or credit threshold reached.',
+            code: policyErr?.code,
+          });
+          return;
+        }
+        sessionStartedAt = Date.now();
+        sessionReady = false;
+        estInputChars = 0;
+        estOutputChars = 0;
+        estAudioInBytes = 0;
+        estAudioOutBytes = 0;
+
         const voiceName: AmiVoiceName = VALID_VOICES.has(opts?.voiceName as AmiVoiceName)
           ? (opts!.voiceName as AmiVoiceName)
           : 'Zephyr';
 
         const memories = Database.listAmiMemories(userId)
-          .slice(0, 8)
-          .map((m) => `- ${m.title}: ${m.content}`)
+          .slice(0, 6)
+          .map((m) => `- ${m.title}: ${m.content.slice(0, 120)}`)
           .join('\n');
 
-        const systemInstruction = `You are AMI Live Voice, a calm, concise, intelligent multimodal assistant inside Learn.co.
-Speak naturally and clearly in conversational turns; keep answers direct unless asked for depth.
-${opts?.systemPromptAddon ? `Session focus: ${String(opts.systemPromptAddon).slice(0, 300)}` : ''}
-${memories ? `User Personal Memory Vault:\n${memories}` : ''}
-You may call save_memory when the user asks you to remember a preference or project goal, or navigate_tab to open a Learn.co view.`;
+        const systemInstruction = `AMI Live Voice in Learn.co. Natural, concise spoken responses.
+${opts?.systemPromptAddon ? `Focus: ${String(opts.systemPromptAddon).slice(0, 220)}` : ''}
+${memories ? `Memory:\n${memories}` : ''}
+Tools: save_memory (preferences/goals), navigate_tab (open Learn.co tab).`;
+        estInputChars += systemInstruction.length;
 
         try {
           let setupErrorForwarded = false;
           const connectedSession = await ai.live.connect({
-            model: AMI_MODELS.live,
+            model: activeModel,
             config: {
               responseModalities: [Modality.AUDIO],
               speechConfig: {
@@ -209,12 +277,14 @@ You may call save_memory when the user asks you to remember a preference or proj
                   sendJson({ type: 'interrupted' });
                 }
                 if (sc?.inputTranscription?.text) {
+                  estInputChars += String(sc.inputTranscription.text).length;
                   sendJson({
                     type: 'input_transcript',
                     text: sc.inputTranscription.text,
                   });
                 }
                 if (sc?.outputTranscription?.text) {
+                  estOutputChars += String(sc.outputTranscription.text).length;
                   sendJson({
                     type: 'output_transcript',
                     text: sc.outputTranscription.text,
@@ -226,12 +296,14 @@ You may call save_memory when the user asks you to remember a preference or proj
                       part?.inlineData?.data &&
                       (!part.inlineData.mimeType || String(part.inlineData.mimeType).startsWith('audio/'))
                     ) {
+                      estAudioOutBytes += Math.floor((String(part.inlineData.data).length * 3) / 4);
                       sendJson({
                         type: 'audio_out',
                         mimeType: part.inlineData.mimeType || 'audio/pcm;rate=24000',
                         data: part.inlineData.data,
                       });
                     } else if (part?.text) {
+                      estOutputChars += String(part.text).length;
                       sendJson({ type: 'output_text', text: part.text });
                     }
                   }
@@ -289,6 +361,7 @@ You may call save_memory when the user asks you to remember a preference or proj
               onerror: (err: any) => {
                 if (closed || mySeq !== sessionSeq) return;
                 setupErrorForwarded = true;
+                void settleActiveSession(false, 'LIVE_UPSTREAM_ERROR');
                 sendJson({
                   type: 'error',
                   error: err?.message || 'Live voice session encountered an upstream error.',
@@ -297,6 +370,7 @@ You may call save_memory when the user asks you to remember a preference or proj
               onclose: (event: any) => {
                 if (mySeq !== sessionSeq) return;
                 liveSession = null;
+                void settleActiveSession(sessionReady, sessionReady ? undefined : 'LIVE_CLOSED_EARLY');
                 if (closed) return;
                 const code = Number(event?.code);
                 const reason = typeof event?.reason === 'string' ? event.reason.trim() : '';
@@ -318,14 +392,17 @@ You may call save_memory when the user asks you to remember a preference or proj
             } catch {
               // ignore
             }
+            void settleActiveSession(false, 'CLIENT_CANCELLED');
             return;
           }
 
           liveSession = connectedSession;
-          sendJson({ type: 'ready', model: AMI_MODELS.live, voiceName });
+          sessionReady = true;
+          sendJson({ type: 'ready', model: activeModel, voiceName });
         } catch (err: any) {
           if (mySeq !== sessionSeq) return;
           liveSession = null;
+          void settleActiveSession(false, 'LIVE_CONNECT_FAILED');
           sendJson({
             type: 'error',
             error: err?.message || 'Unable to connect to Gemini Live Voice.',
@@ -344,9 +421,10 @@ You may call save_memory when the user asks you to remember a preference or proj
             });
           } else if (msg.type === 'stop') {
             sessionSeq += 1;
-            closeUpstream();
+            closeUpstream(true);
             sendJson({ type: 'closed' });
           } else if (msg.type === 'audio_pcm' && liveSession && typeof msg.data === 'string') {
+            estAudioInBytes += Math.floor((msg.data.length * 3) / 4);
             liveSession.sendRealtimeInput({
               audio: {
                 data: msg.data,
@@ -354,6 +432,7 @@ You may call save_memory when the user asks you to remember a preference or proj
               },
             });
           } else if (msg.type === 'video_frame' && liveSession && typeof msg.data === 'string') {
+            estInputChars += 250;
             liveSession.sendRealtimeInput({
               video: {
                 data: msg.data,
@@ -362,6 +441,7 @@ You may call save_memory when the user asks you to remember a preference or proj
             });
           } else if (msg.type === 'text_turn' && liveSession && typeof msg.text === 'string' && msg.text.trim()) {
             const cleanText = msg.text.trim().slice(0, 2000);
+            estInputChars += cleanText.length;
             if (typeof liveSession.sendClientContent === 'function') {
               liveSession.sendClientContent({
                 turns: [{ role: 'user', parts: [{ text: cleanText }] }],
@@ -379,7 +459,7 @@ You may call save_memory when the user asks you to remember a preference or proj
       ws.on('close', () => {
         closed = true;
         sessionSeq += 1;
-        closeUpstream();
+        closeUpstream(true);
       });
     });
 

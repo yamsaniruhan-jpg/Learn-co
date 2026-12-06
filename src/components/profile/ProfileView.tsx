@@ -31,9 +31,14 @@ import {
   ChevronDown,
   ChevronUp,
   AlertTriangle,
+  Bookmark,
+  Trash2,
+  Palette,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { AuthClient } from '../../services/authClient';
+import { AiToolsClient } from '../../services/aiToolsClient';
+import { GamificationClient, GamificationSummaryResponse } from '../../services/gamificationClient';
 import {
   UserProfile,
   UserGamification,
@@ -42,6 +47,8 @@ import {
   MistakeRecord,
   XPTransaction,
   SubjectId,
+  SavedNote,
+  SavedFlashcard,
   calculateLevelFromXp,
 } from '../../types/auth';
 import { Card } from '../ui/Card';
@@ -53,7 +60,7 @@ import { XPIndicator, StreakIndicator } from '../ui/GamificationIndicators';
 
 interface ProfileViewProps {
   onOpenCopilotWithContext: (context: string) => void;
-  initialTab?: 'analytics' | 'settings' | 'mistakes' | 'xp_trail';
+  initialTab?: 'analytics' | 'settings' | 'mistakes' | 'xp_trail' | 'library';
   initialSettingsSection?: 'account' | 'appearance' | 'learning' | 'notifications' | 'privacy';
 }
 
@@ -62,15 +69,18 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   initialTab = 'analytics',
   initialSettingsSection = 'account',
 }) => {
-  const { user, profile, gamification, settings, updateProfile, updateSettings, uploadAvatar, signOut } =
+  const { user, profile, gamification, settings, updateProfile, updateSettings, uploadAvatar, refreshUserData, signOut } =
     useAuth();
 
-  const [activeTab, setActiveTab] = useState<'analytics' | 'settings' | 'mistakes' | 'xp_trail'>(
+  const [activeTab, setActiveTab] = useState<'analytics' | 'settings' | 'mistakes' | 'xp_trail' | 'library'>(
     initialTab
   );
   const [stats, setStats] = useState<UserStatistics | null>(null);
   const [mistakes, setMistakes] = useState<MistakeRecord[]>([]);
   const [xpTransactions, setXpTransactions] = useState<XPTransaction[]>([]);
+  const [savedNotes, setSavedNotes] = useState<SavedNote[]>([]);
+  const [savedFlashcards, setSavedFlashcards] = useState<SavedFlashcard[]>([]);
+  const [gamSummary, setGamSummary] = useState<GamificationSummaryResponse | null>(null);
   const [mistakeFilter, setMistakeFilter] = useState<string>('all');
   const [isLoadingData, setIsLoadingData] = useState<boolean>(true);
 
@@ -118,12 +128,14 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
     showDetailedDerivations: boolean;
     timerVisible: boolean;
     soundEffects: boolean;
+    preferredDifficulty?: 'beginner' | 'intermediate' | 'advanced';
   }>(
     settings?.learningPreferences || {
       socraticGuidanceLevel: 'high',
       showDetailedDerivations: true,
       timerVisible: true,
       soundEffects: true,
+      preferredDifficulty: 'intermediate',
     }
   );
 
@@ -133,19 +145,29 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Load backend stats and history
+  // Load backend stats, personal library, and history
   useEffect(() => {
     async function loadData() {
       setIsLoadingData(true);
       try {
-        const [statsData, mistakesData, xpData] = await Promise.all([
+        const [statsRes, mistakesRes, xpRes, notesRes, cardsRes, gamRes] = await Promise.allSettled([
           AuthClient.getUserStatistics(),
           AuthClient.getMistakes(mistakeFilter),
           AuthClient.getXpHistory(),
+          AiToolsClient.listSavedNotes(),
+          AiToolsClient.listSavedFlashcards(),
+          GamificationClient.getSummary(),
         ]);
-        setStats(statsData);
-        setMistakes(Array.isArray(mistakesData) ? mistakesData : []);
-        setXpTransactions(Array.isArray(xpData) ? xpData : []);
+        if (statsRes.status === 'fulfilled') setStats(statsRes.value);
+        if (mistakesRes.status === 'fulfilled') {
+          setMistakes(Array.isArray(mistakesRes.value) ? mistakesRes.value : []);
+        }
+        if (xpRes.status === 'fulfilled') {
+          setXpTransactions(Array.isArray(xpRes.value) ? xpRes.value : []);
+        }
+        if (notesRes.status === 'fulfilled') setSavedNotes(notesRes.value);
+        if (cardsRes.status === 'fulfilled') setSavedFlashcards(cardsRes.value);
+        if (gamRes.status === 'fulfilled') setGamSummary(gamRes.value);
       } catch (err) {
         console.error('Failed to load user analytics', err);
       } finally {
@@ -400,6 +422,18 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         >
           <Award className="w-4 h-4" />
           <span>XP & Streak Audit</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('library')}
+          className={`py-3 px-3 text-xs sm:text-sm font-bold border-b-2 transition-colors flex items-center gap-2 cursor-pointer whitespace-nowrap shrink-0 ${
+            activeTab === 'library'
+              ? 'border-[#6C5CE7] dark:border-[#CCFF00] text-[#6C5CE7] dark:text-[#CCFF00]'
+              : 'border-transparent text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#FFFFFF]'
+          }`}
+        >
+          <Bookmark className="w-4 h-4" />
+          <span className="tabular-nums">Personal Library ({savedNotes.length + savedFlashcards.length})</span>
         </button>
       </div>
 
@@ -797,6 +831,30 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                           onChange={(e) => setPreferredStudyTime(Number(e.target.value))}
                           className="w-full px-3 py-2 text-xs rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#F0F0F9] dark:bg-[#1B1B22] text-[#191536] dark:text-[#FFFFFF] tabular-nums focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
                         />
+                      </div>
+                    </div>
+
+                    <div className="space-y-2 pt-2">
+                      <label className="text-xs font-semibold text-[#191536] dark:text-[#E2E0F0] block">
+                        Preferred AI Explanation Difficulty
+                      </label>
+                      <div className="grid grid-cols-3 gap-2">
+                        {(['beginner', 'intermediate', 'advanced'] as const).map((lvl) => (
+                          <button
+                            key={lvl}
+                            type="button"
+                            onClick={() =>
+                              setLearningPreferences({ ...learningPreferences, preferredDifficulty: lvl })
+                            }
+                            className={`min-h-[42px] px-3 py-2 rounded-xl text-xs font-bold capitalize border transition-colors cursor-pointer ${
+                              (learningPreferences.preferredDifficulty || 'intermediate') === lvl
+                                ? 'bg-[#6C5CE7] border-[#4737C9] text-white dark:bg-[#CCFF00] dark:border-[#99BF00] dark:text-[#0B0B10]'
+                                : 'bg-[#F0F0F9] dark:bg-[#1B1B22] border-[#E4E2F2] dark:border-[#2A2A36] text-[#48436E] dark:text-[#B8B8C6]'
+                            }`}
+                          >
+                            {lvl}
+                          </button>
+                        ))}
                       </div>
                     </div>
                   </div>
@@ -1266,6 +1324,204 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 ))
               )}
             </div>
+          </Card>
+        </div>
+      )}
+
+      {/* TAB 5: PERSONAL LIBRARY, AVATARS & STUDY THEMES */}
+      {activeTab === 'library' && (
+        <div className="space-y-6">
+          {gamSummary && (
+            <Card variant="elevated" padding="md" className="space-y-5">
+              <div className="flex items-center justify-between gap-2 border-b border-[#E4E2F2] dark:border-[#2A2A36] pb-3">
+                <div className="flex items-center gap-2">
+                  <Palette className="w-4 h-4 text-[#6C5CE7] dark:text-[#CCFF00]" />
+                  <h3 className="text-sm font-black text-[#191536] dark:text-[#FFFFFF]">
+                    Unlocked Scholar Avatars & Study Themes
+                  </h3>
+                </div>
+                <span className="text-xs font-mono text-[#5F5A88] dark:text-[#9494A3]">
+                  Lv {gamSummary.gamification.level}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <h4 className="text-xs font-bold text-[#48436E] dark:text-[#B8B8C6] uppercase tracking-wider">
+                    Avatars
+                  </h4>
+                  <div className="grid grid-cols-2 gap-2">
+                    {gamSummary.avatars.map((av) => (
+                      <button
+                        key={av.id}
+                        type="button"
+                        disabled={!av.unlocked}
+                        onClick={async () => {
+                          await GamificationClient.selectAvatar(av.id);
+                          const updated = await GamificationClient.getSummary();
+                          setGamSummary(updated);
+                          await refreshUserData();
+                          setSaveSuccessMsg(`Equipped avatar: ${av.name}`);
+                        }}
+                        className={`min-h-[48px] p-2.5 rounded-xl border text-left transition-colors flex items-center gap-2 ${
+                          av.selected
+                            ? 'border-[#6C5CE7] dark:border-[#CCFF00] bg-[#EDEDF8] dark:bg-[#22222B]'
+                            : av.unlocked
+                            ? 'border-[#E4E2F2] dark:border-[#2A2A36] bg-[#F0F0F9] dark:bg-[#1B1B22] cursor-pointer hover:border-[#6C5CE7]'
+                            : 'border-[#E4E2F2] dark:border-[#2A2A36] opacity-55 cursor-not-allowed'
+                        }`}
+                      >
+                        <img
+                          src={av.avatarUrl}
+                          alt={av.name}
+                          className="w-7 h-7 rounded-lg shrink-0 bg-white dark:bg-[#141419]"
+                        />
+                        <div className="min-w-0">
+                          <div className="text-xs font-black text-[#191536] dark:text-[#FFFFFF] truncate">
+                            {av.name}
+                          </div>
+                          <div className="text-[10px] text-[#5F5A88] dark:text-[#9494A3] truncate">
+                            {av.selected ? 'Equipped' : av.unlocked ? av.title : av.unlockRequirement}
+                          </div>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <h4 className="text-xs font-bold text-[#48436E] dark:text-[#B8B8C6] uppercase tracking-wider">
+                    Study Themes
+                  </h4>
+                  <div className="grid grid-cols-2 gap-2">
+                    {gamSummary.themes.map((th) => (
+                      <button
+                        key={th.id}
+                        type="button"
+                        disabled={!th.unlocked}
+                        onClick={async () => {
+                          await GamificationClient.selectTheme(th.id);
+                          const updated = await GamificationClient.getSummary();
+                          setGamSummary(updated);
+                          await refreshUserData();
+                          setSaveSuccessMsg(`Applied study theme: ${th.name}`);
+                        }}
+                        className={`min-h-[48px] p-2.5 rounded-xl border text-left transition-colors ${
+                          th.selected
+                            ? 'border-[#6C5CE7] dark:border-[#CCFF00] bg-[#EDEDF8] dark:bg-[#22222B]'
+                            : th.unlocked
+                            ? 'border-[#E4E2F2] dark:border-[#2A2A36] bg-[#F0F0F9] dark:bg-[#1B1B22] cursor-pointer hover:border-[#6C5CE7]'
+                            : 'border-[#E4E2F2] dark:border-[#2A2A36] opacity-55 cursor-not-allowed'
+                        }`}
+                      >
+                        <div className="flex items-center gap-2">
+                          <span
+                            className="w-3 h-3 rounded-full shrink-0 border border-black/15"
+                            style={{ backgroundColor: th.previewPrimary }}
+                          />
+                          <span className="text-xs font-black text-[#191536] dark:text-[#FFFFFF] truncate">
+                            {th.name}
+                          </span>
+                        </div>
+                        <div className="text-[10px] text-[#5F5A88] dark:text-[#9494A3] mt-0.5 truncate">
+                          {th.selected ? 'Active' : th.unlocked ? 'Click to apply' : th.unlockRequirement}
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </Card>
+          )}
+
+          {/* Saved Notes */}
+          <Card variant="elevated" padding="md" className="space-y-3">
+            <h3 className="text-sm font-black text-[#191536] dark:text-[#FFFFFF]">
+              Saved Study Notes ({savedNotes.length})
+            </h3>
+            {savedNotes.length === 0 ? (
+              <p className="text-xs text-[#5F5A88] dark:text-[#9494A3]">
+                No saved notes yet. Generate and save structured study notes in AI Tools Studio.
+              </p>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {savedNotes.map((note) => (
+                  <div
+                    key={note.id}
+                    className="p-3.5 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-2"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <span className="font-mono text-[10px] uppercase text-[#6C5CE7] dark:text-[#CCFF00]">
+                          {note.subjectId} · {note.difficulty}
+                        </span>
+                        <h4 className="text-xs font-black text-[#191536] dark:text-[#FFFFFF] truncate">
+                          {note.title}
+                        </h4>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          await AiToolsClient.deleteNote(note.id);
+                          setSavedNotes((prev) => prev.filter((n) => n.id !== note.id));
+                        }}
+                        aria-label={`Delete note ${note.title}`}
+                        className="p-1.5 rounded-lg text-[#5F5A88] hover:text-rose-600 cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                    <p className="text-xs text-[#48436E] dark:text-[#B8B8C6] line-clamp-3">
+                      {note.summary || note.markdownNotes}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </Card>
+
+          {/* Saved Flashcards */}
+          <Card variant="elevated" padding="md" className="space-y-3">
+            <h3 className="text-sm font-black text-[#191536] dark:text-[#FFFFFF]">
+              Saved Flashcards ({savedFlashcards.length})
+            </h3>
+            {savedFlashcards.length === 0 ? (
+              <p className="text-xs text-[#5F5A88] dark:text-[#9494A3]">
+                No saved flashcards yet. Create cards in Saved Library or save concepts from Knowledge Tree.
+              </p>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {savedFlashcards.map((card) => (
+                  <div
+                    key={card.id}
+                    className="p-3.5 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-1.5"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="font-mono text-[10px] uppercase text-[#6C5CE7] dark:text-[#CCFF00]">
+                        {card.subjectId} · Rep {card.repetitions}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          await AiToolsClient.deleteFlashcard(card.id);
+                          setSavedFlashcards((prev) => prev.filter((c) => c.id !== card.id));
+                        }}
+                        aria-label={`Delete flashcard ${card.front}`}
+                        className="p-1.5 rounded-lg text-[#5F5A88] hover:text-rose-600 cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                    <div className="text-xs font-bold text-[#191536] dark:text-[#FFFFFF]">
+                      Q: {card.front}
+                    </div>
+                    <div className="text-xs text-[#48436E] dark:text-[#B8B8C6]">
+                      A: {card.back}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </Card>
         </div>
       )}

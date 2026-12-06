@@ -667,6 +667,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setAuthError(null);
   };
 
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const themeClasses = ['theme-default', 'theme-aurora', 'theme-emerald', 'theme-solar'];
+    document.documentElement.classList.remove(...themeClasses);
+    const activeTheme = profile?.selectedThemeId && themeClasses.includes(profile.selectedThemeId)
+      ? profile.selectedThemeId
+      : 'theme-default';
+    document.documentElement.classList.add(activeTheme);
+  }, [profile?.selectedThemeId]);
+
   const onboardingStatus: OnboardingStatus = profile?.onboardingStatus || 'COMPLETED';
 
   return (

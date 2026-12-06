@@ -1,4 +1,3 @@
-import { GoogleGenAI } from '@google/genai';
 import { Database } from '../db';
 import { CURRICULUM_DATA } from '../../src/data/curriculumData';
 import {
@@ -14,22 +13,8 @@ import {
 } from '../../src/types/planner';
 import { SubjectId } from '../../src/types/curriculum';
 import { DAILY_PRACTICE_LIMIT } from '../../src/types/auth';
-
-let aiClient: GoogleGenAI | null = null;
-
-function getGeminiClient(): GoogleGenAI | null {
-  if (!aiClient && process.env.GEMINI_API_KEY) {
-    aiClient = new GoogleGenAI({
-      apiKey: process.env.GEMINI_API_KEY,
-      httpOptions: {
-        headers: {
-          'User-Agent': 'aistudio-build',
-        },
-      },
-    });
-  }
-  return aiClient;
-}
+import { AiGateway, AiUnavailableError } from './aiGateway';
+import { AiCreditError, AiLimitError } from './aiCostControlService';
 
 const DAY_NAME_MAP: Record<number, DayOfWeek> = {
   0: 'sun',
@@ -231,40 +216,27 @@ export class PlannerEngine {
     };
 
     const baseline = buildBaseline();
-    const ai = getGeminiClient();
-    if (!ai) {
-      return { topics: baseline, source: 'curated' };
-    }
-
     try {
-      const prompt = `You are an expert STEM curriculum planner for ${targetExamTrack || 'STEM Mastery'}.
-Identify the top high-yield topics and their specific subtopics for the student's selected subjects: ${activeSubjects.join(', ')}.
-${activeSubjects.includes('chemistry') ? 'For Chemistry, you MUST include Organic Chemistry, Inorganic Chemistry, and Physical Chemistry, each with 4-5 specific exam subtopics.' : ''}
-${activeSubjects.includes('math') ? 'For Math, you MUST cover Calculus, Limits, Continuity, Differentiability, Differentiation, Integration, and Applications, each with 3-4 concrete subtopics.' : ''}
-${customFocus ? `Student focus notes: ${customFocus}` : ''}
+      const prompt = `STEM curriculum planner for ${targetExamTrack || 'STEM Mastery'}.
+Identify high-yield topics + subtopics for subjects: ${activeSubjects.join(', ')}.
+${activeSubjects.includes('chemistry') ? 'Include Organic Chemistry, Inorganic Chemistry, Physical Chemistry (4-5 subtopics each).' : ''}
+${activeSubjects.includes('math') ? 'Include Calculus, Limits, Continuity, Differentiability, Differentiation, Integration, Applications (3-4 subtopics each).' : ''}
+${customFocus ? `Focus: ${customFocus.slice(0, 180)}` : ''}
+Return ONLY JSON: { "topics": [{ "subjectId": string, "topic": string, "weight": "HIGH"|"CORE"|"FOUNDATIONAL", "subtopics": [string] }] }`;
 
-Return ONLY valid JSON matching:
-{
-  "topics": [
-    {
-      "subjectId": "chemistry | math | physics | cs | biology | english | data_science",
-      "topic": "string",
-      "weight": "HIGH | CORE | FOUNDATIONAL",
-      "subtopics": ["string"]
-    }
-  ]
-}`;
-
-      const response = await ai.models.generateContent({
-        model: 'gemini-2.5-flash',
-        contents: prompt,
-        config: {
-          temperature: 0.2,
-          maxOutputTokens: 1800,
-          responseMimeType: 'application/json',
+      const aiRes = await AiGateway.generateText({
+        userId: 'system_planner',
+        feature: 'planner_ai',
+        prompt,
+        responseMimeType: 'application/json',
+        maxOutputTokens: 1600,
+        bypassCredits: true,
+        cacheScope: {
+          subject: activeSubjects.join(','),
+          mode: `topics:${targetExamTrack || 'default'}`,
         },
       });
-      const text = response.text?.trim();
+      const text = aiRes.text?.trim();
       if (!text) return { topics: baseline, source: 'curated' };
       const cleaned = text.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/\s*```$/i, '').trim();
       const parsed = JSON.parse(cleaned);
@@ -280,7 +252,6 @@ Return ONLY valid JSON matching:
           }))
           .filter((item: TopicSubtopicGroup) => item.topic.length > 0 && item.subtopics.length > 0);
 
-        // Ensure mandatory Chemistry & Math pillars are preserved if AI omitted any
         for (const reqTopic of baseline) {
           if (reqTopic.subjectId === 'chemistry' || reqTopic.subjectId === 'math') {
             const exists = sanitized.some(
@@ -296,7 +267,9 @@ Return ONLY valid JSON matching:
         }
       }
     } catch (err: any) {
-      console.warn('[PlannerEngine.identifyTopTopics] AI fallback to curated taxonomy:', err?.message || err);
+      if (!(err instanceof AiUnavailableError)) {
+        console.warn('[PlannerEngine.identifyTopTopics] AI fallback to curated taxonomy:', err?.message || err);
+      }
     }
 
     return { topics: baseline, source: 'curated' };
@@ -612,17 +585,8 @@ Return ONLY valid JSON matching:
     userId: string,
     input: PlanGenerationInput
   ): Promise<{ plan: Partial<StudyPlan>; tasks: Partial<StudyTask>[]; goal: Partial<StudyGoal> }> {
-    const ai = getGeminiClient();
-
-    if (!ai) {
-      console.log('Gemini API client not initialized. Using deterministic planner engine.');
-      return this.generateDeterministicPlan(userId, input);
-    }
-
     try {
-      const userProfile = Database.getProfile(userId);
       const userMistakes = Database.getMistakes(userId);
-      const scheduleSettings = Database.getScheduleSettings(userId);
 
       const resolvedTopics =
         input.identifiedTopicGroups && input.identifiedTopicGroups.length > 0
@@ -649,81 +613,30 @@ Return ONLY valid JSON matching:
         customNotes: input.customPrompt,
       };
 
-      const systemInstruction = `You are the Learn.co Master Education Architect.
-Generate a structured, rigorous, paced study plan for a student in JSON format built directly around the identified topics and subtopics.
-CRITICAL CONSTRAINTS:
-1. Build tasks sequentially from promptContext.identifiedTopicsAndSubtopics (for Chemistry: cover Organic, Inorganic, Physical and their subtopics; for Math: cover Limits, Continuity, Differentiability, Differentiation, Integration, Calculus, and Applications and their subtopics).
-2. Daily workload MUST NOT exceed ${input.dailyAvailableMinutes} minutes per day.
-3. Daily practice question count across all tasks on any single day MUST NOT exceed 25 questions (enforce Learn.co daily quota).
-4. Schedule ONLY on available study days: ${input.availableDays.join(', ')}.
-5. Assign realistic start times (e.g. "${input.preferredStartTime}") with duration between 20 and 60 minutes.
-6. Task types must be one of: LEARN_CONCEPT, PRACTICE_QUESTIONS, REVIEW_MISTAKES, REVISION, FLASHCARDS, QUIZ, WORKSHEET, MIND_MAP.
-7. Return ONLY valid JSON matching this schema:
-{
-  "planTitle": "string",
-  "planDescription": "string",
-  "goalTitle": "string",
-  "goalDescription": "string",
-  "tasks": [
-    {
-      "title": "string",
-      "description": "string",
-      "taskType": "LEARN_CONCEPT | PRACTICE_QUESTIONS | REVIEW_MISTAKES | REVISION | FLASHCARDS",
-      "subjectId": "math | cs | physics | chemistry | biology",
-      "conceptTitle": "string",
-      "scheduledDate": "YYYY-MM-DD",
-      "scheduledStartTime": "HH:MM",
-      "scheduledEndTime": "HH:MM",
-      "estimatedDurationMinutes": number,
-      "practiceQuestionCount": number (optional, <= 10),
-      "priority": "LOW | NORMAL | HIGH | CRITICAL",
-      "isSpacedRevision": boolean (optional)
-    }
-  ]
-}`;
+      const systemInstruction = `Learn.co Study Architect. Output STRICT JSON 14-day study plan.
+Constraints: max ${input.dailyAvailableMinutes} min/day; max 25 practice Qs/day; schedule ONLY on ${input.availableDays.join(',')}; durations 20-60 min starting near ${input.preferredStartTime}; taskType in LEARN_CONCEPT|PRACTICE_QUESTIONS|REVIEW_MISTAKES|REVISION|FLASHCARDS|QUIZ|WORKSHEET|MIND_MAP.
+Schema: {planTitle,planDescription,goalTitle,goalDescription,tasks:[{title,description,taskType,subjectId,conceptTitle,scheduledDate,scheduledStartTime,scheduledEndTime,estimatedDurationMinutes,practiceQuestionCount,priority,isSpacedRevision}]}`;
 
       const contents = `Create a 14-day study plan based on: ${JSON.stringify(promptContext)}`;
 
-      const candidateModels = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-flash-latest'];
-      let rawJson = '';
+      const aiRes = await AiGateway.generateText({
+        userId,
+        feature: 'planner_ai',
+        prompt: contents,
+        systemInstruction,
+        responseMimeType: 'application/json',
+        maxOutputTokens: 2000,
+        cacheScope: {
+          subject: (input.subjects || []).join(','),
+          mode: `plan:${input.targetExamTrack || 'stem'}:${input.dailyAvailableMinutes}`,
+        },
+      });
 
-      for (const model of candidateModels) {
-        for (let attempt = 1; attempt <= 2; attempt++) {
-          try {
-            const response = await ai.models.generateContent({
-              model,
-              contents,
-              config: {
-                systemInstruction,
-                temperature: 0.3,
-                maxOutputTokens: 2500,
-                responseMimeType: 'application/json',
-              },
-            });
-
-            const text = response.text?.trim();
-            if (text) {
-              rawJson = text;
-              break;
-            }
-          } catch (err: any) {
-            console.warn(
-              `AI plan generation model ${model} (attempt ${attempt}/2) error:`,
-              err?.message || err
-            );
-            if (attempt < 2) {
-              await new Promise((resolve) => setTimeout(resolve, 600));
-            }
-          }
-        }
-        if (rawJson) break;
-      }
-
+      const rawJson = aiRes.text?.trim() || '';
       if (!rawJson) {
-        throw new Error('All AI models failed or timed out during plan generation.');
+        throw new Error('Empty AI plan response.');
       }
 
-      // Strip potential markdown JSON code block markers
       const cleanedJson = rawJson.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/\s*```$/i, '').trim();
       const parsed = JSON.parse(cleanedJson);
 
@@ -813,6 +726,9 @@ CRITICAL CONSTRAINTS:
 
       return { plan, tasks: sanitizedTasks, goal };
     } catch (err: any) {
+      if (err instanceof AiLimitError || err instanceof AiCreditError) {
+        throw err;
+      }
       console.error('AI plan generation failed or timed out, error:', err?.message || err);
       try {
         return this.generateDeterministicPlan(userId, input);

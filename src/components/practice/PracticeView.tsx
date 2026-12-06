@@ -32,6 +32,7 @@ import { WeakTopicsView } from './WeakTopicsView';
 import { PracticeHistoryView } from './PracticeHistoryView';
 import { OlympiadContestView } from './OlympiadContestView';
 import { ICTCodeRunnerLab } from './ICTCodeRunnerLab';
+import { SurvivalModeView } from './SurvivalModeView';
 import { FormattedMathText } from '../common/FormattedMathText';
 import {
   Target,
@@ -50,6 +51,7 @@ import {
   Code2,
   AlertCircle,
   RefreshCw,
+  Flame,
 } from 'lucide-react';
 import { Card } from '../ui/Card';
 import { Button } from '../ui/Button';
@@ -62,6 +64,8 @@ export interface PracticeNavigationContext {
   topicId?: string;
   subtopicId?: string;
   conceptId?: string;
+  chapterId?: string;
+  mode?: PracticeSessionConfig['mode'];
   title?: string;
 }
 
@@ -79,7 +83,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
   const { gamification, refreshUserData, user, isAuthenticated } = useAuth();
   const { attempts: localAttempts } = useLocalPractice(user?.id || null);
   const [activeTab, setActiveTab] = useState<
-    'hub' | 'contest' | 'ict_runner' | 'recommendations' | 'weak_topics' | 'history' | 'bank'
+    'hub' | 'contest' | 'survival' | 'ict_runner' | 'recommendations' | 'weak_topics' | 'history' | 'bank'
   >('hub');
   
   // Practice Session State
@@ -96,9 +100,30 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
   const [modalConcept, setModalConcept] = useState<string | undefined>(undefined);
   const [modalTitle, setModalTitle] = useState<string>('Calibrated 5-Question Ladder');
 
-  // Consume navigation context (e.g. from Intelligence / Mistake Notebook / Dashboard)
+  // Consume navigation context (e.g. from Intelligence / Knowledge Tree / Boss Battle / Dashboard)
   useEffect(() => {
     if (initialPracticeContext) {
+      if (initialPracticeContext.mode === 'survival') {
+        setActivePracticeSession(null);
+        setSessionResults(null);
+        setActiveTab('survival');
+        onConsumePracticeContext?.();
+        return;
+      }
+      if (initialPracticeContext.mode === 'boss_battle' && initialPracticeContext.chapterId) {
+        onConsumePracticeContext?.();
+        void handleLaunchSession({
+          sessionTitle: initialPracticeContext.title || 'Chapter Boss Battle',
+          subjectId: initialPracticeContext.subjectId || 'math',
+          chapterId: initialPracticeContext.chapterId,
+          difficultyMode: 'hard',
+          questionCount: 5,
+          timed: true,
+          timeLimitSeconds: 450,
+          mode: 'boss_battle',
+        }, true);
+        return;
+      }
       const subj = initialPracticeContext.subjectId || 'math';
       setModalSubject(subj);
       setModalTopic(initialPracticeContext.topicId);
@@ -561,6 +586,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
             {[
               { id: 'hub', label: 'Practice Hub & Ladders', icon: Target },
               { id: 'contest', label: 'Olympiad Mock Contest', icon: Trophy },
+              { id: 'survival', label: 'Survival Mode', icon: Flame },
               { id: 'ict_runner', label: 'ICT Code Runner', icon: Code2 },
               { id: 'recommendations', label: `Recommended (${recommendations.length})`, icon: Sparkles },
               { id: 'weak_topics', label: `Weak Topics (${weakTopics.length})`, icon: ShieldAlert },
@@ -794,8 +820,8 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                 </div>
               )}
 
-              {/* Olympiad & ICT Dedicated Launch Cards */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {/* Olympiad, ICT & Survival Mode Dedicated Launch Cards */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <button
                   type="button"
                   onClick={() => setActiveTab('contest')}
@@ -803,17 +829,38 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                 >
                   <div className="space-y-1">
                     <div className="text-[11px] font-bold uppercase tracking-wider text-[#6C5CE7] dark:text-[#CCFF00]">
-                      Timed Simulation &middot; IPhO &middot; IChO &middot; IBHO &middot; IJSO &middot; ICT
+                      Exam Simulator &middot; Sealed Keys
                     </div>
                     <div className="text-base font-black text-[#191536] dark:text-white font-display">
                       Launch Olympiad Mock Contest
                     </div>
                     <p className="text-xs text-[#48436E] dark:text-[#B8B8C6]">
-                      30 / 60 / 120 min timed papers with question flagging palette, sealed keys until submission, and medal standing.
+                      30 / 60 / 120 min timed papers with question palette, mark-for-review, and medal standing.
                     </p>
                   </div>
                   <div className="w-11 h-11 rounded-xl bg-[#EDEDF8] dark:bg-[#22222B] border border-[#E4E2F2] dark:border-[#2A2A36] flex items-center justify-center shrink-0">
                     <Trophy className="w-5 h-5 text-[#6C5CE7] dark:text-[#CCFF00]" />
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('survival')}
+                  className="min-h-[44px] p-5 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] hover:border-rose-500 text-left elev-1 flex items-center justify-between gap-4 transition-all cursor-pointer"
+                >
+                  <div className="space-y-1">
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">
+                      Sudden Death &middot; Escalating Tier
+                    </div>
+                    <div className="text-base font-black text-[#191536] dark:text-white font-display">
+                      Enter Survival Mode
+                    </div>
+                    <p className="text-xs text-[#48436E] dark:text-[#B8B8C6]">
+                      Consecutive escalating questions with 1 life. Streak ends on first mistake and awards bonus XP.
+                    </p>
+                  </div>
+                  <div className="w-11 h-11 rounded-xl bg-rose-500/10 border border-rose-500/30 flex items-center justify-center shrink-0">
+                    <Flame className="w-5 h-5 text-rose-600 dark:text-rose-400" />
                   </div>
                 </button>
 
@@ -824,13 +871,13 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                 >
                   <div className="space-y-1">
                     <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
-                      ICT Coding Lab &middot; Isolated Web Worker Sandbox
+                      ICT Coding Lab &middot; Isolated Sandbox
                     </div>
                     <div className="text-base font-black text-[#191536] dark:text-white font-display">
-                      Open ICT In-Browser Code Runner
+                      Open ICT Code Runner
                     </div>
                     <p className="text-xs text-[#48436E] dark:text-[#B8B8C6]">
-                      Write JavaScript solutions for Kadane DP, Rotated Binary Search, Knapsack, Dijkstra &amp; Fenwick Tree and run hidden test suites offline.
+                      Write JavaScript solutions for Kadane DP, Binary Search, Knapsack &amp; Dijkstra offline.
                     </p>
                   </div>
                   <div className="w-11 h-11 rounded-xl bg-[#DDF7ED] dark:bg-[#0D2E23] border border-[#34B88A] dark:border-[#1E6F54] flex items-center justify-center shrink-0">
@@ -932,6 +979,9 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
 
           {/* TAB: OLYMPIAD MOCK CONTEST */}
           {activeTab === 'contest' && <OlympiadContestView />}
+
+          {/* TAB: SURVIVAL MODE */}
+          {activeTab === 'survival' && <SurvivalModeView onExit={() => setActiveTab('hub')} />}
 
           {/* TAB: ICT CODE RUNNER */}
           {activeTab === 'ict_runner' && <ICTCodeRunnerLab />}

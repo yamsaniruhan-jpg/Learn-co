@@ -4,6 +4,15 @@ import { RagEngine } from './ragEngine';
 import { ModelRouter } from './modelRouter';
 import { CopilotCacheEngine } from './copilotCacheEngine';
 import { MASTER_QUESTION_BANK } from '../data/questionBankData';
+import { Database } from '../db';
+import { AiCostControlService, CreditReservation } from './aiCostControlService';
+import { AiResponseCache } from './aiResponseCache';
+import {
+  estimateTokens,
+  optimizeConversationHistory,
+  truncateToTokenBudget,
+} from './aiTokenOptimizer';
+import { getAiCostConfig } from './aiCostConfig';
 import {
   CopilotMode,
   LearnerLevel,
@@ -132,7 +141,6 @@ export function selectFallbackPracticeQuestions(
   const picked: CopilotFallbackQuestion[] = [];
   for (const item of scored) {
     if (picked.length >= limit) break;
-    // Prefer distinct questions/topics when possible
     if (seenTopics.has(item.q.id)) continue;
     seenTopics.add(item.q.id);
     picked.push({
@@ -159,13 +167,16 @@ export interface CopilotGenerationResult {
   hintOnly?: boolean;
   unavailableReason?: CopilotUnavailableReason;
   fallbackPracticeQuestions?: CopilotFallbackQuestion[];
+  creditsCharged?: number;
+  creditsRemaining?: number;
 }
 
 export class CopilotGateway {
   static readonly REQUEST_TIMEOUT_MS = 20000;
 
   /**
-   * Main entrypoint for Copilot generation with full RAG context and fallback resilience
+   * Main entrypoint for Copilot generation with full RAG context, semantic/exact cache,
+   * token budget compaction, server credit reservation, and fallback resilience
    */
   static async generate(params: {
     userId: string;
@@ -179,9 +190,12 @@ export class CopilotGateway {
     revealFullSolution?: boolean;
     imageAttachment?: CopilotImageAttachment;
     timeoutMs?: number;
+    idempotencyKey?: string;
   }): Promise<CopilotGenerationResult> {
+    const started = Date.now();
     const {
       userId,
+      conversationId,
       prompt,
       mode = 'socratic_hint',
       learnerLevel = 'intermediate',
@@ -191,14 +205,13 @@ export class CopilotGateway {
       revealFullSolution = false,
       imageAttachment,
       timeoutMs = CopilotGateway.REQUEST_TIMEOUT_MS,
+      idempotencyKey,
     } = params;
 
     const effectiveHintFirst = Boolean(hintFirst && !revealFullSolution);
     const validImage = sanitizeImageAttachment(imageAttachment);
     const effectivePrompt = prompt.trim() || (validImage ? 'Solve and explain the question shown in this image.' : '');
 
-    // Retrieve authorized context before checking the cache. Source edits or
-    // deletion must change the cache key rather than serving stale private text.
     const { chunks, citations } = RagEngine.retrieveContext(userId, effectivePrompt, context, 4);
     const ragContextFormatted = RagEngine.formatChunksForPrompt(chunks);
 
@@ -217,6 +230,9 @@ export class CopilotGateway {
       effectiveHintFirst
     );
 
+    const cfg = getAiCostConfig();
+    const maxInputTokens = cfg.features.copilot_chat?.maxInputTokens || 2200;
+
     let fullPrompt = '';
     if (context?.activeQuestion) {
       fullPrompt += `[ACTIVE PRACTICE QUESTION CONTEXT]:
@@ -227,18 +243,40 @@ Explanation: "${context.activeQuestion.explanation || ''}"\n\n`;
     }
 
     if (context?.studyContextNote) {
-      fullPrompt += `[STUDENT NOTE/FOCUS]: ${context.studyContextNote}\n\n`;
+      fullPrompt += `[STUDENT NOTE/FOCUS]: ${truncateToTokenBudget(context.studyContextNote, 300, 'head').text}\n\n`;
     }
 
     if (ragContextFormatted) {
-      fullPrompt += `${ragContextFormatted}\n\n`;
+      fullPrompt += `${truncateToTokenBudget(ragContextFormatted, 900, 'head').text}\n\n`;
     }
 
     if (revealFullSolution) {
       fullPrompt += `[INSTRUCTION]: The student requested the full step-by-step solution now. Provide Answer, Step-by-step, and Check yourself.\n\n`;
     }
 
-    fullPrompt += `[USER QUERY]:\n${effectivePrompt}`;
+    // Compact prior conversation history if conversationId exists
+    let historySection = '';
+    let tokensSavedByCompaction = 0;
+    if (conversationId) {
+      const convData = Database.getCopilotConversation(userId, conversationId);
+      const priorMsgs = (convData?.messages || []).slice(0, -1); // exclude current user message just appended
+      if (priorMsgs.length > 0) {
+        const histOpt = optimizeConversationHistory(
+          priorMsgs.map((m) => ({ role: m.role, content: m.content })),
+          3,
+          450
+        );
+        tokensSavedByCompaction = histOpt.tokensSaved;
+        if (histOpt.summaryBlock) historySection += `${histOpt.summaryBlock}\n`;
+        if (histOpt.recentTurns.length > 0) {
+          historySection +=
+            histOpt.recentTurns.map((t) => `${t.role === 'user' ? 'Student' : 'Tutor'}: ${t.content}`).join('\n') +
+            '\n\n';
+        }
+      }
+    }
+
+    fullPrompt += `${historySection}[USER QUERY]:\n${truncateToTokenBudget(effectivePrompt, Math.max(300, maxInputTokens - estimateTokens(fullPrompt)), 'head').text}`;
 
     const imageDigest = validImage
       ? createHash('sha256').update(`${validImage.mimeType}:${validImage.data}`).digest('hex')
@@ -258,6 +296,21 @@ Explanation: "${context.activeQuestion.explanation || ''}"\n\n`;
     });
     const cached = CopilotCacheEngine.get(cacheKey);
     if (cached) {
+      const savedIn = estimateTokens(fullPrompt + systemInstruction);
+      const savedOut = estimateTokens(cached.reply);
+      const recorded = await AiCostControlService.recordUsageOutcome({
+        userId,
+        feature: 'copilot_chat',
+        model: cached.modelUsed,
+        tier: routeDecision.tier,
+        inputTokens: savedIn,
+        outputTokens: savedOut,
+        tokensSaved: savedIn + savedOut,
+        cacheHit: true,
+        cacheLayer: 'exact',
+        latencyMs: Date.now() - started,
+        success: true,
+      });
       return {
         reply: cached.reply,
         modelUsed: `${cached.modelUsed} (⚡ Zero-Cost Cache)`,
@@ -265,17 +318,80 @@ Explanation: "${context.activeQuestion.explanation || ''}"\n\n`;
         toolCalls: [],
         fromCache: true,
         hintOnly: effectiveHintFirst,
+        creditsCharged: 0,
+        creditsRemaining: recorded.creditsRemaining,
       };
+    }
+
+    // Semantic/FAQ lookup ONLY when query has NO private RAG docs, NO image, NO active question, and is substantive
+    const isEligibleForSharedSemantic =
+      citations.length === 0 &&
+      !context?.studyContextNote &&
+      !context?.activeQuestion &&
+      !validImage &&
+      !effectiveHintFirst &&
+      !revealFullSolution &&
+      !historySection &&
+      effectivePrompt.length >= 18;
+
+    const sharedScope = {
+      feature: 'copilot_chat' as const,
+      subject: context?.subjectId || 'general',
+      difficulty: learnerLevel,
+      mode,
+      outputFormat: 'markdown',
+      isPrivate: !isEligibleForSharedSemantic,
+      userId,
+    };
+
+    if (isEligibleForSharedSemantic) {
+      const semanticHit = await AiResponseCache.lookup({
+        prompt: effectivePrompt,
+        scope: sharedScope,
+        semanticQueryText: effectivePrompt,
+      });
+      if (semanticHit.hit && semanticHit.entry) {
+        const savedIn = semanticHit.entry.inputTokens || estimateTokens(fullPrompt);
+        const savedOut = semanticHit.entry.outputTokens || estimateTokens(semanticHit.entry.responseText);
+        const recorded = await AiCostControlService.recordUsageOutcome({
+          userId,
+          feature: 'copilot_chat',
+          model: semanticHit.entry.modelUsed,
+          tier: routeDecision.tier,
+          inputTokens: savedIn,
+          outputTokens: savedOut,
+          tokensSaved: savedIn + savedOut,
+          cacheHit: true,
+          cacheLayer: semanticHit.layer,
+          latencyMs: Date.now() - started,
+          success: true,
+        });
+        return {
+          reply: semanticHit.entry.responseText,
+          modelUsed: `${semanticHit.entry.modelUsed} (⚡ Semantic Cache)`,
+          citations: [],
+          toolCalls: [],
+          fromCache: true,
+          hintOnly: effectiveHintFirst,
+          creditsCharged: 0,
+          creditsRemaining: recorded.creditsRemaining,
+        };
+      }
     }
 
     const ai = getGeminiClient();
     let sawTimeout = false;
+    let reservation: CreditReservation | undefined;
 
     if (ai) {
-      const candidateModels = [
-        routeDecision.modelName,
-        ...ModelRouter.FALLBACK_CASCADE.filter((m) => m !== routeDecision.modelName),
-      ];
+      // Reserve credits & check server-side limits right before external API calls
+      reservation = await AiCostControlService.reserveForRequest({
+        userId,
+        feature: 'copilot_chat',
+        idempotencyKey,
+      });
+
+      const candidateModels = routeDecision.fallbackModels;
 
       const requestContents: any = validImage
         ? [
@@ -292,15 +408,20 @@ Explanation: "${context.activeQuestion.explanation || ''}"\n\n`;
       for (const model of candidateModels) {
         for (let attempt = 1; attempt <= 2; attempt++) {
           try {
+            const isGemini4 = model.startsWith('gemini-4');
+            const config: any = {
+              systemInstruction,
+              maxOutputTokens: routeDecision.maxOutputTokens,
+            };
+            if (!isGemini4) {
+              config.temperature = routeDecision.temperature;
+            }
+
             const response = await withTimeout(
               ai.models.generateContent({
                 model,
                 contents: requestContents,
-                config: {
-                  systemInstruction,
-                  temperature: routeDecision.temperature,
-                  maxOutputTokens: routeDecision.maxOutputTokens,
-                },
+                config,
               }),
               timeoutMs,
               `Gemini request to ${model} timed out after ${Math.round(timeoutMs / 1000)}s`
@@ -316,6 +437,27 @@ Explanation: "${context.activeQuestion.explanation || ''}"\n\n`;
                 ? `${rawReply}\n\nAutomatic artifact creation from this response is not available. Review the answer before using it; no deck or practice question was saved.`
                 : rawReply;
 
+              const usageMeta: any = response.usageMetadata || {};
+              const inputTokens =
+                Number(usageMeta.promptTokenCount) || estimateTokens(fullPrompt + systemInstruction);
+              const outputTokens =
+                Number(usageMeta.candidatesTokenCount) || estimateTokens(reply);
+
+              const recorded = await AiCostControlService.recordUsageOutcome({
+                reservation,
+                userId,
+                feature: 'copilot_chat',
+                model,
+                tier: routeDecision.tier,
+                inputTokens,
+                outputTokens,
+                tokensSaved: tokensSavedByCompaction,
+                cacheHit: false,
+                cacheLayer: 'none',
+                latencyMs: Date.now() - started,
+                success: true,
+              });
+
               CopilotCacheEngine.set(cacheKey, {
                 reply,
                 modelUsed: model,
@@ -324,6 +466,19 @@ Explanation: "${context.activeQuestion.explanation || ''}"\n\n`;
                 toolCalls: [],
               });
 
+              if (isEligibleForSharedSemantic && !wantsArtifact) {
+                await AiResponseCache.store({
+                  prompt: effectivePrompt,
+                  scope: sharedScope,
+                  semanticQueryText: effectivePrompt,
+                  modelUsed: model,
+                  responseText: reply,
+                  inputTokens,
+                  outputTokens,
+                  isFaq: true,
+                });
+              }
+
               return {
                 reply,
                 modelUsed: model,
@@ -331,6 +486,8 @@ Explanation: "${context.activeQuestion.explanation || ''}"\n\n`;
                 toolCalls: [],
                 fromCache: false,
                 hintOnly: effectiveHintFirst,
+                creditsCharged: recorded.record.creditsCharged,
+                creditsRemaining: recorded.creditsRemaining,
               };
             }
           } catch (err: any) {
@@ -367,6 +524,23 @@ Explanation: "${context.activeQuestion.explanation || ''}"\n\n`;
       ? 'TIMEOUT'
       : 'MODEL_UNAVAILABLE';
 
+    if (reservation) {
+      await AiCostControlService.recordUsageOutcome({
+        reservation,
+        userId,
+        feature: 'copilot_chat',
+        model: 'unavailable',
+        tier: routeDecision.tier,
+        inputTokens: 0,
+        outputTokens: 0,
+        cacheHit: false,
+        cacheLayer: 'none',
+        latencyMs: Date.now() - started,
+        success: false,
+        errorCode: unavailableReason,
+      });
+    }
+
     const fallbackPracticeQuestions = selectFallbackPracticeQuestions(effectivePrompt, context, 3);
     const friendlyReply =
       unavailableReason === 'API_KEY_MISSING'
@@ -384,6 +558,8 @@ Explanation: "${context.activeQuestion.explanation || ''}"\n\n`;
       hintOnly: false,
       unavailableReason,
       fallbackPracticeQuestions,
+      creditsCharged: 0,
+      creditsRemaining: Database.getAiCreditAccount(userId)?.balance ?? undefined,
     };
   }
 }

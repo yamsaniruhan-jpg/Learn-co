@@ -2,7 +2,6 @@ import { Router, Response } from 'express';
 import { Database } from '../db';
 import { flushCurrentState } from '../services/flushCurrentState';
 import { requireAuth, AuthenticatedRequest } from '../middleware/authMiddleware';
-import { GoogleGenAI, Type } from '@google/genai';
 import {
   CreatorResourceType,
   CreatorResourceContent,
@@ -15,24 +14,10 @@ import {
   extractUrlText,
   ExtractionError,
 } from '../services/documentExtraction';
+import { AiGateway, AiUnavailableError } from '../services/aiGateway';
+import { AiCreditError, AiLimitError } from '../services/aiCostControlService';
 
 const router = Router();
-
-let aiClient: GoogleGenAI | null = null;
-
-function getGeminiClient(): GoogleGenAI | null {
-  if (!aiClient && process.env.GEMINI_API_KEY) {
-    aiClient = new GoogleGenAI({
-      apiKey: process.env.GEMINI_API_KEY,
-      httpOptions: {
-        headers: {
-          'User-Agent': 'aistudio-build',
-        },
-      },
-    });
-  }
-  return aiClient;
-}
 
 // -------------------------------------------------------------
 // SOURCES API
@@ -328,63 +313,44 @@ router.delete('/resources/:id', requireAuth, async (req: AuthenticatedRequest, r
 // AI GENERATION PIPELINE
 // -------------------------------------------------------------
 
-// Resilient Gemini JSON synthesis with model fallbacks and backoff
-async function generateJsonWithAi(
-  ai: GoogleGenAI,
-  synthesisPrompt: string
-): Promise<any> {
-  const models = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-flash-latest'];
-  let lastError: any = null;
+// Resilient JSON parser for AiGateway output
+async function generateJsonWithAiGateway(params: {
+  userId: string;
+  synthesisPrompt: string;
+  subjectId: string;
+  difficulty: string;
+  resourceType: string;
+}): Promise<{ parsed: any; cacheHit: boolean; creditsCharged: number; creditsRemaining: number }> {
+  const result = await AiGateway.generateText({
+    userId: params.userId,
+    feature: 'creator_generate',
+    prompt: params.synthesisPrompt,
+    systemInstruction:
+      'STEM pedagogical synthesizer. Output STRICT valid JSON only (no markdown fences). Use LaTeX $ inline and $$ display math.',
+    responseMimeType: 'application/json',
+    maxOutputTokens: 1200,
+    cacheScope: {
+      subject: params.subjectId,
+      difficulty: params.difficulty,
+      mode: params.resourceType,
+    },
+  });
 
-  for (const model of models) {
-    for (let attempt = 0; attempt < 2; attempt++) {
-      try {
-        const response = await ai.models.generateContent({
-          model,
-          contents: synthesisPrompt,
-          config: {
-            systemInstruction: `You are Learn.co's Senior Educational Synthesizer and Pedagogical AI Engine. 
-You transform STEM lecture materials, theorems, and texts into rigorously structured interactive learning artifacts.
-Always return STRICT valid JSON without markdown wrapping or code blocks.
-Use LaTeX formatting for formulas with $ inline and $$ display math.`,
-            responseMimeType: 'application/json',
-            temperature: 0.3,
-            maxOutputTokens: 1200,
-          },
-        });
-
-        let text = response.text ? response.text.trim() : '';
-        if (text.startsWith('```json')) {
-          text = text.replace(/^```json\s*/, '').replace(/\s*```$/, '').trim();
-        } else if (text.startsWith('```')) {
-          text = text.replace(/^```\s*/, '').replace(/\s*```$/, '').trim();
-        }
-
-        if (text) {
-          return JSON.parse(text);
-        }
-      } catch (err: any) {
-        lastError = err;
-        const isTransient =
-          err?.status === 503 ||
-          err?.status === 429 ||
-          err?.message?.includes?.('503') ||
-          err?.message?.includes?.('429') ||
-          err?.message?.includes?.('high demand') ||
-          err?.message?.includes?.('UNAVAILABLE');
-
-        if (isTransient && attempt === 0) {
-          // Short delay before retrying same model
-          await new Promise((resolve) => setTimeout(resolve, 600));
-          continue;
-        }
-        // Otherwise try next model
-        break;
-      }
-    }
+  let text = String(result.text || '').trim();
+  if (text.startsWith('```json')) {
+    text = text.replace(/^```json\s*/, '').replace(/\s*```$/, '').trim();
+  } else if (text.startsWith('```')) {
+    text = text.replace(/^```\s*/, '').replace(/\s*```$/, '').trim();
   }
-
-  throw lastError || new Error('AI models unavailable.');
+  if (!text) {
+    throw new Error('AI returned empty synthesis payload.');
+  }
+  return {
+    parsed: JSON.parse(text),
+    cacheHit: result.cacheHit,
+    creditsCharged: result.creditsCharged,
+    creditsRemaining: result.creditsRemaining,
+  };
 }
 
 // POST /api/creator/generate
@@ -476,24 +442,35 @@ router.post('/generate', requireAuth, async (req: AuthenticatedRequest, res: Res
       return;
     }
 
-    const ai = getGeminiClient();
     let generatedContent: CreatorResourceContent = {};
     let usedTemplateFallback = false;
     let resourceTitle = title || `Synthesized ${resourceType.replace(/_/g, ' ').toUpperCase()}`;
+    let creditsMeta: { creditsCharged?: number; creditsRemaining?: number; cacheHit?: boolean } = {};
 
-    if (ai) {
-      try {
-        const synthesisPrompt = buildSynthesisPrompt(rawContent, resourceType, title, subjectId, difficulty, options);
-        const parsed = await generateJsonWithAi(ai, synthesisPrompt);
-        generatedContent = sanitizeAndValidateOutput(resourceType, parsed);
-        if (parsed?.title) resourceTitle = parsed.title;
-      } catch (aiErr) {
-        console.warn('Gemini API experiencing high demand, seamlessly generating high-fidelity structured pedagogical artifact.', (aiErr as any)?.message || aiErr);
-        usedTemplateFallback = true;
-        generatedContent = generateStructuredFallback(resourceType, rawContent, title, subjectId);
+    try {
+      const synthesisPrompt = buildSynthesisPrompt(rawContent, resourceType, title, subjectId, difficulty, options);
+      const aiRes = await generateJsonWithAiGateway({
+        userId,
+        synthesisPrompt,
+        subjectId,
+        difficulty,
+        resourceType,
+      });
+      generatedContent = sanitizeAndValidateOutput(resourceType, aiRes.parsed);
+      if (aiRes.parsed?.title) resourceTitle = aiRes.parsed.title;
+      creditsMeta = {
+        cacheHit: aiRes.cacheHit,
+        creditsCharged: aiRes.creditsCharged,
+        creditsRemaining: aiRes.creditsRemaining,
+      };
+    } catch (aiErr: any) {
+      if (aiErr instanceof AiLimitError || aiErr instanceof AiCreditError) {
+        res.status(aiErr.statusCode).json({ error: aiErr.message, code: aiErr.code });
+        return;
       }
-    } else {
-      // Offline/Preview Fallback Synthesis Engine
+      if (!(aiErr instanceof AiUnavailableError)) {
+        console.warn('Gemini API experiencing high demand, seamlessly generating high-fidelity structured pedagogical artifact.', aiErr?.message || aiErr);
+      }
       usedTemplateFallback = true;
       generatedContent = generateStructuredFallback(resourceType, rawContent, title, subjectId);
     }
@@ -522,6 +499,7 @@ router.post('/generate', requireAuth, async (req: AuthenticatedRequest, res: Res
     res.status(201).json({
       success: true,
       resource,
+      ...creditsMeta,
     });
   } catch (err: any) {
     if (err instanceof ExtractionError) {

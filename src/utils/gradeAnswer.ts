@@ -4,7 +4,11 @@ export type SubmittedAnswer = string | number | string[];
 
 type GradingQuestion = Pick<QuestionBankItem, 'questionType' | 'correctAnswer' | 'numericalTolerance'>;
 
-const normalize = (value: string | number) => String(value).trim().toLowerCase();
+const normalize = (value: string | number) =>
+  String(value)
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, ' ');
 const numericPattern = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
 
 /** Reject missing, oversized or malformed answer payloads before recording. */
@@ -36,6 +40,28 @@ function matchesLegacyMultiselect(raw: string, expected: string[]): boolean {
   return search('', candidates);
 }
 
+function splitMultiAnswerInput(raw: SubmittedAnswer): string[] {
+  if (Array.isArray(raw)) {
+    return raw.map((item) => normalize(item)).filter(Boolean);
+  }
+  const str = String(raw).trim();
+  if (str.startsWith('[')) {
+    try {
+      const parsed = JSON.parse(str);
+      if (Array.isArray(parsed)) {
+        return parsed.map((item) => normalize(String(item))).filter(Boolean);
+      }
+    } catch {
+      // fall through
+    }
+  }
+  const delimiter = str.includes('|') ? '|' : str.includes(';') ? ';' : ',';
+  return str
+    .split(delimiter)
+    .map((part) => normalize(part))
+    .filter(Boolean);
+}
+
 /** Grade using a question's own answer key. Caller is responsible for provenance. */
 export function gradeQuestionAnswer(question: GradingQuestion, selectedAnswer: SubmittedAnswer): boolean {
   if (question.questionType === 'multiple_choice') {
@@ -48,6 +74,68 @@ export function gradeQuestionAnswer(question: GradingQuestion, selectedAnswer: S
     const actual = selectedAnswer.map(normalize).sort();
     const correct = expected.map(normalize).sort();
     return actual.every((value, index) => value === correct[index]);
+  }
+
+  if (question.questionType === 'fill_in_blank') {
+    const expectedList = Array.isArray(question.correctAnswer)
+      ? question.correctAnswer.map(normalize).filter(Boolean)
+      : splitMultiAnswerInput(String(question.correctAnswer));
+    if (expectedList.length === 0) return false;
+
+    const actualList = Array.isArray(selectedAnswer)
+      ? selectedAnswer.map(normalize).filter(Boolean)
+      : splitMultiAnswerInput(selectedAnswer);
+
+    if (expectedList.length === 1 && !Array.isArray(selectedAnswer)) {
+      const candidate = normalize(selectedAnswer);
+      const synonyms = expectedList[0].split('/').map(normalize).filter(Boolean);
+      return synonyms.includes(candidate);
+    }
+
+    if (actualList.length !== expectedList.length) return false;
+    return expectedList.every((exp, idx) => {
+      const synonyms = exp.split('/').map(normalize).filter(Boolean);
+      return synonyms.includes(actualList[idx]);
+    });
+  }
+
+  if (question.questionType === 'match_following') {
+    const expectedPairs = Array.isArray(question.correctAnswer)
+      ? question.correctAnswer.map(normalize).filter(Boolean).sort()
+      : splitMultiAnswerInput(String(question.correctAnswer)).sort();
+    if (expectedPairs.length === 0) return false;
+
+    let actualPairs: string[] = [];
+    if (Array.isArray(selectedAnswer)) {
+      actualPairs = selectedAnswer.map(normalize).filter(Boolean).sort();
+    } else if (typeof selectedAnswer === 'string') {
+      const trimmed = selectedAnswer.trim();
+      if (trimmed.startsWith('{')) {
+        try {
+          const obj = JSON.parse(trimmed) as Record<string, string>;
+          actualPairs = Object.entries(obj)
+            .map(([k, v]) => normalize(`${k}=>${v}`))
+            .sort();
+        } catch {
+          actualPairs = splitMultiAnswerInput(trimmed).sort();
+        }
+      } else {
+        actualPairs = splitMultiAnswerInput(trimmed).sort();
+      }
+    }
+
+    if (actualPairs.length !== expectedPairs.length) return false;
+    return expectedPairs.every((val, idx) => val === actualPairs[idx]);
+  }
+
+  if (question.questionType === 'drag_drop') {
+    const expectedOrder = Array.isArray(question.correctAnswer)
+      ? question.correctAnswer.map(normalize).filter(Boolean)
+      : splitMultiAnswerInput(String(question.correctAnswer));
+    if (expectedOrder.length === 0) return false;
+    const actualOrder = splitMultiAnswerInput(selectedAnswer);
+    if (actualOrder.length !== expectedOrder.length) return false;
+    return expectedOrder.every((val, idx) => val === actualOrder[idx]);
   }
 
   if (Array.isArray(selectedAnswer) || Array.isArray(question.correctAnswer)) return false;

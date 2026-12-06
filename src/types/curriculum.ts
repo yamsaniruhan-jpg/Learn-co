@@ -29,13 +29,18 @@ export interface ExamTrack {
   subjects: SubjectId[];
 }
 
+export type ExplanationDifficulty = 'beginner' | 'intermediate' | 'advanced';
+
 export type QuestionTypeId =
   | 'single_choice'
   | 'multiple_choice'
   | 'numerical'
   | 'true_false'
   | 'assertion_reason'
-  | 'code_output';
+  | 'code_output'
+  | 'fill_in_blank'
+  | 'match_following'
+  | 'drag_drop';
 
 export interface WorkedExample {
   id: string;
@@ -159,8 +164,14 @@ export interface QuestionBankItem {
   // Options (for single/multiple choice & assertion reason)
   options?: string[];
   
-  // For single_choice, numerical, true_false, code_output: string or number
-  // For multiple_choice: array of correct option strings or indices
+  // Interactive formats (fill_in_blank, match_following, drag_drop)
+  blanks?: string[];
+  matchPairs?: Array<{ left: string; right: string }>;
+  dragItems?: string[];
+  chapterTestEligible?: boolean;
+  
+  // For single_choice, numerical, true_false, code_output, fill_in_blank: string | number | string[]
+  // For multiple_choice, match_following, drag_drop: string[]
   correctAnswer: string | number | string[];
   
   // For numerical questions
@@ -190,7 +201,7 @@ export interface PracticeSessionConfig {
   timed: boolean;
   timeLimitSeconds?: number;
   questionTypes?: QuestionTypeId[];
-  mode?: 'standard' | 'mistake_remediation' | 'weak_topics' | 'weak_topics_remediation';
+  mode?: 'standard' | 'mistake_remediation' | 'weak_topics' | 'weak_topics_remediation' | 'chapter_test' | 'boss_battle' | 'survival';
   excludeQuestionIds?: string[];
 }
 

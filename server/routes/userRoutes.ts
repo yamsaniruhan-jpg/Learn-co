@@ -177,4 +177,158 @@ router.get('/xp-history', requireAuth, (req: AuthenticatedRequest, res: Response
   }
 });
 
+// ==================== SAVED NOTES (PER-USER PRIVATE) ====================
+
+router.get('/notes', requireAuth, (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const notes = Database.listSavedNotes(req.userId!);
+    res.json({ notes });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message || 'Failed to fetch saved notes.' });
+  }
+});
+
+router.post('/notes', requireAuth, (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const userId = req.userId!;
+    const title = String(req.body?.title || '').trim();
+    const markdownNotes = String(req.body?.markdownNotes || '').trim();
+    const summary = String(req.body?.summary || '').trim();
+    const subjectId = String(req.body?.subjectId || 'math').trim();
+    const topicId = req.body?.topicId ? String(req.body.topicId).trim() : undefined;
+    const rawDiff = String(req.body?.difficulty || 'intermediate').toLowerCase();
+    const difficulty = rawDiff === 'beginner' || rawDiff === 'advanced' ? rawDiff : 'intermediate';
+    const rawSource = String(req.body?.sourceType || 'manual');
+    const sourceType = ['ai_notes_maker', 'ai_teacher', 'ai_doubt_solver', 'manual'].includes(rawSource)
+      ? (rawSource as any)
+      : 'manual';
+    const keyTerms = Array.isArray(req.body?.keyTerms)
+      ? req.body.keyTerms.map((t: unknown) => String(t).trim()).filter(Boolean).slice(0, 12)
+      : [];
+
+    if (!title || !markdownNotes) {
+      res.status(400).json({ error: 'Note title and content are required.' });
+      return;
+    }
+    if (markdownNotes.length > 25000) {
+      res.status(400).json({ error: 'Note content exceeds maximum length.' });
+      return;
+    }
+
+    const now = new Date().toISOString();
+    const note = Database.saveNote({
+      id: `note-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      userId,
+      title: title.slice(0, 180),
+      subjectId,
+      topicId,
+      difficulty,
+      summary: summary.slice(0, 500) || markdownNotes.slice(0, 180),
+      markdownNotes,
+      keyTerms,
+      sourceType,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    res.status(201).json({ success: true, note });
+  } catch (err: any) {
+    res.status(400).json({ error: err.message || 'Failed to save note.' });
+  }
+});
+
+router.delete('/notes/:id', requireAuth, (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const deleted = Database.deleteNote(req.userId!, req.params.id);
+    if (!deleted) {
+      res.status(404).json({ error: 'Note not found or access denied.' });
+      return;
+    }
+    res.json({ success: true });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message || 'Failed to delete note.' });
+  }
+});
+
+// ==================== SAVED FLASHCARDS (PER-USER PRIVATE + SM-2) ====================
+
+router.get('/flashcards', requireAuth, (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const flashcards = Database.listSavedFlashcards(req.userId!);
+    res.json({ flashcards });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message || 'Failed to fetch saved flashcards.' });
+  }
+});
+
+router.post('/flashcards', requireAuth, (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const userId = req.userId!;
+    const front = String(req.body?.front || '').trim();
+    const back = String(req.body?.back || '').trim();
+    const subjectId = String(req.body?.subjectId || 'math').trim();
+    const topicTitle = req.body?.topicTitle ? String(req.body.topicTitle).trim() : undefined;
+    const conceptId = req.body?.conceptId ? String(req.body.conceptId).trim() : undefined;
+    const rawDiff = String(req.body?.difficulty || 'intermediate').toLowerCase();
+    const difficulty = rawDiff === 'beginner' || rawDiff === 'advanced' ? rawDiff : 'intermediate';
+
+    if (!front || !back) {
+      res.status(400).json({ error: 'Flashcard front and back are required.' });
+      return;
+    }
+    if (front.length > 2000 || back.length > 4000) {
+      res.status(400).json({ error: 'Flashcard text exceeds maximum length.' });
+      return;
+    }
+
+    const now = new Date().toISOString();
+    const card = Database.saveFlashcard({
+      id: `fc-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      userId,
+      front,
+      back,
+      subjectId,
+      topicTitle,
+      conceptId,
+      difficulty,
+      easeFactor: 2.5,
+      intervalDays: 1,
+      repetitions: 0,
+      nextReviewAt: now,
+      createdAt: now,
+    });
+
+    res.status(201).json({ success: true, flashcard: card });
+  } catch (err: any) {
+    res.status(400).json({ error: err.message || 'Failed to save flashcard.' });
+  }
+});
+
+router.post('/flashcards/:id/review', requireAuth, (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const quality = Number(req.body?.quality ?? 4);
+    const updated = Database.reviewFlashcard(req.userId!, req.params.id, quality);
+    if (!updated) {
+      res.status(404).json({ error: 'Flashcard not found or access denied.' });
+      return;
+    }
+    res.json({ success: true, flashcard: updated });
+  } catch (err: any) {
+    res.status(400).json({ error: err.message || 'Failed to review flashcard.' });
+  }
+});
+
+router.delete('/flashcards/:id', requireAuth, (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const deleted = Database.deleteFlashcard(req.userId!, req.params.id);
+    if (!deleted) {
+      res.status(404).json({ error: 'Flashcard not found or access denied.' });
+      return;
+    }
+    res.json({ success: true });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message || 'Failed to delete flashcard.' });
+  }
+});
+
 export default router;

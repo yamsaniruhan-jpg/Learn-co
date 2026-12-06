@@ -17,7 +17,11 @@ import {
   Copy,
   Check,
   Trash2,
+  Swords,
 } from 'lucide-react';
+import { LearningClient } from '../../services/learningClient';
+import { gradeQuestionAnswer } from '../../utils/gradeAnswer';
+import type { QuestionBankItem } from '../../types/curriculum';
 import { Button } from '../ui/Button';
 import { useAuth } from '../../context/AuthContext';
 import { buildApiHeaders } from '../../utils/csrf';
@@ -153,6 +157,13 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
   const [pollQuestion, setPollQuestion] = useState('');
   const [pollOptionsText, setPollOptionsText] = useState('Option A\nOption B\nOption C');
   const [displaySec, setDisplaySec] = useState<number>(25 * 60);
+
+  // Competitive Room Sprint State
+  const [sprintOpen, setSprintOpen] = useState(false);
+  const [sprintQuestions, setSprintQuestions] = useState<QuestionBankItem[]>([]);
+  const [sprintAnswers, setSprintAnswers] = useState<Record<string, any>>({});
+  const [sprintScore, setSprintScore] = useState<{ correct: number; total: number } | null>(null);
+  const [sprintLoading, setSprintLoading] = useState(false);
 
   const wsRef = useRef<WebSocket | null>(null);
   const activeRoomIdRef = useRef<string>(activeRoomId);
@@ -850,6 +861,45 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
     }
   };
 
+  const handleLaunchRoomSprint = async () => {
+    setSprintLoading(true);
+    setSprintScore(null);
+    setSprintAnswers({});
+    try {
+      const session = await LearningClient.startPracticeSession(
+        {
+          questionCount: 3,
+          timed: true,
+          difficultyMode: 'medium',
+          mode: 'standard',
+        },
+        { allowGuestFallback: true }
+      );
+      setSprintQuestions(session.questions || []);
+      setSprintOpen(true);
+    } catch {
+      setSprintQuestions([]);
+    } finally {
+      setSprintLoading(false);
+    }
+  };
+
+  const handleFinishRoomSprint = async () => {
+    const correct = sprintQuestions.filter((q) =>
+      gradeQuestionAnswer(q, sprintAnswers[q.id])
+    ).length;
+    setSprintScore({ correct, total: sprintQuestions.length });
+    if (activeRoomId && sprintQuestions.length > 0) {
+      const scoreText = `[Study Arena Sprint] Scored ${correct}/${sprintQuestions.length}!`;
+      sendWsEvent({
+        type: 'chat:send',
+        roomId: activeRoomId,
+        id: `msg-${Date.now()}-sprint`,
+        text: scoreText,
+      });
+    }
+  };
+
   const filteredRooms = rooms.filter((r) => {
     if (visibilityFilter === 'public') return (r.visibility || 'public') === 'public';
     if (visibilityFilter === 'private') return r.visibility === 'private';
@@ -1184,7 +1234,16 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="flex items-center gap-2 shrink-0 flex-wrap">
+                <button
+                  type="button"
+                  disabled={sprintLoading || Boolean(activeRoom?.isLocked)}
+                  onClick={handleLaunchRoomSprint}
+                  className="min-h-[38px] px-3 py-1.5 rounded-xl bg-amber-500/15 text-amber-800 dark:text-amber-300 text-xs font-bold flex items-center gap-1.5 border border-amber-500/35 cursor-pointer shrink-0"
+                >
+                  <Swords className="w-3.5 h-3.5" />
+                  <span>{sprintLoading ? 'Starting...' : 'Study Arena Sprint'}</span>
+                </button>
                 <button
                   type="button"
                   onClick={() => setIsPollModalOpen(true)}
@@ -1257,6 +1316,85 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
               </Button>
             </form>
           </div>
+
+          {sprintOpen && sprintQuestions.length > 0 && (
+            <div className="rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-amber-500/40 p-5 space-y-4 elev-2">
+              <div className="flex items-center justify-between gap-2 border-b border-[#E4E2F2] dark:border-[#2A2A36] pb-3">
+                <div>
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+                    Study Arena Live Challenge
+                  </div>
+                  <h4 className="text-sm font-black text-[#191536] dark:text-white">
+                    3-Question Peer Sprint
+                  </h4>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSprintOpen(false)}
+                  aria-label="Close room sprint"
+                  className="p-1.5 rounded-lg text-[#5F5A88] cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              {sprintScore ? (
+                <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-center space-y-2">
+                  <div className="text-lg font-black text-[#191536] dark:text-white tabular-nums">
+                    Sprint Score: {sprintScore.correct} / {sprintScore.total}
+                  </div>
+                  <p className="text-xs text-[#48436E] dark:text-[#B8B8C6]">
+                    Shared automatically with peers in {activeRoom?.title || 'this room'}.
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {sprintQuestions.map((sq, idx) => (
+                    <div key={sq.id} className="p-3.5 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] space-y-2">
+                      <div className="text-xs font-bold text-[#191536] dark:text-white">
+                        Q{idx + 1}. {sq.questionText}
+                      </div>
+                      {sq.options && sq.options.length > 0 ? (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                          {sq.options.map((opt, oIdx) => (
+                            <button
+                              key={oIdx}
+                              type="button"
+                              onClick={() => setSprintAnswers((prev) => ({ ...prev, [sq.id]: opt }))}
+                              className={`min-h-[38px] px-3 py-1.5 rounded-lg border text-left text-xs cursor-pointer ${
+                                sprintAnswers[sq.id] === opt
+                                  ? 'border-[#6C5CE7] bg-[#EDEDF8] dark:bg-[#22222B] font-bold'
+                                  : 'border-[#E4E2F2] dark:border-[#2A2A36] bg-white dark:bg-[#141419]'
+                              }`}
+                            >
+                              {opt}
+                            </button>
+                          ))}
+                        </div>
+                      ) : (
+                        <input
+                          type="text"
+                          value={sprintAnswers[sq.id] || ''}
+                          onChange={(e) => setSprintAnswers((prev) => ({ ...prev, [sq.id]: e.target.value }))}
+                          placeholder="Answer..."
+                          className="w-full min-h-[38px] px-3 py-1.5 rounded-lg border border-[#E4E2F2] bg-white dark:bg-[#141419] text-xs"
+                        />
+                      )}
+                    </div>
+                  ))}
+                  <div className="flex justify-end">
+                    <button
+                      type="button"
+                      onClick={handleFinishRoomSprint}
+                      className="min-h-[40px] px-4 py-2 rounded-xl bg-[#6C5CE7] text-white text-xs font-bold cursor-pointer"
+                    >
+                      Finish &amp; Post Score
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </div>
 

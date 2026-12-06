@@ -1,6 +1,8 @@
 import crypto from 'node:crypto';
 import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
 import { Database } from '../db';
+import { getAiCostConfig } from './aiCostConfig';
+import { AiGateway } from './aiGateway';
 import type {
   AmiAgentMode,
   AmiAttachment,
@@ -33,31 +35,8 @@ export const AMI_MODELS = {
   transcribe: 'gemini-3.5-transcribe',
 } as const;
 
-let cachedAi: GoogleGenAI | null = null;
-let cachedKey: string | undefined;
 let cachedLiveAi: GoogleGenAI | null = null;
 let cachedLiveKey: string | undefined;
-
-export function getAmiGeminiClient(): GoogleGenAI | null {
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
-  if (!apiKey) {
-    cachedAi = null;
-    cachedKey = undefined;
-    return null;
-  }
-  if (!cachedAi || cachedKey !== apiKey) {
-    cachedAi = new GoogleGenAI({
-      apiKey,
-      httpOptions: {
-        headers: {
-          'User-Agent': 'aistudio-build',
-        },
-      },
-    });
-    cachedKey = apiKey;
-  }
-  return cachedAi;
-}
 
 /**
  * Gemini Live API (BidiGenerateContent) requires v1beta; @google/genai >= 3.x defaults to v1,
@@ -186,25 +165,6 @@ function attachmentToGeminiPart(att: AmiAttachment): any {
   };
 }
 
-function extractGroundingCitations(response: any): AmiCitation[] {
-  const chunks = response?.candidates?.[0]?.groundingMetadata?.groundingChunks;
-  if (!Array.isArray(chunks)) return [];
-  const citations: AmiCitation[] = [];
-  const seen = new Set<string>();
-  for (const chunk of chunks) {
-    const uri = chunk?.web?.uri;
-    const title = chunk?.web?.title || uri;
-    if (typeof uri === 'string' && /^https?:\/\//i.test(uri) && !seen.has(uri)) {
-      seen.add(uri);
-      citations.push({
-        title: String(title || uri).slice(0, 140),
-        url: uri,
-      });
-    }
-  }
-  return citations.slice(0, 12);
-}
-
 function formatMemoriesForPrompt(memories: AmiMemoryItem[]): string {
   if (!memories.length) return '';
   const ordered = [...memories]
@@ -291,14 +251,18 @@ function selectGeminiModel(modelMode: AmiModelMode = 'auto', needsSearch = false
   model: string;
   thinkingLevel?: ThinkingLevel;
 } {
+  const cfg = getAiCostConfig();
   if (modelMode === 'fast' && !needsSearch && !hasMedia) {
-    return { model: AMI_MODELS.fast };
+    return { model: cfg.models.lite || AMI_MODELS.fast };
   }
   if (modelMode === 'deep') {
     return { model: AMI_MODELS.reasoning, thinkingLevel: ThinkingLevel.HIGH };
   }
   if (modelMode === 'fast') {
-    return { model: AMI_MODELS.fast };
+    return { model: cfg.models.lite || AMI_MODELS.fast };
+  }
+  if (!needsSearch && !hasMedia) {
+    return { model: cfg.models.lite || AMI_MODELS.fast };
   }
   return { model: AMI_MODELS.reasoning, thinkingLevel: ThinkingLevel.MEDIUM };
 }
@@ -326,64 +290,47 @@ export async function runAmiChat(params: {
   const needsSearch = Boolean(agentInfo.preferSearch || focusUrls.length > 0);
   const { model, thinkingLevel } = selectGeminiModel(params.modelMode || 'auto', needsSearch, Boolean(attachment));
 
-  const ai = getAmiGeminiClient();
-  if (!ai) {
-    throw new Error('Gemini API key is not configured on the server.');
-  }
-
   const tools: any[] = [];
   if (needsSearch) tools.push({ googleSearch: {} });
   if (focusUrls.length > 0) tools.push({ urlContext: {} });
 
-  const historyLines = (params.history || [])
-    .slice(-8)
-    .map((m) => `${m.role === 'user' ? 'User' : 'AMI'}: ${String(m.content || '').slice(0, 1200)}`)
-    .join('\n');
-
-  const parts: any[] = [];
+  const extraParts: any[] = [];
   if (attachment) {
-    parts.push(attachmentToGeminiPart(attachment));
+    extraParts.push(attachmentToGeminiPart(attachment));
   }
 
-  let userContent = '';
-  if (historyLines) userContent += `[RECENT CONVERSATION]:\n${historyLines}\n\n`;
-  if (focusUrls.length > 0) userContent += `[FOCUS URLS]:\n${focusUrls.join('\n')}\n\n`;
-  userContent += `[USER REQUEST]:\n${prompt || `Analyze attached file "${attachment?.name}" cleanly.`}`;
-  parts.push({ text: userContent });
+  const urlPrefix = focusUrls.length > 0 ? `[FOCUS URLS]:\n${focusUrls.join('\n')}\n\n` : '';
+  const userRequest = `${urlPrefix}${prompt || `Analyze attached file "${attachment?.name}" cleanly.`}`;
 
-  const systemInstruction = `You are AMI (Advanced Multimodal Intelligence) inside Learn.co.
-Active Specialist: ${agentInfo.label}.
-Persona Mandate: ${agentInfo.systemRole}
+  const systemInstruction = `AMI (${agentInfo.label}) in Learn.co. ${agentInfo.systemRole}
 ${formatMemoriesForPrompt(memories)}
-Guidelines:
-- Give accurate, clear, well-structured answers using clean Markdown headings/bullets.
-- Never fabricate citations, file contents, or tool outputs.
-- Respect user constraints stored in the Personal Memory Vault.`;
+Respond in crisp Markdown. Never invent citations or file facts.`;
 
-  const config: any = {
+  const aiRes = await AiGateway.generateText({
+    userId: params.userId,
+    feature: 'ami_chat',
+    prompt: userRequest,
     systemInstruction,
-    ...(tools.length > 0 ? { tools } : {}),
-  };
-  if (model === AMI_MODELS.reasoning && thinkingLevel) {
-    config.thinkingConfig = { thinkingLevel };
-  }
-
-  const response = await ai.models.generateContent({
-    model,
-    contents: [{ role: 'user', parts }],
-    config,
+    history: (params.history || []).map((m) => ({
+      role: m.role === 'user' ? 'user' : 'assistant',
+      content: String(m.content || ''),
+    })),
+    extraParts: extraParts.length > 0 ? extraParts : undefined,
+    tools: tools.length > 0 ? tools : undefined,
+    thinkingLevel,
+    requestedModel: model,
+    bypassCache: true,
   });
 
-  const reply = response.text?.trim() || 'I completed processing but did not receive text output. Please try phrasing your prompt with more detail.';
-  const citations = extractGroundingCitations(response);
+  const reply = aiRes.text?.trim() || 'I completed processing but did not receive text output. Please try phrasing your prompt with more detail.';
 
   return {
     reply,
-    citations,
+    citations: aiRes.citations,
     trace: {
       agentUsed: effectiveAgent,
       agentLabel: agentInfo.label,
-      modelUsed: model,
+      modelUsed: aiRes.modelUsed,
       latencyMs: Date.now() - started,
       memoriesUsedCount: memories.length,
       usedSearchGrounding: needsSearch,
@@ -414,37 +361,30 @@ export async function runAmiResearch(params: {
 
   const mode: AmiResearchMode = RESEARCH_MODE_INSTRUCTIONS[params.mode] ? params.mode : 'deep';
   const focusUrls = sanitizeFocusUrls(params.focusUrls, 8);
-  const ai = getAmiGeminiClient();
-  if (!ai) {
-    throw new Error('Gemini API key is not configured on the server.');
-  }
-
   const memories = Database.listAmiMemories(params.userId);
   const tools: any[] = [{ googleSearch: {} }];
   if (focusUrls.length > 0) tools.push({ urlContext: {} });
 
   const prompt = `Research Topic: ${query}
-Synthesis Mode: ${mode.toUpperCase()} — ${RESEARCH_MODE_INSTRUCTIONS[mode]}
-${focusUrls.length > 0 ? `Prioritize inspecting these user-supplied URLs:\n${focusUrls.join('\n')}\n` : ''}
+Mode: ${mode.toUpperCase()} — ${RESEARCH_MODE_INSTRUCTIONS[mode]}
+${focusUrls.length > 0 ? `Focus URLs:\n${focusUrls.join('\n')}\n` : ''}
 ${formatMemoriesForPrompt(memories)}
-Format Requirements:
-1. Begin with a crisp 1-line **Title:** line on its own line.
-2. Follow with a 2-sentence **Executive Summary** paragraph.
-3. Provide structured Markdown sections clearly separating **Verified Findings** from **Open Debates / Limitations**.
-4. Do not invent URLs or numbers not found in retrieved context or verified training knowledge.`;
+Format: 1) "**Title:** <title>", 2) 2-sentence **Executive Summary**, 3) Markdown **Verified Findings** & **Open Debates / Limitations**. Never fabricate URLs or numbers.`;
 
-  const response = await ai.models.generateContent({
-    model: AMI_MODELS.reasoning,
-    contents: prompt,
-    config: {
-      tools,
-      thinkingConfig: {
-        thinkingLevel: mode === 'quick' ? ThinkingLevel.LOW : ThinkingLevel.HIGH,
-      },
+  const aiRes = await AiGateway.generateText({
+    userId: params.userId,
+    feature: 'ami_research',
+    prompt,
+    tools,
+    thinkingLevel: mode === 'quick' ? ThinkingLevel.LOW : ThinkingLevel.HIGH,
+    requestedModel: mode === 'quick' ? getAiCostConfig().models.standard : AMI_MODELS.reasoning,
+    cacheScope: {
+      mode,
+      topic: query.slice(0, 120),
     },
   });
 
-  const text = response.text?.trim() || 'No research synthesis generated.';
+  const text = aiRes.text?.trim() || 'No research synthesis generated.';
   const titleMatch = text.match(/^\*{0,2}Title:\*{0,2}\s*(.+)$/im);
   const title = titleMatch ? titleMatch[1].replace(/\*+/g, '').trim().slice(0, 120) : query.slice(0, 90);
   const summaryLines = text
@@ -464,8 +404,8 @@ Format Requirements:
     title,
     summary,
     reportMarkdown: text,
-    citations: extractGroundingCitations(response),
-    modelUsed: AMI_MODELS.reasoning,
+    citations: aiRes.citations,
+    modelUsed: aiRes.modelUsed,
     latencyMs: Date.now() - started,
     createdAt: now,
     updatedAt: now,
@@ -487,60 +427,51 @@ export async function runAmiVisionFile(params: {
   const att = sanitizeAmiAttachment(params.attachment);
   if (!att) throw new Error('A valid image, PDF, CSV, JSON, or text file is required.');
 
-  const ai = getAmiGeminiClient();
-  if (!ai) {
-    throw new Error('Gemini API key is not configured on the server.');
-  }
-
   const modePromptMap: Record<AmiVisionAnalysisMode, string> = {
-    general: 'Inspect the uploaded visual/file holistically, identify key subjects, layout, and practical takeaways.',
-    document: 'Perform full document breakdown: structure, core claims, definitions, tables/numbers, and action items.',
-    data: 'Extract quantitative metrics, tabular relationships, anomalies, and populate chartSeries with key numeric label/value pairs (max 12 bars).',
-    stem: 'Solve or diagnose any STEM problem, equation, circuit, code snippet, or scientific diagram step-by-step.',
+    general: 'Inspect visual/file holistically, identify key subjects and takeaways.',
+    document: 'Document breakdown: structure, core claims, definitions, tables, action items.',
+    data: 'Extract numeric metrics, relationships, anomalies, and chartSeries (max 12 bars).',
+    stem: 'Solve/diagnose STEM problem, equation, circuit, code, or diagram step-by-step.',
   };
 
   const userGoal = String(params.prompt || '').trim() || 'Analyze this input thoroughly.';
-  const parts: any[] = [
-    attachmentToGeminiPart(att),
-    {
-      text: `Analysis Mode: ${params.mode.toUpperCase()} (${modePromptMap[params.mode] || modePromptMap.general}).\nUser Instructions: ${userGoal}`,
-    },
-  ];
 
-  const response = await ai.models.generateContent({
-    model: AMI_MODELS.reasoning,
-    contents: [{ role: 'user', parts }],
-    config: {
-      thinkingConfig: { thinkingLevel: ThinkingLevel.MEDIUM },
-      responseMimeType: 'application/json',
-      responseSchema: {
-        type: Type.OBJECT,
-        properties: {
-          title: { type: Type.STRING },
-          summary: { type: Type.STRING },
-          insights: {
-            type: Type.ARRAY,
-            items: { type: Type.STRING },
-          },
-          extractedContent: { type: Type.STRING },
-          chartSeries: {
-            type: Type.ARRAY,
-            items: {
-              type: Type.OBJECT,
-              properties: {
-                label: { type: Type.STRING },
-                value: { type: Type.NUMBER },
-              },
-              required: ['label', 'value'],
+  const aiRes = await AiGateway.generateText({
+    userId: params.userId,
+    feature: 'ami_vision',
+    prompt: `Mode: ${params.mode.toUpperCase()} (${modePromptMap[params.mode] || modePromptMap.general}).\nGoal: ${userGoal}`,
+    extraParts: [attachmentToGeminiPart(att)],
+    requestedModel: AMI_MODELS.reasoning,
+    thinkingLevel: ThinkingLevel.MEDIUM,
+    responseMimeType: 'application/json',
+    responseSchema: {
+      type: Type.OBJECT,
+      properties: {
+        title: { type: Type.STRING },
+        summary: { type: Type.STRING },
+        insights: {
+          type: Type.ARRAY,
+          items: { type: Type.STRING },
+        },
+        extractedContent: { type: Type.STRING },
+        chartSeries: {
+          type: Type.ARRAY,
+          items: {
+            type: Type.OBJECT,
+            properties: {
+              label: { type: Type.STRING },
+              value: { type: Type.NUMBER },
             },
+            required: ['label', 'value'],
           },
         },
-        required: ['title', 'summary', 'insights', 'extractedContent'],
       },
+      required: ['title', 'summary', 'insights', 'extractedContent'],
     },
+    bypassCache: true,
   });
 
-  const parsed = JSON.parse(response.text || '{}');
+  const parsed = JSON.parse(aiRes.text || '{}');
   return {
     title: String(parsed.title || att.name),
     mode: params.mode,
@@ -553,7 +484,7 @@ export async function runAmiVisionFile(params: {
           .slice(0, 12)
           .map((p: any) => ({ label: String(p.label).slice(0, 28), value: Number(p.value) }))
       : undefined,
-    modelUsed: AMI_MODELS.reasoning,
+    modelUsed: aiRes.modelUsed,
     latencyMs: Date.now() - started,
   };
 }
@@ -570,63 +501,58 @@ export async function runAmiSimulation(params: {
   const scenario = String(params.scenario || '').trim();
   if (!scenario) throw new Error('Scenario description is required.');
 
-  const ai = getAmiGeminiClient();
-  if (!ai) {
-    throw new Error('Gemini API key is not configured on the server.');
-  }
-
   const memories = Database.listAmiMemories(params.userId);
   const varsText = (params.variables || [])
     .filter((v) => v.name && v.value)
     .map((v) => `- ${v.name}: ${v.value}`)
     .join('\n');
 
-  const prompt = `Model realistic future outcomes for this scenario:
+  const prompt = `Model realistic outcomes:
 Scenario: ${scenario}
-Domain: ${params.domain}
-Time Horizon: ${params.horizon || '3 months'}
-${varsText ? `Key Variables:\n${varsText}\n` : ''}
-${params.context ? `Additional Context: ${params.context}\n` : ''}
-${formatMemoriesForPrompt(memories)}
+Domain: ${params.domain} | Horizon: ${params.horizon || '3 months'}
+${varsText ? `Variables:\n${varsText}\n` : ''}${params.context ? `Context: ${params.context}\n` : ''}${formatMemoriesForPrompt(memories)}
+Return 3 outcome branches (Best, Base, Downside) summing ~100% probability with 4 trajectoryPoints (0-100).`;
 
-Return 3 distinct outcome branches (Best Case, Realistic Base Case, Stress/Downside Case) whose probabilityPct values roughly sum to 100, with 4 numeric trajectoryPoints (0-100 scale representing readiness/progress over quarters of the horizon) for each branch.`;
-
-  const response = await ai.models.generateContent({
-    model: AMI_MODELS.reasoning,
-    contents: prompt,
-    config: {
-      thinkingConfig: { thinkingLevel: ThinkingLevel.MEDIUM },
-      responseMimeType: 'application/json',
-      responseSchema: {
-        type: Type.OBJECT,
-        properties: {
-          title: { type: Type.STRING },
-          executiveSummary: { type: Type.STRING },
-          scenarios: {
-            type: Type.ARRAY,
-            items: {
-              type: Type.OBJECT,
-              properties: {
-                name: { type: Type.STRING },
-                probabilityPct: { type: Type.NUMBER },
-                outcomeSummary: { type: Type.STRING },
-                trajectoryPoints: {
-                  type: Type.ARRAY,
-                  items: { type: Type.NUMBER },
-                },
+  const aiRes = await AiGateway.generateText({
+    userId: params.userId,
+    feature: 'ami_simulate',
+    prompt,
+    requestedModel: AMI_MODELS.reasoning,
+    thinkingLevel: ThinkingLevel.MEDIUM,
+    responseMimeType: 'application/json',
+    responseSchema: {
+      type: Type.OBJECT,
+      properties: {
+        title: { type: Type.STRING },
+        executiveSummary: { type: Type.STRING },
+        scenarios: {
+          type: Type.ARRAY,
+          items: {
+            type: Type.OBJECT,
+            properties: {
+              name: { type: Type.STRING },
+              probabilityPct: { type: Type.NUMBER },
+              outcomeSummary: { type: Type.STRING },
+              trajectoryPoints: {
+                type: Type.ARRAY,
+                items: { type: Type.NUMBER },
               },
-              required: ['name', 'probabilityPct', 'outcomeSummary', 'trajectoryPoints'],
             },
+            required: ['name', 'probabilityPct', 'outcomeSummary', 'trajectoryPoints'],
           },
-          risks: { type: Type.ARRAY, items: { type: Type.STRING } },
-          recommendedActions: { type: Type.ARRAY, items: { type: Type.STRING } },
         },
-        required: ['title', 'executiveSummary', 'scenarios', 'risks', 'recommendedActions'],
+        risks: { type: Type.ARRAY, items: { type: Type.STRING } },
+        recommendedActions: { type: Type.ARRAY, items: { type: Type.STRING } },
       },
+      required: ['title', 'executiveSummary', 'scenarios', 'risks', 'recommendedActions'],
+    },
+    cacheScope: {
+      subject: params.domain,
+      mode: params.horizon || '3 months',
     },
   });
 
-  const parsed = JSON.parse(response.text || '{}');
+  const parsed = JSON.parse(aiRes.text || '{}');
   return {
     title: String(parsed.title || scenario.slice(0, 80)),
     domain: params.domain,
@@ -644,7 +570,7 @@ Return 3 distinct outcome branches (Best Case, Realistic Base Case, Stress/Downs
       : [],
     risks: Array.isArray(parsed.risks) ? parsed.risks.map(String).slice(0, 6) : [],
     recommendedActions: Array.isArray(parsed.recommendedActions) ? parsed.recommendedActions.map(String).slice(0, 6) : [],
-    modelUsed: AMI_MODELS.reasoning,
+    modelUsed: aiRes.modelUsed,
     latencyMs: Date.now() - started,
   };
 }
@@ -656,64 +582,50 @@ export async function runAmiWorkflowPlan(params: {
   const goal = String(params.goal || '').trim();
   if (!goal) throw new Error('Workflow goal is required.');
 
-  const ai = getAmiGeminiClient();
-  if (!ai) {
-    throw new Error('Gemini API key is not configured on the server.');
-  }
-
   const memories = Database.listAmiMemories(params.userId);
-  const prompt = `Break this objective into an executable 4-to-6 step interactive workflow plan inside Learn.co + AMI:
+  const prompt = `Break this objective into 4-6 workflow steps:
 Objective: ${goal}
 ${formatMemoriesForPrompt(memories)}
+actionType in: research | note | task | focus_timer | simulate | navigate (tabId in learn,practice,planner,create,simulations,intelligence,focus,mentor) | open_website (requiresConfirm=true).`;
 
-Valid actionType values:
-- "research": run AMI Web Research for a specific query (provide payload.query)
-- "note": save a key study note or preference to the Personal Memory Vault (provide payload.noteTitle & payload.noteContent)
-- "task": create an actionable milestone / check-off task
-- "focus_timer": jump to Learn.co Zen Focus Timer for deep work (provide payload.minutes)
-- "simulate": run AMI Scenario Simulator (provide payload.scenario)
-- "navigate": switch to a Learn.co tab (payload.tabId one of: "learn", "practice", "planner", "create", "simulations", "intelligence", "focus", "mentor")
-- "open_website": suggest a verified external HTTPS resource URL (must set requiresConfirm=true and payload.url)
-
-Mark destructive, external, or side-effecting steps with requiresConfirm=true.`;
-
-  const response = await ai.models.generateContent({
-    model: AMI_MODELS.reasoning,
-    contents: prompt,
-    config: {
-      thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
-      responseMimeType: 'application/json',
-      responseSchema: {
-        type: Type.OBJECT,
-        properties: {
-          title: { type: Type.STRING },
-          steps: {
-            type: Type.ARRAY,
-            items: {
-              type: Type.OBJECT,
-              properties: {
-                title: { type: Type.STRING },
-                actionType: { type: Type.STRING },
-                instruction: { type: Type.STRING },
-                requiresConfirm: { type: Type.BOOLEAN },
-                query: { type: Type.STRING },
-                tabId: { type: Type.STRING },
-                url: { type: Type.STRING },
-                noteTitle: { type: Type.STRING },
-                noteContent: { type: Type.STRING },
-                minutes: { type: Type.NUMBER },
-                scenario: { type: Type.STRING },
-              },
-              required: ['title', 'actionType', 'instruction', 'requiresConfirm'],
+  const aiRes = await AiGateway.generateText({
+    userId: params.userId,
+    feature: 'ami_workflow',
+    prompt,
+    requestedModel: AMI_MODELS.reasoning,
+    thinkingLevel: ThinkingLevel.LOW,
+    responseMimeType: 'application/json',
+    responseSchema: {
+      type: Type.OBJECT,
+      properties: {
+        title: { type: Type.STRING },
+        steps: {
+          type: Type.ARRAY,
+          items: {
+            type: Type.OBJECT,
+            properties: {
+              title: { type: Type.STRING },
+              actionType: { type: Type.STRING },
+              instruction: { type: Type.STRING },
+              requiresConfirm: { type: Type.BOOLEAN },
+              query: { type: Type.STRING },
+              tabId: { type: Type.STRING },
+              url: { type: Type.STRING },
+              noteTitle: { type: Type.STRING },
+              noteContent: { type: Type.STRING },
+              minutes: { type: Type.NUMBER },
+              scenario: { type: Type.STRING },
             },
+            required: ['title', 'actionType', 'instruction', 'requiresConfirm'],
           },
         },
-        required: ['title', 'steps'],
       },
+      required: ['title', 'steps'],
     },
+    bypassCache: true,
   });
 
-  const parsed = JSON.parse(response.text || '{}');
+  const parsed = JSON.parse(aiRes.text || '{}');
   const validActions = new Set(['research', 'note', 'task', 'focus_timer', 'simulate', 'navigate', 'open_website']);
   const now = new Date().toISOString();
 
@@ -745,7 +657,7 @@ Mark destructive, external, or side-effecting steps with requiresConfirm=true.`;
     goal,
     title: String(parsed.title || goal.slice(0, 80)),
     steps,
-    modelUsed: AMI_MODELS.reasoning,
+    modelUsed: aiRes.modelUsed,
     createdAt: now,
     updatedAt: now,
   };
@@ -759,48 +671,42 @@ export async function runAmiBrief(params: {
   mode: AmiBriefMode;
   topic?: string;
 }): Promise<AmiBriefResult> {
-  const ai = getAmiGeminiClient();
-  if (!ai) {
-    throw new Error('Gemini API key is not configured on the server.');
-  }
-
   const memories = Database.listAmiMemories(params.userId);
   const mistakes = Database.getMistakes(params.userId).filter((m) => !m.resolved).slice(0, 5);
   const gam = Database.getGamification(params.userId);
 
   const briefTypeLabel = params.mode === 'meeting_prep' ? 'Study Session / Meeting Prep Brief' : 'Daily Focus Plan Brief';
-  const prompt = `Generate a ${briefTypeLabel}.
-Topic / Focus: ${params.topic?.trim() || 'Today’s highest-leverage learning & productivity priorities'}
-Current Streak: ${gam?.currentStreak ?? 0} days | XP: ${gam?.xp ?? 0}
-Open Unresolved Mistakes: ${mistakes.map((m) => m.topicId).join(', ') || 'None'}
+  const prompt = `Generate ${briefTypeLabel}.
+Topic: ${params.topic?.trim() || 'High-leverage study priorities'}
+Streak: ${gam?.currentStreak ?? 0}d | XP: ${gam?.xp ?? 0} | Mistakes: ${mistakes.map((m) => m.topicId).join(', ') || 'None'}
 ${formatMemoriesForPrompt(memories)}`;
 
-  const response = await ai.models.generateContent({
-    model: AMI_MODELS.fast,
-    contents: prompt,
-    config: {
-      responseMimeType: 'application/json',
-      responseSchema: {
-        type: Type.OBJECT,
-        properties: {
-          title: { type: Type.STRING },
-          summary: { type: Type.STRING },
-          priorities: { type: Type.ARRAY, items: { type: Type.STRING } },
-          watchouts: { type: Type.ARRAY, items: { type: Type.STRING } },
-        },
-        required: ['title', 'summary', 'priorities', 'watchouts'],
+  const aiRes = await AiGateway.generateText({
+    userId: params.userId,
+    feature: 'ami_brief',
+    prompt,
+    responseMimeType: 'application/json',
+    responseSchema: {
+      type: Type.OBJECT,
+      properties: {
+        title: { type: Type.STRING },
+        summary: { type: Type.STRING },
+        priorities: { type: Type.ARRAY, items: { type: Type.STRING } },
+        watchouts: { type: Type.ARRAY, items: { type: Type.STRING } },
       },
+      required: ['title', 'summary', 'priorities', 'watchouts'],
     },
+    bypassCache: true,
   });
 
-  const parsed = JSON.parse(response.text || '{}');
+  const parsed = JSON.parse(aiRes.text || '{}');
   return {
     mode: params.mode,
     title: String(parsed.title || briefTypeLabel),
     summary: String(parsed.summary || ''),
     priorities: Array.isArray(parsed.priorities) ? parsed.priorities.map(String).slice(0, 5) : [],
     watchouts: Array.isArray(parsed.watchouts) ? parsed.watchouts.map(String).slice(0, 4) : [],
-    modelUsed: AMI_MODELS.fast,
+    modelUsed: aiRes.modelUsed,
     generatedAt: new Date().toISOString(),
   };
 }
@@ -811,24 +717,21 @@ export async function summarizeAmiMemories(userId: string): Promise<{ summary: s
     return {
       summary: 'Your Personal Memory Vault is empty. Add study goals, preferred explanations, or ongoing projects so AMI tailors every response.',
       count: 0,
-      modelUsed: AMI_MODELS.fast,
+      modelUsed: getAiCostConfig().models.lite || AMI_MODELS.fast,
     };
   }
 
-  const ai = getAmiGeminiClient();
-  if (!ai) {
-    throw new Error('Gemini API key is not configured on the server.');
-  }
-
-  const response = await ai.models.generateContent({
-    model: AMI_MODELS.fast,
-    contents: `Synthesize these Personal Memory Vault items into a concise 4-bullet learner profile brief:\n${formatMemoriesForPrompt(memories)}`,
+  const aiRes = await AiGateway.generateText({
+    userId,
+    feature: 'ami_brief',
+    prompt: `Synthesize these memory items into a concise 4-bullet learner profile brief:\n${formatMemoriesForPrompt(memories)}`,
+    bypassCache: true,
   });
 
   return {
-    summary: response.text?.trim() || 'Unable to summarize memories.',
+    summary: aiRes.text?.trim() || 'Unable to summarize memories.',
     count: memories.length,
-    modelUsed: AMI_MODELS.fast,
+    modelUsed: aiRes.modelUsed,
   };
 }
 
@@ -965,6 +868,7 @@ const ALLOWED_AUDIO_MIME_TYPES = new Set([
 ]);
 
 export async function runAmiTranscribe(params: {
+  userId?: string;
   audioBase64: string;
   mimeType: string;
   promptHint?: string;
@@ -989,35 +893,31 @@ export async function runAmiTranscribe(params: {
     throw new Error('Audio clip exceeds the 5 MB transcription limit.');
   }
 
-  const ai = getAmiGeminiClient();
-  if (!ai) {
-    throw new Error('Gemini API key is not configured on the server.');
-  }
-
   const hint = String(params.promptHint || '').trim().slice(0, 200);
   const instruction = hint
-    ? `Transcribe the user's spoken audio accurately into plain text. Return only the spoken words without commentary. Context hint: ${hint}`
-    : "Transcribe the user's spoken audio accurately into plain text. Return only the spoken words without commentary.";
+    ? `Transcribe spoken audio accurately into plain text only. Context: ${hint}`
+    : 'Transcribe spoken audio accurately into plain text only.';
 
-  const response = await ai.models.generateContent({
-    model: AMI_MODELS.transcribe,
-    contents: {
-      parts: [
-        {
-          inlineData: {
-            mimeType: baseMime,
-            data: cleanB64,
-          },
+  const aiRes = await AiGateway.generateText({
+    userId: params.userId || 'system_ami',
+    feature: 'ami_transcribe',
+    prompt: instruction,
+    extraParts: [
+      {
+        inlineData: {
+          mimeType: baseMime,
+          data: cleanB64,
         },
-        { text: instruction },
-      ],
-    },
+      },
+    ],
+    requestedModel: getAiCostConfig().models.transcribe || AMI_MODELS.transcribe,
+    bypassCache: true,
   });
 
-  const transcript = String(response.text || '').trim();
+  const transcript = String(aiRes.text || '').trim();
   return {
     transcript,
-    modelUsed: AMI_MODELS.transcribe,
+    modelUsed: aiRes.modelUsed,
     latencyMs: Date.now() - started,
   };
 }

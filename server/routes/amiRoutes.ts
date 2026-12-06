@@ -18,6 +18,18 @@ import {
 
 const router = Router();
 
+function sendAmiError(res: Response, err: any, fallbackMessage: string) {
+  const status =
+    err?.statusCode === 429 || err?.statusCode === 402 || err?.statusCode === 503
+      ? err.statusCode
+      : 400;
+  res.status(status).json({
+    success: false,
+    error: err?.message || fallbackMessage,
+    ...(err?.code ? { code: err.code } : {}),
+  });
+}
+
 router.get('/models/verify', optionalAuth, (_req: Request, res: Response) => {
   res.json({
     success: true,
@@ -58,10 +70,7 @@ router.post('/chat', requireAuth, aiRateLimiter, async (req: AuthenticatedReques
     });
     res.json({ success: true, ...result });
   } catch (err: any) {
-    res.status(400).json({
-      success: false,
-      error: err?.message || 'Failed to generate AMI agent response.',
-    });
+    sendAmiError(res, err, 'Failed to generate AMI agent response.');
   }
 });
 
@@ -77,10 +86,7 @@ router.post('/research', requireAuth, aiRateLimiter, async (req: AuthenticatedRe
     });
     res.json({ success: true, report });
   } catch (err: any) {
-    res.status(400).json({
-      success: false,
-      error: err?.message || 'Research synthesis failed.',
-    });
+    sendAmiError(res, err, 'Research synthesis failed.');
   }
 });
 
@@ -109,26 +115,21 @@ router.post('/vision-file', requireAuth, aiRateLimiter, async (req: Authenticate
     });
     res.json({ success: true, result });
   } catch (err: any) {
-    res.status(400).json({
-      success: false,
-      error: err?.message || 'Multimodal analysis failed.',
-    });
+    sendAmiError(res, err, 'Multimodal analysis failed.');
   }
 });
 
 router.post('/transcribe', requireAuth, aiRateLimiter, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const result = await runAmiTranscribe({
+      userId: req.userId!,
       audioBase64: req.body?.audioBase64,
       mimeType: req.body?.mimeType,
       promptHint: req.body?.promptHint,
     });
     res.json({ success: true, ...result });
   } catch (err: any) {
-    res.status(400).json({
-      success: false,
-      error: err?.message || 'Audio transcription failed.',
-    });
+    sendAmiError(res, err, 'Audio transcription failed.');
   }
 });
 
@@ -145,10 +146,7 @@ router.post('/simulate', requireAuth, aiRateLimiter, async (req: AuthenticatedRe
     });
     res.json({ success: true, result });
   } catch (err: any) {
-    res.status(400).json({
-      success: false,
-      error: err?.message || 'Scenario simulation failed.',
-    });
+    sendAmiError(res, err, 'Scenario simulation failed.');
   }
 });
 
@@ -161,10 +159,7 @@ router.post('/workflow/plan', requireAuth, aiRateLimiter, async (req: Authentica
     });
     res.json({ success: true, workflow });
   } catch (err: any) {
-    res.status(400).json({
-      success: false,
-      error: err?.message || 'Workflow planning failed.',
-    });
+    sendAmiError(res, err, 'Workflow planning failed.');
   }
 });
 
@@ -206,10 +201,7 @@ router.post('/brief', requireAuth, aiRateLimiter, async (req: AuthenticatedReque
     });
     res.json({ success: true, brief });
   } catch (err: any) {
-    res.status(400).json({
-      success: false,
-      error: err?.message || 'Brief generation failed.',
-    });
+    sendAmiError(res, err, 'Brief generation failed.');
   }
 });
 
@@ -261,7 +253,7 @@ router.post('/memory/summarize', requireAuth, aiRateLimiter, async (req: Authent
     const result = await summarizeAmiMemories(req.userId!);
     res.json({ success: true, ...result });
   } catch (err: any) {
-    res.status(400).json({ success: false, error: err?.message || 'Failed to summarize memory vault.' });
+    sendAmiError(res, err, 'Failed to summarize memory vault.');
   }
 });
 

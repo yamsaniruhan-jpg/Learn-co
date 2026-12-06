@@ -31,7 +31,18 @@ import {
   CloudCheck,
   Layers,
   Swords,
+  GitBranch,
+  Cpu,
 } from 'lucide-react';
+import {
+  ResponsiveContainer,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  Tooltip,
+  CartesianGrid,
+} from 'recharts';
 import { UserProfile, ConceptMastery, QuestionAttempt, SubjectId } from '../../types';
 import { useAuth } from '../../context/AuthContext';
 import { calculateLevelFromXp } from '../../types/auth';
@@ -48,6 +59,9 @@ import { PWAInstallButton } from '../pwa/PWAInstallButton';
 import { syncClientToFirestore } from '../../services/clientFirestoreSync';
 import { PlannerClient } from '../../services/plannerClient';
 import { AuthClient } from '../../services/authClient';
+import { AnalyticsClient } from '../../services/analyticsClient';
+import { GamificationClient, GamificationSummaryResponse } from '../../services/gamificationClient';
+import type { LearnerAnalyticsDashboardData } from '../../types/analytics';
 import { buildGuestPlannerOverview } from '../../utils/guestMode';
 import { StudyTask } from '../../types/planner';
 import {
@@ -77,6 +91,8 @@ type NavGroup = 'popular' | 'study' | 'ai' | 'track' | 'all';
 
 interface QuickDestination {
   id: string;
+  routeTab?: string;
+  context?: Record<string, any>;
   label: string;
   brief: string;
   group: Exclude<NavGroup, 'popular' | 'all'>;
@@ -86,7 +102,10 @@ interface QuickDestination {
 
 const DESTINATIONS: QuickDestination[] = [
   { id: 'learn', label: 'Learn', brief: 'Study', group: 'study', popular: true, icon: BookOpen },
+  { id: 'knowledge-tree', label: 'Knowledge Tree', brief: 'Skill Path', group: 'study', popular: true, icon: GitBranch },
   { id: 'practice', label: 'Practice', brief: 'Drills', group: 'study', popular: true, icon: Target },
+  { id: 'survival', routeTab: 'practice', context: { mode: 'survival' }, label: 'Survival', brief: 'Gauntlet', group: 'study', icon: Flame },
+  { id: 'ai-tools', label: 'AI Tools', brief: '6 Studios', group: 'ai', popular: true, icon: Cpu },
   { id: 'copilot', label: 'Doubts', brief: 'Tutor', group: 'ai', popular: true, icon: Bot },
   { id: 'ami', label: 'AMI AI', brief: 'Live Suite', group: 'ai', popular: true, icon: Sparkles },
   { id: 'create', label: 'Create', brief: 'Quizzes', group: 'ai', icon: Sparkles },
@@ -103,7 +122,7 @@ const DESTINATIONS: QuickDestination[] = [
   { id: 'forecaster', label: 'Forecast', brief: 'Readiness', group: 'track', icon: TrendingUp },
   { id: 'concepts', label: 'Graph', brief: 'Map', group: 'study', icon: Library },
   { id: 'digital-archive', label: 'Archive', brief: 'Books', group: 'study', icon: BookMarked },
-  { id: 'saved', label: 'Saved', brief: 'Bookmarks', group: 'study', icon: BookMarked },
+  { id: 'saved', label: 'Saved', brief: 'Library', group: 'study', icon: BookMarked },
   { id: 'gamification', label: 'Badges', brief: 'Rewards', group: 'track', icon: Award },
   { id: 'offline-sync', label: 'Offline', brief: 'Sync', group: 'track', icon: RefreshCw },
   { id: 'user-guide', label: 'Guide', brief: 'Help', group: 'study', icon: HelpCircle },
@@ -141,6 +160,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const [overviewError, setOverviewError] = useState<string | null>(null);
   const [sm2Tick, setSm2Tick] = useState(0);
   const [navGroup, setNavGroup] = useState<NavGroup>('popular');
+  const [analyticsDash, setAnalyticsDash] = useState<LearnerAnalyticsDashboardData | null>(null);
+  const [gamSummary, setGamSummary] = useState<GamificationSummaryResponse | null>(null);
+  const [telemetryLoading, setTelemetryLoading] = useState<boolean>(false);
 
   useEffect(() => {
     const handleUpdate = () => {
@@ -156,6 +178,28 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     window.addEventListener('learnco_olympiad_pack_updated', refreshPack);
     return () => window.removeEventListener('learnco_olympiad_pack_updated', refreshPack);
   }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    if (!AuthClient.hasSession()) {
+      setAnalyticsDash(null);
+      setGamSummary(null);
+      return;
+    }
+    setTelemetryLoading(true);
+    Promise.allSettled([AnalyticsClient.getDashboard(), GamificationClient.getSummary()])
+      .then(([dashRes, gamRes]) => {
+        if (cancelled) return;
+        if (dashRes.status === 'fulfilled') setAnalyticsDash(dashRes.value);
+        if (gamRes.status === 'fulfilled') setGamSummary(gamRes.value);
+      })
+      .finally(() => {
+        if (!cancelled) setTelemetryLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [user.id, isAuthenticated]);
 
   const loadPlannerOverview = useCallback(async () => {
     setIsOverviewLoading(true);
@@ -187,12 +231,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     void loadPlannerOverview();
   }, [loadPlannerOverview, user.id]);
 
-  // Robust Unified XP & Streak calculations to prevent glitches
+  // Robust Unified XP & Streak calculations (never fabricate a non-zero baseline)
   const uAny = user as unknown as Record<string, any>;
   const totalUserXp = Math.max(
     Number(uAny?.xp ?? 0),
     Number(gamification?.xp ?? 0),
-    Number(authProfile?.xp ?? 0)
+    Number(authProfile?.xp ?? 0),
+    Number(gamSummary?.gamification?.xp ?? 0)
   );
   const xpProgress = calculateLevelFromXp(totalUserXp);
   const solvedToday = Math.max(
@@ -201,17 +246,115 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   );
   const dailyGoalTarget = 10;
   const dailyGoalPercent = Math.min(100, Math.round((solvedToday / dailyGoalTarget) * 100));
-  
+
   const currentStreakDays = Math.max(
     gamification?.currentStreak ?? 0,
     streakData.currentStreak ?? 0,
-    Number(uAny?.currentStreak ?? 1),
+    Number(uAny?.currentStreak ?? 0),
     Number(authProfile?.currentStreak ?? 0)
   );
   const longestStreakDays = Math.max(
-    Number(uAny?.longestStreak ?? 1),
-    Number(streakData.longestStreak ?? 1),
+    Number(uAny?.longestStreak ?? 0),
+    Number(streakData.longestStreak ?? 0),
     currentStreakDays
+  );
+
+  // Real study telemetry derived strictly from authenticated analytics or actual local attempts
+  const totalStudyMinutes =
+    analyticsDash?.userStatistics?.totalStudyTimeMinutes ??
+    authProfile?.studyTimeMinutesThisWeek ??
+    user.studyTimeMinutesThisWeek ??
+    0;
+
+  const overallAccuracyValue: number | null = useMemo(() => {
+    if (analyticsDash && analyticsDash.overallAccuracy !== null && analyticsDash.overallAccuracy !== undefined) {
+      return Math.round(analyticsDash.overallAccuracy);
+    }
+    if (attempts.length > 0) {
+      const correct = attempts.filter((a) => a.isCorrect).length;
+      return Math.round((correct / attempts.length) * 100);
+    }
+    return null;
+  }, [analyticsDash, attempts]);
+
+  const courseCompletionPercent = useMemo(() => {
+    if (analyticsDash?.masterySummary) {
+      const total = Math.max(1, analyticsDash.masterySummary.totalTracked || 0);
+      return Math.min(100, Math.round((analyticsDash.masterySummary.masteredCount / total) * 100));
+    }
+    if (masteries.length > 0) {
+      const mastered = masteries.filter((m) => m.masteryScore >= 80).length;
+      return Math.round((mastered / masteries.length) * 100);
+    }
+    return 0;
+  }, [analyticsDash, masteries]);
+
+  const weeklyChartData = useMemo(() => {
+    if (analyticsDash?.progressTrends?.weekly && analyticsDash.progressTrends.weekly.length > 0) {
+      return analyticsDash.progressTrends.weekly.map((pt) => ({
+        name: pt.label,
+        solved: pt.questionsSolved,
+        accuracy: pt.accuracy ?? 0,
+      }));
+    }
+    if (attempts.length === 0) return [];
+    const byDay = new Map<string, { solved: number; correct: number }>();
+    for (const att of attempts) {
+      const dayKey = (att.timestamp || '').slice(0, 10) || 'Recent';
+      const entry = byDay.get(dayKey) || { solved: 0, correct: 0 };
+      entry.solved += 1;
+      if (att.isCorrect) entry.correct += 1;
+      byDay.set(dayKey, entry);
+    }
+    return [...byDay.entries()].slice(-7).map(([day, val]) => ({
+      name: day.slice(5) || day,
+      solved: val.solved,
+      accuracy: Math.round((val.correct / val.solved) * 100),
+    }));
+  }, [analyticsDash, attempts]);
+
+  const weakTopicCards = useMemo(() => {
+    if (analyticsDash?.masteryList && analyticsDash.masteryList.length > 0) {
+      return analyticsDash.masteryList
+        .filter((m) => m.isWeakArea || (m.attemptsCount > 0 && m.masteryScore < 65))
+        .slice(0, 4);
+    }
+    return masteries
+      .filter((m) => m.masteryScore < 65)
+      .slice(0, 4)
+      .map((m) => ({
+        conceptId: m.conceptId,
+        conceptTitle: m.conceptId.replace(/[-_]/g, ' '),
+        subjectId: m.subjectId,
+        masteryScore: m.masteryScore,
+        accuracy: null as number | null,
+      }));
+  }, [analyticsDash, masteries]);
+
+  const recentActivityItems = useMemo(() => {
+    const serverRecent = analyticsDash?.userStatistics?.recentActivity || [];
+    if (serverRecent.length > 0) {
+      return serverRecent.slice(0, 4).map((act, idx) => ({
+        id: `${act.date}-${idx}`,
+        title: `${act.date}: ${act.questionsSolved} question${act.questionsSolved === 1 ? '' : 's'} solved`,
+        xpEarned: act.xpEarned,
+      }));
+    }
+    return attempts.slice(0, 4).map((a) => ({
+      id: a.id,
+      title: `${a.subjectId.toUpperCase()} — ${a.isCorrect ? 'Solved' : 'Reviewed'}`,
+      xpEarned: a.isCorrect ? 5 : 0,
+    }));
+  }, [analyticsDash, attempts]);
+
+  const unlockedBadgesList = useMemo(
+    () => (gamSummary?.badges || []).filter((b) => b.unlocked).slice(0, 4),
+    [gamSummary]
+  );
+
+  const upcomingChallenges = useMemo(
+    () => (gamSummary?.missions || []).filter((m) => !m.claimed).slice(0, 3),
+    [gamSummary]
   );
 
   const { dueCards, totalDueCount } = useMemo(
@@ -528,7 +671,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <button
                 key={dest.id}
                 type="button"
-                onClick={() => onNavigate(dest.id)}
+                onClick={() =>
+                  dest.context
+                    ? onNavigate(dest.routeTab || dest.id, dest.context)
+                    : onNavigate(dest.routeTab || dest.id)
+                }
                 className="group min-h-[54px] sm:min-h-[58px] p-2.5 rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#F0F0F9] dark:bg-[#101017] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] hover:bg-[#FFFFFF] dark:hover:bg-[#1B1B22] text-left flex items-center gap-2.5 transition-colors cursor-pointer min-w-0"
               >
                 <div className="w-8 h-8 rounded-lg border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#FFFFFF] dark:bg-[#1B1B22] flex items-center justify-center shrink-0 text-[#6C5CE7] dark:text-[#CCFF00]">
@@ -547,6 +694,317 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           })}
         </div>
 
+      </Card>
+
+      {/* STUDENT TELEMETRY & WEEKLY PERFORMANCE (100% Real User Activity) */}
+      <Card
+        variant="default"
+        padding="md"
+        className="space-y-4 sm:p-6 bg-[#FFFFFF] dark:bg-[#141419] border-[#E4E2F2] dark:border-[#23232D]"
+      >
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 className="text-base sm:text-lg font-black text-[#191536] dark:text-[#F4F4F6] font-display">
+              Live Study Telemetry
+            </h2>
+            <p className="text-[11px] sm:text-xs font-medium text-[#48436E] dark:text-[#9E9EA9]">
+              Computed strictly from your verified sessions, accuracy ledger, and concept mastery.
+            </p>
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => onNavigate('intelligence')}
+            rightIcon={<ArrowRight className="w-3.5 h-3.5" />}
+            className="min-h-[40px] self-start sm:self-auto"
+          >
+            Full Analytics
+          </Button>
+        </div>
+
+        {/* Real Metric Cards */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="p-3.5 rounded-xl bg-[#F0F0F9] dark:bg-[#101017] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-1">
+            <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#48436E] dark:text-[#9E9EA9]">
+              Total Study Time
+            </span>
+            <div className="text-xl font-black text-[#191536] dark:text-[#FFFFFF] tabular-nums">
+              {totalStudyMinutes >= 60
+                ? `${Math.floor(totalStudyMinutes / 60)}h ${totalStudyMinutes % 60}m`
+                : `${totalStudyMinutes}m`}
+            </div>
+            <p className="text-[11px] text-[#5F5A88] dark:text-[#9494A3]">This week</p>
+          </div>
+
+          <div className="p-3.5 rounded-xl bg-[#F0F0F9] dark:bg-[#101017] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-1">
+            <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#48436E] dark:text-[#9E9EA9]">
+              Overall Accuracy
+            </span>
+            <div className="text-xl font-black text-[#6C5CE7] dark:text-[#CCFF00] tabular-nums">
+              {overallAccuracyValue !== null ? `${overallAccuracyValue}%` : '--'}
+            </div>
+            <p className="text-[11px] text-[#5F5A88] dark:text-[#9494A3] tabular-nums">
+              {analyticsDash ? `${analyticsDash.totalAttemptsCount} verified attempts` : `${attempts.length} local attempts`}
+            </p>
+          </div>
+
+          <div className="p-3.5 rounded-xl bg-[#F0F0F9] dark:bg-[#101017] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-1">
+            <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#48436E] dark:text-[#9E9EA9]">
+              Course Completion
+            </span>
+            <div className="text-xl font-black text-[#0E5E40] dark:text-[#6EE7B7] tabular-nums">
+              {courseCompletionPercent}%
+            </div>
+            <Progress value={courseCompletionPercent} variant="secondary" size="sm" aria-label="Course completion percentage" />
+          </div>
+
+          <div className="p-3.5 rounded-xl bg-[#F0F0F9] dark:bg-[#101017] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-1">
+            <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#48436E] dark:text-[#9E9EA9]">
+              Mistakes to Clear
+            </span>
+            <div className="text-xl font-black text-[#191536] dark:text-[#FFFFFF] tabular-nums">
+              {analyticsDash?.mistakeSummary?.unresolvedCount ?? attempts.filter((a) => !a.isCorrect).length}
+            </div>
+            <p className="text-[11px] text-[#5F5A88] dark:text-[#9494A3]">Active review queue</p>
+          </div>
+        </div>
+
+        {/* Weekly Performance Chart + Weak Topics */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div className="lg:col-span-7 p-4 rounded-xl bg-[#F0F0F9] dark:bg-[#101017] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-xs font-black text-[#191536] dark:text-[#FFFFFF] uppercase tracking-wider font-mono">
+                Weekly Performance
+              </h3>
+              <span className="text-[11px] font-semibold text-[#5F5A88] dark:text-[#9494A3]">
+                Questions Solved
+              </span>
+            </div>
+            {telemetryLoading && weeklyChartData.length === 0 ? (
+              <CardSkeleton lines={3} />
+            ) : weeklyChartData.length === 0 ? (
+              <EmptyState
+                icon={<BarChart3 className="w-5 h-5" />}
+                title="No activity logged yet"
+                description="Complete your first practice drill to populate weekly trends."
+                actionLabel="Start Practice"
+                onAction={onLaunchPractice}
+                className="py-4"
+              />
+            ) : (
+              <div className="h-44 w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={weeklyChartData}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(120,120,145,0.2)" />
+                    <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#6E6E85' }} />
+                    <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#6E6E85' }} />
+                    <Tooltip
+                      contentStyle={{
+                        backgroundColor: '#141419',
+                        borderColor: '#3A3A4A',
+                        borderRadius: 10,
+                        color: '#FFFFFF',
+                        fontSize: 12,
+                      }}
+                    />
+                    <Bar dataKey="solved" name="Solved" fill="#6C5CE7" radius={[6, 6, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            )}
+          </div>
+
+          {/* Weak Topics & Recent Activity */}
+          <div className="lg:col-span-5 space-y-3">
+            <div className="p-4 rounded-xl bg-[#F0F0F9] dark:bg-[#101017] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-2.5">
+              <div className="flex items-center justify-between">
+                <h3 className="text-xs font-black text-[#191536] dark:text-[#FFFFFF] uppercase tracking-wider font-mono">
+                  Weak Topics
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('intelligence')}
+                  className="text-[11px] font-bold text-[#6C5CE7] dark:text-[#CCFF00] hover:underline cursor-pointer"
+                >
+                  Revision Radar
+                </button>
+              </div>
+              {weakTopicCards.length === 0 ? (
+                <p className="text-xs text-[#5F5A88] dark:text-[#9494A3]">
+                  No weak concepts detected yet. Keep practicing across subjects.
+                </p>
+              ) : (
+                <div className="space-y-2">
+                  {weakTopicCards.map((wt) => (
+                    <div
+                      key={wt.conceptId}
+                      className="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36]"
+                    >
+                      <div className="min-w-0">
+                        <div className="text-xs font-bold text-[#191536] dark:text-[#FFFFFF] truncate">
+                          {wt.conceptTitle}
+                        </div>
+                        <div className="text-[10px] text-[#5F5A88] dark:text-[#9494A3] uppercase font-mono tabular-nums">
+                          {wt.subjectId} · {Math.round(wt.masteryScore)}% mastery
+                        </div>
+                      </div>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() =>
+                          onNavigate('practice', {
+                            subjectId: wt.subjectId,
+                            conceptId: wt.conceptId,
+                          })
+                        }
+                        className="min-h-[36px] shrink-0"
+                      >
+                        Drill
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Recent Activities, Upcoming Challenges & Recent Achievements */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+          {/* Recent Activities */}
+          <div className="p-4 rounded-xl bg-[#F0F0F9] dark:bg-[#101017] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-2.5">
+            <h3 className="text-xs font-black text-[#191536] dark:text-[#FFFFFF] uppercase tracking-wider font-mono">
+              Recent Activity
+            </h3>
+            {recentActivityItems.length === 0 ? (
+              <p className="text-xs text-[#5F5A88] dark:text-[#9494A3]">
+                No completed lessons or drills recorded yet.
+              </p>
+            ) : (
+              <ul className="space-y-2">
+                {recentActivityItems.map((act) => (
+                  <li
+                    key={act.id}
+                    className="flex items-center justify-between gap-2 text-xs p-2 rounded-lg bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36]"
+                  >
+                    <span className="font-semibold text-[#191536] dark:text-[#FFFFFF] truncate">
+                      {act.title}
+                    </span>
+                    {act.xpEarned ? (
+                      <span className="font-mono text-[10px] font-black text-[#6C5CE7] dark:text-[#CCFF00] shrink-0 tabular-nums">
+                        +{act.xpEarned} XP
+                      </span>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
+          {/* Upcoming Challenges */}
+          <div className="p-4 rounded-xl bg-[#F0F0F9] dark:bg-[#101017] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-2.5">
+            <div className="flex items-center justify-between">
+              <h3 className="text-xs font-black text-[#191536] dark:text-[#FFFFFF] uppercase tracking-wider font-mono">
+                Upcoming Challenges
+              </h3>
+              <button
+                type="button"
+                onClick={() => onNavigate('gamification')}
+                className="text-[11px] font-bold text-[#6C5CE7] dark:text-[#CCFF00] hover:underline cursor-pointer"
+              >
+                Open
+              </button>
+            </div>
+            {upcomingChallenges.length === 0 ? (
+              <div className="space-y-2">
+                <p className="text-xs text-[#5F5A88] dark:text-[#9494A3]">
+                  Take on today&apos;s Daily Mystery Challenge or Survival Gauntlet.
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => onNavigate('gamification')}
+                    className="min-h-[38px]"
+                  >
+                    Mystery Challenge
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => onNavigate('practice', { mode: 'survival' })}
+                    className="min-h-[38px]"
+                  >
+                    Survival Mode
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-2">
+                {upcomingChallenges.map((m) => (
+                  <div
+                    key={m.id}
+                    className="p-2 rounded-lg bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-1"
+                  >
+                    <div className="flex items-center justify-between gap-2 text-xs font-bold text-[#191536] dark:text-[#FFFFFF]">
+                      <span className="truncate">{m.title}</span>
+                      <span className="font-mono text-[10px] text-[#6C5CE7] dark:text-[#CCFF00] shrink-0 tabular-nums">
+                        +{m.xpReward} XP
+                      </span>
+                    </div>
+                    <div className="text-[10px] text-[#5F5A88] dark:text-[#9494A3] tabular-nums">
+                      {m.progress}/{m.target} completed
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Recent Achievements */}
+          <div className="p-4 rounded-xl bg-[#F0F0F9] dark:bg-[#101017] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-2.5">
+            <div className="flex items-center justify-between">
+              <h3 className="text-xs font-black text-[#191536] dark:text-[#FFFFFF] uppercase tracking-wider font-mono">
+                Recent Achievements
+              </h3>
+              <button
+                type="button"
+                onClick={() => onNavigate('gamification')}
+                className="text-[11px] font-bold text-[#6C5CE7] dark:text-[#CCFF00] hover:underline cursor-pointer"
+              >
+                All Badges
+              </button>
+            </div>
+            {unlockedBadgesList.length === 0 ? (
+              <p className="text-xs text-[#5F5A88] dark:text-[#9494A3]">
+                Solve drills and defend your streak to unlock badges.
+              </p>
+            ) : (
+              <div className="grid grid-cols-1 gap-2">
+                {unlockedBadgesList.map((b) => (
+                  <div
+                    key={b.id}
+                    className="flex items-center gap-2 p-2 rounded-lg bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36]"
+                  >
+                    <Award className="w-4 h-4 text-[#D97706] dark:text-[#CCFF00] shrink-0" />
+                    <div className="min-w-0">
+                      <div className="text-xs font-bold text-[#191536] dark:text-[#FFFFFF] truncate">
+                        {b.title}
+                      </div>
+                      <div className="text-[10px] text-[#5F5A88] dark:text-[#9494A3] truncate">
+                        {b.description}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
       </Card>
 
       {/* 3. Studio Visual Plates (Fig. 01 - Fig. 03) */}

@@ -44,6 +44,7 @@ import { DifficultyBadge } from '../ui/GamificationIndicators';
 import { FormattedMathText, cleanLatexToNormalText } from '../common/FormattedMathText';
 import { AnalyticsClient } from '../../services/analyticsClient';
 import { OwnerMentorApplicationsQueue } from '../mentor/OwnerMentorApplicationsQueue';
+import { AdminAiCostDashboardPanel } from './AdminAiCostDashboardPanel';
 
 type TextDisplayMode = 'formatted' | 'normal_text' | 'raw_latex';
 
@@ -59,7 +60,7 @@ interface AuditLogItem {
 }
 
 export const AdminStudioView: React.FC = () => {
-  const [studioTab, setStudioTab] = useState<'questions' | 'mentor_applications' | 'audit_logs'>('questions');
+  const [studioTab, setStudioTab] = useState<'questions' | 'mentor_applications' | 'audit_logs' | 'ai_costs'>('questions');
   const [questions, setQuestions] = useState<Question[]>(SEED_QUESTIONS);
   const [statusFilter, setStatusFilter] = useState<'all' | VerificationStatus>('all');
   const [subjectFilter, setSubjectFilter] = useState<string>('all');
@@ -413,7 +414,17 @@ export const AdminStudioView: React.FC = () => {
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
               }`}
             >
-              Audit & Activity Logs
+              Audit &amp; Activity Logs
+            </button>
+            <button
+              onClick={() => setStudioTab('ai_costs')}
+              className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer ${
+                studioTab === 'ai_costs'
+                  ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-xs'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
+              }`}
+            >
+              AI Costs &amp; Quotas
             </button>
           </div>
 
@@ -472,6 +483,11 @@ export const AdminStudioView: React.FC = () => {
           </Button>
         </div>
       </div>
+
+      {/* VIEW TAB 0: AI COSTS & QUOTAS */}
+      {studioTab === 'ai_costs' && (
+        <AdminAiCostDashboardPanel onNotify={showNotification} />
+      )}
 
       {/* VIEW TAB 1: QUESTIONS & CANDIDATES QUEUE */}
       {studioTab === 'questions' && (

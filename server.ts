@@ -20,6 +20,8 @@ import { studyRoomHub } from "./server/services/studyRoomHub";
 import amiRoutes from "./server/routes/amiRoutes";
 import achieversRoutes from "./server/routes/achieversRoutes";
 import { amiLiveHub } from "./server/services/amiLiveHub";
+import gamificationStudioRoutes from "./server/routes/gamificationStudioRoutes";
+import adminAiRoutes from "./server/routes/adminAiRoutes";
 // Legacy CommonJS routers. Their folders are marked `"type": "commonjs"`, so
 // these default imports resolve in dev (ESM + tsx) and in the bundled CJS build.
 import subscriptionRoutes from "./routes/subscription";
@@ -277,6 +279,7 @@ export async function createApp() {
   app.use("/api/copilot", requireAuth, copilotRoutes);
   app.use("/api/mentorship", mentorshipRouter);
   app.use("/api/subscription", subscriptionRoutes);
+  app.use("/api/gamification", gamificationStudioRoutes);
   app.use("/api/gamification", gamificationRoutes);
   app.use("/api/marketplace", marketplaceRoutes);
   app.use("/api/planner", plannerRoutes);
@@ -284,6 +287,7 @@ export async function createApp() {
   app.use("/api/study-rooms", studyRoomRoutes);
   app.use("/api/ami", amiRoutes);
   app.use("/api/achievers", achieversRoutes);
+  app.use("/api/admin/ai", adminAiRoutes);
 
   // Unknown API paths must return JSON, never the SPA shell.
   app.use("/api", (_req, res) => {

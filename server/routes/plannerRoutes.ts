@@ -119,7 +119,8 @@ router.post('/generate-ai', async (req: Request, res: Response) => {
     const preview = await PlannerEngine.generateAiPlan(userId, input);
     res.json(preview);
   } catch (err: any) {
-    res.status(400).json({ error: err.message || 'Failed to generate AI plan.' });
+    const status = err?.statusCode === 429 || err?.statusCode === 402 ? err.statusCode : 400;
+    res.status(status).json({ error: err.message || 'Failed to generate AI plan.', ...(err?.code ? { code: err.code } : {}) });
   }
 });
 

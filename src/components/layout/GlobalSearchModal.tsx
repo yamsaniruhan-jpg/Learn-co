@@ -18,6 +18,9 @@ import {
   Clock,
   ShoppingBag,
   X,
+  Cpu,
+  GitBranch,
+  Flame,
 } from 'lucide-react';
 import { useDialogA11y } from '../../hooks/useDialogA11y';
 
@@ -127,12 +130,45 @@ const SEARCH_ITEMS: SearchItem[] = [
     detail: 'Calibrated diagnostic ladder with progressive hints & XP',
   },
   {
+    id: 'practice-survival',
+    title: 'Survival Mode Gauntlet',
+    category: 'Practice',
+    tabId: 'practice',
+    context: { mode: 'survival' },
+    icon: <Flame className="w-4 h-4 text-[#C62828] dark:text-[#FCA5A5]" />,
+    detail: 'Sudden-death consecutive streak challenge with escalating difficulty',
+  },
+  {
     id: 'concept-library',
     title: 'STEM Concept Library & Interactive Textbooks',
     category: 'Tool',
     tabId: 'concepts',
     icon: <BookOpen className="w-4 h-4 text-[#6C5CE7] dark:text-[#C4B5FD]" />,
     detail: 'Curated textbooks, calculus derivations, algorithms, and AI synthesis documents',
+  },
+  {
+    id: 'knowledge-tree-item',
+    title: 'Knowledge Tree & Chapter Boss Battles',
+    category: 'Tool',
+    tabId: 'knowledge-tree',
+    icon: <GitBranch className="w-4 h-4 text-[#0E5E40] dark:text-[#6EE7B7]" />,
+    detail: 'Prerequisite-gated concept mastery roadmap and end-of-chapter boss challenges',
+  },
+  {
+    id: 'ai-tools-studio',
+    title: 'AI Tools Studio (Teacher, Doubts, Quiz, Notes, Revision, Evaluator)',
+    category: 'Tool',
+    tabId: 'ai-tools',
+    icon: <Cpu className="w-4 h-4 text-[#6C5CE7] dark:text-[#CCFF00]" />,
+    detail: 'Dedicated AI tools with Beginner, Intermediate, and Advanced difficulty modes',
+  },
+  {
+    id: 'saved-flashcard-arena',
+    title: 'Flashcard Arena & Saved Study Notes',
+    category: 'Tool',
+    tabId: 'saved',
+    icon: <BookMarked className="w-4 h-4 text-[#6C5CE7] dark:text-[#C4B5FD]" />,
+    detail: 'Spaced-repetition flashcards and saved AI-generated study notes',
   },
   {
     id: 'creator-studio',

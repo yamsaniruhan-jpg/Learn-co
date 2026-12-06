@@ -12,6 +12,8 @@ import { gradeQuestionAnswer } from '../../utils/gradeAnswer';
 import { practiceStorageKey } from '../../utils/localPractice';
 import { readStoredArray } from '../../utils/storageSafety';
 import { buildApiHeaders } from '../../utils/csrf';
+import { GamificationClient } from '../../services/gamificationClient';
+import { emitRewardToast } from '../common/LevelUpModal';
 import {
   canConsumeGuestQuota,
   consumeGuestQuota,
@@ -37,6 +39,9 @@ import {
   Pause,
   Play,
   BookmarkPlus,
+  ArrowUp,
+  ArrowDown,
+  GripVertical,
 } from 'lucide-react';
 
 interface PracticeArenaProps {
@@ -70,6 +75,10 @@ export const PracticeArena: React.FC<PracticeArenaProps> = ({
   const [confidence, setConfidence] = useState<Record<string, 'unsure' | 'somewhat' | 'confident'>>({});
   const [numericalInput, setNumericalInput] = useState<string>('');
   const [multiSelectAnswers, setMultiSelectAnswers] = useState<string[]>([]);
+  const [fillBlanks, setFillBlanks] = useState<string[]>([]);
+  const [matchSelections, setMatchSelections] = useState<Record<string, string>>({});
+  const [dragOrder, setDragOrder] = useState<string[]>([]);
+  const [dragSrcIdx, setDragSrcIdx] = useState<number | null>(null);
   
   const [isSubmitted, setIsSubmitted] = useState<Record<string, boolean>>({});
   const [submissionFeedback, setSubmissionFeedback] = useState<Record<string, any>>({});
@@ -111,6 +120,45 @@ export const PracticeArena: React.FC<PracticeArenaProps> = ({
           ? selectedAnswers[currentQuestion.id]
           : []
       );
+    } else if (currentQuestion.questionType === 'fill_in_blank') {
+      const blankCount = Math.max(
+        1,
+        currentQuestion.blanks?.length ||
+          (Array.isArray(currentQuestion.correctAnswer) ? currentQuestion.correctAnswer.length : 1)
+      );
+      const existing = selectedAnswers[currentQuestion.id];
+      if (Array.isArray(existing)) {
+        setFillBlanks(Array.from({ length: blankCount }, (_, i) => existing[i] || ''));
+      } else if (typeof existing === 'string') {
+        setFillBlanks([existing]);
+      } else {
+        setFillBlanks(Array(blankCount).fill(''));
+      }
+    } else if (currentQuestion.questionType === 'match_following') {
+      const existing = selectedAnswers[currentQuestion.id];
+      const nextMap: Record<string, string> = {};
+      if (Array.isArray(existing)) {
+        for (const pair of existing) {
+          const [l, r] = String(pair).split('=>');
+          if (l && r) nextMap[l.trim()] = r.trim();
+        }
+      }
+      setMatchSelections(nextMap);
+    } else if (currentQuestion.questionType === 'drag_drop') {
+      const existing = selectedAnswers[currentQuestion.id];
+      if (Array.isArray(existing) && existing.length > 0) {
+        setDragOrder(existing);
+      } else {
+        const items = [...(currentQuestion.dragItems || [])];
+        if (items.length > 1) {
+          // Deterministic rotated order so initial state isn't already solved
+          items.push(items.shift()!);
+        }
+        setDragOrder(items);
+        if (items.length > 0) {
+          setSelectedAnswers((prev) => ({ ...prev, [currentQuestion.id]: items }));
+        }
+      }
     }
   }, [currentIndex, currentQuestion]);
 
@@ -146,6 +194,38 @@ export const PracticeArena: React.FC<PracticeArenaProps> = ({
     if (isSubmitted[questionId]) return;
     setNumericalInput(val);
     setSelectedAnswers((prev) => ({ ...prev, [questionId]: parseFloat(val) || val }));
+  };
+
+  const handleBlankChange = (blankIndex: number, value: string) => {
+    if (isSubmitted[questionId]) return;
+    const next = [...fillBlanks];
+    next[blankIndex] = value;
+    setFillBlanks(next);
+    setSelectedAnswers((prev) => ({
+      ...prev,
+      [questionId]: next.length === 1 ? next[0] : next,
+    }));
+  };
+
+  const handleMatchSelect = (leftItem: string, rightItem: string) => {
+    if (isSubmitted[questionId]) return;
+    const nextMap = { ...matchSelections };
+    if (rightItem) nextMap[leftItem] = rightItem;
+    else delete nextMap[leftItem];
+    setMatchSelections(nextMap);
+    const encoded = (currentQuestion.matchPairs || [])
+      .map((p) => (nextMap[p.left] ? `${p.left}=>${nextMap[p.left]}` : ''))
+      .filter(Boolean);
+    setSelectedAnswers((prev) => ({ ...prev, [questionId]: encoded }));
+  };
+
+  const moveDragItem = (fromIdx: number, toIdx: number) => {
+    if (isSubmitted[questionId] || toIdx < 0 || toIdx >= dragOrder.length || fromIdx === toIdx) return;
+    const next = [...dragOrder];
+    const [moved] = next.splice(fromIdx, 1);
+    next.splice(toIdx, 0, moved);
+    setDragOrder(next);
+    setSelectedAnswers((prev) => ({ ...prev, [questionId]: next }));
   };
 
   const revealNextHint = () => {
@@ -486,6 +566,29 @@ export const PracticeArena: React.FC<PracticeArenaProps> = ({
         sounds.playSuccess();
       }
 
+      if (config.mode === 'boss_battle' && config.chapterId && AuthClient.hasSession()) {
+        const subs = questions.map((q) => ({
+          questionId: q.id,
+          selectedAnswer: selectedAnswers[q.id],
+        }));
+        GamificationClient.completeChapterBoss(config.chapterId, subs)
+          .then((res) => {
+            if (res.defeated) {
+              emitRewardToast({
+                title: 'Chapter Boss Defeated!',
+                xpAmount: res.xpAwarded,
+                subtitle: `${res.correct}/${res.total} correct (${res.accuracy}%). Next tier unlocked!`,
+              });
+            } else {
+              emitRewardToast({
+                title: 'Chapter Boss Attempt Logged',
+                subtitle: `Scored ${res.accuracy}% — reach 60% to claim the Boss Victory bonus.`,
+              });
+            }
+          })
+          .catch(() => {});
+      }
+
       onFinishSession({
         totalQuestions: questions.length,
         correctCount,
@@ -498,7 +601,16 @@ export const PracticeArena: React.FC<PracticeArenaProps> = ({
 
   const isCurrentSubmitted = isSubmitted[questionId] || false;
   const currentFeedback = submissionFeedback[questionId];
-  const userHasSelected = selectedAnswers[questionId] !== undefined && selectedAnswers[questionId] !== '';
+  const rawSel = selectedAnswers[questionId];
+  const userHasSelected =
+    rawSel !== undefined &&
+    rawSel !== '' &&
+    (!Array.isArray(rawSel) ||
+      (currentQuestion.questionType === 'match_following'
+        ? rawSel.length === (currentQuestion.matchPairs?.length || 0) && rawSel.length > 0
+        : currentQuestion.questionType === 'fill_in_blank'
+        ? rawSel.every((v) => String(v || '').trim().length > 0)
+        : rawSel.length > 0));
 
   const formatTime = (secs: number) => {
     const m = Math.floor(secs / 60);
@@ -780,6 +892,138 @@ export const PracticeArena: React.FC<PracticeArenaProps> = ({
                 </button>
               );
             })}
+          </div>
+        )}
+
+        {/* 5. Fill in the Blanks */}
+        {currentQuestion.questionType === 'fill_in_blank' && (
+          <div className="p-5 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-3">
+            <label className="text-xs font-semibold text-[#191536] dark:text-[#D4D2E8] block">
+              Fill in the blank{fillBlanks.length > 1 ? 's' : ''} cleanly:
+            </label>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {fillBlanks.map((val, bIdx) => (
+                <div key={bIdx} className="space-y-1">
+                  {fillBlanks.length > 1 && (
+                    <span className="text-[11px] font-bold text-[#48436E] dark:text-[#9D9BB8]">
+                      Blank {bIdx + 1}
+                    </span>
+                  )}
+                  <input
+                    type="text"
+                    disabled={isCurrentSubmitted}
+                    value={val}
+                    onChange={(e) => handleBlankChange(bIdx, e.target.value)}
+                    placeholder={`Enter answer${fillBlanks.length > 1 ? ` for blank ${bIdx + 1}` : ''}...`}
+                    className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-white dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] text-sm font-medium text-[#191536] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#6C5CE7] dark:focus:ring-[#CCFF00]"
+                  />
+                </div>
+              ))}
+            </div>
+            {isCurrentSubmitted && (
+              <div className="text-xs text-[#48436E] dark:text-[#9D9BB8]">
+                Accepted Answer:{' '}
+                <span className="text-emerald-600 dark:text-emerald-400 font-bold">
+                  {Array.isArray(currentQuestion.correctAnswer)
+                    ? currentQuestion.correctAnswer.join(', ')
+                    : String(currentQuestion.correctAnswer)}
+                </span>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* 6. Match the Following */}
+        {currentQuestion.questionType === 'match_following' && currentQuestion.matchPairs && (
+          <div className="space-y-3">
+            <div className="text-xs font-semibold text-[#6C5CE7] dark:text-[#A594FF]">
+              Match each left-column item with its corresponding right-column pair:
+            </div>
+            <div className="space-y-2.5">
+              {currentQuestion.matchPairs.map((pair, pIdx) => {
+                const rightOptions = [...currentQuestion.matchPairs!.map((mp) => mp.right)].sort();
+                return (
+                  <div
+                    key={pIdx}
+                    className="p-3.5 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] grid grid-cols-1 sm:grid-cols-2 gap-3 items-center"
+                  >
+                    <div className="text-sm font-bold text-[#191536] dark:text-white">
+                      <FormattedMathText text={pair.left} inline />
+                    </div>
+                    <select
+                      aria-label={`Match for ${pair.left}`}
+                      disabled={isCurrentSubmitted}
+                      value={matchSelections[pair.left] || ''}
+                      onChange={(e) => handleMatchSelect(pair.left, e.target.value)}
+                      className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36] bg-white dark:bg-[#141419] text-xs font-semibold text-[#191536] dark:text-white"
+                    >
+                      <option value="">Select match...</option>
+                      {rightOptions.map((ro, rIdx) => (
+                        <option key={rIdx} value={ro}>
+                          {ro}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* 7. Drag and Drop Sequence Ordering (with mobile-accessible Up/Down buttons) */}
+        {currentQuestion.questionType === 'drag_drop' && (
+          <div className="space-y-3">
+            <div className="text-xs font-semibold text-[#6C5CE7] dark:text-[#A594FF]">
+              Drag items or use Move Up / Down buttons to place steps in the correct sequence (top to bottom):
+            </div>
+            <div className="space-y-2">
+              {dragOrder.map((item, dIdx) => (
+                <div
+                  key={`${item}-${dIdx}`}
+                  draggable={!isCurrentSubmitted}
+                  onDragStart={() => setDragSrcIdx(dIdx)}
+                  onDragOver={(e) => e.preventDefault()}
+                  onDrop={() => {
+                    if (dragSrcIdx !== null) {
+                      moveDragItem(dragSrcIdx, dIdx);
+                      setDragSrcIdx(null);
+                    }
+                  }}
+                  className="p-3.5 rounded-xl bg-white dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] flex items-center justify-between gap-3 cursor-grab"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <GripVertical className="w-4 h-4 text-[#5F5A88] shrink-0" />
+                    <span className="w-6 h-6 rounded-lg bg-[#F5F5FB] dark:bg-[#141419] text-xs font-mono font-bold flex items-center justify-center shrink-0 tabular-nums">
+                      {dIdx + 1}
+                    </span>
+                    <span className="text-sm font-medium text-[#191536] dark:text-white">
+                      <FormattedMathText text={item} inline />
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button
+                      type="button"
+                      disabled={isCurrentSubmitted || dIdx === 0}
+                      onClick={() => moveDragItem(dIdx, dIdx - 1)}
+                      aria-label={`Move ${item} up`}
+                      className="min-h-[38px] min-w-[38px] rounded-lg border border-[#E4E2F2] dark:border-[#2A2A36] flex items-center justify-center disabled:opacity-40 cursor-pointer"
+                    >
+                      <ArrowUp className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={isCurrentSubmitted || dIdx === dragOrder.length - 1}
+                      onClick={() => moveDragItem(dIdx, dIdx + 1)}
+                      aria-label={`Move ${item} down`}
+                      className="min-h-[38px] min-w-[38px] rounded-lg border border-[#E4E2F2] dark:border-[#2A2A36] flex items-center justify-center disabled:opacity-40 cursor-pointer"
+                    >
+                      <ArrowDown className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         )}
 

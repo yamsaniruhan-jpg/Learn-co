@@ -30,6 +30,9 @@ import {
   ChevronDown,
   MoreHorizontal,
   Swords,
+  Cpu,
+  GitBranch,
+  BookMarked,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { calculateLevelFromXp } from '../../types/auth';
@@ -72,6 +75,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
   ];
 
   const secondaryNav: NavItem[] = [
+    { id: 'ai-tools', label: 'AI Tools', icon: Cpu, badge: '6' },
+    { id: 'knowledge-tree', label: 'Knowledge Tree', icon: GitBranch },
     { id: 'create', label: 'Create', icon: Sparkles },
     { id: 'planner', label: 'Plan', icon: Calendar },
     { id: 'focus', label: 'Focus', icon: Clock },
@@ -79,6 +84,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     { id: 'achievers', label: 'Achievers RPG', icon: Swords, badge: 'RPG' },
     { id: 'leaderboard', label: 'Ranks', icon: Trophy },
     { id: 'concepts', label: 'Concepts', icon: Library },
+    { id: 'saved', label: 'Saved & Cards', icon: BookMarked },
     { id: 'simulations', label: 'Simulations', icon: FlaskConical },
     { id: 'study-rooms', label: 'Study Rooms', icon: Users },
     { id: 'voice-exam', label: 'Voice Exam', icon: Mic },

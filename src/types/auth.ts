@@ -72,6 +72,8 @@ export interface UserProfile {
   currentStreak?: number;
   longestStreak?: number;
   dailyQuestionsSolvedToday?: number;
+  selectedAvatarId?: string;
+  selectedThemeId?: string;
 }
 
 export interface UserGamification {
@@ -157,6 +159,7 @@ export interface UserSettings {
     showDetailedDerivations: boolean;
     timerVisible: boolean;
     soundEffects: boolean;
+    preferredDifficulty?: 'beginner' | 'intermediate' | 'advanced';
   };
 }
 
@@ -164,11 +167,112 @@ export interface XPTransaction {
   id: string;
   userId: string;
   amount: number;
-  reason: 'QUESTION_CORRECT' | 'CONCEPT_COMPLETED' | 'STREAK_BONUS' | 'INITIAL_BONUS';
+  reason:
+    | 'QUESTION_CORRECT'
+    | 'CONCEPT_COMPLETED'
+    | 'STREAK_BONUS'
+    | 'INITIAL_BONUS'
+    | 'MISSION_REWARD'
+    | 'MYSTERY_CHALLENGE'
+    | 'SURVIVAL_BONUS'
+    | 'BOSS_DEFEAT'
+    | 'BADGE_UNLOCK';
   relatedAttemptId?: string;
   relatedConceptId?: string;
   metadata?: Record<string, any>;
   timestamp: string;
+}
+
+export interface SavedNote {
+  id: string;
+  userId: string;
+  title: string;
+  subjectId: SubjectId | string;
+  topicId?: string;
+  difficulty: 'beginner' | 'intermediate' | 'advanced';
+  summary: string;
+  markdownNotes: string;
+  keyTerms: string[];
+  sourceType: 'ai_notes_maker' | 'ai_teacher' | 'ai_doubt_solver' | 'manual';
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SavedFlashcard {
+  id: string;
+  userId: string;
+  front: string;
+  back: string;
+  subjectId: SubjectId | string;
+  topicTitle?: string;
+  conceptId?: string;
+  difficulty: 'beginner' | 'intermediate' | 'advanced';
+  easeFactor: number;
+  intervalDays: number;
+  repetitions: number;
+  nextReviewAt: string;
+  lastReviewedAt?: string;
+  createdAt: string;
+}
+
+export interface GamificationBadgeStatus {
+  id: string;
+  title: string;
+  description: string;
+  category: 'mastery' | 'streak' | 'arena' | 'notes';
+  tier: 'bronze' | 'silver' | 'gold' | 'platinum';
+  unlocked: boolean;
+  progress: number;
+  target: number;
+  xpBonus: number;
+}
+
+export interface ChallengeMissionItem {
+  id: string;
+  scope: 'daily' | 'weekly';
+  title: string;
+  description: string;
+  progress: number;
+  target: number;
+  completed: boolean;
+  claimed: boolean;
+  xpReward: number;
+  rewardKey: string;
+}
+
+export interface UnlockableAvatar {
+  id: string;
+  name: string;
+  title: string;
+  avatarUrl: string;
+  unlockRequirement: string;
+  unlocked: boolean;
+  selected: boolean;
+}
+
+export interface UnlockableTheme {
+  id: string;
+  name: string;
+  description: string;
+  cssClass: string;
+  previewPrimary: string;
+  previewSecondary: string;
+  unlockRequirement: string;
+  unlocked: boolean;
+  selected: boolean;
+}
+
+export interface UserGamificationExtras {
+  userId: string;
+  selectedAvatarId: string;
+  selectedThemeId: string;
+  claimedMissionKeys: string[];
+  unlockedBadgeIds: string[];
+  survivalBestStreak: number;
+  completedChapterBosses: string[];
+  mysteryCompletedDates: string[];
+  studyMinutesLogged: number;
+  updatedAt: string;
 }
 
 export interface QuestionAttemptRecord {

@@ -21,7 +21,6 @@ import {
   RevisionStatus,
   DecayRisk,
 } from '../../src/types/analytics';
-import { GoogleGenAI } from '@google/genai';
 
 // In-memory cache for fast analytics responses (bounded & invalidated on attempt/mistake mutations)
 const analyticsCache: Map<string, { data: LearnerAnalyticsDashboardData; timestamp: number }> = new Map();
@@ -60,19 +59,6 @@ export function clearAnalyticsCache() {
 
 export function invalidateUserAnalyticsCache(userId: string) {
   analyticsCache.delete(userId);
-}
-
-function getGeminiClient(): GoogleGenAI | null {
-  const key = process.env.GEMINI_API_KEY;
-  if (!key) return null;
-  return new GoogleGenAI({
-    apiKey: key,
-    httpOptions: {
-      headers: {
-        'User-Agent': 'aistudio-build',
-      },
-    },
-  });
 }
 
 export class AdaptiveAnalyticsEngine {
@@ -878,6 +864,7 @@ export class AdaptiveAnalyticsEngine {
 
   /**
    * Progress Trends Time-Series (Daily 7-day, Weekly 4-week, Monthly 3-month)
+   * Computed strictly from real attempts, tasks, and XP transactions (0 on cold start).
    */
   static calculateProgressTrends(userId: string): {
     daily: ProgressTrendPoint[];
@@ -886,7 +873,13 @@ export class AdaptiveAnalyticsEngine {
   } {
     const attempts = Database.getUserAttempts(userId);
     const tasks = Database.listTasks(userId);
-    const gam = Database.getGamification(userId);
+    const xpTxs = Database.getUserXpTransactions(userId);
+
+    const cumulativeXpUpTo = (cutoffMs: number): number =>
+      xpTxs.reduce((sum, tx) => {
+        const ts = new Date(tx.timestamp).getTime();
+        return Number.isFinite(ts) && ts <= cutoffMs ? sum + (tx.amount || 0) : sum;
+      }, 0);
 
     // 1. Daily (Last 7 days)
     const dailyPoints: ProgressTrendPoint[] = [];
@@ -895,6 +888,7 @@ export class AdaptiveAnalyticsEngine {
     for (let i = 6; i >= 0; i--) {
       const d = new Date();
       d.setDate(d.getDate() - i);
+      d.setHours(23, 59, 59, 999);
       const dateStr = d.toISOString().split('T')[0];
       const label = dayNames[d.getDay()];
 
@@ -912,8 +906,8 @@ export class AdaptiveAnalyticsEngine {
         label,
         questionsSolved: dayAttempts.length,
         accuracy,
-        cumulativeXp: (gam?.xp || 85) - i * 15,
-        avgMasteryScore: dayAttempts.length > 0 ? (accuracy ?? 70) : 70,
+        cumulativeXp: cumulativeXpUpTo(d.getTime()),
+        avgMasteryScore: accuracy ?? 0,
         tasksCompleted: dayTasks.length,
         timeSpentMinutes,
       });
@@ -924,27 +918,37 @@ export class AdaptiveAnalyticsEngine {
     for (let w = 3; w >= 0; w--) {
       const endD = new Date();
       endD.setDate(endD.getDate() - w * 7);
+      endD.setHours(23, 59, 59, 999);
       const startD = new Date(endD);
       startD.setDate(startD.getDate() - 6);
+      startD.setHours(0, 0, 0, 0);
 
       const weekLabel = `Wk ${4 - w}`;
       const weekAttempts = attempts.filter((a) => {
         const attTime = new Date(a.submittedAt).getTime();
         return attTime >= startD.getTime() && attTime <= endD.getTime();
       });
+      const weekTasks = tasks.filter((t) => {
+        if (!t.completedAt) return false;
+        const cTime = new Date(t.completedAt).getTime();
+        return cTime >= startD.getTime() && cTime <= endD.getTime();
+      });
 
       const correctCount = weekAttempts.filter((a) => a.isCorrect).length;
       const accuracy = weekAttempts.length > 0 ? Math.round((correctCount / weekAttempts.length) * 100) : null;
+      const timeSpentMinutes = Math.round(
+        weekAttempts.reduce((sum, a) => sum + (a.solvingTimeSeconds || 0), 0) / 60
+      );
 
       weeklyPoints.push({
         date: startD.toISOString().split('T')[0],
         label: weekLabel,
         questionsSolved: weekAttempts.length,
         accuracy,
-        cumulativeXp: Math.max(0, (gam?.xp || 85) - w * 60),
-        avgMasteryScore: accuracy ?? 72,
-        tasksCompleted: Math.min(10, weekAttempts.length),
-        timeSpentMinutes: Math.round(weekAttempts.length * 4.5),
+        cumulativeXp: cumulativeXpUpTo(endD.getTime()),
+        avgMasteryScore: accuracy ?? 0,
+        tasksCompleted: weekTasks.length,
+        timeSpentMinutes,
       });
     }
 
@@ -952,19 +956,38 @@ export class AdaptiveAnalyticsEngine {
     const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     const monthlyPoints: ProgressTrendPoint[] = [];
     for (let m = 2; m >= 0; m--) {
-      const d = new Date();
-      d.setMonth(d.getMonth() - m);
-      const label = monthNames[d.getMonth()];
+      const startD = new Date();
+      startD.setDate(1);
+      startD.setMonth(startD.getMonth() - m);
+      startD.setHours(0, 0, 0, 0);
+      const endD = new Date(startD.getFullYear(), startD.getMonth() + 1, 0, 23, 59, 59, 999);
+
+      const label = monthNames[startD.getMonth()];
+      const monthAttempts = attempts.filter((a) => {
+        const attTime = new Date(a.submittedAt).getTime();
+        return attTime >= startD.getTime() && attTime <= endD.getTime();
+      });
+      const monthTasks = tasks.filter((t) => {
+        if (!t.completedAt) return false;
+        const cTime = new Date(t.completedAt).getTime();
+        return cTime >= startD.getTime() && cTime <= endD.getTime();
+      });
+
+      const correctCount = monthAttempts.filter((a) => a.isCorrect).length;
+      const accuracy = monthAttempts.length > 0 ? Math.round((correctCount / monthAttempts.length) * 100) : null;
+      const timeSpentMinutes = Math.round(
+        monthAttempts.reduce((sum, a) => sum + (a.solvingTimeSeconds || 0), 0) / 60
+      );
 
       monthlyPoints.push({
-        date: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`,
+        date: `${startD.getFullYear()}-${String(startD.getMonth() + 1).padStart(2, '0')}-01`,
         label,
-        questionsSolved: m === 0 ? attempts.length : Math.max(5, 20 - m * 8),
-        accuracy: 74 + (2 - m) * 4,
-        cumulativeXp: (gam?.xp || 85) - m * 120,
-        avgMasteryScore: 68 + (2 - m) * 5,
-        tasksCompleted: 4 + (2 - m) * 3,
-        timeSpentMinutes: 120 + (2 - m) * 60,
+        questionsSolved: monthAttempts.length,
+        accuracy,
+        cumulativeXp: cumulativeXpUpTo(endD.getTime()),
+        avgMasteryScore: accuracy ?? 0,
+        tasksCompleted: monthTasks.length,
+        timeSpentMinutes,
       });
     }
 
@@ -1042,11 +1065,66 @@ export class AdaptiveAnalyticsEngine {
   }
 
   /**
-   * Gemini Socratic AI Diagnostic Analysis Briefing
+   * Real-Data Summary Helper when Gemini briefing cannot be fetched
+   */
+  private static buildVerifiedDiagnosticFallback(dashboard: LearnerAnalyticsDashboardData): {
+    headline: string;
+    diagnosticInsights: string[];
+    prescriptions: string[];
+    cognitiveProfile: string;
+  } {
+    const activeSubjects = dashboard.subjectSummaries.filter((s) => s.totalAttempts > 0);
+    const weakList = dashboard.subjectSummaries.flatMap((s) => s.weakTopics).slice(0, 3);
+    const accLabel =
+      dashboard.masterySummary.overallAccuracy !== null
+        ? `${dashboard.masterySummary.overallAccuracy}%`
+        : 'No attempts yet';
+
+    if (dashboard.isColdStart) {
+      return {
+        headline: 'Baseline Ready: Solve your first practice questions to calibrate your cognitive profile.',
+        diagnosticInsights: [
+          '0 recorded practice attempts so far; metrics will calibrate automatically from your answers.',
+          `${dashboard.masterySummary.totalTracked} curriculum concepts are indexed across your subjects and ready for exploration.`,
+          'Start with a short calibrated practice ladder or diagnostic quiz to unlock weak-topic detection.',
+        ],
+        prescriptions: [
+          'Complete a 5-question starter session in your primary subject.',
+          'Explore the Knowledge Tree to view prerequisite progressions.',
+          'Set a daily study goal in your Study Planner.',
+        ],
+        cognitiveProfile: `Attempts: 0 | Accuracy: N/A | Streak: ${dashboard.userStatistics.currentStreak}d (Live AI briefing offline)`,
+      };
+    }
+
+    return {
+      headline: `Diagnostic Summary: ${dashboard.masterySummary.masteredCount} mastered concepts at ${accLabel} overall accuracy`,
+      diagnosticInsights: [
+        `Active across ${activeSubjects.length} subject(s) with ${dashboard.totalAttemptsCount} recorded attempts and ${dashboard.masterySummary.masteredCount} mastered concepts.`,
+        weakList.length > 0
+          ? `Detected accuracy gaps in: ${weakList.join(', ')}.`
+          : `No critical weak topics detected right now (${dashboard.mistakeAnalytics.unresolvedCount} unresolved mistake(s)).`,
+        `Current study consistency: ${dashboard.userStatistics.currentStreak}-day active streak across ${dashboard.userStatistics.totalStudyTimeMinutes} tracked minutes.`,
+      ],
+      prescriptions: [
+        weakList.length > 0
+          ? `Run targeted practice on ${weakList[0]} to close unresolved errors.`
+          : 'Challenge yourself with an exam-level timed mock quiz to push mastery higher.',
+        dashboard.mistakeAnalytics.unresolvedCount > 0
+          ? `Review and clear your ${dashboard.mistakeAnalytics.unresolvedCount} unresolved mistake(s) in Mistake Notebook.`
+          : 'Keep your spaced repetition deck active in Flashcards.',
+        'Use AI Revision Assistant to convert recent sessions into concise study summaries.',
+      ],
+      cognitiveProfile: `Accuracy: ${accLabel} | Mastered: ${dashboard.masterySummary.masteredCount} | Streak: ${dashboard.userStatistics.currentStreak}d`,
+    };
+  }
+
+  /**
+   * Zero-Token Deterministic Cognitive Diagnostic Briefing
    */
   static async generateAiDiagnosticSummary(
     userId: string,
-    requestedFocus?: string
+    _requestedFocus?: string
   ): Promise<{
     headline: string;
     diagnosticInsights: string[];
@@ -1054,93 +1132,6 @@ export class AdaptiveAnalyticsEngine {
     cognitiveProfile: string;
   }> {
     const dashboard = this.getDashboard(userId);
-    const profile = Database.getProfile(userId);
-
-    const ai = getGeminiClient();
-    if (!ai) {
-      return {
-        headline: `Cognitive Signature: High First-Principles Derivation with Minor Boundary Gap`,
-        diagnosticInsights: [
-          `Strong analytical foundation across ${dashboard.subjectSummaries[0]?.name || 'Mathematics'} with ${dashboard.masterySummary.masteredCount} concepts fully stabilized.`,
-          `Detected vulnerability around critical point testing and second derivative edge cases when $f''(c) = 0$.`,
-          `Spaced retention stability is solid on daily drills, with ${dashboard.userStatistics.currentStreak}-day streak momentum.`,
-        ],
-        prescriptions: [
-          'Complete the recommended 5-question calibrated ladder on Monotonicity & Extrema.',
-          'Review the Socratic explanation for SN2 Walden stereochemical inversion.',
-          'Schedule a 20-minute derivation reinforcement block in your Study Planner.',
-        ],
-        cognitiveProfile: `Analytical Rigor: 84% | Derivation Accuracy: ${dashboard.masterySummary.overallAccuracy ?? 75}% | Spaced Stability: High`,
-      };
-    }
-
-    try {
-      const prompt = `You are the Chief Academic Officer and Cognitive Learning Scientist for Learn.co STEM platform.
-Analyze this authenticated student's authoritative performance data:
-Student: ${profile?.displayName || 'Learner'}
-Target Exam: ${dashboard.examReadiness.examName} (Readiness: ${dashboard.examReadiness.estimatedReadinessScore}%)
-Overall Accuracy: ${dashboard.masterySummary.overallAccuracy ?? 'No attempts yet'}%
-Concepts Mastered: ${dashboard.masterySummary.masteredCount} / ${dashboard.masterySummary.totalTracked}
-Weak Concepts Flagged: ${dashboard.masterySummary.weakCount}
-Unresolved Mistakes: ${dashboard.mistakeAnalytics.unresolvedCount}
-Weak Topics: ${dashboard.subjectSummaries.flatMap((s) => s.weakTopics).join(', ') || 'None'}
-Focus Request: ${requestedFocus || 'Comprehensive Cognitive Audit'}
-
-Produce a concise JSON response with:
-{
-  "headline": "A sharp 1-sentence cognitive profile headline",
-  "diagnosticInsights": ["3 bullet points diagnosing specific concept strengths and invariant failure modes"],
-  "prescriptions": ["3 actionable, first-principles remediation recommendations"],
-  "cognitiveProfile": "Brief summary metric bar text, e.g. 'Analytical Rigor: 85% | Retention Stability: High'"
-}
-Return STRICT JSON only.`;
-
-      const candidateModels = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-flash-latest'];
-      let text = '';
-
-      for (const model of candidateModels) {
-        for (let attempt = 1; attempt <= 2; attempt++) {
-          try {
-            const response = await ai.models.generateContent({
-              model,
-              contents: [{ role: 'user', parts: [{ text: prompt }] }],
-              config: {
-                maxOutputTokens: 450,
-                temperature: 0.2,
-              },
-            });
-            if (response.text) {
-              text = response.text;
-              break;
-            }
-          } catch (err) {
-            if (attempt < 2) await new Promise((r) => setTimeout(r, 500));
-          }
-        }
-        if (text) break;
-      }
-
-      const jsonMatch = text.match(/\{[\s\S]*\}/);
-      if (jsonMatch) {
-        return JSON.parse(jsonMatch[0]);
-      }
-    } catch (err) {
-      console.warn('AI Diagnostic Generation fallback:', err);
-    }
-
-    return {
-      headline: `Cognitive Signature: High First-Principles Derivation with Minor Boundary Gap`,
-      diagnosticInsights: [
-        `Strong analytical foundation across Mathematics with ${dashboard.masterySummary.masteredCount} concepts fully stabilized.`,
-        `Detected vulnerability around critical point testing and second derivative edge cases.`,
-        `Spaced retention stability is solid on daily drills with active consistency.`,
-      ],
-      prescriptions: [
-        'Complete the recommended 5-question calibrated ladder on Monotonicity & Extrema.',
-        'Review the Socratic explanation for stereochemical inversion.',
-        'Schedule a targeted derivation reinforcement session in Study Planner.',
-      ],
-      cognitiveProfile: `Analytical Rigor: 84% | Derivation Accuracy: ${dashboard.masterySummary.overallAccuracy ?? 75}% | Spaced Stability: High`,
-    };
+    return this.buildVerifiedDiagnosticFallback(dashboard);
   }
 }
