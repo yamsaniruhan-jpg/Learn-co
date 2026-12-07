@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { SlideItem } from '../../types/creator';
 import {
   ChevronLeft,
@@ -24,6 +24,10 @@ export const SlideDeckViewer: React.FC<SlideDeckViewerProps> = ({ slides, title 
   const [showNotes, setShowNotes] = useState<boolean>(true);
   const [copied, setCopied] = useState<boolean>(false);
 
+  useEffect(() => {
+    setCurrentSlide(0);
+  }, [slides, title]);
+
   if (!slides || slides.length === 0) {
     return (
       <div className="p-8 text-center text-slate-400 text-sm">
@@ -32,7 +36,8 @@ export const SlideDeckViewer: React.FC<SlideDeckViewerProps> = ({ slides, title 
     );
   }
 
-  const slide = slides[currentSlide];
+  const safeSlideIndex = Math.min(Math.max(0, currentSlide), slides.length - 1);
+  const slide = slides[safeSlideIndex];
 
   const handleNext = () => {
     setCurrentSlide((prev) => Math.min(prev + 1, slides.length - 1));
@@ -99,7 +104,7 @@ export const SlideDeckViewer: React.FC<SlideDeckViewerProps> = ({ slides, title 
             {slides.length} LECTURE SLIDES
           </Badge>
           <span className="text-xs text-[#48436E] dark:text-[#B8B8C6] font-semibold tabular-nums">
-            Slide {currentSlide + 1} of {slides.length}
+            Slide {safeSlideIndex + 1} of {slides.length}
           </span>
         </div>
 
@@ -156,7 +161,7 @@ export const SlideDeckViewer: React.FC<SlideDeckViewerProps> = ({ slides, title 
             <span>LearnCo Lecture Series</span>
           </span>
           <span className="font-mono text-[#B8B8C6] tabular-nums">
-            {currentSlide + 1} / {slides.length}
+            {safeSlideIndex + 1} / {slides.length}
           </span>
         </div>
 
@@ -173,7 +178,7 @@ export const SlideDeckViewer: React.FC<SlideDeckViewerProps> = ({ slides, title 
 
           {/* Bullets with Clean Text */}
           <ul className="space-y-2.5 pt-2">
-            {slide.bullets.map((bullet, idx) => (
+            {(Array.isArray(slide.bullets) ? slide.bullets : []).map((bullet, idx) => (
               <li
                 key={idx}
                 className="flex items-start gap-2.5 text-xs sm:text-sm text-[#E2E0F0] leading-relaxed font-medium"
@@ -208,7 +213,7 @@ export const SlideDeckViewer: React.FC<SlideDeckViewerProps> = ({ slides, title 
           variant="outline"
           size="md"
           onClick={handlePrev}
-          disabled={currentSlide === 0}
+          disabled={safeSlideIndex === 0}
           leftIcon={<ChevronLeft className="w-4 h-4" />}
           className="rounded-xl"
         >
@@ -223,7 +228,7 @@ export const SlideDeckViewer: React.FC<SlideDeckViewerProps> = ({ slides, title 
               onClick={() => setCurrentSlide(idx)}
               aria-label={`Go to slide ${idx + 1}`}
               className={`h-2.5 rounded-md transition-all cursor-pointer min-h-[10px] ${
-                idx === currentSlide
+                idx === safeSlideIndex
                   ? 'w-7 bg-[#6C5CE7] dark:bg-[#CCFF00]'
                   : 'w-2.5 bg-[#E4E2F2] dark:bg-[#2A2A36] hover:bg-[#A99DF5]'
               }`}
@@ -235,7 +240,7 @@ export const SlideDeckViewer: React.FC<SlideDeckViewerProps> = ({ slides, title 
           variant="primary"
           size="md"
           onClick={handleNext}
-          disabled={currentSlide === slides.length - 1}
+          disabled={safeSlideIndex === slides.length - 1}
           rightIcon={<ChevronRight className="w-4 h-4" />}
           className="rounded-xl"
         >

@@ -1,4 +1,4 @@
-import { buildApiHeaders } from '../utils/csrf';
+import { apiFetch } from '../utils/csrf';
 import type { ExplanationDifficulty } from '../types/curriculum';
 import type { SavedFlashcard, SavedNote } from '../types/auth';
 
@@ -54,10 +54,8 @@ export interface AiCostMeta {
 }
 
 async function postJson<T>(url: string, body: Record<string, any>): Promise<T> {
-  const res = await fetch(url, {
+  const res = await apiFetch(url, {
     method: 'POST',
-    headers: buildApiHeaders(),
-    credentials: 'include',
     body: JSON.stringify(body),
   });
   const data = await res.json().catch(() => ({}));
@@ -146,7 +144,7 @@ export const AiToolsClient = {
 
   // Per-User Saved Notes
   async listSavedNotes(): Promise<SavedNote[]> {
-    const res = await fetch('/api/user/notes', { credentials: 'include' });
+    const res = await apiFetch('/api/user/notes');
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data?.error || 'Failed to load saved notes');
     return data.notes || [];
@@ -166,10 +164,8 @@ export const AiToolsClient = {
   },
 
   async deleteNote(id: string): Promise<void> {
-    const res = await fetch(`/api/user/notes/${encodeURIComponent(id)}`, {
+    const res = await apiFetch(`/api/user/notes/${encodeURIComponent(id)}`, {
       method: 'DELETE',
-      headers: buildApiHeaders(),
-      credentials: 'include',
     });
     if (!res.ok) {
       const data = await res.json().catch(() => ({}));
@@ -179,7 +175,7 @@ export const AiToolsClient = {
 
   // Per-User Saved Flashcards + SM-2 review
   async listSavedFlashcards(): Promise<SavedFlashcard[]> {
-    const res = await fetch('/api/user/flashcards', { credentials: 'include' });
+    const res = await apiFetch('/api/user/flashcards');
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data?.error || 'Failed to load flashcards');
     return data.flashcards || [];
@@ -204,10 +200,8 @@ export const AiToolsClient = {
   },
 
   async deleteFlashcard(id: string): Promise<void> {
-    const res = await fetch(`/api/user/flashcards/${encodeURIComponent(id)}`, {
+    const res = await apiFetch(`/api/user/flashcards/${encodeURIComponent(id)}`, {
       method: 'DELETE',
-      headers: buildApiHeaders(),
-      credentials: 'include',
     });
     if (!res.ok) {
       const data = await res.json().catch(() => ({}));

@@ -423,7 +423,7 @@ export class CopilotClient {
               callbacks.onDone?.({
                 conversationId: seenConvId,
                 messageId: lastAssistant.id,
-                modelUsed: lastAssistant.modelUsed || 'gemini-2.5-flash',
+                modelUsed: lastAssistant.modelUsed || 'gemini-4-hydrogen',
                 hintOnly: lastAssistant.hintOnly,
                 unavailableReason: lastAssistant.unavailableReason,
                 fallbackPracticeQuestions: lastAssistant.fallbackPracticeQuestions,
@@ -449,7 +449,7 @@ export class CopilotClient {
           callbacks.onDone?.({
             conversationId: fallbackRes.conversationId,
             messageId: fallbackRes.message.id,
-            modelUsed: fallbackRes.modelUsed || fallbackRes.message.modelUsed || 'gemini-2.5-flash',
+            modelUsed: fallbackRes.modelUsed || fallbackRes.message.modelUsed || 'gemini-4-hydrogen',
             hintOnly: fallbackRes.hintOnly,
             unavailableReason: fallbackRes.unavailableReason,
             fallbackPracticeQuestions: fallbackRes.fallbackPracticeQuestions,

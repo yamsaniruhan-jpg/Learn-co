@@ -3,23 +3,16 @@ import {
   CreatorResource,
   CreatorResourceVersion,
   GenerateResourceRequest,
-  CreatorResourceType,
 } from '../types/creator';
-import { buildApiHeaders } from '../utils/csrf';
+import { apiFetch } from '../utils/csrf';
 
 export class CreatorClient {
-  private static getHeaders(): HeadersInit {
-    return buildApiHeaders();
-  }
-
   // --- Sources ---
 
   static async getSources(search?: string): Promise<CreatorSource[]> {
     const query = search ? `?search=${encodeURIComponent(search)}` : '';
-    const res = await fetch(`/api/creator/sources${query}`, {
+    const res = await apiFetch(`/api/creator/sources${query}`, {
       method: 'GET',
-      credentials: 'include',
-      headers: this.getHeaders(),
     });
 
     if (!res.ok) {
@@ -38,13 +31,12 @@ export class CreatorClient {
     url?: string;
     fileBase64?: string;
   }): Promise<CreatorSource> {
-    const res = await fetch('/api/creator/sources', {
+    const res = await apiFetch('/api/creator/sources', {
       method: 'POST',
-      headers: this.getHeaders(),
       body: JSON.stringify(params),
     });
 
-    const data = await res.json();
+    const data = await res.json().catch(() => ({}));
     if (!res.ok) {
       throw new Error(data.error || 'Failed to create source document.');
     }
@@ -52,12 +44,11 @@ export class CreatorClient {
   }
 
   static async getSource(id: string): Promise<CreatorSource> {
-    const res = await fetch(`/api/creator/sources/${id}`, {
+    const res = await apiFetch(`/api/creator/sources/${id}`, {
       method: 'GET',
-      headers: this.getHeaders(),
     });
 
-    const data = await res.json();
+    const data = await res.json().catch(() => ({}));
     if (!res.ok) {
       throw new Error(data.error || 'Failed to fetch source.');
     }
@@ -65,9 +56,8 @@ export class CreatorClient {
   }
 
   static async deleteSource(id: string): Promise<void> {
-    const res = await fetch(`/api/creator/sources/${id}`, {
+    const res = await apiFetch(`/api/creator/sources/${id}`, {
       method: 'DELETE',
-      headers: this.getHeaders(),
     });
 
     if (!res.ok) {
@@ -91,9 +81,8 @@ export class CreatorClient {
     if (filters?.status && filters.status !== 'all') params.set('status', filters.status);
 
     const queryString = params.toString() ? `?${params.toString()}` : '';
-    const res = await fetch(`/api/creator/resources${queryString}`, {
+    const res = await apiFetch(`/api/creator/resources${queryString}`, {
       method: 'GET',
-      headers: this.getHeaders(),
     });
 
     if (!res.ok) {
@@ -107,12 +96,11 @@ export class CreatorClient {
     resource: CreatorResource;
     versions: CreatorResourceVersion[];
   }> {
-    const res = await fetch(`/api/creator/resources/${id}`, {
+    const res = await apiFetch(`/api/creator/resources/${id}`, {
       method: 'GET',
-      headers: this.getHeaders(),
     });
 
-    const data = await res.json();
+    const data = await res.json().catch(() => ({}));
     if (!res.ok) {
       throw new Error(data.error || 'Failed to load resource.');
     }
@@ -123,15 +111,14 @@ export class CreatorClient {
   }
 
   static async generateResource(params: GenerateResourceRequest): Promise<CreatorResource> {
-    const res = await fetch('/api/creator/generate', {
+    const res = await apiFetch('/api/creator/generate', {
       method: 'POST',
-      headers: this.getHeaders(),
       body: JSON.stringify(params),
     });
 
-    const data = await res.json();
+    const data = await res.json().catch(() => ({}));
     if (!res.ok) {
-      throw new Error(data.error || 'Resource synthesis failed.');
+      throw new Error(data.error || `Resource synthesis failed (${res.status}).`);
     }
     return data.resource;
   }
@@ -149,13 +136,12 @@ export class CreatorClient {
       changelog?: string;
     }
   ): Promise<CreatorResource> {
-    const res = await fetch(`/api/creator/resources/${id}`, {
+    const res = await apiFetch(`/api/creator/resources/${id}`, {
       method: 'PUT',
-      headers: this.getHeaders(),
       body: JSON.stringify(updates),
     });
 
-    const data = await res.json();
+    const data = await res.json().catch(() => ({}));
     if (!res.ok) {
       throw new Error(data.error || 'Failed to update resource.');
     }
@@ -163,9 +149,8 @@ export class CreatorClient {
   }
 
   static async deleteResource(id: string): Promise<void> {
-    const res = await fetch(`/api/creator/resources/${id}`, {
+    const res = await apiFetch(`/api/creator/resources/${id}`, {
       method: 'DELETE',
-      headers: this.getHeaders(),
     });
 
     if (!res.ok) {
@@ -182,12 +167,11 @@ export class CreatorClient {
     questions?: any[];
     resourceTitle?: string;
   }> {
-    const res = await fetch(`/api/creator/resources/${id}/add-to-practice`, {
+    const res = await apiFetch(`/api/creator/resources/${id}/add-to-practice`, {
       method: 'POST',
-      headers: this.getHeaders(),
     });
 
-    const data = await res.json();
+    const data = await res.json().catch(() => ({}));
     if (!res.ok) {
       throw new Error(data.error || 'Failed to transfer resource to practice.');
     }
@@ -203,23 +187,21 @@ export class CreatorClient {
     content?: string;
     data?: any;
   }> {
-    const res = await fetch(`/api/creator/resources/${id}/export`, {
+    const res = await apiFetch(`/api/creator/resources/${id}/export`, {
       method: 'POST',
-      headers: this.getHeaders(),
       body: JSON.stringify({ format }),
     });
 
-    const data = await res.json();
+    const data = await res.json().catch(() => ({}));
     if (!res.ok) {
       throw new Error(data.error || 'Export failed.');
     }
     return data;
   }
 
-  static async getQuota(): Promise<{ sources: any, artifacts: any, urls: any }> {
-    const res = await fetch('/api/creator/quota', {
+  static async getQuota(): Promise<{ sources: any; artifacts: any; urls: any }> {
+    const res = await apiFetch('/api/creator/quota', {
       method: 'GET',
-      headers: this.getHeaders(),
     });
     if (!res.ok) {
       throw new Error(`Failed to fetch quota: ${res.statusText}`);

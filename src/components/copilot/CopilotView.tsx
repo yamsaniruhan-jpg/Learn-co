@@ -96,7 +96,7 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
   // Mode, Model & Learner Configuration
   const [activeMode, setActiveMode] = useState<CopilotMode>('socratic_hint');
   const [learnerLevel, setLearnerLevel] = useState<LearnerLevel>('intermediate');
-  const [selectedModel, setSelectedModel] = useState<string>('gemini-2.5-flash');
+  const [selectedModel, setSelectedModel] = useState<string>('gemini-4-hydrogen');
   const [hintFirst, setHintFirst] = useState<boolean>(false);
 
   // Loading & Error States
@@ -554,7 +554,7 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
               role: 'assistant',
               content: accumulatedContent,
               mode: activeMode,
-              modelUsed: doneData.modelUsed || selectedModel || 'gemini-2.5-flash',
+              modelUsed: doneData.modelUsed || selectedModel || 'gemini-4-hydrogen',
               hintOnly: doneData.hintOnly,
               unavailableReason: doneData.unavailableReason,
               fallbackPracticeQuestions: doneData.fallbackPracticeQuestions,
@@ -788,10 +788,8 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
                 aria-label="Select AI model"
                 className="bg-transparent text-xs font-semibold text-[#191536] dark:text-[#FFFFFF] outline-hidden pr-2 cursor-pointer"
               >
-                <option value="gemini-2.5-flash" className="dark:bg-[#1B1B22]">Gemini 2.5 Flash (Recommended)</option>
-                <option value="gemini-2.5-pro" className="dark:bg-[#1B1B22]">Gemini 2.5 Pro (Deep Reasoning)</option>
-                <option value="gemini-flash-latest" className="dark:bg-[#1B1B22]">Gemini Flash Latest</option>
-                <option value="gemini-2.5-flash-lite" className="dark:bg-[#1B1B22]">Gemini 2.5 Flash-Lite</option>
+                <option value="gemini-4-hydrogen" className="dark:bg-[#1B1B22]">Gemini 4 Hydrogen (Recommended)</option>
+                <option value="gemini-3.1-flash-lite" className="dark:bg-[#1B1B22]">Gemini 3.1 Flash-Lite (Fast)</option>
               </select>
             </div>
 

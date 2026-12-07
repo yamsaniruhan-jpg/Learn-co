@@ -1,4 +1,5 @@
 import { Router, Request, Response } from 'express';
+import { ThinkingLevel } from '@google/genai';
 import { Database } from '../db';
 import { getAiCostConfig } from '../services/aiCostConfig';
 import { AiCostControlService, AiCreditError, AiLimitError } from '../services/aiCostControlService';
@@ -149,7 +150,7 @@ router.post('/chat', chatValidation, handleValidation, async (req: Request, res:
         prompt: `${context ? `[Context]: ${String(context).slice(0, 600)}\n` : ''}${prompt}`,
         systemInstruction,
         history: Array.isArray(history) ? history : undefined,
-        maxOutputTokens: 450,
+        maxOutputTokens: 1600,
         idempotencyKey: getIdempotencyKey(req),
         isFaq: !context && !Array.isArray(history),
         semanticQueryText: String(prompt),
@@ -271,7 +272,7 @@ router.post('/generate-content', async (req: Request, res: Response) => {
         feature: 'ai_notes_maker',
         prompt,
         systemInstruction: `Curriculum author. ${compactDifficultyDirective(diffTier)} Concise Markdown.`,
-        maxOutputTokens: 600,
+        maxOutputTokens: 1800,
         idempotencyKey: getIdempotencyKey(req),
         isFaq: true,
         semanticQueryText: String(topic || 'Core STEM Concept'),
@@ -331,7 +332,7 @@ router.post('/copilot/chat', chatValidation, handleValidation, async (req: Reque
         feature: 'ai_doubt_solver',
         prompt: `${context ? `[Context]: ${String(context).slice(0, 600)}\n` : ''}${prompt}`,
         systemInstruction: `Learn.co Socratic Copilot. ${compactDifficultyDirective(diffTier)} Guide with targeted diagnostic hints before giving the solution.`,
-        maxOutputTokens: 400,
+        maxOutputTokens: 1600,
         idempotencyKey: getIdempotencyKey(req),
         isFaq: !context,
         semanticQueryText: String(prompt),
@@ -461,7 +462,9 @@ Return STRICT JSON array of objects with keys: id, questionType, questionText, o
         feature: 'ai_quiz_generate',
         prompt,
         systemInstruction: `Assessment author. ${compactDifficultyDirective(diffTier)} Output STRICT valid JSON array only.`,
-        maxOutputTokens: 1200,
+        responseMimeType: 'application/json',
+        thinkingLevel: ThinkingLevel?.LOW ?? 'LOW',
+        maxOutputTokens: 2800,
         idempotencyKey: getIdempotencyKey(req),
         semanticQueryText: `${subject} ${chapter} ${topic} ${qType}`,
         cacheScope: {
@@ -519,17 +522,23 @@ Return STRICT JSON array of objects with keys: id, questionType, questionText, o
           return;
         }
       }
+
+      res.status(503).json({
+        error: 'AI quiz generation returned an unreadable response. Please retry.',
+        code: 'AI_PARSE_ERROR',
+      });
+      return;
     } catch (err: any) {
       if (handlePolicyError(err, res)) return;
       if (!(err instanceof AiUnavailableError)) {
         console.warn('Gemini quiz/generate error:', err?.message || err);
       }
+      res.status(503).json({
+        error: err?.message || 'AI quiz generation is temporarily unavailable. Please try again later.',
+        code: err?.code || 'AI_UNAVAILABLE',
+      });
+      return;
     }
-
-    res.status(503).json({
-      error: 'AI quiz generation is temporarily unavailable. Please try again later.',
-      code: 'AI_UNAVAILABLE',
-    });
   } catch (err: any) {
     res.status(500).json({ error: err.message || 'Quiz generation failed.' });
   }
@@ -561,7 +570,9 @@ Return STRICT JSON: {"title":"...","overview":"2 sentences","simpleExplanation":
       feature: buildFeatureFeatureKey('ai_teacher'),
       prompt,
       systemInstruction: `Personal STEM teacher. ${compactDifficultyDirective(diffTier)} Output STRICT valid JSON only.`,
-      maxOutputTokens: 850,
+      responseMimeType: 'application/json',
+      thinkingLevel: ThinkingLevel?.LOW ?? 'LOW',
+      maxOutputTokens: 2400,
       idempotencyKey: getIdempotencyKey(req),
       isFaq: !goal,
       semanticQueryText: `${subject} ${topic}`,
@@ -597,7 +608,10 @@ Return STRICT JSON: {"title":"...","overview":"2 sentences","simpleExplanation":
     });
   } catch (err: any) {
     if (handlePolicyError(err, res)) return;
-    res.status(503).json({ error: err.message || 'AI Teacher temporarily unavailable.', code: 'AI_UNAVAILABLE' });
+    res.status(503).json({
+      error: err.message || 'AI Teacher temporarily unavailable.',
+      code: err?.code || 'AI_UNAVAILABLE',
+    });
   }
 });
 
@@ -631,7 +645,9 @@ Return STRICT JSON: {"title":"...","summary":"2 sentences","keyTerms":["..."],"m
       feature: 'ai_notes_maker',
       prompt,
       systemInstruction: `Notes Maker. ${compactDifficultyDirective(diffTier)} Output STRICT valid JSON only.`,
-      maxOutputTokens: 950,
+      responseMimeType: 'application/json',
+      thinkingLevel: ThinkingLevel?.LOW ?? 'LOW',
+      maxOutputTokens: 2800,
       idempotencyKey: getIdempotencyKey(req),
       semanticQueryText: `${titleInput} ${material.slice(0, 300)}`,
       cacheScope: {
@@ -665,7 +681,10 @@ Return STRICT JSON: {"title":"...","summary":"2 sentences","keyTerms":["..."],"m
     });
   } catch (err: any) {
     if (handlePolicyError(err, res)) return;
-    res.status(503).json({ error: err.message || 'AI Notes Maker temporarily unavailable.', code: 'AI_UNAVAILABLE' });
+    res.status(503).json({
+      error: err.message || 'AI Notes Maker temporarily unavailable.',
+      code: err?.code || 'AI_UNAVAILABLE',
+    });
   }
 });
 
@@ -687,7 +706,9 @@ Return STRICT JSON: {"headline":"...","priorityTopics":["..."],"dailySchedule":[
       feature: 'ai_revision_assistant',
       prompt,
       systemInstruction: `Spaced-repetition revision coach. ${compactDifficultyDirective(diffTier)} Output STRICT JSON only.`,
-      maxOutputTokens: 950,
+      responseMimeType: 'application/json',
+      thinkingLevel: ThinkingLevel?.LOW ?? 'LOW',
+      maxOutputTokens: 2800,
       idempotencyKey: getIdempotencyKey(req),
       cacheScope: {
         subject: String(focusSubject),
@@ -719,7 +740,10 @@ Return STRICT JSON: {"headline":"...","priorityTopics":["..."],"dailySchedule":[
     });
   } catch (err: any) {
     if (handlePolicyError(err, res)) return;
-    res.status(503).json({ error: err.message || 'AI Revision Assistant temporarily unavailable.', code: 'AI_UNAVAILABLE' });
+    res.status(503).json({
+      error: err.message || 'AI Revision Assistant temporarily unavailable.',
+      code: err?.code || 'AI_UNAVAILABLE',
+    });
   }
 });
 
@@ -752,7 +776,9 @@ Return STRICT JSON: {"score":82,"gradeBand":"Strong","strengths":["..."],"gaps":
       feature: 'ai_test_evaluator',
       prompt,
       systemInstruction: `Objective academic test evaluator. Grade strictly without inflating scores. ${compactDifficultyDirective(diffTier)} STRICT JSON only.`,
-      maxOutputTokens: 900,
+      responseMimeType: 'application/json',
+      thinkingLevel: ThinkingLevel?.LOW ?? 'LOW',
+      maxOutputTokens: 2200,
       idempotencyKey: getIdempotencyKey(req),
       cacheScope: {
         subject,
@@ -799,7 +825,10 @@ Return STRICT JSON: {"score":82,"gradeBand":"Strong","strengths":["..."],"gaps":
     });
   } catch (err: any) {
     if (handlePolicyError(err, res)) return;
-    res.status(503).json({ error: err.message || 'AI Test Evaluator temporarily unavailable.', code: 'AI_UNAVAILABLE' });
+    res.status(503).json({
+      error: err.message || 'AI Test Evaluator temporarily unavailable.',
+      code: err?.code || 'AI_UNAVAILABLE',
+    });
   }
 });
 

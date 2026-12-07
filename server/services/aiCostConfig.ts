@@ -6,66 +6,95 @@ import type {
   AiTokenBudget,
 } from '../../src/types/aiCost';
 
+const DEPRECATED_MODEL_RE =
+  /^(?:gemini-(?:1\.5|2\.0|2\.5)|gemini-flash-latest$|gemini-pro$|gemini-3\.8-live$)/i;
+
+export function normalizeActiveModel(
+  raw: string | undefined,
+  tier: AiModelTier
+): string {
+  const trimmed = String(raw || '').trim();
+  const fallbackByTier: Record<AiModelTier, string> = {
+    lite: 'gemini-3.1-flash-lite',
+    standard: 'gemini-4-hydrogen',
+    advanced: 'gemini-4-hydrogen',
+    vision: 'gemini-4-hydrogen',
+    transcribe: 'gemini-3.5-transcribe',
+    live: 'gemini-4-live',
+  };
+  if (!trimmed || DEPRECATED_MODEL_RE.test(trimmed)) {
+    return fallbackByTier[tier] || 'gemini-4-hydrogen';
+  }
+  return trimmed;
+}
+
 export function buildDefaultAiCostConfig(): AiCostConfigState {
-  const lite = process.env.AI_MODEL_LITE || 'gemini-2.5-flash-lite';
-  const standard = process.env.AI_MODEL_STANDARD || process.env.COPILOT_MODEL || 'gemini-2.5-flash';
-  const advanced = process.env.AI_MODEL_ADVANCED || process.env.COPILOT_REASONING_MODEL || 'gemini-2.5-pro';
-  const vision = process.env.AI_MODEL_VISION || process.env.COPILOT_VISION_MODEL || process.env.COPILOT_MODEL || 'gemini-2.5-flash';
-  const transcribe = process.env.AI_MODEL_TRANSCRIBE || 'gemini-3.5-transcribe';
-  const live = process.env.AI_MODEL_LIVE || 'gemini-3.8-live';
+  const lite = normalizeActiveModel(process.env.AI_MODEL_LITE, 'lite');
+  const standard = normalizeActiveModel(
+    process.env.AI_MODEL_STANDARD || process.env.COPILOT_MODEL,
+    'standard'
+  );
+  const advanced = normalizeActiveModel(
+    process.env.AI_MODEL_ADVANCED || process.env.COPILOT_REASONING_MODEL,
+    'advanced'
+  );
+  const vision = normalizeActiveModel(
+    process.env.AI_MODEL_VISION || process.env.COPILOT_VISION_MODEL || process.env.COPILOT_MODEL,
+    'vision'
+  );
+  const transcribe = normalizeActiveModel(process.env.AI_MODEL_TRANSCRIBE, 'transcribe');
+  const live = normalizeActiveModel(process.env.AI_MODEL_LIVE, 'live');
 
   const pricingPer1MTokens: Record<string, AiModelPricingEntry> = {
-    'gemini-2.5-flash-lite': { inputUsdPer1M: 0.1, outputUsdPer1M: 0.4 },
     'gemini-3.1-flash-lite': { inputUsdPer1M: 0.1, outputUsdPer1M: 0.4 },
-    'gemini-2.5-flash': { inputUsdPer1M: 0.3, outputUsdPer1M: 2.5 },
-    'gemini-flash-latest': { inputUsdPer1M: 0.3, outputUsdPer1M: 2.5 },
-    'gemini-2.5-pro': { inputUsdPer1M: 1.25, outputUsdPer1M: 10.0 },
-    'gemini-4-hydrogen': { inputUsdPer1M: 1.25, outputUsdPer1M: 10.0 },
+    'gemini-4-hydrogen': { inputUsdPer1M: 0.3, outputUsdPer1M: 2.5 },
     'gemini-3.5-transcribe': { inputUsdPer1M: 0.15, outputUsdPer1M: 0.6 },
-    'gemini-3.8-live': { inputUsdPer1M: 0.35, outputUsdPer1M: 1.5 },
+    'gemini-4-live': { inputUsdPer1M: 0.35, outputUsdPer1M: 1.5 },
+    // Retained strictly for historical usage-record USD lookup:
+    'gemini-2.5-flash-lite': { inputUsdPer1M: 0.1, outputUsdPer1M: 0.4 },
     [lite]: { inputUsdPer1M: 0.1, outputUsdPer1M: 0.4 },
     [standard]: { inputUsdPer1M: 0.3, outputUsdPer1M: 2.5 },
-    [advanced]: { inputUsdPer1M: 1.25, outputUsdPer1M: 10.0 },
+    [advanced]: { inputUsdPer1M: 0.3, outputUsdPer1M: 2.5 },
     [vision]: { inputUsdPer1M: 0.3, outputUsdPer1M: 2.5 },
     [transcribe]: { inputUsdPer1M: 0.15, outputUsdPer1M: 0.6 },
     [live]: { inputUsdPer1M: 0.35, outputUsdPer1M: 1.5 },
   };
 
   const features: Record<string, AiTokenBudget> = {
-    ai_chat: { tier: 'lite', creditCost: 1, maxInputTokens: 1200, maxOutputTokens: 600, maxHistoryTurns: 4, summaryTriggerTurns: 6, cacheable: true, semanticCache: true },
-    ai_teacher: { tier: 'standard', creditCost: 2, maxInputTokens: 900, maxOutputTokens: 850, maxHistoryTurns: 4, summaryTriggerTurns: 6, cacheable: true, semanticCache: true },
-    ai_doubt_solver: { tier: 'lite', creditCost: 1, maxInputTokens: 1200, maxOutputTokens: 600, maxHistoryTurns: 6, summaryTriggerTurns: 8, cacheable: true, semanticCache: true },
-    ai_quiz_generate: { tier: 'standard', creditCost: 3, maxInputTokens: 900, maxOutputTokens: 1200, maxHistoryTurns: 2, summaryTriggerTurns: 4, cacheable: true, semanticCache: true },
-    ai_quiz_generator: { tier: 'standard', creditCost: 3, maxInputTokens: 900, maxOutputTokens: 1200, maxHistoryTurns: 2, summaryTriggerTurns: 4, cacheable: true, semanticCache: true },
-    ai_notes_maker: { tier: 'standard', creditCost: 2, maxInputTokens: 2800, maxOutputTokens: 950, maxHistoryTurns: 2, summaryTriggerTurns: 4, cacheable: true, semanticCache: true },
-    ai_revision_assistant: { tier: 'standard', creditCost: 2, maxInputTokens: 1400, maxOutputTokens: 950, maxHistoryTurns: 2, summaryTriggerTurns: 4, cacheable: true, semanticCache: false },
-    ai_test_evaluator: { tier: 'standard', creditCost: 2, maxInputTokens: 2200, maxOutputTokens: 900, maxHistoryTurns: 2, summaryTriggerTurns: 4, cacheable: true, semanticCache: false },
-    copilot_chat: { tier: 'standard', creditCost: 2, maxInputTokens: 2200, maxOutputTokens: 950, maxHistoryTurns: 6, summaryTriggerTurns: 8, cacheable: true, semanticCache: true },
-    copilot_hint: { tier: 'lite', creditCost: 1, maxInputTokens: 900, maxOutputTokens: 320, maxHistoryTurns: 4, summaryTriggerTurns: 6, cacheable: true, semanticCache: true },
-    creator_generate: { tier: 'standard', creditCost: 3, maxInputTokens: 3200, maxOutputTokens: 1200, maxHistoryTurns: 2, summaryTriggerTurns: 4, cacheable: true, semanticCache: false },
-    planner_ai: { tier: 'standard', creditCost: 3, maxInputTokens: 2200, maxOutputTokens: 2000, maxHistoryTurns: 2, summaryTriggerTurns: 4, cacheable: true, semanticCache: false },
-    planner_topics: { tier: 'lite', creditCost: 1, maxInputTokens: 900, maxOutputTokens: 1200, maxHistoryTurns: 2, summaryTriggerTurns: 4, cacheable: true, semanticCache: true },
-    socratic_hint: { tier: 'lite', creditCost: 1, maxInputTokens: 650, maxOutputTokens: 220, maxHistoryTurns: 2, summaryTriggerTurns: 4, cacheable: true, semanticCache: true },
-    ami_chat: { tier: 'standard', creditCost: 2, maxInputTokens: 2600, maxOutputTokens: 1000, maxHistoryTurns: 6, summaryTriggerTurns: 8, cacheable: false, semanticCache: false },
-    ami_research: { tier: 'advanced', creditCost: 4, maxInputTokens: 2400, maxOutputTokens: 1800, maxHistoryTurns: 4, summaryTriggerTurns: 6, cacheable: true, semanticCache: false },
-    ami_vision: { tier: 'vision', creditCost: 3, maxInputTokens: 2400, maxOutputTokens: 1200, maxHistoryTurns: 2, summaryTriggerTurns: 4, cacheable: false, semanticCache: false },
-    ami_simulate: { tier: 'advanced', creditCost: 3, maxInputTokens: 1800, maxOutputTokens: 1200, maxHistoryTurns: 2, summaryTriggerTurns: 4, cacheable: true, semanticCache: false },
-    ami_workflow: { tier: 'standard', creditCost: 2, maxInputTokens: 1600, maxOutputTokens: 1100, maxHistoryTurns: 2, summaryTriggerTurns: 4, cacheable: false, semanticCache: false },
-    ami_brief: { tier: 'lite', creditCost: 1, maxInputTokens: 1200, maxOutputTokens: 700, maxHistoryTurns: 2, summaryTriggerTurns: 4, cacheable: false, semanticCache: false },
-    ami_memory_summary: { tier: 'lite', creditCost: 1, maxInputTokens: 1400, maxOutputTokens: 450, maxHistoryTurns: 2, summaryTriggerTurns: 4, cacheable: false, semanticCache: false },
-    ami_transcribe: { tier: 'transcribe', creditCost: 2, maxInputTokens: 1000, maxOutputTokens: 600, maxHistoryTurns: 2, summaryTriggerTurns: 4, cacheable: false, semanticCache: false },
-    ami_live: { tier: 'live', creditCost: 3, maxInputTokens: 1200, maxOutputTokens: 600, maxHistoryTurns: 6, summaryTriggerTurns: 8, cacheable: false, semanticCache: false },
-    achievers_ai: { tier: 'standard', creditCost: 2, maxInputTokens: 1400, maxOutputTokens: 1200, maxHistoryTurns: 4, summaryTriggerTurns: 6, cacheable: true, semanticCache: false },
-    achievers_mentor: { tier: 'lite', creditCost: 1, maxInputTokens: 1000, maxOutputTokens: 350, maxHistoryTurns: 6, summaryTriggerTurns: 8, cacheable: true, semanticCache: false },
-    achievers_quiz: { tier: 'standard', creditCost: 2, maxInputTokens: 900, maxOutputTokens: 900, maxHistoryTurns: 2, summaryTriggerTurns: 4, cacheable: true, semanticCache: true },
-    achievers_weekly_exam: { tier: 'standard', creditCost: 5, maxInputTokens: 1000, maxOutputTokens: 2800, maxHistoryTurns: 2, summaryTriggerTurns: 4, cacheable: false, semanticCache: false },
-    achievers_code: { tier: 'standard', creditCost: 2, maxInputTokens: 1500, maxOutputTokens: 900, maxHistoryTurns: 2, summaryTriggerTurns: 4, cacheable: true, semanticCache: false },
-    achievers_vision: { tier: 'vision', creditCost: 3, maxInputTokens: 1800, maxOutputTokens: 900, maxHistoryTurns: 2, summaryTriggerTurns: 4, cacheable: false, semanticCache: false },
-    achievers_workout: { tier: 'lite', creditCost: 1, maxInputTokens: 800, maxOutputTokens: 800, maxHistoryTurns: 2, summaryTriggerTurns: 4, cacheable: true, semanticCache: false },
-    achievers_goals: { tier: 'lite', creditCost: 1, maxInputTokens: 600, maxOutputTokens: 450, maxHistoryTurns: 2, summaryTriggerTurns: 4, cacheable: true, semanticCache: false },
-    achievers_flashcards: { tier: 'lite', creditCost: 2, maxInputTokens: 700, maxOutputTokens: 600, maxHistoryTurns: 2, summaryTriggerTurns: 4, cacheable: true, semanticCache: true },
-    question_bank_batch: { tier: 'standard', creditCost: 3, maxInputTokens: 900, maxOutputTokens: 1600, maxHistoryTurns: 1, summaryTriggerTurns: 2, cacheable: false, semanticCache: false },
-    default: { tier: 'standard', creditCost: 1, maxInputTokens: 1500, maxOutputTokens: 800, maxHistoryTurns: 4, summaryTriggerTurns: 6, cacheable: true, semanticCache: false },
+    ai_chat: { tier: 'lite', creditCost: 1, maxInputTokens: 1200, maxOutputTokens: 1600, maxHistoryTurns: 4, summaryTriggerTurns: 6, cacheable: true, semanticCache: true },
+    ai_teacher: { tier: 'standard', creditCost: 2, maxInputTokens: 1000, maxOutputTokens: 2400, maxHistoryTurns: 4, summaryTriggerTurns: 6, cacheable: true, semanticCache: true },
+    ai_doubt_solver: { tier: 'lite', creditCost: 1, maxInputTokens: 1200, maxOutputTokens: 1600, maxHistoryTurns: 6, summaryTriggerTurns: 8, cacheable: true, semanticCache: true },
+    ai_quiz_generate: { tier: 'standard', creditCost: 3, maxInputTokens: 1000, maxOutputTokens: 2800, maxHistoryTurns: 2, summaryTriggerTurns: 4, cacheable: true, semanticCache: true },
+    ai_quiz_generator: { tier: 'standard', creditCost: 3, maxInputTokens: 1000, maxOutputTokens: 2800, maxHistoryTurns: 2, summaryTriggerTurns: 4, cacheable: true, semanticCache: true },
+    ai_notes_maker: { tier: 'standard', creditCost: 2, maxInputTokens: 2800, maxOutputTokens: 2800, maxHistoryTurns: 2, summaryTriggerTurns: 4, cacheable: true, semanticCache: true },
+    ai_revision_assistant: { tier: 'standard', creditCost: 2, maxInputTokens: 1400, maxOutputTokens: 2800, maxHistoryTurns: 2, summaryTriggerTurns: 4, cacheable: true, semanticCache: false },
+    ai_test_evaluator: { tier: 'standard', creditCost: 2, maxInputTokens: 2200, maxOutputTokens: 2200, maxHistoryTurns: 2, summaryTriggerTurns: 4, cacheable: true, semanticCache: false },
+    copilot_chat: { tier: 'standard', creditCost: 2, maxInputTokens: 2200, maxOutputTokens: 2200, maxHistoryTurns: 6, summaryTriggerTurns: 8, cacheable: true, semanticCache: true },
+    copilot_hint: { tier: 'lite', creditCost: 1, maxInputTokens: 900, maxOutputTokens: 900, maxHistoryTurns: 4, summaryTriggerTurns: 6, cacheable: true, semanticCache: true },
+    creator_generate: { tier: 'standard', creditCost: 3, maxInputTokens: 3200, maxOutputTokens: 4096, maxHistoryTurns: 2, summaryTriggerTurns: 4, cacheable: true, semanticCache: false },
+    planner_ai: { tier: 'standard', creditCost: 3, maxInputTokens: 2200, maxOutputTokens: 2800, maxHistoryTurns: 2, summaryTriggerTurns: 4, cacheable: true, semanticCache: false },
+    planner_topics: { tier: 'lite', creditCost: 1, maxInputTokens: 900, maxOutputTokens: 1600, maxHistoryTurns: 2, summaryTriggerTurns: 4, cacheable: true, semanticCache: true },
+    socratic_hint: { tier: 'lite', creditCost: 1, maxInputTokens: 650, maxOutputTokens: 700, maxHistoryTurns: 2, summaryTriggerTurns: 4, cacheable: true, semanticCache: true },
+    ami_chat: { tier: 'standard', creditCost: 2, maxInputTokens: 2600, maxOutputTokens: 2200, maxHistoryTurns: 6, summaryTriggerTurns: 8, cacheable: false, semanticCache: false },
+    ami_research: { tier: 'advanced', creditCost: 4, maxInputTokens: 2400, maxOutputTokens: 3200, maxHistoryTurns: 4, summaryTriggerTurns: 6, cacheable: true, semanticCache: false },
+    ami_vision: { tier: 'vision', creditCost: 3, maxInputTokens: 2400, maxOutputTokens: 2200, maxHistoryTurns: 2, summaryTriggerTurns: 4, cacheable: false, semanticCache: false },
+    ami_simulate: { tier: 'advanced', creditCost: 3, maxInputTokens: 1800, maxOutputTokens: 2200, maxHistoryTurns: 2, summaryTriggerTurns: 4, cacheable: true, semanticCache: false },
+    ami_workflow: { tier: 'standard', creditCost: 2, maxInputTokens: 1600, maxOutputTokens: 2000, maxHistoryTurns: 2, summaryTriggerTurns: 4, cacheable: false, semanticCache: false },
+    ami_brief: { tier: 'lite', creditCost: 1, maxInputTokens: 1200, maxOutputTokens: 1400, maxHistoryTurns: 2, summaryTriggerTurns: 4, cacheable: false, semanticCache: false },
+    ami_memory_summary: { tier: 'lite', creditCost: 1, maxInputTokens: 1400, maxOutputTokens: 900, maxHistoryTurns: 2, summaryTriggerTurns: 4, cacheable: false, semanticCache: false },
+    ami_transcribe: { tier: 'transcribe', creditCost: 2, maxInputTokens: 1000, maxOutputTokens: 1000, maxHistoryTurns: 2, summaryTriggerTurns: 4, cacheable: false, semanticCache: false },
+    ami_live: { tier: 'live', creditCost: 3, maxInputTokens: 1200, maxOutputTokens: 1000, maxHistoryTurns: 6, summaryTriggerTurns: 8, cacheable: false, semanticCache: false },
+    achievers_ai: { tier: 'standard', creditCost: 2, maxInputTokens: 1400, maxOutputTokens: 2200, maxHistoryTurns: 4, summaryTriggerTurns: 6, cacheable: true, semanticCache: false },
+    achievers_mentor: { tier: 'lite', creditCost: 1, maxInputTokens: 1000, maxOutputTokens: 900, maxHistoryTurns: 6, summaryTriggerTurns: 8, cacheable: true, semanticCache: false },
+    achievers_quiz: { tier: 'standard', creditCost: 2, maxInputTokens: 900, maxOutputTokens: 1800, maxHistoryTurns: 2, summaryTriggerTurns: 4, cacheable: true, semanticCache: true },
+    achievers_weekly_exam: { tier: 'standard', creditCost: 5, maxInputTokens: 1000, maxOutputTokens: 3200, maxHistoryTurns: 2, summaryTriggerTurns: 4, cacheable: false, semanticCache: false },
+    achievers_code: { tier: 'standard', creditCost: 2, maxInputTokens: 1500, maxOutputTokens: 1800, maxHistoryTurns: 2, summaryTriggerTurns: 4, cacheable: true, semanticCache: false },
+    achievers_vision: { tier: 'vision', creditCost: 3, maxInputTokens: 1800, maxOutputTokens: 1800, maxHistoryTurns: 2, summaryTriggerTurns: 4, cacheable: false, semanticCache: false },
+    achievers_workout: { tier: 'lite', creditCost: 1, maxInputTokens: 800, maxOutputTokens: 1400, maxHistoryTurns: 2, summaryTriggerTurns: 4, cacheable: true, semanticCache: false },
+    achievers_goals: { tier: 'lite', creditCost: 1, maxInputTokens: 600, maxOutputTokens: 1000, maxHistoryTurns: 2, summaryTriggerTurns: 4, cacheable: true, semanticCache: false },
+    achievers_flashcards: { tier: 'lite', creditCost: 2, maxInputTokens: 700, maxOutputTokens: 1400, maxHistoryTurns: 2, summaryTriggerTurns: 4, cacheable: true, semanticCache: true },
+    question_bank_batch: { tier: 'standard', creditCost: 3, maxInputTokens: 900, maxOutputTokens: 2800, maxHistoryTurns: 1, summaryTriggerTurns: 2, cacheable: false, semanticCache: false },
+    default: { tier: 'standard', creditCost: 1, maxInputTokens: 1500, maxOutputTokens: 1800, maxHistoryTurns: 4, summaryTriggerTurns: 6, cacheable: true, semanticCache: false },
   };
 
   const freeDailyReq = Number(process.env.AI_FREE_DAILY_REQUESTS || 40);
@@ -147,10 +176,10 @@ export function buildDefaultAiCostConfig(): AiCostConfigState {
       live,
     },
     fallbackCascades: {
-      lite: [lite, standard, 'gemini-flash-latest'],
-      standard: [standard, lite, 'gemini-flash-latest'],
-      advanced: [advanced, standard, lite],
-      vision: [vision, standard, lite],
+      lite: [lite, standard],
+      standard: [standard, lite],
+      advanced: [advanced, lite],
+      vision: [vision, lite],
       transcribe: [transcribe, standard, lite],
     },
     pricingPer1MTokens,
@@ -283,14 +312,47 @@ export function getAiCostConfig(): AiCostConfigState {
   const defaults = buildDefaultAiCostConfig();
   if (!stored) return defaults;
 
+  const sanitizeCascade = (list: unknown, tier: AiModelTier, fallback: string[]) => {
+    const arr = Array.isArray(list) ? list : fallback;
+    const cleaned = arr
+      .map((m) => normalizeActiveModel(String(m || ''), tier))
+      .filter(Boolean);
+    return Array.from(new Set(cleaned.length > 0 ? cleaned : fallback));
+  };
+
+  const normalizedModels = {
+    lite: normalizeActiveModel(stored.models?.lite ?? defaults.models.lite, 'lite'),
+    standard: normalizeActiveModel(stored.models?.standard ?? defaults.models.standard, 'standard'),
+    advanced: normalizeActiveModel(stored.models?.advanced ?? defaults.models.advanced, 'advanced'),
+    vision: normalizeActiveModel(stored.models?.vision ?? defaults.models.vision, 'vision'),
+    transcribe: normalizeActiveModel(stored.models?.transcribe ?? defaults.models.transcribe, 'transcribe'),
+    live: normalizeActiveModel(stored.models?.live ?? defaults.models.live, 'live'),
+  };
+
+  const normalizedFeatures: Record<string, AiTokenBudget> = { ...defaults.features };
+  for (const [key, val] of Object.entries(stored.features || stored.featureBudgets || {})) {
+    const def = defaults.features[key] || defaults.features.default;
+    normalizedFeatures[key] = {
+      ...def,
+      ...(val || {}),
+      maxOutputTokens: Math.max(Number(val?.maxOutputTokens) || 0, def.maxOutputTokens),
+    };
+  }
+
   const merged: AiCostConfigState = {
     ...defaults,
     ...stored,
-    models: { ...defaults.models, ...(stored.models || {}) },
-    fallbackCascades: { ...defaults.fallbackCascades, ...(stored.fallbackCascades || {}) },
+    models: normalizedModels,
+    fallbackCascades: {
+      lite: sanitizeCascade(stored.fallbackCascades?.lite, 'lite', [normalizedModels.lite, normalizedModels.standard]),
+      standard: sanitizeCascade(stored.fallbackCascades?.standard, 'standard', [normalizedModels.standard, normalizedModels.lite]),
+      advanced: sanitizeCascade(stored.fallbackCascades?.advanced, 'advanced', [normalizedModels.advanced, normalizedModels.lite]),
+      vision: sanitizeCascade(stored.fallbackCascades?.vision, 'vision', [normalizedModels.vision, normalizedModels.lite]),
+      transcribe: sanitizeCascade(stored.fallbackCascades?.transcribe, 'transcribe', [normalizedModels.transcribe, normalizedModels.standard, normalizedModels.lite]),
+    },
     pricingPer1MTokens: { ...defaults.pricingPer1MTokens, ...(stored.pricingPer1MTokens || {}) },
-    features: { ...defaults.features, ...(stored.features || stored.featureBudgets || {}) },
-    featureBudgets: { ...defaults.featureBudgets, ...(stored.featureBudgets || stored.features || {}) },
+    features: normalizedFeatures,
+    featureBudgets: normalizedFeatures,
     limits: {
       dailySpendLimitUsd: stored.limits?.dailySpendLimitUsd ?? defaults.limits.dailySpendLimitUsd,
       monthlySpendLimitUsd: stored.limits?.monthlySpendLimitUsd ?? defaults.limits.monthlySpendLimitUsd,
@@ -490,14 +552,22 @@ export function updateAiCostConfig(partial: Partial<AiCostConfigState>): AiCostC
     );
   }
 
-  // Keep fallback cascades using latest configured primary models cleanly if models changed
+  // Keep fallback cascades using latest configured active primary models cleanly
+  next.models = {
+    lite: normalizeActiveModel(next.models.lite, 'lite'),
+    standard: normalizeActiveModel(next.models.standard, 'standard'),
+    advanced: normalizeActiveModel(next.models.advanced, 'advanced'),
+    vision: normalizeActiveModel(next.models.vision, 'vision'),
+    transcribe: normalizeActiveModel(next.models.transcribe, 'transcribe'),
+    live: normalizeActiveModel(next.models.live, 'live'),
+  };
   if (partial.models) {
     next.fallbackCascades = {
-      lite: [next.models.lite, next.models.standard, 'gemini-flash-latest'],
-      standard: [next.models.standard, next.models.lite, 'gemini-flash-latest'],
-      advanced: [next.models.advanced, next.models.standard, next.models.lite],
-      vision: [next.models.vision, next.models.standard, next.models.lite],
-      transcribe: [next.models.transcribe, next.models.standard, next.models.lite],
+      lite: Array.from(new Set([next.models.lite, next.models.standard])),
+      standard: Array.from(new Set([next.models.standard, next.models.lite])),
+      advanced: Array.from(new Set([next.models.advanced, next.models.lite])),
+      vision: Array.from(new Set([next.models.vision, next.models.lite])),
+      transcribe: Array.from(new Set([next.models.transcribe, next.models.standard, next.models.lite])),
     };
   }
 

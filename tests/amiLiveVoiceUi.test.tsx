@@ -154,7 +154,7 @@ describe('AmiLiveVoicePanel voice lifecycle & AudioContext fallback', () => {
 
     await act(async () => {
       latestWs.onmessage({
-        data: JSON.stringify({ type: 'ready', model: 'gemini-3.8-live', voiceName: 'Zephyr' }),
+        data: JSON.stringify({ type: 'ready', model: 'gemini-4-live', voiceName: 'Zephyr' }),
       });
     });
 

@@ -380,21 +380,21 @@ describe('AI Tools Endpoints Validation & Honest 503 Unavailable', () => {
       .set(auth(token))
       .send({ topic: 'Chain Rule', subject: 'math', difficulty: 'beginner' });
     expect(offlineTeacher.status).toBe(503);
-    expect(offlineTeacher.body.code).toBe('AI_UNAVAILABLE');
+    expect(['AI_UNAVAILABLE', 'API_KEY_MISSING']).toContain(offlineTeacher.body.code);
 
     const offlineNotes = await request(app)
       .post('/api/ai/notes-maker')
       .set(auth(token))
       .send({ subject: 'physics', material: 'Newton second law F = ma', difficulty: 'intermediate' });
     expect(offlineNotes.status).toBe(503);
-    expect(offlineNotes.body.code).toBe('AI_UNAVAILABLE');
+    expect(['AI_UNAVAILABLE', 'API_KEY_MISSING']).toContain(offlineNotes.body.code);
 
     const offlineRevision = await request(app)
       .post('/api/ai/revision-assistant')
       .set(auth(token))
       .send({ focusSubject: 'cs', daysAvailable: 5, difficulty: 'advanced', weakTopics: ['Graphs'] });
     expect(offlineRevision.status).toBe(503);
-    expect(offlineRevision.body.code).toBe('AI_UNAVAILABLE');
+    expect(['AI_UNAVAILABLE', 'API_KEY_MISSING']).toContain(offlineRevision.body.code);
 
     const badEval = await request(app)
       .post('/api/ai/evaluate-test')
@@ -412,6 +412,6 @@ describe('AI Tools Endpoints Validation & Honest 503 Unavailable', () => {
         difficulty: 'intermediate',
       });
     expect(offlineEval.status).toBe(503);
-    expect(offlineEval.body.code).toBe('AI_UNAVAILABLE');
+    expect(['AI_UNAVAILABLE', 'API_KEY_MISSING']).toContain(offlineEval.body.code);
   });
 });

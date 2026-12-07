@@ -9,6 +9,12 @@ vi.mock('@google/genai', () => ({
   GoogleGenAI: class {
     models = { generateContent: mocks.generate };
   },
+  ThinkingLevel: {
+    LOW: 'LOW',
+    MEDIUM: 'MEDIUM',
+    HIGH: 'HIGH',
+    MINIMAL: 'MINIMAL',
+  },
 }));
 
 vi.mock('../server/services/ragEngine', () => ({
@@ -148,7 +154,7 @@ describe('Omni Copilot missing-key, timeout, hint-first, image & stream recovery
       },
     });
 
-    expect(res.modelUsed).toBe('gemini-2.5-flash');
+    expect(res.modelUsed).toBe('gemini-4-hydrogen');
     const sentContents = mocks.generate.mock.calls[0][0].contents;
     expect(Array.isArray(sentContents)).toBe(true);
     expect(sentContents[0].inlineData.mimeType).toBe('image/png');

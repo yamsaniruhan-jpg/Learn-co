@@ -29,7 +29,7 @@ import type {
 } from '../../src/types/ami';
 
 export const AMI_MODELS = {
-  live: 'gemini-3.8-live',
+  live: 'gemini-4-live',
   fast: 'gemini-3.1-flash-lite',
   reasoning: 'gemini-4-hydrogen',
   transcribe: 'gemini-3.5-transcribe',

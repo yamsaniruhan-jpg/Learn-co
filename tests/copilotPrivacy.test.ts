@@ -4,7 +4,17 @@ const mocks = vi.hoisted(() => ({
   generate: vi.fn(),
   retrieve: vi.fn(),
 }));
-vi.mock('@google/genai', () => ({ GoogleGenAI: class { models = { generateContent: mocks.generate }; } }));
+vi.mock('@google/genai', () => ({
+  GoogleGenAI: class {
+    models = { generateContent: mocks.generate };
+  },
+  ThinkingLevel: {
+    LOW: 'LOW',
+    MEDIUM: 'MEDIUM',
+    HIGH: 'HIGH',
+    MINIMAL: 'MINIMAL',
+  },
+}));
 vi.mock('../server/services/ragEngine', () => ({RagEngine:{
   retrieveContext: mocks.retrieve,
   formatChunksForPrompt: (chunks: Array<{text:string}>) => chunks.map(c => c.text).join('\n'),

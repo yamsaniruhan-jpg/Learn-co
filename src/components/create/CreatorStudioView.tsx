@@ -76,6 +76,7 @@ export const CreatorStudioView: React.FC<CreatorStudioViewProps> = ({
   const [isGenerationLimitReached, setIsGenerationLimitReached] = useState<boolean>(false);
   const [quota, setQuota] = useState<{ sources: any, artifacts: any, urls: any } | null>(null);
   const [creationAuthError, setCreationAuthError] = useState<string | null>(null);
+  const [generationError, setGenerationError] = useState<string | null>(null);
   const [pendingRetryRequest, setPendingRetryRequest] = useState<{
     params: GenerateResourceRequest;
     file?: File | null;
@@ -288,6 +289,7 @@ export const CreatorStudioView: React.FC<CreatorStudioViewProps> = ({
   // Handle generation pipeline
   const handleGenerate = async (params: GenerateResourceRequest) => {
     setCreationAuthError(null);
+    setGenerationError(null);
     setPendingRetryRequest(null);
 
     if (!AuthClient.hasSession()) {
@@ -314,9 +316,7 @@ export const CreatorStudioView: React.FC<CreatorStudioViewProps> = ({
         },
       ]);
       setActiveTab('synthesizer');
-      showToast(newResource.tags?.includes('template-generated')
-        ? 'AI is unavailable. A template-based draft was created; please review it carefully.'
-        : `Successfully synthesized "${newResource.title}"!`);
+      showToast(`Successfully synthesized "${newResource.title}"!`);
 
       CreatorClient.getSources().then(setSources).catch(() => {});
     } catch (err: any) {
@@ -328,8 +328,10 @@ export const CreatorStudioView: React.FC<CreatorStudioViewProps> = ({
         );
       } else if (msg.includes('429') || msg.includes('limit reached')) {
         setIsGenerationLimitReached(true);
+        setGenerationError(msg);
         showToast('Daily generation limit reached. Please try again tomorrow.', 'error');
       } else {
+        setGenerationError(msg);
         showToast(msg, 'error');
       }
     } finally {
@@ -616,6 +618,25 @@ export const CreatorStudioView: React.FC<CreatorStudioViewProps> = ({
         </div>
       </div>
 
+      {generationError && (
+        <div
+          role="alert"
+          className="p-4 rounded-2xl bg-[#FFE0E2] dark:bg-[#361116] border border-[#E86D72] dark:border-[#8F2833] flex flex-wrap items-center justify-between gap-3 text-xs text-rose-800 dark:text-rose-200 font-semibold"
+        >
+          <div className="flex items-center gap-2 min-w-0 flex-1">
+            <AlertCircle className="w-4 h-4 shrink-0" />
+            <span>{generationError}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setGenerationError(null)}
+            className="min-h-[36px] px-3 py-1 rounded-xl border border-current/25 text-xs font-bold cursor-pointer shrink-0"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
       {creationAuthError && (
         <div
           role="alert"
@@ -673,6 +694,7 @@ export const CreatorStudioView: React.FC<CreatorStudioViewProps> = ({
                   </div>
 
                   <ResourceViewer
+                    key={activeResource.id}
                     resource={activeResource}
                     versions={activeVersions}
                     onEdit={(res) => setEditingResource(res)}

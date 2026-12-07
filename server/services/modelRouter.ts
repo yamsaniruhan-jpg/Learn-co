@@ -1,6 +1,6 @@
 import { CopilotMode, LearnerLevel } from '../../src/types/copilot';
 import type { AiModelTier } from '../../src/types/aiCost';
-import { getAiCostConfig, getFeatureTokenBudget } from './aiCostConfig';
+import { getAiCostConfig, getFeatureTokenBudget, normalizeActiveModel } from './aiCostConfig';
 
 export interface ModelRouteDecision {
   modelName: string;
@@ -55,7 +55,6 @@ export class ModelRouter {
         ...(cfg.fallbackCascades.standard || []),
         cfg.models.standard,
         cfg.models.lite,
-        'gemini-flash-latest',
       ])
     ).filter(Boolean);
   }
@@ -72,7 +71,7 @@ export class ModelRouter {
     const budget = getFeatureTokenBudget(feature);
 
     if (requestedModel && requestedModel.trim() && !requestedModel.startsWith('auto')) {
-      const explicit = requestedModel.trim();
+      const explicit = normalizeActiveModel(requestedModel, tier);
       return {
         modelName: explicit,
         tier,
@@ -162,13 +161,13 @@ export class ModelRouter {
     const cfg = getAiCostConfig();
 
     if (requestedModel && requestedModel.trim() && !requestedModel.startsWith('auto')) {
-      const model = requestedModel.trim();
+      const model = normalizeActiveModel(requestedModel, 'standard');
       return {
         modelName: model,
         tier: model === cfg.models.lite ? 'lite' : model === cfg.models.advanced ? 'advanced' : 'standard',
         reason: 'User explicitly selected model',
         temperature: 0.3,
-        maxOutputTokens: 1200,
+        maxOutputTokens: 2200,
         fallbackModels: [model, ...this.FALLBACK_CASCADE.filter((m) => m !== model)],
         isEcoSaver: model === cfg.models.lite,
       };

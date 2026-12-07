@@ -790,7 +790,14 @@ export default function App() {
                 />
               )}
 
-              {activeTab === 'ai-tools' && <AIToolsView />}
+              {activeTab === 'ai-tools' && (
+                <AIToolsView
+                  onOpenAuthModal={() => {
+                    setAuthModalMode('signin');
+                    setIsAuthModalOpen(true);
+                  }}
+                />
+              )}
 
               {activeTab === 'learn' && (
                 <LearnView

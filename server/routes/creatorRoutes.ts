@@ -1,4 +1,6 @@
+import crypto from 'node:crypto';
 import { Router, Response } from 'express';
+import { ThinkingLevel } from '@google/genai';
 import { Database } from '../db';
 import { flushCurrentState } from '../services/flushCurrentState';
 import { requireAuth, AuthenticatedRequest } from '../middleware/authMiddleware';
@@ -320,6 +322,8 @@ async function generateJsonWithAiGateway(params: {
   subjectId: string;
   difficulty: string;
   resourceType: string;
+  title?: string;
+  sourceFingerprint: string;
 }): Promise<{ parsed: any; cacheHit: boolean; creditsCharged: number; creditsRemaining: number }> {
   const result = await AiGateway.generateText({
     userId: params.userId,
@@ -328,11 +332,17 @@ async function generateJsonWithAiGateway(params: {
     systemInstruction:
       'STEM pedagogical synthesizer. Output STRICT valid JSON only (no markdown fences). Use LaTeX $ inline and $$ display math.',
     responseMimeType: 'application/json',
-    maxOutputTokens: 1200,
+    thinkingLevel: ThinkingLevel?.LOW ?? 'LOW',
+    maxOutputTokens: 4096,
+    allowSemanticCache: false,
+    cachePrompt: `${params.resourceType}:${params.subjectId}:${params.difficulty}:${params.sourceFingerprint}`,
     cacheScope: {
       subject: params.subjectId,
+      topic: `${params.title || 'untitled'}:${params.sourceFingerprint}`,
       difficulty: params.difficulty,
       mode: params.resourceType,
+      outputFormat: 'json',
+      isPrivate: true,
     },
   });
 
@@ -342,11 +352,21 @@ async function generateJsonWithAiGateway(params: {
   } else if (text.startsWith('```')) {
     text = text.replace(/^```\s*/, '').replace(/\s*```$/, '').trim();
   }
+  if (!text.startsWith('{') && !text.startsWith('[')) {
+    const objMatch = text.match(/\{[\s\S]*\}/);
+    if (objMatch) text = objMatch[0];
+  }
   if (!text) {
-    throw new Error('AI returned empty synthesis payload.');
+    throw new AiUnavailableError('AI returned empty synthesis payload.', 'AI_PARSE_ERROR', 503);
+  }
+  let parsed: any;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    throw new AiUnavailableError('AI synthesis returned malformed JSON. Please retry.', 'AI_PARSE_ERROR', 503);
   }
   return {
-    parsed: JSON.parse(text),
+    parsed,
     cacheHit: result.cacheHit,
     creditsCharged: result.creditsCharged,
     creditsRemaining: result.creditsRemaining,
@@ -443,9 +463,23 @@ router.post('/generate', requireAuth, async (req: AuthenticatedRequest, res: Res
     }
 
     let generatedContent: CreatorResourceContent = {};
-    let usedTemplateFallback = false;
     let resourceTitle = title || `Synthesized ${resourceType.replace(/_/g, ' ').toUpperCase()}`;
     let creditsMeta: { creditsCharged?: number; creditsRemaining?: number; cacheHit?: boolean } = {};
+
+    const sourceFingerprint = crypto
+      .createHash('sha256')
+      .update(
+        JSON.stringify({
+          subjectId,
+          difficulty,
+          resourceType,
+          title: title || '',
+          rawContent,
+          options,
+        })
+      )
+      .digest('hex')
+      .slice(0, 24);
 
     try {
       const synthesisPrompt = buildSynthesisPrompt(rawContent, resourceType, title, subjectId, difficulty, options);
@@ -455,24 +489,27 @@ router.post('/generate', requireAuth, async (req: AuthenticatedRequest, res: Res
         subjectId,
         difficulty,
         resourceType,
+        title,
+        sourceFingerprint,
       });
       generatedContent = sanitizeAndValidateOutput(resourceType, aiRes.parsed);
-      if (aiRes.parsed?.title) resourceTitle = aiRes.parsed.title;
+      assertNonEmptyGeneratedContent(resourceType, generatedContent);
+      if (aiRes.parsed?.title) resourceTitle = String(aiRes.parsed.title).trim() || resourceTitle;
       creditsMeta = {
         cacheHit: aiRes.cacheHit,
         creditsCharged: aiRes.creditsCharged,
         creditsRemaining: aiRes.creditsRemaining,
       };
     } catch (aiErr: any) {
-      if (aiErr instanceof AiLimitError || aiErr instanceof AiCreditError) {
+      if (aiErr instanceof AiLimitError || aiErr instanceof AiCreditError || aiErr instanceof AiUnavailableError) {
         res.status(aiErr.statusCode).json({ error: aiErr.message, code: aiErr.code });
         return;
       }
-      if (!(aiErr instanceof AiUnavailableError)) {
-        console.warn('Gemini API experiencing high demand, seamlessly generating high-fidelity structured pedagogical artifact.', aiErr?.message || aiErr);
-      }
-      usedTemplateFallback = true;
-      generatedContent = generateStructuredFallback(resourceType, rawContent, title, subjectId);
+      res.status(503).json({
+        error: aiErr?.message || 'AI synthesis is temporarily unavailable. Please try again.',
+        code: aiErr?.code || 'AI_UNAVAILABLE',
+      });
+      return;
     }
 
     // Save newly synthesized resource to Database
@@ -482,7 +519,7 @@ router.post('/generate', requireAuth, async (req: AuthenticatedRequest, res: Res
       resourceType,
       subjectId,
       difficulty,
-      tags: [subjectId, resourceType, usedTemplateFallback ? 'template-generated' : 'ai-generated'],
+      tags: [subjectId, resourceType, 'ai-generated'],
       content: generatedContent,
       isPublic: true,
     });
@@ -716,7 +753,16 @@ function sanitizeAndValidateOutput(type: CreatorResourceType, parsed: any): Crea
       keyDerivations: Array.isArray(parsed.keyDerivations) ? parsed.keyDerivations : [],
     };
   } else if (type === 'slides') {
-    content.slides = Array.isArray(parsed.slides) ? parsed.slides : [];
+    content.slides = Array.isArray(parsed.slides)
+      ? parsed.slides.map((s: any, i: number) => ({
+          slideNumber: Number(s?.slideNumber) || i + 1,
+          title: String(s?.title || `Slide ${i + 1}`),
+          subtitle: s?.subtitle ? String(s.subtitle) : undefined,
+          bullets: Array.isArray(s?.bullets) ? s.bullets.map(String).filter(Boolean) : [],
+          speakerNotes: s?.speakerNotes ? String(s.speakerNotes) : undefined,
+          calloutFormula: s?.calloutFormula ? String(s.calloutFormula) : undefined,
+        }))
+      : [];
   } else if (type === 'worksheet') {
     content.worksheet = parsed.worksheet || {
       title: parsed.title || 'Practice Worksheet',
@@ -734,6 +780,22 @@ function sanitizeAndValidateOutput(type: CreatorResourceType, parsed: any): Crea
   }
 
   return content;
+}
+
+function assertNonEmptyGeneratedContent(type: CreatorResourceType, content: CreatorResourceContent): void {
+  const emptyError = new AiUnavailableError(
+    `AI returned an empty ${type.replace(/_/g, ' ')} structure. Please retry.`,
+    'AI_PARSE_ERROR',
+    503
+  );
+  if (type === 'slides' && (!content.slides || content.slides.length === 0)) throw emptyError;
+  if (type === 'flashcards' && (!content.flashcards || content.flashcards.length === 0)) throw emptyError;
+  if (type === 'quiz' && (!content.quiz || content.quiz.length === 0)) throw emptyError;
+  if (type === 'key_concepts' && (!content.keyConcepts || content.keyConcepts.length === 0)) throw emptyError;
+  if (type === 'mindmap' && (!content.mindmap || !content.mindmap.nodes?.length)) throw emptyError;
+  if (type === 'worksheet' && (!content.worksheet || !content.worksheet.problems?.length)) throw emptyError;
+  if (type === 'summary' && (!content.summary || !content.summary.executiveSummary)) throw emptyError;
+  if (type === 'notes' && (!content.notes || (!content.notes.overview && !content.notes.sections?.length))) throw emptyError;
 }
 
 // Text Analyzer for Context-Aware Fallback Synthesis

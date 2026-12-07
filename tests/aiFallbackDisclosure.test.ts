@@ -11,17 +11,21 @@ beforeAll(async () => {
 }, 60000);
 
 describe('AI fallback disclosure', () => {
-  it('marks template creator drafts and preserves the marker when reloaded', async () => {
+  it('returns explicit 503 AI error instead of fabricating template Hessian slides when GEMINI_API_KEY is missing', async () => {
     const response = await request(app).post('/api/creator/generate').set('Authorization', `Bearer ${token}`).send({
-      sourceType: 'text', sourceText: 'A calculus derivative describes the instantaneous rate of change.',
-      resourceType: 'flashcards', title: 'Calculus', subjectId: 'math', difficulty: 'medium',
+      sourceType: 'text',
+      sourceText: 'Cellular respiration converts glucose into ATP through glycolysis and oxidative phosphorylation.',
+      resourceType: 'slides',
+      title: 'Cellular Respiration',
+      subjectId: 'biology',
+      difficulty: 'medium',
     });
-    expect(response.status).toBe(201);
-    expect(response.body.resource.tags).toContain('template-generated');
-    expect(response.body.resource.tags).not.toContain('ai-generated');
-    const detail = await request(app).get(`/api/creator/resources/${response.body.resource.id}`).set('Authorization', `Bearer ${token}`);
-    expect(detail.status).toBe(200);
-    expect(detail.body.resource.tags).toContain('template-generated');
+    expect(response.status).toBe(503);
+    expect(response.body.code).toBe('API_KEY_MISSING');
+    expect(response.body.resource).toBeUndefined();
+    const list = await request(app).get('/api/creator/resources').set('Authorization', `Bearer ${token}`);
+    expect(list.status).toBe(200);
+    expect(list.body.resources).toEqual([]);
   });
   it('does not fabricate a Copilot answer, code, citations, or artifact when the model is unavailable', async () => {
     const before = await request(app).get('/api/copilot/quota').set('Authorization', `Bearer ${token}`);

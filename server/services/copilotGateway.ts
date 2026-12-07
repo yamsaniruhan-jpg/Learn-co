@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { GoogleGenAI } from '@google/genai';
+import { GoogleGenAI, ThinkingLevel } from '@google/genai';
 import { RagEngine } from './ragEngine';
 import { ModelRouter } from './modelRouter';
 import { CopilotCacheEngine } from './copilotCacheEngine';
@@ -411,9 +411,16 @@ Explanation: "${context.activeQuestion.explanation || ''}"\n\n`;
             const isGemini4 = model.startsWith('gemini-4');
             const config: any = {
               systemInstruction,
-              maxOutputTokens: routeDecision.maxOutputTokens,
+              maxOutputTokens: Math.max(routeDecision.maxOutputTokens || 2200, 1800),
             };
-            if (!isGemini4) {
+            if (isGemini4) {
+              config.thinkingConfig = {
+                thinkingLevel:
+                  routeDecision.tier === 'advanced'
+                    ? (ThinkingLevel?.MEDIUM ?? 'MEDIUM')
+                    : (ThinkingLevel?.LOW ?? 'LOW'),
+              };
+            } else {
               config.temperature = routeDecision.temperature;
             }
 

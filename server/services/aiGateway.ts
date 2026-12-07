@@ -1,4 +1,4 @@
-import { GoogleGenAI } from '@google/genai';
+import { GoogleGenAI, ThinkingLevel } from '@google/genai';
 import type { AiCachedResponseContextMeta, AiFeatureKey, AiModelTier } from '../../src/types/aiCost';
 import { getAiCostConfig, getFeatureTokenBudget } from './aiCostConfig';
 import { AiCostControlService, type CreditReservation } from './aiCostControlService';
@@ -102,10 +102,84 @@ export function getServerGeminiClient(): GoogleGenAI | null {
     return null;
   }
   if (!cachedClient || cachedApiKey !== apiKey) {
-    cachedClient = new GoogleGenAI({ apiKey });
+    cachedClient = new GoogleGenAI({
+      apiKey,
+      httpOptions: {
+        headers: {
+          'User-Agent': 'aistudio-build',
+        },
+      },
+    });
     cachedApiKey = apiKey;
   }
   return cachedClient;
+}
+
+function classifyGeminiError(err: any): {
+  code: string;
+  userMessage: string;
+  isAuthOrPermission: boolean;
+} {
+  const rawMessage = String(err?.message || err || '');
+  const upper = rawMessage.toUpperCase();
+  const status = Number(err?.status || err?.statusCode || 0);
+
+  if (status === 403 || upper.includes('PERMISSION_DENIED') || upper.includes('API_KEY_SERVICE_BLOCKED') || upper.includes('ARE BLOCKED')) {
+    return {
+      code: 'GEMINI_PERMISSION_DENIED',
+      userMessage:
+        'Gemini API access was denied (403 PERMISSION_DENIED). Please check your API key and permissions in the Settings > Secrets panel.',
+      isAuthOrPermission: true,
+    };
+  }
+  if (status === 400 && (upper.includes('API_KEY_INVALID') || upper.includes('API KEY NOT VALID'))) {
+    return {
+      code: 'API_KEY_INVALID',
+      userMessage:
+        'The configured Gemini API key is invalid. Please select or update a valid key in the Settings > Secrets panel.',
+      isAuthOrPermission: true,
+    };
+  }
+  if (status === 429 || upper.includes('RESOURCE_EXHAUSTED')) {
+    return {
+      code: 'GEMINI_QUOTA_EXHAUSTED',
+      userMessage:
+        'Gemini API quota or rate limit exceeded (429 RESOURCE_EXHAUSTED). Please retry shortly or check your tier in Settings > Secrets.',
+      isAuthOrPermission: false,
+    };
+  }
+  if (status === 404 || upper.includes('NOT_FOUND')) {
+    return {
+      code: 'GEMINI_MODEL_NOT_FOUND',
+      userMessage: rawMessage || 'Requested Gemini model was not found.',
+      isAuthOrPermission: false,
+    };
+  }
+  if (
+    status === 503 ||
+    upper.includes('"STATUS":"UNAVAILABLE"') ||
+    upper.includes('HIGH DEMAND') ||
+    upper.includes('UNAVAILABLE')
+  ) {
+    return {
+      code: 'AI_UNAVAILABLE',
+      userMessage:
+        'The AI model is temporarily experiencing high demand (503). Please wait a few seconds and try again.',
+      isAuthOrPermission: false,
+    };
+  }
+  if (upper.includes('TIMED OUT') || upper.includes('TIMEOUT')) {
+    return {
+      code: 'AI_TIMEOUT',
+      userMessage: 'The AI request timed out. Please try again.',
+      isAuthOrPermission: false,
+    };
+  }
+  return {
+    code: err?.code || 'AI_UPSTREAM_FAILED',
+    userMessage: rawMessage || 'AI model service is temporarily unavailable.',
+    isAuthOrPermission: false,
+  };
 }
 
 function withTimeout<T>(promise: Promise<T>, timeoutMs: number, message: string): Promise<T> {
@@ -326,11 +400,14 @@ export class AiGateway {
       );
 
       const timeoutMs = params.timeoutMs || AiGateway.DEFAULT_TIMEOUT_MS;
+      let primaryErr: any = null;
       let lastErr: any = null;
 
       for (const model of candidateModels) {
         try {
           const isGemini4 = model.startsWith('gemini-4');
+          const isGemini3 = model.startsWith('gemini-3');
+          const isTranscribe = model.includes('transcribe');
           const configPayload: Record<string, any> = {
             maxOutputTokens,
           };
@@ -341,8 +418,26 @@ export class AiGateway {
           if (params.responseMimeType) configPayload.responseMimeType = params.responseMimeType;
           if (params.responseSchema) configPayload.responseSchema = params.responseSchema;
           if (params.tools) configPayload.tools = params.tools;
-          if (params.thinkingLevel) {
-            configPayload.thinkingConfig = { thinkingLevel: params.thinkingLevel };
+
+          if (!isTranscribe && (isGemini4 || isGemini3)) {
+            let level = params.thinkingLevel;
+            if (!level && isGemini4) {
+              if (params.responseMimeType === 'application/json' || inferredTier === 'lite') {
+                level = ThinkingLevel?.LOW ?? 'LOW';
+              } else if (inferredTier === 'advanced') {
+                level = ThinkingLevel?.HIGH ?? 'HIGH';
+              } else {
+                level = ThinkingLevel?.MEDIUM ?? 'MEDIUM';
+              }
+            }
+            if (level) {
+              // MINIMAL is unsupported on Gemini 4 models; clamp to LOW
+              const safeLevel =
+                isGemini4 && level === (ThinkingLevel?.MINIMAL ?? 'MINIMAL')
+                  ? (ThinkingLevel?.LOW ?? 'LOW')
+                  : level;
+              configPayload.thinkingConfig = { thinkingLevel: safeLevel };
+            }
           }
 
           const response = await withTimeout(
@@ -419,13 +514,19 @@ export class AiGateway {
             rawResponse: response,
           };
         } catch (err: any) {
+          if (!primaryErr) primaryErr = err;
           lastErr = err;
-          console.warn(`[AiGateway] ${params.feature} fallback from ${model}:`, err?.message || err);
+          const classified = classifyGeminiError(err);
+          console.warn(`[AiGateway] ${params.feature} model ${model} failed (${classified.code}):`, err?.message || err);
+          if (classified.isAuthOrPermission) {
+            break;
+          }
         }
       }
 
-      throw lastErr || new Error('All AI fallback models failed to generate a response.');
+      throw primaryErr || lastErr || new Error('All AI fallback models failed to generate a response.');
     } catch (err: any) {
+      const classified = classifyGeminiError(err);
       await AiCostControlService.recordUsageOutcome({
         reservation,
         userId: params.userId,
@@ -438,15 +539,15 @@ export class AiGateway {
         cacheLayer: 'none',
         latencyMs: Date.now() - startedAt,
         success: false,
-        errorCode: err?.code || 'AI_UPSTREAM_FAILED',
+        errorCode: classified.code,
       }).catch(() => {});
 
       if (err instanceof AiUnavailableError) {
         throw err;
       }
       throw new AiUnavailableError(
-        err?.message || 'AI model service is temporarily unavailable.',
-        err?.code || 'AI_UPSTREAM_FAILED',
+        classified.userMessage,
+        classified.code,
         503
       );
     }

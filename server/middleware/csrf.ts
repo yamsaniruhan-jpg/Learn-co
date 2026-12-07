@@ -111,12 +111,14 @@ export function createCsrfProtection(allowedOrigins: Set<string>) {
     if (originHeader) {
       const host = req.get('host');
       const sameOrigin = host ? `${req.protocol}://${host}` : '';
+      const sameHttpsOrigin = host ? `https://${host}` : '';
       const forwardedHost = String(req.headers['x-forwarded-host'] || '').split(',')[0].trim();
       const forwardedProto = String(req.headers['x-forwarded-proto'] || req.protocol).split(',')[0].trim();
       const forwardedOrigin = forwardedHost ? `${forwardedProto}://${forwardedHost}` : '';
 
       const isAllowed =
         originHeader === sameOrigin ||
+        (sameHttpsOrigin && originHeader === sameHttpsOrigin) ||
         (forwardedOrigin && originHeader === forwardedOrigin) ||
         allowedOrigins.has(originHeader);
 

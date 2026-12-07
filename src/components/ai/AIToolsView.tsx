@@ -48,7 +48,11 @@ const DIFFICULTY_OPTIONS: Array<{ id: ExplanationDifficulty; label: string; desc
   { id: 'advanced', label: 'Advanced', desc: 'Rigorous proofs' },
 ];
 
-export const AIToolsView: React.FC = () => {
+interface AIToolsViewProps {
+  onOpenAuthModal?: () => void;
+}
+
+export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => {
   const { settings, isAuthenticated } = useAuth();
   const [activeTool, setActiveTool] = useState<AiToolTab>('teacher');
   const [difficulty, setDifficulty] = useState<ExplanationDifficulty>(
@@ -418,6 +422,26 @@ export const AIToolsView: React.FC = () => {
           )}
         </div>
       </div>
+
+      {!isAuthenticated && (
+        <div
+          role="status"
+          className="rounded-2xl border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/40 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs text-amber-900 dark:text-amber-200"
+        >
+          <span className="font-semibold">
+            Sign in to run server-protected AI Tools, track AI credits, and save generated notes or flashcards.
+          </span>
+          {onOpenAuthModal && (
+            <button
+              type="button"
+              onClick={onOpenAuthModal}
+              className="min-h-[38px] px-4 py-1.5 rounded-xl bg-[var(--color-accent)] text-white font-bold text-xs cursor-pointer shrink-0"
+            >
+              Sign in / Create Account
+            </button>
+          )}
+        </div>
+      )}
 
       {/* 6 Tool Tabs */}
       <div className="flex gap-1.5 overflow-x-auto pb-1 border-b border-[var(--color-border)]">
