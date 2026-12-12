@@ -52,12 +52,12 @@ export const AmiVoiceInputButton: React.FC<AmiVoiceInputButtonProps> = ({
           ? 'Stop recording & transcribe'
           : 'Click to speak your input'
       }
-      className={`min-h-[44px] px-3 py-2 rounded-lg border text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer transition-colors shrink-0 disabled:bg-[#EDEDF8] dark:disabled:bg-[#1B1B22] disabled:text-[#5F5A88] dark:disabled:text-[#9494A3] disabled:border-[#E4E2F2] dark:disabled:border-[#2A2A36] disabled:cursor-not-allowed ${
+      className={`min-h-[44px] px-3 py-2 rounded-lg border text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer transition-colors shrink-0 disabled:bg-tint dark:disabled:bg-subtle disabled:text-ink-muted disabled:border-line disabled:cursor-not-allowed ${
         isListening
           ? 'bg-[#E53935] hover:bg-[#D32F2F] border-[#B71C1C] text-white'
           : isTranscribing
           ? 'bg-[#FEF3C7] dark:bg-[#3A270B] border-[#D97706] text-[#78350F] dark:text-[#FCD34D]'
-          : 'bg-[#F5F5FB] dark:bg-[#1B1B22] border-[#E4E2F2] dark:border-[#2A2A36] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] text-[#191536] dark:text-[#FFFFFF]'
+          : 'bg-canvas dark:bg-subtle border-line hover:border-brand text-ink'
       } ${className}`}
     >
       {isTranscribing ? (
@@ -72,7 +72,7 @@ export const AmiVoiceInputButton: React.FC<AmiVoiceInputButtonProps> = ({
         </>
       ) : (
         <>
-          <Mic className="w-4 h-4 text-[#6C5CE7] dark:text-[#CCFF00] shrink-0" />
+          <Mic className="w-4 h-4 text-brand-text shrink-0" />
           {label ? <span>{label}</span> : <span className="hidden sm:inline">Speak</span>}
         </>
       )}

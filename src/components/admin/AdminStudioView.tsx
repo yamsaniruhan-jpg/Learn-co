@@ -365,14 +365,14 @@ export const AdminStudioView: React.FC = () => {
       )}
 
       {/* Header with Navigation and Primary Actions */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-900 p-6 rounded-2xl border border-[#E4E2F2] dark:border-slate-800 shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-900 p-6 rounded-2xl border border-line dark:border-slate-800 shadow-xs">
         <div>
           <div className="flex items-center gap-2 mb-1.5">
             <span className="px-2.5 py-0.5 rounded-full bg-[#DDF7ED] text-emerald-600 dark:text-emerald-400 font-bold text-xs flex items-center gap-1.5 border border-[#34B88A]">
               <ShieldCheck className="w-3.5 h-3.5" />
               <span>Editorial Governance & Audit Logs</span>
             </span>
-            <span className="px-2 py-0.5 rounded-full bg-[#EDEDF8] text-indigo-600 dark:text-indigo-400 font-bold text-[11px] border border-[#8C7DF2]">
+            <span className="px-2 py-0.5 rounded-full bg-tint text-indigo-600 dark:text-indigo-400 font-bold text-caption border border-tint-strong">
               Anti-Repetition & Spaced Review Active
             </span>
           </div>
@@ -494,55 +494,55 @@ export const AdminStudioView: React.FC = () => {
         <div className="space-y-6">
           {/* Studio Analytics Banner */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="p-4 bg-white dark:bg-slate-900 rounded-xl border border-[#E4E2F2] dark:border-slate-800 shadow-xs">
-              <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
+            <div className="p-4 bg-white dark:bg-slate-900 rounded-xl border border-line dark:border-slate-800 shadow-xs">
+              <span className="text-caption font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
                 Total Database Items
               </span>
               <div className="text-2xl font-black text-slate-900 dark:text-slate-100 mt-0.5">
                 {stats.total}
               </div>
-              <span className="text-[10px] text-slate-400">All subjects & chapters</span>
+              <span className="text-caption text-slate-400">All subjects & chapters</span>
             </div>
 
             <div className="p-4 bg-[#DDF7ED] dark:bg-[#0D2E23] rounded-xl border border-[#34B88A] dark:border-[#1E6F54] shadow-xs">
-              <span className="text-[11px] font-bold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider block">
+              <span className="text-caption font-bold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider block">
                 Verified Editorial
               </span>
               <div className="text-2xl font-black text-emerald-700 dark:text-emerald-300 mt-0.5">
                 {stats.verified}
               </div>
-              <span className="text-[10px] text-emerald-600 dark:text-emerald-400">
+              <span className="text-caption text-emerald-600 dark:text-emerald-400">
                 Approved benchmarks
               </span>
             </div>
 
             <div className="p-4 bg-[#FFF0C7] dark:bg-[#2F2107] rounded-xl border border-[#E5A93B] dark:border-[#996B15] shadow-xs">
-              <span className="text-[11px] font-bold text-amber-700 dark:text-amber-400 uppercase tracking-wider block">
+              <span className="text-caption font-bold text-amber-700 dark:text-amber-400 uppercase tracking-wider block">
                 AI Candidates Pending
               </span>
               <div className="text-2xl font-black text-amber-700 dark:text-amber-300 mt-0.5">
                 {stats.candidate}
               </div>
-              <span className="text-[10px] text-amber-600 dark:text-amber-400">
+              <span className="text-caption text-amber-600 dark:text-amber-400">
                 Awaiting review
               </span>
             </div>
 
             <div className="p-4 bg-[#FFE0E2] dark:bg-[#361116] rounded-xl border border-[#E86D72] dark:border-[#8F2833] shadow-xs">
-              <span className="text-[11px] font-bold text-rose-700 dark:text-rose-400 uppercase tracking-wider block">
+              <span className="text-caption font-bold text-rose-700 dark:text-rose-400 uppercase tracking-wider block">
                 Flagged Review Queue
               </span>
               <div className="text-2xl font-black text-rose-700 dark:text-rose-300 mt-0.5">
                 {stats.flagged}
               </div>
-              <span className="text-[10px] text-rose-600 dark:text-rose-400">
+              <span className="text-caption text-rose-600 dark:text-rose-400">
                 Requires moderation
               </span>
             </div>
           </div>
 
           {/* Control Bar: Search, Subject Filters, Status Filters, & Display Mode Switch */}
-          <div className="bg-white dark:bg-slate-900 p-4 rounded-xl border border-[#E4E2F2] dark:border-slate-800 shadow-xs space-y-3">
+          <div className="bg-white dark:bg-slate-900 p-4 rounded-xl border border-line dark:border-slate-800 shadow-xs space-y-3">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
               {/* Search Input */}
               <div className="relative flex-1">
@@ -558,7 +558,7 @@ export const AdminStudioView: React.FC = () => {
 
               {/* Text Representation Mode Switch */}
               <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-lg shrink-0">
-                <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 px-2">
+                <span className="text-caption font-semibold text-slate-500 dark:text-slate-400 px-2">
                   Math View:
                 </span>
                 <button
@@ -624,7 +624,7 @@ export const AdminStudioView: React.FC = () => {
                   <button
                     key={sub}
                     onClick={() => setSubjectFilter(sub)}
-                    className={`px-2.5 py-1 rounded-md text-[11px] font-semibold uppercase tracking-wider transition-all cursor-pointer ${
+                    className={`px-2.5 py-1 rounded-md text-caption font-semibold uppercase tracking-wider transition-all cursor-pointer ${
                       subjectFilter === sub
                         ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900'
                         : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900'
@@ -674,12 +674,12 @@ export const AdminStudioView: React.FC = () => {
                 >
                   <div className="flex-1 min-w-0 space-y-1.5">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 uppercase text-slate-600 dark:text-slate-300">
+                      <span className="text-caption font-bold px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 uppercase text-slate-600 dark:text-slate-300">
                         {q.subjectId}
                       </span>
                       <DifficultyBadge difficulty={q.difficulty} />
                       <span
-                        className={`text-[10px] font-bold px-2 py-0.5 rounded flex items-center gap-1 ${
+                        className={`text-caption font-bold px-2 py-0.5 rounded flex items-center gap-1 ${
                           q.verificationStatus === 'verified'
                             ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
                             : q.verificationStatus === 'candidate'
@@ -710,7 +710,7 @@ export const AdminStudioView: React.FC = () => {
                       )}
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-1.5 text-[10px] text-slate-400">
+                    <div className="flex flex-wrap items-center gap-1.5 text-caption text-slate-400">
                       <span>ID: {q.id}</span>
                       <span>•</span>
                       <span>{q.options?.length ?? 0} Options</span>
@@ -776,7 +776,7 @@ export const AdminStudioView: React.FC = () => {
       {studioTab === 'audit_logs' && (
         <div className="space-y-4">
           {/* Logs Control & Export Toolbar */}
-          <div className="bg-white dark:bg-slate-900 p-4 rounded-xl border border-[#E4E2F2] dark:border-slate-800 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div className="bg-white dark:bg-slate-900 p-4 rounded-xl border border-line dark:border-slate-800 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div className="flex items-center gap-2 flex-1">
               <div className="relative flex-1 max-w-md">
                 <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -841,7 +841,7 @@ export const AdminStudioView: React.FC = () => {
           </div>
 
           {/* Logs List Table */}
-          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-[#E4E2F2] dark:border-slate-800 shadow-xs overflow-hidden">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-line dark:border-slate-800 shadow-xs overflow-hidden">
             {logs.length === 0 ? (
               <div className="p-12 text-center space-y-2">
                 <Terminal className="w-10 h-10 text-slate-400 mx-auto" />
@@ -858,11 +858,11 @@ export const AdminStudioView: React.FC = () => {
                   <div
                     key={log.id}
                     onClick={() => setSelectedLogEntry(log)}
-                    className="p-3.5 hover:bg-[#F5F5FB] dark:hover:bg-[#1B1B22] transition-colors flex items-start justify-between gap-3 cursor-pointer group"
+                    className="p-3.5 hover:bg-canvas dark:hover:bg-subtle transition-colors flex items-start justify-between gap-3 cursor-pointer group"
                   >
                     <div className="flex items-start gap-3 min-w-0">
                       <span
-                        className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase shrink-0 mt-0.5 ${
+                        className={`px-2 py-0.5 rounded text-caption font-bold uppercase shrink-0 mt-0.5 ${
                           log.status === 'SUCCESS'
                             ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
                             : log.status === 'WARNING'
@@ -880,11 +880,11 @@ export const AdminStudioView: React.FC = () => {
                           <span className="text-xs font-bold text-slate-900 dark:text-slate-100 font-mono">
                             {log.action}
                           </span>
-                          <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-slate-500">
+                          <span className="text-caption font-bold px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-slate-500">
                             {log.category}
                           </span>
                           {log.userId && (
-                            <span className="text-[10px] text-slate-400 font-mono">
+                            <span className="text-caption text-slate-400 font-mono">
                               user: {log.userId}
                             </span>
                           )}
@@ -895,7 +895,7 @@ export const AdminStudioView: React.FC = () => {
                       </div>
                     </div>
 
-                    <span className="text-[11px] text-slate-400 font-mono shrink-0">
+                    <span className="text-caption text-slate-400 font-mono shrink-0">
                       {new Date(log.timestamp).toLocaleTimeString([], {
                         hour: '2-digit',
                         minute: '2-digit',
@@ -918,12 +918,12 @@ export const AdminStudioView: React.FC = () => {
         maxWidth="md"
       >
         <div className="space-y-4 text-xs text-slate-900 dark:text-slate-100">
-          <div className="p-3.5 rounded-xl bg-indigo-50 dark:bg-[#1E193A] border border-indigo-200 dark:border-[#5547B8] space-y-1">
+          <div className="p-3.5 rounded-xl bg-indigo-50 dark:bg-tint border border-indigo-200 dark:border-tint-strong space-y-1">
             <div className="flex items-center gap-2 font-bold text-indigo-900 dark:text-indigo-300">
               <Radio className="w-4 h-4 text-indigo-600" />
               <span>Real-Time Audit & Critical Alert Webhooks</span>
             </div>
-            <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
+            <p className="text-caption text-slate-600 dark:text-slate-400 leading-relaxed">
               When enabled, high-priority pedagogical errors, system warnings, and verification updates are instantly dispatched to your Slack, Discord, or custom monitoring endpoint.
             </p>
           </div>
@@ -1029,7 +1029,7 @@ export const AdminStudioView: React.FC = () => {
           maxWidth="md"
         >
           <div className="space-y-4 text-xs text-slate-900 dark:text-slate-100">
-            <div className="grid grid-cols-2 gap-3 p-3 bg-slate-50 dark:bg-[#1B1B22] rounded-xl">
+            <div className="grid grid-cols-2 gap-3 p-3 bg-slate-50 dark:bg-subtle rounded-xl">
               <div>
                 <span className="font-bold text-slate-400 block mb-0.5">Category</span>
                 <span className="font-semibold">{selectedLogEntry.category}</span>
@@ -1058,7 +1058,7 @@ export const AdminStudioView: React.FC = () => {
             {selectedLogEntry.metadata && (
               <div>
                 <span className="font-bold text-slate-400 block mb-1">Metadata Payload</span>
-                <pre className="p-3 bg-slate-950 text-slate-200 rounded-xl font-mono text-[11px] overflow-x-auto">
+                <pre className="p-3 bg-slate-950 text-slate-200 rounded-xl font-mono text-caption overflow-x-auto">
                   {JSON.stringify(selectedLogEntry.metadata, null, 2)}
                 </pre>
               </div>
@@ -1098,7 +1098,7 @@ export const AdminStudioView: React.FC = () => {
           </div>
 
           {/* Formatted Output */}
-          <div className="p-3.5 bg-[#EDEDF8] dark:bg-[#1E193A] rounded-xl border border-[#8C7DF2] dark:border-[#5547B8]">
+          <div className="p-3.5 bg-tint rounded-xl border border-tint-strong">
             <span className="font-bold text-indigo-900 dark:text-indigo-300 block mb-1">
               Formatted KaTeX Rendering:
             </span>
@@ -1142,7 +1142,7 @@ export const AdminStudioView: React.FC = () => {
         maxWidth="lg"
       >
         <div className="space-y-4 text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
-          <div className="p-3 rounded-xl bg-indigo-50 dark:bg-[#1E193A] text-indigo-900 dark:text-indigo-200 space-y-1">
+          <div className="p-3 rounded-xl bg-indigo-50 dark:bg-tint text-indigo-900 dark:text-indigo-200 space-y-1">
             <h4 className="font-bold">Guidelines for Verifying STEM Problems:</h4>
             <p>
               Every problem added to LearnCo must satisfy strict rigorous mathematical standards, first-principles derivation invariants, and progressive hint rubric requirements.
@@ -1200,7 +1200,7 @@ export const AdminStudioView: React.FC = () => {
               <span className="font-bold text-slate-400 uppercase tracking-wider block">
                 Problem Statement
               </span>
-              <div className="p-3 bg-slate-50 dark:bg-[#1B1B22] rounded-xl text-sm font-serif">
+              <div className="p-3 bg-slate-50 dark:bg-subtle rounded-xl text-sm font-serif">
                 <FormattedMathText text={inspectQuestion.questionText} />
               </div>
             </div>
@@ -1235,14 +1235,14 @@ export const AdminStudioView: React.FC = () => {
               <span className="font-bold text-slate-400 uppercase tracking-wider block">
                 Step-by-Step Derivation & Solution
               </span>
-              <div className="p-3 bg-[#EDEDF8] dark:bg-[#1E193A] rounded-xl border border-indigo-100 dark:border-indigo-900 space-y-2">
+              <div className="p-3 bg-tint rounded-xl border border-indigo-100 dark:border-indigo-900 space-y-2">
                 <div className="font-serif">
                   <FormattedMathText text={inspectQuestion.explanation} />
                 </div>
                 {inspectQuestion.stepByStepSolution && (
-                  <div className="space-y-1 pt-2 border-t border-[#8C7DF2] dark:border-[#5547B8]">
+                  <div className="space-y-1 pt-2 border-t border-tint-strong">
                     {inspectQuestion.stepByStepSolution.map((step, sIdx) => (
-                      <div key={sIdx} className="flex items-start gap-1.5 text-[11px]">
+                      <div key={sIdx} className="flex items-start gap-1.5 text-caption">
                         <span className="font-bold text-indigo-600">{sIdx + 1}.</span>
                         <FormattedMathText text={step} inline />
                       </div>

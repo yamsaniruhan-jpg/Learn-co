@@ -58,16 +58,16 @@ export const IOSInstallBanner: React.FC = () => {
         aria-label="Install LearnCo on Mobile Home Screen"
         className="fixed inset-x-0 bottom-20 md:bottom-4 z-40 px-3 pt-2 pointer-events-none"
       >
-        <div className="max-w-lg mx-auto pointer-events-auto rounded-2xl bg-[#191536] dark:bg-[#141419] text-white border border-[#4737C9] dark:border-[#2A2A36] elev-2 px-3.5 py-2 flex items-center justify-between gap-2.5 max-h-[15vh]">
+        <div className="max-w-lg mx-auto pointer-events-auto rounded-2xl bg-[#191536] dark:bg-surface text-white border border-[#4737C9] dark:border-line elev-2 px-3.5 py-2 flex items-center justify-between gap-2.5 max-h-[15vh]">
           <div className="flex items-center gap-2.5 min-w-0">
             <img
               src="/icons/icon-192.png"
               alt="LearnCo Home Screen Icon"
-              className="w-9 h-9 rounded-xl border border-[#6C5CE7] shrink-0 object-cover"
+              className="w-9 h-9 rounded-xl border border-brand shrink-0 object-cover"
             />
             <div className="min-w-0">
               <div className="text-xs font-bold truncate">Add LearnCo to Home Screen</div>
-              <div className="text-[11px] text-slate-300 truncate flex items-center gap-1">
+              <div className="text-caption text-slate-300 truncate flex items-center gap-1">
                 {isIOS ? (
                   <>
                     <span>Tap</span>
@@ -88,7 +88,7 @@ export const IOSInstallBanner: React.FC = () => {
             <button
               type="button"
               onClick={handlePrimaryAction}
-              className="min-h-[44px] px-3 py-1.5 rounded-xl bg-[#6C5CE7] hover:bg-[#5B4BC4] text-white text-xs font-bold flex items-center gap-1 cursor-pointer"
+              className="min-h-[44px] px-3 py-1.5 rounded-xl bg-action hover:bg-action-hover text-white text-xs font-bold flex items-center gap-1 cursor-pointer"
             >
               {isInstallable ? <Download className="w-3.5 h-3.5" /> : null}
               <span>{isInstallable ? 'Install' : 'How'}</span>
@@ -106,23 +106,23 @@ export const IOSInstallBanner: React.FC = () => {
       </div>
 
       {showStepsModal && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#101017] p-4">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-canvas p-4">
           <div
             ref={stepsDialogRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby={stepsTitleId}
             tabIndex={-1}
-            className="w-full max-w-sm max-h-[90vh] overflow-y-auto overscroll-contain rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] p-5 space-y-4 elev-3"
+            className="w-full max-w-sm max-h-[90vh] overflow-y-auto overscroll-contain rounded-2xl bg-surface border border-line p-5 space-y-4 elev-3"
           >
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
                 <img
                   src="/icons/icon-192.png"
                   alt="LearnCo Home Screen Icon"
-                  className="w-9 h-9 rounded-xl border border-[#6C5CE7] shrink-0 object-cover"
+                  className="w-9 h-9 rounded-xl border border-brand shrink-0 object-cover"
                 />
-                <h3 id={stepsTitleId} className="text-sm font-black text-[#191536] dark:text-[#FFFFFF]">
+                <h3 id={stepsTitleId} className="text-sm font-black text-ink">
                   {isIOS ? 'Install on iPhone & iPad' : 'Install on Android Phone'}
                 </h3>
               </div>
@@ -136,15 +136,15 @@ export const IOSInstallBanner: React.FC = () => {
               </button>
             </div>
             {isIOS ? (
-              <ol className="text-xs text-[#191536] dark:text-[#FFFFFF] space-y-3">
+              <ol className="text-xs text-ink space-y-3">
                 <li className="flex items-start gap-2.5">
-                  <Share className="w-4 h-4 text-[#6C5CE7] shrink-0 mt-0.5" />
+                  <Share className="w-4 h-4 text-brand-text shrink-0 mt-0.5" />
                   <span>
                     1. Tap Safari&apos;s <strong>Share</strong> button at the bottom or top toolbar.
                   </span>
                 </li>
                 <li className="flex items-start gap-2.5">
-                  <PlusSquare className="w-4 h-4 text-[#6C5CE7] shrink-0 mt-0.5" />
+                  <PlusSquare className="w-4 h-4 text-brand-text shrink-0 mt-0.5" />
                   <span>
                     2. Scroll down and select <strong>Add to Home Screen</strong>.
                   </span>
@@ -157,15 +157,15 @@ export const IOSInstallBanner: React.FC = () => {
                 </li>
               </ol>
             ) : (
-              <ol className="text-xs text-[#191536] dark:text-[#FFFFFF] space-y-3">
+              <ol className="text-xs text-ink space-y-3">
                 <li className="flex items-start gap-2.5">
-                  <MoreVertical className="w-4 h-4 text-[#6C5CE7] shrink-0 mt-0.5" />
+                  <MoreVertical className="w-4 h-4 text-brand-text shrink-0 mt-0.5" />
                   <span>
                     1. Tap your browser menu icon in the top-right corner of Chrome or Edge.
                   </span>
                 </li>
                 <li className="flex items-start gap-2.5">
-                  <PlusSquare className="w-4 h-4 text-[#6C5CE7] shrink-0 mt-0.5" />
+                  <PlusSquare className="w-4 h-4 text-brand-text shrink-0 mt-0.5" />
                   <span>
                     2. Select <strong>Add to Home screen</strong> or <strong>Install app</strong>.
                   </span>
@@ -189,7 +189,7 @@ export const IOSInstallBanner: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowStepsModal(false)}
-                className="flex-1 min-h-[44px] rounded-xl bg-[#6C5CE7] text-white text-xs font-bold cursor-pointer"
+                className="flex-1 min-h-[44px] rounded-xl bg-action text-white text-xs font-bold cursor-pointer"
               >
                 Got It
               </button>

@@ -96,29 +96,29 @@ export const PhysicsWaveOpticsLab: React.FC = () => {
   };
 
   return (
-    <div className="bg-[#FFFFFF] dark:bg-[#141419] rounded-2xl border border-[#E4E2F2] dark:border-[#2A2A36] p-5 sm:p-6 elev-1 space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b-2 border-[#EDEDF8] dark:border-[#2A2A36] pb-4">
+    <div className="bg-surface rounded-2xl border border-line p-5 sm:p-6 elev-1 space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-line pb-4">
         <div>
-          <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#6C5CE7] dark:text-[#CCFF00]">
+          <span className="text-caption font-extrabold uppercase tracking-wider text-brand-text">
             IPhO Wave Optics Virtual Lab
           </span>
-          <h2 className="text-lg sm:text-xl font-extrabold text-[#191536] dark:text-[#FFFFFF]">
+          <h2 className="text-lg sm:text-xl font-extrabold text-ink">
             Thin-Film Phase Reversal &amp; Fraunhofer Double-Slit Interference
           </h2>
-          <p className="text-xs font-medium text-[#48436E] dark:text-[#B8B8C6] mt-1">
+          <p className="text-xs font-medium text-ink-soft mt-1">
             Inspect boundary 180° reflection phase shifts across optical media or observe diffraction-modulated fringe intensities.
           </p>
         </div>
 
         <div className="flex items-center gap-2 self-start sm:self-auto">
-          <div className="flex items-center gap-1 p-1 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36]">
+          <div className="flex items-center gap-1 p-1 rounded-xl bg-subtle border border-line">
             <button
               type="button"
               onClick={() => setMode('thin_film')}
               className={`min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-extrabold transition-colors cursor-pointer ${
                 mode === 'thin_film'
-                  ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10]'
-                  : 'text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#FFFFFF]'
+                  ? 'bg-action text-white'
+                  : 'text-ink-soft hover:text-ink'
               }`}
             >
               Thin-Film Optics
@@ -128,8 +128,8 @@ export const PhysicsWaveOpticsLab: React.FC = () => {
               onClick={() => setMode('double_slit')}
               className={`min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-extrabold transition-colors cursor-pointer ${
                 mode === 'double_slit'
-                  ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10]'
-                  : 'text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#FFFFFF]'
+                  ? 'bg-action text-white'
+                  : 'text-ink-soft hover:text-ink'
               }`}
             >
               Double-Slit Fringe
@@ -138,7 +138,7 @@ export const PhysicsWaveOpticsLab: React.FC = () => {
           <button
             type="button"
             onClick={handleReset}
-            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#48436E] dark:text-[#B8B8C6] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] cursor-pointer transition-colors"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl bg-subtle border border-line text-ink-soft hover:border-brand cursor-pointer transition-colors"
             title="Reset optics parameters"
             aria-label="Reset optics parameters"
           >
@@ -150,13 +150,13 @@ export const PhysicsWaveOpticsLab: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Controls */}
         <div className="space-y-4">
-          <div className="p-4 rounded-2xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-2">
+          <div className="p-4 rounded-2xl bg-subtle border border-line space-y-2">
             <div className="flex items-center justify-between text-xs font-bold">
-              <span className="text-[#191536] dark:text-[#FFFFFF] flex items-center gap-1.5">
-                <Sliders className="w-3.5 h-3.5 text-[#6C5CE7] dark:text-[#CCFF00]" />
+              <span className="text-ink flex items-center gap-1.5">
+                <Sliders className="w-3.5 h-3.5 text-brand-text" />
                 Wavelength λ
               </span>
-              <span className="font-mono tabular-nums px-2 py-0.5 rounded-lg bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36]" style={{ color: beamColor }}>
+              <span className="font-mono tabular-nums px-2 py-0.5 rounded-lg bg-surface border border-line" style={{ color: beamColor }}>
                 {wavelengthNm} nm
               </span>
             </div>
@@ -167,17 +167,17 @@ export const PhysicsWaveOpticsLab: React.FC = () => {
               step="5"
               value={wavelengthNm}
               onChange={(e) => setWavelengthNm(Number(e.target.value))}
-              className="w-full h-2 rounded-lg appearance-none cursor-pointer accent-sky-600 bg-[#EDEDF8] dark:bg-[#2A2A36]"
+              className="w-full h-2 rounded-lg appearance-none cursor-pointer accent-sky-600 bg-tint dark:bg-[#2A2A36]"
             />
           </div>
 
           {mode === 'thin_film' ? (
             <>
-              <div className="p-4 rounded-2xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-3">
+              <div className="p-4 rounded-2xl bg-subtle border border-line space-y-3">
                 <div>
                   <div className="flex justify-between text-xs font-bold mb-1">
-                    <span className="text-[#191536] dark:text-[#FFFFFF]">Film Thickness t</span>
-                    <span className="font-mono tabular-nums text-[#6C5CE7] dark:text-[#CCFF00]">{filmThicknessNm} nm</span>
+                    <span className="text-ink">Film Thickness t</span>
+                    <span className="font-mono tabular-nums text-brand-text">{filmThicknessNm} nm</span>
                   </div>
                   <input
                     type="range"
@@ -186,28 +186,28 @@ export const PhysicsWaveOpticsLab: React.FC = () => {
                     step="5"
                     value={filmThicknessNm}
                     onChange={(e) => setFilmThicknessNm(Number(e.target.value))}
-                    className="w-full h-2 rounded-lg appearance-none cursor-pointer accent-sky-600 bg-[#EDEDF8] dark:bg-[#2A2A36]"
+                    className="w-full h-2 rounded-lg appearance-none cursor-pointer accent-sky-600 bg-tint dark:bg-[#2A2A36]"
                   />
                 </div>
 
                 <div className="grid grid-cols-3 gap-2 pt-1">
                   <div>
-                    <label className="block text-[10px] font-extrabold text-[#48436E] dark:text-[#B8B8C6] mb-1">n₁ (Top)</label>
+                    <label className="block text-caption font-extrabold text-ink-soft mb-1">n₁ (Top)</label>
                     <select
                       value={n1}
                       onChange={(e) => setN1(Number(e.target.value))}
-                      className="w-full px-2 py-1.5 rounded-lg border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#FFFFFF] dark:bg-[#141419] text-[#191536] dark:text-[#FFFFFF] text-xs font-mono font-bold focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
+                      className="w-full px-2 py-1.5 rounded-lg border border-line bg-surface text-ink text-xs font-mono font-bold focus:outline-none focus:border-brand"
                     >
                       <option value={1.0}>1.00 (Air)</option>
                       <option value={1.33}>1.33 (H₂O)</option>
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[10px] font-extrabold text-[#48436E] dark:text-[#B8B8C6] mb-1">n₂ (Film)</label>
+                    <label className="block text-caption font-extrabold text-ink-soft mb-1">n₂ (Film)</label>
                     <select
                       value={n2}
                       onChange={(e) => setN2(Number(e.target.value))}
-                      className="w-full px-2 py-1.5 rounded-lg border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#FFFFFF] dark:bg-[#141419] text-[#191536] dark:text-[#FFFFFF] text-xs font-mono font-bold focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
+                      className="w-full px-2 py-1.5 rounded-lg border border-line bg-surface text-ink text-xs font-mono font-bold focus:outline-none focus:border-brand"
                     >
                       <option value={1.33}>1.33 (Soap)</option>
                       <option value={1.38}>1.38 (MgF₂)</option>
@@ -215,11 +215,11 @@ export const PhysicsWaveOpticsLab: React.FC = () => {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[10px] font-extrabold text-[#48436E] dark:text-[#B8B8C6] mb-1">n₃ (Sub)</label>
+                    <label className="block text-caption font-extrabold text-ink-soft mb-1">n₃ (Sub)</label>
                     <select
                       value={n3}
                       onChange={(e) => setN3(Number(e.target.value))}
-                      className="w-full px-2 py-1.5 rounded-lg border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#FFFFFF] dark:bg-[#141419] text-[#191536] dark:text-[#FFFFFF] text-xs font-mono font-bold focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
+                      className="w-full px-2 py-1.5 rounded-lg border border-line bg-surface text-ink text-xs font-mono font-bold focus:outline-none focus:border-brand"
                     >
                       <option value={1.0}>1.00 (Air)</option>
                       <option value={1.52}>1.52 (Glass)</option>
@@ -229,32 +229,32 @@ export const PhysicsWaveOpticsLab: React.FC = () => {
                 </div>
               </div>
 
-              <div className="p-4 rounded-2xl bg-[#EDEDF8] dark:bg-[#22222B] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs space-y-1.5 font-mono">
+              <div className="p-4 rounded-2xl bg-tint dark:bg-hover border border-line text-xs space-y-1.5 font-mono">
                 <div className="flex justify-between">
-                  <span className="text-[#48436E] dark:text-[#B8B8C6]">Optical Path 2n₂t:</span>
-                  <span className="font-extrabold tabular-nums text-[#191536] dark:text-[#FFFFFF]">{thinFilmMetrics.opticalPathNm.toFixed(0)} nm</span>
+                  <span className="text-ink-soft">Optical Path 2n₂t:</span>
+                  <span className="font-extrabold tabular-nums text-ink">{thinFilmMetrics.opticalPathNm.toFixed(0)} nm</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#48436E] dark:text-[#B8B8C6]">Top / Bottom Phase Shift:</span>
-                  <span className="font-extrabold tabular-nums text-[#191536] dark:text-[#FFFFFF]">{thinFilmMetrics.shift1Deg}° / {thinFilmMetrics.shift2Deg}°</span>
+                  <span className="text-ink-soft">Top / Bottom Phase Shift:</span>
+                  <span className="font-extrabold tabular-nums text-ink">{thinFilmMetrics.shift1Deg}° / {thinFilmMetrics.shift2Deg}°</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#48436E] dark:text-[#B8B8C6]">Relative Reflectance:</span>
-                  <span className="font-extrabold tabular-nums text-[#5B4BC4] dark:text-[#CCFF00]">{thinFilmMetrics.reflectancePct}%</span>
+                  <span className="text-ink-soft">Relative Reflectance:</span>
+                  <span className="font-extrabold tabular-nums text-brand-text">{thinFilmMetrics.reflectancePct}%</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#48436E] dark:text-[#B8B8C6]">Min Destructive t:</span>
+                  <span className="text-ink-soft">Min Destructive t:</span>
                   <span className="font-extrabold tabular-nums text-emerald-700 dark:text-emerald-300">{thinFilmMetrics.minAntiReflectiveNm} nm</span>
                 </div>
               </div>
             </>
           ) : (
             <>
-              <div className="p-4 rounded-2xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-3">
+              <div className="p-4 rounded-2xl bg-subtle border border-line space-y-3">
                 <div>
                   <div className="flex justify-between text-xs font-bold mb-1">
-                    <span className="text-[#191536] dark:text-[#FFFFFF]">Slit Separation d</span>
-                    <span className="font-mono tabular-nums text-[#6C5CE7] dark:text-[#CCFF00]">{slitSepUm} μm</span>
+                    <span className="text-ink">Slit Separation d</span>
+                    <span className="font-mono tabular-nums text-brand-text">{slitSepUm} μm</span>
                   </div>
                   <input
                     type="range"
@@ -263,13 +263,13 @@ export const PhysicsWaveOpticsLab: React.FC = () => {
                     step="1"
                     value={slitSepUm}
                     onChange={(e) => setSlitSepUm(Number(e.target.value))}
-                    className="w-full h-2 rounded-lg appearance-none cursor-pointer accent-sky-600 bg-[#EDEDF8] dark:bg-[#2A2A36]"
+                    className="w-full h-2 rounded-lg appearance-none cursor-pointer accent-sky-600 bg-tint dark:bg-[#2A2A36]"
                   />
                 </div>
                 <div>
                   <div className="flex justify-between text-xs font-bold mb-1">
-                    <span className="text-[#191536] dark:text-[#FFFFFF]">Slit Width a</span>
-                    <span className="font-mono tabular-nums text-[#6C5CE7] dark:text-[#CCFF00]">{slitWidthUm} μm</span>
+                    <span className="text-ink">Slit Width a</span>
+                    <span className="font-mono tabular-nums text-brand-text">{slitWidthUm} μm</span>
                   </div>
                   <input
                     type="range"
@@ -278,13 +278,13 @@ export const PhysicsWaveOpticsLab: React.FC = () => {
                     step="0.5"
                     value={slitWidthUm}
                     onChange={(e) => setSlitWidthUm(Number(e.target.value))}
-                    className="w-full h-2 rounded-lg appearance-none cursor-pointer accent-sky-600 bg-[#EDEDF8] dark:bg-[#2A2A36]"
+                    className="w-full h-2 rounded-lg appearance-none cursor-pointer accent-sky-600 bg-tint dark:bg-[#2A2A36]"
                   />
                 </div>
                 <div>
                   <div className="flex justify-between text-xs font-bold mb-1">
-                    <span className="text-[#191536] dark:text-[#FFFFFF]">Screen Distance L</span>
-                    <span className="font-mono tabular-nums text-[#6C5CE7] dark:text-[#CCFF00]">{screenDistCm} cm</span>
+                    <span className="text-ink">Screen Distance L</span>
+                    <span className="font-mono tabular-nums text-brand-text">{screenDistCm} cm</span>
                   </div>
                   <input
                     type="range"
@@ -293,19 +293,19 @@ export const PhysicsWaveOpticsLab: React.FC = () => {
                     step="10"
                     value={screenDistCm}
                     onChange={(e) => setScreenDistCm(Number(e.target.value))}
-                    className="w-full h-2 rounded-lg appearance-none cursor-pointer accent-sky-600 bg-[#EDEDF8] dark:bg-[#2A2A36]"
+                    className="w-full h-2 rounded-lg appearance-none cursor-pointer accent-sky-600 bg-tint dark:bg-[#2A2A36]"
                   />
                 </div>
               </div>
 
-              <div className="p-4 rounded-2xl bg-[#EDEDF8] dark:bg-[#22222B] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs space-y-1.5 font-mono">
+              <div className="p-4 rounded-2xl bg-tint dark:bg-hover border border-line text-xs space-y-1.5 font-mono">
                 <div className="flex justify-between">
-                  <span className="text-[#48436E] dark:text-[#B8B8C6]">Fringe Spacing Δy = λL/d:</span>
-                  <span className="font-extrabold tabular-nums text-[#5B4BC4] dark:text-[#CCFF00]">{fringeSpacingMm.toFixed(2)} mm</span>
+                  <span className="text-ink-soft">Fringe Spacing Δy = λL/d:</span>
+                  <span className="font-extrabold tabular-nums text-brand-text">{fringeSpacingMm.toFixed(2)} mm</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#48436E] dark:text-[#B8B8C6]">Missing Orders (d / a):</span>
-                  <span className="font-extrabold tabular-nums text-[#191536] dark:text-[#FFFFFF]">{(slitSepUm / slitWidthUm).toFixed(2)}</span>
+                  <span className="text-ink-soft">Missing Orders (d / a):</span>
+                  <span className="font-extrabold tabular-nums text-ink">{(slitSepUm / slitWidthUm).toFixed(2)}</span>
                 </div>
               </div>
             </>
@@ -313,7 +313,7 @@ export const PhysicsWaveOpticsLab: React.FC = () => {
         </div>
 
         {/* Visualization Stage */}
-        <div className="lg:col-span-2 rounded-2xl bg-[#0B0B10] border border-[#2A2A36] p-5 flex flex-col justify-between text-white min-h-[340px]">
+        <div className="lg:col-span-2 rounded-2xl bg-canvas border border-line p-5 flex flex-col justify-between text-white min-h-[340px]">
           {mode === 'thin_film' ? (
             <>
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -365,7 +365,7 @@ export const PhysicsWaveOpticsLab: React.FC = () => {
                 </text>
               </svg>
 
-              <div className="border-t border-slate-800 pt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-300">
+              <div className="border-t border-slate-800 pt-3 flex flex-wrap items-center justify-between gap-2 text-caption text-slate-300">
                 <FormattedMathText text="$$2n_2 t = (m + \frac{1}{2})\lambda \text{ for net } \pi \text{ phase difference}$$" />
                 <span className="font-mono text-sky-400 font-bold">Order m = {thinFilmMetrics.orderM}</span>
               </div>
@@ -389,7 +389,7 @@ export const PhysicsWaveOpticsLab: React.FC = () => {
                 <text x="445" y="160" fill="#94a3b8" fontSize="10" fontFamily="monospace">+20 mm</text>
               </svg>
 
-              <div className="border-t border-slate-800 pt-3 flex items-center justify-between text-[11px] text-slate-400">
+              <div className="border-t border-slate-800 pt-3 flex items-center justify-between text-caption text-slate-400">
                 <span>Broad sinc²(β) single-slit envelope modulates cos²(δ) fringes</span>
                 <span className="font-mono text-sky-400 font-bold">Δy = {fringeSpacingMm.toFixed(2)} mm</span>
               </div>

@@ -574,7 +574,7 @@ export const MentorView: React.FC<MentorViewProps> = ({
       notifyAction(
         result.emailDispatched
           ? `Mentorship request ${actionLabel} and confirmation emailed to ${result.studentEmail}.`
-          : `Mentorship request ${actionLabel} and saved in Learn.co.${result.studentEmail ? ` (Server email relay unset for ${result.studentEmail}.)` : ''}`,
+          : `Mentorship request ${actionLabel} and saved in LearnCo.${result.studentEmail ? ` (Server email relay unset for ${result.studentEmail}.)` : ''}`,
         'success',
         !result.emailDispatched ? result.mailtoUrl : undefined,
         result.studentEmail ? `Email ${result.studentEmail}` : undefined
@@ -689,27 +689,27 @@ export const MentorView: React.FC<MentorViewProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-2 mb-1">
-            <span className="px-2.5 py-1 rounded-lg bg-[#EDEDF8] dark:bg-[#22222B] border border-[#A99DF5] dark:border-[#2A2A36] text-[#4737C9] dark:text-[#CCFF00] font-bold text-xs flex items-center gap-1">
+            <span className="px-2.5 py-1 rounded-lg bg-tint dark:bg-hover border border-tint-strong dark:border-line text-brand-text font-bold text-xs flex items-center gap-1">
               <Compass className="w-3.5 h-3.5" />
               <span>STEM Mentorship Network</span>
             </span>
-            <span className="px-2.5 py-1 rounded-lg bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#48436E] dark:text-[#B8B8C6] text-[11px] font-bold tabular-nums">
+            <span className="px-2.5 py-1 rounded-lg bg-subtle border border-line text-ink-soft text-caption font-bold tabular-nums">
               {isGuestSession
                 ? 'Guest Preview Mode (Not Saved)'
                 : `Synced${lastSyncedAt ? ` • ${lastSyncedAt}` : ''}`}
             </span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black text-[#191536] dark:text-[#FFFFFF] font-display">
+          <h1 className="text-2xl sm:text-3xl font-black text-ink font-display">
             Mentor &amp; Diagnostics
           </h1>
-          <p className="text-xs sm:text-sm text-[#48436E] dark:text-[#B8B8C6]">
+          <p className="text-xs sm:text-sm text-ink-soft">
             Connect with verified STEM mentors, schedule 1-on-1 study rooms, and review retention forecasts.
           </p>
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
           {relationships.length > 0 && (
-            <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#EDEDF8] dark:bg-[#22222B] text-[#4737C9] dark:text-[#CCFF00] text-xs font-bold border border-[#A99DF5] dark:border-[#99BF00]">
+            <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-tint dark:bg-hover text-brand-text text-xs font-bold border border-tint-strong dark:border-action">
               <ShieldCheck className="w-4 h-4" />
               <span className="tabular-nums">{relationships.length} Active Mentor(s)</span>
             </div>
@@ -733,29 +733,29 @@ export const MentorView: React.FC<MentorViewProps> = ({
       {isGuestSession && (
         <div
           role="note"
-          className="p-3.5 rounded-xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#A99DF5] dark:border-[#99BF00] text-xs text-[#191536] dark:text-[#FFFFFF] flex flex-wrap items-center justify-between gap-2 elev-1"
+          className="p-3.5 rounded-xl bg-surface border border-tint-strong dark:border-action text-xs text-ink flex flex-wrap items-center justify-between gap-2 elev-1"
         >
           <div className="flex items-center gap-2.5">
-            <Compass className="w-4 h-4 text-[#6C5CE7] dark:text-[#CCFF00] shrink-0" />
+            <Compass className="w-4 h-4 text-brand-text shrink-0" />
             <span>
               <strong>Guest Mode Preview:</strong> Explore 1-on-1 Mentorship, Discover Verified Mentors, Study Rooms, Cognitive Forecasts, and Mentor Accreditation. Changes are temporary and nothing is saved.
             </span>
           </div>
-          <span className="text-[11px] font-bold text-[#48436E] dark:text-[#B8B8C6]">
+          <span className="text-caption font-bold text-ink-soft">
             Sign in anytime to connect with a real mentor
           </span>
         </div>
       )}
 
       {/* Main Tab Navigation */}
-      <div className="flex border-b-2 border-[#E4E2F2] dark:border-[#2A2A36] space-x-2 overflow-x-auto pb-0.5">
+      <div className="flex border-b border-line space-x-2 overflow-x-auto pb-0.5">
         <button
           id="main-tab-my-mentorship"
           onClick={() => setActiveMainTab('my_mentorship')}
           className={`min-h-[44px] py-3 px-4 text-xs font-bold whitespace-nowrap border-b-2 transition-colors flex items-center gap-2 shrink-0 cursor-pointer ${
             activeMainTab === 'my_mentorship'
-              ? 'border-[#6C5CE7] dark:border-[#CCFF00] text-[#4737C9] dark:text-[#CCFF00]'
-              : 'border-transparent text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#FFFFFF]'
+              ? 'border-brand text-brand-text'
+              : 'border-transparent text-ink-soft hover:text-ink'
           }`}
         >
           <Users className="w-4 h-4" />
@@ -767,8 +767,8 @@ export const MentorView: React.FC<MentorViewProps> = ({
           onClick={() => setActiveMainTab('discover')}
           className={`min-h-[44px] py-3 px-4 text-xs font-bold whitespace-nowrap border-b-2 transition-colors flex items-center gap-2 shrink-0 cursor-pointer ${
             activeMainTab === 'discover'
-              ? 'border-[#6C5CE7] dark:border-[#CCFF00] text-[#4737C9] dark:text-[#CCFF00]'
-              : 'border-transparent text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#FFFFFF]'
+              ? 'border-brand text-brand-text'
+              : 'border-transparent text-ink-soft hover:text-ink'
           }`}
         >
           <Search className="w-4 h-4" />
@@ -780,8 +780,8 @@ export const MentorView: React.FC<MentorViewProps> = ({
           onClick={() => setActiveMainTab('sessions')}
           className={`min-h-[44px] py-3 px-4 text-xs font-bold whitespace-nowrap border-b-2 transition-colors flex items-center gap-2 shrink-0 cursor-pointer ${
             activeMainTab === 'sessions'
-              ? 'border-[#6C5CE7] dark:border-[#CCFF00] text-[#4737C9] dark:text-[#CCFF00]'
-              : 'border-transparent text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#FFFFFF]'
+              ? 'border-brand text-brand-text'
+              : 'border-transparent text-ink-soft hover:text-ink'
           }`}
         >
           <Calendar className="w-4 h-4" />
@@ -793,14 +793,14 @@ export const MentorView: React.FC<MentorViewProps> = ({
           onClick={() => setActiveMainTab('portal')}
           className={`min-h-[44px] py-3 px-4 text-xs font-bold whitespace-nowrap border-b-2 transition-colors flex items-center gap-2 shrink-0 cursor-pointer ${
             activeMainTab === 'portal'
-              ? 'border-[#6C5CE7] dark:border-[#CCFF00] text-[#4737C9] dark:text-[#CCFF00]'
-              : 'border-transparent text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#FFFFFF]'
+              ? 'border-brand text-brand-text'
+              : 'border-transparent text-ink-soft hover:text-ink'
           }`}
         >
           <ShieldCheck className="w-4 h-4" />
           <span>Educator Portal</span>
           {portalData.pendingRequests.length > 0 && (
-            <span className="px-1.5 py-0.5 rounded-lg bg-[#FFF0C7] dark:bg-[#2F2107] border border-[#E6B84D] dark:border-[#996B15] text-amber-800 dark:text-amber-300 text-[10px] font-bold flex items-center justify-center tabular-nums">
+            <span className="px-1.5 py-0.5 rounded-lg bg-[#FFF0C7] dark:bg-[#2F2107] border border-[#E6B84D] dark:border-[#996B15] text-amber-800 dark:text-amber-300 text-caption font-bold flex items-center justify-center tabular-nums">
               {portalData.pendingRequests.length}
             </span>
           )}
@@ -811,8 +811,8 @@ export const MentorView: React.FC<MentorViewProps> = ({
           onClick={() => setActiveMainTab('diagnostics')}
           className={`min-h-[44px] py-3 px-4 text-xs font-bold whitespace-nowrap border-b-2 transition-colors flex items-center gap-2 shrink-0 cursor-pointer ${
             activeMainTab === 'diagnostics'
-              ? 'border-[#6C5CE7] dark:border-[#CCFF00] text-[#4737C9] dark:text-[#CCFF00]'
-              : 'border-transparent text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#FFFFFF]'
+              ? 'border-brand text-brand-text'
+              : 'border-transparent text-ink-soft hover:text-ink'
           }`}
         >
           <Compass className="w-4 h-4" />
@@ -824,19 +824,19 @@ export const MentorView: React.FC<MentorViewProps> = ({
           onClick={() => setActiveMainTab('mentor_access')}
           className={`min-h-[44px] py-3 px-4 text-xs font-bold whitespace-nowrap border-b-2 transition-colors flex items-center gap-2 shrink-0 cursor-pointer ${
             activeMainTab === 'mentor_access'
-              ? 'border-[#6C5CE7] dark:border-[#CCFF00] text-[#4737C9] dark:text-[#CCFF00]'
-              : 'border-transparent text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#FFFFFF]'
+              ? 'border-brand text-brand-text'
+              : 'border-transparent text-ink-soft hover:text-ink'
           }`}
         >
           <Lock className="w-4 h-4" />
           <span>Mentor Access &amp; Approvals</span>
           {isOwnerOrAdmin ? (
-            <span className="px-1.5 py-0.5 rounded-lg text-[10px] font-bold bg-[#EDEDF8] dark:bg-[#22222B] border border-[#A99DF5] dark:border-[#2A2A36] text-[#4737C9] dark:text-[#CCFF00]">
+            <span className="px-1.5 py-0.5 rounded-lg text-caption font-bold bg-tint dark:bg-hover border border-tint-strong dark:border-line text-brand-text">
               Owner Queue
             </span>
           ) : (
             !isMentorRole && (
-              <span className="px-1.5 py-0.5 rounded-lg text-[10px] font-bold bg-[#FFF0C7] dark:bg-[#2F2107] border border-[#E6B84D] dark:border-[#996B15] text-amber-800 dark:text-amber-300">
+              <span className="px-1.5 py-0.5 rounded-lg text-caption font-bold bg-[#FFF0C7] dark:bg-[#2F2107] border border-[#E6B84D] dark:border-[#996B15] text-amber-800 dark:text-amber-300">
                 Apply
               </span>
             )
@@ -870,14 +870,14 @@ export const MentorView: React.FC<MentorViewProps> = ({
           {relationships.length === 0 ? (
             <div className="space-y-6">
               {/* Onboarding Empty State */}
-              <div className="p-8 sm:p-12 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] elev-1 text-center space-y-4">
-                <div className="w-16 h-16 rounded-2xl bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] border border-[#4737C9] dark:border-[#99BF00] flex items-center justify-center mx-auto">
+              <div className="p-8 sm:p-12 rounded-2xl bg-surface border border-line elev-1 text-center space-y-4">
+                <div className="w-16 h-16 rounded-2xl bg-action text-white border border-action flex items-center justify-center mx-auto">
                   <Compass className="w-8 h-8" />
                 </div>
-                <h2 className="text-xl sm:text-2xl font-bold text-[#191536] dark:text-[#FFFFFF] font-display">
+                <h2 className="text-xl sm:text-2xl font-bold text-ink font-display">
                   Elevate Your Understanding with 1-on-1 Mentorship
                 </h2>
-                <p className="text-xs sm:text-sm text-[#48436E] dark:text-[#B8B8C6] max-w-xl mx-auto leading-relaxed">
+                <p className="text-xs sm:text-sm text-ink-soft max-w-xl mx-auto leading-relaxed">
                   Work directly with accredited STEM mentors to solve difficult invariant proofs, prepare for competitive exams, and receive personalized study agendas.
                 </p>
                 <div className="pt-2">
@@ -1071,7 +1071,7 @@ export const MentorView: React.FC<MentorViewProps> = ({
                   </div>
 
                   {sess.sharedNotes && (
-                    <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-[#1B1B22] font-mono text-[11px] text-slate-600 dark:text-slate-400 line-clamp-2">
+                    <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-subtle font-mono text-caption text-slate-600 dark:text-slate-400 line-clamp-2">
                       {sess.sharedNotes}
                     </div>
                   )}
@@ -1162,39 +1162,39 @@ export const MentorView: React.FC<MentorViewProps> = ({
         <div className="space-y-8 animate-in fade-in">
           {/* Top 3 Diagnostic Metric Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <Card variant="default" padding="md" className="space-y-2 bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36]">
-              <span className="text-xs font-bold text-[#48436E] dark:text-[#B8B8C6] uppercase tracking-wider block">
+            <Card variant="default" padding="md" className="space-y-2 bg-surface border border-line">
+              <span className="text-xs font-bold text-ink-soft uppercase tracking-wider block">
                 Mean Memory Stability
               </span>
               <div className="flex items-baseline gap-2">
                 <span className="text-3xl font-black text-emerald-600 dark:text-emerald-400 tabular-nums">{averageRetention}%</span>
-                <span className="text-xs text-[#48436E] dark:text-[#B8B8C6]">composite retention</span>
+                <span className="text-xs text-ink-soft">composite retention</span>
               </div>
               <Progress value={averageRetention} variant="success" size="sm" />
             </Card>
 
-            <Card variant="default" padding="md" className="space-y-2 bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36]">
-              <span className="text-xs font-bold text-[#48436E] dark:text-[#B8B8C6] uppercase tracking-wider block">
+            <Card variant="default" padding="md" className="space-y-2 bg-surface border border-line">
+              <span className="text-xs font-bold text-ink-soft uppercase tracking-wider block">
                 At-Risk Concepts
               </span>
               <div className="flex items-baseline gap-2">
                 <span className="text-3xl font-black text-rose-600 dark:text-rose-400 tabular-nums">{atRiskConcepts.length}</span>
-                <span className="text-xs text-[#48436E] dark:text-[#B8B8C6]">decaying past threshold</span>
+                <span className="text-xs text-ink-soft">decaying past threshold</span>
               </div>
-              <p className="text-[11px] text-[#5F5A88] dark:text-[#9494A3]">Scheduled for spaced repetition</p>
+              <p className="text-caption text-ink-muted">Scheduled for spaced repetition</p>
             </Card>
 
-            <Card variant="default" padding="md" className="space-y-2 bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36]">
-              <span className="text-xs font-bold text-[#48436E] dark:text-[#B8B8C6] uppercase tracking-wider block">
+            <Card variant="default" padding="md" className="space-y-2 bg-surface border border-line">
+              <span className="text-xs font-bold text-ink-soft uppercase tracking-wider block">
                 Total Mastered Nodes
               </span>
               <div className="flex items-baseline gap-2">
-                <span className="text-3xl font-black text-[#6C5CE7] dark:text-[#CCFF00] tabular-nums">
+                <span className="text-3xl font-black text-brand-text tabular-nums">
                   {masteries.filter((m) => m.retentionStrength >= 85).length}
                 </span>
-                <span className="text-xs text-[#48436E] dark:text-[#B8B8C6]">above 85% retention</span>
+                <span className="text-xs text-ink-soft">above 85% retention</span>
               </div>
-              <p className="text-[11px] text-[#5F5A88] dark:text-[#9494A3]">Solidified long-term memory</p>
+              <p className="text-caption text-ink-muted">Solidified long-term memory</p>
             </Card>
           </div>
 
@@ -1202,10 +1202,10 @@ export const MentorView: React.FC<MentorViewProps> = ({
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-base sm:text-lg font-bold font-display text-[#191536] dark:text-[#FFFFFF]">
+                <h3 className="text-base sm:text-lg font-bold font-display text-ink">
                   Targeted Adaptive Prescriptions
                 </h3>
-                <p className="text-xs text-[#48436E] dark:text-[#B8B8C6]">
+                <p className="text-xs text-ink-soft">
                   Recommended recall sessions generated from your diagnostic failure patterns.
                 </p>
               </div>
@@ -1215,19 +1215,19 @@ export const MentorView: React.FC<MentorViewProps> = ({
               {weeklyPrescriptions.map((rx) => (
                 <div
                   key={rx.id}
-                  className="p-4 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] elev-1 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                  className="p-4 rounded-2xl bg-surface border border-line elev-1 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                 >
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                      <Badge variant="outline" size="sm" className="text-[11px] font-bold">
+                      <Badge variant="outline" size="sm" className="text-caption font-bold">
                         {rx.subject}
                       </Badge>
-                      <span className="text-xs text-[#48436E] dark:text-[#B8B8C6] tabular-nums">Due {rx.dueIn} • {rx.estimatedMinutes} mins</span>
+                      <span className="text-xs text-ink-soft tabular-nums">Due {rx.dueIn} • {rx.estimatedMinutes} mins</span>
                     </div>
-                    <h4 className="font-bold text-sm text-[#191536] dark:text-[#FFFFFF]">
+                    <h4 className="font-bold text-sm text-ink">
                       {rx.title}
                     </h4>
-                    <p className="text-xs text-[#48436E] dark:text-[#B8B8C6] leading-relaxed">
+                    <p className="text-xs text-ink-soft leading-relaxed">
                       {rx.description}
                     </p>
                   </div>

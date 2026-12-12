@@ -107,28 +107,28 @@ export const CopilotSidebar: React.FC<CopilotSidebarProps> = ({
   ];
 
   const sidebarContent = (
-    <div className="flex flex-col h-full bg-[#FFFFFF] dark:bg-[#141419] select-none">
+    <div className="flex flex-col h-full bg-surface select-none">
       {/* Top Header & New Conversation Button */}
-      <div className="p-4 border-b-2 border-[#E4E2F2] dark:border-[#2A2A36] space-y-3">
+      <div className="p-4 border-b border-line space-y-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="p-1.5 rounded-xl bg-[#EDEDF8] dark:bg-[#22222B] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#6C5CE7] dark:text-[#CCFF00]">
+            <div className="p-1.5 rounded-xl bg-tint dark:bg-hover border border-line text-brand-text">
               <Bot className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-xs font-bold text-[#191536] dark:text-[#FFFFFF] uppercase tracking-wider">
+              <h2 className="text-xs font-bold text-ink uppercase tracking-wider">
                 Sessions &amp; Memory
               </h2>
             </div>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-[#EDEDF8] dark:bg-[#22222B] text-[#4737C9] dark:text-[#CCFF00] border border-[#E4E2F2] dark:border-[#2A2A36] tabular-nums whitespace-nowrap">
+            <span className="text-caption font-bold px-2 py-0.5 rounded-lg bg-tint dark:bg-hover text-brand-text border border-line tabular-nums whitespace-nowrap">
               {conversations.length} Active
             </span>
             {onCloseMobile && (
               <button
                 onClick={onCloseMobile}
-                className="md:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#FFFFFF] cursor-pointer"
+                className="md:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-ink-soft hover:text-ink cursor-pointer"
                 aria-label="Close drawer"
               >
                 <X className="w-4 h-4" />
@@ -142,7 +142,7 @@ export const CopilotSidebar: React.FC<CopilotSidebarProps> = ({
             onNewConversation();
             if (onCloseMobile) onCloseMobile();
           }}
-          className="w-full min-h-[44px] flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-[#6C5CE7] dark:bg-[#CCFF00] hover:bg-[#5B4BC4] dark:hover:bg-[#B8E600] border border-[#4737C9] dark:border-[#99BF00] text-white dark:text-[#0B0B10] text-xs font-bold transition-colors cursor-pointer"
+          className="w-full min-h-[44px] flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-action hover:bg-action-hover border border-action text-white text-xs font-bold transition-colors cursor-pointer"
         >
           <Plus className="w-4 h-4" />
           <span>New Tutoring Session</span>
@@ -150,13 +150,13 @@ export const CopilotSidebar: React.FC<CopilotSidebarProps> = ({
 
         {/* Search Conversations */}
         <div className="relative">
-          <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#5F5A88] dark:text-[#9494A3]" />
+          <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-ink-muted" />
           <input
             type="text"
             placeholder="Search past tutoring chats..."
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
-            className="w-full pl-8.5 pr-3 py-1.5 rounded-xl bg-[#F0F0F9] dark:bg-[#0B0B10] border border-[#E4E2F2] dark:border-[#2A2A36] focus:border-[#6C5CE7] dark:focus:border-[#CCFF00] text-xs text-[#191536] dark:text-[#FFFFFF] placeholder:text-[#5F5A88] dark:placeholder:text-[#9494A3] transition-colors outline-hidden"
+            className="w-full pl-8.5 pr-3 py-1.5 rounded-xl bg-subtle dark:bg-canvas border border-line focus:border-brand text-xs text-ink placeholder:text-ink-muted dark:placeholder:text-ink-muted transition-colors outline-hidden"
           />
         </div>
       </div>
@@ -164,10 +164,10 @@ export const CopilotSidebar: React.FC<CopilotSidebarProps> = ({
       {/* Conversation History List */}
       <div className="flex-1 overflow-y-auto p-2 space-y-1">
         {conversations.length === 0 ? (
-          <div className="p-6 text-center text-[#5F5A88] dark:text-[#9494A3] space-y-2">
+          <div className="p-6 text-center text-ink-muted space-y-2">
             <MessageSquare className="w-8 h-8 mx-auto text-[#E4E2F2] dark:text-[#2A2A36]" />
             <p className="text-xs font-semibold">No conversations found.</p>
-            <p className="text-[10px]">Start a new session to begin Socratic inquiry.</p>
+            <p className="text-caption">Start a new session to begin Socratic inquiry.</p>
           </div>
         ) : (
           conversations.map((conv) => {
@@ -180,8 +180,8 @@ export const CopilotSidebar: React.FC<CopilotSidebarProps> = ({
                 onClick={() => onSelectConversation(conv.id)}
                 className={`group relative p-2.5 rounded-xl text-xs transition-colors cursor-pointer border ${
                   isActive
-                    ? 'bg-[#EDEDF8] dark:bg-[#22222B] border-[#6C5CE7] dark:border-[#CCFF00] text-[#191536] dark:text-[#FFFFFF]'
-                    : 'bg-[#FFFFFF] dark:bg-[#141419] hover:bg-[#F0F0F9] dark:hover:bg-[#1B1B22] border-transparent text-[#48436E] dark:text-[#B8B8C6]'
+                    ? 'bg-tint dark:bg-hover border-brand text-ink'
+                    : 'bg-surface hover:bg-subtle border-transparent text-ink-soft'
                 }`}
               >
                 {isEditing ? (
@@ -194,7 +194,7 @@ export const CopilotSidebar: React.FC<CopilotSidebarProps> = ({
                       type="text"
                       value={editTitle}
                       onChange={(e) => setEditTitle(e.target.value)}
-                      className="flex-1 px-2 py-1 bg-[#FFFFFF] dark:bg-[#0B0B10] rounded-lg border border-[#6C5CE7] dark:border-[#CCFF00] text-xs text-[#191536] dark:text-white outline-hidden"
+                      className="flex-1 px-2 py-1 bg-surface dark:bg-canvas rounded-lg border border-brand text-xs text-ink dark:text-white outline-hidden"
                       autoFocus
                     />
                     <button
@@ -206,7 +206,7 @@ export const CopilotSidebar: React.FC<CopilotSidebarProps> = ({
                     <button
                       type="button"
                       onClick={handleCancelRename}
-                      className="p-1 text-[#5F5A88] dark:text-[#9494A3] hover:bg-[#EDEDF8] dark:hover:bg-[#22222B] rounded-lg"
+                      className="p-1 text-ink-muted hover:bg-tint dark:hover:bg-hover rounded-lg"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
@@ -248,7 +248,7 @@ export const CopilotSidebar: React.FC<CopilotSidebarProps> = ({
                                 setConfirmDeleteId(null);
                               }}
                               title="Cancel delete"
-                              className="p-1 text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#FFFFFF] rounded-lg hover:bg-[#EDEDF8] dark:hover:bg-[#2A2A36] cursor-pointer"
+                              className="p-1 text-ink-soft hover:text-ink rounded-lg hover:bg-tint dark:hover:bg-[#2A2A36] cursor-pointer"
                             >
                               <X className="w-3 h-3" />
                             </button>
@@ -261,14 +261,14 @@ export const CopilotSidebar: React.FC<CopilotSidebarProps> = ({
                                 onTogglePin(conv.id, !conv.pinned);
                               }}
                               title={conv.pinned ? 'Unpin conversation' : 'Pin conversation'}
-                              className="p-1 text-[#5F5A88] dark:text-[#9494A3] hover:text-amber-500 rounded-lg hover:bg-[#EDEDF8] dark:hover:bg-[#2A2A36]"
+                              className="p-1 text-ink-muted hover:text-amber-500 rounded-lg hover:bg-tint dark:hover:bg-[#2A2A36]"
                             >
                               <Pin className="w-3 h-3" />
                             </button>
                             <button
                               onClick={(e) => handleStartRename(conv, e)}
                               title="Rename conversation"
-                              className="p-1 text-[#5F5A88] dark:text-[#9494A3] hover:text-[#6C5CE7] dark:hover:text-[#CCFF00] rounded-lg hover:bg-[#EDEDF8] dark:hover:bg-[#2A2A36]"
+                              className="p-1 text-ink-muted hover:text-brand-text rounded-lg hover:bg-tint dark:hover:bg-[#2A2A36]"
                             >
                               <Edit2 className="w-3 h-3" />
                             </button>
@@ -278,7 +278,7 @@ export const CopilotSidebar: React.FC<CopilotSidebarProps> = ({
                                 setConfirmDeleteId(conv.id);
                               }}
                               title="Delete conversation"
-                              className="p-1 text-[#5F5A88] dark:text-[#9494A3] hover:text-rose-600 dark:hover:text-rose-400 rounded-lg hover:bg-[#FFE0E2] dark:hover:bg-[#361116]"
+                              className="p-1 text-ink-muted hover:text-rose-600 dark:hover:text-rose-400 rounded-lg hover:bg-[#FFE0E2] dark:hover:bg-[#361116]"
                             >
                               <Trash2 className="w-3 h-3" />
                             </button>
@@ -288,12 +288,12 @@ export const CopilotSidebar: React.FC<CopilotSidebarProps> = ({
                     </div>
 
                     {conv.lastMessageSnippet && (
-                      <p className="text-[11px] text-[#5F5A88] dark:text-[#9494A3] truncate">
+                      <p className="text-caption text-ink-muted truncate">
                         {conv.lastMessageSnippet}
                       </p>
                     )}
 
-                    <div className="flex items-center justify-between text-[10px] text-[#5F5A88] dark:text-[#9494A3] pt-0.5 tabular-nums">
+                    <div className="flex items-center justify-between text-caption text-ink-muted pt-0.5 tabular-nums">
                       <span className="capitalize">{conv.mode.replace('_', ' ')}</span>
                       <span>{new Date(conv.updatedAt).toLocaleDateString([], { month: 'short', day: 'numeric' })}</span>
                     </div>
@@ -306,12 +306,12 @@ export const CopilotSidebar: React.FC<CopilotSidebarProps> = ({
       </div>
 
       {/* Bottom Configuration: Learner Level & Mode Selector */}
-      <div className="p-3 border-t-2 border-[#E4E2F2] dark:border-[#2A2A36] bg-[#F0F0F9] dark:bg-[#0B0B10] space-y-3">
+      <div className="p-3 border-t border-line bg-subtle dark:bg-canvas space-y-3">
         {/* Learner Level Selection */}
         <div>
           <div className="flex items-center justify-between mb-1.5">
-            <span className="text-[10px] font-bold text-[#48436E] dark:text-[#B8B8C6] uppercase tracking-wider flex items-center gap-1">
-              <GraduationCap className="w-3.5 h-3.5 text-[#6C5CE7] dark:text-[#CCFF00]" />
+            <span className="text-caption font-bold text-ink-soft uppercase tracking-wider flex items-center gap-1">
+              <GraduationCap className="w-3.5 h-3.5 text-brand-text" />
               <span>Learner Rigor Level</span>
             </span>
           </div>
@@ -320,10 +320,10 @@ export const CopilotSidebar: React.FC<CopilotSidebarProps> = ({
               <button
                 key={lvl.id}
                 onClick={() => onChangeLearnerLevel(lvl.id)}
-                className={`min-h-[44px] px-2.5 py-2 rounded-xl text-[11px] font-semibold text-left border transition-colors cursor-pointer ${
+                className={`min-h-[44px] px-2.5 py-2 rounded-xl text-caption font-semibold text-left border transition-colors cursor-pointer ${
                   learnerLevel === lvl.id
-                    ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] border-[#4737C9] dark:border-[#99BF00] font-bold'
-                    : 'bg-[#FFFFFF] dark:bg-[#141419] text-[#48436E] dark:text-[#B8B8C6] border-[#E4E2F2] dark:border-[#2A2A36] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00]'
+                    ? 'bg-action text-white border-action font-bold'
+                    : 'bg-surface text-ink-soft border-line hover:border-brand'
                 }`}
               >
                 {lvl.label}
@@ -334,7 +334,7 @@ export const CopilotSidebar: React.FC<CopilotSidebarProps> = ({
 
         {/* Quick Mode Switches */}
         <div>
-          <span className="text-[10px] font-bold text-[#48436E] dark:text-[#B8B8C6] uppercase tracking-wider block mb-1.5">
+          <span className="text-caption font-bold text-ink-soft uppercase tracking-wider block mb-1.5">
             Active Pedagogical Mode
           </span>
           <div className="grid grid-cols-2 gap-1.5">
@@ -342,10 +342,10 @@ export const CopilotSidebar: React.FC<CopilotSidebarProps> = ({
               <button
                 key={m.id}
                 onClick={() => onChangeMode(m.id)}
-                className={`min-h-[44px] flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-[11px] font-semibold border transition-colors cursor-pointer ${
+                className={`min-h-[44px] flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-caption font-semibold border transition-colors cursor-pointer ${
                   activeMode === m.id
-                    ? 'bg-[#EDEDF8] dark:bg-[#22222B] text-[#4737C9] dark:text-[#CCFF00] border-[#6C5CE7] dark:border-[#CCFF00] font-bold'
-                    : 'bg-[#FFFFFF] dark:bg-[#141419] text-[#48436E] dark:text-[#B8B8C6] border-[#E4E2F2] dark:border-[#2A2A36] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00]'
+                    ? 'bg-tint dark:bg-hover text-brand-text border-brand font-bold'
+                    : 'bg-surface text-ink-soft border-line hover:border-brand'
                 }`}
               >
                 {m.icon}
@@ -356,10 +356,10 @@ export const CopilotSidebar: React.FC<CopilotSidebarProps> = ({
         </div>
 
         {/* Save & Delete All History Actions */}
-        <div className="grid grid-cols-2 gap-2 pt-2 border-t-2 border-[#E4E2F2] dark:border-[#2A2A36]">
+        <div className="grid grid-cols-2 gap-2 pt-2 border-t border-line">
           <button
             onClick={onExportHistory}
-            className="min-h-[44px] flex items-center justify-center gap-1 py-2 px-2 rounded-xl bg-[#DDF7ED] dark:bg-[#0D2E23] hover:bg-[#C6EFE0] dark:hover:bg-[#134232] text-emerald-800 dark:text-emerald-300 text-[11px] font-bold border border-[#34B88A] dark:border-[#1E6F54] transition-colors cursor-pointer"
+            className="min-h-[44px] flex items-center justify-center gap-1 py-2 px-2 rounded-xl bg-[#DDF7ED] dark:bg-[#0D2E23] hover:bg-[#C6EFE0] dark:hover:bg-[#134232] text-emerald-800 dark:text-emerald-300 text-caption font-bold border border-[#34B88A] dark:border-[#1E6F54] transition-colors cursor-pointer"
             title="Save & Export All History"
           >
             <FileText className="w-3.5 h-3.5" />
@@ -367,7 +367,7 @@ export const CopilotSidebar: React.FC<CopilotSidebarProps> = ({
           </button>
           <button
             onClick={onDeleteAllHistory}
-            className="min-h-[44px] flex items-center justify-center gap-1 py-2 px-2 rounded-xl bg-[#FFE0E2] dark:bg-[#361116] hover:bg-[#FFCDD1] dark:hover:bg-[#4A171E] text-rose-800 dark:text-rose-300 text-[11px] font-bold border border-[#E86D72] dark:border-[#8F2833] transition-colors cursor-pointer"
+            className="min-h-[44px] flex items-center justify-center gap-1 py-2 px-2 rounded-xl bg-[#FFE0E2] dark:bg-[#361116] hover:bg-[#FFCDD1] dark:hover:bg-[#4A171E] text-rose-800 dark:text-rose-300 text-caption font-bold border border-[#E86D72] dark:border-[#8F2833] transition-colors cursor-pointer"
             title="Delete All History"
           >
             <Trash2 className="w-3.5 h-3.5" />
@@ -381,7 +381,7 @@ export const CopilotSidebar: React.FC<CopilotSidebarProps> = ({
   return (
     <>
       {/* Desktop Sidebar */}
-      <aside className="hidden md:flex w-72 lg:w-80 flex-col h-full border-r-2 border-[#E4E2F2] dark:border-[#2A2A36] shrink-0 select-none">
+      <aside className="hidden md:flex w-72 lg:w-80 flex-col h-full border-r border-line shrink-0 select-none">
         {sidebarContent}
       </aside>
 
@@ -389,10 +389,10 @@ export const CopilotSidebar: React.FC<CopilotSidebarProps> = ({
       {isMobileOpen && (
         <div className="fixed inset-0 z-50 md:hidden flex">
           <div
-            className="fixed inset-0 bg-[#16132A] dark:bg-[#050507]"
+            className="fixed inset-0 bg-scrim"
             onClick={onCloseMobile}
           />
-          <div className="relative w-4/5 max-w-xs h-full z-10 animate-in slide-in-from-left duration-200 border-r-2 border-[#E4E2F2] dark:border-[#2A2A36]">
+          <div className="relative w-4/5 max-w-xs h-full z-10 animate-in slide-in-from-left duration-200 border-r border-line">
             {sidebarContent}
           </div>
         </div>

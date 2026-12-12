@@ -35,7 +35,7 @@ export const MentorCard: React.FC<MentorCardProps> = ({
       case 'math':
         return 'bg-[#E2EEFF] dark:bg-[#13203A] text-blue-800 dark:text-blue-300 border-[#6EA2F7] dark:border-[#2B5AA6]';
       case 'cs':
-        return 'bg-[#EDEDF8] dark:bg-[#22222B] text-[#4737C9] dark:text-[#CCFF00] border-[#A99DF5] dark:border-[#2A2A36]';
+        return 'bg-tint dark:bg-hover text-brand-text border-tint-strong dark:border-line';
       case 'physics':
         return 'bg-[#FFF0C7] dark:bg-[#2F2107] text-amber-800 dark:text-amber-300 border-[#E6B84D] dark:border-[#996B15]';
       case 'chemistry':
@@ -43,7 +43,7 @@ export const MentorCard: React.FC<MentorCardProps> = ({
       case 'biology':
         return 'bg-[#FFE0E2] dark:bg-[#361116] text-rose-800 dark:text-rose-300 border-[#E86D72] dark:border-[#8F2833]';
       default:
-        return 'bg-[#F0F0F9] dark:bg-[#1B1B22] text-[#48436E] dark:text-[#B8B8C6] border-[#E4E2F2] dark:border-[#2A2A36]';
+        return 'bg-subtle text-ink-soft border-line';
     }
   };
 
@@ -69,16 +69,16 @@ export const MentorCard: React.FC<MentorCardProps> = ({
       id={`mentor-card-${mentor.id}`}
       variant="default"
       padding="md"
-      className="flex flex-col justify-between bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] elev-1 transition-colors group relative overflow-hidden"
+      className="flex flex-col justify-between bg-surface border border-line hover:border-brand elev-1 transition-colors group relative overflow-hidden"
     >
       {/* Optional AI Match Banner */}
       {matchScore !== undefined && (
         <div className="absolute top-0 right-0 left-0 bg-[#DDF7ED] dark:bg-[#0D2E23] border-b-2 border-[#34B88A] dark:border-[#1E6F54] px-3 py-1.5 flex items-center justify-between">
-          <span className="text-[11px] font-bold text-emerald-800 dark:text-emerald-300 flex items-center gap-1 tabular-nums">
+          <span className="text-caption font-bold text-emerald-800 dark:text-emerald-300 flex items-center gap-1 tabular-nums">
             <Sparkles className="w-3 h-3" />
             <span>AI Match Score: {matchScore}%</span>
           </span>
-          <span className="text-[10px] font-medium text-[#48436E] dark:text-[#B8B8C6] truncate max-w-[160px]">
+          <span className="text-caption font-medium text-ink-soft truncate max-w-[160px]">
             {matchReasons && matchReasons[0]}
           </span>
         </div>
@@ -91,11 +91,11 @@ export const MentorCard: React.FC<MentorCardProps> = ({
             <img
               src={mentor.avatarUrl}
               alt={mentor.name}
-              className="w-13 h-13 rounded-xl object-cover border border-[#E4E2F2] dark:border-[#2A2A36]"
+              className="w-13 h-13 rounded-xl object-cover border border-line"
             />
             {mentor.isVerified && (
               <span
-                title="Verified Learn.co Educator"
+                title="Verified LearnCo Educator"
                 className="absolute -bottom-1 -right-1 p-0.5 bg-emerald-600 text-white rounded-full border border-[#FFFFFF] dark:border-[#141419]"
               >
                 <ShieldCheck className="w-3.5 h-3.5" />
@@ -105,21 +105,21 @@ export const MentorCard: React.FC<MentorCardProps> = ({
 
           <div className="flex-1 min-w-0">
             <div className="flex items-center justify-between gap-1">
-              <h3 className="font-bold font-display text-base text-[#191536] dark:text-[#FFFFFF] truncate group-hover:text-[#6C5CE7] dark:group-hover:text-[#CCFF00] transition-colors">
+              <h3 className="font-bold font-display text-base text-ink truncate group-hover:text-brand-text transition-colors">
                 {mentor.name}
               </h3>
               <div className="flex items-center gap-1 shrink-0 bg-[#FFF0C7] dark:bg-[#2F2107] border border-[#E6B84D] dark:border-[#996B15] text-amber-800 dark:text-amber-300 px-2 py-0.5 rounded-lg text-xs font-bold tabular-nums">
                 <Star className="w-3 h-3 fill-amber-500 text-amber-500" />
                 <span>{mentor.rating.toFixed(2)}</span>
-                <span className="text-[10px] text-[#48436E] dark:text-[#B8B8C6] font-normal">({mentor.reviewCount})</span>
+                <span className="text-caption text-ink-soft font-normal">({mentor.reviewCount})</span>
               </div>
             </div>
 
-            <p className="text-xs font-medium text-[#48436E] dark:text-[#B8B8C6] line-clamp-1 mt-0.5">
+            <p className="text-xs font-medium text-ink-soft line-clamp-1 mt-0.5">
               {mentor.headline}
             </p>
 
-            <div className="flex items-center gap-2 mt-1.5 text-[11px] text-[#5F5A88] dark:text-[#9494A3] tabular-nums">
+            <div className="flex items-center gap-2 mt-1.5 text-caption text-ink-muted tabular-nums">
               <span className="flex items-center gap-1">
                 <Award className="w-3 h-3" />
                 <span>{mentor.teachingExperienceYears}y teaching</span>
@@ -131,7 +131,7 @@ export const MentorCard: React.FC<MentorCardProps> = ({
         </div>
 
         {/* Bio snippet */}
-        <p className="text-xs text-[#48436E] dark:text-[#B8B8C6] line-clamp-2 leading-relaxed">
+        <p className="text-xs text-ink-soft line-clamp-2 leading-relaxed">
           {mentor.bio}
         </p>
 
@@ -140,7 +140,7 @@ export const MentorCard: React.FC<MentorCardProps> = ({
           {mentor.subjects.map((sub) => (
             <span
               key={sub}
-              className={`text-[11px] font-bold px-2.5 py-0.5 rounded-lg border ${getSubjectColor(sub)}`}
+              className={`text-caption font-bold px-2.5 py-0.5 rounded-lg border ${getSubjectColor(sub)}`}
             >
               {getSubjectLabel(sub)}
             </span>
@@ -149,20 +149,20 @@ export const MentorCard: React.FC<MentorCardProps> = ({
 
         {/* Key Areas of Expertise */}
         <div className="space-y-1">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-[#5F5A88] dark:text-[#9494A3] block">
+          <span className="text-caption font-bold uppercase tracking-wider text-ink-muted block">
             Focus Areas
           </span>
           <div className="flex flex-wrap gap-1">
             {mentor.areasOfExpertise.slice(0, 2).map((exp, i) => (
               <span
                 key={i}
-                className="text-[11px] font-medium bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#191536] dark:text-[#E2E0F0] px-2 py-0.5 rounded-lg truncate max-w-full"
+                className="text-caption font-medium bg-subtle border border-line text-ink dark:text-[#E2E0F0] px-2 py-0.5 rounded-lg truncate max-w-full"
               >
                 {exp}
               </span>
             ))}
             {mentor.areasOfExpertise.length > 2 && (
-              <span className="text-[10px] text-[#5F5A88] dark:text-[#9494A3] px-1 py-0.5 tabular-nums">
+              <span className="text-caption text-ink-muted px-1 py-0.5 tabular-nums">
                 +{mentor.areasOfExpertise.length - 2} more
               </span>
             )}
@@ -170,9 +170,9 @@ export const MentorCard: React.FC<MentorCardProps> = ({
         </div>
 
         {/* Availability & Cadence */}
-        <div className="pt-2 border-t-2 border-[#E4E2F2] dark:border-[#2A2A36] flex items-center justify-between text-[11px] text-[#48436E] dark:text-[#B8B8C6]">
+        <div className="pt-2 border-t border-line flex items-center justify-between text-caption text-ink-soft">
           <div className="flex items-center gap-1">
-            <Calendar className="w-3 h-3 text-[#5F5A88] dark:text-[#9494A3]" />
+            <Calendar className="w-3 h-3 text-ink-muted" />
             <span className="truncate max-w-[140px]">
               {mentor.availability.days.slice(0, 2).join(', ')}
             </span>
@@ -184,14 +184,14 @@ export const MentorCard: React.FC<MentorCardProps> = ({
                 Available ({Math.max(0, mentor.maxMentees - mentor.activeMenteesCount)} spots)
               </span>
             ) : (
-              <span className="text-[#5F5A88] dark:text-[#9494A3] font-medium">Roster full</span>
+              <span className="text-ink-muted font-medium">Roster full</span>
             )}
           </div>
         </div>
       </div>
 
       {/* Action Buttons */}
-      <div className="pt-3.5 mt-3.5 border-t-2 border-[#E4E2F2] dark:border-[#2A2A36] flex items-center gap-2">
+      <div className="pt-3.5 mt-3.5 border-t border-line flex items-center gap-2">
         <Button
           id={`btn-view-mentor-${mentor.id}`}
           variant="outline"

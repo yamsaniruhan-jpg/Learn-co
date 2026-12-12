@@ -24,7 +24,7 @@ const DOCS_DATA: DocArticle[] = [
     id: 'vol9-adaptive-analytics',
     title: 'Volume 9: Adaptive Learning & Analytics Engine',
     category: 'Architecture',
-    content: `## Learn.co Volume 9 — Adaptive Learning & Analytics Engine Specification
+    content: `## LearnCo Volume 9 — Adaptive Learning & Analytics Engine Specification
 
 ### 1. Empirical Multi-Factor Mastery Equation
 Concept mastery $M(c) \\in [0, 100]$ is computed deterministically across all historical attempts:
@@ -60,7 +60,7 @@ Powered by Gemini server-side via the unified AI Gateway, generating cognitive p
     id: 'vol2-design-system',
     title: 'Volume 2: Design System & Tokens',
     category: 'Design System',
-    content: `## Learn.co Design System Specification — Volume 2
+    content: `## LearnCo Design System Specification — Volume 2
 
 ### 1. Architectural Philosophy
 * **Clarity over Decoration**: Every pixel, margin, and typography step serves a cognitive learning function.
@@ -84,10 +84,10 @@ Powered by Gemini server-side via the unified AI Gateway, generating cognitive p
     id: 'prd-v2',
     title: 'Product Requirements (PRD)',
     category: 'Foundation',
-    content: `## Learn.co Product Requirements Document (PRD)
+    content: `## LearnCo Product Requirements Document (PRD)
 
 ### Executive Summary
-Learn.co is an intelligent STEM learning platform combining interactive concept exploration, calibrated diagnostic practice ladders, AI notes synthesis, personal memory retention modeling (Ebbinghaus forgetting curve), and Socratic AI tutoring.
+LearnCo is an intelligent STEM learning platform combining interactive concept exploration, calibrated diagnostic practice ladders, AI notes synthesis, personal memory retention modeling (Ebbinghaus forgetting curve), and Socratic AI tutoring.
 
 ### Core Modules
 1. **Interactive Concept Exploration**: Step-by-step invariant proofs with interactive widgets and check questions.
@@ -146,7 +146,7 @@ export const DocsViewer: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="p-1 rounded-lg bg-[#EDEDF8] text-indigo-600 dark:text-indigo-400 font-bold text-xs flex items-center gap-1">
+            <span className="p-1 rounded-lg bg-tint text-indigo-600 dark:text-indigo-400 font-bold text-xs flex items-center gap-1">
               <FileCode2 className="w-3.5 h-3.5" />
               <span>Architectural Specifications</span>
             </span>
@@ -187,7 +187,7 @@ export const DocsViewer: React.FC = () => {
                 }`}
               >
                 <div className="flex items-center justify-between mb-1">
-                  <span className="text-[10px] uppercase font-bold text-slate-400">
+                  <span className="text-caption uppercase font-bold text-slate-400">
                     {doc.category}
                   </span>
                 </div>

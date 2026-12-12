@@ -36,32 +36,32 @@ export const TopicAnalyticsTree: React.FC<TopicAnalyticsTreeProps> = ({
     switch (label) {
       case 'MASTERED':
         return (
-          <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
+          <span className="px-2 py-0.5 rounded text-caption font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
             MASTERED
           </span>
         );
       case 'STRONG':
         return (
-          <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300">
+          <span className="px-2 py-0.5 rounded text-caption font-bold bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300">
             STRONG
           </span>
         );
       case 'DEVELOPING':
         return (
-          <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300">
+          <span className="px-2 py-0.5 rounded text-caption font-bold bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300">
             DEVELOPING
           </span>
         );
       case 'LEARNING':
         return (
-          <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">
+          <span className="px-2 py-0.5 rounded text-caption font-bold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">
             LEARNING
           </span>
         );
       case 'NOT_STARTED':
       default:
         return (
-          <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-300">
+          <span className="px-2 py-0.5 rounded text-caption font-bold bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-300">
             NOT STARTED
           </span>
         );
@@ -81,7 +81,7 @@ export const TopicAnalyticsTree: React.FC<TopicAnalyticsTreeProps> = ({
   return (
     <div className="space-y-6">
       {/* Subject Pill Selector */}
-      <div className="flex gap-2 overflow-x-auto p-1 bg-slate-100 dark:bg-[#1B1B22] rounded-2xl border border-slate-200 dark:border-[#2A2A36]">
+      <div className="flex gap-2 overflow-x-auto p-1 bg-slate-100 dark:bg-subtle rounded-2xl border border-slate-200 dark:border-line">
         {subjects.map((sub) => (
           <button
             key={sub.id}
@@ -126,7 +126,7 @@ export const TopicAnalyticsTree: React.FC<TopicAnalyticsTreeProps> = ({
                     <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100">
                       {topic.topicTitle}
                     </h3>
-                    <span className="text-[11px] text-slate-400">
+                    <span className="text-caption text-slate-400">
                       {topic.concepts.length} concepts • {topic.attemptsCount} questions solved
                     </span>
                   </div>
@@ -134,7 +134,7 @@ export const TopicAnalyticsTree: React.FC<TopicAnalyticsTreeProps> = ({
 
                 <div className="flex items-center gap-4 text-xs font-semibold shrink-0">
                   <div className="text-right">
-                    <span className="text-slate-400 block text-[10px] uppercase">
+                    <span className="text-slate-400 block text-caption uppercase">
                       Topic Mastery
                     </span>
                     <span className="text-sm font-bold text-indigo-600 dark:text-indigo-400">
@@ -154,7 +154,7 @@ export const TopicAnalyticsTree: React.FC<TopicAnalyticsTreeProps> = ({
                   {topic.concepts.map((concept) => (
                     <div
                       key={concept.conceptId}
-                      className="p-3 rounded-xl bg-[#F5F5FB] dark:bg-[#101017] border border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                      className="p-3 rounded-xl bg-canvas border border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                     >
                       <div className="space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
@@ -163,13 +163,13 @@ export const TopicAnalyticsTree: React.FC<TopicAnalyticsTreeProps> = ({
                           </span>
                           {getLabelBadge(concept.masteryLabel)}
                           {concept.isWeakArea && (
-                            <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300">
+                            <span className="px-1.5 py-0.5 rounded text-caption font-bold bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300">
                               Weak Area
                             </span>
                           )}
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-500 dark:text-slate-400">
+                        <div className="flex flex-wrap items-center gap-3 text-caption text-slate-500 dark:text-slate-400">
                           <span>
                             Accuracy: <strong className="text-slate-700 dark:text-slate-200">{concept.accuracy !== null ? `${concept.accuracy}%` : 'N/A'}</strong> ({concept.correctCount}/{concept.attemptsCount})
                           </span>
@@ -187,7 +187,7 @@ export const TopicAnalyticsTree: React.FC<TopicAnalyticsTreeProps> = ({
                       {/* Mini Bar & Practice Launch */}
                       <div className="flex items-center gap-3 shrink-0">
                         <div className="w-16">
-                          <div className="text-right text-[10px] font-mono font-bold text-slate-700 dark:text-slate-300 mb-0.5">
+                          <div className="text-right text-caption font-bold text-slate-700 dark:text-slate-300 mb-0.5">
                             {concept.masteryScore}%
                           </div>
                           <Progress
@@ -215,7 +215,7 @@ export const TopicAnalyticsTree: React.FC<TopicAnalyticsTreeProps> = ({
                               });
                             }
                           }}
-                          className="text-xs text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-[#1E193A] py-1 px-2.5"
+                          className="text-xs text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-tint py-1 px-2.5"
                         >
                           <span>Practice</span>
                           <ArrowRight className="w-3 h-3 ml-1" />

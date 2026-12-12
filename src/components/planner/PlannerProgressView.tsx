@@ -62,69 +62,69 @@ export const PlannerProgressView: React.FC<PlannerProgressViewProps> = ({
     <div className="space-y-6">
       {/* 4 Top Metric Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="p-4 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#23232D]">
-          <div className="flex items-center justify-between text-xs text-[#48436E] dark:text-[#9E9EA9] mb-1">
+        <div className="p-4 rounded-2xl bg-surface border border-line">
+          <div className="flex items-center justify-between text-xs text-ink-soft dark:text-ink-muted mb-1">
             <span>Overall Completion</span>
-            <CheckCircle2 className="w-4 h-4 text-[#008C80] dark:text-[#CCFF00]" />
+            <CheckCircle2 className="w-4 h-4 text-[#008C80] dark:text-brand-text" />
           </div>
-          <div className="text-2xl font-bold text-[#191536] dark:text-[#F4F4F6] tabular-nums mb-1">
+          <div className="text-2xl font-bold text-ink tabular-nums mb-1">
             {analytics.completionRatePercent}%
           </div>
-          <p className="text-[11px] text-[#48436E] dark:text-[#9E9EA9] tabular-nums">
+          <p className="text-caption text-ink-soft dark:text-ink-muted tabular-nums">
             {analytics.completedTasksCount} of {analytics.plannedTasksCount} tasks completed
           </p>
         </div>
 
-        <div className="p-4 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#23232D]">
-          <div className="flex items-center justify-between text-xs text-[#48436E] dark:text-[#9E9EA9] mb-1">
+        <div className="p-4 rounded-2xl bg-surface border border-line">
+          <div className="flex items-center justify-between text-xs text-ink-soft dark:text-ink-muted mb-1">
             <span>Consistency Streak</span>
             <Flame className="w-4 h-4 text-[#D98200] dark:text-[#FFB84D] fill-current" />
           </div>
           <div className="text-2xl font-bold text-[#D98200] dark:text-[#FFB84D] tabular-nums mb-1">
             {streakDays} {streakDays === 1 ? 'Day' : 'Days'}
           </div>
-          <p className="text-[11px] text-[#48436E] dark:text-[#9E9EA9]">Active study consistency</p>
+          <p className="text-caption text-ink-soft dark:text-ink-muted">Active study consistency</p>
         </div>
 
-        <div className="p-4 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#23232D]">
-          <div className="flex items-center justify-between text-xs text-[#48436E] dark:text-[#9E9EA9] mb-1">
+        <div className="p-4 rounded-2xl bg-surface border border-line">
+          <div className="flex items-center justify-between text-xs text-ink-soft dark:text-ink-muted mb-1">
             <span>Total Study Time</span>
-            <Clock className="w-4 h-4 text-[#6C5CE7] dark:text-[#CCFF00]" />
+            <Clock className="w-4 h-4 text-brand-text" />
           </div>
-          <div className="text-2xl font-bold text-[#6C5CE7] dark:text-[#CCFF00] tabular-nums mb-1">
+          <div className="text-2xl font-bold text-brand-text tabular-nums mb-1">
             {Math.round((analytics.completedMinutes / 60) * 10) / 10}h
           </div>
-          <p className="text-[11px] text-[#48436E] dark:text-[#9E9EA9] tabular-nums">
+          <p className="text-caption text-ink-soft dark:text-ink-muted tabular-nums">
             of {Math.round((analytics.totalPlannedMinutes / 60) * 10) / 10}h planned
           </p>
         </div>
 
-        <div className="p-4 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#23232D]">
-          <div className="flex items-center justify-between text-xs text-[#48436E] dark:text-[#9E9EA9] mb-1">
+        <div className="p-4 rounded-2xl bg-surface border border-line">
+          <div className="flex items-center justify-between text-xs text-ink-soft dark:text-ink-muted mb-1">
             <span>Remediation &amp; Spaced</span>
-            <Sparkles className="w-4 h-4 text-[#6C5CE7] dark:text-[#A99DF5]" />
+            <Sparkles className="w-4 h-4 text-brand-text" />
           </div>
-          <div className="text-2xl font-bold text-[#6C5CE7] dark:text-[#A99DF5] tabular-nums mb-1">
+          <div className="text-2xl font-bold text-brand-text tabular-nums mb-1">
             {analytics.weakAreaTasksCount + analytics.spacedRevisionTasksCount}
           </div>
-          <p className="text-[11px] text-[#48436E] dark:text-[#9E9EA9] tabular-nums">
+          <p className="text-caption text-ink-soft dark:text-ink-muted tabular-nums">
             {analytics.weakAreaTasksCount} mistake reviews, {analytics.spacedRevisionTasksCount} spaced
           </p>
         </div>
       </div>
 
       {/* 7-Day Workload Forecast vs Daily Capacity */}
-      <div className="p-5 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#23232D]">
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-4 mb-4 border-b border-[#E4E2F2] dark:border-[#23232D]">
+      <div className="p-5 rounded-2xl bg-surface border border-line">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-4 mb-4 border-b border-line">
           <div>
-            <h4 className="text-sm font-bold text-[#191536] dark:text-[#F4F4F6]">7-Day Paced Workload Forecast</h4>
-            <p className="text-xs text-[#48436E] dark:text-[#9E9EA9] mt-0.5 tabular-nums">
+            <h4 className="text-sm font-bold text-ink">7-Day Paced Workload Forecast</h4>
+            <p className="text-xs text-ink-soft dark:text-ink-muted mt-0.5 tabular-nums">
               Daily minutes scheduled vs configured capacity limit ({settings.dailyAvailableMinutes}m)
             </p>
           </div>
-          <div className="flex items-center gap-3 text-xs text-[#48436E] dark:text-[#9E9EA9]">
+          <div className="flex items-center gap-3 text-xs text-ink-soft dark:text-ink-muted">
             <span className="flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded bg-[#6C5CE7]" /> Normal Load
+              <span className="w-3 h-3 rounded bg-action" /> Normal Load
             </span>
             <span className="flex items-center gap-1.5">
               <span className="w-3 h-3 rounded bg-rose-500" /> Overload Alert
@@ -173,27 +173,27 @@ export const PlannerProgressView: React.FC<PlannerProgressViewProps> = ({
 
       {/* Adaptive AI Recommendations */}
       {recommendations.length > 0 && (
-        <div className="p-5 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#23232D]">
+        <div className="p-5 rounded-2xl bg-surface border border-line">
           <div className="flex items-center gap-2 mb-3">
-            <Sparkles className="w-4 h-4 text-[#6C5CE7] dark:text-[#CCFF00]" />
-            <h4 className="text-sm font-bold text-[#191536] dark:text-[#F4F4F6]">Adaptive Study Recommendations</h4>
+            <Sparkles className="w-4 h-4 text-brand-text" />
+            <h4 className="text-sm font-bold text-ink">Adaptive Study Recommendations</h4>
           </div>
 
           <div className="space-y-3">
             {recommendations.map((rec) => (
               <div
                 key={rec.id}
-                className="p-3.5 rounded-xl bg-[#F5F5FB] dark:bg-[#16161C] border border-[#E4E2F2] dark:border-[#23232D] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
+                className="p-3.5 rounded-xl bg-canvas dark:bg-subtle border border-line flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
               >
                 <div>
-                  <h5 className="font-semibold text-[#191536] dark:text-[#F4F4F6]">{rec.title}</h5>
-                  <p className="text-[#48436E] dark:text-[#9E9EA9] mt-0.5">{rec.reason}</p>
+                  <h5 className="font-semibold text-ink">{rec.title}</h5>
+                  <p className="text-ink-soft dark:text-ink-muted mt-0.5">{rec.reason}</p>
                 </div>
 
                 {onApplyRecommendation && (
                   <button
                     onClick={() => onApplyRecommendation(rec)}
-                    className="px-3.5 py-1.5 rounded-lg bg-[#6C5CE7] dark:bg-[#CCFF00] hover:bg-[#5B4BC4] dark:hover:bg-[#d8ff33] text-white dark:text-[#0B0B10] font-semibold shrink-0 transition-colors cursor-pointer"
+                    className="px-3.5 py-1.5 rounded-lg bg-action hover:bg-action-hover dark:hover:bg-[#d8ff33] text-white font-semibold shrink-0 transition-colors cursor-pointer"
                   >
                     Apply Adjustment
                   </button>

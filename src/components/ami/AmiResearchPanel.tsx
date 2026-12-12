@@ -107,15 +107,15 @@ export const AmiResearchPanel: React.FC<AmiResearchPanelProps> = ({ onMemorySave
     <div className="space-y-5">
       <form
         onSubmit={handleRun}
-        className="rounded-xl p-5 bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-4"
+        className="rounded-xl p-5 bg-surface border border-line space-y-4"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 className="text-base font-black text-[#191536] dark:text-[#FFFFFF] flex items-center gap-2">
-              <Globe className="w-4 h-4 text-[#6C5CE7] dark:text-[#CCFF00]" />
+            <h3 className="text-base font-black text-ink flex items-center gap-2">
+              <Globe className="w-4 h-4 text-brand-text" />
               Smart Web Research Engine
             </h3>
-            <p className="text-xs font-medium text-[#48436E] dark:text-[#B8B8C6]">
+            <p className="text-xs font-medium text-ink-soft">
               Live Google Search grounding &amp; focus-URL synthesis separating verified facts from open debates
             </p>
           </div>
@@ -129,14 +129,14 @@ export const AmiResearchPanel: React.FC<AmiResearchPanelProps> = ({ onMemorySave
               onClick={() => setMode(rm.id)}
               className={`p-2.5 rounded-lg border text-left cursor-pointer transition-colors ${
                 mode === rm.id
-                  ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] border-[#4737C9] dark:border-[#99BF00] text-white dark:text-[#0B0B10]'
-                  : 'bg-[#F0F0F9] dark:bg-[#1B1B22] border-[#E4E2F2] dark:border-[#2A2A36] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] text-[#191536] dark:text-[#FFFFFF]'
+                  ? 'bg-action border-action text-white'
+                  : 'bg-subtle border-line hover:border-brand text-ink'
               }`}
             >
               <div className="text-xs font-black">{rm.label}</div>
               <div
-                className={`text-[10px] font-semibold ${
-                  mode === rm.id ? 'text-[#EDE9FE] dark:text-[#18181B]' : 'text-[#48436E] dark:text-[#B8B8C6]'
+                className={`text-caption font-semibold ${
+                  mode === rm.id ? 'text-[#EDE9FE] dark:text-[#18181B]' : 'text-ink-soft'
                 }`}
               >
                 {rm.blurb}
@@ -160,7 +160,7 @@ export const AmiResearchPanel: React.FC<AmiResearchPanelProps> = ({ onMemorySave
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Speak or type research question, paper topic, or comparison..."
-              className="flex-1 min-h-[44px] px-3.5 py-2.5 rounded-lg bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-bold text-[#191536] dark:text-[#FFFFFF] placeholder-[#5F5A88] dark:placeholder-[#9494A3] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
+              className="flex-1 min-h-[44px] px-3.5 py-2.5 rounded-lg bg-subtle border border-line text-xs font-bold text-ink placeholder-[#5F5A88] dark:placeholder-[#9494A3] focus:outline-none focus:border-brand"
             />
           </div>
           <input
@@ -168,12 +168,12 @@ export const AmiResearchPanel: React.FC<AmiResearchPanelProps> = ({ onMemorySave
             value={focusUrlsText}
             onChange={(e) => setFocusUrlsText(e.target.value)}
             placeholder="Optional focus URLs (comma separated)"
-            className="md:col-span-3 min-h-[44px] px-3.5 py-2.5 rounded-lg bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-bold text-[#191536] dark:text-[#FFFFFF] placeholder-[#5F5A88] dark:placeholder-[#9494A3] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
+            className="md:col-span-3 min-h-[44px] px-3.5 py-2.5 rounded-lg bg-subtle border border-line text-xs font-bold text-ink placeholder-[#5F5A88] dark:placeholder-[#9494A3] focus:outline-none focus:border-brand"
           />
           <button
             type="submit"
             disabled={isRunning || !query.trim()}
-            className="md:col-span-2 min-h-[44px] px-4 py-2 rounded-lg bg-[#6C5CE7] hover:bg-[#5B4BD6] dark:bg-[#CCFF00] dark:hover:bg-[#BCEE00] border border-[#4737C9] dark:border-[#99BF00] text-white dark:text-[#0B0B10] text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer disabled:bg-[#EDEDF8] dark:disabled:bg-[#1B1B22] disabled:text-[#5F5A88] dark:disabled:text-[#9494A3] disabled:border-[#E4E2F2] dark:disabled:border-[#2A2A36] disabled:cursor-not-allowed transition-colors"
+            className="md:col-span-2 min-h-[44px] px-4 py-2 rounded-lg bg-action hover:bg-action-hover dark:hover:bg-action-hover border border-action text-white text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer disabled:bg-tint dark:disabled:bg-subtle disabled:text-ink-muted disabled:border-line disabled:cursor-not-allowed transition-colors"
           >
             {isRunning ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
             Synthesize
@@ -194,12 +194,12 @@ export const AmiResearchPanel: React.FC<AmiResearchPanelProps> = ({ onMemorySave
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Saved Reports List */}
-        <div className="lg:col-span-4 rounded-xl p-4 bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-3">
-          <h4 className="text-xs font-black uppercase tracking-wider text-[#48436E] dark:text-[#B8B8C6] flex items-center gap-1.5">
+        <div className="lg:col-span-4 rounded-xl p-4 bg-surface border border-line space-y-3">
+          <h4 className="text-xs font-black uppercase tracking-wider text-ink-soft flex items-center gap-1.5">
             <BookOpen className="w-3.5 h-3.5" /> Saved Briefs ({reports.length})
           </h4>
           {reports.length === 0 ? (
-            <p className="text-xs font-medium text-[#48436E] dark:text-[#B8B8C6] py-6 text-center">
+            <p className="text-xs font-medium text-ink-soft py-6 text-center">
               Run a research synthesis above to generate and save grounded briefs.
             </p>
           ) : (
@@ -210,12 +210,12 @@ export const AmiResearchPanel: React.FC<AmiResearchPanelProps> = ({ onMemorySave
                   onClick={() => setActiveReport(rep)}
                   className={`p-3 rounded-lg border cursor-pointer space-y-1 ${
                     activeReport?.id === rep.id
-                      ? 'bg-[#ECE7FF] dark:bg-[#1A1A22] border-[#6C5CE7] dark:border-[#CCFF00]'
-                      : 'bg-[#F5F5FB] dark:bg-[#1B1B22] border-[#E4E2F2] dark:border-[#2A2A36]'
+                      ? 'bg-tint dark:bg-[#1A1A22] border-brand'
+                      : 'bg-canvas dark:bg-subtle border-line'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <span className="text-xs font-black text-[#191536] dark:text-[#FFFFFF] line-clamp-2">
+                    <span className="text-xs font-black text-ink line-clamp-2">
                       {rep.title}
                     </span>
                     <button
@@ -229,7 +229,7 @@ export const AmiResearchPanel: React.FC<AmiResearchPanelProps> = ({ onMemorySave
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
                   </div>
-                  <div className="flex items-center justify-between text-[10px] font-bold text-[#48436E] dark:text-[#B8B8C6]">
+                  <div className="flex items-center justify-between text-caption font-bold text-ink-soft">
                     <span className="uppercase">{rep.mode}</span>
                     <span>{rep.citations.length} citations</span>
                   </div>
@@ -240,34 +240,34 @@ export const AmiResearchPanel: React.FC<AmiResearchPanelProps> = ({ onMemorySave
         </div>
 
         {/* Active Report View */}
-        <div className="lg:col-span-8 rounded-xl p-5 bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-4">
+        <div className="lg:col-span-8 rounded-xl p-5 bg-surface border border-line space-y-4">
           {activeReport ? (
             <>
               <div className="flex flex-wrap items-start justify-between gap-3 pb-3 border-b-2 border-[#E6E0FA] dark:border-[#27272A]">
                 <div className="space-y-1">
-                  <span className="inline-block px-2 py-0.5 rounded bg-[#ECE7FF] dark:bg-[#1A1A22] border border-[#6C5CE7] dark:border-[#CCFF00] text-[10px] font-black uppercase text-[#6C5CE7] dark:text-[#CCFF00] tabular-nums">
+                  <span className="inline-block px-2 py-0.5 rounded bg-tint dark:bg-[#1A1A22] border border-brand text-caption font-black uppercase text-brand-text tabular-nums">
                     {activeReport.mode} · {activeReport.modelUsed} · {activeReport.latencyMs}ms
                   </span>
-                  <h4 className="text-base font-black text-[#191536] dark:text-[#FFFFFF]">
+                  <h4 className="text-base font-black text-ink">
                     {activeReport.title}
                   </h4>
                 </div>
                 <button
                   type="button"
                   onClick={() => void handleSaveMemory(activeReport)}
-                  className="px-3 py-1.5 rounded-lg bg-[#F5F5FB] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-black text-[#191536] dark:text-[#FFFFFF] flex items-center gap-1.5 cursor-pointer"
+                  className="px-3 py-1.5 rounded-lg bg-canvas dark:bg-subtle border border-line text-xs font-black text-ink flex items-center gap-1.5 cursor-pointer"
                 >
                   <BookmarkPlus className="w-3.5 h-3.5" /> Save to Vault
                 </button>
               </div>
 
-              <div className="text-xs leading-relaxed text-[#191536] dark:text-[#F4F4F5] space-y-2 max-h-[380px] overflow-y-auto pr-1">
+              <div className="text-xs leading-relaxed text-ink dark:text-[#F4F4F5] space-y-2 max-h-[380px] overflow-y-auto pr-1">
                 <FormattedMathText text={activeReport.reportMarkdown} />
               </div>
 
               {activeReport.citations.length > 0 && (
                 <div className="pt-3 border-t-2 border-[#E6E0FA] dark:border-[#27272A] space-y-2">
-                  <div className="text-[11px] font-black uppercase text-[#48436E] dark:text-[#B8B8C6]">
+                  <div className="text-caption font-black uppercase text-ink-soft">
                     Verified Grounded Sources
                   </div>
                   <div className="flex flex-wrap gap-2">
@@ -277,7 +277,7 @@ export const AmiResearchPanel: React.FC<AmiResearchPanelProps> = ({ onMemorySave
                         href={c.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="px-2.5 py-1.5 rounded-lg bg-[#F5F5FB] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-[11px] font-bold text-[#6C5CE7] dark:text-[#CCFF00] flex items-center gap-1.5 hover:underline"
+                        className="px-2.5 py-1.5 rounded-lg bg-canvas dark:bg-subtle border border-line text-caption font-bold text-brand-text flex items-center gap-1.5 hover:underline"
                       >
                         <ExternalLink className="w-3 h-3 shrink-0" />
                         <span className="max-w-[220px] truncate">{c.title}</span>
@@ -288,7 +288,7 @@ export const AmiResearchPanel: React.FC<AmiResearchPanelProps> = ({ onMemorySave
               )}
             </>
           ) : (
-            <div className="py-16 text-center text-xs font-bold text-[#48436E] dark:text-[#B8B8C6]">
+            <div className="py-16 text-center text-xs font-bold text-ink-soft">
               Select or generate a research report to inspect grounded findings and citations.
             </div>
           )}

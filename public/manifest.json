@@ -1,12 +1,12 @@
 {
   "id": "/",
-  "name": "Learn.co - AI Learning Companion",
+  "name": "LearnCo — AI Learning Workspace",
   "short_name": "LearnCo",
   "description": "10,000+ practice questions, 132 concept lessons, adaptive AI mentors and simulations for deep STEM study.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#F7F5FF",
+  "background_color": "#F7F8FC",
   "theme_color": "#6C5CE7",
   "orientation": "portrait-primary",
   "icons": [

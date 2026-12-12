@@ -199,17 +199,17 @@ export const GamificationView: React.FC = () => {
   return (
     <div className="max-w-6xl mx-auto space-y-5 animate-in fade-in duration-200 pb-12">
       {/* Compact Header & Key Metrics */}
-      <div className="rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] p-4 sm:p-5 space-y-3.5 elev-1">
+      <div className="rounded-2xl bg-surface border border-line p-4 sm:p-5 space-y-3.5 elev-1">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="min-w-0 space-y-1">
-            <div className="flex items-center gap-2 text-[11px] font-bold text-[#6C5CE7] dark:text-[#A89CF7]">
+            <div className="flex items-center gap-2 text-caption font-bold text-brand-text dark:text-[#A89CF7]">
               <Award className="w-3.5 h-3.5 shrink-0" />
               <span>XP &amp; Progression · {currentTier}</span>
             </div>
-            <h1 className="text-lg sm:text-2xl font-black text-[#191536] dark:text-[#FFFFFF] font-display">
+            <h1 className="text-lg sm:text-2xl font-black text-ink font-display">
               Scholar Progression &amp; Leaderboard
             </h1>
-            <p className="text-xs text-[#48436E] dark:text-[#B8B8C6]">
+            <p className="text-xs text-ink-soft">
               {summary
                 ? 'Server-verified XP, achievement badges, daily/weekly missions, mystery challenges, avatars, and themes.'
                 : 'This device shows local activity points plus server practice XP. The leaderboard uses server scores; older awards may be unverified.'}
@@ -217,39 +217,39 @@ export const GamificationView: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-3 shrink-0 tabular-nums">
-            <div className="px-3 py-2 rounded-xl bg-[#F5F5FB] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] flex items-center gap-2">
+            <div className="px-3 py-2 rounded-xl bg-canvas dark:bg-subtle border border-line flex items-center gap-2">
               <Zap className="w-4 h-4 text-[#FFB84D] fill-[#FFB84D]" />
               <div>
-                <span className="text-[10px] font-bold text-[#48436E] dark:text-[#B8B8C6] block">Total XP</span>
-                <span className="text-sm font-black text-[#191536] dark:text-[#FFFFFF]">{xp} XP</span>
+                <span className="text-caption font-bold text-ink-soft block">Total XP</span>
+                <span className="text-sm font-black text-ink">{xp} XP</span>
               </div>
             </div>
 
-            <div className="px-3 py-2 rounded-xl bg-[#F5F5FB] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] flex items-center gap-2">
+            <div className="px-3 py-2 rounded-xl bg-canvas dark:bg-subtle border border-line flex items-center gap-2">
               <Flame className="w-4 h-4 text-[#FFB84D] fill-[#FFB84D]" />
               <div>
-                <span className="text-[10px] font-bold text-[#48436E] dark:text-[#B8B8C6] block">Streak</span>
-                <span className="text-sm font-black text-[#191536] dark:text-[#FFFFFF]">{currentStreak} Days</span>
+                <span className="text-caption font-bold text-ink-soft block">Streak</span>
+                <span className="text-sm font-black text-ink">{currentStreak} Days</span>
               </div>
             </div>
           </div>
         </div>
 
         {/* Level Progress Strip */}
-        <div className="pt-3 border-t border-[#E4E2F2] dark:border-[#2A2A36] space-y-2">
+        <div className="pt-3 border-t border-line space-y-2">
           <div className="flex items-center justify-between gap-2 text-xs tabular-nums">
-            <span className="font-bold text-[#191536] dark:text-[#FFFFFF]">
+            <span className="font-bold text-ink">
               Level {levelInfo.level} · {levelInfo.xpRemainingToNextLevel} XP to Level {levelInfo.level + 1}
             </span>
-            <span className="font-black text-[#6C5CE7] dark:text-[#A89CF7]">{levelInfo.progressPercent}%</span>
+            <span className="font-black text-brand-text dark:text-[#A89CF7]">{levelInfo.progressPercent}%</span>
           </div>
-          <div className="w-full h-2 rounded-full bg-[#ECECF6] dark:bg-[#1B1B22] overflow-hidden">
+          <div className="w-full h-2 rounded-full bg-subtle overflow-hidden">
             <div
-              className="h-full bg-[#6C5CE7] rounded-full transition-all duration-300"
+              className="h-full bg-action rounded-full transition-all duration-300"
               style={{ width: `${levelInfo.progressPercent}%` }}
             />
           </div>
-          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#48436E] dark:text-[#B8B8C6] tabular-nums">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-caption text-ink-soft tabular-nums">
             <span>Range: {levelInfo.currentLevelMinXp}–{levelInfo.nextLevelMinXp} XP</span>
             <span>Best Streak: {longestStreak}d</span>
             <span>Daily Practice: {summary?.gamification?.dailyQuestionsSolvedToday ?? gamification?.dailyQuestionsSolvedToday ?? 0} / 25</span>
@@ -260,13 +260,13 @@ export const GamificationView: React.FC = () => {
       {/* Daily Missions, Weekly Challenges & Daily Mystery Challenge (Server-Verified) */}
       {summary && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
-          <div className="lg:col-span-8 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] p-4 sm:p-5 space-y-3 elev-1">
+          <div className="lg:col-span-8 rounded-2xl bg-surface border border-line p-4 sm:p-5 space-y-3 elev-1">
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-bold text-[#191536] dark:text-[#FFFFFF] flex items-center gap-2">
-                <Target className="w-4 h-4 text-[#6C5CE7]" />
+              <h2 className="text-sm font-bold text-ink flex items-center gap-2">
+                <Target className="w-4 h-4 text-brand-text" />
                 <span>Daily Missions &amp; Weekly Challenges</span>
               </h2>
-              <span className="text-xs font-bold text-[#48436E] dark:text-[#B8B8C6] tabular-nums">
+              <span className="text-xs font-bold text-ink-soft tabular-nums">
                 {summary.missions.filter((m) => m.claimed).length} / {summary.missions.length} Claimed
               </span>
             </div>
@@ -277,28 +277,28 @@ export const GamificationView: React.FC = () => {
                 return (
                   <div
                     key={m.id}
-                    className="p-3.5 rounded-xl bg-[#F5F5FB] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] flex flex-col justify-between gap-3"
+                    className="p-3.5 rounded-xl bg-canvas dark:bg-subtle border border-line flex flex-col justify-between gap-3"
                   >
                     <div className="space-y-1">
-                      <div className="flex items-center justify-between gap-2 text-[11px] font-bold">
-                        <span className="uppercase tracking-wider text-[#6C5CE7] dark:text-[#CCFF00]">
+                      <div className="flex items-center justify-between gap-2 text-caption font-bold">
+                        <span className="uppercase tracking-wider text-brand-text">
                           {m.scope} Mission
                         </span>
                         <span className="font-mono text-amber-600 dark:text-amber-400 tabular-nums">
                           +{m.xpReward} XP
                         </span>
                       </div>
-                      <h3 className="text-xs font-bold text-[#191536] dark:text-white">{m.title}</h3>
-                      <p className="text-[11px] text-[#48436E] dark:text-[#B8B8C6]">{m.description}</p>
+                      <h3 className="text-xs font-bold text-ink dark:text-white">{m.title}</h3>
+                      <p className="text-caption text-ink-soft">{m.description}</p>
                     </div>
 
                     <div className="space-y-2">
-                      <div className="flex justify-between text-[11px] font-mono tabular-nums text-[#48436E] dark:text-[#B8B8C6]">
+                      <div className="flex justify-between text-caption tabular-nums text-ink-soft">
                         <span>Progress</span>
                         <span>{m.progress} / {m.target}</span>
                       </div>
                       <div className="h-1.5 rounded-full bg-[#E4E2F2] dark:bg-[#2A2A36] overflow-hidden">
-                        <div className="h-full bg-[#6C5CE7] dark:bg-[#CCFF00]" style={{ width: `${pct}%` }} />
+                        <div className="h-full bg-action" style={{ width: `${pct}%` }} />
                       </div>
                       {m.claimed ? (
                         <div className="text-xs font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
@@ -310,7 +310,7 @@ export const GamificationView: React.FC = () => {
                           type="button"
                           disabled={!m.completed || busyId === m.id}
                           onClick={() => handleClaimMission(m.id)}
-                          className="w-full min-h-[38px] rounded-xl bg-[#6C5CE7] hover:bg-[#5B4BC4] disabled:opacity-45 text-white text-xs font-bold cursor-pointer"
+                          className="w-full min-h-[38px] rounded-xl bg-action hover:bg-action-hover disabled:opacity-45 text-white text-xs font-bold cursor-pointer"
                         >
                           {busyId === m.id ? 'Claiming...' : m.completed ? `Claim +${m.xpReward} XP` : 'In Progress'}
                         </button>
@@ -323,14 +323,14 @@ export const GamificationView: React.FC = () => {
           </div>
 
           {/* Daily Mystery Challenge */}
-          <div className="lg:col-span-4 rounded-2xl bg-[#191536] dark:bg-[#141419] border border-[#6C5CE7] dark:border-[#2A2A36] text-white p-5 flex flex-col justify-between gap-4 elev-1">
+          <div className="lg:col-span-4 rounded-2xl bg-[#191536] dark:bg-surface border border-brand dark:border-line text-white p-5 flex flex-col justify-between gap-4 elev-1">
             <div className="space-y-2">
-              <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#CCFF00]">
+              <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-brand-text">
                 <Sparkles className="w-4 h-4" />
                 <span>Daily Surprise · +{summary.mysteryChallenge.bonusXp} XP</span>
               </div>
               <h2 className="text-lg font-black font-display">{summary.mysteryChallenge.title}</h2>
-              <p className="text-xs text-[#D7D0FF] dark:text-[#B8B8C6] leading-relaxed">
+              <p className="text-xs text-[#D7D0FF] dark:text-ink-soft leading-relaxed">
                 {summary.mysteryChallenge.description}
               </p>
             </div>
@@ -345,7 +345,7 @@ export const GamificationView: React.FC = () => {
                 type="button"
                 disabled={busyId === 'mystery'}
                 onClick={handleStartMystery}
-                className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-[#CCFF00] hover:bg-[#B8E600] text-[#0B0B10] text-xs font-black flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-action hover:bg-action-hover text-white text-xs font-black flex items-center justify-center gap-2 cursor-pointer"
               >
                 <Clock className="w-4 h-4" />
                 <span>{busyId === 'mystery' ? 'Unlocking...' : 'Start Mystery Challenge'}</span>
@@ -360,15 +360,15 @@ export const GamificationView: React.FC = () => {
 
       {/* Badges & Cohort Leaderboard */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5">
-        <div className="lg:col-span-2 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] p-4 sm:p-5 space-y-3 elev-1">
+        <div className="lg:col-span-2 rounded-2xl bg-surface border border-line p-4 sm:p-5 space-y-3 elev-1">
           {summary ? (
             <>
               <div className="flex items-center justify-between gap-2">
-                <h3 className="text-sm font-bold text-[#191536] dark:text-[#FFFFFF] flex items-center gap-1.5">
+                <h3 className="text-sm font-bold text-ink flex items-center gap-1.5">
                   <Trophy className="w-4 h-4 text-[#FFB84D]" />
                   <span>Achievement Badges</span>
                 </h3>
-                <span className="text-xs font-bold text-[#48436E] dark:text-[#B8B8C6] tabular-nums">
+                <span className="text-xs font-bold text-ink-soft tabular-nums">
                   {summary.badges.filter((b) => b.unlocked).length} of {summary.badges.length} Unlocked
                 </span>
               </div>
@@ -379,28 +379,28 @@ export const GamificationView: React.FC = () => {
                     key={badge.id}
                     className={`p-3 rounded-xl border flex items-start gap-2.5 transition-colors ${
                       badge.unlocked
-                        ? 'bg-[#F5F5FB] dark:bg-[#1B1B22] border-[#6C5CE7] dark:border-[#CCFF00]'
-                        : 'bg-[#ECECF6] dark:bg-[#1B1B22] border-[#E4E2F2] dark:border-[#2A2A36]'
+                        ? 'bg-canvas dark:bg-subtle border-brand'
+                        : 'bg-subtle border-line'
                     }`}
                   >
-                    <div className="w-9 h-9 rounded-lg bg-[#ECECF6] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] flex items-center justify-center text-base shrink-0">
+                    <div className="w-9 h-9 rounded-lg bg-subtle dark:bg-surface border border-line flex items-center justify-center text-base shrink-0">
                       {badge.tier === 'platinum' ? '💎' : badge.tier === 'gold' ? '🏆' : badge.tier === 'silver' ? '🥈' : '🥉'}
                     </div>
                     <div className="min-w-0 flex-1 space-y-0.5">
                       <div className="flex items-center justify-between gap-1">
-                        <h4 className="text-xs font-bold text-[#191536] dark:text-[#FFFFFF] truncate">
+                        <h4 className="text-xs font-bold text-ink truncate">
                           {badge.title}
                         </h4>
                         {badge.unlocked ? (
                           <CheckCircle2 className="w-3.5 h-3.5 text-[#4CAF8E] shrink-0" />
                         ) : (
-                          <Lock className="w-3 h-3 text-[#5F5A88] shrink-0" />
+                          <Lock className="w-3 h-3 text-ink-muted shrink-0" />
                         )}
                       </div>
-                      <p className="text-[11px] text-[#48436E] dark:text-[#B8B8C6] line-clamp-2 leading-snug">
+                      <p className="text-caption text-ink-soft line-clamp-2 leading-snug">
                         {badge.description}
                       </p>
-                      <div className="text-[10px] font-semibold text-[#5F5A88] pt-0.5 tabular-nums">
+                      <div className="text-caption font-semibold text-ink-muted pt-0.5 tabular-nums">
                         {badge.tier} tier · {badge.progress}/{badge.target} · +{badge.xpBonus} XP
                       </div>
                     </div>
@@ -411,16 +411,16 @@ export const GamificationView: React.FC = () => {
           ) : (
             <>
               <div className="flex items-center justify-between gap-2">
-                <h3 className="text-sm font-bold text-[#191536] dark:text-[#FFFFFF] flex items-center gap-1.5">
+                <h3 className="text-sm font-bold text-ink flex items-center gap-1.5">
                   <Trophy className="w-4 h-4 text-[#FFB84D]" />
                   <span>Earned &amp; Upcoming Badges</span>
                 </h3>
-                <span className="text-xs font-bold text-[#48436E] dark:text-[#B8B8C6] tabular-nums">
+                <span className="text-xs font-bold text-ink-soft tabular-nums">
                   {evaluatedSeedBadges.filter((b) => b.unlocked).length} of {evaluatedSeedBadges.length} Unlocked
                 </span>
               </div>
 
-              <p className="text-[11px] text-[#48436E] dark:text-[#B8B8C6]">
+              <p className="text-caption text-ink-soft">
                 Streak badges use this device&apos;s activity streak. Other badge criteria are not tracked yet and remain locked.
               </p>
 
@@ -430,28 +430,28 @@ export const GamificationView: React.FC = () => {
                     key={badge.id}
                     className={`p-3 rounded-xl border flex items-start gap-2.5 transition-colors ${
                       badge.unlocked
-                        ? 'bg-[#F5F5FB] dark:bg-[#1B1B22] border-[#6C5CE7] dark:border-[#CCFF00]'
-                        : 'bg-[#ECECF6] dark:bg-[#1B1B22] border-[#E4E2F2] dark:border-[#2A2A36]'
+                        ? 'bg-canvas dark:bg-subtle border-brand'
+                        : 'bg-subtle border-line'
                     }`}
                   >
-                    <div className="w-9 h-9 rounded-lg bg-[#ECECF6] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] flex items-center justify-center text-base shrink-0">
+                    <div className="w-9 h-9 rounded-lg bg-subtle border border-line flex items-center justify-center text-base shrink-0">
                       {badge.tier === 'gold' ? '🏆' : badge.tier === 'silver' ? '🥈' : '🥉'}
                     </div>
                     <div className="min-w-0 flex-1 space-y-0.5">
                       <div className="flex items-center justify-between gap-1">
-                        <h4 className="text-xs font-bold text-[#191536] dark:text-[#FFFFFF] truncate">
+                        <h4 className="text-xs font-bold text-ink truncate">
                           {badge.title}
                         </h4>
                         {badge.unlocked ? (
                           <CheckCircle2 className="w-3.5 h-3.5 text-[#4CAF8E] shrink-0" />
                         ) : (
-                          <Lock className="w-3 h-3 text-[#5F5A88] shrink-0" />
+                          <Lock className="w-3 h-3 text-ink-muted shrink-0" />
                         )}
                       </div>
-                      <p className="text-[11px] text-[#48436E] dark:text-[#B8B8C6] line-clamp-2 leading-snug">
+                      <p className="text-caption text-ink-soft line-clamp-2 leading-snug">
                         {badge.description}
                       </p>
-                      <div className="text-[10px] font-semibold text-[#5F5A88] pt-0.5">
+                      <div className="text-caption font-semibold text-ink-muted pt-0.5">
                         {badge.tier} tier · {badge.unlocked ? `Unlocked (${badge.unlockedAt || 'Earned'})` : 'Locked'}
                       </div>
                     </div>
@@ -477,9 +477,9 @@ export const GamificationView: React.FC = () => {
       {/* Unlockable Avatars & Themes */}
       {summary && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
-          <div className="rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] p-4 sm:p-5 space-y-3 elev-1">
-            <h3 className="text-sm font-bold text-[#191536] dark:text-[#FFFFFF] flex items-center gap-2">
-              <UserCheck className="w-4 h-4 text-[#6C5CE7]" />
+          <div className="rounded-2xl bg-surface border border-line p-4 sm:p-5 space-y-3 elev-1">
+            <h3 className="text-sm font-bold text-ink flex items-center gap-2">
+              <UserCheck className="w-4 h-4 text-brand-text" />
               <span>Unlockable Scholar Avatars</span>
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -488,19 +488,19 @@ export const GamificationView: React.FC = () => {
                   key={av.id}
                   className={`p-3 rounded-xl border flex items-center justify-between gap-2 ${
                     av.selected
-                      ? 'border-[#6C5CE7] bg-[#F5F5FB] dark:bg-[#1B1B22]'
-                      : 'border-[#E4E2F2] dark:border-[#2A2A36]'
+                      ? 'border-brand bg-canvas dark:bg-subtle'
+                      : 'border-line'
                   }`}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     <img
                       src={av.avatarUrl}
                       alt={av.name}
-                      className="w-10 h-10 rounded-xl border border-[#E4E2F2] shrink-0"
+                      className="w-10 h-10 rounded-xl border border-line shrink-0"
                     />
                     <div className="min-w-0">
-                      <div className="text-xs font-bold text-[#191536] dark:text-white truncate">{av.name}</div>
-                      <div className="text-[11px] text-[#48436E] dark:text-[#B8B8C6] truncate">
+                      <div className="text-xs font-bold text-ink dark:text-white truncate">{av.name}</div>
+                      <div className="text-caption text-ink-soft truncate">
                         {av.unlocked ? av.title : av.unlockRequirement}
                       </div>
                     </div>
@@ -509,7 +509,7 @@ export const GamificationView: React.FC = () => {
                     type="button"
                     disabled={!av.unlocked || av.selected || busyId === av.id}
                     onClick={() => handleSelectAvatar(av.id)}
-                    className="min-h-[36px] px-3 py-1 rounded-lg bg-[#6C5CE7] disabled:opacity-45 text-white text-xs font-bold shrink-0 cursor-pointer"
+                    className="min-h-[36px] px-3 py-1 rounded-lg bg-action disabled:opacity-45 text-white text-xs font-bold shrink-0 cursor-pointer"
                   >
                     {av.selected ? 'Equipped' : av.unlocked ? 'Equip' : 'Locked'}
                   </button>
@@ -518,9 +518,9 @@ export const GamificationView: React.FC = () => {
             </div>
           </div>
 
-          <div className="rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] p-4 sm:p-5 space-y-3 elev-1">
-            <h3 className="text-sm font-bold text-[#191536] dark:text-[#FFFFFF] flex items-center gap-2">
-              <Palette className="w-4 h-4 text-[#6C5CE7]" />
+          <div className="rounded-2xl bg-surface border border-line p-4 sm:p-5 space-y-3 elev-1">
+            <h3 className="text-sm font-bold text-ink flex items-center gap-2">
+              <Palette className="w-4 h-4 text-brand-text" />
               <span>Unlockable Study Themes</span>
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -529,8 +529,8 @@ export const GamificationView: React.FC = () => {
                   key={th.id}
                   className={`p-3 rounded-xl border flex items-center justify-between gap-2 ${
                     th.selected
-                      ? 'border-[#6C5CE7] bg-[#F5F5FB] dark:bg-[#1B1B22]'
-                      : 'border-[#E4E2F2] dark:border-[#2A2A36]'
+                      ? 'border-brand bg-canvas dark:bg-subtle'
+                      : 'border-line'
                   }`}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
@@ -539,8 +539,8 @@ export const GamificationView: React.FC = () => {
                       style={{ backgroundColor: th.previewPrimary }}
                     />
                     <div className="min-w-0">
-                      <div className="text-xs font-bold text-[#191536] dark:text-white truncate">{th.name}</div>
-                      <div className="text-[11px] text-[#48436E] dark:text-[#B8B8C6] truncate">
+                      <div className="text-xs font-bold text-ink dark:text-white truncate">{th.name}</div>
+                      <div className="text-caption text-ink-soft truncate">
                         {th.unlocked ? th.description : th.unlockRequirement}
                       </div>
                     </div>
@@ -549,7 +549,7 @@ export const GamificationView: React.FC = () => {
                     type="button"
                     disabled={!th.unlocked || th.selected || busyId === th.id}
                     onClick={() => handleSelectTheme(th.id)}
-                    className="min-h-[36px] px-3 py-1 rounded-lg bg-[#6C5CE7] disabled:opacity-45 text-white text-xs font-bold shrink-0 cursor-pointer"
+                    className="min-h-[36px] px-3 py-1 rounded-lg bg-action disabled:opacity-45 text-white text-xs font-bold shrink-0 cursor-pointer"
                   >
                     {th.selected ? 'Active' : th.unlocked ? 'Apply' : 'Locked'}
                   </button>

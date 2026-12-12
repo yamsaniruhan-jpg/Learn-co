@@ -62,10 +62,10 @@ export const GoalsAndScheduleTab: React.FC<GoalsAndScheduleTabProps> = ({
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
       {/* GOALS HORIZON */}
       <div className="lg:col-span-7 space-y-4">
-        <div className="p-5 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-4">
+        <div className="p-5 rounded-2xl bg-surface border border-line space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-sm font-black text-[#191536] dark:text-[#FFFFFF] flex items-center gap-2">
-              <Target className="w-4 h-4 text-[#6C5CE7] dark:text-[#CCFF00]" />
+            <h3 className="text-sm font-black text-ink flex items-center gap-2">
+              <Target className="w-4 h-4 text-brand-text" />
               Multi-Horizon RPG Goals ({completedCount}/{visibleGoals.length})
             </h3>
             <div className="flex flex-wrap gap-1.5">
@@ -76,8 +76,8 @@ export const GoalsAndScheduleTab: React.FC<GoalsAndScheduleTabProps> = ({
                   onClick={() => setTimeframeFilter(tf)}
                   className={`min-h-[38px] px-3 py-1 rounded-lg border text-xs font-extrabold capitalize cursor-pointer ${
                     timeframeFilter === tf
-                      ? 'bg-[#6C5CE7] text-white border-[#4737C9] dark:bg-[#CCFF00] dark:text-[#0B0B10] dark:border-[#99BF00]'
-                      : 'bg-[#F0F0F9] dark:bg-[#1B1B22] text-[#48436E] dark:text-[#B8B8C6] border-[#E4E2F2] dark:border-[#2A2A36]'
+                      ? 'bg-action text-white border-action dark:text-white dark:border-action'
+                      : 'bg-subtle text-ink-soft border-line'
                   }`}
                 >
                   {tf}
@@ -93,12 +93,12 @@ export const GoalsAndScheduleTab: React.FC<GoalsAndScheduleTabProps> = ({
               placeholder={`Add a ${timeframeFilter} goal...`}
               value={goalTitle}
               onChange={(e) => setGoalTitle(e.target.value)}
-              className="flex-1 min-h-[44px] px-3 py-2 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-bold text-[#191536] dark:text-[#FFFFFF]"
+              className="flex-1 min-h-[44px] px-3 py-2 rounded-xl bg-subtle border border-line text-xs font-bold text-ink"
             />
             <select
               value={goalCategory}
               onChange={(e) => setGoalCategory(e.target.value as AchieversGoal['category'])}
-              className="min-h-[44px] px-3 py-2 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-bold text-[#191536] dark:text-[#FFFFFF]"
+              className="min-h-[44px] px-3 py-2 rounded-xl bg-subtle border border-line text-xs font-bold text-ink"
             >
               <option value="study">Study</option>
               <option value="workout">Workout</option>
@@ -115,7 +115,7 @@ export const GoalsAndScheduleTab: React.FC<GoalsAndScheduleTabProps> = ({
                 });
                 setGoalTitle('');
               }}
-              className="min-h-[44px] px-4 py-2 rounded-xl bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] text-xs font-black cursor-pointer flex items-center gap-1"
+              className="min-h-[44px] px-4 py-2 rounded-xl bg-action text-white text-xs font-black cursor-pointer flex items-center gap-1"
             >
               <Plus className="w-4 h-4" />
               Add
@@ -123,19 +123,19 @@ export const GoalsAndScheduleTab: React.FC<GoalsAndScheduleTabProps> = ({
           </div>
 
           {/* AI Goal Generator */}
-          <div className="p-3 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] flex flex-col sm:flex-row gap-2">
+          <div className="p-3 rounded-xl bg-subtle border border-line flex flex-col sm:flex-row gap-2">
             <input
               type="text"
               value={aiTopic}
               onChange={(e) => setAiTopic(e.target.value)}
-              className="flex-1 min-h-[40px] px-3 py-1.5 rounded-lg bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-bold text-[#191536] dark:text-[#FFFFFF]"
+              className="flex-1 min-h-[40px] px-3 py-1.5 rounded-lg bg-surface border border-line text-xs font-bold text-ink"
               placeholder="Focus topic for AI goals..."
             />
             <button
               type="button"
               disabled={generatingGoals}
               onClick={() => void handleGenerateGoals()}
-              className="min-h-[40px] px-3.5 py-1.5 rounded-lg bg-[#191536] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] text-xs font-black cursor-pointer flex items-center gap-1.5 shrink-0"
+              className="min-h-[40px] px-3.5 py-1.5 rounded-lg bg-[#191536] dark:bg-action text-white text-xs font-black cursor-pointer flex items-center gap-1.5 shrink-0"
             >
               <Sparkles className="w-3.5 h-3.5" />
               {generatingGoals ? 'Drafting...' : 'AI Generate 3 Goals'}
@@ -152,7 +152,7 @@ export const GoalsAndScheduleTab: React.FC<GoalsAndScheduleTabProps> = ({
                     ? 'bg-[#DDF7ED] dark:bg-[#113325] border-[#2FA87A]'
                     : g.sacrificed
                     ? 'bg-[#FFF0C7] dark:bg-[#2F2107] border-[#D97706]'
-                    : 'bg-[#F0F0F9] dark:bg-[#1B1B22] border-[#E4E2F2] dark:border-[#2A2A36]'
+                    : 'bg-subtle border-line'
                 }`}
               >
                 <button
@@ -162,14 +162,14 @@ export const GoalsAndScheduleTab: React.FC<GoalsAndScheduleTabProps> = ({
                 >
                   <CheckCircle2
                     className={`w-5 h-5 shrink-0 mt-0.5 ${
-                      g.completed ? 'text-[#0E5E40] dark:text-[#6EE7B7]' : 'text-[#9494A3]'
+                      g.completed ? 'text-[#0E5E40] dark:text-[#6EE7B7]' : 'text-ink-muted'
                     }`}
                   />
                   <div>
-                    <div className={`text-xs sm:text-sm font-black ${g.completed ? 'line-through' : ''} text-[#191536] dark:text-[#FFFFFF]`}>
+                    <div className={`text-xs sm:text-sm font-black ${g.completed ? 'line-through' : ''} text-ink`}>
                       {g.title}
                     </div>
-                    <div className="text-[11px] font-mono text-[#48436E] dark:text-[#B8B8C6] tabular-nums">
+                    <div className="text-caption text-ink-soft tabular-nums">
                       +{g.xpReward} XP · +{g.goldReward}g · {g.bossDamage} Boss DMG {g.sacrificed ? '· SACRIFICED' : ''}
                     </div>
                   </div>
@@ -180,7 +180,7 @@ export const GoalsAndScheduleTab: React.FC<GoalsAndScheduleTabProps> = ({
                     <button
                       type="button"
                       onClick={() => void handleGoalAction('sacrifice', { id: g.id })}
-                      className="min-h-[36px] px-2.5 py-1 rounded-lg bg-[#FFF0C7] dark:bg-[#2F2107] border border-[#D97706] text-[#78350F] dark:text-[#FCD34D] text-[11px] font-black cursor-pointer flex items-center gap-1"
+                      className="min-h-[36px] px-2.5 py-1 rounded-lg bg-[#FFF0C7] dark:bg-[#2F2107] border border-[#D97706] text-[#78350F] dark:text-[#FCD34D] text-caption font-black cursor-pointer flex items-center gap-1"
                       title="Skip goal (uses 1 Freeze Shield or costs 15 HP)"
                     >
                       <ShieldAlert className="w-3.5 h-3.5" />
@@ -190,7 +190,7 @@ export const GoalsAndScheduleTab: React.FC<GoalsAndScheduleTabProps> = ({
                   <button
                     type="button"
                     onClick={() => void handleGoalAction('delete', { id: g.id })}
-                    className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#48436E] hover:text-rose-600 cursor-pointer"
+                    className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg bg-surface border border-line text-ink-soft hover:text-rose-600 cursor-pointer"
                     aria-label="Delete goal"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -204,9 +204,9 @@ export const GoalsAndScheduleTab: React.FC<GoalsAndScheduleTabProps> = ({
 
       {/* WEEKLY SCHEDULE BUILDER */}
       <div className="lg:col-span-5 space-y-4">
-        <div className="p-5 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-4">
-          <h3 className="text-sm font-black text-[#191536] dark:text-[#FFFFFF] flex items-center gap-2">
-            <Calendar className="w-4 h-4 text-[#6C5CE7] dark:text-[#CCFF00]" />
+        <div className="p-5 rounded-2xl bg-surface border border-line space-y-4">
+          <h3 className="text-sm font-black text-ink flex items-center gap-2">
+            <Calendar className="w-4 h-4 text-brand-text" />
             Weekly Mon–Sun Time-Block Builder
           </h3>
 
@@ -214,7 +214,7 @@ export const GoalsAndScheduleTab: React.FC<GoalsAndScheduleTabProps> = ({
             <select
               value={schDay}
               onChange={(e) => setSchDay(e.target.value as AchieversScheduleItem['day'])}
-              className="min-h-[42px] px-3 py-2 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-bold"
+              className="min-h-[42px] px-3 py-2 rounded-xl bg-subtle border border-line text-xs font-bold"
             >
               {DAYS.map((d) => (
                 <option key={d} value={d}>{d}</option>
@@ -224,19 +224,19 @@ export const GoalsAndScheduleTab: React.FC<GoalsAndScheduleTabProps> = ({
               type="time"
               value={schTime}
               onChange={(e) => setSchTime(e.target.value)}
-              className="min-h-[42px] px-3 py-2 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-bold"
+              className="min-h-[42px] px-3 py-2 rounded-xl bg-subtle border border-line text-xs font-bold"
             />
             <input
               type="text"
               placeholder="Block title (e.g., Physics Lab)..."
               value={schTitle}
               onChange={(e) => setSchTitle(e.target.value)}
-              className="col-span-2 min-h-[42px] px-3 py-2 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-bold"
+              className="col-span-2 min-h-[42px] px-3 py-2 rounded-xl bg-subtle border border-line text-xs font-bold"
             />
             <select
               value={schCategory}
               onChange={(e) => setSchCategory(e.target.value as AchieversScheduleItem['category'])}
-              className="min-h-[42px] px-3 py-2 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-bold"
+              className="min-h-[42px] px-3 py-2 rounded-xl bg-subtle border border-line text-xs font-bold"
             >
               <option value="study">Study</option>
               <option value="workout">Workout</option>
@@ -249,7 +249,7 @@ export const GoalsAndScheduleTab: React.FC<GoalsAndScheduleTabProps> = ({
               max={180}
               value={schDuration}
               onChange={(e) => setSchDuration(Number(e.target.value))}
-              className="min-h-[42px] px-3 py-2 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-bold tabular-nums"
+              className="min-h-[42px] px-3 py-2 rounded-xl bg-subtle border border-line text-xs font-bold tabular-nums"
             />
           </div>
 
@@ -267,7 +267,7 @@ export const GoalsAndScheduleTab: React.FC<GoalsAndScheduleTabProps> = ({
               onProfileUpdate(updated);
               setSchTitle('');
             }}
-            className="w-full min-h-[44px] px-4 py-2 rounded-xl bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] text-xs font-black cursor-pointer"
+            className="w-full min-h-[44px] px-4 py-2 rounded-xl bg-action text-white text-xs font-black cursor-pointer"
           >
             Add Time Block
           </button>
@@ -276,13 +276,13 @@ export const GoalsAndScheduleTab: React.FC<GoalsAndScheduleTabProps> = ({
             {profile.schedule.map((item) => (
               <div
                 key={item.id}
-                className="p-3 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] flex items-center justify-between gap-2"
+                className="p-3 rounded-xl bg-subtle border border-line flex items-center justify-between gap-2"
               >
                 <div className="min-w-0">
-                  <div className="text-[11px] font-mono font-black text-[#6C5CE7] dark:text-[#CCFF00] tabular-nums">
+                  <div className="text-caption font-black text-brand-text tabular-nums">
                     {item.day} · {item.time} · {item.durationMin}m ({item.category})
                   </div>
-                  <div className="text-xs font-extrabold text-[#191536] dark:text-[#FFFFFF] truncate">{item.title}</div>
+                  <div className="text-xs font-extrabold text-ink truncate">{item.title}</div>
                 </div>
                 <button
                   type="button"
@@ -290,7 +290,7 @@ export const GoalsAndScheduleTab: React.FC<GoalsAndScheduleTabProps> = ({
                     const updated = await AchieversClient.mutateSchedule('delete', { id: item.id });
                     onProfileUpdate(updated);
                   }}
-                  className="p-2 text-[#48436E] hover:text-rose-600 cursor-pointer"
+                  className="p-2 text-ink-soft hover:text-rose-600 cursor-pointer"
                   aria-label="Remove schedule block"
                 >
                   <Trash2 className="w-4 h-4" />

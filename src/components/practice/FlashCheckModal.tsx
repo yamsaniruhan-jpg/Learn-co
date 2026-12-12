@@ -173,14 +173,14 @@ export const FlashCheckModal: React.FC<FlashCheckModalProps> = ({
   const timerPercent = Math.max(0, (timeLeft / 60) * 100);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#16132A] dark:bg-[#050507] animate-in fade-in duration-150">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-scrim animate-in fade-in duration-150">
       <div
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="relative w-full max-w-xl max-h-[90vh] overflow-y-auto bg-[#FFFFFF] dark:bg-[#141419] rounded-2xl border border-[#E4E2F2] dark:border-[#2A2A36] elev-3 flex flex-col"
+        className="relative w-full max-w-xl max-h-[90vh] overflow-y-auto bg-surface rounded-2xl border border-line elev-3 flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Progress & Timer Bar */}
@@ -190,33 +190,33 @@ export const FlashCheckModal: React.FC<FlashCheckModalProps> = ({
           aria-valuemin={0}
           aria-valuemax={60}
           aria-valuenow={timeLeft}
-          className="h-2 w-full bg-[#EDEDF8] dark:bg-[#22222B]"
+          className="h-2 w-full bg-tint dark:bg-hover"
         >
           <div
             aria-hidden="true"
             className={`h-full transition-all duration-1000 ${
-              timeLeft < 15 ? 'bg-rose-500' : 'bg-[#6C5CE7] dark:bg-[#CCFF00]'
+              timeLeft < 15 ? 'bg-rose-500' : 'bg-action'
             }`}
             style={{ width: `${timerPercent}%` }}
           />
         </div>
 
         {/* Header */}
-        <div className="px-5 py-3.5 border-b-2 border-[#E4E2F2] dark:border-[#2A2A36] flex items-center justify-between bg-[#F0F0F9] dark:bg-[#1B1B22]">
+        <div className="px-5 py-3.5 border-b border-line flex items-center justify-between bg-subtle">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-[#FFB84D] text-[#191536] border border-[#E69A28] flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-lg bg-[#FFB84D] text-ink border border-[#E69A28] flex items-center justify-center shrink-0">
               <Zap className="w-4 h-4 fill-current" />
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <h3 id={titleId} className="text-sm font-bold text-[#191536] dark:text-white font-display">
+                <h3 id={titleId} className="text-sm font-bold text-ink dark:text-white font-display">
                   Flash Check: Sample Micro-Quiz
                 </h3>
-                <span className="px-2 py-0.5 rounded-md bg-[#FFF0C7] dark:bg-[#2F2107] border border-[#E6B84D] dark:border-[#996B15] text-amber-700 dark:text-amber-300 text-[10px] font-bold tabular-nums">
+                <span className="px-2 py-0.5 rounded-md bg-[#FFF0C7] dark:bg-[#2F2107] border border-[#E6B84D] dark:border-[#996B15] text-amber-700 dark:text-amber-300 text-caption font-bold tabular-nums">
                   60s Sprint
                 </span>
               </div>
-              <p className="text-[11px] font-medium text-[#5F5A88] dark:text-[#9494A3] tabular-nums">
+              <p className="text-caption font-medium text-ink-muted tabular-nums">
                 Fixed sample questions, not scheduled reviews • Question {currentIndex + 1} of {questions.length} • {currentQ?.topic}
               </p>
             </div>
@@ -224,7 +224,7 @@ export const FlashCheckModal: React.FC<FlashCheckModalProps> = ({
 
           <div className="flex items-center gap-3 shrink-0">
             <div role="timer" aria-live="off" aria-label={`${timeLeft} seconds remaining`} className={`flex items-center gap-1 font-mono text-xs font-bold tabular-nums ${
-              timeLeft < 15 ? 'text-rose-500 animate-pulse' : 'text-[#191536] dark:text-white'
+              timeLeft < 15 ? 'text-rose-500 animate-pulse' : 'text-ink dark:text-white'
             }`}>
               <Clock className="w-3.5 h-3.5" />
               <span>{timeLeft}s</span>
@@ -233,7 +233,7 @@ export const FlashCheckModal: React.FC<FlashCheckModalProps> = ({
               type="button"
               onClick={onClose}
               aria-label="Close flash check"
-              className="p-2 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-[#5F5A88] dark:text-[#9494A3] hover:text-[#191536] dark:hover:text-white hover:bg-[#EDEDF8] dark:hover:bg-[#23232D] cursor-pointer"
+              className="p-2 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-ink-muted hover:text-ink dark:hover:text-white hover:bg-tint dark:hover:bg-hover cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -244,7 +244,7 @@ export const FlashCheckModal: React.FC<FlashCheckModalProps> = ({
         {!isFinished ? (
           <div className="p-5 space-y-4">
             {/* Question Card */}
-            <div className="p-4 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#191536] dark:text-white text-sm font-medium leading-relaxed">
+            <div className="p-4 rounded-xl bg-subtle border border-line text-ink dark:text-white text-sm font-medium leading-relaxed">
               <FormattedMathText text={currentQ.questionText} />
             </div>
 
@@ -254,7 +254,7 @@ export const FlashCheckModal: React.FC<FlashCheckModalProps> = ({
                 const isSelected = selectedOption === opt;
                 const isCorrect = opt === currentQ.correctAnswer;
 
-                let btnStyle = 'border-[#E4E2F2] dark:border-[#2A2A36] bg-[#FFFFFF] dark:bg-[#141419] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] text-[#191536] dark:text-white';
+                let btnStyle = 'border-line bg-surface hover:border-brand text-ink dark:text-white';
 
                 if (isAnswered) {
                   if (isCorrect) {
@@ -262,7 +262,7 @@ export const FlashCheckModal: React.FC<FlashCheckModalProps> = ({
                   } else if (isSelected && !isCorrect) {
                     btnStyle = 'border-[#E86D72] dark:border-[#8F2833] bg-[#FFE0E2] dark:bg-[#361116] text-rose-800 dark:text-rose-200 font-bold';
                   } else {
-                    btnStyle = 'border-[#E4E2F2] dark:border-[#2A2A36] bg-[#F0F0F9] dark:bg-[#1B1B22] text-[#5F5A88] dark:text-[#9494A3]';
+                    btnStyle = 'border-line bg-subtle text-ink-muted';
                   }
                 }
 
@@ -274,7 +274,7 @@ export const FlashCheckModal: React.FC<FlashCheckModalProps> = ({
                     className={`w-full p-3 rounded-xl border text-left text-xs sm:text-sm flex items-center justify-between transition-all cursor-pointer ${btnStyle}`}
                   >
                     <div className="flex items-center gap-2.5">
-                      <span className="w-6 h-6 rounded-md flex items-center justify-center font-mono text-[11px] font-bold bg-[#EDEDF8] dark:bg-[#22222B] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#191536] dark:text-white shrink-0">
+                      <span className="w-6 h-6 rounded-md flex items-center justify-center font-mono text-caption font-bold bg-tint dark:bg-hover border border-line text-ink dark:text-white shrink-0">
                         {String.fromCharCode(65 + i)}
                       </span>
                       <FormattedMathText text={opt} inline />
@@ -293,19 +293,19 @@ export const FlashCheckModal: React.FC<FlashCheckModalProps> = ({
 
             {/* Explanation & Invariant Tip after answering */}
             {isAnswered && (
-              <div className="p-3.5 rounded-xl bg-[#EDEDF8] dark:bg-[#1E193A] border border-[#A99DF5] dark:border-[#5547B8] space-y-2 text-xs animate-in fade-in">
+              <div className="p-3.5 rounded-xl bg-tint border border-tint-strong space-y-2 text-xs animate-in fade-in">
                 <div className="space-y-1">
-                  <span className="text-[10px] font-bold text-[#4737C9] dark:text-[#A99DF5] uppercase tracking-wider block">
+                  <span className="text-caption font-bold text-brand-text uppercase tracking-wider block">
                     Step-by-Step Reason
                   </span>
-                  <div className="text-[#191536] dark:text-[#E2E0F0] leading-snug">
+                  <div className="text-ink dark:text-[#E2E0F0] leading-snug">
                     <FormattedMathText text={currentQ.explanation} />
                   </div>
                 </div>
 
-                <div className="pt-2 border-t border-[#A99DF5] dark:border-[#5547B8] flex items-start gap-1.5 text-[#191536] dark:text-[#E2E0F0]">
-                  <Sparkles className="w-3.5 h-3.5 text-[#6C5CE7] dark:text-[#CCFF00] shrink-0 mt-0.5" />
-                  <span className="text-[11px] font-medium">
+                <div className="pt-2 border-t border-tint-strong flex items-start gap-1.5 text-ink dark:text-[#E2E0F0]">
+                  <Sparkles className="w-3.5 h-3.5 text-brand-text shrink-0 mt-0.5" />
+                  <span className="text-caption font-medium">
                     <strong>Invariant Insight:</strong> {currentQ.invariantTip}
                   </span>
                 </div>
@@ -315,16 +315,16 @@ export const FlashCheckModal: React.FC<FlashCheckModalProps> = ({
         ) : (
           /* Completion Screen */
           <div className="p-6 text-center space-y-4">
-            <div className="w-16 h-16 rounded-2xl bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] border border-[#4737C9] dark:border-[#99BF00] flex items-center justify-center mx-auto">
+            <div className="w-16 h-16 rounded-2xl bg-action text-white border border-action flex items-center justify-center mx-auto">
               <Award className="w-8 h-8" />
             </div>
 
             <div className="space-y-1">
-              <h4 className="text-lg font-bold text-[#191536] dark:text-white font-display">
+              <h4 className="text-lg font-bold text-ink dark:text-white font-display">
                 Flash Check Completed!
               </h4>
-              <p className="text-xs text-[#5F5A88] dark:text-[#9494A3] tabular-nums">
-                Score: <strong className="text-[#191536] dark:text-white">{score} / {questions.length} Correct</strong>
+              <p className="text-xs text-ink-muted tabular-nums">
+                Score: <strong className="text-ink dark:text-white">{score} / {questions.length} Correct</strong>
               </p>
             </div>
 
@@ -336,7 +336,7 @@ export const FlashCheckModal: React.FC<FlashCheckModalProps> = ({
         )}
 
         {/* Footer Navigation */}
-        <div className="px-5 py-3 border-t-2 border-[#E4E2F2] dark:border-[#2A2A36] flex items-center justify-between bg-[#F0F0F9] dark:bg-[#1B1B22]">
+        <div className="px-5 py-3 border-t border-line flex items-center justify-between bg-subtle">
           {!isFinished ? (
             <>
               {onAskCopilot && isAnswered ? (
@@ -346,13 +346,13 @@ export const FlashCheckModal: React.FC<FlashCheckModalProps> = ({
                     onAskCopilot(`I was solving this Flash Check question: "${currentQ.questionText}". Can you walk me through the first-principles derivation?`);
                     onClose();
                   }}
-                  className="text-xs text-[#6C5CE7] dark:text-[#CCFF00] font-bold hover:underline flex items-center gap-1 cursor-pointer"
+                  className="text-xs text-brand-text font-bold hover:underline flex items-center gap-1 cursor-pointer"
                 >
                   <Sparkles className="w-3 h-3" />
                   <span>Ask Copilot for Details</span>
                 </button>
               ) : (
-                <span className="text-[11px] font-medium text-[#5F5A88] dark:text-[#9494A3]">
+                <span className="text-caption font-medium text-ink-muted">
                   Select an answer to reveal explanation
                 </span>
               )}
@@ -361,7 +361,7 @@ export const FlashCheckModal: React.FC<FlashCheckModalProps> = ({
                 <button
                   type="button"
                   onClick={handleNext}
-                  className="px-4 py-1.5 rounded-xl bg-[#6C5CE7] hover:bg-[#5B4BC4] dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] text-white dark:text-[#0B0B10] border border-[#4737C9] dark:border-[#99BF00] text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+                  className="px-4 py-1.5 rounded-xl bg-action hover:bg-action-hover dark:hover:bg-action-hover text-white border border-action text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <span>{currentIndex < questions.length - 1 ? 'Next Question' : 'View Results'}</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -373,7 +373,7 @@ export const FlashCheckModal: React.FC<FlashCheckModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="px-5 py-2 rounded-xl bg-[#6C5CE7] hover:bg-[#5B4BC4] dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] text-white dark:text-[#0B0B10] border border-[#4737C9] dark:border-[#99BF00] text-xs font-bold cursor-pointer"
+                className="px-5 py-2 rounded-xl bg-action hover:bg-action-hover dark:hover:bg-action-hover text-white border border-action text-xs font-bold cursor-pointer"
               >
                 Done
               </button>

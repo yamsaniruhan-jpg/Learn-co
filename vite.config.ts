@@ -74,6 +74,8 @@ export default defineConfig(() => {
         manifestFilename: 'manifest.json',
         includeAssets: [
           'favicon.ico',
+          'learnco.svg',
+          'illustrations/*.webp',
           'favicon.jpg',
           'apple-touch-icon.png',
           'logo-mark.png',
@@ -84,11 +86,11 @@ export default defineConfig(() => {
         ],
         manifest: {
           id: '/',
-          name: 'Learn.co - AI Learning Companion',
+          name: 'LearnCo — AI Learning Workspace',
           short_name: 'LearnCo',
           description: '10,000+ practice questions, 132 concept lessons, adaptive AI mentors and simulations for deep STEM study.',
           theme_color: '#6C5CE7',
-          background_color: '#F7F5FF',
+          background_color: '#F7F8FC',
           display: 'standalone',
           orientation: 'portrait-primary',
           start_url: '/',

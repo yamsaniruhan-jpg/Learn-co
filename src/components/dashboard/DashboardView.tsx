@@ -1,3 +1,4 @@
+import '../../styles/dashboard.css';
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import {
   Zap,
@@ -142,6 +143,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const authProfile = authContext?.profile ?? null;
   const isAuthenticated = Boolean(authContext?.isAuthenticated);
 
+  const isGuestPreview = user.id === 'guest_scholar_id';
   const [streakData, setStreakData] = useState<StreakData>(() =>
     loadUserStreak(user.id || 'default_user')
   );
@@ -247,13 +249,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const dailyGoalTarget = 10;
   const dailyGoalPercent = Math.min(100, Math.round((solvedToday / dailyGoalTarget) * 100));
 
-  const currentStreakDays = Math.max(
+  const currentStreakDays = isGuestPreview ? 0 : Math.max(
     gamification?.currentStreak ?? 0,
     streakData.currentStreak ?? 0,
     Number(uAny?.currentStreak ?? 0),
     Number(authProfile?.currentStreak ?? 0)
   );
-  const longestStreakDays = Math.max(
+  const longestStreakDays = isGuestPreview ? 0 : Math.max(
     Number(uAny?.longestStreak ?? 0),
     Number(streakData.longestStreak ?? 0),
     currentStreakDays
@@ -357,10 +359,15 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     [gamSummary]
   );
 
-  const { dueCards, totalDueCount } = useMemo(
+  const { dueCards: scheduledDueCards, totalDueCount: scheduledDueCount } = useMemo(
     () => getDueReviewQueue(user.id || 'default_user', masteries, attempts, new Date(), 3),
     [user.id, masteries, attempts, sm2Tick]
   );
+  // A starter queue is a suggestion, not a due review. Only call reviews "due" when
+  // the learner has actually studied something.
+  const hasReviewHistory = masteries.length > 0 || attempts.length > 0;
+  const dueCards = hasReviewHistory ? scheduledDueCards : [];
+  const totalDueCount = hasReviewHistory ? scheduledDueCount : 0;
 
   const nextLesson = useMemo(() => {
     if (upcomingTasks.length > 0) {
@@ -452,861 +459,573 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     }
   };
 
+  const firstName = (user.fullName || 'Learner').split(' ')[0];
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+  const todayLabel = new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
+  const subjectLabels: Record<string, string> = {
+    math: 'Mathematics', physics: 'Physics', chemistry: 'Chemistry', biology: 'Biology',
+    cs: 'Computer science', english: 'English', data_science: 'Data science',
+  };
+  const courseCards = (user.subjects?.length ? user.subjects : ['math', 'physics', 'chemistry', 'cs'])
+    .slice(0, 4)
+    .map((subjectId) => {
+      const tracked = masteries.filter((m) => m.subjectId === subjectId);
+      const avg = tracked.length
+        ? Math.round(tracked.reduce((sum, m) => sum + m.masteryScore, 0) / tracked.length)
+        : 0;
+      return { subjectId, avg, tracked: tracked.length };
+    });
+  const aiSuggestion = weakTopicCards[0]
+    ? {
+        title: `Strengthen ${weakTopicCards[0].conceptTitle}`,
+        body: `Mastery here is ${Math.round(weakTopicCards[0].masteryScore)}%. A short, targeted drill moves it faster than re-reading the chapter.`,
+        actionLabel: 'Start 5-question drill',
+        action: () => onNavigate('practice', { subjectId: weakTopicCards[0].subjectId, conceptId: weakTopicCards[0].conceptId }),
+      }
+    : dueCards.length > 0
+      ? {
+          title: `${totalDueCount} review${totalDueCount === 1 ? '' : 's'} due today`,
+          body: `Spaced review is the most efficient thing you can do right now. Start with ${dueCards[0].conceptTitle}.`,
+          actionLabel: 'Review now',
+          action: () => onNavigate('practice', { subjectId: dueCards[0].subjectId, conceptId: dueCards[0].conceptId }),
+        }
+      : upcomingTasks[0]
+        ? {
+            title: 'Your next session is ready',
+            body: `${upcomingTasks[0].title} (${upcomingTasks[0].estimatedDurationMinutes} min) is scheduled. Open it while the context is fresh.`,
+            actionLabel: 'Open study plan',
+            action: () => onNavigate('planner'),
+          }
+        : {
+            title: 'Start with one concept',
+            body: 'Pick a subject and complete a single lesson. LearnCo will build the next steps around what you actually know.',
+            actionLabel: 'Browse lessons',
+            action: () => onNavigate('learn'),
+          };
+  const dailyGoalComplete = solvedToday >= dailyGoalTarget;
+
   return (
-    <div className="max-w-6xl mx-auto space-y-4 sm:space-y-6 animate-in fade-in duration-200">
-      {/* 1. TOP: Architectural Studio Hero Card with Fig. 04 Plate & Three Metrics */}
-      <Card
-        variant="elevated"
-        padding="md"
-        className="relative overflow-hidden space-y-5 sm:p-7 bg-[#FFFFFF] dark:bg-[#141419] border border-[#D9D5F0] dark:border-[#3A3A4A]"
-      >
-        <div className="pointer-events-none absolute inset-0 grid-field-subtle" />
+    <div className="dash">
+      <header className="dash-head">
+        <div className="dash-head-copy">
+          <span className="dash-date">{todayLabel}{user.targetExam ? ` · ${user.targetExam}` : ''}</span>
+          <h1>{greeting}, {firstName}.</h1>
+          <p>
+            {isAuthenticated
+              ? 'Here’s what deserves your attention today — and a clear next step.'
+              : 'You’re exploring a guest preview. Your practice and progress stay on this device and are never saved to an account.'}
+          </p>
+        </div>
+        <div className="dash-head-actions">
+          <Button variant="outline" size="md" onClick={() => onNavigate('copilot')} leftIcon={<Bot className="w-4 h-4" />}>
+            Ask AI tutor
+          </Button>
+          <Button size="md" onClick={() => onNavigate(nextLesson.tab, nextLesson.context)} rightIcon={<ArrowRight className="w-4 h-4" />}>
+            Continue learning
+          </Button>
+        </div>
+      </header>
 
-        <div className="relative grid grid-cols-1 lg:grid-cols-[1.2fr_0.8fr] gap-5 lg:gap-7 items-center">
-          <div className="space-y-3 min-w-0">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <Badge
-                variant="primary"
-                size="sm"
-                className="font-black tracking-wide"
-              >
-                Level {xpProgress.level}
-              </Badge>
-              <span className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#48436E] dark:text-[#B8B8C6] truncate">
-                {user.targetExam || 'Daily STEM Mastery'}
-              </span>
-            </div>
-
-            <h1 className="text-2xl sm:text-3xl font-black font-display tracking-tight text-[#191536] dark:text-[#FFFFFF] truncate">
-              Welcome back, <span className="text-gradient-brand">{user.fullName.split(' ')[0]}</span>
-            </h1>
-            <p className="text-xs sm:text-sm font-semibold text-[#48436E] dark:text-[#B8B8C6] max-w-xl leading-relaxed">
-              Your personalized AI study headquarters — unified from raw concepts and simulations to active exam calibration.
-            </p>
-
-            <div className="pt-1 flex flex-wrap items-center gap-2.5">
-              <Button
-                type="button"
-                variant="primary"
-                size="lg"
-                onClick={() => onNavigate(nextLesson.tab, nextLesson.context)}
-                rightIcon={<ArrowRight className="w-4 h-4" />}
-                className="w-full sm:w-auto min-h-[46px] px-5 sm:px-6 text-xs sm:text-sm font-black shrink-0"
-              >
-                Continue Learning
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="md"
-                onClick={onLaunchPractice}
-                leftIcon={<Play className="w-3.5 h-3.5" />}
-                className="w-full sm:w-auto min-h-[46px]"
-              >
-                Quick Drill
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                size="md"
-                onClick={() => onNavigate('copilot')}
-                leftIcon={<Bot className="w-4 h-4" />}
-                className="w-full sm:w-auto min-h-[46px]"
-              >
-                Ask AI Doubt
-              </Button>
-            </div>
+      <section className="dash-hero" aria-label="Continue learning and today’s focus">
+        <article className="panel continue-card">
+          <div className="continue-media">
+            <img src="/illustrations/orbit.webp" alt="" width="848" height="312" fetchPriority="high" decoding="async" />
+            <span className="continue-badge"><Play className="w-3 h-3" fill="currentColor" /> Continue learning</span>
           </div>
-
-          {/* Fig. 04 — Solid Architectural STEM Workspace Frame */}
-          <button
-            type="button"
-            onClick={() => onNavigate(STUDIO_FIGURES.workspace.targetTab)}
-            className="group overflow-hidden rounded-xl border border-[#D9D5F0] dark:border-[#3A3A4A] bg-[#0B0B10] text-left cursor-pointer elev-2 hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6C5CE7] dark:focus-visible:outline-[#CCFF00]"
-          >
-            <div className="aspect-[16/9] w-full overflow-hidden border-b-2 border-[#23232D]">
-              <img
-                src={STUDIO_FIGURES.workspace.src}
-                alt={STUDIO_FIGURES.workspace.alt}
-                referrerPolicy="no-referrer"
-                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-              />
+          <div className="continue-body">
+            <span className="micro text-ink-muted">{nextLesson.label} · Up next</span>
+            <h2>{nextLesson.title}</h2>
+            <p>{nextLesson.subtitle}</p>
+            <div className="continue-meta">
+              <span><Clock size={14} /> {upcomingTasks[0]?.estimatedDurationMinutes ?? 12} min</span>
+              <span><Zap size={14} /> +{upcomingTasks[0] ? 20 : 15} XP</span>
+              <span><Flame size={14} /> {currentStreakDays}-day streak</span>
             </div>
-            <div className="flex items-center justify-between gap-3 bg-[#141419] px-3.5 py-2.5">
-              <div className="min-w-0">
-                <p className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#CCFF00]">
-                  {STUDIO_FIGURES.workspace.code} — {STUDIO_FIGURES.workspace.title}
-                </p>
-                <p className="text-[11px] font-semibold text-[#D4D4D8] truncate mt-0.5">
-                  {STUDIO_FIGURES.workspace.subtitle}
-                </p>
+            {isOverviewLoading ? (
+              <CardSkeleton lines={2} className="mt-3" />
+            ) : overviewError ? (
+              <div role="alert" className="continue-error">
+                <AlertCircle size={16} /> {overviewError}
+                <button type="button" className="text-link" onClick={loadPlannerOverview}>Retry</button>
               </div>
-              <span className="shrink-0 inline-flex items-center gap-1 rounded border border-[#3A3A4A] bg-[#1B1B22] px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-[#FFFFFF] group-hover:border-[#CCFF00] group-hover:text-[#CCFF00]">
-                Open
-                <ArrowRight className="w-3 h-3 text-[#CCFF00]" />
-              </span>
-            </div>
-          </button>
-        </div>
-
-        {/* Three Architectural Metrics: Daily Goal, Streak, Experience */}
-        <div className="relative grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3.5 pt-4 border-t border-[#E4E2F2] dark:border-[#23232D]">
-          {/* Daily Goal */}
-          <div className="p-3.5 sm:p-4 rounded-xl bg-[#F0F0F9] dark:bg-[#101017] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-2">
-            <div className="flex items-center justify-between text-xs font-bold text-[#48436E] dark:text-[#9E9EA9]">
-              <span className="font-mono uppercase tracking-[0.1em] text-[10px]">Daily Goal</span>
-              <span className="tabular-nums font-bold text-[#191536] dark:text-[#F4F4F6]">
-                {solvedToday}/{dailyGoalTarget} Qs
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-[#00B8A9] dark:text-[#CCFF00] shrink-0" />
-              <span className="text-lg sm:text-xl font-black text-[#191536] dark:text-[#F4F4F6] tabular-nums">
-                {dailyGoalPercent}%
-              </span>
-            </div>
-            <Progress value={dailyGoalPercent} variant="secondary" size="sm" aria-label="Daily goal progress" />
+            ) : (
+              <div className="continue-actions">
+                <Button size="md" onClick={() => onNavigate(nextLesson.tab, nextLesson.context)} rightIcon={<ArrowRight className="w-4 h-4" />}>
+                  Resume session
+                </Button>
+                <Button variant="ghost" size="md" onClick={onLaunchPractice} leftIcon={<Target className="w-4 h-4" />}>
+                  Practice 5 questions
+                </Button>
+              </div>
+            )}
           </div>
+        </article>
 
-          {/* Streak */}
-          <button
-            type="button"
-            onClick={() => setShowStreakModal(true)}
-            className="p-3.5 sm:p-4 rounded-xl bg-[#F0F0F9] dark:bg-[#101017] border border-[#E4E2F2] dark:border-[#2A2A36] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] text-left space-y-1.5 sm:space-y-2 transition-colors cursor-pointer min-h-[44px]"
-          >
-            <div className="flex items-center justify-between text-xs font-bold text-[#48436E] dark:text-[#9E9EA9]">
-              <span className="font-mono uppercase tracking-[0.1em] text-[10px]">Streak</span>
-              <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#6C5CE7] dark:text-[#CCFF00] font-bold">
-                Log
-              </span>
+        <div className="dash-side">
+          <article className="panel goal-card">
+            <div className="goal-copy">
+              <span className="micro text-ink-muted">Daily Goal</span>
+              <strong>{solvedToday}/{dailyGoalTarget} Qs</strong>
+              <p>{dailyGoalComplete ? 'Goal complete. Anything else is a bonus.' : solvedToday === 0 ? 'Answer one question to start today’s streak.' : 'Small steps, every day.'}</p>
             </div>
-            <div className="flex items-center gap-2">
-              <Flame className="w-4.5 h-4.5 text-[#FFB84D] fill-[#FFB84D] shrink-0" />
-              <span className="text-lg sm:text-xl font-black text-[#191536] dark:text-[#F4F4F6] tabular-nums">
-                {currentStreakDays} day{currentStreakDays === 1 ? '' : 's'}
-              </span>
+            <div
+              className="goal-ring"
+              style={{ background: `conic-gradient(var(--action) ${dailyGoalPercent * 3.6}deg, var(--progress-track) 0deg)` }}
+              role="img"
+              aria-label={`Daily goal ${dailyGoalPercent}% complete`}
+            >
+              <span>{dailyGoalPercent}<small>%</small></span>
             </div>
-            <p className="text-[11px] sm:text-xs font-semibold text-[#48436E] dark:text-[#9E9EA9] tabular-nums">
-              Best: {longestStreakDays} days
-            </p>
-          </button>
+            <Progress value={dailyGoalPercent} aria-label="Daily goal progress" size="xs" className="goal-bar" />
+            <div className="goal-foot">
+              <button type="button" onClick={() => setShowStreakModal(true)}>
+                <Flame size={15} /> {currentStreakDays}-day streak
+              </button>
+              <button type="button" onClick={() => onNavigate('gamification')}>
+                <Zap size={15} /> {totalUserXp.toLocaleString()} XP
+              </button>
+            </div>
+          </article>
 
-          {/* Experience */}
-          <div className="p-3.5 sm:p-4 rounded-xl bg-[#F0F0F9] dark:bg-[#101017] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-2">
-            <div className="flex items-center justify-between text-xs font-bold text-[#48436E] dark:text-[#9E9EA9]">
-              <span className="font-mono uppercase tracking-[0.1em] text-[10px]">Experience</span>
-              <span className="tabular-nums font-bold text-[#191536] dark:text-[#F4F4F6]">
-                Lv {xpProgress.level}
-              </span>
+          <article className="panel ai-card">
+            <div className="ai-card-head">
+              <span className="soft-icon"><Sparkles size={18} /></span>
+              <div>
+                <strong>AI suggestion</strong>
+                <span>Based on your recent practice</span>
+              </div>
             </div>
-            <div className="flex items-center gap-2">
-              <Zap className="w-4 h-4 text-[#6C5CE7] dark:text-[#CCFF00] shrink-0" />
-              <span className="text-lg sm:text-xl font-black text-[#191536] dark:text-[#F4F4F6] tabular-nums">
-                {totalUserXp.toLocaleString()} XP
-              </span>
+            <h3>{aiSuggestion.title}</h3>
+            <p>{aiSuggestion.body}</p>
+            <div className="ai-card-actions">
+              <Button size="sm" variant="secondary" onClick={aiSuggestion.action} rightIcon={<ArrowRight className="w-3.5 h-3.5" />}>
+                {aiSuggestion.actionLabel}
+              </Button>
+              <button type="button" className="text-link" onClick={() => onNavigate('copilot')}>
+                Ask why <Bot size={14} />
+              </button>
             </div>
-            <Progress value={xpProgress.progressPercent} variant="primary" size="sm" aria-label="XP level progress" />
-          </div>
+          </article>
         </div>
-      </Card>
+      </section>
 
-      {/* 2. SECOND SECTION: Workspace Hub (Architectural Tool Grid with category tabs) */}
-      <Card
-        variant="default"
-        padding="md"
-        className="space-y-3.5 sm:space-y-4 sm:p-6 bg-[#FFFFFF] dark:bg-[#141419] border-[#E4E2F2] dark:border-[#23232D]"
-      >
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-lg border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#F0F0F9] dark:bg-[#1B1B22] flex items-center justify-center text-[#6C5CE7] dark:text-[#CCFF00]">
-              <Layers className="w-4.5 h-4.5" />
-            </div>
+      <section className="metric-strip" aria-label="Learning metrics">
+        {[
+          {
+            label: 'Study time',
+            value: totalStudyMinutes >= 60 ? `${Math.floor(totalStudyMinutes / 60)}h ${totalStudyMinutes % 60}m` : `${totalStudyMinutes}m`,
+            note: 'This week',
+            icon: Clock,
+            tab: 'intelligence',
+          },
+          {
+            label: 'Accuracy',
+            value: overallAccuracyValue !== null ? `${overallAccuracyValue}%` : '—',
+            note: analyticsDash ? `${analyticsDash.totalAttemptsCount} verified attempts` : `${attempts.length} local attempts`,
+            icon: Target,
+            tab: 'intelligence',
+          },
+          {
+            label: 'Course completion',
+            value: `${courseCompletionPercent}%`,
+            note: `${masteries.length} concepts tracked`,
+            icon: BarChart3,
+            tab: 'intelligence',
+          },
+          {
+            label: 'Mistakes to clear',
+            value: String(analyticsDash?.mistakeSummary?.unresolvedCount ?? attempts.filter((a) => !a.isCorrect).length),
+            note: 'Review queue',
+            icon: Library,
+            tab: 'intelligence',
+          },
+        ].map((metric) => {
+          const Icon = metric.icon;
+          return (
+            <button key={metric.label} type="button" className="panel metric-tile" onClick={() => onNavigate(metric.tab)}>
+              <span className="metric-top"><Icon size={16} /><em>{metric.label}</em></span>
+              <strong>{metric.value}</strong>
+              <span className="metric-note">{metric.note}</span>
+            </button>
+          );
+        })}
+      </section>
+
+      <div className="dash-columns">
+        <section className="panel today-card" aria-labelledby="today-plan-title">
+          <div className="section-head">
             <div>
-              <h2 className="text-base sm:text-lg font-black text-[#191536] dark:text-[#F4F4F6] font-display tracking-tight">
-                Workspace Hub
-              </h2>
-              <p className="text-[11px] sm:text-xs font-medium text-[#48436E] dark:text-[#9E9EA9]">
-                Direct access across all study, practice, and AI studios.
-              </p>
+              <h2 id="today-plan-title">Today’s plan</h2>
+              <p>Your next scheduled sessions and reviews.</p>
             </div>
+            <button type="button" className="text-link" onClick={() => onNavigate('planner')}>
+              Open planner <ArrowRight size={14} />
+            </button>
           </div>
+          {isOverviewLoading ? (
+            <CardSkeleton lines={3} className="border-0 shadow-none p-0" />
+          ) : overviewError ? (
+            <EmptyState
+              variant="error"
+              icon={<AlertCircle className="w-5 h-5" />}
+              title="Schedule unavailable"
+              description={overviewError}
+              action={<Button variant="outline" size="sm" onClick={loadPlannerOverview} leftIcon={<RefreshCw className="w-4 h-4" />}>Retry</Button>}
+              className="py-6"
+            />
+          ) : upcomingTasks.length === 0 ? (
+            <EmptyState
+              icon={<Calendar className="w-5 h-5" />}
+              title="Nothing scheduled"
+              description="Your day is clear. Set a focus block or pick a concept to study."
+              actionLabel="Plan a session"
+              onAction={() => onNavigate('planner')}
+              className="py-6"
+            />
+          ) : (
+            <ul className="task-list">
+              {upcomingTasks.map((task) => (
+                <li key={task.id}>
+                  <button type="button" onClick={() => onNavigate('planner')}>
+                    <span className="task-check" aria-hidden="true" />
+                    <span className="task-copy">
+                      <strong>{task.title}</strong>
+                      <em>{subjectLabels[task.subjectId] || task.subjectId} · {task.scheduledStartTime || 'Flexible'} · {task.estimatedDurationMinutes} min</em>
+                    </span>
+                    <Badge variant={task.priority === 'CRITICAL' || task.priority === 'HIGH' ? 'warning' : 'default'} size="sm">
+                      {task.taskType?.replace(/_/g, ' ').toLowerCase() || 'study'}
+                    </Badge>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <div className="today-footer">
+            <div>
+              <strong><Clock size={15} /> Focus session</strong>
+              <span>Protect a quiet block in your week.</span>
+            </div>
+            <Button size="sm" variant="outline" onClick={() => onNavigate('focus')}>Start focusing</Button>
+          </div>
+        </section>
 
-          <div
-            role="tablist"
-            aria-label="Filter workspace tools"
-            className="flex items-center gap-1 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-          >
-            {(
-              [
-                { id: 'popular', label: 'Core' },
-                { id: 'study', label: 'Study' },
-                { id: 'ai', label: 'AI' },
-                { id: 'track', label: 'Progress' },
-                { id: 'all', label: `All (${allDestinations.length})` },
-              ] as const
-            ).map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={navGroup === tab.id}
-                onClick={() => setNavGroup(tab.id)}
-                className={`min-h-[36px] px-3 sm:px-3.5 py-1 rounded-lg text-xs font-extrabold whitespace-nowrap shrink-0 transition-colors cursor-pointer border ${
-                  navGroup === tab.id
-                    ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] border-[#4737C9] dark:border-[#99BF00]'
-                    : 'bg-[#F0F0F9] dark:bg-[#1B1B22] text-[#48436E] dark:text-[#B8B8C6] border-[#E4E2F2] dark:border-[#2A2A36] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] hover:text-[#191536] dark:hover:text-[#FFFFFF]'
-                }`}
-              >
-                {tab.label}
+        <section className="panel courses-card" aria-labelledby="courses-title">
+          <div className="section-head">
+            <div>
+              <h2 id="courses-title">Your courses</h2>
+              <p>Progress is calculated from verified practice.</p>
+            </div>
+            <button type="button" className="text-link" onClick={() => onNavigate('learn')}>
+              All courses <ArrowRight size={14} />
+            </button>
+          </div>
+          <div className="course-rows">
+            {courseCards.map((course) => (
+              <button key={course.subjectId} type="button" className="course-row" onClick={() => onNavigate('learn', { subjectId: course.subjectId })}>
+                <span className={`course-icon subj-${course.subjectId}`} aria-hidden="true">{subjectLabels[course.subjectId]?.slice(0, 2).toUpperCase()}</span>
+                <div className="course-copy">
+                  <strong>{subjectLabels[course.subjectId] || course.subjectId}</strong>
+                  <em>{course.tracked ? `${course.tracked} concept${course.tracked === 1 ? '' : 's'} tracked` : 'Not started yet'}</em>
+                  <Progress value={course.avg} size="xs" aria-label={`${subjectLabels[course.subjectId]} mastery`} />
+                </div>
+                <span className="course-score">{course.avg}%</span>
               </button>
             ))}
           </div>
-        </div>
+          <button type="button" className="courses-add" onClick={() => onNavigate('marketplace')}>
+            <ShoppingBag size={16} /> Explore more courses <ArrowRight size={14} />
+          </button>
+        </section>
+      </div>
 
-        {/* Architectural Destination Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2 sm:gap-2.5 pt-1">
-          {visibleDestinations.map((dest) => {
-            const Icon = dest.icon;
-            return (
-              <button
-                key={dest.id}
-                type="button"
-                onClick={() =>
-                  dest.context
-                    ? onNavigate(dest.routeTab || dest.id, dest.context)
-                    : onNavigate(dest.routeTab || dest.id)
-                }
-                className="group min-h-[54px] sm:min-h-[58px] p-2.5 rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#F0F0F9] dark:bg-[#101017] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] hover:bg-[#FFFFFF] dark:hover:bg-[#1B1B22] text-left flex items-center gap-2.5 transition-colors cursor-pointer min-w-0"
-              >
-                <div className="w-8 h-8 rounded-lg border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#FFFFFF] dark:bg-[#1B1B22] flex items-center justify-center shrink-0 text-[#6C5CE7] dark:text-[#CCFF00]">
-                  <Icon className="w-4 h-4" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="text-xs font-black text-[#191536] dark:text-[#FFFFFF] truncate">
-                    {dest.label}
-                  </div>
-                  <div className="text-[10px] font-semibold text-[#48436E] dark:text-[#B8B8C6] truncate">
-                    {dest.brief}
-                  </div>
-                </div>
-              </button>
-            );
-          })}
-        </div>
-
-      </Card>
-
-      {/* STUDENT TELEMETRY & WEEKLY PERFORMANCE (100% Real User Activity) */}
-      <Card
-        variant="default"
-        padding="md"
-        className="space-y-4 sm:p-6 bg-[#FFFFFF] dark:bg-[#141419] border-[#E4E2F2] dark:border-[#23232D]"
-      >
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <section className="panel performance-card" aria-labelledby="performance-title">
+        <div className="section-head">
           <div>
-            <h2 className="text-base sm:text-lg font-black text-[#191536] dark:text-[#F4F4F6] font-display">
-              Live Study Telemetry
-            </h2>
-            <p className="text-[11px] sm:text-xs font-medium text-[#48436E] dark:text-[#9E9EA9]">
-              Computed strictly from your verified sessions, accuracy ledger, and concept mastery.
-            </p>
+            <h2 id="performance-title">Progress &amp; focus areas</h2>
+            <p>Real activity from your sessions, accuracy ledger and concept mastery.</p>
           </div>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => onNavigate('intelligence')}
-            rightIcon={<ArrowRight className="w-3.5 h-3.5" />}
-            className="min-h-[40px] self-start sm:self-auto"
-          >
-            Full Analytics
+          <Button variant="outline" size="sm" onClick={() => onNavigate('intelligence')} rightIcon={<ArrowRight className="w-3.5 h-3.5" />}>
+            Full analytics
           </Button>
         </div>
-
-        {/* Real Metric Cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <div className="p-3.5 rounded-xl bg-[#F0F0F9] dark:bg-[#101017] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-1">
-            <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#48436E] dark:text-[#9E9EA9]">
-              Total Study Time
-            </span>
-            <div className="text-xl font-black text-[#191536] dark:text-[#FFFFFF] tabular-nums">
-              {totalStudyMinutes >= 60
-                ? `${Math.floor(totalStudyMinutes / 60)}h ${totalStudyMinutes % 60}m`
-                : `${totalStudyMinutes}m`}
-            </div>
-            <p className="text-[11px] text-[#5F5A88] dark:text-[#9494A3]">This week</p>
-          </div>
-
-          <div className="p-3.5 rounded-xl bg-[#F0F0F9] dark:bg-[#101017] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-1">
-            <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#48436E] dark:text-[#9E9EA9]">
-              Overall Accuracy
-            </span>
-            <div className="text-xl font-black text-[#6C5CE7] dark:text-[#CCFF00] tabular-nums">
-              {overallAccuracyValue !== null ? `${overallAccuracyValue}%` : '--'}
-            </div>
-            <p className="text-[11px] text-[#5F5A88] dark:text-[#9494A3] tabular-nums">
-              {analyticsDash ? `${analyticsDash.totalAttemptsCount} verified attempts` : `${attempts.length} local attempts`}
-            </p>
-          </div>
-
-          <div className="p-3.5 rounded-xl bg-[#F0F0F9] dark:bg-[#101017] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-1">
-            <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#48436E] dark:text-[#9E9EA9]">
-              Course Completion
-            </span>
-            <div className="text-xl font-black text-[#0E5E40] dark:text-[#6EE7B7] tabular-nums">
-              {courseCompletionPercent}%
-            </div>
-            <Progress value={courseCompletionPercent} variant="secondary" size="sm" aria-label="Course completion percentage" />
-          </div>
-
-          <div className="p-3.5 rounded-xl bg-[#F0F0F9] dark:bg-[#101017] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-1">
-            <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#48436E] dark:text-[#9E9EA9]">
-              Mistakes to Clear
-            </span>
-            <div className="text-xl font-black text-[#191536] dark:text-[#FFFFFF] tabular-nums">
-              {analyticsDash?.mistakeSummary?.unresolvedCount ?? attempts.filter((a) => !a.isCorrect).length}
-            </div>
-            <p className="text-[11px] text-[#5F5A88] dark:text-[#9494A3]">Active review queue</p>
-          </div>
-        </div>
-
-        {/* Weekly Performance Chart + Weak Topics */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-          <div className="lg:col-span-7 p-4 rounded-xl bg-[#F0F0F9] dark:bg-[#101017] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-3">
-            <div className="flex items-center justify-between gap-2">
-              <h3 className="text-xs font-black text-[#191536] dark:text-[#FFFFFF] uppercase tracking-wider font-mono">
-                Weekly Performance
-              </h3>
-              <span className="text-[11px] font-semibold text-[#5F5A88] dark:text-[#9494A3]">
-                Questions Solved
-              </span>
+        <div className="performance-grid">
+          <div className="performance-chart">
+            <div className="performance-label">
+              <strong>Questions solved</strong>
+              <span>Last 7 days</span>
             </div>
             {telemetryLoading && weeklyChartData.length === 0 ? (
-              <CardSkeleton lines={3} />
+              <CardSkeleton lines={2} className="border-0 shadow-none p-0" />
             ) : weeklyChartData.length === 0 ? (
-              <EmptyState
-                icon={<BarChart3 className="w-5 h-5" />}
-                title="No activity logged yet"
-                description="Complete your first practice drill to populate weekly trends."
-                actionLabel="Start Practice"
-                onAction={onLaunchPractice}
-                className="py-4"
-              />
+              <div className="chart-empty">
+                <BarChart3 size={20} />
+                <p>No activity yet. Your first practice session will start this chart.</p>
+                <Button size="sm" variant="outline" onClick={onLaunchPractice}>Start practicing</Button>
+              </div>
             ) : (
-              <div className="h-44 w-full">
+              <div className="h-48 w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={weeklyChartData}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(120,120,145,0.2)" />
-                    <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#6E6E85' }} />
-                    <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#6E6E85' }} />
+                  <BarChart data={weeklyChartData} margin={{ top: 4, right: 4, left: -22, bottom: 0 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" vertical={false} />
+                    <XAxis dataKey="name" tick={{ fontSize: 11, fill: 'var(--color-text-muted)' }} axisLine={false} tickLine={false} />
+                    <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: 'var(--color-text-muted)' }} axisLine={false} tickLine={false} />
                     <Tooltip
+                      cursor={{ fill: 'var(--color-bg-subtle)' }}
                       contentStyle={{
-                        backgroundColor: '#141419',
-                        borderColor: '#3A3A4A',
+                        backgroundColor: 'var(--color-bg-surface)',
+                        borderColor: 'var(--color-border)',
                         borderRadius: 10,
-                        color: '#FFFFFF',
+                        color: 'var(--color-text-primary)',
                         fontSize: 12,
                       }}
                     />
-                    <Bar dataKey="solved" name="Solved" fill="#6C5CE7" radius={[6, 6, 0, 0]} />
+                    <Bar dataKey="solved" name="Solved" fill="var(--color-primary)" radius={[6, 6, 0, 0]} maxBarSize={38} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
             )}
           </div>
 
-          {/* Weak Topics & Recent Activity */}
-          <div className="lg:col-span-5 space-y-3">
-            <div className="p-4 rounded-xl bg-[#F0F0F9] dark:bg-[#101017] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-2.5">
-              <div className="flex items-center justify-between">
-                <h3 className="text-xs font-black text-[#191536] dark:text-[#FFFFFF] uppercase tracking-wider font-mono">
-                  Weak Topics
-                </h3>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('intelligence')}
-                  className="text-[11px] font-bold text-[#6C5CE7] dark:text-[#CCFF00] hover:underline cursor-pointer"
-                >
-                  Revision Radar
-                </button>
+          <div className="performance-side">
+            <div className="focus-block">
+              <div className="performance-label">
+                <strong>Focus areas</strong>
+                <button type="button" className="text-link" onClick={() => onNavigate('intelligence')}>Revision radar</button>
               </div>
               {weakTopicCards.length === 0 ? (
-                <p className="text-xs text-[#5F5A88] dark:text-[#9494A3]">
-                  No weak concepts detected yet. Keep practicing across subjects.
-                </p>
+                <p className="empty-line">No weak concepts detected yet. Keep practising across subjects.</p>
               ) : (
-                <div className="space-y-2">
-                  {weakTopicCards.map((wt) => (
-                    <div
-                      key={wt.conceptId}
-                      className="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36]"
-                    >
-                      <div className="min-w-0">
-                        <div className="text-xs font-bold text-[#191536] dark:text-[#FFFFFF] truncate">
-                          {wt.conceptTitle}
-                        </div>
-                        <div className="text-[10px] text-[#5F5A88] dark:text-[#9494A3] uppercase font-mono tabular-nums">
-                          {wt.subjectId} · {Math.round(wt.masteryScore)}% mastery
-                        </div>
-                      </div>
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        onClick={() =>
-                          onNavigate('practice', {
-                            subjectId: wt.subjectId,
-                            conceptId: wt.conceptId,
-                          })
-                        }
-                        className="min-h-[36px] shrink-0"
-                      >
+                <ul className="focus-list">
+                  {weakTopicCards.slice(0, 3).map((topic) => (
+                    <li key={topic.conceptId}>
+                      <span>
+                        <strong>{topic.conceptTitle}</strong>
+                        <em>{subjectLabels[topic.subjectId] || topic.subjectId} · {Math.round(topic.masteryScore)}% mastery</em>
+                      </span>
+                      <Button size="sm" variant="ghost" onClick={() => onNavigate('practice', { subjectId: topic.subjectId, conceptId: topic.conceptId })}>
                         Drill
                       </Button>
-                    </div>
+                    </li>
                   ))}
-                </div>
+                </ul>
+              )}
+            </div>
+            <div className="recent-block">
+              <div className="performance-label"><strong>Recent activity</strong></div>
+              {recentActivityItems.length === 0 ? (
+                <p className="empty-line">No completed lessons or drills recorded yet.</p>
+              ) : (
+                <ul>
+                  {recentActivityItems.map((item) => (
+                    <li key={item.id}>
+                      <CheckCircle2 size={15} />
+                      <span>{item.title}</span>
+                      {item.xpEarned ? <em>+{item.xpEarned} XP</em> : null}
+                    </li>
+                  ))}
+                </ul>
               )}
             </div>
           </div>
         </div>
+      </section>
 
-        {/* Recent Activities, Upcoming Challenges & Recent Achievements */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-          {/* Recent Activities */}
-          <div className="p-4 rounded-xl bg-[#F0F0F9] dark:bg-[#101017] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-2.5">
-            <h3 className="text-xs font-black text-[#191536] dark:text-[#FFFFFF] uppercase tracking-wider font-mono">
-              Recent Activity
-            </h3>
-            {recentActivityItems.length === 0 ? (
-              <p className="text-xs text-[#5F5A88] dark:text-[#9494A3]">
-                No completed lessons or drills recorded yet.
-              </p>
-            ) : (
-              <ul className="space-y-2">
-                {recentActivityItems.map((act) => (
-                  <li
-                    key={act.id}
-                    className="flex items-center justify-between gap-2 text-xs p-2 rounded-lg bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36]"
-                  >
-                    <span className="font-semibold text-[#191536] dark:text-[#FFFFFF] truncate">
-                      {act.title}
+      <section className="panel hub-card" aria-labelledby="hub-title">
+        <div className="section-head hub-head">
+          <div>
+            <h2 id="hub-title">Workspace Hub</h2>
+            <p>Jump straight into any study tool.</p>
+          </div>
+          <div role="tablist" aria-label="Filter workspace tools" className="hub-tabs">
+            {([
+              { id: 'popular', label: 'Core' },
+              { id: 'study', label: 'Study' },
+              { id: 'ai', label: 'AI' },
+              { id: 'track', label: 'Progress' },
+              { id: 'all', label: `All (${allDestinations.length})` },
+            ] as const).map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={navGroup === tab.id}
+                onClick={() => setNavGroup(tab.id)}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="hub-grid">
+          {visibleDestinations.map((dest) => {
+            const Icon = dest.icon;
+            return (
+              <button
+                key={dest.id}
+                type="button"
+                onClick={() => dest.context ? onNavigate(dest.routeTab || dest.id, dest.context) : onNavigate(dest.routeTab || dest.id)}
+                className="hub-item"
+              >
+                <span className="hub-icon"><Icon className="w-4.5 h-4.5" /></span>
+                <span>
+                  <strong>{dest.label}</strong>
+                  <em>{dest.brief}</em>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      <div className="dash-columns dash-columns-even">
+        <section className="panel review-card" aria-labelledby="review-title">
+          <div className="section-head">
+            <div>
+              <h2 id="review-title">Spaced Review</h2>
+              <p>{totalDueCount} card{totalDueCount === 1 ? '' : 's'} due for active recall.</p>
+            </div>
+            <Button variant="ghost" size="sm" onClick={() => onNavigate('practice')}>Practice</Button>
+          </div>
+          {dueCards.length === 0 ? (
+            <EmptyState
+              icon={<CheckCircle2 className="w-5 h-5" />}
+              title="Reviews caught up"
+              description="Nothing is due right now. Come back after your next lesson."
+              actionLabel="Open flashcards"
+              onAction={() => onNavigate('saved')}
+              className="py-6"
+            />
+          ) : (
+            <ul className="review-list">
+              {dueCards.map((card) => (
+                <li key={card.conceptId}>
+                  <div className="review-top">
+                    <span>
+                      <em>{subjectLabels[card.subjectId] || card.subjectId}</em>
+                      <strong>{card.conceptTitle}</strong>
                     </span>
-                    {act.xpEarned ? (
-                      <span className="font-mono text-[10px] font-black text-[#6C5CE7] dark:text-[#CCFF00] shrink-0 tabular-nums">
-                        +{act.xpEarned} XP
-                      </span>
-                    ) : null}
+                    <Button size="sm" onClick={() => onNavigate('practice', { subjectId: card.subjectId, conceptId: card.conceptId })}>Drill</Button>
+                  </div>
+                  <div className="review-grades" aria-label={`Rate recall for ${card.conceptTitle}`}>
+                    {([
+                      { label: 'Again', quality: 0 },
+                      { label: 'Hard', quality: 2 },
+                      { label: 'Good', quality: 4 },
+                      { label: 'Easy', quality: 5 },
+                    ] as Array<{ label: string; quality: SM2Quality }>).map((option) => (
+                      <button key={option.label} type="button" onClick={() => handleSM2Grade(card, option.quality)}>
+                        {option.label}
+                      </button>
+                    ))}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <div className="dash-stack">
+          <section className="panel mini-panel">
+            <div className="section-head">
+              <h2>Challenges</h2>
+              <button type="button" className="text-link" onClick={() => onNavigate('gamification')}>Open</button>
+            </div>
+            {upcomingChallenges.length === 0 ? (
+              <div className="mini-empty">
+                <p>Take on today’s mystery challenge or a survival run.</p>
+                <div>
+                  <Button size="sm" variant="outline" onClick={() => onNavigate('gamification')}>Mystery challenge</Button>
+                  <Button size="sm" variant="ghost" onClick={() => onNavigate('practice', { mode: 'survival' })}>Survival</Button>
+                </div>
+              </div>
+            ) : (
+              <ul className="challenge-list">
+                {upcomingChallenges.map((mission) => (
+                  <li key={mission.id}>
+                    <div>
+                      <strong>{mission.title}</strong>
+                      <em>{mission.progress}/{mission.target} completed</em>
+                      <Progress value={(mission.progress / Math.max(1, mission.target)) * 100} size="xs" aria-label={`${mission.title} progress`} />
+                    </div>
+                    <span className="challenge-xp">+{mission.xpReward} XP</span>
                   </li>
                 ))}
               </ul>
             )}
-          </div>
+          </section>
 
-          {/* Upcoming Challenges */}
-          <div className="p-4 rounded-xl bg-[#F0F0F9] dark:bg-[#101017] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-2.5">
-            <div className="flex items-center justify-between">
-              <h3 className="text-xs font-black text-[#191536] dark:text-[#FFFFFF] uppercase tracking-wider font-mono">
-                Upcoming Challenges
-              </h3>
-              <button
-                type="button"
-                onClick={() => onNavigate('gamification')}
-                className="text-[11px] font-bold text-[#6C5CE7] dark:text-[#CCFF00] hover:underline cursor-pointer"
-              >
-                Open
-              </button>
-            </div>
-            {upcomingChallenges.length === 0 ? (
-              <div className="space-y-2">
-                <p className="text-xs text-[#5F5A88] dark:text-[#9494A3]">
-                  Take on today&apos;s Daily Mystery Challenge or Survival Gauntlet.
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    onClick={() => onNavigate('gamification')}
-                    className="min-h-[38px]"
-                  >
-                    Mystery Challenge
-                  </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    onClick={() => onNavigate('practice', { mode: 'survival' })}
-                    className="min-h-[38px]"
-                  >
-                    Survival Mode
-                  </Button>
-                </div>
-              </div>
-            ) : (
-              <div className="space-y-2">
-                {upcomingChallenges.map((m) => (
-                  <div
-                    key={m.id}
-                    className="p-2 rounded-lg bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-1"
-                  >
-                    <div className="flex items-center justify-between gap-2 text-xs font-bold text-[#191536] dark:text-[#FFFFFF]">
-                      <span className="truncate">{m.title}</span>
-                      <span className="font-mono text-[10px] text-[#6C5CE7] dark:text-[#CCFF00] shrink-0 tabular-nums">
-                        +{m.xpReward} XP
-                      </span>
-                    </div>
-                    <div className="text-[10px] text-[#5F5A88] dark:text-[#9494A3] tabular-nums">
-                      {m.progress}/{m.target} completed
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Recent Achievements */}
-          <div className="p-4 rounded-xl bg-[#F0F0F9] dark:bg-[#101017] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-2.5">
-            <div className="flex items-center justify-between">
-              <h3 className="text-xs font-black text-[#191536] dark:text-[#FFFFFF] uppercase tracking-wider font-mono">
-                Recent Achievements
-              </h3>
-              <button
-                type="button"
-                onClick={() => onNavigate('gamification')}
-                className="text-[11px] font-bold text-[#6C5CE7] dark:text-[#CCFF00] hover:underline cursor-pointer"
-              >
-                All Badges
-              </button>
+          <section className="panel mini-panel">
+            <div className="section-head">
+              <h2>Achievements</h2>
+              <button type="button" className="text-link" onClick={() => onNavigate('gamification')}>All badges</button>
             </div>
             {unlockedBadgesList.length === 0 ? (
-              <p className="text-xs text-[#5F5A88] dark:text-[#9494A3]">
-                Solve drills and defend your streak to unlock badges.
-              </p>
+              <div className="mini-empty">
+                <img src="/illustrations/trophy.webp" alt="" width="52" height="52" loading="lazy" />
+                <p>Your first practice session unlocks a badge.</p>
+                <Button size="sm" variant="outline" onClick={onLaunchPractice}>Start now</Button>
+              </div>
             ) : (
-              <div className="grid grid-cols-1 gap-2">
-                {unlockedBadgesList.map((b) => (
-                  <div
-                    key={b.id}
-                    className="flex items-center gap-2 p-2 rounded-lg bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36]"
-                  >
-                    <Award className="w-4 h-4 text-[#D97706] dark:text-[#CCFF00] shrink-0" />
-                    <div className="min-w-0">
-                      <div className="text-xs font-bold text-[#191536] dark:text-[#FFFFFF] truncate">
-                        {b.title}
-                      </div>
-                      <div className="text-[10px] text-[#5F5A88] dark:text-[#9494A3] truncate">
-                        {b.description}
-                      </div>
-                    </div>
+              <div className="badge-list">
+                {unlockedBadgesList.map((badge) => (
+                  <div key={badge.id}>
+                    <span className="badge-icon"><Award size={16} /></span>
+                    <span><strong>{badge.title}</strong><em>{badge.description}</em></span>
                   </div>
                 ))}
               </div>
             )}
-          </div>
+          </section>
         </div>
-      </Card>
+      </div>
 
-      {/* 3. Studio Visual Plates (Fig. 01 - Fig. 03) */}
-      <section aria-label="Featured studio environments" className="space-y-3">
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <span className="h-2 w-2 shrink-0 bg-[#6C5CE7] dark:bg-[#CCFF00]" />
-            <span className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[#48436E] dark:text-[#B8B8C6]">
-              Studio plates · Fig. 01 — 03
-            </span>
+      <div className="dash-columns dash-columns-even">
+        <section className="panel leaderboard-panel">
+          <div className="section-head">
+            <h2><Trophy size={17} /> Cohort standings</h2>
+            <Button variant="ghost" size="sm" onClick={() => onNavigate('leaderboard')}>View ranks</Button>
           </div>
-          <span className="hidden sm:inline font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[#48436E] dark:text-[#9494A3]">
-            Click any module plate to launch
-          </span>
-        </div>
+          <Leaderboard compact limit={4} showPodium={false} showSearch={false} showPrivacyNotice={false} onSelectScholar={() => onNavigate('leaderboard')} />
+        </section>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-4">
+        <section className="panel offline-panel">
+          <div className="section-head">
+            <h2><Smartphone size={17} /> Offline &amp; app</h2>
+            <Badge variant="success" size="sm"><CloudCheck className="w-3 h-3 mr-1" />{olympiadPack ? `${olympiadPack.questions.length} Qs` : 'Ready'}</Badge>
+          </div>
+          <p className="offline-meta">
+            {pendingOfflineCount} queued · {lastSyncedAt ? `Synced ${new Date(lastSyncedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : isOnline ? 'Online' : 'Offline'}
+          </p>
+          <div className="offline-actions">
+            {!isInstalled && <PWAInstallButton label="Add to Home Screen" />}
+            <Button type="button" variant="outline" size="sm" disabled={packDownloading} onClick={() => void handleSyncPackAndCloud()} leftIcon={<RefreshCw className={`w-3.5 h-3.5 ${packDownloading ? 'animate-spin' : ''}`} />}>
+              {packDownloading ? 'Syncing…' : olympiadPack ? 'Sync pack' : 'Cache questions'}
+            </Button>
+          </div>
+          {syncStatusMsg && <p role="status" className="sync-status">{syncStatusMsg}</p>}
+        </section>
+      </div>
+
+      <section className="studio-strip" aria-label="Featured studio environments">
+        <div className="section-head">
+          <div><h2>Explore the studio</h2><p>Interactive labs, quiet focus spaces and the full STEM workspace.</p></div>
+        </div>
+        <div className="studio-grid">
           {DASHBOARD_FIGURE_PLATES.map((fig) => (
-            <button
-              key={fig.id}
-              type="button"
-              onClick={() => onNavigate(fig.targetTab)}
-              className="group overflow-hidden rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#FFFFFF] dark:bg-[#141419] elev-1 hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] hover:-translate-y-0.5 text-left transition-all cursor-pointer flex flex-col"
-            >
-              <div className="flex items-center justify-between bg-[#191536] dark:bg-[#0B0B10] px-3 py-2 border-b-2 border-[#D9D5F0] dark:border-[#23232D]">
-                <span className="font-mono text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#CCFF00]">
-                  {fig.code}
-                </span>
-                <span className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[#FFFFFF]">
-                  {fig.badge}
-                </span>
-              </div>
-              <div className="aspect-[16/10] w-full overflow-hidden bg-[#0B0B10] border-b-2 border-[#E4E2F2] dark:border-[#2A2A36]">
-                <img
-                  src={fig.src}
-                  alt={fig.alt}
-                  referrerPolicy="no-referrer"
-                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
-                />
-              </div>
-              <div className="p-3.5 flex-1 flex flex-col justify-between gap-2">
-                <div>
-                  <h3 className="text-sm font-black text-[#191536] dark:text-[#FFFFFF] font-display flex items-center justify-between gap-2">
-                    <span className="truncate">{fig.title}</span>
-                    <ArrowRight className="w-3.5 h-3.5 shrink-0 text-[#48436E] dark:text-[#B8B8C6] group-hover:text-[#6C5CE7] dark:group-hover:text-[#CCFF00] transition-colors" />
-                  </h3>
-                  <p className="text-[11px] font-semibold text-[#48436E] dark:text-[#B8B8C6] mt-1 line-clamp-2">
-                    {fig.caption}
-                  </p>
-                </div>
-                <span className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-[#5F5A88] dark:text-[#9494A3] truncate">
-                  {fig.subtitle}
-                </span>
-              </div>
+            <button key={fig.id} type="button" onClick={() => onNavigate(fig.targetTab)}>
+              <img src={fig.src} alt={fig.alt} referrerPolicy="no-referrer" loading="lazy" decoding="async" />
+              <span>
+                <strong>{fig.title}</strong>
+                <em>{fig.subtitle}</em>
+              </span>
+              <ArrowRight size={16} />
             </button>
           ))}
         </div>
       </section>
 
-      {/* 4. FOURTH SECTION: Next Lesson, Spaced Review, Standings & Offline Sync */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-5">
-        <div className="lg:col-span-7 space-y-3.5 sm:space-y-5">
-          <Card
-            variant="default"
-            padding="md"
-            className="space-y-3 sm:space-y-4 sm:p-6 bg-[#FFFFFF] dark:bg-[#141419] border-[#E4E2F2] dark:border-[#23232D]"
-          >
-            <div className="flex items-center justify-between gap-2">
-              <div>
-                <h2 className="text-sm sm:text-base font-black text-[#191536] dark:text-[#F4F4F6] font-display">
-                  Next Scheduled Lesson
-                </h2>
-                <p className="text-[11px] sm:text-xs font-medium text-[#48436E] dark:text-[#9E9EA9]">
-                  Stay on track with your personalized curriculum roadmap
-                </p>
-              </div>
-              <Badge
-                variant="secondary"
-                size="sm"
-                className="font-mono"
-              >
-                {nextLesson.label}
-              </Badge>
-            </div>
-
-            {isOverviewLoading ? (
-              <CardSkeleton lines={2} />
-            ) : overviewError ? (
-              <EmptyState
-                variant="error"
-                icon={<AlertCircle className="w-6 h-6" />}
-                title="Schedule unavailable"
-                description={overviewError}
-                action={
-                  <Button variant="outline" size="md" onClick={loadPlannerOverview} leftIcon={<RefreshCw className="w-4 h-4" />}>
-                    Retry
-                  </Button>
-                }
-              />
-            ) : (
-              <div className="p-3.5 sm:p-4 rounded-xl bg-[#F0F0F9] dark:bg-[#101017] border border-[#E4E2F2] dark:border-[#2A2A36] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="space-y-1 min-w-0">
-                  <div className="text-sm sm:text-base font-black text-[#191536] dark:text-[#F4F4F6] truncate">
-                    {nextLesson.title}
-                  </div>
-                  <p className="text-xs font-semibold text-[#48436E] dark:text-[#9E9EA9]">
-                    {nextLesson.subtitle}
-                  </p>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2 shrink-0">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={onLaunchPractice}
-                    leftIcon={<Play className="w-3.5 h-3.5" />}
-                  >
-                    Drill
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="primary"
-                    size="sm"
-                    onClick={() => onNavigate(nextLesson.tab, nextLesson.context)}
-                    rightIcon={<ArrowRight className="w-3.5 h-3.5" />}
-                  >
-                    Open
-                  </Button>
-                </div>
-              </div>
-            )}
-          </Card>
-
-          {/* Spaced Review / Active Recall Section */}
-          <Card
-            variant="default"
-            padding="md"
-            className="space-y-2.5 sm:space-y-3 bg-[#FFFFFF] dark:bg-[#141419] border-[#E4E2F2] dark:border-[#23232D]"
-          >
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="text-xs sm:text-sm font-black text-[#191536] dark:text-[#F4F4F6] font-display flex items-center gap-1.5 tabular-nums">
-                <Clock className="w-4 h-4 text-[#6C5CE7] dark:text-[#CCFF00]" />
-                <span>Spaced Review ({totalDueCount} due)</span>
-              </h2>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => onNavigate('practice')}
-                className="min-h-[36px]"
-              >
-                Practice
-              </Button>
-            </div>
-
-            {dueCards.length === 0 ? (
-              <EmptyState
-                icon={<CheckCircle2 className="w-5 h-5 text-[#4CAF8E]" />}
-                title="Reviews caught up"
-                description="No spaced repetition due right now."
-                actionLabel="Practice"
-                onAction={() => onNavigate('practice')}
-                className="py-4"
-              />
-            ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {dueCards.map((card) => (
-                  <div
-                    key={card.conceptId}
-                    className="p-3 rounded-xl bg-[#F0F0F9] dark:bg-[#101017] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-2.5"
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <span className="font-mono text-[10px] font-bold text-[#6C5CE7] dark:text-[#CCFF00] uppercase">
-                          {card.subjectId}
-                        </span>
-                        <h3 className="text-xs font-black text-[#191536] dark:text-[#F4F4F6] truncate">
-                          {card.conceptTitle}
-                        </h3>
-                      </div>
-                      <Button
-                        size="sm"
-                        variant="primary"
-                        onClick={() =>
-                          onNavigate('practice', {
-                            subjectId: card.subjectId,
-                            conceptId: card.conceptId,
-                          })
-                        }
-                        className="min-h-[34px]"
-                      >
-                        Drill
-                      </Button>
-                    </div>
-                    <div className="flex items-center gap-1.5 pt-2 border-t border-[#E4E2F2] dark:border-[#2A2A36]">
-                      {(
-                        [
-                          { label: 'Again', quality: 0, tone: 'text-[#C62828] dark:text-[#FCA5A5]' },
-                          { label: 'Hard', quality: 2, tone: 'text-[#B45309] dark:text-[#FCD34D]' },
-                          { label: 'Good', quality: 4, tone: 'text-[#0E5E40] dark:text-[#6EE7B7]' },
-                          { label: 'Easy', quality: 5, tone: 'text-[#0E4A8A] dark:text-[#93C5FD]' },
-                        ] as Array<{ label: string; quality: SM2Quality; tone: string }>
-                      ).map((opt) => (
-                        <button
-                          key={opt.label}
-                          type="button"
-                          onClick={() => handleSM2Grade(card, opt.quality)}
-                          className={`flex-1 min-h-[32px] rounded-md bg-[#FFFFFF] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] text-[10px] font-black transition-colors cursor-pointer ${opt.tone}`}
-                        >
-                          {opt.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </Card>
-        </div>
-
-        {/* Right Column: Standings & Offline Sync */}
-        <div className="lg:col-span-5 space-y-3.5 sm:space-y-5">
-          {/* Cohort Standings Card */}
-          <Card
-            variant="default"
-            padding="md"
-            className="space-y-2 bg-[#FFFFFF] dark:bg-[#141419] border-[#E4E2F2] dark:border-[#23232D]"
-          >
-            <div className="flex items-center justify-between">
-              <h3 className="text-xs font-black text-[#191536] dark:text-[#F4F4F6] flex items-center gap-1.5">
-                <Trophy className="w-3.5 h-3.5 text-[#D97706] dark:text-[#FCD34D]" />
-                <span>Cohort Standings</span>
-              </h3>
-              <Button variant="ghost" size="sm" onClick={() => onNavigate('leaderboard')} className="min-h-[36px]">
-                Ranks
-              </Button>
-            </div>
-            <Leaderboard
-              compact
-              limit={4}
-              showPodium={false}
-              showSearch={false}
-              showPrivacyNotice={false}
-              onSelectScholar={() => onNavigate('leaderboard')}
-            />
-          </Card>
-
-          {/* Home Screen Install & Sync Card */}
-          <Card
-            variant="subtle"
-            padding="md"
-            className="space-y-2.5 bg-[#FFFFFF] dark:bg-[#141419] border-[#E4E2F2] dark:border-[#23232D]"
-          >
-            <div className="flex items-center justify-between gap-2">
-              <h3 className="text-xs font-black text-[#191536] dark:text-[#F4F4F6] flex items-center gap-1.5">
-                <Smartphone className="w-3.5 h-3.5 text-[#0E5E40] dark:text-[#CCFF00]" />
-                <span>Offline &amp; App</span>
-              </h3>
-              <Badge variant="success" size="sm" className="tabular-nums">
-                <CloudCheck className="w-3 h-3 mr-1" />
-                {olympiadPack ? `${olympiadPack.questions.length} Qs` : 'Ready'}
-              </Badge>
-            </div>
-            <div className="text-[10px] sm:text-[11px] font-semibold text-[#48436E] dark:text-[#9E9EA9] tabular-nums">
-              {pendingOfflineCount} queued ·{' '}
-              {lastSyncedAt
-                ? `Synced ${new Date(lastSyncedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
-                : isOnline
-                ? 'Online'
-                : 'Offline'}
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {!isInstalled && (
-                <PWAInstallButton
-                  label="Add to Home Screen"
-                  className="min-h-[38px] px-3 py-1.5 rounded-lg bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] border border-[#4737C9] dark:border-[#99BF00] text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
-                />
-              )}
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={packDownloading}
-                onClick={() => void handleSyncPackAndCloud()}
-                leftIcon={<RefreshCw className={`w-3.5 h-3.5 ${packDownloading ? 'animate-spin' : ''}`} />}
-                className="min-h-[38px] text-xs"
-              >
-                {packDownloading ? 'Syncing...' : olympiadPack ? 'Sync Pack' : 'Cache Qs'}
-              </Button>
-            </div>
-            {syncStatusMsg && (
-              <p role="status" className="text-[11px] font-bold text-[#0E5E40] dark:text-[#6EE7B7]">
-                {syncStatusMsg}
-              </p>
-            )}
-          </Card>
-        </div>
-      </div>
-
-      {showStreakModal && (
-        <StreakModal isOpen={showStreakModal} onClose={() => setShowStreakModal(false)} />
-      )}
+      {showStreakModal && <StreakModal isOpen={showStreakModal} onClose={() => setShowStreakModal(false)} />}
     </div>
   );
 };

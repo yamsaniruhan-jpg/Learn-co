@@ -27,6 +27,15 @@ describe('design tokens', () => {
     const families = [...indexHtml.matchAll(/family=([A-Za-z+]+):/g)].map((m) =>
       m[1].replace(/\+/g, ' '),
     );
+    // Locally hosted variable fonts avoid a blocking third-party stylesheet.
+    for (const face of CSS.matchAll(/@font-face\s*\{([^}]+)\}/g)) {
+      const family = face[1].match(/font-family:\s*['"]([^'"]+)['"]/);
+      const file = face[1].match(/url\(['"]([^'"]+\.woff2)['"]\)/);
+      if (family && file) {
+        expect(readFileSync(path.join(process.cwd(), 'node_modules', file[1])).length).toBeGreaterThan(0);
+        families.push(family[1]);
+      }
+    }
     expect(families.length).toBeGreaterThan(0);
 
     for (const font of DESIGN_TOKENS.typography.fontFamily.sans) {

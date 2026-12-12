@@ -92,10 +92,10 @@ export const MentorDiscovery: React.FC<MentorDiscoveryProps> = ({
                 <Sparkles className="w-4 h-4" />
               </div>
               <div>
-                <h3 className="text-sm sm:text-base font-bold font-display text-[#191536] dark:text-[#FFFFFF]">
+                <h3 className="text-sm sm:text-base font-bold font-display text-ink">
                   AI-Curated Mentor Matches for Your Learning Profile
                 </h3>
-                <p className="text-xs text-[#48436E] dark:text-[#B8B8C6]">
+                <p className="text-xs text-ink-soft">
                   Ranked using your diagnostic mistake patterns and target curriculum tracks
                 </p>
               </div>
@@ -128,19 +128,19 @@ export const MentorDiscovery: React.FC<MentorDiscoveryProps> = ({
             {pendingRequests.map((req) => (
               <div
                 key={req.id}
-                className="flex items-center justify-between text-xs p-2.5 rounded-xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E6B84D] dark:border-[#996B15]"
+                className="flex items-center justify-between text-xs p-2.5 rounded-xl bg-surface border border-[#E6B84D] dark:border-[#996B15]"
               >
                 <div>
-                  <span className="font-bold text-[#191536] dark:text-[#FFFFFF]">{req.mentorName}</span>
-                  <span className="text-[#5F5A88] dark:text-[#9494A3] text-[11px] ml-2">({req.subjectId.toUpperCase()} • {req.targetTrack})</span>
+                  <span className="font-bold text-ink">{req.mentorName}</span>
+                  <span className="text-ink-muted text-caption ml-2">({req.subjectId.toUpperCase()} • {req.targetTrack})</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] bg-[#FFF0C7] dark:bg-[#2F2107] border border-[#E6B84D] dark:border-[#996B15] text-amber-800 dark:text-amber-300 font-bold px-2 py-0.5 rounded-lg">
+                  <span className="text-caption bg-[#FFF0C7] dark:bg-[#2F2107] border border-[#E6B84D] dark:border-[#996B15] text-amber-800 dark:text-amber-300 font-bold px-2 py-0.5 rounded-lg">
                     Under Review
                   </span>
                   <button
                     onClick={() => onCancelRequest(req.id)}
-                    className="text-[11px] font-bold text-[#5F5A88] dark:text-[#9494A3] hover:text-rose-600 dark:hover:text-rose-400 cursor-pointer"
+                    className="text-caption font-bold text-ink-muted hover:text-rose-600 dark:hover:text-rose-400 cursor-pointer"
                   >
                     Withdraw
                   </button>
@@ -152,22 +152,22 @@ export const MentorDiscovery: React.FC<MentorDiscoveryProps> = ({
       )}
 
       {/* Search and Filters Bar */}
-      <div className="p-4 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] elev-1 space-y-4">
+      <div className="p-4 rounded-2xl bg-surface border border-line elev-1 space-y-4">
         <div className="flex flex-col sm:flex-row items-center gap-3">
           <div className="relative flex-1 w-full">
-            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#5F5A88] dark:text-[#9494A3]" />
+            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-muted" />
             <input
               type="text"
               id="input-mentor-search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search mentors by name, research topic, university, or concept..."
-              className="w-full text-xs pl-10 pr-4 py-2.5 rounded-xl bg-[#F0F0F9] dark:bg-[#0B0B10] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#191536] dark:text-[#FFFFFF] placeholder-[#5F5A88] dark:placeholder-[#9494A3] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
+              className="w-full text-xs pl-10 pr-4 py-2.5 rounded-xl bg-subtle dark:bg-canvas border border-line text-ink placeholder-[#5F5A88] dark:placeholder-[#9494A3] focus:outline-none focus:border-brand"
             />
           </div>
 
           <div className="flex items-center gap-2 w-full sm:w-auto">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-[#48436E] dark:text-[#B8B8C6] shrink-0">
+            <div className="flex items-center gap-1.5 text-xs font-bold text-ink-soft shrink-0">
               <SlidersHorizontal className="w-3.5 h-3.5" />
               <span>Sort:</span>
             </div>
@@ -175,7 +175,7 @@ export const MentorDiscovery: React.FC<MentorDiscoveryProps> = ({
               id="select-mentor-sort"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as any)}
-              className="text-xs font-bold px-3 py-2 rounded-xl bg-[#F0F0F9] dark:bg-[#0B0B10] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#191536] dark:text-[#FFFFFF] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
+              className="text-xs font-bold px-3 py-2 rounded-xl bg-subtle dark:bg-canvas border border-line text-ink focus:outline-none focus:border-brand"
             >
               <option value="recommended">Best Matched</option>
               <option value="rating">Highest Rating</option>
@@ -195,8 +195,8 @@ export const MentorDiscovery: React.FC<MentorDiscoveryProps> = ({
                 onClick={() => onSubjectChange(sub.id === 'all' ? undefined : (sub.id as SubjectId))}
                 className={`text-xs font-bold px-3 py-1.5 rounded-xl border whitespace-nowrap transition-colors shrink-0 cursor-pointer ${
                   isSelected
-                    ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] border-[#4737C9] dark:border-[#99BF00]'
-                    : 'bg-[#F0F0F9] dark:bg-[#1B1B22] text-[#48436E] dark:text-[#B8B8C6] border-[#E4E2F2] dark:border-[#2A2A36] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00]'
+                    ? 'bg-action text-white border-action'
+                    : 'bg-subtle text-ink-soft border-line hover:border-brand'
                 }`}
               >
                 {sub.label}
@@ -209,19 +209,19 @@ export const MentorDiscovery: React.FC<MentorDiscoveryProps> = ({
       {/* Verified Mentor Directory Grid */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <h3 className="text-sm font-bold font-display text-[#191536] dark:text-[#FFFFFF] tabular-nums">
+          <h3 className="text-sm font-bold font-display text-ink tabular-nums">
             Verified STEM Mentors ({sortedMentors.length})
           </h3>
-          <span className="text-xs text-[#5F5A88] dark:text-[#9494A3]">
+          <span className="text-xs text-ink-muted">
             All mentors undergo identity &amp; pedagogy accreditation
           </span>
         </div>
 
         {sortedMentors.length === 0 ? (
-          <div className="p-12 text-center bg-[#F0F0F9] dark:bg-[#1B1B22] rounded-2xl border border-[#E4E2F2] dark:border-[#2A2A36]">
-            <GraduationCap className="w-12 h-12 stroke-1 mx-auto mb-2 text-[#5F5A88] dark:text-[#9494A3]" />
-            <p className="text-sm font-bold text-[#191536] dark:text-[#FFFFFF]">No mentors match your filters</p>
-            <p className="text-xs text-[#48436E] dark:text-[#B8B8C6] mt-1">Try clearing search filters or selecting another subject.</p>
+          <div className="p-12 text-center bg-subtle rounded-2xl border border-line">
+            <GraduationCap className="w-12 h-12 stroke-1 mx-auto mb-2 text-ink-muted" />
+            <p className="text-sm font-bold text-ink">No mentors match your filters</p>
+            <p className="text-xs text-ink-soft mt-1">Try clearing search filters or selecting another subject.</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">

@@ -62,7 +62,7 @@ export const MindMapViewer: React.FC<MindMapViewerProps> = ({ mindmap, title }) 
           onClick={() => setSelectedNodeId(node.id)}
           className={`group flex items-center justify-between p-3 rounded-xl border transition-all cursor-pointer ${
             isSelected
-              ? 'bg-indigo-50 dark:bg-[#1E193A] border-indigo-500 text-indigo-950 dark:text-indigo-200 shadow-xs'
+              ? 'bg-indigo-50 dark:bg-tint border-indigo-500 text-indigo-950 dark:text-indigo-200 shadow-xs'
               : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-indigo-300 dark:hover:border-indigo-700'
           }`}
           style={{ marginLeft: `${depth * 20}px` }}
@@ -90,7 +90,7 @@ export const MindMapViewer: React.FC<MindMapViewerProps> = ({ mindmap, title }) 
                 {latexToPlainText(node.label)}
               </span>
               {node.formula && (
-                <span className="ml-2 text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-[#1E193A] px-2 py-0.5 rounded-full border border-indigo-100 dark:border-indigo-900">
+                <span className="ml-2 text-caption font-semibold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-tint px-2 py-0.5 rounded-full border border-indigo-100 dark:border-indigo-900">
                   {latexToPlainText(node.formula)}
                 </span>
               )}
@@ -153,7 +153,7 @@ export const MindMapViewer: React.FC<MindMapViewerProps> = ({ mindmap, title }) 
           <div className="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-4 shadow-xs">
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <span className="text-[10px] font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">
+                <span className="text-caption font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
                   {selectedNode.category || 'Core Pillar'}
                 </span>
                 <Badge variant="primary" size="sm">
@@ -166,14 +166,14 @@ export const MindMapViewer: React.FC<MindMapViewerProps> = ({ mindmap, title }) 
             </div>
 
             {selectedNode.description && (
-              <div className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed bg-slate-50 dark:bg-[#1B1B22] p-3 rounded-2xl border border-slate-100 dark:border-slate-800">
+              <div className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed bg-slate-50 dark:bg-subtle p-3 rounded-2xl border border-slate-100 dark:border-slate-800">
                 {latexToPlainText(selectedNode.description)}
               </div>
             )}
 
             {selectedNode.formula && (
-              <div className="p-3.5 rounded-2xl bg-indigo-50 dark:bg-[#1E193A] border border-indigo-200 dark:border-indigo-800 space-y-1">
-                <span className="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider">
+              <div className="p-3.5 rounded-2xl bg-indigo-50 dark:bg-tint border border-indigo-200 dark:border-indigo-800 space-y-1">
+                <span className="text-caption font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider">
                   Mathematical Invariant
                 </span>
                 <p className="text-xs sm:text-sm font-bold text-indigo-950 dark:text-indigo-200">
@@ -183,7 +183,7 @@ export const MindMapViewer: React.FC<MindMapViewerProps> = ({ mindmap, title }) 
             )}
 
             <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
-              <span className="text-[11px] text-slate-400">
+              <span className="text-caption text-slate-400">
                 {childrenMap[selectedNode.id]?.length || 0} direct dependent concepts
               </span>
             </div>

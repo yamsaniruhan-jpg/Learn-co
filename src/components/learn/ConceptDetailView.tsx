@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ConceptDetail, SubjectId } from '../../types/curriculum';
 import { InteractiveWidgets } from './InteractiveWidgets';
 import { FormattedMathText } from '../common/FormattedMathText';
+import { Button } from '../ui/Button';
 import {
   BookOpen,
   CheckCircle2,
@@ -69,151 +70,44 @@ export const ConceptDetailView: React.FC<ConceptDetailViewProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Breadcrumb & Navigation */}
-      <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[#5F5A88] dark:text-[#9494A3]">
-        <div className="flex items-center gap-1.5 flex-wrap">
-          <button onClick={onBack} className="hover:text-[#4737C9] dark:hover:text-[#CCFF00] font-bold cursor-pointer">
-            Curriculum
-          </button>
-          <ChevronRight className="w-3.5 h-3.5" />
+      <div className="concept-topbar">
+        <div className="concept-crumbs">
+          <button type="button" onClick={onBack}>Curriculum</button>
+          <ChevronRight size={13} />
           <span>{subjectName || 'STEM'}</span>
-          {chapterTitle && (
-            <>
-              <ChevronRight className="w-3.5 h-3.5" />
-              <span className="truncate max-w-[160px]">{chapterTitle}</span>
-            </>
-          )}
-          {topicTitle && (
-            <>
-              <ChevronRight className="w-3.5 h-3.5" />
-              <span className="truncate max-w-[160px] text-[#191536] dark:text-[#FFFFFF] font-bold">{topicTitle}</span>
-            </>
-          )}
+          {chapterTitle && <><ChevronRight size={13} /><span>{chapterTitle}</span></>}
+          {topicTitle && <><ChevronRight size={13} /><span className="is-current">{topicTitle}</span></>}
         </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={handleDownloadMarkdown}
-            title="Download clean Markdown study sheet"
-            className="px-3 py-2 rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#FFFFFF] dark:bg-[#141419] text-[#191536] dark:text-[#FFFFFF] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
-          >
-            <Download className="w-3.5 h-3.5 text-[#6C5CE7] dark:text-[#CCFF00]" />
-            <span>Export .md</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => printCleanConceptPdf(concept, { subjectName, chapterTitle, topicTitle })}
-            title="Print or Save Clean Study Sheet PDF"
-            className="px-3 py-2 rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#FFFFFF] dark:bg-[#141419] text-[#191536] dark:text-[#FFFFFF] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
-          >
-            <Printer className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-            <span>Print / PDF</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => onStartPractice(concept.id, concept.subjectId, topicTitle)}
-            className="px-4 py-2 bg-[#6C5CE7] dark:bg-[#CCFF00] hover:bg-[#5B4BD5] dark:hover:bg-[#B8E600] text-white dark:text-[#0B0B10] border border-[#4737C9] dark:border-[#99BF00] rounded-xl text-xs font-bold elev-1 flex items-center gap-1.5 transition-colors cursor-pointer"
-          >
-            <Zap className="w-3.5 h-3.5 fill-current" />
-            <span>Practice This Concept (5 Questions)</span>
-          </button>
+        <div className="concept-actions">
+          <button type="button" onClick={handleDownloadMarkdown} title="Download as Markdown"><Download size={15} /><span>Export</span></button>
+          <button type="button" onClick={() => printCleanConceptPdf(concept, { subjectName, chapterTitle, topicTitle })} title="Print or save as PDF"><Printer size={15} /><span>Print</span></button>
+          <Button size="sm" onClick={() => onStartPractice(concept.id, concept.subjectId, topicTitle)} leftIcon={<Zap size={15} />}>Practice</Button>
         </div>
       </div>
 
-      {/* Header Banner */}
-      <div className="p-6 rounded-2xl bg-[#191536] dark:bg-[#141419] border border-[#4737C9] dark:border-[#2A2A36] text-white elev-1">
-        <div className="flex flex-wrap items-center gap-2 mb-3">
-          <span className="px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] border border-[#4737C9] dark:border-[#99BF00] uppercase tracking-wider">
-            {concept.subjectId.toUpperCase()} Core Concept
-          </span>
-          <span className="px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-[#2A2454] dark:bg-[#22222B] text-[#E2E0F0] border border-[#48436E] dark:border-[#2A2A36] capitalize">
-            {concept.difficulty.replace('_', ' ')}
-          </span>
-          <div className="flex items-center gap-1 text-[#E2E0F0] text-xs ml-auto tabular-nums">
-            <Clock className="w-3.5 h-3.5 text-[#B8B8C6]" />
-            <span>{concept.estimatedMinutes} mins read</span>
-            <span className="mx-1">•</span>
-            <Award className="w-3.5 h-3.5 text-amber-400" />
-            <span className="text-amber-300 font-bold">+{concept.xpReward} XP</span>
-          </div>
+      <header className="concept-head">
+        <div className="concept-tags">
+          <span className="concept-tag is-primary">{subjectName || concept.subjectId}</span>
+          <span className="concept-tag capitalize">{concept.difficulty.replace(/_/g, ' ')}</span>
+          <span className="concept-tag"><Clock size={12} /> {concept.estimatedMinutes} min</span>
+          <span className="concept-tag"><Award size={12} /> +{concept.xpReward} XP</span>
         </div>
+        <h1><FormattedMathText text={concept.title} inline /></h1>
+        <p><FormattedMathText text={concept.summary} inline /></p>
+      </header>
 
-        <h1 className="text-2xl sm:text-3xl font-black font-display tracking-tight mb-2 text-white">
-          <FormattedMathText text={concept.title} inline />
-        </h1>
-        <div className="text-[#E2E0F0] text-sm max-w-3xl leading-relaxed">
-          <FormattedMathText text={concept.summary} inline />
-        </div>
-      </div>
-
-      {/* Navigation Tabs */}
-      <div className="flex border-b-2 border-[#E4E2F2] dark:border-[#2A2A36] gap-1 overflow-x-auto">
-        <button
-          onClick={() => setActiveTab('theory')}
-          className={`px-4 py-2.5 text-xs font-bold flex items-center gap-1.5 border-b-2 transition-colors whitespace-nowrap cursor-pointer ${
-            activeTab === 'theory'
-              ? 'border-[#6C5CE7] text-[#4737C9] dark:text-[#CCFF00] dark:border-[#CCFF00]'
-              : 'border-transparent text-[#5F5A88] dark:text-[#9494A3] hover:text-[#191536] dark:hover:text-[#FFFFFF]'
-          }`}
-        >
-          <BookOpen className="w-3.5 h-3.5" />
-          <span>Theory & Invariants</span>
-        </button>
-
-        {concept.workedExamples && concept.workedExamples.length > 0 && (
-          <button
-            onClick={() => setActiveTab('examples')}
-            className={`px-4 py-2.5 text-xs font-bold flex items-center gap-1.5 border-b-2 transition-colors whitespace-nowrap tabular-nums cursor-pointer ${
-              activeTab === 'examples'
-                ? 'border-[#6C5CE7] text-[#4737C9] dark:text-[#CCFF00] dark:border-[#CCFF00]'
-                : 'border-transparent text-[#5F5A88] dark:text-[#9494A3] hover:text-[#191536] dark:hover:text-[#FFFFFF]'
-            }`}
-          >
-            <CheckCircle2 className="w-3.5 h-3.5" />
-            <span>Worked Examples ({concept.workedExamples.length})</span>
+      <div className="concept-tabs" role="tablist" aria-label="Lesson sections">
+        {[
+          { id: 'theory' as const, label: 'Theory', icon: <BookOpen size={15} /> },
+          ...(concept.workedExamples?.length ? [{ id: 'examples' as const, label: `Examples (${concept.workedExamples.length})`, icon: <CheckCircle2 size={15} /> }] : []),
+          ...(concept.commonPitfalls?.length ? [{ id: 'pitfalls' as const, label: `Pitfalls (${concept.commonPitfalls.length})`, icon: <AlertTriangle size={15} /> }] : []),
+          ...(concept.interactiveWidget ? [{ id: 'simulator' as const, label: 'Simulator', icon: <Activity size={15} /> }] : []),
+          { id: 'graph' as const, label: 'Prerequisites', icon: <Layers size={15} /> },
+        ].map((tab) => (
+          <button key={tab.id} type="button" role="tab" aria-selected={activeTab === tab.id} onClick={() => setActiveTab(tab.id)}>
+            {tab.icon}{tab.label}
           </button>
-        )}
-
-        {concept.commonPitfalls && concept.commonPitfalls.length > 0 && (
-          <button
-            onClick={() => setActiveTab('pitfalls')}
-            className={`px-4 py-2.5 text-xs font-bold flex items-center gap-1.5 border-b-2 transition-colors whitespace-nowrap tabular-nums cursor-pointer ${
-              activeTab === 'pitfalls'
-                ? 'border-[#6C5CE7] text-[#4737C9] dark:text-[#CCFF00] dark:border-[#CCFF00]'
-                : 'border-transparent text-[#5F5A88] dark:text-[#9494A3] hover:text-[#191536] dark:hover:text-[#FFFFFF]'
-            }`}
-          >
-            <AlertTriangle className="w-3.5 h-3.5" />
-            <span>Common Pitfalls ({concept.commonPitfalls.length})</span>
-          </button>
-        )}
-
-        {concept.interactiveWidget && (
-          <button
-            onClick={() => setActiveTab('simulator')}
-            className={`px-4 py-2.5 text-xs font-bold flex items-center gap-1.5 border-b-2 transition-colors whitespace-nowrap cursor-pointer ${
-              activeTab === 'simulator'
-                ? 'border-[#6C5CE7] text-[#4737C9] dark:text-[#CCFF00] dark:border-[#CCFF00]'
-                : 'border-transparent text-[#5F5A88] dark:text-[#9494A3] hover:text-[#191536] dark:hover:text-[#FFFFFF]'
-            }`}
-          >
-            <Activity className="w-3.5 h-3.5" />
-            <span>Interactive Simulator</span>
-          </button>
-        )}
-
-        <button
-          onClick={() => setActiveTab('graph')}
-          className={`px-4 py-2.5 text-xs font-bold flex items-center gap-1.5 border-b-2 transition-colors whitespace-nowrap cursor-pointer ${
-            activeTab === 'graph'
-              ? 'border-[#6C5CE7] text-[#4737C9] dark:text-[#CCFF00] dark:border-[#CCFF00]'
-              : 'border-transparent text-[#5F5A88] dark:text-[#9494A3] hover:text-[#191536] dark:hover:text-[#FFFFFF]'
-          }`}
-        >
-          <Layers className="w-3.5 h-3.5" />
-          <span>Prerequisites & Graph</span>
-        </button>
+        ))}
       </div>
 
       {/* Tab Content */}
@@ -222,41 +116,41 @@ export const ConceptDetailView: React.FC<ConceptDetailViewProps> = ({
         {activeTab === 'theory' && (
           <div className="space-y-6">
             {/* Formal Definition */}
-            <div className="p-5 rounded-xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] elev-1">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#4737C9] dark:text-[#CCFF00] mb-2 flex items-center gap-1.5">
+            <div className="p-5 rounded-xl bg-surface border border-line elev-1">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-brand-text mb-2 flex items-center gap-1.5">
                 <BookOpen className="w-4 h-4" />
                 Formal Mathematical / Scientific Definition
               </h3>
-              <div className="text-sm text-[#191536] dark:text-[#E2E0F0] leading-relaxed font-serif">
+              <div className="text-sm text-ink leading-relaxed">
                 <FormattedMathText text={concept.formalDefinition} />
               </div>
             </div>
 
             {/* First Principles Intuition */}
-            <div className="p-5 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36]">
+            <div className="p-5 rounded-xl bg-subtle border border-line">
               <h3 className="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300 mb-2 flex items-center gap-1.5">
                 <Sparkles className="w-4 h-4" />
                 First-Principles Intuition
               </h3>
-              <div className="text-sm text-[#191536] dark:text-[#E2E0F0] leading-relaxed">
+              <div className="text-sm text-ink dark:text-[#E2E0F0] leading-relaxed">
                 <FormattedMathText text={concept.intuitiveExplanation} />
               </div>
             </div>
 
             {/* Key Formulas */}
             {concept.keyFormulas && concept.keyFormulas.length > 0 && (
-              <div className="p-5 rounded-xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] elev-1">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[#48436E] dark:text-[#B8B8C6] mb-3">
+              <div className="p-5 rounded-xl bg-surface border border-line elev-1">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-ink-soft mb-3">
                   Key Governing Invariants & Formulas
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {concept.keyFormulas.map((f, i) => (
-                    <div key={i} className="p-3.5 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36]">
-                      <div className="text-xs font-bold text-[#4737C9] dark:text-[#CCFF00] mb-1">{f.label}</div>
-                      <div className="text-sm font-medium text-[#191536] dark:text-[#FFFFFF] mb-1.5 overflow-x-auto py-1">
+                    <div key={i} className="p-3.5 rounded-xl bg-subtle border border-line">
+                      <div className="text-xs font-bold text-brand-text mb-1">{f.label}</div>
+                      <div className="text-sm font-medium text-ink mb-1.5 overflow-x-auto py-1">
                         <FormattedMathText text={f.latex.startsWith('$') ? f.latex : `$${f.latex}$`} />
                       </div>
-                      <div className="text-xs text-[#48436E] dark:text-[#B8B8C6]">
+                      <div className="text-xs text-ink-soft">
                         <FormattedMathText text={f.explanation} inline />
                       </div>
                     </div>
@@ -267,13 +161,13 @@ export const ConceptDetailView: React.FC<ConceptDetailViewProps> = ({
 
             {/* Key Observations */}
             {concept.keyObservations && concept.keyObservations.length > 0 && (
-              <div className="p-5 rounded-xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] elev-1">
+              <div className="p-5 rounded-xl bg-surface border border-line elev-1">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300 mb-3">
                   Critical Observations & Pro Tips
                 </h3>
                 <ul className="space-y-2">
                   {concept.keyObservations.map((obs, i) => (
-                    <li key={i} className="text-xs sm:text-sm text-[#191536] dark:text-[#E2E0F0] flex items-start gap-2">
+                    <li key={i} className="text-xs sm:text-sm text-ink dark:text-[#E2E0F0] flex items-start gap-2">
                       <span className="text-emerald-600 dark:text-emerald-400 font-bold">•</span>
                       <div className="flex-1">
                         <FormattedMathText text={obs} inline />
@@ -286,15 +180,15 @@ export const ConceptDetailView: React.FC<ConceptDetailViewProps> = ({
 
             {/* Mini Diagnostic Check */}
             {concept.miniCheckQuestion && (
-              <div className="p-5 rounded-xl bg-[#EDEDF8] dark:bg-[#1B1B22] border border-[#A99DF5] dark:border-[#2A2A36]">
+              <div className="p-5 rounded-xl bg-tint dark:bg-subtle border border-tint-strong dark:border-line">
                 <div className="flex items-center gap-2 mb-3">
-                  <HelpCircle className="w-4 h-4 text-[#4737C9] dark:text-[#CCFF00]" />
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-[#4737C9] dark:text-[#CCFF00]">
+                  <HelpCircle className="w-4 h-4 text-brand-text" />
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-brand-text">
                     Quick Diagnostic Check
                   </h4>
                 </div>
 
-                <div className="text-sm font-bold text-[#191536] dark:text-[#FFFFFF] mb-3">
+                <div className="text-sm font-bold text-ink mb-3">
                   <FormattedMathText text={concept.miniCheckQuestion.prompt} />
                 </div>
 
@@ -315,8 +209,8 @@ export const ConceptDetailView: React.FC<ConceptDetailViewProps> = ({
                             : showMiniExplanation && isSelected && !isCorrect
                             ? 'bg-[#FFE0E2] dark:bg-[#361116] border-[#E86D72] dark:border-[#8F2833] text-rose-800 dark:text-rose-300'
                             : isSelected
-                            ? 'bg-[#FFFFFF] dark:bg-[#22222B] border-[#6C5CE7] dark:border-[#CCFF00] text-[#191536] dark:text-[#FFFFFF]'
-                            : 'bg-[#FFFFFF] dark:bg-[#141419] border-[#E4E2F2] dark:border-[#2A2A36] text-[#48436E] dark:text-[#E2E0F0] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00]'
+                            ? 'bg-surface dark:bg-hover border-brand text-ink'
+                            : 'bg-surface border-line text-ink-soft dark:text-[#E2E0F0] hover:border-brand'
                         }`}
                       >
                         <div className="flex items-center justify-between">
@@ -352,35 +246,35 @@ export const ConceptDetailView: React.FC<ConceptDetailViewProps> = ({
             {concept.workedExamples.map((ex, index) => {
               const isRevealed = revealedSolutionSteps[ex.id] || false;
               return (
-                <div key={ex.id} className="p-5 rounded-xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] elev-1 space-y-3">
+                <div key={ex.id} className="p-5 rounded-xl bg-surface border border-line elev-1 space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold uppercase tracking-wider text-[#4737C9] dark:text-[#CCFF00] tabular-nums">
+                    <span className="text-xs font-bold uppercase tracking-wider text-brand-text tabular-nums">
                       Worked Example {index + 1}: {ex.title}
                     </span>
-                    <span className="text-[11px] px-2.5 py-0.5 rounded-lg bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#48436E] dark:text-[#B8B8C6] font-bold capitalize">
+                    <span className="text-caption px-2.5 py-0.5 rounded-lg bg-subtle border border-line text-ink-soft font-bold capitalize">
                       {ex.difficulty}
                     </span>
                   </div>
 
-                  <div className="text-sm font-bold text-[#191536] dark:text-[#FFFFFF] p-3.5 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36]">
+                  <div className="text-sm font-bold text-ink p-3.5 rounded-xl bg-subtle border border-line">
                     <FormattedMathText text={ex.problemStatement} />
                   </div>
 
                   <div>
                     <button
                       onClick={() => toggleSolution(ex.id)}
-                      className="text-xs text-[#4737C9] dark:text-[#CCFF00] hover:underline font-bold flex items-center gap-1 cursor-pointer"
+                      className="text-xs text-brand-text hover:underline font-bold flex items-center gap-1 cursor-pointer"
                     >
                       {isRevealed ? 'Hide Step-by-Step Solution' : 'Reveal Step-by-Step Solution'}
                     </button>
                   </div>
 
                   {isRevealed && (
-                    <div className="space-y-3 pt-2 border-t-2 border-[#E4E2F2] dark:border-[#2A2A36]">
+                    <div className="space-y-3 pt-2 border-t border-line">
                       <div className="space-y-1.5">
                         {ex.stepByStepSolution.map((step, sIdx) => (
-                          <div key={sIdx} className="text-xs text-[#191536] dark:text-[#E2E0F0] flex items-start gap-2">
-                            <span className="font-mono text-[#4737C9] dark:text-[#CCFF00] font-bold shrink-0 tabular-nums">{sIdx + 1}.</span>
+                          <div key={sIdx} className="text-xs text-ink dark:text-[#E2E0F0] flex items-start gap-2">
+                            <span className="font-mono text-brand-text font-bold shrink-0 tabular-nums">{sIdx + 1}.</span>
                             <div className="flex-1">
                               <FormattedMathText text={step} inline />
                             </div>
@@ -395,8 +289,8 @@ export const ConceptDetailView: React.FC<ConceptDetailViewProps> = ({
                         </span>
                       </div>
 
-                      <div className="text-xs text-[#48436E] dark:text-[#B8B8C6] italic">
-                        <span className="font-bold text-[#191536] dark:text-[#FFFFFF]">Key Takeaway: </span>
+                      <div className="text-xs text-ink-soft italic">
+                        <span className="font-bold text-ink">Key Takeaway: </span>
                         <FormattedMathText text={ex.keyTakeaway} inline />
                       </div>
                     </div>
@@ -411,7 +305,7 @@ export const ConceptDetailView: React.FC<ConceptDetailViewProps> = ({
         {activeTab === 'pitfalls' && (
           <div className="space-y-4">
             {concept.commonPitfalls.map((pit, idx) => (
-              <div key={pit.id || idx} className="p-5 rounded-xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E86D72] dark:border-[#8F2833] elev-1 space-y-3">
+              <div key={pit.id || idx} className="p-5 rounded-xl bg-surface border border-[#E86D72] dark:border-[#8F2833] elev-1 space-y-3">
                 <div className="flex items-center gap-2 text-rose-700 dark:text-rose-300 font-bold text-sm">
                   <AlertTriangle className="w-4 h-4" />
                   <h4 className="tabular-nums">Trap #{idx + 1}: {pit.trapTitle}</h4>
@@ -419,14 +313,14 @@ export const ConceptDetailView: React.FC<ConceptDetailViewProps> = ({
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
                   <div className="p-3 rounded-xl bg-[#FFE0E2] dark:bg-[#361116] border border-[#E86D72] dark:border-[#8F2833] text-rose-900 dark:text-rose-200">
-                    <span className="font-bold uppercase tracking-wider block text-[10px] text-rose-700 dark:text-rose-300 mb-1">
+                    <span className="font-bold uppercase tracking-wider block text-caption text-rose-700 dark:text-rose-300 mb-1">
                       Flawed Reasoning (The Trap)
                     </span>
                     <FormattedMathText text={pit.flawedReasoning} inline />
                   </div>
 
                   <div className="p-3 rounded-xl bg-[#DDF7ED] dark:bg-[#0D2E23] border border-[#34B88A] dark:border-[#1E6F54] text-emerald-900 dark:text-emerald-200">
-                    <span className="font-bold uppercase tracking-wider block text-[10px] text-emerald-700 dark:text-emerald-300 mb-1">
+                    <span className="font-bold uppercase tracking-wider block text-caption text-emerald-700 dark:text-emerald-300 mb-1">
                       Correct Invariant Understanding
                     </span>
                     <FormattedMathText text={pit.correctConcept} inline />
@@ -434,8 +328,8 @@ export const ConceptDetailView: React.FC<ConceptDetailViewProps> = ({
                 </div>
 
                 {pit.counterExample && (
-                  <div className="p-3 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-mono text-[#191536] dark:text-[#E2E0F0]">
-                    <span className="font-bold text-[#5F5A88] dark:text-[#9494A3] uppercase text-[10px] block mb-0.5">Counterexample:</span>
+                  <div className="p-3 rounded-xl bg-subtle border border-line text-xs font-mono text-ink dark:text-[#E2E0F0]">
+                    <span className="font-bold text-ink-muted uppercase text-caption block mb-0.5">Counterexample:</span>
                     <FormattedMathText text={pit.counterExample} inline />
                   </div>
                 )}
@@ -454,8 +348,8 @@ export const ConceptDetailView: React.FC<ConceptDetailViewProps> = ({
         {/* 5. PREREQUISITES & GRAPH TAB */}
         {activeTab === 'graph' && (
           <div className="space-y-5">
-            <div className="p-5 rounded-xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] elev-1">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#48436E] dark:text-[#B8B8C6] mb-3">
+            <div className="p-5 rounded-xl bg-surface border border-line elev-1">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-ink-soft mb-3">
                 Prerequisites (Master Before Studying This)
               </h3>
               {concept.prerequisites && concept.prerequisites.length > 0 ? (
@@ -464,20 +358,20 @@ export const ConceptDetailView: React.FC<ConceptDetailViewProps> = ({
                     <button
                       key={p.id}
                       onClick={() => onNavigateConcept(p.id)}
-                      className="p-3 text-left rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] transition-colors flex items-center justify-between text-xs cursor-pointer"
+                      className="p-3 text-left rounded-xl bg-subtle border border-line hover:border-brand transition-colors flex items-center justify-between text-xs cursor-pointer"
                     >
-                      <span className="font-bold text-[#191536] dark:text-[#FFFFFF]">{p.title}</span>
-                      <ArrowRight className="w-3.5 h-3.5 text-[#5F5A88] dark:text-[#9494A3] shrink-0" />
+                      <span className="font-bold text-ink">{p.title}</span>
+                      <ArrowRight className="w-3.5 h-3.5 text-ink-muted shrink-0" />
                     </button>
                   ))}
                 </div>
               ) : (
-                <p className="text-xs text-[#48436E] dark:text-[#B8B8C6]">This is a foundational concept with direct first-principles axioms.</p>
+                <p className="text-xs text-ink-soft">This is a foundational concept with direct first-principles axioms.</p>
               )}
             </div>
 
-            <div className="p-5 rounded-xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] elev-1">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#48436E] dark:text-[#B8B8C6] mb-3">
+            <div className="p-5 rounded-xl bg-surface border border-line elev-1">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-ink-soft mb-3">
                 Related Next Concepts in Curriculum
               </h3>
               {concept.relatedConcepts && concept.relatedConcepts.length > 0 ? (
@@ -486,15 +380,15 @@ export const ConceptDetailView: React.FC<ConceptDetailViewProps> = ({
                     <button
                       key={r.id}
                       onClick={() => onNavigateConcept(r.id)}
-                      className="p-3 text-left rounded-xl bg-[#EDEDF8] dark:bg-[#22222B] border border-[#A99DF5] dark:border-[#2A2A36] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] transition-colors flex items-center justify-between text-xs cursor-pointer"
+                      className="p-3 text-left rounded-xl bg-tint dark:bg-hover border border-tint-strong dark:border-line hover:border-brand transition-colors flex items-center justify-between text-xs cursor-pointer"
                     >
-                      <span className="font-bold text-[#191536] dark:text-[#FFFFFF]">{r.title}</span>
-                      <ArrowRight className="w-3.5 h-3.5 text-[#4737C9] dark:text-[#CCFF00] shrink-0" />
+                      <span className="font-bold text-ink">{r.title}</span>
+                      <ArrowRight className="w-3.5 h-3.5 text-brand-text shrink-0" />
                     </button>
                   ))}
                 </div>
               ) : (
-                <p className="text-xs text-[#48436E] dark:text-[#B8B8C6]">Proceed to practice to reinforce understanding!</p>
+                <p className="text-xs text-ink-soft">Proceed to practice to reinforce understanding!</p>
               )}
             </div>
           </div>
@@ -502,20 +396,20 @@ export const ConceptDetailView: React.FC<ConceptDetailViewProps> = ({
       </div>
 
       {/* Ready to Practice Sticky Trigger */}
-      <div className="p-4 rounded-xl bg-[#EDEDF8] dark:bg-[#1B1B22] border border-[#A99DF5] dark:border-[#2A2A36] flex flex-wrap items-center justify-between gap-3 elev-1">
+      <div className="p-4 rounded-xl bg-tint dark:bg-subtle border border-tint-strong dark:border-line flex flex-wrap items-center justify-between gap-3 elev-1">
         <div>
-          <div className="text-sm font-bold text-[#191536] dark:text-[#FFFFFF] flex items-center gap-1.5">
+          <div className="text-sm font-bold text-ink flex items-center gap-1.5">
             <Award className="w-4 h-4 text-amber-500" />
             <span>Ready to test your concept retention?</span>
           </div>
-          <div className="text-xs text-[#48436E] dark:text-[#B8B8C6] tabular-nums">
+          <div className="text-xs text-ink-soft tabular-nums">
             Launch a calibrated 5-question problem ladder (+5 XP per correct answer)
           </div>
         </div>
 
         <button
           onClick={() => onStartPractice(concept.id, concept.subjectId, topicTitle)}
-          className="px-5 py-2.5 bg-[#6C5CE7] dark:bg-[#CCFF00] hover:bg-[#5B4BD5] dark:hover:bg-[#B8E600] text-white dark:text-[#0B0B10] border border-[#4737C9] dark:border-[#99BF00] rounded-xl text-xs font-bold elev-1 flex items-center gap-2 transition-colors cursor-pointer"
+          className="px-5 py-2.5 bg-action hover:bg-action-hover text-white border border-action rounded-xl text-xs font-bold elev-1 flex items-center gap-2 transition-colors cursor-pointer"
         >
           <Zap className="w-4 h-4 fill-current" />
           <span>Launch 5-Question Ladder</span>

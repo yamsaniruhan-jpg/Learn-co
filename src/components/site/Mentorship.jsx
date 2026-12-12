@@ -1,96 +1,72 @@
-import { Clock, Zap } from "lucide-react";
+import { Clock, Zap, ArrowRight, Check } from "lucide-react";
 import Reveal from "./Reveal";
-import SectionLabel from "./SectionLabel";
 import { STUDIO_FIGURES } from "../../assets/figures";
 
 const SCHEDULE = [
-  { day: "Monday", hours: "Closed", open: false },
-  { day: "Tuesday", hours: "Closed", open: false },
-  { day: "Wednesday", hours: "Closed", open: false },
-  { day: "Thursday", hours: "Closed", open: false },
-  { day: "Friday", hours: "Closed", open: false },
-  { day: "Saturday", hours: "8:00 PM – 10:00 PM", open: true },
-  { day: "Sunday", hours: "9:00 AM – 5:00 PM", open: true },
+  ["Monday", "Closed", false],
+  ["Tuesday", "Closed", false],
+  ["Wednesday", "Closed", false],
+  ["Thursday", "Closed", false],
+  ["Friday", "Closed", false],
+  ["Saturday", "8:00 – 10:00 PM", true],
+  ["Sunday", "9:00 AM – 5:00 PM", true],
 ];
 
-const ALWAYS_ON = [
-  { title: "Creator Studio & Omni Copilot", desc: "Upload PDFs, generate quizzes and get AI study support any hour, day or night." },
-  { title: "Zen Focus, Study Rooms & Labs", desc: "Distraction-free timers, collaborative rooms and 3D STEM simulations whenever you study." },
-];
-
-export default function Mentorship() {
+export default function Mentorship({ onLaunchApp }) {
   const fig = STUDIO_FIGURES.pavilion;
-
   return (
-    <section id="mentorship" className="relative border-b-2 border-border py-20 lg:py-28">
-      <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-10">
+    <section id="mentorship" className="site-section">
+      <div className="site-container">
         <Reveal>
-          <SectionLabel index="04">Live operations</SectionLabel>
-          <h2 className="mt-8 max-w-2xl font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
-            Mentorship on weekends. Everything else, always.
-          </h2>
+          <div className="site-section-head">
+            <span className="site-kicker">Live support</span>
+            <h2>Human mentorship on weekends. Help at 2 AM, every day.</h2>
+            <p>Pair scheduled mentor sessions with an AI tutor that never closes. Choose the support that matches the moment.</p>
+          </div>
         </Reveal>
 
-        <div className="mt-14 grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
+        <div className="mentor-grid">
           <Reveal>
-            <div className="border border-border bg-card elev-2">
-              <div className="flex items-center gap-2.5 border-b-2 border-border bg-background px-6 py-4">
-                <Clock className="h-4 w-4 text-primary" strokeWidth={2} />
-                <span className="micro font-bold text-foreground">Synchronous mentorship</span>
+            <div className="site-card mentor-schedule">
+              <div className="mentor-head">
+                <span className="soft-icon"><Clock size={18} /></span>
+                <div><h3>Mentor hours</h3><p>Live video and chat sessions</p></div>
               </div>
-              <table className="w-full">
-                <tbody>
-                  {SCHEDULE.map((row) => (
-                    <tr key={row.day} className="border-b-2 border-border last:border-0">
-                      <th scope="row" className="px-6 py-4 text-left text-[13.5px] font-semibold text-foreground">{row.day}</th>
-                      <td className="px-6 py-4 text-right">
-                        <span className={`micro font-bold ${row.open ? "text-primary" : "text-muted-foreground"}`}>{row.hours}</span>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+              <ul>
+                {SCHEDULE.map(([day, hours, open]) => (
+                  <li key={day}>
+                    <span>{day}</span>
+                    <strong className={open ? "is-open" : ""}>{open && <i />} {hours}</strong>
+                  </li>
+                ))}
+              </ul>
+              <button type="button" className="btn-site btn-site-quiet mentor-cta" onClick={() => onLaunchApp?.("signup")}>
+                Browse mentors <ArrowRight size={15} />
+              </button>
             </div>
           </Reveal>
 
-          <Reveal delay={0.1}>
-            <div className="flex h-full flex-col gap-6">
-              <div className="border border-border bg-card p-6 elev-2">
-                <div className="flex items-center gap-2.5">
-                  <Zap className="h-4 w-4 text-primary" strokeWidth={2} />
-                  <span className="micro font-bold text-primary">24/7 platform access</span>
+          <Reveal delay={0.06}>
+            <div className="mentor-always">
+              <div className="site-card mentor-always-card">
+                <div className="mentor-head">
+                  <span className="soft-icon warm"><Zap size={18} /></span>
+                  <div><h3>Always available</h3><p>Included with every account</p></div>
                 </div>
-                <p className="mt-4 text-[14px] leading-relaxed text-muted-foreground font-medium">
-                  Live mentorship runs on scheduled weekend hours. The AI platform does not sleep.
-                </p>
-                <ul className="mt-5 space-y-4 border-t-2 border-border pt-5">
-                  {ALWAYS_ON.map((item) => (
-                    <li key={item.title}>
-                      <div className="text-[13.5px] font-bold text-foreground">{item.title}</div>
-                      <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">{item.desc}</p>
-                    </li>
-                  ))}
+                <ul className="mini-list">
+                  <li><Check size={15} /> AI tutor with photo and document doubts</li>
+                  <li><Check size={15} /> 3D simulations and science labs</li>
+                  <li><Check size={15} /> Focus timer and live study rooms</li>
+                  <li><Check size={15} /> Offline packs for the commute or exam week</li>
                 </ul>
               </div>
-              <div className="flex-1 overflow-hidden rounded-2xl border border-border bg-card elev-2">
-                <div className="flex items-center justify-between border-b-2 border-border bg-background px-4 py-2">
-                  <span className="micro font-bold text-foreground">
-                    {fig.code} — {fig.title}
-                  </span>
-                  <Zap className="h-3.5 w-3.5 text-primary" />
-                </div>
-                <div className="min-h-[180px] overflow-hidden bg-[#101017]">
-                  <img
-                    src={fig.src}
-                    alt={fig.alt}
-                    referrerPolicy="no-referrer"
-                    className="h-full w-full object-cover"
-                  />
-                </div>
-                <div className="border-t-2 border-border bg-card px-4 py-2.5">
-                  <span className="micro font-bold text-foreground">{fig.subtitle}</span>
-                </div>
-              </div>
+              <figure className="mentor-figure">
+                <img src={fig.src} alt={fig.alt} width="640" height="360" loading="lazy" decoding="async" />
+                <figcaption>
+                  <span>Deep work, by design</span>
+                  <em>Focus timer · Study rooms · Labs</em>
+                </figcaption>
+              </figure>
             </div>
           </Reveal>
         </div>

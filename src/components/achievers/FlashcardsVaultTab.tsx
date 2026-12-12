@@ -66,16 +66,16 @@ export const FlashcardsVaultTab: React.FC<FlashcardsVaultTabProps> = ({
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
       {/* Left: SM-2 Review Stage */}
       <div className="lg:col-span-7 space-y-4">
-        <div className="p-5 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-4">
+        <div className="p-5 rounded-2xl bg-surface border border-line space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-sm font-black text-[#191536] dark:text-[#FFFFFF] flex items-center gap-2">
-              <Layers className="w-4 h-4 text-[#6C5CE7] dark:text-[#CCFF00]" />
+            <h3 className="text-sm font-black text-ink flex items-center gap-2">
+              <Layers className="w-4 h-4 text-brand-text" />
               SM-2 Spaced Repetition Vault ({visibleCards.length} shown / {profile.flashcards.length} total)
             </h3>
             <button
               type="button"
               onClick={() => setDueOnly((d) => !d)}
-              className="min-h-[36px] px-3 py-1 rounded-lg bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-black cursor-pointer"
+              className="min-h-[36px] px-3 py-1 rounded-lg bg-subtle border border-line text-xs font-black cursor-pointer"
             >
               {dueOnly ? 'Showing Due Only' : 'Showing All Cards'}
             </button>
@@ -86,15 +86,15 @@ export const FlashcardsVaultTab: React.FC<FlashcardsVaultTabProps> = ({
               <button
                 type="button"
                 onClick={() => setFlipped((f) => !f)}
-                className="w-full min-h-[210px] p-6 rounded-2xl bg-[#191536] dark:bg-[#1B1B22] text-white border border-[#6C5CE7] dark:border-[#CCFF00] text-center flex flex-col items-center justify-center gap-3 cursor-pointer"
+                className="w-full min-h-[210px] p-6 rounded-2xl bg-[#191536] dark:bg-subtle text-white border border-brand text-center flex flex-col items-center justify-center gap-3 cursor-pointer"
               >
-                <span className="text-[10px] font-mono font-black uppercase tracking-wider text-[#CCFF00]">
+                <span className="text-caption font-black uppercase tracking-wider text-brand-text">
                   {activeCard.subject} · {flipped ? 'ANSWER (Space to flip)' : 'PROMPT (Click or Space to reveal)'}
                 </span>
                 <div className="text-base sm:text-lg font-black max-w-lg">
                   {flipped ? activeCard.back : activeCard.front}
                 </div>
-                <div className="text-[11px] font-mono text-[#B8B8C6] flex items-center gap-1">
+                <div className="text-caption text-ink-soft flex items-center gap-1">
                   <RotateCw className="w-3.5 h-3.5" />
                   Interval: {activeCard.intervalDays}d · Reps: {activeCard.reps}
                 </div>
@@ -119,7 +119,7 @@ export const FlashcardsVaultTab: React.FC<FlashcardsVaultTabProps> = ({
               </div>
             </div>
           ) : (
-            <div className="p-8 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-center text-xs font-bold">
+            <div className="p-8 rounded-xl bg-subtle border border-line text-center text-xs font-bold">
               All flashcards caught up! Generate an AI deck or add new study cards on the right.
             </div>
           )}
@@ -128,14 +128,14 @@ export const FlashcardsVaultTab: React.FC<FlashcardsVaultTabProps> = ({
 
       {/* Right: AI Deck Generator & Manual Card Creator */}
       <div className="lg:col-span-5 space-y-4">
-        <div className="p-5 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-3">
-          <h4 className="text-sm font-black text-[#191536] dark:text-[#FFFFFF]">AI Flashcard Deck Generator</h4>
+        <div className="p-5 rounded-2xl bg-surface border border-line space-y-3">
+          <h4 className="text-sm font-black text-ink">AI Flashcard Deck Generator</h4>
           <div className="flex gap-2">
             <input
               type="text"
               value={aiTopic}
               onChange={(e) => setAiTopic(e.target.value)}
-              className="flex-1 min-h-[42px] px-3 py-2 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-bold"
+              className="flex-1 min-h-[42px] px-3 py-2 rounded-xl bg-subtle border border-line text-xs font-bold"
               placeholder="Deck topic..."
             />
             <button
@@ -152,7 +152,7 @@ export const FlashcardsVaultTab: React.FC<FlashcardsVaultTabProps> = ({
                   setGenerating(false);
                 }
               }}
-              className="min-h-[42px] px-3.5 py-2 rounded-xl bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] text-xs font-black cursor-pointer flex items-center gap-1"
+              className="min-h-[42px] px-3.5 py-2 rounded-xl bg-action text-white text-xs font-black cursor-pointer flex items-center gap-1"
             >
               <Sparkles className="w-3.5 h-3.5" />
               {generating ? 'Building...' : 'Generate'}
@@ -160,28 +160,28 @@ export const FlashcardsVaultTab: React.FC<FlashcardsVaultTabProps> = ({
           </div>
         </div>
 
-        <div className="p-5 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-3">
-          <h4 className="text-sm font-black text-[#191536] dark:text-[#FFFFFF]">Add Custom Card &amp; Vault List</h4>
+        <div className="p-5 rounded-2xl bg-surface border border-line space-y-3">
+          <h4 className="text-sm font-black text-ink">Add Custom Card &amp; Vault List</h4>
           <input
             type="text"
             placeholder="Subject (e.g., Physics)"
             value={subject}
             onChange={(e) => setSubject(e.target.value)}
-            className="w-full min-h-[40px] px-3 py-1.5 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-bold"
+            className="w-full min-h-[40px] px-3 py-1.5 rounded-xl bg-subtle border border-line text-xs font-bold"
           />
           <input
             type="text"
             placeholder="Front prompt..."
             value={front}
             onChange={(e) => setFront(e.target.value)}
-            className="w-full min-h-[40px] px-3 py-1.5 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-bold"
+            className="w-full min-h-[40px] px-3 py-1.5 rounded-xl bg-subtle border border-line text-xs font-bold"
           />
           <input
             type="text"
             placeholder="Back answer..."
             value={back}
             onChange={(e) => setBack(e.target.value)}
-            className="w-full min-h-[40px] px-3 py-1.5 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-bold"
+            className="w-full min-h-[40px] px-3 py-1.5 rounded-xl bg-subtle border border-line text-xs font-bold"
           />
           <button
             type="button"
@@ -202,7 +202,7 @@ export const FlashcardsVaultTab: React.FC<FlashcardsVaultTabProps> = ({
             {profile.flashcards.map((c) => (
               <div
                 key={c.id}
-                className="p-2.5 rounded-lg bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] flex items-center justify-between gap-2 text-xs"
+                className="p-2.5 rounded-lg bg-subtle border border-line flex items-center justify-between gap-2 text-xs"
               >
                 <span className="font-bold truncate">{c.front}</span>
                 <button
@@ -211,7 +211,7 @@ export const FlashcardsVaultTab: React.FC<FlashcardsVaultTabProps> = ({
                     const updated = await AchieversClient.mutateFlashcard('delete', { id: c.id });
                     onProfileUpdate(updated);
                   }}
-                  className="p-1 text-[#48436E] hover:text-rose-600 cursor-pointer"
+                  className="p-1 text-ink-soft hover:text-rose-600 cursor-pointer"
                   aria-label="Delete flashcard"
                 >
                   <Trash2 className="w-3.5 h-3.5" />

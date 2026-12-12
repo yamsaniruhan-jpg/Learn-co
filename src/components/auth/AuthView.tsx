@@ -127,7 +127,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
     setIsSubmitting(true);
     try {
       await signUpWithEmail(cleanEmail, password, fullName.trim() || cleanEmail.split('@')[0]);
-      setSuccessMessage('Account created successfully! Welcome to Learn.co...');
+      setSuccessMessage('Account created successfully! Welcome to LearnCo...');
       setTimeout(() => {
         if (onNavigateToTab) onNavigateToTab('dashboard');
       }, 800);
@@ -182,7 +182,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
       {/* Top Header */}
       <div className="text-center space-y-3">
         <div className="flex justify-center">
-          <div className="w-12 h-12 rounded-xl overflow-hidden bg-[#0B0B10] border border-[#6C5CE7] dark:border-[#8DB300] p-1">
+          <div className="w-12 h-12 rounded-xl overflow-hidden bg-canvas border border-brand dark:border-tint-strong p-1">
             <img
               src="/logo-mark.png"
               alt="LearnCo Logo"
@@ -190,21 +190,21 @@ export const AuthView: React.FC<AuthViewProps> = ({
             />
           </div>
         </div>
-        <div className="inline-flex items-center gap-2 px-3 py-1 border border-[#E4E2F2] dark:border-[#23232D] bg-[#F5F5FB] dark:bg-[#0B0B10] text-[#48436E] dark:text-[#9E9EA9] micro">
-          <ShieldCheck className="w-3.5 h-3.5 text-[#6C5CE7] dark:text-[#CCFF00]" />
+        <div className="inline-flex items-center gap-2 px-3 py-1 border border-line bg-canvas text-ink-soft dark:text-ink-muted micro">
+          <ShieldCheck className="w-3.5 h-3.5 text-brand-text" />
           <span>Your learning space</span>
         </div>
-        <h1 className="text-2xl sm:text-3xl font-bold text-[#191536] dark:text-[#F4F4F6] font-display tracking-tight">
+        <h1 className="text-2xl sm:text-3xl font-bold text-ink font-display tracking-tight">
           Welcome to LearnCo
         </h1>
-        <p className="text-xs sm:text-sm text-[#48436E] dark:text-[#9E9EA9] max-w-lg mx-auto">
+        <p className="text-xs sm:text-sm text-ink-soft dark:text-ink-muted max-w-lg mx-auto">
           Sign in or create a LearnCo account to start your session.
         </p>
       </div>
 
       {/* Mode Switcher Tabs */}
       <div className="flex justify-center">
-        <div className="inline-flex bg-[#F5F5FB] dark:bg-[#0B0B10] p-1 rounded-xl border border-[#E4E2F2] dark:border-[#23232D]">
+        <div className="inline-flex bg-canvas p-1 rounded-xl border border-line">
           <button
             onClick={() => {
               setActiveMode('signin');
@@ -213,8 +213,8 @@ export const AuthView: React.FC<AuthViewProps> = ({
             }}
             className={`px-5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center gap-2 cursor-pointer ${
               activeMode === 'signin'
-                ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10]'
-                : 'text-[#48436E] dark:text-[#9E9EA9] hover:text-[#191536] dark:hover:text-[#F4F4F6]'
+                ? 'bg-action text-white'
+                : 'text-ink-soft dark:text-ink-muted hover:text-ink'
             }`}
           >
             <LogIn className="w-4 h-4" />
@@ -229,8 +229,8 @@ export const AuthView: React.FC<AuthViewProps> = ({
             }}
             className={`px-5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center gap-2 cursor-pointer ${
               activeMode === 'signup'
-                ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10]'
-                : 'text-[#48436E] dark:text-[#9E9EA9] hover:text-[#191536] dark:hover:text-[#F4F4F6]'
+                ? 'bg-action text-white'
+                : 'text-ink-soft dark:text-ink-muted hover:text-ink'
             }`}
           >
             <UserPlus className="w-4 h-4" />
@@ -246,8 +246,8 @@ export const AuthView: React.FC<AuthViewProps> = ({
               }}
               className={`px-5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center gap-2 cursor-pointer ${
                 activeMode === 'session'
-                  ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10]'
-                  : 'text-[#48436E] dark:text-[#9E9EA9] hover:text-[#191536] dark:hover:text-[#F4F4F6]'
+                  ? 'bg-action text-white'
+                  : 'text-ink-soft dark:text-ink-muted hover:text-ink'
               }`}
             >
               <LogOut className="w-4 h-4 text-rose-500" />
@@ -279,7 +279,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
                 href={window.location.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-1 w-full py-2 px-3 rounded-lg bg-white dark:bg-[#16161C] border border-rose-300 dark:border-rose-700 text-rose-700 dark:text-rose-200 hover:bg-[#FFE0E2] dark:hover:bg-[#22222B] font-bold text-xs flex items-center justify-center gap-1.5 transition-colors"
+                className="mt-1 w-full py-2 px-3 rounded-lg bg-white dark:bg-subtle border border-rose-300 dark:border-rose-700 text-rose-700 dark:text-rose-200 hover:bg-[#FFE0E2] dark:hover:bg-hover font-bold text-xs flex items-center justify-center gap-1.5 transition-colors"
               >
                 <ExternalLink className="w-3.5 h-3.5" />
                 <span>Open App in New Tab for Google Sign-In</span>
@@ -290,7 +290,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
               type="button"
               onClick={handleDirectGoogleAuth}
               disabled={isGoogleSubmitting}
-              className="mt-1 w-full min-h-[44px] py-2 px-3 rounded-lg bg-[#6C5CE7] hover:bg-[#5B4BC4] dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] text-white dark:text-[#0B0B10] border border-[#4737C9] dark:border-[#99BF00] disabled:bg-[#EDEDF8] dark:disabled:bg-[#1B1B22] disabled:text-[#5F5A88] dark:disabled:text-[#9494A3] disabled:border-[#E4E2F2] dark:disabled:border-[#2A2A36] disabled:cursor-not-allowed font-extrabold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+              className="mt-1 w-full min-h-[44px] py-2 px-3 rounded-lg bg-action hover:bg-action-hover dark:hover:bg-action-hover text-white border border-action disabled:bg-tint dark:disabled:bg-subtle disabled:text-ink-muted disabled:border-line disabled:cursor-not-allowed font-extrabold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
             >
               <LogIn className="w-3.5 h-3.5" />
               <span>{isGoogleSubmitting ? 'Connecting to Google...' : 'Continue with Google'}</span>
@@ -305,7 +305,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
                 setLocalError(null);
                 clearAuthError();
               }}
-              className="mt-1 w-full py-2 px-3 rounded-lg bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+              className="mt-1 w-full py-2 px-3 rounded-lg bg-action text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
             >
               <UserPlus className="w-3.5 h-3.5" />
               <span>Create New Account with {email || 'this email'}</span>
@@ -319,7 +319,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
                 setLocalError(null);
                 clearAuthError();
               }}
-              className="mt-1 w-full py-2 px-3 rounded-lg bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+              className="mt-1 w-full py-2 px-3 rounded-lg bg-action text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
             >
               <LogIn className="w-3.5 h-3.5" />
               <span>Sign In to Existing Account ({email || 'Enter Password'})</span>
@@ -332,11 +332,11 @@ export const AuthView: React.FC<AuthViewProps> = ({
       {activeMode === 'signin' && (
         <Card variant="elevated" padding="lg" className="max-w-xl mx-auto space-y-6">
           <div className="space-y-1">
-            <h3 className="text-base sm:text-lg font-bold text-[#191536] dark:text-[#F4F4F6] flex items-center gap-2">
-              <LogIn className="w-5 h-5 text-[#6C5CE7] dark:text-[#CCFF00]" />
+            <h3 className="text-base sm:text-lg font-bold text-ink flex items-center gap-2">
+              <LogIn className="w-5 h-5 text-brand-text" />
               <span>Sign in</span>
             </h3>
-            <p className="text-xs text-[#48436E] dark:text-[#9E9EA9]">
+            <p className="text-xs text-ink-soft dark:text-ink-muted">
               Use Google or your email and password to continue.
             </p>
           </div>
@@ -347,7 +347,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
               type="button"
               onClick={handleDirectGoogleAuth}
               disabled={isSubmitting || isGoogleSubmitting}
-              className="w-full min-h-[44px] py-2.5 px-4 rounded-lg border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#FFFFFF] dark:bg-[#1B1B22] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] hover:bg-[#F0F0F9] dark:hover:bg-[#22222B] disabled:bg-[#EDEDF8] dark:disabled:bg-[#1B1B22] disabled:text-[#5F5A88] dark:disabled:text-[#9494A3] disabled:cursor-not-allowed text-[#191536] dark:text-[#FFFFFF] font-bold text-xs transition-colors flex items-center justify-center gap-3 cursor-pointer"
+              className="w-full min-h-[44px] py-2.5 px-4 rounded-lg border border-line bg-surface dark:bg-subtle hover:border-brand hover:bg-subtle dark:hover:bg-hover disabled:bg-tint dark:disabled:bg-subtle disabled:text-ink-muted disabled:cursor-not-allowed text-ink font-bold text-xs transition-colors flex items-center justify-center gap-3 cursor-pointer"
             >
               <svg className="w-4 h-4" viewBox="0 0 24 24">
                 <path
@@ -370,13 +370,13 @@ export const AuthView: React.FC<AuthViewProps> = ({
               <span>{isGoogleSubmitting ? 'Connecting to Google...' : 'Continue with Google'}</span>
             </button>
             <div className="flex items-center justify-between gap-2">
-              <p className="text-xs text-[#48436E] dark:text-[#9E9EA9]">
+              <p className="text-xs text-ink-soft dark:text-ink-muted">
                 Platform owner administration requires verified Google sign-in. Password sessions remain available without owner privileges.
               </p>
               <button
                 type="button"
                 onClick={() => setIsGoogleDialogOpen(true)}
-                className="text-[11px] font-semibold text-[#48436E] dark:text-[#9E9EA9] hover:text-[#6C5CE7] dark:hover:text-[#CCFF00] whitespace-nowrap cursor-pointer"
+                className="text-caption font-semibold text-ink-soft dark:text-ink-muted hover:text-brand-text whitespace-nowrap cursor-pointer"
               >
                 Specific email &rarr;
               </button>
@@ -387,7 +387,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
                   href={window.location.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#6C5CE7] dark:text-[#CCFF00] hover:underline"
+                  className="inline-flex items-center gap-1 text-caption font-semibold text-brand-text hover:underline"
                 >
                   <ExternalLink className="w-3 h-3" />
                   <span>Open in new tab if preview blocks Google popup</span>
@@ -397,20 +397,20 @@ export const AuthView: React.FC<AuthViewProps> = ({
           </div>
 
           <div className="flex items-center gap-3">
-            <div className="h-px flex-1 bg-[#E3DFF5] dark:bg-[#23232D]" />
-            <span className="micro text-[#48436E] dark:text-[#9E9EA9]">
+            <div className="h-px flex-1 bg-tint dark:bg-hover" />
+            <span className="micro text-ink-soft dark:text-ink-muted">
               Or with Email &amp; Password
             </span>
-            <div className="h-px flex-1 bg-[#E3DFF5] dark:bg-[#23232D]" />
+            <div className="h-px flex-1 bg-tint dark:bg-hover" />
           </div>
 
           <form onSubmit={handleSignInSubmit} className="space-y-4">
             <div className="space-y-1">
-              <label htmlFor="signin-email" className="text-xs font-bold text-[#191536] dark:text-[#F4F4F6]">
+              <label htmlFor="signin-email" className="text-xs font-bold text-ink">
                 Email Address
               </label>
               <div className="relative">
-                <Mail className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#48436E] dark:text-[#71717A]" />
+                <Mail className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-ink-soft dark:text-[#71717A]" />
                 <input
                   id="signin-email"
                   autoComplete="email"
@@ -419,19 +419,19 @@ export const AuthView: React.FC<AuthViewProps> = ({
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="your.email@example.com"
-                  className="w-full pl-9 pr-3 py-2.5 text-base sm:text-sm rounded-lg border border-[#E4E2F2] dark:border-[#23232D] bg-[#F5F5FB] dark:bg-[#0B0B10] text-[#191536] dark:text-[#F4F4F6] focus:outline-hidden focus:ring-1 focus:ring-[#6C5CE7] dark:focus:ring-[#CCFF00]"
+                  className="w-full pl-9 pr-3 py-2.5 text-base sm:text-sm rounded-lg border border-line bg-canvas text-ink focus:outline-hidden focus:ring-1 focus:ring-brand"
                 />
               </div>
             </div>
 
             <div className="space-y-1">
               <div className="flex justify-between items-center">
-                <label htmlFor="signin-password" className="text-xs font-bold text-[#191536] dark:text-[#F4F4F6]">
+                <label htmlFor="signin-password" className="text-xs font-bold text-ink">
                   Password
                 </label>
               </div>
               <div className="relative">
-                <Lock className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#48436E] dark:text-[#71717A]" />
+                <Lock className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-ink-soft dark:text-[#71717A]" />
                 <input
                   id="signin-password"
                   autoComplete="current-password"
@@ -440,13 +440,13 @@ export const AuthView: React.FC<AuthViewProps> = ({
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full pl-9 pr-9 py-2.5 text-base sm:text-sm rounded-lg border border-[#E4E2F2] dark:border-[#23232D] bg-[#F5F5FB] dark:bg-[#0B0B10] text-[#191536] dark:text-[#F4F4F6] focus:outline-hidden focus:ring-1 focus:ring-[#6C5CE7] dark:focus:ring-[#CCFF00]"
+                  className="w-full pl-9 pr-9 py-2.5 text-base sm:text-sm rounded-lg border border-line bg-canvas text-ink focus:outline-hidden focus:ring-1 focus:ring-brand"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#48436E] dark:text-[#71717A] hover:text-[#191536] dark:hover:text-[#F4F4F6] cursor-pointer"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-soft dark:text-[#71717A] hover:text-ink cursor-pointer"
                 >
                   {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                 </button>
@@ -472,18 +472,18 @@ export const AuthView: React.FC<AuthViewProps> = ({
                   setLocalError(null);
                   clearAuthError();
                 }}
-                className="text-xs font-bold text-[#48436E] dark:text-[#9E9EA9] hover:text-[#6C5CE7] dark:hover:text-[#CCFF00] transition-colors cursor-pointer"
+                className="text-xs font-bold text-ink-soft dark:text-ink-muted hover:text-brand-text transition-colors cursor-pointer"
               >
                 Forgot your password?
               </button>
             </div>
 
             {onExploreGuest && !isAuthenticated && (
-              <div className="pt-3 border-t border-[#E4E2F2] dark:border-[#23232D]">
+              <div className="pt-3 border-t border-line">
                 <button
                   type="button"
                   onClick={onExploreGuest}
-                  className="w-full py-2.5 px-4 rounded-lg border border-dashed border-[#6C5CE7] dark:border-[#CCFF00] bg-[#F5F5FB] dark:bg-[#16161C] text-[#6C5CE7] dark:text-[#CCFF00] font-extrabold text-xs flex items-center justify-center gap-2 hover:bg-[#EDE9FE] dark:hover:bg-[#23232D] transition-colors cursor-pointer"
+                  className="w-full py-2.5 px-4 rounded-lg border border-dashed border-brand bg-canvas dark:bg-subtle text-brand-text font-extrabold text-xs flex items-center justify-center gap-2 hover:bg-tint dark:hover:bg-hover transition-colors cursor-pointer"
                 >
                   <Sparkles className="w-4 h-4" />
                   <span>Explore App as Guest (Nothing Saved)</span>
@@ -513,11 +513,11 @@ export const AuthView: React.FC<AuthViewProps> = ({
       {activeMode === 'signup' && (
         <Card variant="elevated" padding="lg" className="max-w-xl mx-auto space-y-6">
           <div className="space-y-1">
-            <h3 className="text-base sm:text-lg font-bold text-[#191536] dark:text-[#F4F4F6] flex items-center gap-2">
-              <UserPlus className="w-5 h-5 text-[#6C5CE7] dark:text-[#CCFF00]" />
+            <h3 className="text-base sm:text-lg font-bold text-ink flex items-center gap-2">
+              <UserPlus className="w-5 h-5 text-brand-text" />
               <span>Create your LearnCo account</span>
             </h3>
-            <p className="text-xs text-[#48436E] dark:text-[#9E9EA9]">
+            <p className="text-xs text-ink-soft dark:text-ink-muted">
               Create an account to save your mastery profile and streaks.
             </p>
           </div>
@@ -526,7 +526,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
             type="button"
             onClick={handleDirectGoogleAuth}
             disabled={isSubmitting || isGoogleSubmitting}
-            className="w-full min-h-[44px] py-2.5 px-4 rounded-lg border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#FFFFFF] dark:bg-[#1B1B22] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] hover:bg-[#F0F0F9] dark:hover:bg-[#22222B] disabled:bg-[#EDEDF8] dark:disabled:bg-[#1B1B22] disabled:text-[#5F5A88] dark:disabled:text-[#9494A3] disabled:cursor-not-allowed text-[#191536] dark:text-[#FFFFFF] font-bold text-xs transition-colors flex items-center justify-center gap-3 cursor-pointer"
+            className="w-full min-h-[44px] py-2.5 px-4 rounded-lg border border-line bg-surface dark:bg-subtle hover:border-brand hover:bg-subtle dark:hover:bg-hover disabled:bg-tint dark:disabled:bg-subtle disabled:text-ink-muted disabled:cursor-not-allowed text-ink font-bold text-xs transition-colors flex items-center justify-center gap-3 cursor-pointer"
           >
             <svg className="w-4 h-4" viewBox="0 0 24 24">
               <path
@@ -550,20 +550,20 @@ export const AuthView: React.FC<AuthViewProps> = ({
           </button>
 
           <div className="flex items-center gap-3">
-            <div className="h-px flex-1 bg-[#E3DFF5] dark:bg-[#23232D]" />
-            <span className="micro text-[#48436E] dark:text-[#9E9EA9]">
+            <div className="h-px flex-1 bg-tint dark:bg-hover" />
+            <span className="micro text-ink-soft dark:text-ink-muted">
               Or create with Email
             </span>
-            <div className="h-px flex-1 bg-[#E3DFF5] dark:bg-[#23232D]" />
+            <div className="h-px flex-1 bg-tint dark:bg-hover" />
           </div>
 
           <form onSubmit={handleSignUpSubmit} className="space-y-4">
             <div className="space-y-1">
-              <label htmlFor="signup-name" className="text-xs font-bold text-[#191536] dark:text-[#F4F4F6]">
+              <label htmlFor="signup-name" className="text-xs font-bold text-ink">
                 Full Name
               </label>
               <div className="relative">
-                <User className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#48436E] dark:text-[#71717A]" />
+                <User className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-ink-soft dark:text-[#71717A]" />
                 <input
                   id="signup-name"
                   autoComplete="name"
@@ -572,17 +572,17 @@ export const AuthView: React.FC<AuthViewProps> = ({
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="e.g. Alex Vance"
-                  className="w-full pl-9 pr-3 py-2.5 text-base sm:text-sm rounded-lg border border-[#E4E2F2] dark:border-[#23232D] bg-[#F5F5FB] dark:bg-[#0B0B10] text-[#191536] dark:text-[#F4F4F6] focus:outline-hidden focus:ring-1 focus:ring-[#6C5CE7] dark:focus:ring-[#CCFF00]"
+                  className="w-full pl-9 pr-3 py-2.5 text-base sm:text-sm rounded-lg border border-line bg-canvas text-ink focus:outline-hidden focus:ring-1 focus:ring-brand"
                 />
               </div>
             </div>
 
             <div className="space-y-1">
-              <label htmlFor="signup-email" className="text-xs font-bold text-[#191536] dark:text-[#F4F4F6]">
+              <label htmlFor="signup-email" className="text-xs font-bold text-ink">
                 Email Address
               </label>
               <div className="relative">
-                <Mail className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#48436E] dark:text-[#71717A]" />
+                <Mail className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-ink-soft dark:text-[#71717A]" />
                 <input
                   id="signup-email"
                   autoComplete="email"
@@ -591,17 +591,17 @@ export const AuthView: React.FC<AuthViewProps> = ({
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="alex.vance@stanford.edu"
-                  className="w-full pl-9 pr-3 py-2.5 text-base sm:text-sm rounded-lg border border-[#E4E2F2] dark:border-[#23232D] bg-[#F5F5FB] dark:bg-[#0B0B10] text-[#191536] dark:text-[#F4F4F6] focus:outline-hidden focus:ring-1 focus:ring-[#6C5CE7] dark:focus:ring-[#CCFF00]"
+                  className="w-full pl-9 pr-3 py-2.5 text-base sm:text-sm rounded-lg border border-line bg-canvas text-ink focus:outline-hidden focus:ring-1 focus:ring-brand"
                 />
               </div>
             </div>
 
             <div className="space-y-1">
-              <label htmlFor="signup-password" className="text-xs font-bold text-[#191536] dark:text-[#F4F4F6]">
+              <label htmlFor="signup-password" className="text-xs font-bold text-ink">
                 Create Password
               </label>
               <div className="relative">
-                <Lock className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#48436E] dark:text-[#71717A]" />
+                <Lock className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-ink-soft dark:text-[#71717A]" />
                 <input
                   id="signup-password"
                   autoComplete="new-password"
@@ -610,21 +610,21 @@ export const AuthView: React.FC<AuthViewProps> = ({
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="8+ characters, a letter and a number"
-                  className="w-full pl-9 pr-9 py-2.5 text-base sm:text-sm rounded-lg border border-[#E4E2F2] dark:border-[#23232D] bg-[#F5F5FB] dark:bg-[#0B0B10] text-[#191536] dark:text-[#F4F4F6] focus:outline-hidden focus:ring-1 focus:ring-[#6C5CE7] dark:focus:ring-[#CCFF00]"
+                  className="w-full pl-9 pr-9 py-2.5 text-base sm:text-sm rounded-lg border border-line bg-canvas text-ink focus:outline-hidden focus:ring-1 focus:ring-brand"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#48436E] dark:text-[#71717A] hover:text-[#191536] dark:hover:text-[#F4F4F6] cursor-pointer"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-soft dark:text-[#71717A] hover:text-ink cursor-pointer"
                 >
                   {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                 </button>
               </div>
             </div>
 
-            <div className="p-3 rounded-lg bg-[#F5F5FB] dark:bg-[#0B0B10] border border-[#E4E2F2] dark:border-[#23232D] text-[11px] text-[#48436E] dark:text-[#9E9EA9] space-y-1">
-              <span className="font-bold text-[#191536] dark:text-[#F4F4F6] block">
+            <div className="p-3 rounded-lg bg-canvas border border-line text-caption text-ink-soft dark:text-ink-muted space-y-1">
+              <span className="font-bold text-ink block">
                 Scholar Benefits:
               </span>
               <ul className="list-disc list-inside space-y-0.5">
@@ -646,11 +646,11 @@ export const AuthView: React.FC<AuthViewProps> = ({
             </Button>
 
             {onExploreGuest && !isAuthenticated && (
-              <div className="pt-3 border-t border-[#E4E2F2] dark:border-[#23232D]">
+              <div className="pt-3 border-t border-line">
                 <button
                   type="button"
                   onClick={onExploreGuest}
-                  className="w-full py-2.5 px-4 rounded-lg border border-dashed border-[#6C5CE7] dark:border-[#CCFF00] bg-[#F5F5FB] dark:bg-[#16161C] text-[#6C5CE7] dark:text-[#CCFF00] font-extrabold text-xs flex items-center justify-center gap-2 hover:bg-[#EDE9FE] dark:hover:bg-[#23232D] transition-colors cursor-pointer"
+                  className="w-full py-2.5 px-4 rounded-lg border border-dashed border-brand bg-canvas dark:bg-subtle text-brand-text font-extrabold text-xs flex items-center justify-center gap-2 hover:bg-tint dark:hover:bg-hover transition-colors cursor-pointer"
                 >
                   <Sparkles className="w-4 h-4" />
                   <span>Explore App as Guest (Nothing Saved)</span>
@@ -664,7 +664,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
       {/* TAB: SIGN OUT / ACTIVE SESSION */}
       {activeMode === 'session' && (
         <Card variant="elevated" padding="lg" className="max-w-2xl mx-auto space-y-6">
-          <div className="flex items-center justify-between border-b border-[#E4E2F2] dark:border-[#23232D] pb-4">
+          <div className="flex items-center justify-between border-b border-line pb-4">
             <div className="flex items-center gap-3">
               <Avatar
                 src={profile?.avatarUrl}
@@ -672,10 +672,10 @@ export const AuthView: React.FC<AuthViewProps> = ({
                 size="lg"
               />
               <div>
-                <h3 className="text-base font-bold text-[#191536] dark:text-[#F4F4F6]">
+                <h3 className="text-base font-bold text-ink">
                   {profile?.displayName || profile?.fullName || 'Active Scholar'}
                 </h3>
-                <p className="text-xs text-[#48436E] dark:text-[#9E9EA9]">{user?.email || profile?.email}</p>
+                <p className="text-xs text-ink-soft dark:text-ink-muted">{user?.email || profile?.email}</p>
               </div>
             </div>
 
@@ -685,8 +685,8 @@ export const AuthView: React.FC<AuthViewProps> = ({
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="p-3 rounded-xl bg-[#F5F5FB] dark:bg-[#16161C] border border-[#E4E2F2] dark:border-[#23232D]">
-              <span className="text-[10px] font-bold text-[#48436E] dark:text-[#9E9EA9] uppercase tracking-wider block">
+            <div className="p-3 rounded-xl bg-canvas dark:bg-subtle border border-line">
+              <span className="text-caption font-bold text-ink-soft dark:text-ink-muted uppercase tracking-wider block">
                 Current XP
               </span>
               <span className="text-base font-black text-amber-500 tabular-nums">
@@ -694,8 +694,8 @@ export const AuthView: React.FC<AuthViewProps> = ({
               </span>
             </div>
 
-            <div className="p-3 rounded-xl bg-[#F5F5FB] dark:bg-[#16161C] border border-[#E4E2F2] dark:border-[#23232D]">
-              <span className="text-[10px] font-bold text-[#48436E] dark:text-[#9E9EA9] uppercase tracking-wider block">
+            <div className="p-3 rounded-xl bg-canvas dark:bg-subtle border border-line">
+              <span className="text-caption font-bold text-ink-soft dark:text-ink-muted uppercase tracking-wider block">
                 Daily Streak
               </span>
               <span className="text-base font-black text-orange-500 tabular-nums">
@@ -703,11 +703,11 @@ export const AuthView: React.FC<AuthViewProps> = ({
               </span>
             </div>
 
-            <div className="p-3 rounded-xl bg-[#F5F5FB] dark:bg-[#16161C] border border-[#E4E2F2] dark:border-[#23232D]">
-              <span className="text-[10px] font-bold text-[#48436E] dark:text-[#9E9EA9] uppercase tracking-wider block">
+            <div className="p-3 rounded-xl bg-canvas dark:bg-subtle border border-line">
+              <span className="text-caption font-bold text-ink-soft dark:text-ink-muted uppercase tracking-wider block">
                 Role
               </span>
-              <span className="text-base font-black text-[#191536] dark:text-[#F4F4F6] uppercase">
+              <span className="text-base font-black text-ink uppercase">
                 {profile?.role || user?.role || 'STUDENT'}
               </span>
             </div>
@@ -737,7 +737,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
               <button
                 type="button"
                 onClick={() => setActiveMode('signin')}
-                className="px-4 py-2 rounded-lg text-xs font-bold text-[#48436E] dark:text-[#9E9EA9] hover:bg-[#F5F5FB] dark:hover:bg-[#16161C] transition-all cursor-pointer"
+                className="px-4 py-2 rounded-lg text-xs font-bold text-ink-soft dark:text-ink-muted hover:bg-canvas dark:hover:bg-subtle transition-all cursor-pointer"
               >
                 Switch Account Instead
               </button>

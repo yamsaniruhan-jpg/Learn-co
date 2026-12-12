@@ -8,6 +8,11 @@ import {
   Layers,
   ChevronDown,
   Award,
+  Zap as ZapIcon,
+  Map,
+  Target,
+  BarChart3,
+  Settings,
 } from 'lucide-react';
 import { StudyPlan } from '../../types/planner';
 import { useAuth } from '../../context/AuthContext';
@@ -36,102 +41,61 @@ export const PlannerHeader: React.FC<PlannerHeaderProps> = ({
   const currentXp = gamification?.xp ?? 0;
 
   const tabs = [
-    { id: 'today', label: "Today's Tasks", icon: '⚡' },
-    { id: 'my-plan', label: 'My Study Plan', icon: '🗺️' },
-    { id: 'calendar', label: 'Calendar & Matrix', icon: '📅' },
-    { id: 'goals', label: 'Milestone Goals', icon: '🎯' },
-    { id: 'progress', label: 'Workload & Analytics', icon: '📊' },
-    { id: 'settings', label: 'Planner Settings', icon: '⚙️' },
+    { id: 'today', label: "Today's tasks", icon: <ZapIcon size={15} /> },
+    { id: 'my-plan', label: 'My plan', icon: <Map size={15} /> },
+    { id: 'calendar', label: 'Calendar', icon: <Calendar size={15} /> },
+    { id: 'goals', label: 'Goals', icon: <Target size={15} /> },
+    { id: 'progress', label: 'Analytics', icon: <BarChart3 size={15} /> },
+    { id: 'settings', label: 'Settings', icon: <Settings size={15} /> },
   ] as const;
 
   return (
-    <div className="bg-[#FFFFFF] dark:bg-[#141419] border-b border-[#E4E2F2] dark:border-[#23232D] shrink-0">
-      {/* Top Banner Row */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div className="planner-head">
+      <header className="page-head">
         <div>
-          <div className="flex items-center gap-2.5 mb-1">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#6C5CE7] dark:text-[#CCFF00]">
-              Study Plan
-            </span>
+          <div className="planner-eyebrow">
+            <span className="micro">Study plan</span>
             <XPIndicator xp={currentXp} size="sm" />
-            {plan && (
-              <span className="text-xs text-[#48436E] dark:text-[#9E9EA9] font-mono tabular-nums">
-                · v{plan.version}
-              </span>
-            )}
+            {plan && <span className="text-xs text-ink-muted tabular-nums">v{plan.version}</span>}
           </div>
-          <h1 className="text-xl sm:text-2xl font-bold text-[#191536] dark:text-[#F4F4F6] tracking-tight font-display">
-            {plan?.title || 'Personalized Study Planner'}
-          </h1>
-          <p className="text-xs sm:text-sm text-[#48436E] dark:text-[#9E9EA9] mt-0.5">
+          <h1>{plan?.title || 'Study planner'}</h1>
+          <p>
             {plan?.description ||
-              'Adaptive scheduling engine integrating concept mastery, practice drills, mistake remediation, and spaced retention.'}
+              'An adaptive schedule built around your mastery, practice and retention.'}
           </p>
         </div>
 
-        {/* Action Controls */}
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="page-actions">
           {plan && (
-            <button
-              id="btn-version-history"
-              onClick={onOpenVersionHistory}
-              className="min-h-[44px] flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-[#191536] dark:text-[#F4F4F6] bg-[#F5F5FB] dark:bg-[#16161C] hover:bg-[#EDE9FE] dark:hover:bg-[#1C1C24] border border-[#E4E2F2] dark:border-[#23232D] transition-all cursor-pointer"
-              title="Plan Version History & Rollback"
-            >
-              <History className="w-3.5 h-3.5 text-[#48436E] dark:text-[#9E9EA9]" />
-              <span>History</span>
+            <button type="button" id="btn-version-history" onClick={onOpenVersionHistory} className="btn-planner-quiet" title="Plan version history">
+              <History size={15} /> History
             </button>
           )}
-
-          <button
-            id="btn-start-focus-session-header"
-            onClick={onOpenFocusSession}
-            className="min-h-[44px] flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-[#8A5A00] dark:text-[#FFD68A] bg-[#FFF0C7] hover:bg-[#FFE4A0] border border-[#E5A93B] transition-all cursor-pointer"
-          >
-            <Zap className="w-3.5 h-3.5 text-[#D98200] dark:text-[#FFB84D] fill-current" />
-            <span>Focus Mode</span>
+          <button type="button" id="btn-start-focus-session-header" onClick={onOpenFocusSession} className="btn-planner-quiet">
+            <Zap size={15} /> Focus session
           </button>
-
-          <button
-            id="btn-new-task-header"
-            onClick={onOpenNewTask}
-            className="min-h-[44px] flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-[#191536] dark:text-[#F4F4F6] bg-[#F5F5FB] dark:bg-[#16161C] hover:bg-[#EDE9FE] dark:hover:bg-[#1C1C24] border border-[#E4E2F2] dark:border-[#23232D] transition-all cursor-pointer"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Add Task</span>
+          <button type="button" onClick={onOpenAiWizard} className="btn-planner-primary">
+            <Sparkles size={15} /> AI plan
           </button>
-
-          <button
-            id="btn-open-ai-planner-wizard"
-            onClick={onOpenAiWizard}
-            className="min-h-[44px] flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-[#6C5CE7] dark:bg-[#CCFF00] hover:bg-[#5B4BC4] dark:hover:bg-[#d8ff33] text-white dark:text-[#0B0B10] shadow-sm transition-all cursor-pointer"
-          >
-            <Sparkles className="w-4 h-4" />
-            <span>AI Plan Generator</span>
+          <button type="button" onClick={onOpenNewTask} className="btn-planner-primary">
+            <Plus size={15} /> Add task
           </button>
         </div>
-      </div>
+      </header>
 
-      {/* Navigation Sub-Tabs */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex space-x-1 sm:space-x-2 overflow-x-auto no-scrollbar">
-        {tabs.map((tab) => {
-          const isActive = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              id={`tab-planner-${tab.id}`}
-              onClick={() => onTabChange(tab.id as any)}
-              className={`min-h-[44px] flex items-center gap-2 px-3 sm:px-4 py-2.5 text-xs font-semibold border-b-2 whitespace-nowrap transition-all cursor-pointer ${
-                isActive
-                  ? 'border-[#6C5CE7] dark:border-[#CCFF00] text-[#6C5CE7] dark:text-[#CCFF00] bg-[#EDEDF8] dark:bg-[#1A2107]'
-                  : 'border-transparent text-[#48436E] dark:text-[#9E9EA9] hover:text-[#191536] dark:hover:text-[#F4F4F6]'
-              }`}
-            >
-              <span>{tab.icon}</span>
-              <span>{tab.label}</span>
-            </button>
-          );
-        })}
+      <div className="planner-tabs" role="tablist" aria-label="Planner sections">
+        {tabs.map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            role="tab"
+            aria-selected={activeTab === tab.id}
+            onClick={() => onTabChange(tab.id)}
+          >
+            {tab.icon}
+            {tab.label}
+          </button>
+        ))}
       </div>
     </div>
   );

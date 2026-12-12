@@ -23,7 +23,7 @@ export const WalkthroughModal: React.FC<WalkthroughModalProps> = ({
 
   const steps = [
     {
-      title: 'Welcome to Learn.co',
+      title: 'Welcome to LearnCo',
       desc: 'Master STEM with gamified interactive practice.',
       icon: Compass,
       tab: 'dashboard',
@@ -65,7 +65,7 @@ export const WalkthroughModal: React.FC<WalkthroughModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#16132A] dark:bg-[#050507] p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim p-4">
       <div
         ref={dialogRef}
         role="dialog"
@@ -73,12 +73,12 @@ export const WalkthroughModal: React.FC<WalkthroughModalProps> = ({
         aria-labelledby={titleId}
         aria-describedby={descriptionId}
         tabIndex={-1}
-        className="bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] rounded-2xl p-6 sm:p-8 max-w-md w-full elev-3 relative"
+        className="bg-surface border border-line rounded-2xl p-6 sm:p-8 max-w-md w-full elev-3 relative"
       >
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-4 right-4 p-2 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#FFFFFF] hover:bg-[#EDEDF8] dark:hover:bg-[#22222B] cursor-pointer"
+          className="absolute top-4 right-4 p-2 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl bg-subtle border border-line text-ink-soft hover:text-ink hover:bg-tint dark:hover:bg-hover cursor-pointer"
           aria-label="Close walkthrough"
         >
           <X className="w-5 h-5" />
@@ -86,7 +86,7 @@ export const WalkthroughModal: React.FC<WalkthroughModalProps> = ({
 
         <div className="flex flex-col items-center text-center mt-2">
           {step === 0 ? (
-            <div className="w-20 h-20 rounded-2xl bg-[#01000E] border border-[#6C5CE7] dark:border-[#CCFF00] flex items-center justify-center p-2 mb-5 elev-2">
+            <div className="w-20 h-20 rounded-2xl bg-[#01000E] border border-brand flex items-center justify-center p-2 mb-5 elev-2">
               <img
                 src="/logo-mark.png"
                 alt="LearnCo Logo"
@@ -94,15 +94,15 @@ export const WalkthroughModal: React.FC<WalkthroughModalProps> = ({
               />
             </div>
           ) : (
-            <div className="w-20 h-20 rounded-2xl bg-[#EDEDF8] dark:bg-[#1B1B22] border border-[#6C5CE7] dark:border-[#CCFF00] flex items-center justify-center text-[#6C5CE7] dark:text-[#CCFF00] mb-5">
+            <div className="w-20 h-20 rounded-2xl bg-tint dark:bg-subtle border border-brand flex items-center justify-center text-brand-text mb-5">
               <IconComponent className="w-10 h-10" />
             </div>
           )}
 
-          <h3 id={titleId} className="text-xl font-black text-[#191536] dark:text-[#FFFFFF] mb-2">
+          <h3 id={titleId} className="text-xl font-black text-ink mb-2">
             {current.title}
           </h3>
-          <p id={descriptionId} className="text-sm text-[#48436E] dark:text-[#B8B8C6] max-w-xs mb-8">
+          <p id={descriptionId} className="text-sm text-ink-soft max-w-xs mb-8">
             {current.desc}
           </p>
 
@@ -112,7 +112,7 @@ export const WalkthroughModal: React.FC<WalkthroughModalProps> = ({
                 key={idx}
                 aria-hidden="true"
                 className={`h-2 rounded-lg transition-all ${
-                  idx === step ? 'w-8 bg-[#6C5CE7] dark:bg-[#CCFF00]' : 'w-2 bg-[#E4E2F2] dark:bg-[#2A2A36]'
+                  idx === step ? 'w-8 bg-action' : 'w-2 bg-[#E4E2F2] dark:bg-[#2A2A36]'
                 }`}
               />
             ))}
@@ -122,14 +122,14 @@ export const WalkthroughModal: React.FC<WalkthroughModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 py-3 px-4 rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36] text-[#48436E] dark:text-[#B8B8C6] font-bold text-sm hover:bg-[#F0F0F9] dark:hover:bg-[#1B1B22] min-h-[48px] cursor-pointer"
+              className="flex-1 py-3 px-4 rounded-xl border border-line text-ink-soft font-bold text-sm hover:bg-subtle min-h-[48px] cursor-pointer"
             >
               Skip
             </button>
             <button
               type="button"
               onClick={handleAction}
-              className="flex-1 py-3 px-4 rounded-xl bg-[#6C5CE7] hover:bg-[#5B4BC4] border border-[#4737C9] text-white dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] dark:border-[#99BF00] dark:text-[#0B0B10] font-bold text-sm min-h-[48px] elev-1 flex items-center justify-center gap-2 cursor-pointer"
+              className="flex-1 py-3 px-4 rounded-xl bg-action hover:bg-action-hover border border-action text-white dark:hover:bg-action-hover dark:border-action dark:text-white font-bold text-sm min-h-[48px] elev-1 flex items-center justify-center gap-2 cursor-pointer"
             >
               <span>{step === steps.length - 1 ? 'Start' : 'Explore'}</span>
               <ArrowRight className="w-4 h-4" />

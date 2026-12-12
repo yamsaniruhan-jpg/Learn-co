@@ -172,22 +172,22 @@ export const AmiAgentsPanel: React.FC<AmiAgentsPanelProps> = ({ onMemorySaved })
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
       {/* Left Agent Selector */}
       <div className="lg:col-span-4 space-y-4">
-        <div className="rounded-xl p-4 bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-3">
+        <div className="rounded-xl p-4 bg-surface border border-line space-y-3">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-black text-[#191536] dark:text-[#FFFFFF] flex items-center gap-2">
-              <Bot className="w-4 h-4 text-[#6C5CE7] dark:text-[#CCFF00]" />
+            <h3 className="text-sm font-black text-ink flex items-center gap-2">
+              <Bot className="w-4 h-4 text-brand-text" />
               11 Specialized Agents
             </h3>
-            <div className="flex rounded-lg border border-[#E4E2F2] dark:border-[#2A2A36] overflow-hidden">
+            <div className="flex rounded-lg border border-line overflow-hidden">
               {(['auto', 'fast', 'deep'] as AmiModelMode[]).map((mm) => (
                 <button
                   key={mm}
                   type="button"
                   onClick={() => setModelMode(mm)}
-                  className={`px-2 py-1 text-[10px] font-black uppercase cursor-pointer ${
+                  className={`px-2 py-1 text-caption font-black uppercase cursor-pointer ${
                     modelMode === mm
-                      ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10]'
-                      : 'bg-[#F5F5FB] dark:bg-[#1B1B22] text-[#48436E] dark:text-[#B8B8C6]'
+                      ? 'bg-action text-white'
+                      : 'bg-canvas dark:bg-subtle text-ink-soft'
                   }`}
                 >
                   {mm}
@@ -204,14 +204,14 @@ export const AmiAgentsPanel: React.FC<AmiAgentsPanelProps> = ({ onMemorySaved })
                 onClick={() => setAgentMode(ag.id)}
                 className={`p-2 rounded-lg border text-left transition-colors cursor-pointer ${
                   agentMode === ag.id
-                    ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] border-[#4737C9] dark:border-[#99BF00] text-white dark:text-[#0B0B10]'
-                    : 'bg-[#F0F0F9] dark:bg-[#1B1B22] border-[#E4E2F2] dark:border-[#2A2A36] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] text-[#191536] dark:text-[#FFFFFF]'
+                    ? 'bg-action border-action text-white'
+                    : 'bg-subtle border-line hover:border-brand text-ink'
                 }`}
               >
                 <div className="text-xs font-black truncate">{ag.label}</div>
                 <div
-                  className={`text-[10px] font-semibold truncate ${
-                    agentMode === ag.id ? 'text-[#EDE9FE] dark:text-[#18181B]' : 'text-[#48436E] dark:text-[#B8B8C6]'
+                  className={`text-caption font-semibold truncate ${
+                    agentMode === ag.id ? 'text-[#EDE9FE] dark:text-[#18181B]' : 'text-ink-soft'
                   }`}
                 >
                   {ag.desc}
@@ -221,7 +221,7 @@ export const AmiAgentsPanel: React.FC<AmiAgentsPanelProps> = ({ onMemorySaved })
           </div>
 
           <div className="space-y-1.5 pt-1">
-            <label className="text-[11px] font-black uppercase tracking-wider text-[#48436E] dark:text-[#B8B8C6] flex items-center gap-1.5">
+            <label className="text-caption font-black uppercase tracking-wider text-ink-soft flex items-center gap-1.5">
               <Link2 className="w-3.5 h-3.5" /> Focus URLs (Optional)
             </label>
             <input
@@ -229,14 +229,14 @@ export const AmiAgentsPanel: React.FC<AmiAgentsPanelProps> = ({ onMemorySaved })
               value={focusUrlInput}
               onChange={(e) => setFocusUrlInput(e.target.value)}
               placeholder="https://docs.example.com, https://..."
-              className="w-full px-3 py-2 rounded-lg bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-bold text-[#191536] dark:text-[#FFFFFF] placeholder-[#5F5A88] dark:placeholder-[#9494A3] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
+              className="w-full px-3 py-2 rounded-lg bg-subtle border border-line text-xs font-bold text-ink placeholder-[#5F5A88] dark:placeholder-[#9494A3] focus:outline-none focus:border-brand"
             />
           </div>
         </div>
       </div>
 
       {/* Right Chat Stream */}
-      <div className="lg:col-span-8 rounded-xl p-5 bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] flex flex-col min-h-[480px]">
+      <div className="lg:col-span-8 rounded-xl p-5 bg-surface border border-line flex flex-col min-h-[480px]">
         {errorMsg && (
           <div className="mb-3 p-3 rounded-lg bg-[#FFE0E2] dark:bg-[#361116] border border-[#E53935] text-xs font-bold text-[#9E1C24] dark:text-[#FCA5A5]">
             {errorMsg}
@@ -254,17 +254,17 @@ export const AmiAgentsPanel: React.FC<AmiAgentsPanelProps> = ({ onMemorySaved })
               key={m.id}
               className={`p-3.5 rounded-xl border ${
                 m.role === 'user'
-                  ? 'bg-[#ECE7FF] dark:bg-[#1A1A22] border-[#6C5CE7] dark:border-[#CCFF00] ml-8'
-                  : 'bg-[#F5F5FB] dark:bg-[#1B1B22] border-[#E4E2F2] dark:border-[#2A2A36] mr-4'
+                  ? 'bg-tint dark:bg-[#1A1A22] border-brand ml-8'
+                  : 'bg-canvas dark:bg-subtle border-line mr-4'
               }`}
             >
               <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                <span className="text-[11px] font-black uppercase text-[#191536] dark:text-[#FFFFFF]">
+                <span className="text-caption font-black uppercase text-ink">
                   {m.role === 'user' ? 'You' : m.trace?.agentLabel || 'AMI Orchestrator'}
                 </span>
                 <div className="flex items-center gap-2">
                   {m.attachmentName && (
-                    <span className="px-2 py-0.5 rounded bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] text-[10px] font-bold text-[#48436E] dark:text-[#B8B8C6]">
+                    <span className="px-2 py-0.5 rounded bg-surface border border-line text-caption font-bold text-ink-soft">
                       {m.attachmentName}
                     </span>
                   )}
@@ -272,7 +272,7 @@ export const AmiAgentsPanel: React.FC<AmiAgentsPanelProps> = ({ onMemorySaved })
                     <button
                       type="button"
                       onClick={() => void handlePinToMemory(m)}
-                      className="px-2 py-0.5 rounded bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] text-[10px] font-black text-[#191536] dark:text-[#FFFFFF] hover:border-[#6C5CE7] flex items-center gap-1 cursor-pointer"
+                      className="px-2 py-0.5 rounded bg-surface border border-line text-caption font-black text-ink hover:border-brand flex items-center gap-1 cursor-pointer"
                     >
                       <BookmarkPlus className="w-3 h-3" /> Pin Memory
                     </button>
@@ -280,12 +280,12 @@ export const AmiAgentsPanel: React.FC<AmiAgentsPanelProps> = ({ onMemorySaved })
                 </div>
               </div>
 
-              <div className="text-xs leading-relaxed text-[#191536] dark:text-[#F4F4F5] space-y-2">
+              <div className="text-xs leading-relaxed text-ink dark:text-[#F4F4F5] space-y-2">
                 <FormattedMathText text={m.content} />
               </div>
 
               {m.trace && (
-                <div className="mt-3 pt-2 border-t-2 border-[#E6E0FA] dark:border-[#27272A] flex flex-wrap items-center gap-2 text-[10px] font-bold text-[#48436E] dark:text-[#B8B8C6] tabular-nums">
+                <div className="mt-3 pt-2 border-t-2 border-[#E6E0FA] dark:border-[#27272A] flex flex-wrap items-center gap-2 text-caption font-bold text-ink-soft tabular-nums">
                   <span className="flex items-center gap-1">
                     <Cpu className="w-3 h-3" /> {m.trace.modelUsed}
                   </span>
@@ -309,7 +309,7 @@ export const AmiAgentsPanel: React.FC<AmiAgentsPanelProps> = ({ onMemorySaved })
                       href={cit.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="px-2 py-1 rounded-md bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] text-[10px] font-bold text-[#6C5CE7] dark:text-[#CCFF00] flex items-center gap-1 hover:underline"
+                      className="px-2 py-1 rounded-md bg-surface border border-line text-caption font-bold text-brand-text flex items-center gap-1 hover:underline"
                     >
                       <ExternalLink className="w-2.5 h-2.5 shrink-0" />
                       <span className="max-w-[180px] truncate">{cit.title}</span>
@@ -323,7 +323,7 @@ export const AmiAgentsPanel: React.FC<AmiAgentsPanelProps> = ({ onMemorySaved })
 
         <form onSubmit={handleSubmit} className="mt-3 pt-3 border-t-2 border-[#E6E0FA] dark:border-[#27272A] space-y-2">
           {attachment && (
-            <div className="flex items-center justify-between px-3 py-1.5 rounded-lg bg-[#ECE7FF] dark:bg-[#1A1A22] border border-[#6C5CE7] dark:border-[#CCFF00] text-xs font-bold text-[#191536] dark:text-[#FFFFFF]">
+            <div className="flex items-center justify-between px-3 py-1.5 rounded-lg bg-tint dark:bg-[#1A1A22] border border-brand text-xs font-bold text-ink">
               <span>Attached: {attachment.name}</span>
               <button type="button" onClick={() => setAttachment(null)} className="cursor-pointer">
                 <X className="w-3.5 h-3.5" />
@@ -343,7 +343,7 @@ export const AmiAgentsPanel: React.FC<AmiAgentsPanelProps> = ({ onMemorySaved })
               type="button"
               onClick={() => fileInputRef.current?.click()}
               title="Attach image, PDF, CSV, JSON, or text"
-              className="min-h-[44px] px-3 py-2.5 rounded-lg bg-[#F5F5FB] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#191536] dark:text-[#FFFFFF] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] cursor-pointer"
+              className="min-h-[44px] px-3 py-2.5 rounded-lg bg-canvas dark:bg-subtle border border-line text-ink hover:border-brand cursor-pointer"
             >
               <Paperclip className="w-4 h-4" />
             </button>
@@ -361,12 +361,12 @@ export const AmiAgentsPanel: React.FC<AmiAgentsPanelProps> = ({ onMemorySaved })
               onPaste={handlePaste}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask or speak to any specialist agent, or paste an image..."
-              className="flex-1 min-w-[180px] min-h-[44px] px-3 py-2.5 rounded-lg bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-bold text-[#191536] dark:text-[#FFFFFF] placeholder-[#5F5A88] dark:placeholder-[#9494A3] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
+              className="flex-1 min-w-[180px] min-h-[44px] px-3 py-2.5 rounded-lg bg-subtle border border-line text-xs font-bold text-ink placeholder-[#5F5A88] dark:placeholder-[#9494A3] focus:outline-none focus:border-brand"
             />
             <button
               type="submit"
               disabled={isSending || (!input.trim() && !attachment)}
-              className="min-h-[44px] px-4 py-2 rounded-lg bg-[#6C5CE7] hover:bg-[#5B4BD6] dark:bg-[#CCFF00] dark:hover:bg-[#BCEE00] border border-[#4737C9] dark:border-[#99BF00] text-white dark:text-[#0B0B10] text-xs font-black flex items-center gap-1.5 cursor-pointer disabled:bg-[#EDEDF8] dark:disabled:bg-[#1B1B22] disabled:text-[#5F5A88] dark:disabled:text-[#9494A3] disabled:border-[#E4E2F2] dark:disabled:border-[#2A2A36] disabled:cursor-not-allowed transition-colors"
+              className="min-h-[44px] px-4 py-2 rounded-lg bg-action hover:bg-action-hover dark:hover:bg-action-hover border border-action text-white text-xs font-black flex items-center gap-1.5 cursor-pointer disabled:bg-tint dark:disabled:bg-subtle disabled:text-ink-muted disabled:border-line disabled:cursor-not-allowed transition-colors"
             >
               {isSending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
               Run

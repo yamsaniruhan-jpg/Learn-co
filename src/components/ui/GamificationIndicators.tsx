@@ -17,9 +17,9 @@ export const XPIndicator: React.FC<{ xp: number; showIcon?: boolean; className?:
 
   return (
     <div
-      className={`inline-flex items-center rounded-lg bg-[#FFB84D] border border-[#D4830D] text-[#191536] font-black tabular-nums elev-1 select-none whitespace-nowrap ${sizeStyles[size]} ${className}`}
+      className={`inline-flex items-center rounded-lg bg-[#FFB84D] border border-[#D4830D] text-ink font-black tabular-nums elev-1 select-none whitespace-nowrap ${sizeStyles[size]} ${className}`}
     >
-      {showIcon && <Zap className="w-3.5 h-3.5 fill-[#191536] text-[#191536] shrink-0" />}
+      {showIcon && <Zap className="w-3.5 h-3.5 fill-[#191536] text-ink shrink-0" />}
       <span>{xp.toLocaleString()} XP</span>
     </div>
   );
@@ -60,7 +60,7 @@ export const StreakIndicator: React.FC<{
         type="button"
         onClick={handleClick}
         title="Click to view daily streak details & rules"
-        className={`inline-flex items-center rounded-lg bg-[#FFFFFF] dark:bg-[#1B1B22] border border-[#FFB84D] text-[#191536] dark:text-[#FFFFFF] font-black tabular-nums elev-1 select-none whitespace-nowrap transition-transform hover:-translate-y-0.5 active:translate-y-0.5 cursor-pointer ${sizeStyles[size]} ${className}`}
+        className={`inline-flex items-center rounded-lg bg-surface dark:bg-subtle border border-[#FFB84D] text-ink font-black tabular-nums elev-1 select-none whitespace-nowrap transition-transform hover:-translate-y-0.5 active:translate-y-0.5 cursor-pointer ${sizeStyles[size]} ${className}`}
       >
         <Flame className="w-3.5 h-3.5 fill-[#FF9F43] text-[#FF9F43] shrink-0" />
         <span>{streak}d Streak</span>
@@ -83,10 +83,10 @@ export const MasteryIndicator: React.FC<{ score: number; className?: string; sho
     color = 'text-white bg-[#2FA87A] border-[#1E7A57]';
     label = 'Mastered';
   } else if (score >= 60) {
-    color = 'text-white bg-[#6C5CE7] border-[#4737C9]';
+    color = 'text-white bg-action border-action';
     label = 'Proficient';
   } else if (score >= 40) {
-    color = 'text-[#191536] bg-[#FFB84D] border-[#D4830D]';
+    color = 'text-ink bg-[#FFB84D] border-[#D4830D]';
     label = 'Practicing';
   }
 
@@ -108,8 +108,8 @@ export const DifficultyBadge: React.FC<{ difficulty: DifficultyLevel; className?
   const config = {
     easy: { label: 'Easy', bg: 'bg-[#2FA87A] text-white border-[#1E7A57]' },
     easy_medium: { label: 'Easy-Med', bg: 'bg-[#00B8A9] text-white border-[#007D73]' },
-    medium: { label: 'Medium', bg: 'bg-[#6C5CE7] text-white border-[#4737C9]' },
-    medium_hard: { label: 'Med-Hard', bg: 'bg-[#FFB84D] text-[#191536] border-[#D4830D]' },
+    medium: { label: 'Medium', bg: 'bg-action text-white border-action' },
+    medium_hard: { label: 'Med-Hard', bg: 'bg-[#FFB84D] text-ink border-[#D4830D]' },
     hard: { label: 'Hard', bg: 'bg-[#E53935] text-white border-[#B71C1C]' },
   };
 
@@ -117,7 +117,7 @@ export const DifficultyBadge: React.FC<{ difficulty: DifficultyLevel; className?
 
   return (
     <span
-      className={`inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-black border ${item.bg} ${className}`}
+      className={`inline-flex items-center px-2.5 py-0.5 rounded-md text-caption font-black border ${item.bg} ${className}`}
     >
       {item.label}
     </span>

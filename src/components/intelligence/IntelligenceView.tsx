@@ -27,6 +27,7 @@ import {
 import { SubjectId, ExamTrackId } from '../../types/curriculum';
 import { ConceptMastery, QuestionAttempt, UserProfile } from '../../types';
 import { AnalyticsClient } from '../../services/analyticsClient';
+import { AuthClient } from '../../services/authClient';
 import { Card } from '../ui/Card';
 import { Button } from '../ui/Button';
 import { Badge } from '../ui/Badge';
@@ -66,7 +67,17 @@ export const IntelligenceView: React.FC<IntelligenceViewProps> = ({
   const [weakOnlyFilter, setWeakOnlyFilter] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>('');
 
+  const hasSession = AuthClient.hasSession();
+
   const fetchDashboard = async (silent = false) => {
+    if (!hasSession) {
+      // A guest preview has no server analytics. Show honest local state instead
+      // of an authentication error.
+      setIsLoading(false);
+      setIsRefreshing(false);
+      setLoadError(null);
+      return;
+    }
     try {
       setLoadError(null);
       if (!silent) setIsLoading(true);
@@ -87,8 +98,10 @@ export const IntelligenceView: React.FC<IntelligenceViewProps> = ({
   };
 
   useEffect(() => {
-    fetchDashboard();
-  }, []);
+    if (hasSession) void fetchDashboard();
+    else setIsLoading(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hasSession]);
 
   const handleSelectExamTrack = async (track: ExamTrackId) => {
     setSelectedExamTrack(track);
@@ -108,13 +121,13 @@ export const IntelligenceView: React.FC<IntelligenceViewProps> = ({
   if (isLoading && !dashboardData) {
     return (
       <div className="max-w-6xl mx-auto space-y-8 animate-pulse p-4">
-        <div className="h-10 bg-slate-200 dark:bg-slate-800 rounded-xl w-72" />
+        <div className="h-10 bg-progress-track rounded-xl w-72" />
         <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
           {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="h-28 bg-slate-200 dark:bg-slate-800 rounded-2xl" />
+            <div key={i} className="h-28 bg-progress-track rounded-2xl" />
           ))}
         </div>
-        <div className="h-96 bg-slate-200 dark:bg-slate-800 rounded-2xl" />
+        <div className="h-96 bg-progress-track rounded-2xl" />
       </div>
     );
   }
@@ -253,7 +266,7 @@ export const IntelligenceView: React.FC<IntelligenceViewProps> = ({
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="p-1 rounded-lg bg-[#EDEDF8] text-indigo-600 dark:text-indigo-400 font-bold text-xs flex items-center gap-1">
+            <span className="p-1 rounded-lg bg-tint text-indigo-600 dark:text-indigo-400 font-bold text-xs flex items-center gap-1">
               <Brain className="w-3.5 h-3.5" />
               <span>Volume 9 Adaptive Analytics Engine</span>
             </span>
@@ -290,6 +303,15 @@ export const IntelligenceView: React.FC<IntelligenceViewProps> = ({
         </div>
       </div>
 
+      {!hasSession && (
+        <div role="status" className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-line bg-subtle px-4 py-3">
+          <span className="flex items-center gap-2 text-xs font-semibold text-ink-soft">
+            <Sparkles size={15} className="text-brand-text" /> Guest preview shows local activity only. Sign in to sync analytics across devices.
+          </span>
+          <Button size="sm" variant="outline" onClick={() => window.dispatchEvent(new Event('learnco:sign-in'))}>Sign in</Button>
+        </div>
+      )}
+
       {/* Analytics Fetch Error Banner */}
       {loadError && (
         <div className="p-4 rounded-2xl bg-rose-50 dark:bg-[#361116] border border-rose-200 dark:border-rose-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -312,7 +334,7 @@ export const IntelligenceView: React.FC<IntelligenceViewProps> = ({
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Composite Mastery */}
         <Card variant="default" padding="md" className="space-y-1.5">
-          <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+          <span className="text-caption font-bold text-slate-400 uppercase tracking-wider">
             Composite Mastery Index
           </span>
           <div className="flex items-baseline justify-between">
@@ -338,7 +360,7 @@ export const IntelligenceView: React.FC<IntelligenceViewProps> = ({
 
         {/* Calibrated Accuracy */}
         <Card variant="default" padding="md" className="space-y-1.5">
-          <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+          <span className="text-caption font-bold text-slate-400 uppercase tracking-wider">
             Calibrated Accuracy
           </span>
           <div className="flex items-baseline justify-between">
@@ -359,14 +381,14 @@ export const IntelligenceView: React.FC<IntelligenceViewProps> = ({
           className="space-y-1.5 cursor-pointer hover:border-indigo-300 dark:hover:border-indigo-800 transition-colors"
           onClick={() => setActiveSubTab('readiness')}
         >
-          <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+          <span className="text-caption font-bold text-slate-400 uppercase tracking-wider">
             {data.examReadiness.examName}
           </span>
           <div className="flex items-baseline justify-between">
             <span className="text-2xl sm:text-3xl font-black text-indigo-600 dark:text-indigo-400 font-display">
               {data.examReadiness.estimatedReadinessScore}%
             </span>
-            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">
+            <span className="text-caption font-bold px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">
               {data.examReadiness.readinessBand.replace('_', ' ')}
             </span>
           </div>
@@ -380,7 +402,7 @@ export const IntelligenceView: React.FC<IntelligenceViewProps> = ({
           className="space-y-1.5 cursor-pointer hover:border-rose-300 dark:hover:border-rose-800 transition-colors"
           onClick={() => setActiveSubTab('mistakes')}
         >
-          <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+          <span className="text-caption font-bold text-slate-400 uppercase tracking-wider">
             Unresolved Misconceptions
           </span>
           <div className="flex items-baseline justify-between">
@@ -472,7 +494,7 @@ export const IntelligenceView: React.FC<IntelligenceViewProps> = ({
 
                   <Progress value={s.masteryPercentage} color={s.subjectId as any} size="xs" />
 
-                  <div className="grid grid-cols-2 gap-2 text-[11px] pt-1 border-t border-slate-100 dark:border-slate-800">
+                  <div className="grid grid-cols-2 gap-2 text-caption pt-1 border-t border-slate-100 dark:border-slate-800">
                     <div>
                       <span className="text-slate-400 block">Concepts</span>
                       <span className="font-semibold text-slate-700 dark:text-slate-300">
@@ -488,7 +510,7 @@ export const IntelligenceView: React.FC<IntelligenceViewProps> = ({
                   </div>
 
                   {s.weakTopics.length > 0 && (
-                    <div className="text-[10px] text-rose-600 dark:text-rose-400 bg-[#FFE0E2] dark:bg-[#361116] px-2 py-1 rounded-lg">
+                    <div className="text-caption text-rose-600 dark:text-rose-400 bg-[#FFE0E2] dark:bg-[#361116] px-2 py-1 rounded-lg">
                       <span className="font-bold">Focus: </span>
                       {s.weakTopics.slice(0, 2).join(', ')}
                     </div>
@@ -594,11 +616,11 @@ export const IntelligenceView: React.FC<IntelligenceViewProps> = ({
                       <Badge variant={m.subjectId} size="sm">
                         {m.subjectId.toUpperCase()}
                       </Badge>
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono">
+                      <span className="text-caption font-bold px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono">
                         {m.masteryLabel}
                       </span>
                       {m.isWeakArea && (
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300">
+                        <span className="text-caption font-bold px-2 py-0.5 rounded bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300">
                           Weak Area
                         </span>
                       )}
@@ -631,26 +653,26 @@ export const IntelligenceView: React.FC<IntelligenceViewProps> = ({
                 />
 
                 {/* 4 Factor Sub-metrics */}
-                <div className="grid grid-cols-4 gap-1 text-[10px] pt-1 border-t border-slate-100 dark:border-slate-800 text-center">
-                  <div className="bg-slate-50 dark:bg-[#101017] p-1.5 rounded-lg">
+                <div className="grid grid-cols-4 gap-1 text-caption pt-1 border-t border-slate-100 dark:border-slate-800 text-center">
+                  <div className="bg-slate-50 dark:bg-canvas p-1.5 rounded-lg">
                     <span className="text-slate-400 block">Accuracy</span>
                     <span className="font-bold text-slate-700 dark:text-slate-200">
                       {m.accuracy}%
                     </span>
                   </div>
-                  <div className="bg-slate-50 dark:bg-[#101017] p-1.5 rounded-lg">
+                  <div className="bg-slate-50 dark:bg-canvas p-1.5 rounded-lg">
                     <span className="text-slate-400 block">Diff. Res.</span>
                     <span className="font-bold text-slate-700 dark:text-slate-200">
                       {m.difficultyResilience}%
                     </span>
                   </div>
-                  <div className="bg-slate-50 dark:bg-[#101017] p-1.5 rounded-lg">
+                  <div className="bg-slate-50 dark:bg-canvas p-1.5 rounded-lg">
                     <span className="text-slate-400 block">Retention</span>
                     <span className="font-bold text-slate-700 dark:text-slate-200">
                       {m.retentionStrength}%
                     </span>
                   </div>
-                  <div className="bg-slate-50 dark:bg-[#101017] p-1.5 rounded-lg">
+                  <div className="bg-slate-50 dark:bg-canvas p-1.5 rounded-lg">
                     <span className="text-slate-400 block">Recency</span>
                     <span className="font-bold text-slate-700 dark:text-slate-200">
                       {m.recencyFactor}%
@@ -660,7 +682,7 @@ export const IntelligenceView: React.FC<IntelligenceViewProps> = ({
 
                 {/* Practice & Copilot actions */}
                 <div className="flex items-center justify-between pt-1">
-                  <span className="text-[11px] text-slate-400">
+                  <span className="text-caption text-slate-400">
                     {m.correctCount}/{m.attemptsCount} solved correct
                   </span>
 

@@ -267,27 +267,27 @@ export const Chemistry3DBeakerLab: React.FC<Chemistry3DBeakerLabProps> = ({ onEx
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b-2 border-[#EDEDF8] dark:border-[#2A2A36]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-line">
         <div>
-          <span className="text-[10px] font-black uppercase tracking-wider text-emerald-700 dark:text-[#CCFF00]">
+          <span className="text-caption font-black uppercase tracking-wider text-emerald-700 dark:text-brand-text">
             Interactive 3D Chemistry Suite
           </span>
-          <h2 className="text-lg sm:text-xl font-black text-[#191536] dark:text-[#FFFFFF]">
+          <h2 className="text-lg sm:text-xl font-black text-ink">
             3D Chemical Beaker Mixer &amp; Molecular Collision Kinetics
           </h2>
-          <p className="text-xs text-[#48436E] dark:text-[#B8B8C6] mt-1">
+          <p className="text-xs text-ink-soft mt-1">
             Combine 35 aqueous acids, bases, salts, oxidizers &amp; metals with real precipitate &amp; gas evolution or simulate Arrhenius collision kinetics.
           </p>
         </div>
 
-        <div className="flex items-center gap-1.5 p-1 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36]">
+        <div className="flex items-center gap-1.5 p-1 rounded-xl bg-subtle border border-line">
           <button
             type="button"
             onClick={() => setLabMode('beaker')}
             className={`min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer transition-colors ${
               labMode === 'beaker'
-                ? 'bg-[#6C5CE7] text-white dark:bg-[#CCFF00] dark:text-[#0B0B10]'
-                : 'text-[#48436E] dark:text-[#B8B8C6]'
+                ? 'bg-action text-white dark:text-white'
+                : 'text-ink-soft'
             }`}
           >
             3D Beaker Mixer
@@ -300,8 +300,8 @@ export const Chemistry3DBeakerLab: React.FC<Chemistry3DBeakerLabProps> = ({ onEx
             }}
             className={`min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer transition-colors ${
               labMode === 'kinetics'
-                ? 'bg-[#6C5CE7] text-white dark:bg-[#CCFF00] dark:text-[#0B0B10]'
-                : 'text-[#48436E] dark:text-[#B8B8C6]'
+                ? 'bg-action text-white dark:text-white'
+                : 'text-ink-soft'
             }`}
           >
             3D Collision Kinetics
@@ -313,13 +313,13 @@ export const Chemistry3DBeakerLab: React.FC<Chemistry3DBeakerLabProps> = ({ onEx
         <div className="lg:col-span-4 space-y-4">
           {labMode === 'beaker' ? (
             <>
-              <div className="p-4 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-3">
+              <div className="p-4 rounded-xl bg-subtle border border-line space-y-3">
                 <label className="block space-y-1">
-                  <span className="text-xs font-black text-[#191536] dark:text-[#FFFFFF]">Reagent A ({reagentA})</span>
+                  <span className="text-xs font-black text-ink">Reagent A ({reagentA})</span>
                   <select
                     value={reagentA}
                     onChange={(e) => setReagentA(e.target.value)}
-                    className="w-full min-h-[44px] px-3 py-2 rounded-lg bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-bold text-[#191536] dark:text-[#FFFFFF]"
+                    className="w-full min-h-[44px] px-3 py-2 rounded-lg bg-surface border border-line text-xs font-bold text-ink"
                   >
                     {CHEM_REAGENTS.map((r) => (
                       <option key={r.id} value={r.id}>
@@ -330,11 +330,11 @@ export const Chemistry3DBeakerLab: React.FC<Chemistry3DBeakerLabProps> = ({ onEx
                 </label>
 
                 <label className="block space-y-1">
-                  <span className="text-xs font-black text-[#191536] dark:text-[#FFFFFF]">Reagent B ({reagentB})</span>
+                  <span className="text-xs font-black text-ink">Reagent B ({reagentB})</span>
                   <select
                     value={reagentB}
                     onChange={(e) => setReagentB(e.target.value)}
-                    className="w-full min-h-[44px] px-3 py-2 rounded-lg bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-bold text-[#191536] dark:text-[#FFFFFF]"
+                    className="w-full min-h-[44px] px-3 py-2 rounded-lg bg-surface border border-line text-xs font-bold text-ink"
                   >
                     {CHEM_REAGENTS.map((r) => (
                       <option key={r.id} value={r.id}>
@@ -348,7 +348,7 @@ export const Chemistry3DBeakerLab: React.FC<Chemistry3DBeakerLabProps> = ({ onEx
                   <button
                     type="button"
                     onClick={handleMix}
-                    className="flex-1 min-h-[44px] px-4 py-2 rounded-xl bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] border border-[#4737C9] dark:border-[#99BF00] text-xs font-black cursor-pointer flex items-center justify-center gap-1.5"
+                    className="flex-1 min-h-[44px] px-4 py-2 rounded-xl bg-action text-white border border-action text-xs font-black cursor-pointer flex items-center justify-center gap-1.5"
                   >
                     <Beaker className="w-4 h-4" />
                     Mix Reagents
@@ -360,36 +360,36 @@ export const Chemistry3DBeakerLab: React.FC<Chemistry3DBeakerLabProps> = ({ onEx
                       setReagentB('KSCN');
                       onExperimentRun?.();
                     }}
-                    className="min-h-[44px] px-3 py-2 rounded-xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-bold text-[#191536] dark:text-[#FFFFFF] cursor-pointer"
+                    className="min-h-[44px] px-3 py-2 rounded-xl bg-surface border border-line text-xs font-bold text-ink cursor-pointer"
                     title="Load Fe(SCN)2+ preset"
                   >
-                    <Sparkles className="w-4 h-4 text-[#6C5CE7] dark:text-[#CCFF00]" />
+                    <Sparkles className="w-4 h-4 text-brand-text" />
                   </button>
                 </div>
               </div>
 
               {hasMixed && (
-                <div className="p-4 rounded-xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#6C5CE7] dark:border-[#CCFF00] space-y-2.5">
-                  <div className="text-[10px] font-mono font-black uppercase tracking-wider text-[#6C5CE7] dark:text-[#CCFF00]">
+                <div className="p-4 rounded-xl bg-surface border border-brand space-y-2.5">
+                  <div className="text-caption font-black uppercase tracking-wider text-brand-text">
                     {reaction.reactionType}
                   </div>
-                  <div className="p-2.5 rounded-lg bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] font-mono text-xs font-bold text-[#191536] dark:text-[#FFFFFF]">
+                  <div className="p-2.5 rounded-lg bg-subtle border border-line font-mono text-xs font-bold text-ink">
                     {reaction.equation}
                   </div>
-                  <p className="text-xs font-medium text-[#48436E] dark:text-[#B8B8C6] leading-relaxed">
+                  <p className="text-xs font-medium text-ink-soft leading-relaxed">
                     {reaction.observation}
                   </p>
-                  <div className="grid grid-cols-3 gap-2 pt-1 tabular-nums text-[11px] font-bold">
-                    <div className="p-2 rounded-lg bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36]">
-                      <span className="text-[#48436E] dark:text-[#9494A3] block text-[10px]">Precipitate</span>
-                      <span className="text-[#191536] dark:text-[#FFFFFF]">{reaction.hasPrecipitate ? 'Yes' : 'None'}</span>
+                  <div className="grid grid-cols-3 gap-2 pt-1 tabular-nums text-caption font-bold">
+                    <div className="p-2 rounded-lg bg-subtle border border-line">
+                      <span className="text-ink-soft dark:text-ink-muted block text-caption">Precipitate</span>
+                      <span className="text-ink">{reaction.hasPrecipitate ? 'Yes' : 'None'}</span>
                     </div>
-                    <div className="p-2 rounded-lg bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36]">
-                      <span className="text-[#48436E] dark:text-[#9494A3] block text-[10px]">Gas Evolution</span>
-                      <span className="text-[#191536] dark:text-[#FFFFFF]">{reaction.hasGasBubbles ? 'Yes (↑)' : 'None'}</span>
+                    <div className="p-2 rounded-lg bg-subtle border border-line">
+                      <span className="text-ink-soft dark:text-ink-muted block text-caption">Gas Evolution</span>
+                      <span className="text-ink">{reaction.hasGasBubbles ? 'Yes (↑)' : 'None'}</span>
                     </div>
-                    <div className="p-2 rounded-lg bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36]">
-                      <span className="text-[#48436E] dark:text-[#9494A3] block text-[10px]">ΔH Heat</span>
+                    <div className="p-2 rounded-lg bg-subtle border border-line">
+                      <span className="text-ink-soft dark:text-ink-muted block text-caption">ΔH Heat</span>
                       <span className="text-[#D97706] dark:text-[#FCD34D]">{Math.round(reaction.exothermicHeat * 100)}%</span>
                     </div>
                   </div>
@@ -397,11 +397,11 @@ export const Chemistry3DBeakerLab: React.FC<Chemistry3DBeakerLabProps> = ({ onEx
               )}
             </>
           ) : (
-            <div className="p-4 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-4">
+            <div className="p-4 rounded-xl bg-subtle border border-line space-y-4">
               <div className="space-y-1.5">
                 <div className="flex justify-between text-xs font-bold">
-                  <span className="text-[#191536] dark:text-[#FFFFFF]">Temperature (T)</span>
-                  <span className="font-mono text-[#6C5CE7] dark:text-[#CCFF00] tabular-nums">{temperatureK} K</span>
+                  <span className="text-ink">Temperature (T)</span>
+                  <span className="font-mono text-brand-text tabular-nums">{temperatureK} K</span>
                 </div>
                 <input
                   type="range"
@@ -410,13 +410,13 @@ export const Chemistry3DBeakerLab: React.FC<Chemistry3DBeakerLabProps> = ({ onEx
                   step={10}
                   value={temperatureK}
                   onChange={(e) => setTemperatureK(Number(e.target.value))}
-                  className="w-full accent-[#6C5CE7]"
+                  className="w-full accent-brand"
                 />
               </div>
 
               <div className="space-y-1.5">
                 <div className="flex justify-between text-xs font-bold">
-                  <span className="text-[#191536] dark:text-[#FFFFFF]">Activation Energy (Eₐ)</span>
+                  <span className="text-ink">Activation Energy (Eₐ)</span>
                   <span className="font-mono text-amber-700 dark:text-amber-400 tabular-nums">{activationEnergy} kJ/mol</span>
                 </div>
                 <input
@@ -430,14 +430,14 @@ export const Chemistry3DBeakerLab: React.FC<Chemistry3DBeakerLabProps> = ({ onEx
                 />
               </div>
 
-              <div className="p-3 rounded-lg bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-1 font-mono text-xs tabular-nums">
+              <div className="p-3 rounded-lg bg-surface border border-line space-y-1 font-mono text-xs tabular-nums">
                 <div className="flex justify-between">
-                  <span className="text-[#48436E] dark:text-[#9494A3]">Effective Collisions:</span>
+                  <span className="text-ink-soft dark:text-ink-muted">Effective Collisions:</span>
                   <span className="font-black text-emerald-700 dark:text-[#6EE7B7]">{reactionRate}%</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#48436E] dark:text-[#9494A3]">Boltzmann Factor:</span>
-                  <span className="font-bold text-[#191536] dark:text-[#FFFFFF]">
+                  <span className="text-ink-soft dark:text-ink-muted">Boltzmann Factor:</span>
+                  <span className="font-bold text-ink">
                     k = A·e^(-Eₐ/RT)
                   </span>
                 </div>
@@ -447,13 +447,13 @@ export const Chemistry3DBeakerLab: React.FC<Chemistry3DBeakerLabProps> = ({ onEx
         </div>
 
         <div className="lg:col-span-8">
-          <div className="rounded-xl bg-[#0B0B10] border border-[#2A2A36] overflow-hidden elev-1">
-            <div className="px-4 py-2.5 bg-[#141419] border-b-2 border-[#23232D] flex items-center justify-between text-xs font-mono text-[#D4D4D8]">
+          <div className="rounded-xl bg-canvas border border-line overflow-hidden elev-1">
+            <div className="px-4 py-2.5 bg-surface border-b border-line flex items-center justify-between text-xs font-mono text-[#D4D4D8]">
               <span className="flex items-center gap-2 font-bold">
-                {labMode === 'beaker' ? <Flame className="w-4 h-4 text-amber-400" /> : <Atom className="w-4 h-4 text-[#CCFF00]" />}
+                {labMode === 'beaker' ? <Flame className="w-4 h-4 text-amber-400" /> : <Atom className="w-4 h-4 text-brand-text" />}
                 {labMode === 'beaker' ? '3D Reaction Vessel (Drag to Orbit · Scroll to Zoom)' : '3D Maxwell-Boltzmann Collision Chamber'}
               </span>
-              <span className="text-[#CCFF00] font-bold">WebGL PBR · Active</span>
+              <span className="text-brand-text font-bold">WebGL PBR · Active</span>
             </div>
             <div ref={mountRef} className="w-full h-[360px] sm:h-[420px]" />
           </div>

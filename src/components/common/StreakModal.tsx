@@ -35,11 +35,11 @@ export const StreakModal: React.FC<StreakModalProps> = ({ isOpen, onClose }) => 
       description="Consecutive learning days and milestone calendar."
       maxWidth="lg"
     >
-      <div className="space-y-3.5 text-[#191536] dark:text-[#FFFFFF]">
+      <div className="space-y-3.5 text-ink">
         {/* Compact Status Summary */}
-        <div className="p-3.5 rounded-2xl bg-[#F5F5FB] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] flex items-center justify-between gap-3">
+        <div className="p-3.5 rounded-2xl bg-canvas dark:bg-subtle border border-line flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-[#FFB84D] text-[#191536] flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-[#FFB84D] text-ink flex items-center justify-center shrink-0">
               <Flame className="w-5 h-5 fill-[#2D2A4A]" />
             </div>
             <div className="min-w-0">
@@ -47,12 +47,12 @@ export const StreakModal: React.FC<StreakModalProps> = ({ isOpen, onClose }) => 
                 <span className="text-lg font-black font-display tabular-nums">
                   {currentCount} {currentCount === 1 ? 'Day' : 'Days'} Streak
                 </span>
-                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#4CAF8E]">
+                <span className="inline-flex items-center gap-1 text-caption font-bold text-[#4CAF8E]">
                   <CheckCircle2 className="w-3.5 h-3.5" />
                   Active Today
                 </span>
               </div>
-              <p className="text-[11px] text-[#48436E] dark:text-[#B8B8C6]">
+              <p className="text-caption text-ink-soft">
                 Best streak: <strong className="tabular-nums">{longestCount}d</strong> · Come back tomorrow to reach Day {currentCount + 1}.
               </p>
             </div>
@@ -63,20 +63,20 @@ export const StreakModal: React.FC<StreakModalProps> = ({ isOpen, onClose }) => 
         <StreakHeatmapCard streakData={streakData} compact />
 
         {/* Concise Rules */}
-        <div className="p-3.5 rounded-2xl bg-[#F5F5FB] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-2 text-xs">
-          <h4 className="font-bold text-[#191536] dark:text-[#FFFFFF] flex items-center gap-1.5">
-            <ShieldCheck className="w-4 h-4 text-[#6C5CE7]" />
+        <div className="p-3.5 rounded-2xl bg-canvas dark:bg-subtle border border-line space-y-2 text-xs">
+          <h4 className="font-bold text-ink flex items-center gap-1.5">
+            <ShieldCheck className="w-4 h-4 text-brand-text" />
             <span>How Streaks Work</span>
           </h4>
-          <ul className="space-y-1.5 text-[11px] text-[#48436E] dark:text-[#B8B8C6]">
+          <ul className="space-y-1.5 text-caption text-ink-soft">
             <li>
-              <strong className="text-[#191536] dark:text-[#FFFFFF]">Start:</strong> Signing in or completing a drill starts Day 1 immediately.
+              <strong className="text-ink">Start:</strong> Signing in or completing a drill starts Day 1 immediately.
             </li>
             <li>
-              <strong className="text-[#191536] dark:text-[#FFFFFF]">Continue:</strong> Returning on the next calendar day increments your streak by +1.
+              <strong className="text-ink">Continue:</strong> Returning on the next calendar day increments your streak by +1.
             </li>
             <li>
-              <strong className="text-[#191536] dark:text-[#FFFFFF]">Reset:</strong> Missing more than one full calendar day without a freeze resets the active streak to Day 1.
+              <strong className="text-ink">Reset:</strong> Missing more than one full calendar day without a freeze resets the active streak to Day 1.
             </li>
           </ul>
         </div>

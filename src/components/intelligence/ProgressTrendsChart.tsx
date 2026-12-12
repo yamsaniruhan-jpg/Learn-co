@@ -32,7 +32,7 @@ export const ProgressTrendsChart: React.FC<ProgressTrendsChartProps> = ({
       {/* Top Header & Range Toggle */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
         <div>
-          <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
+          <span className="text-caption font-bold text-slate-400 uppercase tracking-wider block">
             Time-Series Analytics
           </span>
           <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
@@ -41,7 +41,7 @@ export const ProgressTrendsChart: React.FC<ProgressTrendsChartProps> = ({
           </h3>
         </div>
 
-        <div className="flex p-1 bg-slate-100 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-[#2A2A36]">
+        <div className="flex p-1 bg-slate-100 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-line">
           {(['daily', 'weekly', 'monthly'] as const).map((mode) => (
             <button
               key={mode}
@@ -88,7 +88,7 @@ export const ProgressTrendsChart: React.FC<ProgressTrendsChartProps> = ({
                 className="flex-1 min-w-[40px] flex flex-col items-center gap-2 group relative cursor-pointer"
               >
                 {/* Tooltip on hover */}
-                <div className="absolute -top-14 opacity-0 group-hover:opacity-100 transition-opacity bg-slate-900 text-white text-[10px] rounded-lg p-2 pointer-events-none whitespace-nowrap z-20 shadow-lg border border-slate-700">
+                <div className="absolute -top-14 opacity-0 group-hover:opacity-100 transition-opacity bg-slate-900 text-white text-caption rounded-lg p-2 pointer-events-none whitespace-nowrap z-20 shadow-lg border border-slate-700">
                   <div className="font-bold">{point.label || point.date}</div>
                   <div>Accuracy: {point.accuracy !== null ? `${point.accuracy}%` : 'N/A'}</div>
                   <div>Solved: {point.questionsSolved} questions</div>
@@ -96,7 +96,7 @@ export const ProgressTrendsChart: React.FC<ProgressTrendsChartProps> = ({
                 </div>
 
                 {/* Accuracy percentage indicator badge above bar */}
-                <span className="text-[10px] font-mono font-bold text-slate-500 dark:text-slate-400">
+                <span className="text-caption font-bold text-slate-500 dark:text-slate-400">
                   {point.accuracy !== null ? `${point.accuracy}%` : '-'}
                 </span>
 
@@ -115,7 +115,7 @@ export const ProgressTrendsChart: React.FC<ProgressTrendsChartProps> = ({
                 </div>
 
                 {/* X-axis date label */}
-                <span className="text-[10px] text-slate-400 font-mono transform -rotate-45 sm:rotate-0 origin-top-left sm:origin-center mt-1">
+                <span className="text-caption text-slate-400 font-mono transform -rotate-45 sm:rotate-0 origin-top-left sm:origin-center mt-1">
                   {point.label || (point.date.length > 5 ? point.date.slice(5) : point.date)}
                 </span>
               </div>
@@ -124,7 +124,7 @@ export const ProgressTrendsChart: React.FC<ProgressTrendsChartProps> = ({
         </div>
 
         {/* Cognitive Retention / Ebbinghaus Insights Box */}
-        <div className="p-4 rounded-xl bg-[#EDEDF8] dark:bg-[#1E193A] border border-indigo-100 dark:border-[#5547B8] flex items-start gap-3">
+        <div className="p-4 rounded-xl bg-tint border border-indigo-100 dark:border-tint-strong flex items-start gap-3">
           <Clock className="w-5 h-5 text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5" />
           <div className="space-y-1 text-xs text-slate-600 dark:text-slate-300">
             <h4 className="font-bold text-slate-900 dark:text-slate-100">

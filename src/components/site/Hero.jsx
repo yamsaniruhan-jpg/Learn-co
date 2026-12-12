@@ -1,20 +1,94 @@
-import { ArrowUpRight, Sparkles } from "lucide-react";
+import { ArrowRight, Check, Play, Sparkles, Flame, Target, BookOpen, Bot, CalendarDays, Search, LayoutDashboard } from "lucide-react";
 import Reveal from "./Reveal";
-import { STUDIO_FIGURES } from "../../assets/figures";
 
-const SUBJECTS = ["Mathematics", "Physics", "Chemistry", "Biology", "Computer Science"];
+const SUBJECTS = ["Mathematics", "Physics", "Chemistry", "Biology", "Computer science", "Data science", "English"];
 
-const SPECS = [
-  { value: "Omni Copilot", label: "AI academic support" },
-  { value: "Study Rooms", label: "Collaborative hub" },
-  { value: "Zen Focus", label: "Productivity engine" },
-  { value: "8 Core", label: "Platform highlights" },
-];
+function WorkspacePreview() {
+  return (
+    <div className="shot-wrap" aria-hidden="true">
+      <div className="shot-glow" />
+      <div className="app-shot">
+        <div className="shot-bar">
+          <span className="shot-dot" /><span className="shot-dot" /><span className="shot-dot" />
+          <span className="shot-url">learnco.app / dashboard</span>
+        </div>
+        <div className="shot-body">
+          <div className="shot-rail">
+            <span className="shot-rail-logo" />
+            {[LayoutDashboard, BookOpen, Bot, Target, CalendarDays].map((Icon, i) => (
+              <span key={i} className={i === 0 ? "shot-rail-item is-active" : "shot-rail-item"}><Icon size={15} /></span>
+            ))}
+            <span className="shot-rail-spacer" />
+            <span className="shot-rail-avatar" />
+          </div>
+          <div className="shot-main">
+            <div className="shot-greeting">
+              <div>
+                <span className="shot-kicker">Thursday, 12 December</span>
+                <strong>Good morning, Alex</strong>
+              </div>
+              <span className="shot-chip"><Flame size={12} /> 12 days</span>
+            </div>
+            <div className="shot-continue">
+              <div>
+                <span className="shot-kicker light">Continue learning</span>
+                <strong>Circular motion &amp; orbits</strong>
+                <span className="shot-meta">Physics · Lesson 7 of 12 · 6 min left</span>
+              </div>
+              <span className="shot-play"><Play size={13} fill="currentColor" /></span>
+            </div>
+            <div className="shot-tiles">
+              <div className="shot-tile">
+                <span className="shot-kicker">Today</span>
+                <strong>7 / 10</strong>
+                <span className="shot-meter"><i style={{ width: "70%" }} /></span>
+                <span className="shot-meta">questions solved</span>
+              </div>
+              <div className="shot-tile">
+                <span className="shot-kicker">Mastery</span>
+                <strong>68%</strong>
+                <span className="shot-meter warm"><i style={{ width: "68%" }} /></span>
+                <span className="shot-meta">across 4 subjects</span>
+              </div>
+              <div className="shot-tile">
+                <span className="shot-kicker">Next up</span>
+                <strong>17:30</strong>
+                <span className="shot-meta">SN2 revision</span>
+              </div>
+            </div>
+            <div className="shot-tasklist">
+              <span className="shot-kicker">Today’s plan</span>
+              {[
+                ["Review Kepler’s laws", "12 min", true],
+                ["Practice: orbital mechanics", "10 questions", false],
+              ].map(([title, meta, done]) => (
+                <span key={title} className="shot-task">
+                  <span className={done ? "shot-check is-done" : "shot-check"}>{done && <Check size={9} />}</span>
+                  <span><strong>{title}</strong><em>{meta}</em></span>
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="shot-ai">
+        <div className="shot-ai-head"><Sparkles size={14} /><strong>AI tutor</strong><span>Now</span></div>
+        <p className="shot-ai-q">Why does a satellite speed up near periapsis?</p>
+        <p className="shot-ai-a">Angular momentum is conserved, so as <em>r</em> shrinks, <em>v</em> must rise. The vis-viva equation shows it directly:</p>
+        <div className="shot-ai-eq">v = √( GM · (2/r − 1/a) )</div>
+        <div className="shot-ai-chips"><span>Show me a derivation</span><span>Try a question</span></div>
+      </div>
+
+      <div className="shot-side">
+        <Search size={13} /><span>Search everything</span><kbd>⌘K</kbd>
+      </div>
+    </div>
+  );
+}
 
 export default function Hero({ onLaunchApp, onExploreGuest }) {
-  const fig = STUDIO_FIGURES.ecosystem;
-
-  const triggerLaunch = (e, mode = "signin") => {
+  const launch = (e, mode = "signup") => {
     if (typeof onLaunchApp === "function") {
       e.preventDefault();
       onLaunchApp(mode);
@@ -22,129 +96,62 @@ export default function Hero({ onLaunchApp, onExploreGuest }) {
   };
 
   return (
-    <section id="overview" className="relative overflow-hidden border-b-2 border-border bg-background">
-      <div className="pointer-events-none absolute inset-0 grid-field" />
-      <div
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            "radial-gradient(55% 50% at 18% 18%, rgba(178, 255, 0, 0.12), transparent 70%), radial-gradient(45% 45% at 85% 22%, rgba(178, 255, 0, 0.06), transparent 70%)",
-        }}
-      />
-      <div className="relative mx-auto max-w-7xl px-5 pb-16 pt-28 sm:px-6 lg:px-10 lg:pb-24 lg:pt-36">
-        <div className="grid items-center gap-14 lg:grid-cols-[1.05fr_0.95fr] lg:gap-20">
-          <div>
-            <Reveal>
-              <div className="inline-flex items-center gap-2.5 rounded-full border border-border bg-card px-3.5 py-1.5">
-                <Sparkles className="h-3.5 w-3.5 text-primary" />
-                <span className="micro font-bold text-foreground">AI-powered educational ecosystem</span>
-              </div>
-            </Reveal>
-
-            <Reveal delay={0.06}>
-              <h1 className="mt-8 text-[2.75rem] font-extrabold leading-[0.98] tracking-[-0.035em] sm:text-6xl lg:text-[4.25rem]">
-                Learn smarter.
-                <br />
-                Think deeper.
-                <br />
-                <span className="text-gradient-lime">Master everything.</span>
-              </h1>
-            </Reveal>
-
-            <Reveal delay={0.12}>
-              <p className="mt-8 max-w-xl text-[15px] leading-relaxed text-muted-foreground sm:text-base font-medium">
-                LearnCo turns dense PDFs into instant quizzes, abstract concepts into interactive 3D
-                simulations, and solitary revision into collaborative Study Rooms — one continuous
-                workspace from raw material to real mastery.
-              </p>
-            </Reveal>
-
-            <Reveal delay={0.18}>
-              <div className="mt-8 flex flex-wrap gap-2">
-                {SUBJECTS.map((subject) => (
-                  <span
-                    key={subject}
-                    className="rounded-full border border-border bg-card px-3 py-1.5 text-[11px] font-bold tracking-wide text-foreground transition-colors hover:border-primary hover:text-primary"
-                  >
-                    {subject}
-                  </span>
-                ))}
-              </div>
-            </Reveal>
-
-            <Reveal delay={0.24}>
-              <div className="mt-10 flex flex-wrap items-center gap-4">
-                <a
-                  href="#auth-portal"
-                  onClick={(e) => triggerLaunch(e, "signin")}
-                  className="group inline-flex items-center gap-2.5 rounded-xl border border-primary bg-primary px-6 py-3.5 text-sm font-extrabold text-primary-foreground elev-brand transition-transform hover:-translate-y-0.5 cursor-pointer"
-                >
-                  Start first session
-                  <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                </a>
-                <a
-                  href="#auth-portal"
-                  onClick={(e) => triggerLaunch(e, "signup")}
-                  className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-5 py-3.5 text-sm font-bold text-foreground transition-colors hover:border-primary hover:text-primary cursor-pointer"
-                >
-                  Create LearnCo account
-                </a>
-                {onExploreGuest && (
-                  <button
-                    type="button"
-                    onClick={onExploreGuest}
-                    className="inline-flex items-center gap-2 rounded-xl border border-[#6C5CE7] bg-[#1E193A] px-5 py-3.5 text-sm font-bold text-white transition-colors hover:bg-[#6C5CE7] cursor-pointer"
-                  >
-                    Explore as guest
-                  </button>
-                )}
-                <a href="#ecosystem" className="micro font-bold text-foreground underline decoration-primary underline-offset-8 transition-colors hover:text-primary">
-                  See what&apos;s inside
-                </a>
-              </div>
-            </Reveal>
-
-            <Reveal delay={0.2}>
-              <dl className="mt-10 grid grid-cols-2 gap-px overflow-hidden border border-border bg-border sm:grid-cols-4">
-                {SPECS.map((spec) => (
-                  <div key={spec.value} className="bg-card px-4 py-4">
-                    <dt className="font-display text-sm font-bold tracking-tight text-foreground">{spec.value}</dt>
-                    <dd className="mt-1 text-[11px] leading-snug text-muted-foreground">{spec.label}</dd>
-                  </div>
-                ))}
-              </dl>
-            </Reveal>
-          </div>
-
-          <Reveal delay={0.15} y={30}>
-            <div className="relative">
-              <div className="border border-border bg-card elev-3">
-                <div className="flex items-center justify-between border-b-2 border-border bg-background px-4 py-2.5">
-                  <span className="micro font-bold text-foreground">
-                    {fig.code} — {fig.title}
-                  </span>
-                  <span className="micro font-bold text-primary">{fig.badge}</span>
-                </div>
-                <div className="aspect-[4/4] overflow-hidden bg-[#101017]">
-                  <img
-                    src={fig.src}
-                    alt={fig.alt}
-                    referrerPolicy="no-referrer"
-                    className="h-full w-full object-cover"
-                  />
-                </div>
-                <div className="flex items-center justify-between gap-4 border-t-2 border-border bg-card px-4 py-3.5">
-                  <div>
-                    <div className="font-display text-sm font-bold text-foreground">All-in-one learning ecosystem</div>
-                    <div className="mt-0.5 text-[11px] text-muted-foreground">{fig.subtitle}</div>
-                  </div>
-                  <span className="border border-primary bg-[#16180B] px-2.5 py-1 micro font-bold text-primary shrink-0">
-                    Active
-                  </span>
-                </div>
-              </div>
+    <section id="overview" className="site-hero">
+      <div className="site-hero-bg" aria-hidden="true" />
+      <div className="site-container site-hero-grid">
+        <div className="site-hero-copy">
+          <Reveal>
+            <span className="site-eyebrow"><Sparkles size={14} /> The AI learning workspace</span>
+          </Reveal>
+          <Reveal delay={0.05}>
+            <h1>
+              Study with a tutor<br className="hero-break" /> that <span>thinks with you.</span>
+            </h1>
+          </Reveal>
+          <Reveal delay={0.1}>
+            <p className="site-lede">
+              LearnCo brings your courses, practice, planner and an always-available AI tutor into one calm
+              workspace — so you spend less time organising, and more time understanding.
+            </p>
+          </Reveal>
+          <Reveal delay={0.15}>
+            <div className="site-hero-ctas">
+              <button type="button" onClick={(e) => launch(e, "signup")} className="btn-site btn-site-primary btn-site-lg">
+                Start learning free <ArrowRight size={17} />
+              </button>
+              {onExploreGuest && (
+                <button type="button" onClick={onExploreGuest} className="btn-site btn-site-quiet btn-site-lg">
+                  Explore as a guest
+                </button>
+              )}
+            </div>
+            <p className="site-fineprint"><Check size={14} /> Free to start <span /> No card required <span /> Guest preview included</p>
+          </Reveal>
+          <Reveal delay={0.2}>
+            <div className="site-subjects">
+              <span className="micro">Built for</span>
+              <div>{SUBJECTS.map((s) => <span key={s}>{s}</span>)}</div>
             </div>
           </Reveal>
+        </div>
+        <Reveal delay={0.12} y={28}>
+          <WorkspacePreview />
+        </Reveal>
+      </div>
+      <div className="site-statbar">
+        <div className="site-container">
+          {[
+            ["228", "curated concepts", "Across seven subjects"],
+            ["7", "study tools", "Practice, labs, planner and more"],
+            ["24/7", "AI tutoring", "Hints before answers"],
+            ["1", "workspace", "Everything in one place"],
+          ].map(([value, label, note]) => (
+            <div key={label}>
+              <strong>{value}</strong>
+              <span>{label}</span>
+              <em>{note}</em>
+            </div>
+          ))}
         </div>
       </div>
     </section>

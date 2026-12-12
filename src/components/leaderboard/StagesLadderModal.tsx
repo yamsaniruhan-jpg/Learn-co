@@ -39,12 +39,12 @@ export const StagesLadderModal: React.FC<StagesLadderModalProps> = ({
   const countdown = getWeeklyResetCountdown();
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#16132A] dark:bg-[#050507] animate-in fade-in duration-150">
-      <div className="relative w-full max-w-4xl max-h-[92vh] flex flex-col bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] rounded-2xl elev-3 overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-scrim animate-in fade-in duration-150">
+      <div className="relative w-full max-w-4xl max-h-[92vh] flex flex-col bg-surface border border-line rounded-2xl elev-3 overflow-hidden">
         {/* Header Banner */}
-        <div className="p-5 sm:p-6 bg-[#191536] dark:bg-[#141419] text-white flex items-start justify-between border-b-2 border-[#4737C9] dark:border-[#2A2A36]">
+        <div className="p-5 sm:p-6 bg-[#191536] dark:bg-surface text-white flex items-start justify-between border-b-2 border-[#4737C9] dark:border-line">
           <div className="space-y-1.5">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#6C5CE7] border border-[#4737C9] text-xs font-black text-white whitespace-nowrap">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-action border border-action text-xs font-black text-white whitespace-nowrap">
               <Trophy className="w-3.5 h-3.5 text-[#FFB84D]" />
               <span>10 Stages &amp; 30 Substage Divisions</span>
             </div>
@@ -58,7 +58,7 @@ export const StagesLadderModal: React.FC<StagesLadderModalProps> = ({
 
           <button
             onClick={onClose}
-            className="p-2 min-h-[44px] min-w-[44px] flex items-center justify-center text-[#EDEDF8] hover:text-white rounded-xl border border-transparent hover:border-[#A99DF5] hover:bg-[#362E69] dark:hover:bg-[#22222B] cursor-pointer transition-colors"
+            className="p-2 min-h-[44px] min-w-[44px] flex items-center justify-center text-[#EDEDF8] hover:text-white rounded-xl border border-transparent hover:border-tint-strong hover:bg-[#362E69] dark:hover:bg-hover cursor-pointer transition-colors"
             aria-label="Close stages ladder"
           >
             <X className="w-5 h-5" />
@@ -66,13 +66,13 @@ export const StagesLadderModal: React.FC<StagesLadderModalProps> = ({
         </div>
 
         {/* Current User Status Capsule & Weekly Promotion Rules */}
-        <div className="p-4 sm:p-5 bg-[#EDEDF8] dark:bg-[#22222B] border-b-2 border-[#E4E2F2] dark:border-[#2A2A36] flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="p-4 sm:p-5 bg-tint dark:bg-hover border-b border-line flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3.5 w-full sm:w-auto">
             <div className="w-12 h-12 rounded-2xl bg-[#FFF0C7] dark:bg-[#2F2107] border border-[#E6B84D] dark:border-[#996B15] flex items-center justify-center text-xl shrink-0">
               {currentInfo.stage.badgeEmoji}
             </div>
             <div>
-              <div className="text-xs font-medium text-[#48436E] dark:text-[#B8B8C6] flex items-center gap-1.5 tabular-nums">
+              <div className="text-xs font-medium text-ink-soft flex items-center gap-1.5 tabular-nums">
                 <span>Your Current Standing</span>
                 <span>•</span>
                 <span className="text-orange-600 dark:text-orange-400 font-bold flex items-center gap-0.5">
@@ -80,38 +80,38 @@ export const StagesLadderModal: React.FC<StagesLadderModalProps> = ({
                   {currentUserStreak}d streak
                 </span>
               </div>
-              <h3 className="text-base sm:text-lg font-black text-[#191536] dark:text-[#FFFFFF] font-display">
+              <h3 className="text-base sm:text-lg font-black text-ink font-display">
                 {currentInfo.substage.substageName} ({currentInfo.stage.name} League)
               </h3>
-              <p className="text-[11px] text-[#48436E] dark:text-[#B8B8C6] tabular-nums">
+              <p className="text-caption text-ink-soft tabular-nums">
                 {currentUserXp.toLocaleString()} XP • {currentInfo.nextSubstage ? `${(currentInfo.nextSubstage.minXp - currentUserXp).toLocaleString()} XP to ${currentInfo.nextSubstage.substageName}` : 'Max Tier Achieved'}
               </p>
             </div>
           </div>
 
           {/* Weekly Countdown */}
-          <div className="flex items-center gap-2.5 px-4 py-2 rounded-xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] shrink-0 w-full sm:w-auto justify-between sm:justify-start">
-            <div className="flex items-center gap-2 text-xs font-bold text-[#191536] dark:text-[#E2E0F0]">
-              <Clock className="w-4 h-4 text-[#6C5CE7] dark:text-[#CCFF00]" />
+          <div className="flex items-center gap-2.5 px-4 py-2 rounded-xl bg-surface border border-line shrink-0 w-full sm:w-auto justify-between sm:justify-start">
+            <div className="flex items-center gap-2 text-xs font-bold text-ink dark:text-[#E2E0F0]">
+              <Clock className="w-4 h-4 text-brand-text" />
               <span>Weekly Promotion Cutoff:</span>
             </div>
-            <span className="font-mono font-black text-xs sm:text-sm text-[#6C5CE7] dark:text-[#CCFF00] tabular-nums">
+            <span className="font-mono font-black text-xs sm:text-sm text-brand-text tabular-nums">
               {countdown.days}d {countdown.hours}h {countdown.minutes}m
             </span>
           </div>
         </div>
 
         {/* Promotion Rules Legend */}
-        <div className="px-5 py-3 bg-[#F0F0F9] dark:bg-[#1B1B22] border-b-2 border-[#E4E2F2] dark:border-[#2A2A36] flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div className="px-5 py-3 bg-subtle border-b border-line flex flex-wrap items-center justify-between gap-3 text-xs">
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
-            <span className="font-bold text-[#191536] dark:text-[#FFFFFF]">Regular Leagues (Tiers 1–6):</span>
-            <span className="text-[#48436E] dark:text-[#B8B8C6]">Top 10 Advance Weekly 🚀</span>
+            <span className="font-bold text-ink">Regular Leagues (Tiers 1–6):</span>
+            <span className="text-ink-soft">Top 10 Advance Weekly 🚀</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#6C5CE7] dark:bg-[#CCFF00]" />
-            <span className="font-bold text-[#191536] dark:text-[#FFFFFF]">Elite Leagues (Tiers 7–10):</span>
-            <span className="text-[#48436E] dark:text-[#B8B8C6]">Top 3 Advance Weekly 👑</span>
+            <span className="w-2.5 h-2.5 rounded-full bg-action" />
+            <span className="font-bold text-ink">Elite Leagues (Tiers 7–10):</span>
+            <span className="text-ink-soft">Top 3 Advance Weekly 👑</span>
           </div>
         </div>
 
@@ -125,29 +125,29 @@ export const StagesLadderModal: React.FC<StagesLadderModalProps> = ({
                 key={stage.id}
                 className={`p-4 sm:p-5 rounded-2xl border transition-colors elev-1 ${
                   isUserCurrentStage
-                    ? 'bg-[#EDEDF8] dark:bg-[#22222B] border-[#6C5CE7] dark:border-[#CCFF00]'
-                    : 'bg-[#FFFFFF] dark:bg-[#141419] border-[#E4E2F2] dark:border-[#2A2A36] hover:border-[#A99DF5] dark:hover:border-[#4A4A5E]'
+                    ? 'bg-tint dark:bg-hover border-brand'
+                    : 'bg-surface border-line hover:border-tint-strong dark:hover:border-[#4A4A5E]'
                 }`}
               >
                 {/* Stage Header */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b-2 border-[#EDEDF8] dark:border-[#2A2A36]">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-line">
                   <div className="flex items-center gap-2.5">
                     <span className="text-2xl">{stage.badgeEmoji}</span>
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-lg bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#48436E] dark:text-[#B8B8C6] tabular-nums whitespace-nowrap">
+                        <span className="text-caption font-bold uppercase tracking-wider px-2 py-0.5 rounded-lg bg-subtle border border-line text-ink-soft tabular-nums whitespace-nowrap">
                           Tier {stage.tierNumber} of 10
                         </span>
-                        <h4 className="text-base sm:text-lg font-black text-[#191536] dark:text-[#FFFFFF] font-display">
+                        <h4 className="text-base sm:text-lg font-black text-ink font-display">
                           {stage.name} League
                         </h4>
                         {isUserCurrentStage && (
-                          <span className="px-2 py-0.5 rounded-lg bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] border border-[#4737C9] dark:border-[#99BF00] text-[10px] font-black uppercase tracking-wider whitespace-nowrap">
+                          <span className="px-2 py-0.5 rounded-lg bg-action text-white border border-action text-caption font-black uppercase tracking-wider whitespace-nowrap">
                             You Are Here
                           </span>
                         )}
                       </div>
-                      <p className="text-xs text-[#48436E] dark:text-[#B8B8C6] mt-0.5">
+                      <p className="text-xs text-ink-soft mt-0.5">
                         {stage.description}
                       </p>
                     </div>
@@ -157,7 +157,7 @@ export const StagesLadderModal: React.FC<StagesLadderModalProps> = ({
                     <span className={`px-2.5 py-1 rounded-lg font-bold border whitespace-nowrap tabular-nums ${
                       stage.promotionTopCount === 10
                         ? 'bg-[#DDF7ED] dark:bg-[#0D2E23] text-emerald-800 dark:text-emerald-300 border-[#34B88A] dark:border-[#1E6F54]'
-                        : 'bg-[#EDEDF8] dark:bg-[#22222B] text-[#4737C9] dark:text-[#CCFF00] border-[#A99DF5] dark:border-[#5547B8]'
+                        : 'bg-tint dark:bg-hover text-brand-text border-tint-strong'
                     }`}>
                       Top {stage.promotionTopCount} Promoted Weekly
                     </span>
@@ -174,20 +174,20 @@ export const StagesLadderModal: React.FC<StagesLadderModalProps> = ({
                         key={substage.id}
                         className={`p-3.5 rounded-xl border flex flex-col justify-between space-y-2.5 ${
                           isUserCurrentSubstage
-                            ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] border-[#4737C9] dark:border-[#99BF00]'
-                            : 'bg-[#F0F0F9] dark:bg-[#1B1B22] border-[#E4E2F2] dark:border-[#2A2A36] text-[#191536] dark:text-[#E2E0F0]'
+                            ? 'bg-action text-white border-action'
+                            : 'bg-subtle border-line text-ink dark:text-[#E2E0F0]'
                         }`}
                       >
                         <div className="flex items-center justify-between">
                           <span className={`text-xs font-black px-2 py-0.5 rounded-lg border whitespace-nowrap ${
                             isUserCurrentSubstage
-                              ? 'bg-[#4737C9] dark:bg-[#0B0B10] text-white dark:text-[#CCFF00] border-[#A99DF5] dark:border-[#0B0B10]'
-                              : 'bg-[#FFFFFF] dark:bg-[#141419] text-[#191536] dark:text-[#FFFFFF] border-[#E4E2F2] dark:border-[#2A2A36]'
+                              ? 'bg-[#4737C9] dark:bg-canvas text-white dark:text-brand-text border-tint-strong dark:border-[#0B0B10]'
+                              : 'bg-surface text-ink border-line'
                           }`}>
                             Division {substage.division}
                           </span>
-                          <span className={`text-[10px] font-mono tabular-nums ${
-                            isUserCurrentSubstage ? 'text-[#EDEDF8] dark:text-[#0B0B10] font-bold' : 'text-[#5F5A88] dark:text-[#9494A3]'
+                          <span className={`text-caption tabular-nums ${
+                            isUserCurrentSubstage ? 'text-[#EDEDF8] dark:text-white font-bold' : 'text-ink-muted'
                           }`}>
                             Rank {substage.levelOrder}/30
                           </span>
@@ -197,8 +197,8 @@ export const StagesLadderModal: React.FC<StagesLadderModalProps> = ({
                           <div className="text-sm font-black">
                             {substage.substageName}
                           </div>
-                          <div className={`text-[11px] font-medium tabular-nums ${
-                            isUserCurrentSubstage ? 'text-[#EDEDF8] dark:text-[#0B0B10]' : 'text-[#48436E] dark:text-[#B8B8C6]'
+                          <div className={`text-caption font-medium tabular-nums ${
+                            isUserCurrentSubstage ? 'text-[#EDEDF8] dark:text-white' : 'text-ink-soft'
                           }`}>
                             {substage.maxXp > 900000
                               ? `${substage.minXp.toLocaleString()}+ XP`
@@ -206,14 +206,14 @@ export const StagesLadderModal: React.FC<StagesLadderModalProps> = ({
                           </div>
                         </div>
 
-                        <div className={`pt-2 border-t-2 text-[10px] flex items-center justify-between tabular-nums ${
+                        <div className={`pt-2 border-t-2 text-caption flex items-center justify-between tabular-nums ${
                           isUserCurrentSubstage
-                            ? 'border-[#4737C9] dark:border-[#99BF00] text-white dark:text-[#0B0B10] font-bold'
-                            : 'border-[#E4E2F2] dark:border-[#2A2A36] text-[#5F5A88] dark:text-[#9494A3]'
+                            ? 'border-[#4737C9] dark:border-action text-white font-bold'
+                            : 'border-line text-ink-muted'
                         }`}>
                           <span>Cutoff: Top {substage.promotionCutoffRank}</span>
                           {isUserCurrentSubstage && (
-                            <span className="flex items-center gap-1 bg-[#FFFFFF] dark:bg-[#0B0B10] text-[#191536] dark:text-[#CCFF00] px-2 py-0.5 rounded-lg border border-[#4737C9] dark:border-[#99BF00] font-black text-[9px] whitespace-nowrap">
+                            <span className="flex items-center gap-1 bg-surface dark:bg-canvas text-ink dark:text-brand-text px-2 py-0.5 rounded-lg border border-[#4737C9] dark:border-action font-black text-caption whitespace-nowrap">
                               <CheckCircle2 className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
                               Active
                             </span>
@@ -229,8 +229,8 @@ export const StagesLadderModal: React.FC<StagesLadderModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="p-4 bg-[#F0F0F9] dark:bg-[#1B1B22] border-t-2 border-[#E4E2F2] dark:border-[#2A2A36] flex flex-col sm:flex-row items-center justify-between gap-3">
-          <span className="text-xs text-[#48436E] dark:text-[#B8B8C6]">
+        <div className="p-4 bg-subtle border-t border-line flex flex-col sm:flex-row items-center justify-between gap-3">
+          <span className="text-xs text-ink-soft">
             Promotion cutoffs shown here are illustrative; automatic promotions and division updates are not currently implemented.
           </span>
           <Button variant="primary" onClick={onClose} size="sm">

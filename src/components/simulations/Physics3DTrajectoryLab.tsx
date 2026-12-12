@@ -280,27 +280,27 @@ export const Physics3DTrajectoryLab: React.FC<Physics3DTrajectoryLabProps> = ({ 
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b-2 border-[#EDEDF8] dark:border-[#2A2A36]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-line">
         <div>
-          <span className="text-[10px] font-black uppercase tracking-wider text-sky-700 dark:text-[#CCFF00]">
+          <span className="text-caption font-black uppercase tracking-wider text-sky-700 dark:text-brand-text">
             Interactive 3D Physics Suite
           </span>
-          <h2 className="text-lg sm:text-xl font-black text-[#191536] dark:text-[#FFFFFF]">
+          <h2 className="text-lg sm:text-xl font-black text-ink">
             3D Trajectory Calibration Sandbox &amp; 3D Vector Explorer
           </h2>
-          <p className="text-xs text-[#48436E] dark:text-[#B8B8C6] mt-1">
+          <p className="text-xs text-ink-soft mt-1">
             Launch 3D projectiles toward the 24m target pad with gravity &amp; air drag or inspect 3D Dot &amp; Cross Products (A × B).
           </p>
         </div>
 
-        <div className="flex items-center gap-1.5 p-1 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36]">
+        <div className="flex items-center gap-1.5 p-1 rounded-xl bg-subtle border border-line">
           <button
             type="button"
             onClick={() => setMode('trajectory')}
             className={`min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer transition-colors ${
               mode === 'trajectory'
-                ? 'bg-[#6C5CE7] text-white dark:bg-[#CCFF00] dark:text-[#0B0B10]'
-                : 'text-[#48436E] dark:text-[#B8B8C6]'
+                ? 'bg-action text-white dark:text-white'
+                : 'text-ink-soft'
             }`}
           >
             3D Trajectory
@@ -313,8 +313,8 @@ export const Physics3DTrajectoryLab: React.FC<Physics3DTrajectoryLabProps> = ({ 
             }}
             className={`min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer transition-colors ${
               mode === 'vectors'
-                ? 'bg-[#6C5CE7] text-white dark:bg-[#CCFF00] dark:text-[#0B0B10]'
-                : 'text-[#48436E] dark:text-[#B8B8C6]'
+                ? 'bg-action text-white dark:text-white'
+                : 'text-ink-soft'
             }`}
           >
             3D Vectors (A×B)
@@ -325,18 +325,18 @@ export const Physics3DTrajectoryLab: React.FC<Physics3DTrajectoryLabProps> = ({ 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div className="lg:col-span-4 space-y-4">
           {mode === 'trajectory' ? (
-            <div className="p-4 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-3.5">
+            <div className="p-4 rounded-xl bg-subtle border border-line space-y-3.5">
               <div>
                 <div className="flex justify-between text-xs font-bold mb-1">
-                  <span className="text-[#191536] dark:text-[#FFFFFF]">Launch Velocity (v₀)</span>
-                  <span className="font-mono text-[#6C5CE7] dark:text-[#CCFF00] tabular-nums">{speed} m/s</span>
+                  <span className="text-ink">Launch Velocity (v₀)</span>
+                  <span className="font-mono text-brand-text tabular-nums">{speed} m/s</span>
                 </div>
-                <input type="range" min={8} max={35} step={1} value={speed} onChange={(e) => setSpeed(Number(e.target.value))} className="w-full accent-[#6C5CE7]" />
+                <input type="range" min={8} max={35} step={1} value={speed} onChange={(e) => setSpeed(Number(e.target.value))} className="w-full accent-brand" />
               </div>
 
               <div>
                 <div className="flex justify-between text-xs font-bold mb-1">
-                  <span className="text-[#191536] dark:text-[#FFFFFF]">Elevation Angle (θ)</span>
+                  <span className="text-ink">Elevation Angle (θ)</span>
                   <span className="font-mono text-sky-700 dark:text-sky-400 tabular-nums">{angleDeg}°</span>
                 </div>
                 <input type="range" min={15} max={80} step={1} value={angleDeg} onChange={(e) => setAngleDeg(Number(e.target.value))} className="w-full accent-sky-600" />
@@ -344,7 +344,7 @@ export const Physics3DTrajectoryLab: React.FC<Physics3DTrajectoryLabProps> = ({ 
 
               <div>
                 <div className="flex justify-between text-xs font-bold mb-1">
-                  <span className="text-[#191536] dark:text-[#FFFFFF]">Gravity (g)</span>
+                  <span className="text-ink">Gravity (g)</span>
                   <span className="font-mono text-amber-700 dark:text-amber-400 tabular-nums">{gravity.toFixed(2)} m/s²</span>
                 </div>
                 <input type="range" min={1.6} max={20} step={0.2} value={gravity} onChange={(e) => setGravity(Number(e.target.value))} className="w-full accent-amber-600" />
@@ -352,10 +352,10 @@ export const Physics3DTrajectoryLab: React.FC<Physics3DTrajectoryLabProps> = ({ 
 
               <div>
                 <div className="flex justify-between text-xs font-bold mb-1">
-                  <span className="text-[#191536] dark:text-[#FFFFFF]">Air Drag Coeff (k)</span>
-                  <span className="font-mono text-[#191536] dark:text-[#FFFFFF] tabular-nums">{airDrag.toFixed(2)}</span>
+                  <span className="text-ink">Air Drag Coeff (k)</span>
+                  <span className="font-mono text-ink tabular-nums">{airDrag.toFixed(2)}</span>
                 </div>
-                <input type="range" min={0} max={0.18} step={0.01} value={airDrag} onChange={(e) => setAirDrag(Number(e.target.value))} className="w-full accent-[#6C5CE7]" />
+                <input type="range" min={0} max={0.18} step={0.01} value={airDrag} onChange={(e) => setAirDrag(Number(e.target.value))} className="w-full accent-brand" />
               </div>
 
               <button
@@ -364,40 +364,40 @@ export const Physics3DTrajectoryLab: React.FC<Physics3DTrajectoryLabProps> = ({ 
                   setLaunchCount((c) => c + 1);
                   onExperimentRun?.();
                 }}
-                className="w-full min-h-[44px] px-4 py-2 rounded-xl bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] border border-[#4737C9] dark:border-[#99BF00] text-xs font-black cursor-pointer flex items-center justify-center gap-1.5"
+                className="w-full min-h-[44px] px-4 py-2 rounded-xl bg-action text-white border border-action text-xs font-black cursor-pointer flex items-center justify-center gap-1.5"
               >
                 <Play className="w-4 h-4" />
                 Fire Calibration Shot
               </button>
 
-              <div className="p-3 rounded-lg bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] font-mono text-xs space-y-1.5 tabular-nums">
+              <div className="p-3 rounded-lg bg-surface border border-line font-mono text-xs space-y-1.5 tabular-nums">
                 <div className="flex justify-between">
-                  <span className="text-[#48436E] dark:text-[#9494A3]">Range (w/ Drag):</span>
-                  <span className="font-black text-[#191536] dark:text-[#FFFFFF]">{trajectorySummary.rangeDrag.toFixed(1)} m</span>
+                  <span className="text-ink-soft dark:text-ink-muted">Range (w/ Drag):</span>
+                  <span className="font-black text-ink">{trajectorySummary.rangeDrag.toFixed(1)} m</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#48436E] dark:text-[#9494A3]">Peak Altitude:</span>
+                  <span className="text-ink-soft dark:text-ink-muted">Peak Altitude:</span>
                   <span className="font-bold text-sky-700 dark:text-sky-400">{trajectorySummary.maxH.toFixed(1)} m</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#48436E] dark:text-[#9494A3]">24m Target Status:</span>
-                  <span className={`font-black ${trajectorySummary.hitTarget ? 'text-emerald-600 dark:text-[#CCFF00]' : 'text-amber-600 dark:text-amber-400'}`}>
+                  <span className="text-ink-soft dark:text-ink-muted">24m Target Status:</span>
+                  <span className={`font-black ${trajectorySummary.hitTarget ? 'text-emerald-600 dark:text-brand-text' : 'text-amber-600 dark:text-amber-400'}`}>
                     {trajectorySummary.hitTarget ? 'DIRECT HIT!' : 'Adjust θ / v₀'}
                   </span>
                 </div>
               </div>
             </div>
           ) : (
-            <div className="p-4 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-3">
-              <div className="text-xs font-black text-[#6C5CE7] dark:text-[#CCFF00]">Vector A (Purple Arrow)</div>
+            <div className="p-4 rounded-xl bg-subtle border border-line space-y-3">
+              <div className="text-xs font-black text-brand-text">Vector A (Purple Arrow)</div>
               <div className="grid grid-cols-3 gap-2">
                 {(['X', 'Y', 'Z'] as const).map((axis, i) => {
                   const val = i === 0 ? vecAx : i === 1 ? vecAy : vecAz;
                   const setter = i === 0 ? setVecAx : i === 1 ? setVecAy : setVecAz;
                   return (
-                    <label key={`A-${axis}`} className="text-[11px] font-bold text-[#191536] dark:text-[#FFFFFF]">
+                    <label key={`A-${axis}`} className="text-caption font-bold text-ink">
                       A{axis}: {val.toFixed(1)}
-                      <input type="range" min={-3} max={3} step={0.2} value={val} onChange={(e) => setter(Number(e.target.value))} className="w-full accent-[#6C5CE7]" />
+                      <input type="range" min={-3} max={3} step={0.2} value={val} onChange={(e) => setter(Number(e.target.value))} className="w-full accent-brand" />
                     </label>
                   );
                 })}
@@ -409,7 +409,7 @@ export const Physics3DTrajectoryLab: React.FC<Physics3DTrajectoryLabProps> = ({ 
                   const val = i === 0 ? vecBx : i === 1 ? vecBy : vecBz;
                   const setter = i === 0 ? setVecBx : i === 1 ? setVecBy : setVecBz;
                   return (
-                    <label key={`B-${axis}`} className="text-[11px] font-bold text-[#191536] dark:text-[#FFFFFF]">
+                    <label key={`B-${axis}`} className="text-caption font-bold text-ink">
                       B{axis}: {val.toFixed(1)}
                       <input type="range" min={-3} max={3} step={0.2} value={val} onChange={(e) => setter(Number(e.target.value))} className="w-full accent-emerald-600" />
                     </label>
@@ -417,20 +417,20 @@ export const Physics3DTrajectoryLab: React.FC<Physics3DTrajectoryLabProps> = ({ 
                 })}
               </div>
 
-              <div className="p-3 rounded-lg bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] font-mono text-xs space-y-1.5 tabular-nums">
+              <div className="p-3 rounded-lg bg-surface border border-line font-mono text-xs space-y-1.5 tabular-nums">
                 <div className="flex justify-between">
-                  <span className="text-[#48436E] dark:text-[#9494A3]">Dot Product A·B:</span>
-                  <span className="font-black text-[#191536] dark:text-[#FFFFFF]">{vectorSummary.dot.toFixed(2)}</span>
+                  <span className="text-ink-soft dark:text-ink-muted">Dot Product A·B:</span>
+                  <span className="font-black text-ink">{vectorSummary.dot.toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#48436E] dark:text-[#9494A3]">Cross A × B (Gold):</span>
+                  <span className="text-ink-soft dark:text-ink-muted">Cross A × B (Gold):</span>
                   <span className="font-black text-amber-600 dark:text-amber-400">
                     ({vectorSummary.cross.x.toFixed(1)}, {vectorSummary.cross.y.toFixed(1)}, {vectorSummary.cross.z.toFixed(1)})
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#48436E] dark:text-[#9494A3]">Parallelogram Area:</span>
-                  <span className="font-bold text-[#6C5CE7] dark:text-[#CCFF00]">{vectorSummary.magCross.toFixed(2)} u²</span>
+                  <span className="text-ink-soft dark:text-ink-muted">Parallelogram Area:</span>
+                  <span className="font-bold text-brand-text">{vectorSummary.magCross.toFixed(2)} u²</span>
                 </div>
               </div>
             </div>
@@ -438,10 +438,10 @@ export const Physics3DTrajectoryLab: React.FC<Physics3DTrajectoryLabProps> = ({ 
         </div>
 
         <div className="lg:col-span-8">
-          <div className="rounded-xl bg-[#0B0B10] border border-[#2A2A36] overflow-hidden elev-1">
-            <div className="px-4 py-2.5 bg-[#141419] border-b-2 border-[#23232D] flex items-center justify-between text-xs font-mono text-[#D4D4D8]">
+          <div className="rounded-xl bg-canvas border border-line overflow-hidden elev-1">
+            <div className="px-4 py-2.5 bg-surface border-b border-line flex items-center justify-between text-xs font-mono text-[#D4D4D8]">
               <span className="flex items-center gap-2 font-bold">
-                {mode === 'trajectory' ? <Target className="w-4 h-4 text-[#CCFF00]" /> : <Compass className="w-4 h-4 text-sky-400" />}
+                {mode === 'trajectory' ? <Target className="w-4 h-4 text-brand-text" /> : <Compass className="w-4 h-4 text-sky-400" />}
                 {mode === 'trajectory' ? '3D Ballistic Arena (Target Ring = 24m)' : '3D Euclidean Vector Basis'}
               </span>
               <span className="text-sky-400 font-bold">Drag to Orbit · Scroll to Zoom</span>

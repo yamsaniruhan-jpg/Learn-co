@@ -470,10 +470,10 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                   <span>Non-repeating calibrated sets</span>
                 </span>
               </div>
-              <h1 className="text-2xl sm:text-3xl font-black text-[#191536] dark:text-[#FFFFFF] font-display tracking-tight">
+              <h1 className="text-2xl sm:text-3xl font-black text-ink font-display tracking-tight">
                 Practice
               </h1>
-              <p className="text-xs sm:text-sm text-[#48436E] dark:text-[#B8B8C6] max-w-2xl leading-relaxed">
+              <p className="text-xs sm:text-sm text-ink-soft max-w-2xl leading-relaxed">
                 Pick a subject, topic, and subtopic for adaptive drills, timed Olympiad contests, or coding labs.
               </p>
 
@@ -500,17 +500,17 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
             </div>
 
             {/* Daily Practice Limit Live Quota */}
-            <div className="p-4 rounded-2xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] shrink-0 text-center min-w-[176px]">
-              <div className="text-[11px] uppercase tracking-wider text-[#48436E] dark:text-[#9494A3] font-bold mb-1">
+            <div className="p-4 rounded-2xl bg-subtle border border-line shrink-0 text-center min-w-[176px]">
+              <div className="text-caption uppercase tracking-wider text-ink-soft dark:text-ink-muted font-bold mb-1">
                 {isAuthenticated && user ? 'Daily Quota' : 'Guest Practice Limit'}
               </div>
-              <div className="text-2xl font-black text-[#191536] dark:text-white tabular-nums">
-                <span className="text-[#6C5CE7] dark:text-[#CCFF00]">
+              <div className="text-2xl font-black text-ink dark:text-white tabular-nums">
+                <span className="text-brand-text">
                   {isAuthenticated && user ? dailyQuotaRemaining : guestPracticeRemaining}
                 </span>{' '}
                 / {isAuthenticated && user ? 25 : GUEST_LIMITS.practiceQuestions}
               </div>
-              <div className="text-[11px] text-[#48436E] dark:text-[#9494A3] mt-0.5">
+              <div className="text-caption text-ink-soft dark:text-ink-muted mt-0.5">
                 {isAuthenticated && user ? 'Questions left today' : 'Guest questions left (not saved)'}
               </div>
             </div>
@@ -518,21 +518,21 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
 
           {/* Creator Studio Imported Resource Banner */}
           {creatorImportSession && creatorImportSession.accountId === (user?.id || 'guest') && (
-            <div className="p-5 rounded-2xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#6C5CE7] dark:border-[#CCFF00] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 elev-1 animate-in fade-in slide-in-from-top-2">
+            <div className="p-5 rounded-2xl bg-subtle border border-brand flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 elev-1 animate-in fade-in slide-in-from-top-2">
               <div className="flex items-center gap-3">
-                <div className="p-2.5 rounded-xl bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] shrink-0">
+                <div className="p-2.5 rounded-xl bg-action text-white shrink-0">
                   <Sparkles className="w-5 h-5" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-[#EDEDF8] dark:bg-[#22222B] text-[#6C5CE7] dark:text-[#CCFF00]">
+                    <span className="px-2 py-0.5 rounded text-caption font-bold uppercase bg-tint dark:bg-hover text-brand-text">
                       {user?.id ? 'Creator Studio Import' : 'Creator Guest Preview'}
                     </span>
-                    <h3 className="text-sm font-bold text-[#191536] dark:text-white">
+                    <h3 className="text-sm font-bold text-ink dark:text-white">
                       {creatorImportSession.resourceTitle}
                     </h3>
                   </div>
-                  <p className="text-xs text-[#48436E] dark:text-[#B8B8C6] mt-0.5 tabular-nums">
+                  <p className="text-xs text-ink-soft mt-0.5 tabular-nums">
                     {creatorImportSession.questions.length} problems transferred and ready to solve in Practice Arena.
                   </p>
                 </div>
@@ -548,7 +548,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                     }
                     setCreatorImportSession(null);
                   }}
-                  className="flex-1 sm:flex-none px-3.5 py-2 text-xs font-bold rounded-xl text-[#48436E] dark:text-[#B8B8C6] hover:bg-[#EDEDF8] dark:hover:bg-[#23232D] transition-colors cursor-pointer"
+                  className="flex-1 sm:flex-none px-3.5 py-2 text-xs font-bold rounded-xl text-ink-soft hover:bg-tint dark:hover:bg-hover transition-colors cursor-pointer"
                 >
                   Dismiss
                 </button>
@@ -572,7 +572,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                     }
                     setCreatorImportSession(null);
                   }}
-                  className="flex-1 sm:flex-none px-5 py-2 text-xs font-bold rounded-xl bg-[#6C5CE7] hover:bg-[#5B4BC4] dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] text-white dark:text-[#0B0B10] border border-[#4737C9] dark:border-[#99BF00] transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="flex-1 sm:flex-none px-5 py-2 text-xs font-bold rounded-xl bg-action hover:bg-action-hover dark:hover:bg-action-hover text-white border border-action transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <Zap className="w-3.5 h-3.5" />
                   <span>Start Practice Now</span>
@@ -582,7 +582,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
           )}
 
           {/* Sub Navigation Bar */}
-          <div className="flex border-b-2 border-[#E4E2F2] dark:border-[#2A2A36] gap-1 overflow-x-auto pb-1">
+          <div className="flex border-b border-line gap-1 overflow-x-auto pb-1">
             {[
               { id: 'hub', label: 'Practice Hub & Ladders', icon: Target },
               { id: 'contest', label: 'Olympiad Mock Contest', icon: Trophy },
@@ -601,8 +601,8 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                   onClick={() => setActiveTab(tab.id as any)}
                   className={`min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap tabular-nums ${
                     isActive
-                      ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10]'
-                      : 'text-[#48436E] dark:text-[#9494A3] hover:bg-[#F0F0F9] dark:hover:bg-[#1B1B22]'
+                      ? 'bg-action text-white'
+                      : 'text-ink-soft dark:text-ink-muted hover:bg-subtle'
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5" />
@@ -635,22 +635,28 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
 
               {/* Guided 4-Step Subtopic Drill Workflow: Subject -> Topic -> Subtopic -> Create Sub-Questions */}
               {curriculumSubjects.length > 0 && (
-                <div className="rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] p-5 sm:p-6 elev-1 space-y-4">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b-2 border-[#EDEDF8] dark:border-[#2A2A36] pb-3">
+                <div className="rounded-2xl bg-surface border border-line p-5 sm:p-6 elev-1 space-y-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-line pb-3">
                     <div>
-                      <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#6C5CE7] dark:text-[#CCFF00]">
+                      <div className="inline-flex items-center gap-1.5 text-caption font-bold uppercase tracking-wider text-brand-text">
                         <Sparkles className="w-3.5 h-3.5" />
                         <span>Guided Subtopic Generator · 100+ Multi-Model Problems per Topic</span>
                       </div>
-                      <h2 className="text-base sm:text-lg font-black text-[#191536] dark:text-white mt-0.5 font-display">
-                        Select Subject → Topic → Subtopic → Create Sub-Questions
+                      <h2 className="text-base sm:text-lg font-black text-ink dark:text-white mt-0.5 font-display inline-flex flex-wrap items-center gap-1.5">
+                        <span>Select subject</span>
+                        <ChevronRight className="w-4 h-4 text-ink-muted" aria-hidden="true" />
+                        <span>Topic</span>
+                        <ChevronRight className="w-4 h-4 text-ink-muted" aria-hidden="true" />
+                        <span>Subtopic</span>
+                        <ChevronRight className="w-4 h-4 text-ink-muted" aria-hidden="true" />
+                        <span>Generate questions</span>
                       </h2>
                     </div>
                     <select
                       aria-label="Exam track filter"
                       value={drillExamTrack}
                       onChange={(e) => setDrillExamTrack(e.target.value as ExamTrackId)}
-                      className="min-h-[40px] px-3 py-1.5 rounded-xl border border-[#E4E2F2] dark:border-[#23232D] bg-[#F5F5FB] dark:bg-[#16161C] text-xs font-semibold text-[#191536] dark:text-[#E2E0F0] cursor-pointer"
+                      className="min-h-[40px] px-3 py-1.5 rounded-xl border border-line bg-canvas dark:bg-subtle text-xs font-semibold text-ink dark:text-[#E2E0F0] cursor-pointer"
                     >
                       <option value="all">All Exams (Universal)</option>
                       <option value="jee_advanced">JEE Advanced</option>
@@ -672,7 +678,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                         <button
                           type="button"
                           onClick={() => handleLaunchSession(lastFailedConfig, drillNeedsGuestRetry)}
-                          className="min-h-[36px] px-3.5 py-1.5 rounded-xl bg-[#CCFF00] hover:bg-[#B8E600] text-[#0B0B10] font-extrabold text-xs inline-flex items-center gap-1.5 shadow-sm cursor-pointer shrink-0"
+                          className="min-h-[36px] px-3.5 py-1.5 rounded-xl bg-action hover:bg-action-hover text-white font-extrabold text-xs inline-flex items-center gap-1.5 shadow-sm cursor-pointer shrink-0"
                         >
                           <RefreshCw className="w-3.5 h-3.5" />
                           <span>
@@ -688,14 +694,14 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                     {/* Step 1: Subject */}
                     <div className="space-y-1.5">
-                      <label className="text-[11px] font-bold uppercase tracking-wider text-[#48436E] dark:text-[#9D9BB8]">
+                      <label className="text-caption font-bold uppercase tracking-wider text-ink-soft dark:text-ink-muted">
                         1. Subject
                       </label>
                       <select
                         aria-label="Select Subject"
                         value={activeDrillSubject?.id || drillSubjectId}
                         onChange={(e) => setDrillSubjectId(e.target.value as SubjectId)}
-                        className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#E4E2F2] dark:border-[#23232D] bg-[#F5F5FB] dark:bg-[#16161C] text-xs font-bold text-[#191536] dark:text-white cursor-pointer"
+                        className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-line bg-canvas dark:bg-subtle text-xs font-bold text-ink dark:text-white cursor-pointer"
                       >
                         {curriculumSubjects.map((s) => (
                           <option key={s.id} value={s.id}>
@@ -707,14 +713,14 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
 
                     {/* Step 2: Topic */}
                     <div className="space-y-1.5">
-                      <label className="text-[11px] font-bold uppercase tracking-wider text-[#48436E] dark:text-[#9D9BB8]">
+                      <label className="text-caption font-bold uppercase tracking-wider text-ink-soft dark:text-ink-muted">
                         2. Topic
                       </label>
                       <select
                         aria-label="Select Topic"
                         value={activeDrillTopic?.id || ''}
                         onChange={(e) => setDrillTopicId(e.target.value)}
-                        className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#E4E2F2] dark:border-[#23232D] bg-[#F5F5FB] dark:bg-[#16161C] text-xs font-bold text-[#191536] dark:text-white cursor-pointer"
+                        className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-line bg-canvas dark:bg-subtle text-xs font-bold text-ink dark:text-white cursor-pointer"
                       >
                         {availableDrillTopics.map((t) => (
                           <option key={t.id} value={t.id}>
@@ -726,14 +732,14 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
 
                     {/* Step 3: Subtopic */}
                     <div className="space-y-1.5">
-                      <label className="text-[11px] font-bold uppercase tracking-wider text-[#48436E] dark:text-[#9D9BB8]">
+                      <label className="text-caption font-bold uppercase tracking-wider text-ink-soft dark:text-ink-muted">
                         3. Subtopic
                       </label>
                       <select
                         aria-label="Select Subtopic"
                         value={activeDrillSubtopic?.id || ''}
                         onChange={(e) => setDrillSubtopicId(e.target.value)}
-                        className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#E4E2F2] dark:border-[#23232D] bg-[#F5F5FB] dark:bg-[#16161C] text-xs font-bold text-[#191536] dark:text-white cursor-pointer"
+                        className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-line bg-canvas dark:bg-subtle text-xs font-bold text-ink dark:text-white cursor-pointer"
                       >
                         {availableDrillSubtopics.map((st) => (
                           <option key={st.id} value={st.id}>
@@ -749,13 +755,13 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                     <div className="space-y-1.5 min-w-0">
                       {activeDrillSubtopic && activeDrillSubtopic.concepts.length > 0 && (
                         <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="text-[11px] font-semibold text-[#48436E] dark:text-[#9D9BB8]">
+                          <span className="text-caption font-semibold text-ink-soft dark:text-ink-muted">
                             Concepts covered:
                           </span>
                           {activeDrillSubtopic.concepts.map((c) => (
                             <span
                               key={c.id}
-                              className="px-2 py-0.5 rounded-lg bg-[#F5F5FB] dark:bg-[#1C1A2E] text-[#6C5CE7] dark:text-[#C5BAFF] text-[11px] font-semibold border border-[#A99DF5]"
+                              className="px-2 py-0.5 rounded-lg bg-canvas dark:bg-[#1C1A2E] text-brand-text dark:text-[#C5BAFF] text-caption font-semibold border border-tint-strong"
                             >
                               {c.title}
                             </span>
@@ -769,7 +775,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                         aria-label="Question count"
                         value={drillCount}
                         onChange={(e) => setDrillCount(Number(e.target.value))}
-                        className="min-h-[44px] px-3 py-2 rounded-xl border border-[#E4E2F2] dark:border-[#23232D] bg-[#F5F5FB] dark:bg-[#16161C] text-xs font-bold text-[#191536] dark:text-[#E2E0F0] cursor-pointer"
+                        className="min-h-[44px] px-3 py-2 rounded-xl border border-line bg-canvas dark:bg-subtle text-xs font-bold text-ink dark:text-[#E2E0F0] cursor-pointer"
                       >
                         {[5, 10, 15, 20].map((cnt) => (
                           <option key={cnt} value={cnt}>
@@ -782,7 +788,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                         aria-label="Difficulty mode"
                         value={drillDifficulty}
                         onChange={(e) => setDrillDifficulty(e.target.value as any)}
-                        className="min-h-[44px] px-3 py-2 rounded-xl border border-[#E4E2F2] dark:border-[#23232D] bg-[#F5F5FB] dark:bg-[#16161C] text-xs font-bold text-[#191536] dark:text-[#E2E0F0] cursor-pointer"
+                        className="min-h-[44px] px-3 py-2 rounded-xl border border-line bg-canvas dark:bg-subtle text-xs font-bold text-ink dark:text-[#E2E0F0] cursor-pointer"
                       >
                         <option value="calibrated_ladder">Multi-Model Ladder</option>
                         <option value="easy">Easy Foundation</option>
@@ -810,9 +816,9 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                             mode: 'standard',
                           });
                         }}
-                        className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#6C5CE7] hover:bg-[#5B4BC4] dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] border border-[#4737C9] dark:border-[#99BF00] disabled:bg-[#9494A3] text-white dark:text-[#0B0B10] text-xs font-extrabold flex items-center gap-2 transition cursor-pointer"
+                        className="min-h-[44px] px-5 py-2.5 rounded-xl bg-action hover:bg-action-hover dark:hover:bg-action-hover border border-action disabled:bg-[#9494A3] text-white text-xs font-extrabold flex items-center gap-2 transition cursor-pointer"
                       >
-                        <Zap className="w-4 h-4 fill-current text-[#CCFF00] dark:text-[#0B0B10]" />
+                        <Zap className="w-4 h-4 fill-current text-brand-text dark:text-white" />
                         <span>{launchingDrill ? 'Creating...' : '4. Create Sub-Questions'}</span>
                       </button>
                     </div>
@@ -825,37 +831,37 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setActiveTab('contest')}
-                  className="min-h-[44px] p-5 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] text-left elev-1 flex items-center justify-between gap-4 transition-all cursor-pointer"
+                  className="min-h-[44px] p-5 rounded-2xl bg-surface border border-line hover:border-brand text-left elev-1 flex items-center justify-between gap-4 transition-all cursor-pointer"
                 >
                   <div className="space-y-1">
-                    <div className="text-[11px] font-bold uppercase tracking-wider text-[#6C5CE7] dark:text-[#CCFF00]">
+                    <div className="text-caption font-bold uppercase tracking-wider text-brand-text">
                       Exam Simulator &middot; Sealed Keys
                     </div>
-                    <div className="text-base font-black text-[#191536] dark:text-white font-display">
+                    <div className="text-base font-black text-ink dark:text-white font-display">
                       Launch Olympiad Mock Contest
                     </div>
-                    <p className="text-xs text-[#48436E] dark:text-[#B8B8C6]">
+                    <p className="text-xs text-ink-soft">
                       30 / 60 / 120 min timed papers with question palette, mark-for-review, and medal standing.
                     </p>
                   </div>
-                  <div className="w-11 h-11 rounded-xl bg-[#EDEDF8] dark:bg-[#22222B] border border-[#E4E2F2] dark:border-[#2A2A36] flex items-center justify-center shrink-0">
-                    <Trophy className="w-5 h-5 text-[#6C5CE7] dark:text-[#CCFF00]" />
+                  <div className="w-11 h-11 rounded-xl bg-tint dark:bg-hover border border-line flex items-center justify-center shrink-0">
+                    <Trophy className="w-5 h-5 text-brand-text" />
                   </div>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setActiveTab('survival')}
-                  className="min-h-[44px] p-5 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] hover:border-rose-500 text-left elev-1 flex items-center justify-between gap-4 transition-all cursor-pointer"
+                  className="min-h-[44px] p-5 rounded-2xl bg-surface border border-line hover:border-rose-500 text-left elev-1 flex items-center justify-between gap-4 transition-all cursor-pointer"
                 >
                   <div className="space-y-1">
-                    <div className="text-[11px] font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">
+                    <div className="text-caption font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">
                       Sudden Death &middot; Escalating Tier
                     </div>
-                    <div className="text-base font-black text-[#191536] dark:text-white font-display">
+                    <div className="text-base font-black text-ink dark:text-white font-display">
                       Enter Survival Mode
                     </div>
-                    <p className="text-xs text-[#48436E] dark:text-[#B8B8C6]">
+                    <p className="text-xs text-ink-soft">
                       Consecutive escalating questions with 1 life. Streak ends on first mistake and awards bonus XP.
                     </p>
                   </div>
@@ -867,16 +873,16 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setActiveTab('ict_runner')}
-                  className="min-h-[44px] p-5 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] hover:border-[#34B88A] dark:hover:border-[#1E6F54] text-left elev-1 flex items-center justify-between gap-4 transition-all cursor-pointer"
+                  className="min-h-[44px] p-5 rounded-2xl bg-surface border border-line hover:border-[#34B88A] dark:hover:border-[#1E6F54] text-left elev-1 flex items-center justify-between gap-4 transition-all cursor-pointer"
                 >
                   <div className="space-y-1">
-                    <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+                    <div className="text-caption font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
                       ICT Coding Lab &middot; Isolated Sandbox
                     </div>
-                    <div className="text-base font-black text-[#191536] dark:text-white font-display">
+                    <div className="text-base font-black text-ink dark:text-white font-display">
                       Open ICT Code Runner
                     </div>
-                    <p className="text-xs text-[#48436E] dark:text-[#B8B8C6]">
+                    <p className="text-xs text-ink-soft">
                       Write JavaScript solutions for Kadane DP, Binary Search, Knapsack &amp; Dijkstra offline.
                     </p>
                   </div>
@@ -889,10 +895,10 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
               {/* Subject 5-Question Ladder Starters */}
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-bold text-[#191536] dark:text-white uppercase tracking-wider">
+                  <h3 className="text-sm font-bold text-ink dark:text-white uppercase tracking-wider">
                     Launch Calibrated 5-Question Ladders by Subject
                   </h3>
-                  <span className="text-xs text-[#5F5A88] dark:text-[#9494A3]">Easy &rarr; Medium &rarr; Hard progression</span>
+                  <span className="text-xs text-ink-muted">Easy &rarr; Medium &rarr; Hard progression</span>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7 gap-3">
@@ -908,18 +914,18 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                     <button
                       key={subj.id}
                       onClick={() => handleStartQuickSubject(subj.id as SubjectId)}
-                      className="p-4 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] text-left hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] elev-1 flex flex-col justify-between space-y-3 transition-colors cursor-pointer"
+                      className="p-4 rounded-2xl bg-surface border border-line text-left hover:border-brand elev-1 flex flex-col justify-between space-y-3 transition-colors cursor-pointer"
                     >
                       <div>
-                        <div className="text-xs font-bold text-[#191536] dark:text-white mb-1">
+                        <div className="text-xs font-bold text-ink dark:text-white mb-1">
                           {subj.name}
                         </div>
-                        <div className="text-[11px] text-[#48436E] dark:text-[#B8B8C6] line-clamp-2">
+                        <div className="text-caption text-ink-soft line-clamp-2">
                           {subj.desc}
                         </div>
                       </div>
 
-                      <div className="flex items-center justify-between pt-2 border-t border-[#EDEDF8] dark:border-[#2A2A36] text-[11px] text-[#6C5CE7] dark:text-[#CCFF00] font-bold">
+                      <div className="flex items-center justify-between pt-2 border-t border-line text-caption text-brand-text font-bold">
                         <span>Start 5-Q Ladder</span>
                         <Zap className="w-3.5 h-3.5 fill-current text-amber-500" />
                       </div>
@@ -955,11 +961,11 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                     {weakTopics.slice(0, 2).map((w) => (
                       <div
                         key={w.topicId}
-                        className="p-3 rounded-xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E86D72] dark:border-[#8F2833] flex items-center justify-between text-xs"
+                        className="p-3 rounded-xl bg-surface border border-[#E86D72] dark:border-[#8F2833] flex items-center justify-between text-xs"
                       >
                         <div>
-                          <div className="font-bold text-[#191536] dark:text-white">{w.topicTitle}</div>
-                          <div className="text-[11px] text-rose-600 dark:text-rose-400 font-bold tabular-nums">Accuracy: {w.accuracyRate}%</div>
+                          <div className="font-bold text-ink dark:text-white">{w.topicTitle}</div>
+                          <div className="text-caption text-rose-600 dark:text-rose-400 font-bold tabular-nums">Accuracy: {w.accuracyRate}%</div>
                         </div>
                         <button
                           onClick={() => handleStartWeakTopicDrill(w.topicId, w.subjectId, w.topicTitle)}
@@ -1008,13 +1014,13 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
           {/* TAB 5: QUESTION BANK EXPLORER */}
           {activeTab === 'bank' && (
             <div className="space-y-4">
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-[#FFFFFF] dark:bg-[#141419] p-4 rounded-2xl border border-[#E4E2F2] dark:border-[#2A2A36]">
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-surface p-4 rounded-2xl border border-line">
                 <div className="flex items-center gap-2">
-                  <Filter className="w-4 h-4 text-[#48436E] dark:text-[#9494A3]" />
+                  <Filter className="w-4 h-4 text-ink-soft dark:text-ink-muted" />
                   <select
                     value={bankSubjectFilter}
                     onChange={(e) => setBankSubjectFilter(e.target.value)}
-                    className="text-xs font-bold bg-[#F0F0F9] dark:bg-[#0B0B10] border border-[#E4E2F2] dark:border-[#2A2A36] rounded-xl px-2.5 py-1.5 text-[#191536] dark:text-white cursor-pointer"
+                    className="text-xs font-bold bg-subtle dark:bg-canvas border border-line rounded-xl px-2.5 py-1.5 text-ink dark:text-white cursor-pointer"
                   >
                     <option value="all">All Subjects</option>
                     <option value="math">Mathematics</option>
@@ -1028,13 +1034,13 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                 </div>
 
                 <div className="relative flex-1 max-w-sm sm:ml-auto">
-                  <Search className="w-4 h-4 text-[#48436E] dark:text-[#9494A3] absolute left-3 top-1/2 transform -translate-y-1/2" />
+                  <Search className="w-4 h-4 text-ink-soft dark:text-ink-muted absolute left-3 top-1/2 transform -translate-y-1/2" />
                   <input
                     type="text"
                     placeholder="Search question bank..."
                     value={bankSearchQuery}
                     onChange={(e) => setBankSearchQuery(e.target.value)}
-                    className="w-full text-xs pl-9 pr-3 py-1.5 bg-[#F0F0F9] dark:bg-[#0B0B10] border border-[#E4E2F2] dark:border-[#2A2A36] rounded-xl text-[#191536] dark:text-white placeholder-[#5F5A88] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
+                    className="w-full text-xs pl-9 pr-3 py-1.5 bg-subtle dark:bg-canvas border border-line rounded-xl text-ink dark:text-white placeholder-[#5F5A88] focus:outline-none focus:border-brand"
                   />
                 </div>
               </div>
@@ -1058,14 +1064,14 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                   bankQuestions.map((q) => (
                     <div
                       key={q.id}
-                      className="bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] rounded-2xl p-5 space-y-3"
+                      className="bg-surface border border-line rounded-2xl p-5 space-y-3"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
                           <Badge variant="primary" size="sm">
                             {q.subjectId.toUpperCase()}
                           </Badge>
-                          <span className="text-xs font-semibold text-[#191536] dark:text-white">
+                          <span className="text-xs font-semibold text-ink dark:text-white">
                             {q.topicId}
                           </span>
                           <Badge variant="outline" size="sm">
@@ -1095,7 +1101,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                         </Button>
                       </div>
 
-                      <div className="text-sm text-[#191536] dark:text-[#FFFFFF] leading-relaxed">
+                      <div className="text-sm text-ink leading-relaxed">
                         <FormattedMathText text={q.questionText} />
                       </div>
                     </div>

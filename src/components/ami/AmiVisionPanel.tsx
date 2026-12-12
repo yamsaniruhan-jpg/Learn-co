@@ -133,14 +133,14 @@ export const AmiVisionPanel: React.FC<AmiVisionPanelProps> = ({ onMemorySaved })
       {/* Input Column */}
       <form
         onSubmit={handleAnalyze}
-        className="lg:col-span-5 rounded-xl p-5 bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-4"
+        className="lg:col-span-5 rounded-xl p-5 bg-surface border border-line space-y-4"
       >
         <div>
-          <h3 className="text-base font-black text-[#191536] dark:text-[#FFFFFF] flex items-center gap-2">
-            <Eye className="w-4 h-4 text-[#6C5CE7] dark:text-[#CCFF00]" />
+          <h3 className="text-base font-black text-ink flex items-center gap-2">
+            <Eye className="w-4 h-4 text-brand-text" />
             Multimodal Vision &amp; Files
           </h3>
-          <p className="text-xs font-medium text-[#48436E] dark:text-[#B8B8C6]">
+          <p className="text-xs font-medium text-ink-soft">
             Upload photos, PDFs, CSV/JSON tables, or capture live webcam frames
           </p>
         </div>
@@ -153,14 +153,14 @@ export const AmiVisionPanel: React.FC<AmiVisionPanelProps> = ({ onMemorySaved })
               onClick={() => setMode(m.id)}
               className={`p-2 rounded-lg border text-left cursor-pointer transition-colors ${
                 mode === m.id
-                  ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] border-[#4737C9] dark:border-[#99BF00] text-white dark:text-[#0B0B10]'
-                  : 'bg-[#F0F0F9] dark:bg-[#1B1B22] border-[#E4E2F2] dark:border-[#2A2A36] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] text-[#191536] dark:text-[#FFFFFF]'
+                  ? 'bg-action border-action text-white'
+                  : 'bg-subtle border-line hover:border-brand text-ink'
               }`}
             >
               <div className="text-xs font-black">{m.label}</div>
               <div
-                className={`text-[10px] font-semibold ${
-                  mode === m.id ? 'text-[#EDE9FE] dark:text-[#18181B]' : 'text-[#48436E] dark:text-[#B8B8C6]'
+                className={`text-caption font-semibold ${
+                  mode === m.id ? 'text-[#EDE9FE] dark:text-[#18181B]' : 'text-ink-soft'
                 }`}
               >
                 {m.desc}
@@ -181,7 +181,7 @@ export const AmiVisionPanel: React.FC<AmiVisionPanelProps> = ({ onMemorySaved })
             const f = img?.getAsFile();
             if (f) loadFile(f);
           }}
-          className="p-4 rounded-xl border border-dashed border-[#6C5CE7] dark:border-[#CCFF00] bg-[#F5F5FB] dark:bg-[#1B1B22] text-center space-y-3"
+          className="p-4 rounded-xl border border-dashed border-brand bg-canvas dark:bg-subtle text-center space-y-3"
         >
           <input
             ref={fileInputRef}
@@ -196,27 +196,27 @@ export const AmiVisionPanel: React.FC<AmiVisionPanelProps> = ({ onMemorySaved })
 
           {previewDataUrl ? (
             <div className="relative">
-              <img src={previewDataUrl} alt="Upload preview" className="max-h-44 mx-auto rounded-lg border border-[#E4E2F2] dark:border-[#2A2A36]" />
+              <img src={previewDataUrl} alt="Upload preview" className="max-h-44 mx-auto rounded-lg border border-line" />
               <button
                 type="button"
                 onClick={() => {
                   setAttachment(null);
                   setPreviewDataUrl(null);
                 }}
-                className="mt-2 px-2.5 py-1 rounded bg-[#FFE0E2] dark:bg-[#361116] border border-[#E53935] text-[10px] font-black text-[#9E1C24] dark:text-[#FCA5A5] cursor-pointer"
+                className="mt-2 px-2.5 py-1 rounded bg-[#FFE0E2] dark:bg-[#361116] border border-[#E53935] text-caption font-black text-[#9E1C24] dark:text-[#FCA5A5] cursor-pointer"
               >
                 Remove File
               </button>
             </div>
           ) : attachment ? (
-            <div className="flex items-center justify-between px-3 py-2 rounded-lg bg-[#FFFFFF] dark:bg-[#141419] border border-[#6C5CE7] dark:border-[#CCFF00] text-xs font-black text-[#191536] dark:text-[#FFFFFF]">
+            <div className="flex items-center justify-between px-3 py-2 rounded-lg bg-surface border border-brand text-xs font-black text-ink">
               <span className="truncate">{attachment.name}</span>
               <button type="button" onClick={() => setAttachment(null)} className="cursor-pointer">
                 <X className="w-4 h-4" />
               </button>
             </div>
           ) : (
-            <p className="text-xs font-bold text-[#48436E] dark:text-[#B8B8C6]">
+            <p className="text-xs font-bold text-ink-soft">
               Drag &amp; drop a file, paste a screenshot here, or pick below
             </p>
           )}
@@ -225,14 +225,14 @@ export const AmiVisionPanel: React.FC<AmiVisionPanelProps> = ({ onMemorySaved })
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="px-3 py-1.5 rounded-lg bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-black text-[#191536] dark:text-[#FFFFFF] flex items-center gap-1.5 cursor-pointer"
+              className="px-3 py-1.5 rounded-lg bg-surface border border-line text-xs font-black text-ink flex items-center gap-1.5 cursor-pointer"
             >
               <Upload className="w-3.5 h-3.5" /> Choose File
             </button>
             <button
               type="button"
               onClick={() => (webcamActive ? stopWebcam() : void openWebcam())}
-              className="px-3 py-1.5 rounded-lg bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-black text-[#191536] dark:text-[#FFFFFF] flex items-center gap-1.5 cursor-pointer"
+              className="px-3 py-1.5 rounded-lg bg-surface border border-line text-xs font-black text-ink flex items-center gap-1.5 cursor-pointer"
             >
               <Camera className="w-3.5 h-3.5" /> {webcamActive ? 'Close Cam' : 'Webcam Snapshot'}
             </button>
@@ -240,12 +240,12 @@ export const AmiVisionPanel: React.FC<AmiVisionPanelProps> = ({ onMemorySaved })
         </div>
 
         {webcamActive && (
-          <div className="space-y-2 rounded-xl overflow-hidden border border-[#6C5CE7] dark:border-[#CCFF00] bg-[#0B0B10] p-2">
+          <div className="space-y-2 rounded-xl overflow-hidden border border-brand bg-canvas p-2">
             <video ref={videoRef} autoPlay playsInline muted className="w-full h-40 object-cover rounded-lg" />
             <button
               type="button"
               onClick={captureSnapshot}
-              className="w-full py-2 rounded-lg bg-[#CCFF00] text-[#0B0B10] text-xs font-black cursor-pointer"
+              className="w-full py-2 rounded-lg bg-action text-white text-xs font-black cursor-pointer"
             >
               Capture Snapshot Frame
             </button>
@@ -266,14 +266,14 @@ export const AmiVisionPanel: React.FC<AmiVisionPanelProps> = ({ onMemorySaved })
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
             placeholder="Speak or type optional question (e.g., solve Q3)..."
-            className="flex-1 min-h-[44px] px-3 py-2.5 rounded-lg bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-bold text-[#191536] dark:text-[#FFFFFF] placeholder-[#5F5A88] dark:placeholder-[#9494A3] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
+            className="flex-1 min-h-[44px] px-3 py-2.5 rounded-lg bg-subtle border border-line text-xs font-bold text-ink placeholder-[#5F5A88] dark:placeholder-[#9494A3] focus:outline-none focus:border-brand"
           />
         </div>
 
         <button
           type="submit"
           disabled={!attachment || isAnalyzing}
-          className="w-full min-h-[44px] py-2.5 rounded-lg bg-[#6C5CE7] hover:bg-[#5B4BD6] dark:bg-[#CCFF00] dark:hover:bg-[#BCEE00] border border-[#4737C9] dark:border-[#99BF00] text-white dark:text-[#0B0B10] text-xs font-black flex items-center justify-center gap-2 cursor-pointer disabled:bg-[#EDEDF8] dark:disabled:bg-[#1B1B22] disabled:text-[#5F5A88] dark:disabled:text-[#9494A3] disabled:border-[#E4E2F2] dark:disabled:border-[#2A2A36] disabled:cursor-not-allowed transition-colors"
+          className="w-full min-h-[44px] py-2.5 rounded-lg bg-action hover:bg-action-hover dark:hover:bg-action-hover border border-action text-white text-xs font-black flex items-center justify-center gap-2 cursor-pointer disabled:bg-tint dark:disabled:bg-subtle disabled:text-ink-muted disabled:border-line disabled:cursor-not-allowed transition-colors"
         >
           {isAnalyzing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Eye className="w-4 h-4" />}
           Analyze Input
@@ -292,45 +292,45 @@ export const AmiVisionPanel: React.FC<AmiVisionPanelProps> = ({ onMemorySaved })
       </form>
 
       {/* Output Column */}
-      <div className="lg:col-span-7 rounded-xl p-5 bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-4">
+      <div className="lg:col-span-7 rounded-xl p-5 bg-surface border border-line space-y-4">
         {result ? (
           <>
             <div className="flex flex-wrap items-start justify-between gap-2 pb-3 border-b-2 border-[#E6E0FA] dark:border-[#27272A]">
               <div>
-                <span className="inline-block px-2 py-0.5 rounded bg-[#ECE7FF] dark:bg-[#1A1A22] border border-[#6C5CE7] dark:border-[#CCFF00] text-[10px] font-black uppercase text-[#6C5CE7] dark:text-[#CCFF00] tabular-nums">
+                <span className="inline-block px-2 py-0.5 rounded bg-tint dark:bg-[#1A1A22] border border-brand text-caption font-black uppercase text-brand-text tabular-nums">
                   {result.mode} · {result.modelUsed} · {result.latencyMs}ms
                 </span>
-                <h4 className="text-base font-black text-[#191536] dark:text-[#FFFFFF] mt-1">{result.title}</h4>
+                <h4 className="text-base font-black text-ink mt-1">{result.title}</h4>
               </div>
               <button
                 type="button"
                 onClick={() => void handleSaveMemory()}
-                className="px-3 py-1.5 rounded-lg bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] text-xs font-black text-[#191536] dark:text-[#FFFFFF] flex items-center gap-1.5 cursor-pointer transition-colors"
+                className="px-3 py-1.5 rounded-lg bg-subtle border border-line hover:border-brand text-xs font-black text-ink flex items-center gap-1.5 cursor-pointer transition-colors"
               >
                 <BookmarkPlus className="w-3.5 h-3.5" /> Save to Vault
               </button>
             </div>
 
-            <div className="p-3.5 rounded-lg bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-medium text-[#191536] dark:text-[#F4F4F5] leading-relaxed">
+            <div className="p-3.5 rounded-lg bg-subtle border border-line text-xs font-medium text-ink dark:text-[#F4F4F5] leading-relaxed">
               {result.summary}
             </div>
 
             {result.chartSeries && result.chartSeries.length > 0 && (
-              <div className="p-4 rounded-xl bg-[#F0F0F9] dark:bg-[#101017] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-2.5">
-                <div className="text-xs font-black text-[#191536] dark:text-[#FFFFFF] flex items-center gap-1.5">
-                  <BarChart2 className="w-4 h-4 text-[#6C5CE7] dark:text-[#CCFF00]" />
+              <div className="p-4 rounded-xl bg-subtle dark:bg-canvas border border-line space-y-2.5">
+                <div className="text-xs font-black text-ink flex items-center gap-1.5">
+                  <BarChart2 className="w-4 h-4 text-brand-text" />
                   Extracted Quantitative Series
                 </div>
                 <div className="space-y-2">
                   {result.chartSeries.map((pt, i) => (
                     <div key={`${pt.label}-${i}`} className="space-y-1">
-                      <div className="flex justify-between text-[11px] font-bold text-[#191536] dark:text-[#FFFFFF] tabular-nums">
+                      <div className="flex justify-between text-caption font-bold text-ink tabular-nums">
                         <span>{pt.label}</span>
                         <span>{pt.value}</span>
                       </div>
-                      <div className="w-full h-3 rounded bg-[#ECE7FF] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] overflow-hidden">
+                      <div className="w-full h-3 rounded bg-tint dark:bg-subtle border border-line overflow-hidden">
                         <div
-                          className="h-full bg-[#6C5CE7] dark:bg-[#CCFF00]"
+                          className="h-full bg-action"
                           style={{ width: `${Math.min(100, Math.round((Math.abs(pt.value) / maxBar) * 100))}%` }}
                         />
                       </div>
@@ -342,12 +342,12 @@ export const AmiVisionPanel: React.FC<AmiVisionPanelProps> = ({ onMemorySaved })
 
             {result.insights.length > 0 && (
               <div className="space-y-2">
-                <h5 className="text-xs font-black uppercase text-[#48436E] dark:text-[#B8B8C6]">Key Findings</h5>
+                <h5 className="text-xs font-black uppercase text-ink-soft">Key Findings</h5>
                 <ul className="space-y-1.5">
                   {result.insights.map((ins, i) => (
                     <li
                       key={i}
-                      className="p-2.5 rounded-lg bg-[#F5F5FB] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-semibold text-[#191536] dark:text-[#FFFFFF]"
+                      className="p-2.5 rounded-lg bg-canvas dark:bg-subtle border border-line text-xs font-semibold text-ink"
                     >
                       {ins}
                     </li>
@@ -358,15 +358,15 @@ export const AmiVisionPanel: React.FC<AmiVisionPanelProps> = ({ onMemorySaved })
 
             {result.extractedContent && (
               <div className="space-y-1.5">
-                <h5 className="text-xs font-black uppercase text-[#48436E] dark:text-[#B8B8C6]">Extracted Breakdown</h5>
-                <pre className="p-3 rounded-lg bg-[#FAF8FF] dark:bg-[#0B0B10] border border-[#E4E2F2] dark:border-[#2A2A36] text-[11px] font-mono text-[#191536] dark:text-[#E4E4E7] whitespace-pre-wrap max-h-56 overflow-y-auto">
+                <h5 className="text-xs font-black uppercase text-ink-soft">Extracted Breakdown</h5>
+                <pre className="p-3 rounded-lg bg-[#FAF8FF] dark:bg-canvas border border-line text-caption text-ink dark:text-[#E4E4E7] whitespace-pre-wrap max-h-56 overflow-y-auto">
                   {result.extractedContent}
                 </pre>
               </div>
             )}
           </>
         ) : (
-          <div className="py-20 text-center text-xs font-bold text-[#48436E] dark:text-[#B8B8C6]">
+          <div className="py-20 text-center text-xs font-bold text-ink-soft">
             Upload an image, PDF, CSV/JSON file, or webcam snapshot to extract structured intelligence.
           </div>
         )}

@@ -98,12 +98,12 @@ export const SlideDeckViewer: React.FC<SlideDeckViewerProps> = ({ slides, title 
   return (
     <div className="space-y-6">
       {/* Header bar with Clean PDF, Copy & Save symbol actions */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#EDEDF8] dark:border-[#2A2A36] pb-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
         <div className="flex items-center gap-2">
           <Badge variant="primary" size="sm">
             {slides.length} LECTURE SLIDES
           </Badge>
-          <span className="text-xs text-[#48436E] dark:text-[#B8B8C6] font-semibold tabular-nums">
+          <span className="text-xs text-ink-soft font-semibold tabular-nums">
             Slide {safeSlideIndex + 1} of {slides.length}
           </span>
         </div>
@@ -153,14 +153,14 @@ export const SlideDeckViewer: React.FC<SlideDeckViewerProps> = ({ slides, title 
       </div>
 
       {/* Main 16:9 Presentation Canvas */}
-      <div className="relative aspect-[16/9] w-full rounded-2xl bg-[#191536] dark:bg-[#141419] border border-[#4737C9] dark:border-[#2A2A36] text-white p-6 sm:p-10 flex flex-col justify-between elev-2 overflow-hidden select-none">
+      <div className="relative aspect-[16/9] w-full rounded-2xl bg-[#191536] dark:bg-surface border border-[#4737C9] dark:border-line text-white p-6 sm:p-10 flex flex-col justify-between elev-2 overflow-hidden select-none">
         {/* Slide Top Metadata */}
         <div className="flex items-center justify-between z-10 text-xs font-semibold">
-          <span className="inline-flex items-center gap-2 uppercase tracking-widest text-[10px] font-bold bg-[#26204E] dark:bg-[#1B1B22] text-[#CCFF00] px-3 py-1 rounded-lg border border-[#6C5CE7] dark:border-[#2A2A36]">
+          <span className="inline-flex items-center gap-2 uppercase tracking-wider text-caption font-bold bg-[#26204E] dark:bg-subtle text-brand-text px-3 py-1 rounded-lg border border-brand dark:border-line">
             <img src="/logo-mark.png" alt="LearnCo" className="w-4 h-4 rounded-md object-cover" />
             <span>LearnCo Lecture Series</span>
           </span>
-          <span className="font-mono text-[#B8B8C6] tabular-nums">
+          <span className="font-mono text-ink-soft tabular-nums">
             {safeSlideIndex + 1} / {slides.length}
           </span>
         </div>
@@ -171,7 +171,7 @@ export const SlideDeckViewer: React.FC<SlideDeckViewerProps> = ({ slides, title 
             {latexToPlainText(slide.title)}
           </h2>
           {slide.subtitle && (
-            <p className="text-xs sm:text-sm text-[#D6D0FF] dark:text-[#B8B8C6] font-medium">
+            <p className="text-xs sm:text-sm text-[#D6D0FF] dark:text-ink-soft font-medium">
               {latexToPlainText(slide.subtitle)}
             </p>
           )}
@@ -183,7 +183,7 @@ export const SlideDeckViewer: React.FC<SlideDeckViewerProps> = ({ slides, title 
                 key={idx}
                 className="flex items-start gap-2.5 text-xs sm:text-sm text-[#E2E0F0] leading-relaxed font-medium"
               >
-                <span className="w-1.5 h-1.5 rounded-sm bg-[#CCFF00] mt-2 shrink-0" />
+                <span className="w-1.5 h-1.5 rounded-sm bg-action mt-2 shrink-0" />
                 <span>{latexToPlainText(bullet)}</span>
               </li>
             ))}
@@ -191,8 +191,8 @@ export const SlideDeckViewer: React.FC<SlideDeckViewerProps> = ({ slides, title 
 
           {/* Clean Normal Formula Callout */}
           {slide.calloutFormula && (
-            <div className="mt-3 p-3.5 rounded-xl bg-[#26204E] dark:bg-[#1B1B22] border border-[#6C5CE7] dark:border-[#2A2A36] text-white text-xs font-semibold inline-flex items-center gap-2.5">
-              <span className="px-2.5 py-0.5 rounded-md bg-[#CCFF00] text-[#0B0B10] text-[10px] uppercase font-black">
+            <div className="mt-3 p-3.5 rounded-xl bg-[#26204E] dark:bg-subtle border border-brand dark:border-line text-white text-xs font-semibold inline-flex items-center gap-2.5">
+              <span className="px-2.5 py-0.5 rounded-md bg-action text-white text-caption uppercase font-black">
                 Formula
               </span>
               <span>{latexToPlainText(slide.calloutFormula)}</span>
@@ -201,7 +201,7 @@ export const SlideDeckViewer: React.FC<SlideDeckViewerProps> = ({ slides, title 
         </div>
 
         {/* Slide Bottom Bar */}
-        <div className="flex items-center justify-between z-10 text-[10px] text-[#B8B8C6] border-t border-[#3D3670] dark:border-[#2A2A36] pt-3">
+        <div className="flex items-center justify-between z-10 text-caption text-ink-soft border-t border-[#3D3670] dark:border-line pt-3">
           <span>{title ? latexToPlainText(title) : 'First-Principles Pedagogical Masterclass'}</span>
           <span>Press Next or arrows to advance</span>
         </div>
@@ -229,7 +229,7 @@ export const SlideDeckViewer: React.FC<SlideDeckViewerProps> = ({ slides, title 
               aria-label={`Go to slide ${idx + 1}`}
               className={`h-2.5 rounded-md transition-all cursor-pointer min-h-[10px] ${
                 idx === safeSlideIndex
-                  ? 'w-7 bg-[#6C5CE7] dark:bg-[#CCFF00]'
+                  ? 'w-7 bg-action'
                   : 'w-2.5 bg-[#E4E2F2] dark:bg-[#2A2A36] hover:bg-[#A99DF5]'
               }`}
             />

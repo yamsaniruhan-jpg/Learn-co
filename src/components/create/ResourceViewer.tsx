@@ -176,7 +176,7 @@ export const ResourceViewer: React.FC<ResourceViewerProps> = ({
             </span>
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                <span className="text-caption font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
                   {resource.resourceType.replace(/_/g, ' ')}
                 </span>
                 <Badge variant="default" size="sm">
@@ -278,7 +278,7 @@ export const ResourceViewer: React.FC<ResourceViewerProps> = ({
               resource.tags.map((tag, idx) => (
                 <span
                   key={idx}
-                  className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 text-[11px]"
+                  className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 text-caption"
                 >
                   #{tag}
                 </span>

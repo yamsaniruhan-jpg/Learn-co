@@ -78,14 +78,14 @@ const SignChartWidget: React.FC = () => {
         <div className="h-1.5 w-full bg-slate-700 rounded-full relative">
           {/* Critical Point 1 */}
           <div className="absolute left-[33.33%] -top-2 transform -translate-x-1/2 flex flex-col items-center">
-            <div className="w-4 h-4 rounded-full bg-indigo-500 ring-4 ring-indigo-950 flex items-center justify-center text-[9px] font-bold text-white">1</div>
-            <span className="text-[10px] text-slate-400 mt-1">x = 1</span>
+            <div className="w-4 h-4 rounded-full bg-indigo-500 ring-4 ring-indigo-950 flex items-center justify-center text-caption font-bold text-white">1</div>
+            <span className="text-caption text-slate-400 mt-1">x = 1</span>
           </div>
 
           {/* Critical Point 2 */}
           <div className="absolute left-[66.66%] -top-2 transform -translate-x-1/2 flex flex-col items-center">
-            <div className="w-4 h-4 rounded-full bg-indigo-500 ring-4 ring-indigo-950 flex items-center justify-center text-[9px] font-bold text-white">2</div>
-            <span className="text-[10px] text-slate-400 mt-1">x = 2</span>
+            <div className="w-4 h-4 rounded-full bg-indigo-500 ring-4 ring-indigo-950 flex items-center justify-center text-caption font-bold text-white">2</div>
+            <span className="text-caption text-slate-400 mt-1">x = 2</span>
           </div>
 
           {/* Active Probe Marker */}
@@ -94,7 +94,7 @@ const SignChartWidget: React.FC = () => {
             style={{ left: `${(testPoint / 3) * 100}%` }}
           >
             <div
-              className={`w-5 h-5 rounded-full border border-white shadow-lg flex items-center justify-center text-[10px] font-bold ${
+              className={`w-5 h-5 rounded-full border border-white shadow-lg flex items-center justify-center text-caption font-bold ${
                 isIncreasing ? 'bg-emerald-500' : isDecreasing ? 'bg-rose-500' : 'bg-amber-500'
               }`}
             >
@@ -107,15 +107,15 @@ const SignChartWidget: React.FC = () => {
         <div className="grid grid-cols-3 gap-2 mt-8 text-center text-xs">
           <div className="p-2 rounded bg-[#0D2E23] border border-[#1E6F54] text-emerald-300">
             <span className="font-semibold">$(-\\infty, 1)$</span>
-            <div className="text-[10px] text-emerald-400">Sign: $(+) \implies$ Inc</div>
+            <div className="text-caption text-emerald-400">Sign: $(+) \implies$ Inc</div>
           </div>
           <div className="p-2 rounded bg-[#361116] border border-[#8F2833] text-rose-300">
             <span className="font-semibold">$(1, 2)$</span>
-            <div className="text-[10px] text-rose-400">Sign: $(-) \implies$ Dec</div>
+            <div className="text-caption text-rose-400">Sign: $(-) \implies$ Dec</div>
           </div>
           <div className="p-2 rounded bg-[#0D2E23] border border-[#1E6F54] text-emerald-300">
             <span className="font-semibold">$(2, \\infty)$</span>
-            <div className="text-[10px] text-emerald-400">Sign: $(+) \implies$ Inc</div>
+            <div className="text-caption text-emerald-400">Sign: $(+) \implies$ Inc</div>
           </div>
         </div>
       </div>
@@ -207,18 +207,18 @@ const GradientDescentWidget: React.FC = () => {
 
         <div className="bg-slate-950 p-2.5 rounded border border-slate-800 flex items-center justify-between">
           <div>
-            <div className="text-slate-400 text-[11px]">Current Parameter $\\theta$</div>
+            <div className="text-slate-400 text-caption">Current Parameter $\\theta$</div>
             <div className="text-base font-mono font-bold text-amber-400">{currentTheta.toFixed(3)}</div>
           </div>
           <div className="text-right">
-            <div className="text-slate-400 text-[11px]">Loss $L(\\theta)$</div>
+            <div className="text-slate-400 text-caption">Loss $L(\\theta)$</div>
             <div className="text-sm font-mono text-slate-200">{currentLoss.toFixed(3)}</div>
           </div>
         </div>
       </div>
 
       {/* Visual representation */}
-      <div className="bg-[#101017] p-3 rounded border border-slate-800 text-xs">
+      <div className="bg-canvas p-3 rounded border border-slate-800 text-xs">
         <div className="text-slate-400 mb-2 flex items-center justify-between">
           <span>Convergence Path:</span>
           {isOptimal && (
@@ -233,7 +233,7 @@ const GradientDescentWidget: React.FC = () => {
         <div className="flex items-center gap-2 overflow-x-auto py-1">
           {stepHistory.map((val, idx) => (
             <div key={idx} className="flex items-center gap-1.5 shrink-0">
-              <span className={`px-2 py-0.5 rounded font-mono text-[11px] ${
+              <span className={`px-2 py-0.5 rounded font-mono text-caption ${
                 idx === stepHistory.length - 1 ? 'bg-amber-600 text-white font-bold' : 'bg-slate-800 text-slate-300'
               }`}>
                 {val.toFixed(2)}
@@ -298,7 +298,7 @@ const EnergyConservationWidget: React.FC = () => {
           <div className="bg-sky-500 h-full" style={{ width: '50%' }} title="Gravitational U_g" />
           <div className="bg-emerald-500 h-full" style={{ width: '50%' }} title="Spring Elastic U_s" />
         </div>
-        <div className="flex justify-between text-[11px] text-slate-400 mt-2">
+        <div className="flex justify-between text-caption text-slate-400 mt-2">
           <span className="text-sky-400">• Gravitational Drop Work $mg(h+x)$</span>
           <span className="text-emerald-400">• Elastic Spring Storage $\frac{1}{2}kx^2$</span>
         </div>
@@ -352,7 +352,7 @@ const SN2InversionWidget: React.FC = () => {
           progress < 40 ? 'border-emerald-500 bg-[#0D2E23] text-emerald-300' : 'border-slate-800 text-slate-500'
         }`}>
           <div className="font-bold text-sm">(R) Geometry</div>
-          <div className="text-[11px]">Leaving group at front</div>
+          <div className="text-caption">Leaving group at front</div>
         </div>
 
         <ArrowRight className="w-5 h-5 text-slate-600" />
@@ -361,7 +361,7 @@ const SN2InversionWidget: React.FC = () => {
           progress >= 40 && progress <= 70 ? 'border-amber-500 bg-[#2F2107] text-amber-300' : 'border-slate-800 text-slate-500'
         }`}>
           <div className="font-bold text-sm">[NC···C···Br]‡</div>
-          <div className="text-[11px]">Planar Transition State</div>
+          <div className="text-caption">Planar Transition State</div>
         </div>
 
         <ArrowRight className="w-5 h-5 text-slate-600" />
@@ -370,7 +370,7 @@ const SN2InversionWidget: React.FC = () => {
           progress > 70 ? 'border-emerald-500 bg-[#0D2E23] text-emerald-300' : 'border-slate-800 text-slate-500'
         }`}>
           <div className="font-bold text-sm">(S) Inverted</div>
-          <div className="text-[11px]">100% Walden Inversion</div>
+          <div className="text-caption">100% Walden Inversion</div>
         </div>
       </div>
     </div>
@@ -401,20 +401,20 @@ const DNATranscriptionWidget: React.FC = () => {
 
       <div className="space-y-3 text-xs font-mono">
         <div className="p-2.5 rounded bg-slate-950 border border-slate-800">
-          <div className="text-[10px] text-slate-500 uppercase font-sans mb-0.5">DNA Template Strand ($3\' \to 5\'$)</div>
+          <div className="text-caption text-slate-500 uppercase font-sans mb-0.5">DNA Template Strand ($3\' \to 5\'$)</div>
           <div className="text-sm text-slate-300 tracking-wider">{dnaSeq}</div>
         </div>
 
         {isTranscribed && (
           <div className="p-2.5 rounded bg-[#361116] border border-[#8F2833]">
-            <div className="text-[10px] text-rose-400 uppercase font-sans mb-0.5">Synthesized mRNA Transcript ($5\' \to 3\'$)</div>
+            <div className="text-caption text-rose-400 uppercase font-sans mb-0.5">Synthesized mRNA Transcript ($5\' \to 3\'$)</div>
             <div className="text-sm text-rose-300 tracking-wider">5'- AUG CCG AAU UAA - 3'</div>
           </div>
         )}
 
         {isTranscribed && (
           <div className="p-2.5 rounded bg-[#0D2E23] border border-[#1E6F54]">
-            <div className="text-[10px] text-emerald-400 uppercase font-sans mb-0.5">Translated Amino Acid Polypeptide ($N \to C$)</div>
+            <div className="text-caption text-emerald-400 uppercase font-sans mb-0.5">Translated Amino Acid Polypeptide ($N \to C$)</div>
             <div className="text-sm text-emerald-300 tracking-wider">Met — Pro — Asn — [STOP]</div>
           </div>
         )}

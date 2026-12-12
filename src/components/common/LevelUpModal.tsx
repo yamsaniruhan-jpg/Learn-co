@@ -126,7 +126,7 @@ export const LevelUpModal: React.FC = () => {
             </div>
 
             <div className="space-y-2">
-              <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#6C5CE7] dark:text-[#A594FF]">
+              <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-brand-text">
                 <Sparkles className="w-4 h-4" /> Level Milestone Reached
               </div>
               <h2 className="text-3xl font-extrabold font-display text-[var(--color-text-primary)]">
@@ -139,7 +139,7 @@ export const LevelUpModal: React.FC = () => {
 
             <button
               onClick={() => setCelebrationLevel(null)}
-              className="w-full py-3 px-6 rounded-xl bg-[#6C5CE7] hover:bg-[#5B4BD5] text-white font-bold text-sm transition-colors"
+              className="w-full py-3 px-6 rounded-xl bg-action hover:bg-[#5B4BD5] text-white font-bold text-sm transition-colors"
             >
               Continue Learning
             </button>

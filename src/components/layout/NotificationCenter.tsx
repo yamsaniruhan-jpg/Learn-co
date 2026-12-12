@@ -69,7 +69,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
       {/* 100% Solid Opaque Backdrop */}
       <button
         type="button"
-        className="fixed inset-0 bg-[#16132A] dark:bg-[#050507] cursor-default"
+        className="fixed inset-0 bg-scrim cursor-default"
         onClick={onClose}
         aria-label="Close notifications"
         tabIndex={-1}
@@ -82,31 +82,31 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="relative w-full max-w-sm sm:max-w-md bg-[#FFFFFF] dark:bg-[#141419] border-l-2 border-[#D9D5F0] dark:border-[#3A3A4A] elev-3 h-full flex flex-col z-10 animate-in slide-in-from-right duration-200"
+        className="relative w-full max-w-sm sm:max-w-md bg-surface border-l border-line elev-3 h-full flex flex-col z-10 animate-in slide-in-from-right duration-200"
       >
         {/* Header */}
-        <div className="p-5 border-b-2 border-[#ECECF6] dark:border-[#23232D] flex items-center justify-between">
+        <div className="p-5 border-b border-line flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10]">
+            <div className="p-2.5 rounded-xl bg-action text-white">
               <Bell className="w-5 h-5" />
             </div>
             <div>
-              <h2 id={titleId} className="text-base font-black text-[#191536] dark:text-[#FFFFFF] flex items-center gap-2 font-display">
+              <h2 id={titleId} className="text-base font-black text-ink flex items-center gap-2 font-display">
                 Notifications
                 {unreadCount > 0 && (
-                  <span className="px-2 py-0.5 text-xs bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] rounded-md font-black">
+                  <span className="px-2 py-0.5 text-xs bg-action text-white rounded-md font-black">
                     {unreadCount} new
                   </span>
                 )}
               </h2>
-              <p className="text-xs text-[#48436E] dark:text-[#B8B8C6] font-semibold">
+              <p className="text-xs text-ink-soft font-semibold">
                 Study reminders, prescriptions & streaks
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-2 min-h-[44px] min-w-[44px] flex items-center justify-center text-[#48436E] hover:text-[#191536] dark:text-[#B8B8C6] dark:hover:text-[#FFFFFF] rounded-xl hover:bg-[#ECECF6] dark:hover:bg-[#1B1B22] cursor-pointer"
+            className="p-2 min-h-[44px] min-w-[44px] flex items-center justify-center text-ink-soft hover:text-ink dark:hover:text-ink rounded-xl hover:bg-subtle cursor-pointer"
             aria-label="Close notification center"
           >
             <X className="w-5 h-5" />
@@ -114,14 +114,14 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
         </div>
 
         {/* Quick action bar */}
-        <div className="px-4 py-2 bg-[#ECECF6] dark:bg-[#1B1B22] border-b-2 border-[#E4E2F2] dark:border-[#2A2A36] flex justify-between items-center text-xs">
-          <span className="text-[#48436E] dark:text-[#B8B8C6] font-bold">
+        <div className="px-4 py-2 bg-subtle border-b border-line flex justify-between items-center text-xs">
+          <span className="text-ink-soft font-bold">
             {notifications.length} total alerts
           </span>
           {unreadCount > 0 && (
             <button
               onClick={onMarkAllAsRead}
-              className="text-[#6C5CE7] dark:text-[#CCFF00] hover:underline flex items-center gap-1 font-extrabold cursor-pointer"
+              className="text-brand-text hover:underline flex items-center gap-1 font-extrabold cursor-pointer"
             >
               <CheckCheck className="w-3.5 h-3.5" />
               Mark all as read
@@ -132,7 +132,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
         {/* Notification List */}
         <div className="flex-1 overflow-y-auto overscroll-contain p-3 sm:p-4 space-y-2.5">
           {notifications.length === 0 ? (
-            <div className="py-16 text-center text-[#48436E] dark:text-[#B8B8C6] text-xs font-semibold">
+            <div className="py-16 text-center text-ink-soft text-xs font-semibold">
               No notifications at this moment. You're all caught up!
             </div>
           ) : (
@@ -143,31 +143,31 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
                 onClick={() => handleNotificationClick(item)}
                 className={`w-full text-left p-3.5 rounded-xl border transition-all cursor-pointer ${
                   item.isRead
-                    ? 'bg-[#F5F5FB] dark:bg-[#1B1B22] border-[#E6E3F5] dark:border-[#23232D]'
-                    : 'bg-[#FFFFFF] dark:bg-[#141419] border-[#6C5CE7] dark:border-[#CCFF00] elev-1'
+                    ? 'bg-canvas dark:bg-subtle border-line'
+                    : 'bg-surface border-brand elev-1'
                 }`}
               >
                 <div className="flex items-start gap-3">
-                  <div className="p-2 rounded-lg bg-[#ECECF6] dark:bg-[#23232D] shrink-0 mt-0.5">
+                  <div className="p-2 rounded-lg bg-subtle dark:bg-hover shrink-0 mt-0.5">
                     {getIcon(item.type)}
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-1 mb-1">
                       <h4
                         className={`text-xs sm:text-sm font-extrabold truncate ${
-                          item.isRead ? 'text-[#48436E] dark:text-[#B8B8C6]' : 'text-[#191536] dark:text-[#FFFFFF]'
+                          item.isRead ? 'text-ink-soft' : 'text-ink'
                         }`}
                       >
                         <FormattedMathText text={item.title} inline />
                       </h4>
                       {!item.isRead && (
-                        <span className="w-2 h-2 rounded-full bg-[#6C5CE7] dark:bg-[#CCFF00] shrink-0" />
+                        <span className="w-2 h-2 rounded-full bg-action shrink-0" />
                       )}
                     </div>
-                    <div className="text-xs text-[#48436E] dark:text-[#B8B8C6] leading-relaxed">
+                    <div className="text-xs text-ink-soft leading-relaxed">
                       <FormattedMathText text={item.message} />
                     </div>
-                    <span className="text-[10px] text-[#5F5A88] dark:text-[#9494A3] mt-2 block font-bold">
+                    <span className="text-caption text-ink-muted mt-2 block font-bold">
                       {item.timestamp}
                     </span>
                   </div>
@@ -178,7 +178,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="p-4 border-t-2 border-[#E4E2F2] dark:border-[#2A2A36] bg-[#ECECF6] dark:bg-[#1B1B22]">
+        <div className="p-4 border-t border-line bg-subtle">
           <Button variant="outline" size="sm" className="w-full" onClick={onClose}>
             Close Notifications
           </Button>
