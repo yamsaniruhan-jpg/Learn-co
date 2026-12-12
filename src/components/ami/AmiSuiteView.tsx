@@ -109,23 +109,23 @@ export const AmiSuiteView: React.FC<AmiSuiteViewProps> = ({ onNavigateToTab }) =
   return (
     <div className="max-w-7xl mx-auto space-y-5 animate-in fade-in duration-200">
       {/* Bold Architectural Header */}
-      <div className="rounded-xl p-5 bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-4">
+      <div className="rounded-xl p-5 bg-surface border border-line space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-md bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] text-[10px] font-black uppercase tracking-wider flex items-center gap-1">
+              <span className="px-2.5 py-0.5 rounded-md bg-action text-white text-caption font-black uppercase tracking-wider flex items-center gap-1">
                 <Sparkles className="w-3 h-3" /> AMI Intelligence Suite
               </span>
               {!isAuthenticated && (
-                <span className="px-2.5 py-0.5 rounded-md bg-[#FEF3C7] dark:bg-[#3A270B] border border-[#D97706] text-[10px] font-black text-[#78350F] dark:text-[#FCD34D]">
+                <span className="px-2.5 py-0.5 rounded-md bg-[#FEF3C7] dark:bg-[#3A270B] border border-[#D97706] text-caption font-black text-[#78350F] dark:text-[#FCD34D]">
                   GUEST PREVIEW MODE
                 </span>
               )}
             </div>
-            <h1 className="text-xl sm:text-2xl font-black text-[#191536] dark:text-[#FFFFFF] tracking-tight">
+            <h1 className="text-xl sm:text-2xl font-black text-ink tracking-tight">
               Advanced Multimodal Intelligence
             </h1>
-            <p className="text-xs font-medium text-[#48436E] dark:text-[#B8B8C6]">
+            <p className="text-xs font-medium text-ink-soft">
               Live Voice &amp; Vision, 11 Specialized AI Agents, Grounded Web Research, Memory Vault, Workflows, and Scenario Forecasting.
             </p>
           </div>
@@ -137,24 +137,24 @@ export const AmiSuiteView: React.FC<AmiSuiteViewProps> = ({ onNavigateToTab }) =
                 e.preventDefault();
                 void loadWeather(cityQuery);
               }}
-              className="flex items-center gap-2 px-3 py-2 rounded-lg bg-[#F5F5FB] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36]"
+              className="flex items-center gap-2 px-3 py-2 rounded-lg bg-canvas dark:bg-subtle border border-line"
             >
-              <CloudSun className="w-4 h-4 text-[#6C5CE7] dark:text-[#CCFF00] shrink-0" />
-              <div className="text-[11px] font-bold text-[#191536] dark:text-[#FFFFFF] min-w-[110px] tabular-nums">
+              <CloudSun className="w-4 h-4 text-brand-text shrink-0" />
+              <div className="text-caption font-bold text-ink min-w-[110px] tabular-nums">
                 {weatherLoading
                   ? 'Updating...'
                   : weather
                   ? `${weather.temperatureC}°C · ${weather.conditionLabel}`
                   : 'Weather'}
               </div>
-              <div className="flex items-center gap-1 border-l-2 border-[#E4E2F2] dark:border-[#2A2A36] pl-2">
-                <MapPin className="w-3 h-3 text-[#48436E] dark:text-[#B8B8C6]" />
+              <div className="flex items-center gap-1 border-l border-line pl-2">
+                <MapPin className="w-3 h-3 text-ink-soft" />
                 <input
                   type="text"
                   value={cityQuery}
                   onChange={(e) => setCityQuery(e.target.value)}
                   aria-label="Weather City"
-                  className="w-24 bg-transparent text-[11px] font-black text-[#191536] dark:text-[#FFFFFF] focus:outline-none"
+                  className="w-24 bg-transparent text-caption font-black text-ink focus:outline-none"
                 />
               </div>
             </form>
@@ -163,7 +163,7 @@ export const AmiSuiteView: React.FC<AmiSuiteViewProps> = ({ onNavigateToTab }) =
               type="button"
               disabled={briefLoading}
               onClick={() => void handleGenerateBrief('daily_plan')}
-              className="min-h-[38px] px-3.5 py-2 rounded-lg bg-[#6C5CE7] hover:bg-[#5B4BD6] dark:bg-[#CCFF00] dark:hover:bg-[#BCEE00] border border-[#4737C9] dark:border-[#99BF00] text-white dark:text-[#0B0B10] text-xs font-black flex items-center gap-1.5 cursor-pointer transition-colors"
+              className="min-h-[38px] px-3.5 py-2 rounded-lg bg-action hover:bg-action-hover dark:hover:bg-action-hover border border-action text-white text-xs font-black flex items-center gap-1.5 cursor-pointer transition-colors"
             >
               {briefLoading && briefMode === 'daily_plan' ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -177,12 +177,12 @@ export const AmiSuiteView: React.FC<AmiSuiteViewProps> = ({ onNavigateToTab }) =
               type="button"
               disabled={briefLoading}
               onClick={() => void handleGenerateBrief('meeting_prep')}
-              className="min-h-[38px] px-3.5 py-2 rounded-lg bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] text-[#191536] dark:text-[#FFFFFF] text-xs font-black flex items-center gap-1.5 cursor-pointer transition-colors"
+              className="min-h-[38px] px-3.5 py-2 rounded-lg bg-subtle border border-line hover:border-brand text-ink text-xs font-black flex items-center gap-1.5 cursor-pointer transition-colors"
             >
               {briefLoading && briefMode === 'meeting_prep' ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
               ) : (
-                <Sparkles className="w-3.5 h-3.5 text-[#6C5CE7] dark:text-[#CCFF00]" />
+                <Sparkles className="w-3.5 h-3.5 text-brand-text" />
               )}
               Session Prep
             </button>
@@ -191,22 +191,22 @@ export const AmiSuiteView: React.FC<AmiSuiteViewProps> = ({ onNavigateToTab }) =
 
         {/* Brief Output Banner when generated */}
         {briefResult && (
-          <div className="p-4 rounded-xl bg-[#ECE7FF] dark:bg-[#1A1A22] border border-[#6C5CE7] dark:border-[#CCFF00] space-y-2">
+          <div className="p-4 rounded-xl bg-tint dark:bg-[#1A1A22] border border-brand space-y-2">
             <div className="flex items-start justify-between gap-2">
               <div>
-                <h3 className="text-sm font-black text-[#191536] dark:text-[#FFFFFF]">{briefResult.title}</h3>
-                <p className="text-xs font-medium text-[#48436E] dark:text-[#B8B8C6] mt-0.5">{briefResult.summary}</p>
+                <h3 className="text-sm font-black text-ink">{briefResult.title}</h3>
+                <p className="text-xs font-medium text-ink-soft mt-0.5">{briefResult.summary}</p>
               </div>
               <button
                 type="button"
                 onClick={() => setBriefResult(null)}
-                className="p-1 rounded bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#191536] dark:text-[#FFFFFF] cursor-pointer"
+                className="p-1 rounded bg-surface border border-line text-ink cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
-              <ul className="space-y-1 text-xs font-bold text-[#191536] dark:text-[#FFFFFF]">
+              <ul className="space-y-1 text-xs font-bold text-ink">
                 {briefResult.priorities.map((p, i) => (
                   <li key={i}>• {p}</li>
                 ))}
@@ -223,7 +223,7 @@ export const AmiSuiteView: React.FC<AmiSuiteViewProps> = ({ onNavigateToTab }) =
         )}
 
         {/* Sub-Tab Rail */}
-        <div className="flex flex-wrap gap-2 pt-2 border-t-2 border-[#ECECF6] dark:border-[#23232D]">
+        <div className="flex flex-wrap gap-2 pt-2 border-t border-line">
           {SUB_TABS.map((t) => {
             const Icon = t.icon;
             const active = subTab === t.id;
@@ -234,18 +234,18 @@ export const AmiSuiteView: React.FC<AmiSuiteViewProps> = ({ onNavigateToTab }) =
                 onClick={() => setSubTab(t.id)}
                 className={`min-h-[38px] px-3.5 py-1.5 rounded-lg border text-xs font-black flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
                   active
-                    ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] border-[#4737C9] dark:border-[#99BF00] text-white dark:text-[#0B0B10]'
-                    : 'bg-[#F0F0F9] dark:bg-[#1B1B22] border-[#E4E2F2] dark:border-[#2A2A36] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] text-[#191536] dark:text-[#FFFFFF]'
+                    ? 'bg-action border-action text-white'
+                    : 'bg-subtle border-line hover:border-brand text-ink'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" />
                 <span>{t.label}</span>
                 {t.id === 'memory' && memories.length > 0 && (
                   <span
-                    className={`px-1.5 py-0.5 rounded text-[10px] font-black tabular-nums ${
+                    className={`px-1.5 py-0.5 rounded text-caption font-black tabular-nums ${
                       active
-                        ? 'bg-[#FFFFFF] text-[#191536]'
-                        : 'bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10]'
+                        ? 'bg-surface text-ink'
+                        : 'bg-action text-white'
                     }`}
                   >
                     {memories.length}

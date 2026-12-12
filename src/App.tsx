@@ -1,6 +1,12 @@
 import React, { useState, useEffect, useCallback, Suspense, lazy } from 'react';
 import type { PracticeNavigationContext } from './components/practice/PracticeView';
 import type { FormulaInspectionData } from './components/common/FormulaInspectorModal';
+import './styles/workspace.css';
+import { useTheme } from './hooks/useTheme';
+import { useWorkspaceRoute } from './hooks/useWorkspaceRoute';
+import { ScreenSkeleton } from './components/ui/Skeleton';
+import { PreviewSettings } from './components/layout/PreviewSettings';
+import { AuthClient } from './services/authClient';
 import { useAuth } from './context/AuthContext';
 import { SubjectId, UserProfile, NotificationItem } from './types';
 import { DAILY_PRACTICE_LIMIT } from './types/auth';
@@ -29,6 +35,7 @@ import {
 } from 'lucide-react';
 
 // Authenticated workspace shell & modals (excluded from signed-out boot waterfall)
+const StreakModal = lazy(() => import('./components/common/StreakModal').then(m => ({ default: m.StreakModal })));
 const Navbar = lazy(() =>
   import('./components/layout/Navbar').then((m) => ({ default: m.Navbar }))
 );
@@ -199,7 +206,15 @@ const Marketplace = lazyWithRetry(() => import('./components/Marketplace'));
 export default function App() {
   const { user, profile, gamification, settings, isLoading, isAuthenticated } = useAuth();
 
-  const [activeTab, setActiveTab] = useState<string>('dashboard');
+  const { route, navigate: setActiveTab } = useWorkspaceRoute();
+  const activeTab = route.tab;
+  const { isDarkMode, toggleTheme, preference, changeTheme } = useTheme();
+  const [guideOpen, setGuideOpen] = useState(false);
+  const [streakOpen, setStreakOpen] = useState(false);
+  const [previewSettingsOpen, setPreviewSettingsOpen] = useState(false);
+  const [copilotPrompt, setCopilotPrompt] = useState('');
+  const [savedSection, setSavedSection] = useState<'notes' | 'flashcards' | 'bookmarks'>('notes');
+
   const [resetToken, setResetToken] = useState<string | null>(() => {
     try { return new URLSearchParams(window.location.search).get('reset_token'); }
     catch { return null; }
@@ -223,26 +238,59 @@ export default function App() {
   const [isFlashCheckOpen, setIsFlashCheckOpen] = useState<boolean>(false);
   const [isZenMode, setIsZenMode] = useState<boolean>(false);
   const [inspectedFormula, setInspectedFormula] = useState<FormulaInspectionData | null>(null);
-  const [isWalkthroughOpen, setIsWalkthroughOpen] = useState<boolean>(() => {
-    return !localStorage.getItem('learnco_walkthrough_seen');
-  });
+  const [isWalkthroughOpen, setIsWalkthroughOpen] = useState(false);
 
-  const [isGuestMode, setIsGuestMode] = useState<boolean>(() => {
-    try {
-      return localStorage.getItem(GUEST_MODE_STORAGE_KEY) === 'true';
-    } catch {
-      return false;
-    }
-  });
+  // A first visit is an interactive, unsaved preview. Account sessions, reset links
+  // and the public site take precedence. No sample data enters an account.
+  const isGuestMode = !isLoading && !isAuthenticated && !route.publicPage && !resetToken && !AuthClient.hasSession();
   const [guestRemaining, setGuestRemaining] = useState(() => getGuestQuotaRemaining());
+  const startGuestPreview = () => {
+    setIsAuthModalOpen(false);
+    setActiveTab('dashboard');
+  };
+  const exitGuestPreview = () => {
+    clearGuestSessionData();
+    setPreviewSettingsOpen(false);
+    setActiveTab('overview');
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  };
+  const openSignIn = useCallback(() => {
+    setPreviewSettingsOpen(false);
+    setAuthModalMode('signin');
+    setIsAuthModalOpen(true);
+  }, []);
+  const openTour = () => {
+    setPreviewSettingsOpen(false);
+    setGuideOpen(false);
+    setIsWalkthroughOpen(true);
+  };
 
-  // Automatically clear Guest Mode banner/flag once authenticated
   useEffect(() => {
-    if (isAuthenticated && isGuestMode) {
+    if (isGuestMode) {
+      try { localStorage.setItem(GUEST_MODE_STORAGE_KEY, 'true'); } catch { /* in-memory preview */ }
+    } else if (isAuthenticated) {
       clearGuestSessionData();
-      setIsGuestMode(false);
+      setPreviewSettingsOpen(false);
+      if (route.publicPage) setActiveTab('dashboard');
     }
-  }, [isAuthenticated, isGuestMode]);
+  }, [isAuthenticated, isGuestMode, route.publicPage, setActiveTab]);
+
+  useEffect(() => {
+    window.addEventListener('learnco:sign-in', openSignIn);
+    return () => window.removeEventListener('learnco:sign-in', openSignIn);
+  }, [openSignIn]);
+
+  useEffect(() => {
+    if (activeTab !== 'copilot') {
+      setCopilotContext('');
+      setCopilotPrompt('');
+    }
+    if (activeTab !== 'saved') setSavedSection('notes');
+    if (route.subjectId) setSelectedSubjectId(route.subjectId);
+    setIsSearchOpen(false);
+    setGuideOpen(false);
+    setIsContextPanelOpen(false);
+  }, [activeTab, route.subjectId]);
 
   useEffect(() => {
     const syncGuestQuota = () => setGuestRemaining(getGuestQuotaRemaining());
@@ -251,36 +299,16 @@ export default function App() {
     return () => window.removeEventListener(GUEST_QUOTA_UPDATED_EVENT, syncGuestQuota);
   }, []);
 
-  const [isDarkMode, setIsDarkMode] = useState<boolean>(() => {
-    const saved = localStorage.getItem('learnco_theme');
-    return saved ? saved === 'dark' : true;
-  });
-
-  useEffect(() => {
-    if (isDarkMode) {
-      document.documentElement.classList.add('dark');
-      localStorage.setItem('learnco_theme', 'dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-      localStorage.setItem('learnco_theme', 'light');
-    }
-  }, [isDarkMode]);
-
-  const toggleTheme = () => {
-    setIsDarkMode((prev) => !prev);
-  };
-
-  // Synchronize theme with UserSettings if defined
-  useEffect(() => {
-    if (settings?.theme) {
-      if (settings.theme === 'dark') setIsDarkMode(true);
-      else if (settings.theme === 'light') setIsDarkMode(false);
-    }
-  }, [settings?.theme]);
-
   const practiceAccountId = isAuthenticated && typeof user?.id === 'string' ? user.id : null;
   const { attempts, masteries } = useLocalPractice(practiceAccountId);
-  const [notifications, setNotifications] = useLocalNotifications(practiceAccountId);
+  const [accountNotices, setAccountNotices] = useLocalNotifications(practiceAccountId);
+  const [guestNotices, setGuestNotices] = useState<NotificationItem[]>([{
+    id: 'welcome', title: 'Welcome to LearnCo', type: 'reminder', isRead: false,
+    message: 'Explore the sample workspace or take a look at the study guide to get started.',
+    actionUrl: 'user-guide', timestamp: 'Today',
+  }]);
+  const notifications = isGuestMode ? guestNotices : accountNotices;
+  const setNotifications = isGuestMode ? setGuestNotices : setAccountNotices;
 
   // Smart Study Reminder upon arrival (Deterministic, Zero AI cost)
   const [arrivalReminder, setArrivalReminder] = useState<{
@@ -362,6 +390,24 @@ export default function App() {
 
   const [profileInitialTab, setProfileInitialTab] = useState<'analytics' | 'settings' | 'mistakes' | 'xp_trail'>('analytics');
   const [profileInitialSection, setProfileInitialSection] = useState<'account' | 'appearance' | 'learning' | 'notifications' | 'privacy'>('account');
+
+  useEffect(() => {
+    if (!arrivalReminder) return;
+    const timer = window.setTimeout(() => setArrivalReminder(null), 6500);
+    return () => window.clearTimeout(timer);
+  }, [arrivalReminder]);
+
+  const openSettings = () => {
+    if (!isAuthenticated) { setPreviewSettingsOpen(true); return; }
+    setProfileInitialTab('settings');
+    setProfileInitialSection('account');
+    setActiveTab('profile');
+  };
+  const openProfile = () => {
+    if (!isAuthenticated) { setPreviewSettingsOpen(true); return; }
+    setProfileInitialTab('analytics');
+    setActiveTab('profile');
+  };
 
   const handleSelectNotification = (item: NotificationItem) => {
     setNotifications((prev) =>
@@ -445,9 +491,11 @@ export default function App() {
       });
     }
     if (tabId === 'copilot' && (context?.prompt || context?.initialPrompt)) {
-      setCopilotContext(context.prompt || context.initialPrompt);
+      setCopilotPrompt(context.prompt || context.initialPrompt);
     }
-    setActiveTab(tabId);
+    if (tabId === 'saved' && context?.section) setSavedSection(context.section);
+    if (tabId === 'flash-check') { setIsFlashCheckOpen(true); return; }
+    setActiveTab(tabId, tabId === 'learn' ? context : undefined);
   };
 
   const handleConsumePracticeContext = useCallback(() => {
@@ -467,15 +515,15 @@ export default function App() {
     fullName:
       profile?.displayName ||
       profile?.fullName ||
-      (user?.email ? user.email.split('@')[0] : isGuestMode ? 'Guest Scholar' : 'Guest Scholar'),
+      (user?.email ? user.email.split('@')[0] : isGuestMode ? 'Alex' : 'Guest'),
     email: user?.email || profile?.email || (isGuestMode ? 'guest@learnco.ai' : 'guest@learn.co'),
-    avatarUrl: profile?.avatarUrl || '',
+    avatarUrl: profile?.avatarUrl || (isGuestMode ? '/illustrations/alex.webp' : ''),
     role: (isAdmin ? 'admin' : profile?.role || user?.role || 'student') as any,
     joinedDate: profile?.joinedDate || new Date().toISOString().split('T')[0],
-    xp: gamification?.xp ?? (isGuestMode ? 450 : 0),
-    level: gamification?.level ?? (isGuestMode ? 2 : 1),
-    currentStreak: gamification?.currentStreak ?? (isGuestMode ? 3 : 0),
-    longestStreak: gamification?.longestStreak ?? (isGuestMode ? 5 : 0),
+    xp: gamification?.xp ?? 0,
+    level: gamification?.level ?? 1,
+    currentStreak: gamification?.currentStreak ?? 0,
+    longestStreak: gamification?.longestStreak ?? 0,
     dailyAllowanceLimit: !isAuthenticated && isGuestMode ? GUEST_LIMITS.practiceQuestions : DAILY_PRACTICE_LIMIT,
     dailyQuestionsSolvedToday:
       !isAuthenticated && isGuestMode
@@ -483,20 +531,18 @@ export default function App() {
         : gamification?.dailyQuestionsSolvedToday || 0,
     targetExam: profile?.targetExam || 'Advanced STEM Diagnostics',
     targetScore: profile?.targetScore || 'Top 1% Percentile',
-    examDate: profile?.examDate || '2026-11-15',
-    subjects: profile?.subjects || ['math', 'cs'],
-    studyTimeMinutesThisWeek: profile?.studyTimeMinutesThisWeek ?? (isGuestMode ? 120 : 0),
+    examDate: profile?.examDate || '',
+    subjects: profile?.subjects || ['physics', 'math', 'chemistry', 'cs'],
+    studyTimeMinutesThisWeek: profile?.studyTimeMinutesThisWeek ?? 0,
   };
 
-  // Loading state
+  const allowanceRemaining = isGuestMode ? guestRemaining.practiceRemaining
+    : Math.max(0, DAILY_PRACTICE_LIMIT - (gamification?.dailyQuestionsSolvedToday ?? 0));
+
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#F5F5FB] dark:bg-[#0B0B10] text-[#191536] dark:text-[#F4F4F6] flex flex-col items-center justify-center p-6 space-y-4">
-        <Loader2 className="w-10 h-10 text-[#CCFF00] animate-spin" />
-        <div className="text-center space-y-1">
-          <h2 className="text-lg font-bold font-display">Initializing LearnCo Workspace</h2>
-          <p className="text-xs text-[#48436E] dark:text-[#9E9EA9]" role="status">Verifying session token and loading study environment...</p>
-        </div>
+      <div className="flex items-center justify-center min-h-dvh gap-4 bg-canvas" role="status" aria-label="Opening LearnCo">
+        <BrandLogo size="lg" /><Loader2 className="size-5 text-brand-text animate-spin" />
       </div>
     );
   }
@@ -504,8 +550,8 @@ export default function App() {
   // If user arrives from a password reset link: show focused reset screen immediately
   if (resetToken) {
     return (
-      <div className="min-h-screen bg-[#F5F5FB] dark:bg-[#0B0B10] text-[#191536] dark:text-[#F4F4F6] flex flex-col font-sans selection:bg-[#6C5CE7] dark:selection:bg-[#CCFF00] selection:text-white dark:selection:text-[#0B0B10]">
-        <header className="w-full border-b border-[#E4E2F2] dark:border-[#23232D] bg-[#FFFFFF] dark:bg-[#141419] px-4 sm:px-6 py-3.5 flex items-center justify-between gap-2">
+      <div className="min-h-screen bg-canvas text-ink flex flex-col font-sans selection:bg-action dark:selection:bg-action selection:text-white dark:selection:text-white">
+        <header className="w-full border-b border-line bg-surface px-4 sm:px-6 py-3.5 flex items-center justify-between gap-2">
           <div className="flex items-center gap-3 min-w-0">
             <BrandLogo size="md" />
           </div>
@@ -513,7 +559,7 @@ export default function App() {
             <PWAInstallButton />
             <button
               onClick={toggleTheme}
-              className="p-2 min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-[#48436E] dark:text-[#9E9EA9] hover:bg-[#F5F5FB] dark:hover:bg-[#16161C] transition-colors cursor-pointer"
+              className="p-2 min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-ink-soft dark:text-ink-muted hover:bg-canvas dark:hover:bg-subtle transition-colors cursor-pointer"
               aria-label="Toggle theme"
             >
               {isDarkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
@@ -523,8 +569,8 @@ export default function App() {
         <main className="flex-1 w-full max-w-xl mx-auto px-4 sm:px-6 py-10">
           <Suspense
             fallback={
-              <div className="p-8 rounded-xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#23232D] flex items-center justify-center">
-                <Loader2 className="w-6 h-6 text-[#6C5CE7] dark:text-[#CCFF00] animate-spin" />
+              <div className="p-8 rounded-xl bg-surface border border-line flex items-center justify-center">
+                <Loader2 className="w-6 h-6 text-brand-text animate-spin" />
               </div>
             }
           >
@@ -544,26 +590,25 @@ export default function App() {
     return (
       <Suspense
         fallback={
-          <div className="min-h-screen bg-[#F5F5FB] dark:bg-[#0B0B10] text-[#191536] dark:text-[#FFFFFF] flex items-center justify-center">
-            <Loader2 className="w-8 h-8 text-[#6C5CE7] dark:text-[#CCFF00] animate-spin" />
+          <div className="min-h-screen bg-canvas text-ink flex items-center justify-center">
+            <Loader2 className="w-8 h-8 text-brand-text animate-spin" />
           </div>
         }
       >
         <LandingSite
+          isDarkMode={isDarkMode}
+          onToggleTheme={toggleTheme}
           pwaInstallSlot={<PWAInstallButton />}
           onOpenAuth={(mode = 'signin') => {
             setAuthModalMode(mode === 'signup' ? 'signup' : 'signin');
             setIsAuthModalOpen(true);
           }}
-          onExploreGuest={() => {
-            localStorage.setItem('learnco_guest_mode', 'true');
-            setIsGuestMode(true);
-          }}
+          onExploreGuest={startGuestPreview}
           authSlot={
             <Suspense
               fallback={
-                <div className="p-8 rounded-xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#23232D] flex items-center justify-center">
-                  <Loader2 className="w-6 h-6 text-[#6C5CE7] dark:text-[#CCFF00] animate-spin" />
+                <div className="p-8 rounded-xl bg-surface border border-line flex items-center justify-center">
+                  <Loader2 className="w-6 h-6 text-brand-text animate-spin" />
                 </div>
               }
             >
@@ -571,10 +616,7 @@ export default function App() {
                 initialResetToken={resetToken}
                 onExitReset={() => setResetToken(null)}
                 onNavigateToTab={() => setActiveTab('dashboard')}
-                onExploreGuest={() => {
-                  localStorage.setItem('learnco_guest_mode', 'true');
-                  setIsGuestMode(true);
-                }}
+                onExploreGuest={startGuestPreview}
               />
             </Suspense>
           }
@@ -585,11 +627,7 @@ export default function App() {
               isOpen={isAuthModalOpen}
               initialMode={authModalMode}
               onClose={() => setIsAuthModalOpen(false)}
-              onExploreGuest={() => {
-                localStorage.setItem('learnco_guest_mode', 'true');
-                setIsGuestMode(true);
-                setIsAuthModalOpen(false);
-              }}
+              onExploreGuest={startGuestPreview}
             />
           </Suspense>
         )}
@@ -606,8 +644,8 @@ export default function App() {
     return (
       <Suspense
         fallback={
-          <div className="min-h-screen bg-[#F5F5FB] dark:bg-[#0B0B10] flex items-center justify-center" role="status" aria-label="Loading study environment">
-            <Loader2 className="w-8 h-8 text-[#6C5CE7] dark:text-[#CCFF00] animate-spin" />
+          <div className="min-h-screen bg-canvas flex items-center justify-center" role="status" aria-label="Loading study environment">
+            <Loader2 className="w-8 h-8 text-brand-text animate-spin" />
           </div>
         }
       >
@@ -617,141 +655,44 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F5F5FB] dark:bg-[#0B0B10] text-[#191536] dark:text-[#FFFFFF] flex flex-col font-sans selection:bg-[#6C5CE7] dark:selection:bg-[#CCFF00] selection:text-white dark:selection:text-[#0B0B10]">
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2.5 focus:rounded-xl focus:bg-[#6C5CE7] focus:text-white focus:border focus:border-[#4737C9] focus:font-extrabold focus:text-sm dark:focus:bg-[#CCFF00] dark:focus:text-[#0B0B10]"
-      >
+    <div className="workspace">
+      <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-3 focus:rounded-xl focus:bg-action focus:text-white">
         Skip to main content
       </a>
-      {isGuestMode && !isAuthenticated && (
-        <div role="status" className="bg-[#191536] dark:bg-[#1B1B22] border-b-2 border-[#6C5CE7] dark:border-[#CCFF00] text-white px-4 py-2 flex items-center justify-between gap-3 text-xs font-bold z-40">
-          <div className="flex items-center gap-2 min-w-0 tabular-nums">
-            <Sparkles className="w-4 h-4 shrink-0 text-[#CCFF00]" />
-            <span className="truncate">
-              Guest Preview <span className="text-[#E4E2F2]">(unsaved)</span> · {guestRemaining.practiceRemaining}/{GUEST_LIMITS.practiceQuestions} problems · {guestRemaining.doubtsRemaining}/{GUEST_LIMITS.doubts} doubts · {guestRemaining.creationsRemaining}/{GUEST_LIMITS.creations} PDFs
-            </span>
-          </div>
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              onClick={() => {
-                setAuthModalMode('signin');
-                setIsAuthModalOpen(true);
-              }}
-              className="px-3 py-1.5 rounded-lg bg-[#CCFF00] hover:bg-[#D9FF33] text-[#0B0B10] text-[11px] font-black cursor-pointer transition-colors whitespace-nowrap"
-            >
-              Sign In / Save Progress
-            </button>
-            <button
-              onClick={() => {
-                clearGuestSessionData();
-                setIsGuestMode(false);
-              }}
-              className="p-1.5 rounded-lg bg-[#2A2447] dark:bg-[#23232D] hover:bg-[#3A3260] text-white cursor-pointer"
-              aria-label="Exit guest mode"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
-      )}
-      {/* Top Universal Navigation Bar */}
-      <Suspense fallback={<div className="h-16 border-b-2 border-[#E4E2F2] dark:border-[#2A2A36] bg-[#FFFFFF] dark:bg-[#141419]" />}>
-        <Navbar
-          activeTab={activeTab}
-          setActiveTab={setActiveTab}
-          onOpenSearch={() => setIsSearchOpen(true)}
-          onOpenNotifications={() => setIsNotificationOpen(true)}
-          unreadNotificationsCount={notifications.filter((n) => !n.isRead).length}
-          onToggleContextPanel={() => setIsContextPanelOpen((prev) => !prev)}
-          isDarkMode={isDarkMode}
-          onToggleTheme={toggleTheme}
-          onOpenProfile={() => setActiveTab('profile')}
-          onOpenAuthModal={() => {
-            setAuthModalMode('signin');
-            setIsAuthModalOpen(true);
-          }}
-          onOpenFlashCheck={() => setIsFlashCheckOpen(true)}
-          onToggleZenMode={() => setIsZenMode((prev) => !prev)}
-          isZenMode={isZenMode}
-        />
+      <Suspense fallback={<div className="study-rail" />}>
+        <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} dailyAllowanceRemaining={allowanceRemaining}
+          onSettings={openSettings} onSignIn={openSignIn} onOpenGuide={() => setGuideOpen(true)} />
       </Suspense>
-
-      {/* Main Body Workspace */}
-      <div className="flex-1 flex min-w-0 w-full overflow-x-clip">
-        {/* Desktop Left Nav Sidebar */}
-        <Suspense fallback={null}>
-          <Sidebar
+      <div className="workspace-stage">
+        <Suspense fallback={<div className="workspace-header h-[var(--topbar)]" />}>
+          <Navbar
             activeTab={activeTab}
             setActiveTab={setActiveTab}
-            dailyAllowanceRemaining={
-              !isAuthenticated && isGuestMode
-                ? guestRemaining.practiceRemaining
-                : Math.max(0, DAILY_PRACTICE_LIMIT - (gamification?.dailyQuestionsSolvedToday ?? 0))
-            }
+            onOpenSearch={() => setIsSearchOpen(true)}
+            onOpenNotifications={() => setIsNotificationOpen(true)}
+            unreadNotificationsCount={notifications.filter((n) => !n.isRead).length}
+            onToggleContextPanel={() => setIsContextPanelOpen((prev) => !prev)}
+            isDarkMode={isDarkMode}
+            onToggleTheme={toggleTheme}
+            onOpenProfile={openProfile}
+            onSettings={openSettings}
+            onOpenAuthModal={openSignIn}
+            onExitGuest={exitGuestPreview}
+            onOpenFlashCheck={() => setIsFlashCheckOpen(true)}
+            onToggleZenMode={() => setIsZenMode((prev) => !prev)}
+            isZenMode={isZenMode}
+            onOpenStreak={() => setStreakOpen(true)}
+            onOpenGuide={() => setGuideOpen(true)}
+            onOpenTour={openTour}
           />
         </Suspense>
-
-        {/* Dynamic Center Stage Canvas with Zen Focus Canvas */}
-        <Suspense fallback={<div className="flex-1" />}>
+        <Suspense fallback={<ScreenSkeleton />}>
           <ZenFocusCanvas isActive={isZenMode} onExit={() => setIsZenMode(false)}>
-          <main id="main-content" tabIndex={-1} className="flex-1 min-w-0 w-full overflow-y-auto overflow-x-hidden px-3 py-4 sm:p-6 lg:p-8 pb-24 md:pb-8 bg-[#F5F5FB] dark:bg-[#0B0B10] transition-colors focus:outline-none">
-            <ErrorBoundary
-              fallbackTitle="STEM Workspace View Error"
-              fallbackMessage="An unexpected issue occurred while rendering this tab. You can reload this view below."
-            >
-            {arrivalReminder && arrivalReminder.accountId === practiceAccountId && !isWalkthroughOpen && (
-              <div className="max-w-6xl mx-auto mb-5 p-4 rounded-xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] elev-1 text-[#191536] dark:text-[#FFFFFF] flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-in fade-in slide-in-from-top-2 duration-200">
-                <div className="flex items-start gap-3">
-                  <div className="p-2 rounded-lg bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] shrink-0 mt-0.5">
-                    <Sparkles className="w-4.5 h-4.5" />
-                  </div>
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h4 className="font-black text-sm text-[#191536] dark:text-[#FFFFFF]">
-                        {arrivalReminder.title}
-                      </h4>
-                      <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#D9F7EA] dark:bg-[#113325] text-[#0E5E40] dark:text-[#6EE7B7] border border-[#2FA87A]">
-                        0 AI Tokens · Free
-                      </span>
-                    </div>
-                    <p className="text-xs text-[#48436E] dark:text-[#B8B8C6] mt-0.5 font-medium">
-                      {arrivalReminder.message}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
-                  <button
-                    onClick={() => {
-                      setActiveTab(arrivalReminder.actionUrl);
-                      setArrivalReminder(null);
-                    }}
-                    className="px-4 py-2 min-h-[38px] rounded-lg bg-[#6C5CE7] dark:bg-[#CCFF00] hover:bg-[#5645D4] dark:hover:bg-[#B8E600] text-white dark:text-[#0B0B10] text-xs font-black transition-colors cursor-pointer whitespace-nowrap"
-                  >
-                    {arrivalReminder.actionLabel}
-                  </button>
-                  <button
-                    onClick={() => setArrivalReminder(null)}
-                    className="p-2 min-h-[38px] min-w-[38px] flex items-center justify-center rounded-lg text-[#48436E] hover:text-[#191536] dark:text-[#B8B8C6] dark:hover:text-[#FFFFFF] hover:bg-[#ECECF6] dark:hover:bg-[#1B1B22] transition-colors cursor-pointer"
-                    aria-label="Dismiss smart reminder"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
-            )}
-
-            <Suspense
-              fallback={
-                <div className="flex flex-col items-center justify-center py-24 text-center space-y-3" role="status" aria-live="polite">
-                  <Loader2 className="w-8 h-8 text-[#6C5CE7] dark:text-[#CCFF00] animate-spin" />
-                  <p className="text-xs font-bold text-[#48436E] dark:text-[#9E9EA9]">
-                    Loading workspace module...
-                  </p>
-                </div>
-              }
-            >
+          <main id="main-content" tabIndex={-1} className="workspace-main" data-page={activeTab}>
+            <ErrorBoundary key={`${activeTab}:${practiceAccountId ?? 'guest'}`} fallbackTitle="This page couldn’t load"
+              fallbackMessage="Your workspace is still available. Try reloading this page.">
+            <Suspense fallback={<ScreenSkeleton label="Opening workspace…" />}>
+              <div className="route-content">
               {activeTab === 'dashboard' && (
                 <DashboardView
                   user={effectiveLegacyUser}
@@ -801,7 +742,10 @@ export default function App() {
 
               {activeTab === 'learn' && (
                 <LearnView
-                  initialSubjectId={selectedSubjectId}
+                  key={`${route.subjectId}:${route.conceptId}`}
+                  initialSubjectId={route.subjectId || selectedSubjectId}
+                  initialConceptId={route.conceptId}
+                  onChangeSubject={setSelectedSubjectId}
                   onCompleteConcept={() => {}}
                   onOpenCopilotWithContext={handleOpenCopilotWithContext}
                   onOpenKnowledgeTree={() => setActiveTab('knowledge-tree')}
@@ -846,6 +790,7 @@ export default function App() {
                 <CopilotView
                   user={effectiveLegacyUser}
                   initialContext={copilotContext}
+                  initialPrompt={copilotPrompt}
                   onNavigateToTab={(tab) => setActiveTab(tab)}
                 />
               )}
@@ -893,19 +838,19 @@ export default function App() {
                 (isAdmin ? (
                   <AdminStudioView />
                 ) : (
-                  <div className="max-w-xl mx-auto mt-12 p-8 rounded-xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] text-center space-y-4">
+                  <div className="max-w-xl mx-auto mt-12 p-8 rounded-xl bg-surface border border-line text-center space-y-4">
                     <div className="w-12 h-12 rounded-lg bg-[#FFE0E2] dark:bg-[#361116] border border-[#E86D72] dark:border-[#8F2833] text-[#9E1C24] dark:text-[#FCA5A5] flex items-center justify-center mx-auto">
                       <ShieldCheck className="w-6 h-6" />
                     </div>
-                    <h2 className="text-lg font-black text-[#191536] dark:text-[#FFFFFF]">
+                    <h2 className="text-lg font-black text-ink">
                       Administrator Access Required
                     </h2>
-                    <p className="text-xs text-[#48436E] dark:text-[#B8B8C6] font-medium">
+                    <p className="text-xs text-ink-soft font-medium">
                       Admin Studio is restricted to verified administrators. Return to your learning dashboard to continue studying.
                     </p>
                     <button
                       onClick={() => setActiveTab('dashboard')}
-                      className="px-5 py-2.5 rounded-lg bg-[#6C5CE7] dark:bg-[#CCFF00] hover:bg-[#5B4BC4] dark:hover:bg-[#d9ff33] text-white dark:text-[#0B0B10] text-xs font-bold cursor-pointer"
+                      className="px-5 py-2.5 rounded-lg bg-action hover:bg-action-hover text-white text-xs font-bold cursor-pointer"
                     >
                       Back to Dashboard
                     </button>
@@ -924,7 +869,7 @@ export default function App() {
               {activeTab === 'voice-exam' && <VoiceExamView onNavigateToTab={(tab) => setActiveTab(tab)} />}
               {activeTab === 'forecaster' && <ExamForecasterView onNavigateToTab={(tab) => setActiveTab(tab)} />}
               {activeTab === 'offline-sync' && <OfflineSyncView onNavigateToTab={(tab) => setActiveTab(tab)} />}
-              {activeTab === 'saved' && <SavedView onNavigate={(tab) => setActiveTab(tab)} />}
+              {activeTab === 'saved' && <SavedView key={savedSection} initialSection={savedSection} onNavigate={handleNavigateWithContext} />}
 
               {(activeTab === 'user-guide' || activeTab === 'guide') && (
                 <UserGuideView onNavigateToTab={handleNavigateWithContext} />
@@ -932,6 +877,7 @@ export default function App() {
 
               {activeTab === 'profile' && (
                 <ProfileView
+                  key={`${profileInitialTab}:${profileInitialSection}`}
                   onOpenCopilotWithContext={handleOpenCopilotWithContext}
                   initialTab={profileInitialTab}
                   initialSettingsSection={profileInitialSection}
@@ -953,6 +899,7 @@ export default function App() {
                   onNavigateToTab={(tab) => setActiveTab(tab)}
                 />
               )}
+              </div>
             </Suspense>
           </ErrorBoundary>
         </main>
@@ -969,7 +916,7 @@ export default function App() {
               averageMastery={averageMasteryPercent}
               activeStreak={gamification?.currentStreak ?? 0}
               onAskCopilot={(prompt) => {
-                setCopilotContext(prompt);
+                setCopilotPrompt(prompt);
                 setActiveTab('copilot');
                 setIsContextPanelOpen(false);
               }}
@@ -978,6 +925,21 @@ export default function App() {
         )}
       </div>
 
+      {previewSettingsOpen && isGuestMode && <PreviewSettings preference={preference} onChange={changeTheme}
+        onSignIn={openSignIn} onTour={openTour} onClose={() => setPreviewSettingsOpen(false)} onExit={exitGuestPreview} />}
+      {streakOpen && <Suspense fallback={null}>
+        <StreakModal isOpen onClose={() => setStreakOpen(false)} />
+      </Suspense>}
+      {arrivalReminder?.accountId === practiceAccountId && !isWalkthroughOpen && (
+        <div role="status" className="panel elev-3 fixed bottom-24 md:bottom-5 right-4 z-40 max-w-[calc(100vw-32px)] w-80 p-4 text-sm flex gap-2 items-start animate-in">
+          <button className="text-left" onClick={() => { setActiveTab(arrivalReminder.actionUrl); setArrivalReminder(null); }}>
+            <strong>{arrivalReminder.title}</strong><p className="text-ink-soft text-xs my-1">{arrivalReminder.message}</p>
+            <span className="text-link">{arrivalReminder.actionLabel}</span>
+          </button>
+          <button className="icon-button -mt-2 -mr-2" onClick={() => setArrivalReminder(null)} aria-label="Dismiss smart reminder"><X size={16}/></button>
+        </div>
+      )}
+
       {/* Global Command Search Modal (⌘K) */}
       {isSearchOpen && (
         <Suspense fallback={null}>
@@ -985,10 +947,7 @@ export default function App() {
             isOpen={isSearchOpen}
             onClose={() => setIsSearchOpen(false)}
             onNavigate={handleNavigateWithContext}
-            onSelectConcept={() => {
-              setActiveTab('learn');
-              setIsSearchOpen(false);
-            }}
+
           />
         </Suspense>
       )}
@@ -1002,10 +961,7 @@ export default function App() {
             notifications={notifications}
             onSelectNotification={handleSelectNotification}
             onMarkAllAsRead={handleMarkAllNotificationsAsRead}
-            onNavigate={(tab) => {
-              setActiveTab(tab);
-              setIsNotificationOpen(false);
-            }}
+
           />
         </Suspense>
       )}
@@ -1021,18 +977,9 @@ export default function App() {
         </Suspense>
       )}
 
-      {/* Mobile All-Tabs Navigation (Scrollable strip + Bottom Bar + All-Feature Drawer) */}
-      <Suspense fallback={null}>
-        <MobileAllTabsNav
-          activeTab={activeTab}
-          setActiveTab={setActiveTab}
-          dailyAllowanceRemaining={
-            !isAuthenticated && isGuestMode
-              ? guestRemaining.practiceRemaining
-              : Math.max(0, DAILY_PRACTICE_LIMIT - (gamification?.dailyQuestionsSolvedToday ?? 0))
-          }
-        />
-      </Suspense>
+      {!isZenMode && <Suspense fallback={null}>
+        <MobileAllTabsNav activeTab={activeTab} setActiveTab={setActiveTab} dailyAllowanceRemaining={allowanceRemaining} />
+      </Suspense>}
 
       {/* Spaced-Repetition Micro-Quiz Modal (60s Flash Check) */}
       {isFlashCheckOpen && (
@@ -1097,14 +1044,15 @@ export default function App() {
         </Suspense>
       )}
 
-      {/* Floating Guide Icon beside Floating Omni Copilot Widget */}
-      {!isZenMode && (
+      {/* Contextual guide opens from Help or the account menu. */}
+      {!isZenMode && guideOpen && (
         <ErrorBoundary fallback={null}>
           <Suspense fallback={null}>
             <FloatingGuideButton
               activeTab={activeTab}
               onNavigate={handleNavigateWithContext}
-              copilotVisible={activeTab !== 'copilot'}
+              onClose={() => setGuideOpen(false)}
+              onTakeTour={openTour}
             />
           </Suspense>
         </ErrorBoundary>
@@ -1118,7 +1066,7 @@ export default function App() {
       )}
       <ErrorBoundary fallback={null}>
         <Suspense fallback={null}>
-          <IOSInstallBanner />
+          {activeTab === 'offline-sync' && <IOSInstallBanner />}
         </Suspense>
       </ErrorBoundary>
       <ErrorBoundary fallback={null}>

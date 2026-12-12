@@ -1,49 +1,103 @@
-import { Bot, Boxes, GraduationCap, ListChecks, Microscope, Sparkles, Timer, UsersRound } from "lucide-react";
+import { Bot, FileText, Target, CalendarDays, Sparkles, Check } from "lucide-react";
 import Reveal from "./Reveal";
-import SectionLabel from "./SectionLabel";
 
-const FEATURES = [
-  { icon: Sparkles, title: "Creator Studio", desc: "Turn a PDF or a web link into structured summaries, clean presentations and concept-based quizzes in a single pass.", badge: "Content engine" },
-  { icon: Microscope, title: "Learning Studio", desc: "Structured, interactive learning environments across Mathematics, Physics, Chemistry, Biology and Computer Science.", badge: "STEM curriculum" },
-  { icon: Bot, title: "Omni Copilot", desc: "A 24/7 study assistant for instant problem breakdowns, step-by-step explanations and personalised academic support.", badge: "AI assistant" },
-  { icon: GraduationCap, title: "Mentorship", desc: "Structured academic guidance with mentor feedback tracking and direct learning assistance when you need a human.", badge: "Guided support" },
-  { icon: ListChecks, title: "Practice Questions", desc: "Concept-based problem ladders that build from first principles to exam-level mastery, with retention in mind.", badge: "Mastery testing" },
-  { icon: Boxes, title: "Interactive Simulations", desc: "Explore scientific phenomena and mathematical concepts visually through quantitative, interactive simulations.", badge: "3D & WebGL labs" },
-  { icon: Timer, title: "Zen Focus Timer", desc: "Distraction-free study sessions that protect your attention and keep you in a working flow state.", badge: "Productivity tool" },
-  { icon: UsersRound, title: "Study Rooms", desc: "Collaborative virtual rooms for peer problem-solving, live whiteboarding, group study and quiet co-working.", badge: "Collaborative spaces" },
-];
+function SectionHead({ kicker, title, children }) {
+  return (
+    <Reveal>
+      <div className="site-section-head">
+        <span className="site-kicker">{kicker}</span>
+        <h2>{title}</h2>
+        {children && <p>{children}</p>}
+      </div>
+    </Reveal>
+  );
+}
 
 export default function Features() {
   return (
-    <section id="ecosystem" className="relative border-b-2 border-border py-20 lg:py-28">
-      <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-10">
-        <Reveal>
-          <SectionLabel index="01">Ecosystem highlights</SectionLabel>
-          <h2 className="mt-8 max-w-3xl font-display text-3xl font-extrabold leading-[1.1] tracking-tight sm:text-4xl lg:text-5xl">
-            Eight tools built to reduce the friction in how you learn.
-          </h2>
-          <p className="mt-5 max-w-2xl text-[15px] leading-relaxed text-muted-foreground font-medium">
-            Every part of LearnCo is engineered to remove cognitive friction, deepen conceptual
-            understanding and keep your study routine in one place.
-          </p>
-        </Reveal>
+    <section id="ecosystem" className="site-section">
+      <div className="site-container">
+        <SectionHead kicker="The product" title="Everything you need to actually finish the syllabus.">
+          A focused set of tools that connect the whole study loop — from raw lecture notes to
+          confident exam answers. No tab juggling, no lost context.
+        </SectionHead>
 
-        <div className="mt-14 grid gap-px overflow-hidden border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
-          {FEATURES.map((feature, i) => (
-            <Reveal key={feature.title} delay={(i % 4) * 0.06} className="group bg-background">
-              <div className="flex h-full flex-col justify-between gap-10 p-6 transition-colors duration-200 group-hover:bg-card">
-                <div>
-                  <div className="flex items-start justify-between">
-                    <feature.icon className="h-5 w-5 text-primary" strokeWidth={2} />
-                    <span className="micro font-bold text-muted-foreground">{String(i + 1).padStart(2, "0")}</span>
-                  </div>
-                  <h3 className="mt-6 font-display text-lg font-bold tracking-tight">{feature.title}</h3>
-                  <p className="mt-3 text-[13.5px] leading-relaxed text-muted-foreground">{feature.desc}</p>
-                </div>
-                <span className="micro font-bold text-primary">{feature.badge}</span>
+        <div className="bento">
+          <Reveal className="bento-tutor">
+            <article className="site-card bento-card tutor-card">
+              <div className="bento-copy">
+                <span className="soft-icon"><Bot size={20} /></span>
+                <h3>An AI tutor that teaches, not just answers</h3>
+                <p>
+                  Ask by text, photo or screenshot. LearnCo gives hints first, then full worked
+                  solutions — with real equations, syntax-highlighted code and saved history.
+                </p>
+                <ul className="mini-list">
+                  <li><Check size={15} /> Streaming, step-by-step explanations</li>
+                  <li><Check size={15} /> Socratic mode for exam-style thinking</li>
+                  <li><Check size={15} /> Every conversation kept in one place</li>
+                </ul>
               </div>
-            </Reveal>
-          ))}
+              <div className="chat-preview" aria-hidden="true">
+                <div className="chat-row user"><span>Explain why the derivative test detects maxima.</span></div>
+                <div className="chat-row bot">
+                  <span className="chat-avatar"><Sparkles size={12} /></span>
+                  <div>
+                    <p>
+                      The first derivative gives the slope. At a maximum the slope switches from
+                      positive to negative, so its sign changes across the critical point.
+                    </p>
+                    <div className="chat-code"><code>f&apos;(x) = 0  →  f&apos;(x−) &gt; 0,  f&apos;(x+) &lt; 0</code></div>
+                    <div className="chat-typing"><i /><i /><i /><span>Building the worked example</span></div>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </Reveal>
+
+          <Reveal delay={0.04} className="bento-practice">
+            <article className="site-card bento-card">
+              <span className="soft-icon warm"><Target size={20} /></span>
+              <h3>Practice that adapts</h3>
+              <p>Question ladders tuned to your mastery, with spaced review for the topics that fade.</p>
+              <div className="practice-rows" aria-hidden="true">
+                {[["Orbital mechanics", 82, "Strong"], ["SN2 substitution", 61, "Review"], ["Big-O analysis", 44, "Focus"]].map(([label, value, tag]) => (
+                  <div key={label}>
+                    <span><strong>{label}</strong><em>{tag}</em></span>
+                    <span className={"mini-meter" + (value < 50 ? " low" : value < 70 ? " mid" : "")}><i style={{ width: `${value}%` }} /></span>
+                  </div>
+                ))}
+              </div>
+            </article>
+          </Reveal>
+
+          <Reveal delay={0.08} className="bento-create">
+            <article className="site-card bento-card">
+              <span className="soft-icon sky"><FileText size={20} /></span>
+              <h3>Turn any document into study material</h3>
+              <p>Drop a PDF or paste a link. Get summaries, flashcards, quizzes and slides you can edit.</p>
+              <div className="file-to-cards" aria-hidden="true">
+                <div className="file-chip"><FileText size={14} /><span>lecture-07.pdf</span><em>2.4 MB</em></div>
+                <div className="gen-chips"><span>Summary</span><span>24 cards</span><span>Quiz</span><span>Slides</span></div>
+              </div>
+            </article>
+          </Reveal>
+
+          <Reveal delay={0.02} className="bento-plan">
+            <article className="site-card bento-card">
+              <span className="soft-icon mint"><CalendarDays size={20} /></span>
+              <h3>A plan you’ll actually follow</h3>
+              <p>Tasks, deadlines and review dates adjust around your real progress.</p>
+              <div className="plan-rows" aria-hidden="true">
+                {[["Review Kepler’s laws", "Today · 12 min", true], ["Orbital practice", "Today · 10 questions", false], ["SN2 revision", "Tomorrow · 17:30", false]].map(([title, meta, done]) => (
+                  <div key={title} className={done ? "is-done" : ""}>
+                    <span className="mini-check">{done && <Check size={10} />}</span>
+                    <span><strong>{title}</strong><em>{meta}</em></span>
+                  </div>
+                ))}
+              </div>
+            </article>
+          </Reveal>
         </div>
       </div>
     </section>

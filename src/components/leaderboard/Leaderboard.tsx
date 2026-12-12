@@ -297,14 +297,14 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({
   const getRankBadge = (rank: number) => {
     if (rank === 1) {
       return (
-        <div className="w-7 h-7 rounded-full bg-amber-400 text-[#191536] border border-[#996B15] font-black text-xs tabular-nums flex items-center justify-center">
+        <div className="w-7 h-7 rounded-full bg-amber-400 text-ink border border-[#996B15] font-black text-xs tabular-nums flex items-center justify-center">
           1
         </div>
       );
     }
     if (rank === 2) {
       return (
-        <div className="w-7 h-7 rounded-full bg-[#EDEDF8] dark:bg-[#23232D] text-[#191536] dark:text-[#FFFFFF] border border-[#E4E2F2] dark:border-[#55556A] font-black text-xs tabular-nums flex items-center justify-center">
+        <div className="w-7 h-7 rounded-full bg-tint dark:bg-hover text-ink border border-line dark:border-[#55556A] font-black text-xs tabular-nums flex items-center justify-center">
           2
         </div>
       );
@@ -317,7 +317,7 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({
       );
     }
     return (
-      <span className="text-xs font-bold tabular-nums text-[#5F5A88] dark:text-[#9494A3] font-mono">
+      <span className="text-xs font-bold tabular-nums text-ink-muted font-mono">
         #{rank}
       </span>
     );
@@ -338,10 +338,10 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({
                 {isOffline ? 'Offline (Local Cache)' : 'Live Sync'}
               </Badge>
             </div>
-            <h2 className="text-xl sm:text-2xl font-black text-[#191536] dark:text-[#FFFFFF] font-display">
+            <h2 className="text-xl sm:text-2xl font-black text-ink font-display">
               {title || 'Cohort Standings & Leagues'}
             </h2>
-            <p className="text-xs sm:text-sm text-[#48436E] dark:text-[#B8B8C6]">
+            <p className="text-xs sm:text-sm text-ink-soft">
               {subtitle || 'Compare recorded server XP across subjects and time periods.'}
             </p>
             <p className="text-xs text-amber-800 dark:text-amber-300 font-medium">
@@ -353,20 +353,20 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({
           <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
             <button
               onClick={() => setIsStagesModalOpen(true)}
-              className="min-h-[44px] px-4 py-2 rounded-xl bg-[#6C5CE7] hover:bg-[#5B4BC4] dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] text-white dark:text-[#0B0B10] border border-[#4737C9] dark:border-[#99BF00] text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap"
+              className="min-h-[44px] px-4 py-2 rounded-xl bg-action hover:bg-action-hover dark:hover:bg-action-hover text-white border border-action text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap"
             >
-              <Layers className="w-3.5 h-3.5 text-[#FFB84D] dark:text-[#0B0B10]" />
+              <Layers className="w-3.5 h-3.5 text-[#FFB84D] dark:text-white" />
               <span>View 10 Stages &amp; Rules</span>
             </button>
 
             <button
               onClick={() => fetchLeaderboard(true)}
               disabled={isRefreshing || isLoading}
-              className="min-w-[44px] min-h-[44px] p-2.5 rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#FFFFFF] dark:bg-[#141419] hover:bg-[#F0F0F9] dark:hover:bg-[#22222B] text-[#191536] dark:text-[#FFFFFF] transition-colors cursor-pointer disabled:bg-[#EDEDF8] dark:disabled:bg-[#1B1B22] disabled:text-[#5F5A88] dark:disabled:text-[#9494A3] disabled:cursor-not-allowed flex items-center justify-center"
+              className="min-w-[44px] min-h-[44px] p-2.5 rounded-xl border border-line bg-surface hover:bg-subtle dark:hover:bg-hover text-ink transition-colors cursor-pointer disabled:bg-tint dark:disabled:bg-subtle disabled:text-ink-muted disabled:cursor-not-allowed flex items-center justify-center"
               title="Refresh Leaderboard"
               aria-label="Refresh Leaderboard"
             >
-              <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin text-[#6C5CE7] dark:text-[#CCFF00]' : ''}`} />
+              <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin text-brand-text' : ''}`} />
             </button>
           </div>
         </div>
@@ -374,9 +374,9 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({
 
       {/* 2. User Standing & Promotion Banner */}
       {currentUserEntry && !compact && (
-        <div className="p-5 sm:p-6 rounded-2xl bg-[#191536] dark:bg-[#141419] text-white border border-[#4737C9] dark:border-[#2A2A36] elev-1 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div className="p-5 sm:p-6 rounded-2xl bg-[#191536] dark:bg-surface text-white border border-[#4737C9] dark:border-line elev-1 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <div className="w-14 h-14 rounded-2xl bg-[#6C5CE7] text-white border border-[#A99DF5] flex items-center justify-center text-3xl shrink-0">
+            <div className="w-14 h-14 rounded-2xl bg-action text-white border border-tint-strong flex items-center justify-center text-3xl shrink-0">
               {userStageDetails.stage.badgeEmoji}
             </div>
             <div className="space-y-1">
@@ -385,7 +385,7 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({
                   Tier {userStageDetails.stage.tierNumber} • {userStageDetails.stage.name} League
                 </span>
                 <span className="text-[#E3DFF5]">•</span>
-                <span className="px-2.5 py-0.5 rounded-lg bg-[#FFFFFF] text-[#191536] border border-[#E4E2F2] text-[10px] font-black whitespace-nowrap">
+                <span className="px-2.5 py-0.5 rounded-lg bg-surface text-ink border border-line text-caption font-black whitespace-nowrap">
                   {userStageDetails.substage.substageName}
                 </span>
               </div>
@@ -415,10 +415,10 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center gap-4 w-full md:w-auto justify-between md:justify-end border-t-2 md:border-t-0 border-[#3D3670] dark:border-[#2A2A36] pt-3 md:pt-0">
+          <div className="flex items-center gap-4 w-full md:w-auto justify-between md:justify-end border-t-2 md:border-t-0 border-[#3D3670] dark:border-line pt-3 md:pt-0">
             {/* Streak Indicator */}
-            <div className="text-center px-3 py-1.5 rounded-xl bg-[#2A2452] dark:bg-[#1B1B22] border border-[#463E80] dark:border-[#2A2A36]">
-              <div className="text-[10px] text-[#E2E0F0] font-bold uppercase tracking-wider">Active Streak</div>
+            <div className="text-center px-3 py-1.5 rounded-xl bg-[#2A2452] dark:bg-subtle border border-[#463E80] dark:border-line">
+              <div className="text-caption text-[#E2E0F0] font-bold uppercase tracking-wider">Active Streak</div>
               <div className="text-sm font-black text-orange-400 flex items-center justify-center gap-1 mt-0.5 tabular-nums">
                 <Flame className="w-4 h-4 fill-orange-500 text-orange-500 animate-pulse" />
                 <span>{currentUserEntry?.streakDays ?? effectiveUserStreak} Days</span>
@@ -426,8 +426,8 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({
             </div>
 
             {/* Weekly Countdown */}
-            <div className="text-center px-3 py-1.5 rounded-xl bg-[#2A2452] dark:bg-[#1B1B22] border border-[#463E80] dark:border-[#2A2A36]">
-              <div className="text-[10px] text-[#E2E0F0] font-bold uppercase tracking-wider flex items-center justify-center gap-1">
+            <div className="text-center px-3 py-1.5 rounded-xl bg-[#2A2452] dark:bg-subtle border border-[#463E80] dark:border-line">
+              <div className="text-caption text-[#E2E0F0] font-bold uppercase tracking-wider flex items-center justify-center gap-1">
                 <Clock className="w-3 h-3 text-indigo-300" />
                 <span>Reset Cutoff</span>
               </div>
@@ -440,9 +440,9 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({
       )}
 
       {/* 3. Control Bar: Timeframe Switcher + Subject Filter + Search */}
-      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 bg-[#FFFFFF] dark:bg-[#141419] p-2.5 rounded-2xl border border-[#E4E2F2] dark:border-[#2A2A36]">
+      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 bg-surface p-2.5 rounded-2xl border border-line">
         {/* Timeframe Tabs */}
-        <div className="flex bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] p-1 rounded-xl overflow-x-auto no-scrollbar gap-1">
+        <div className="flex bg-subtle border border-line p-1 rounded-xl overflow-x-auto no-scrollbar gap-1">
           {TIMEFRAME_OPTIONS.map((tf) => {
             const isActive = activeTimeframe === tf.id;
             return (
@@ -452,8 +452,8 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({
                 title={tf.description}
                 className={`min-h-[44px] flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold transition-colors whitespace-nowrap cursor-pointer ${
                   isActive
-                    ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10]'
-                    : 'text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#FFFFFF]'
+                    ? 'bg-action text-white'
+                    : 'text-ink-soft hover:text-ink'
                 }`}
               >
                 {tf.icon}
@@ -471,7 +471,7 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({
               value={activeSubject}
               onChange={(e) => handleSubjectChange(e.target.value)}
               aria-label="Filter rankings by subject"
-              className="min-h-[44px] text-xs font-semibold py-2 pl-3.5 pr-8 rounded-xl bg-[#F0F0F9] dark:bg-[#0B0B10] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#191536] dark:text-[#FFFFFF] cursor-pointer appearance-none"
+              className="min-h-[44px] text-xs font-semibold py-2 pl-3.5 pr-8 rounded-xl bg-subtle dark:bg-canvas border border-line text-ink cursor-pointer appearance-none"
             >
               {SUBJECT_OPTIONS.map((sub) => (
                 <option key={sub.id} value={sub.id}>
@@ -479,20 +479,20 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({
                 </option>
               ))}
             </select>
-            <Filter className="w-3.5 h-3.5 absolute right-2.5 top-1/2 -translate-y-1/2 text-[#48436E] dark:text-[#B8B8C6] pointer-events-none" />
+            <Filter className="w-3.5 h-3.5 absolute right-2.5 top-1/2 -translate-y-1/2 text-ink-soft pointer-events-none" />
           </div>
 
           {/* Search Scholar Input */}
           {showSearch && (
             <div className="relative flex-1 sm:w-52">
-              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#48436E] dark:text-[#B8B8C6]" />
+              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-ink-soft" />
               <input
                 type="text"
                 placeholder="Search scholars..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 aria-label="Search scholars"
-                className="w-full min-h-[44px] pl-8.5 pr-3 py-2 text-xs rounded-xl bg-[#F0F0F9] dark:bg-[#0B0B10] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#191536] dark:text-[#FFFFFF] placeholder-[#5F5A88] dark:placeholder-[#9494A3]"
+                className="w-full min-h-[44px] pl-8.5 pr-3 py-2 text-xs rounded-xl bg-subtle dark:bg-canvas border border-line text-ink placeholder-[#5F5A88] dark:placeholder-[#9494A3]"
               />
             </div>
           )}
@@ -505,8 +505,8 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({
           onClick={() => setSelectedStageFilter('all')}
           className={`min-h-[44px] px-3.5 py-2 rounded-xl border font-bold whitespace-nowrap transition-colors cursor-pointer ${
             selectedStageFilter === 'all'
-              ? 'bg-[#191536] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] border-[#191536] dark:border-[#99BF00]'
-              : 'bg-[#FFFFFF] dark:bg-[#141419] text-[#48436E] dark:text-[#B8B8C6] border-[#E4E2F2] dark:border-[#2A2A36] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00]'
+              ? 'bg-[#191536] dark:bg-action text-white border-[#191536] dark:border-action'
+              : 'bg-surface text-ink-soft border-line hover:border-brand'
           }`}
         >
           All Stages (30 Divisions)
@@ -520,8 +520,8 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({
               onClick={() => setSelectedStageFilter(st.id)}
               className={`min-h-[44px] px-3 py-2 rounded-xl border font-bold whitespace-nowrap transition-colors flex items-center gap-1.5 cursor-pointer ${
                 isSelected
-                  ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] border-[#4737C9] dark:border-[#99BF00]'
-                  : 'bg-[#FFFFFF] dark:bg-[#141419] text-[#48436E] dark:text-[#B8B8C6] border-[#E4E2F2] dark:border-[#2A2A36] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00]'
+                  ? 'bg-action text-white border-action'
+                  : 'bg-surface text-ink-soft border-line hover:border-brand'
               }`}
             >
               <span>{st.badgeEmoji}</span>
@@ -540,28 +540,28 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({
             padding="md"
             className={`order-2 md:order-1 flex flex-col items-center text-center relative overflow-hidden border elev-1 transition-colors ${
               topThree[1].isCurrentUser
-                ? 'border-[#6C5CE7] dark:border-[#CCFF00] bg-[#EDEDF8] dark:bg-[#22222B]'
-                : 'border-[#E4E2F2] dark:border-[#2A2A36] bg-[#F0F0F9] dark:bg-[#1B1B22]'
+                ? 'border-brand bg-tint dark:bg-hover'
+                : 'border-line bg-subtle'
             }`}
           >
             <div className="absolute top-3 left-3">{getRankBadge(2)}</div>
             <div className="mt-4 mb-2">
               <Avatar src={topThree[1].avatarUrl} name={topThree[1].displayName} size="lg" />
             </div>
-            <h4 className="text-xs sm:text-sm font-bold text-[#191536] dark:text-[#FFFFFF] truncate max-w-full mb-1">
+            <h4 className="text-xs sm:text-sm font-bold text-ink truncate max-w-full mb-1">
               {topThree[1].displayName} {topThree[1].isCurrentUser && '(You)'}
             </h4>
             <div className="flex items-center gap-1.5 mb-2 tabular-nums">
-              <span className="text-[11px] text-[#5F5A88] dark:text-[#9494A3] font-semibold">
+              <span className="text-caption text-ink-muted font-semibold">
                 Level {topThree[1].level}
               </span>
               <span className="text-[#E4E2F2] dark:text-[#2A2A36]">•</span>
-              <span className="text-[11px] font-bold text-orange-600 dark:text-orange-400 flex items-center gap-0.5">
+              <span className="text-caption font-bold text-orange-600 dark:text-orange-400 flex items-center gap-0.5">
                 <Flame className="w-3 h-3 fill-orange-500" />
                 {topThree[1].streak ?? topThree[1].streakDays ?? 1}d streak
               </span>
             </div>
-            <div className="w-full py-1.5 px-3 rounded-xl bg-[#EDEDF8] dark:bg-[#22222B] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#191536] dark:text-[#FFFFFF] font-black text-xs tabular-nums">
+            <div className="w-full py-1.5 px-3 rounded-xl bg-tint dark:bg-hover border border-line text-ink font-black text-xs tabular-nums">
               {topThree[1].xp.toLocaleString()} XP
             </div>
           </Card>
@@ -572,7 +572,7 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({
             padding="md"
             className={`order-1 md:order-2 flex flex-col items-center text-center relative overflow-hidden border transition-colors md:-translate-y-2 elev-1 ${
               topThree[0].isCurrentUser
-                ? 'border-[#6C5CE7] dark:border-[#CCFF00] bg-[#EDEDF8] dark:bg-[#22222B]'
+                ? 'border-brand bg-tint dark:bg-hover'
                 : 'border-[#E6B84D] dark:border-[#996B15] bg-[#FFF0C7] dark:bg-[#2F2107]'
             }`}
           >
@@ -582,18 +582,18 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({
             </div>
             <div className="mt-2 mb-2 relative">
               <Avatar src={topThree[0].avatarUrl} name={topThree[0].displayName} size="xl" />
-              <div className="absolute -bottom-1 -right-1 p-1 rounded-full bg-amber-400 text-[#191536] border border-[#996B15]">
+              <div className="absolute -bottom-1 -right-1 p-1 rounded-full bg-amber-400 text-ink border border-[#996B15]">
                 <Star className="w-3 h-3 fill-[#191536]" />
               </div>
             </div>
-            <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-[#FFFFFF] dark:bg-[#141419] border border-[#E6B84D] dark:border-[#996B15] text-amber-800 dark:text-amber-300 font-extrabold text-[10px] uppercase tracking-wider mb-1 whitespace-nowrap">
+            <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-surface border border-[#E6B84D] dark:border-[#996B15] text-amber-800 dark:text-amber-300 font-extrabold text-caption uppercase tracking-wider mb-1 whitespace-nowrap">
               Cohort Leader
             </div>
-            <h4 className="text-sm sm:text-base font-black text-[#191536] dark:text-[#FFFFFF] truncate max-w-full mb-1">
+            <h4 className="text-sm sm:text-base font-black text-ink truncate max-w-full mb-1">
               {topThree[0].displayName} {topThree[0].isCurrentUser && '(You)'}
             </h4>
             <div className="flex items-center gap-1.5 mb-2 tabular-nums">
-              <span className="text-xs text-[#48436E] dark:text-[#B8B8C6] font-semibold">
+              <span className="text-xs text-ink-soft font-semibold">
                 Level {topThree[0].level}
               </span>
               <span className="text-[#E4E2F2] dark:text-[#2A2A36]">•</span>
@@ -602,7 +602,7 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({
                 {topThree[0].streak ?? topThree[0].streakDays ?? 1}d Streak
               </span>
             </div>
-            <div className="w-full py-2 px-3 rounded-xl bg-amber-400 text-[#191536] border border-[#996B15] font-black text-sm tabular-nums">
+            <div className="w-full py-2 px-3 rounded-xl bg-amber-400 text-ink border border-[#996B15] font-black text-sm tabular-nums">
               {topThree[0].xp.toLocaleString()} XP
             </div>
           </Card>
@@ -613,23 +613,23 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({
             padding="md"
             className={`order-3 flex flex-col items-center text-center relative overflow-hidden border elev-1 transition-colors ${
               topThree[2].isCurrentUser
-                ? 'border-[#6C5CE7] dark:border-[#CCFF00] bg-[#EDEDF8] dark:bg-[#22222B]'
-                : 'border-[#E4E2F2] dark:border-[#2A2A36] bg-[#F0F0F9] dark:bg-[#1B1B22]'
+                ? 'border-brand bg-tint dark:bg-hover'
+                : 'border-line bg-subtle'
             }`}
           >
             <div className="absolute top-3 left-3">{getRankBadge(3)}</div>
             <div className="mt-4 mb-2">
               <Avatar src={topThree[2].avatarUrl} name={topThree[2].displayName} size="lg" />
             </div>
-            <h4 className="text-xs sm:text-sm font-bold text-[#191536] dark:text-[#FFFFFF] truncate max-w-full mb-1">
+            <h4 className="text-xs sm:text-sm font-bold text-ink truncate max-w-full mb-1">
               {topThree[2].displayName} {topThree[2].isCurrentUser && '(You)'}
             </h4>
             <div className="flex items-center gap-1.5 mb-2 tabular-nums">
-              <span className="text-[11px] text-[#5F5A88] dark:text-[#9494A3] font-semibold">
+              <span className="text-caption text-ink-muted font-semibold">
                 Level {topThree[2].level}
               </span>
               <span className="text-[#E4E2F2] dark:text-[#2A2A36]">•</span>
-              <span className="text-[11px] font-bold text-orange-600 dark:text-orange-400 flex items-center gap-0.5">
+              <span className="text-caption font-bold text-orange-600 dark:text-orange-400 flex items-center gap-0.5">
                 <Flame className="w-3 h-3 fill-orange-500" />
                 {topThree[2].streak ?? topThree[2].streakDays ?? 1}d streak
               </span>
@@ -644,7 +644,7 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({
       {/* 6. Main Leaderboard List Card */}
       <Card variant="elevated" padding="none" className="overflow-hidden border">
         {/* List Table Header */}
-        <div className="grid grid-cols-12 gap-1.5 sm:gap-2 px-3 sm:px-4 py-2.5 bg-[#F0F0F9] dark:bg-[#1B1B22] border-b-2 border-[#E4E2F2] dark:border-[#2A2A36] text-[10px] sm:text-[11px] font-bold text-[#5F5A88] dark:text-[#9494A3] uppercase tracking-wider select-none">
+        <div className="grid grid-cols-12 gap-1.5 sm:gap-2 px-3 sm:px-4 py-2.5 bg-subtle border-b border-line text-caption sm:text-caption font-bold text-ink-muted uppercase tracking-wider select-none">
           <div className="col-span-2 sm:col-span-1 text-center">Rank</div>
           <div className="col-span-6 sm:col-span-4 md:col-span-5">Scholar</div>
           <div className="hidden sm:block sm:col-span-3 md:col-span-3 text-left">Division &amp; Zone</div>
@@ -707,8 +707,8 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({
                   onClick={() => onSelectScholar && onSelectScholar(scholar)}
                   className={`grid grid-cols-12 gap-1.5 sm:gap-2 items-center px-3 sm:px-4 py-2.5 sm:py-3 transition-colors ${
                     isUser
-                      ? 'bg-[#EDEDF8] dark:bg-[#22222B] font-medium'
-                      : 'hover:bg-[#F0F0F9] dark:hover:bg-[#1B1B22]'
+                      ? 'bg-tint dark:bg-hover font-medium'
+                      : 'hover:bg-subtle'
                   } ${onSelectScholar ? 'cursor-pointer' : ''}`}
                 >
                   {/* Rank Column */}
@@ -726,7 +726,7 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({
                     />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="text-xs sm:text-sm font-bold text-[#191536] dark:text-[#FFFFFF] truncate">
+                        <span className="text-xs sm:text-sm font-bold text-ink truncate">
                           {scholar.displayName}
                         </span>
                         {isUser && (
@@ -736,7 +736,7 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({
                         )}
                         {/* Stage Badge */}
                         <span
-                          className={`flex items-center gap-1 px-1.5 py-0.5 rounded-lg text-[10px] font-bold border whitespace-nowrap ${stageInfo.substage.colorScheme.badgeBg} ${stageInfo.substage.colorScheme.badgeText} ${stageInfo.substage.colorScheme.border}`}
+                          className={`flex items-center gap-1 px-1.5 py-0.5 rounded-lg text-caption font-bold border whitespace-nowrap ${stageInfo.substage.colorScheme.badgeBg} ${stageInfo.substage.colorScheme.badgeText} ${stageInfo.substage.colorScheme.border}`}
                           title={stageInfo.substage.substageName}
                         >
                           {stageInfo.stage.badgeEmoji}
@@ -747,17 +747,17 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({
                       {/* Division Pill & 0 XP Indicator */}
                       <div className="flex items-center gap-1.5 mt-0.5">
                         {scholar.xp === 0 && (
-                          <span className="px-1.5 py-0.5 rounded-lg text-[9px] font-bold bg-[#DDF7ED] dark:bg-[#0D2E23] text-emerald-800 dark:text-emerald-300 border border-[#34B88A] dark:border-[#1E6F54] tabular-nums">
+                          <span className="px-1.5 py-0.5 rounded-lg text-caption font-bold bg-[#DDF7ED] dark:bg-[#0D2E23] text-emerald-800 dark:text-emerald-300 border border-[#34B88A] dark:border-[#1E6F54] tabular-nums">
                             0 XP
                           </span>
                         )}
                         {promoInfo.zone !== 'safe' && (
-                          <span className={`px-1.5 py-0.5 rounded-lg text-[9px] font-bold border whitespace-nowrap ${promoInfo.badgeBg} ${promoInfo.badgeText} ${promoInfo.border}`}>
+                          <span className={`px-1.5 py-0.5 rounded-lg text-caption font-bold border whitespace-nowrap ${promoInfo.badgeBg} ${promoInfo.badgeText} ${promoInfo.border}`}>
                             {promoInfo.label}
                           </span>
                         )}
                         <span className="sm:hidden text-[#E4E2F2] dark:text-[#2A2A36]">•</span>
-                        <span className="sm:hidden text-[10px] text-orange-600 dark:text-orange-400 font-bold flex items-center gap-0.5 tabular-nums">
+                        <span className="sm:hidden text-caption text-orange-600 dark:text-orange-400 font-bold flex items-center gap-0.5 tabular-nums">
                           <Flame className="w-2.5 h-2.5 fill-orange-500" />
                           {scholarStreak}d
                         </span>
@@ -767,7 +767,7 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({
 
                   {/* Division & Weekly Promotion Zone Tag */}
                   <div className="hidden sm:flex sm:col-span-3 md:col-span-3 items-center gap-2">
-                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-lg border whitespace-nowrap ${promoInfo.badgeBg} ${promoInfo.badgeText} ${promoInfo.border}`}>
+                    <span className={`text-caption font-bold px-2 py-0.5 rounded-lg border whitespace-nowrap ${promoInfo.badgeBg} ${promoInfo.badgeText} ${promoInfo.border}`}>
                       {promoInfo.label}
                     </span>
                   </div>
@@ -785,10 +785,10 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({
                     <div className="inline-flex items-center gap-1 font-black text-xs sm:text-sm text-amber-700 dark:text-amber-400">
                       <Zap className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
                       <span>{scholar.xp.toLocaleString()}</span>
-                      <span className="text-[10px] font-bold text-[#5F5A88] dark:text-[#9494A3]">XP</span>
+                      <span className="text-caption font-bold text-ink-muted">XP</span>
                     </div>
                     {scholar.xp === 0 && (
-                      <div className="text-[10px] font-semibold text-[#5F5A88] dark:text-[#9494A3]">
+                      <div className="text-caption font-semibold text-ink-muted">
                         0 XP Active
                       </div>
                     )}
@@ -800,7 +800,7 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({
         )}
 
         {/* Footer info strip */}
-        <div className="p-3 bg-[#F0F0F9] dark:bg-[#1B1B22] border-t-2 border-[#E4E2F2] dark:border-[#2A2A36] flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-[#5F5A88] dark:text-[#9494A3]">
+        <div className="p-3 bg-subtle border-t border-line flex flex-col sm:flex-row items-center justify-between gap-2 text-caption text-ink-muted">
           <div className="flex items-center gap-1.5">
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
             <span>Weekly League Promotions recalculate every Sunday at midnight UTC.</span>
@@ -813,17 +813,17 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({
 
       {/* Privacy & Firebase Automation Notice Banner */}
       {showPrivacyNotice && (
-        <div className="p-4 rounded-2xl bg-[#EDEDF8] dark:bg-[#22222B] border border-[#A99DF5] dark:border-[#2A2A36] elev-1 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
+        <div className="p-4 rounded-2xl bg-tint dark:bg-hover border border-tint-strong dark:border-line elev-1 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
           <div className="flex items-start gap-2.5">
-            <ShieldCheck className="w-4 h-4 text-[#6C5CE7] dark:text-[#CCFF00] shrink-0 mt-0.5" />
+            <ShieldCheck className="w-4 h-4 text-brand-text shrink-0 mt-0.5" />
             <div className="space-y-0.5">
-              <h5 className="font-bold text-[#191536] dark:text-[#FFFFFF] flex flex-wrap items-center gap-2">
+              <h5 className="font-bold text-ink flex flex-wrap items-center gap-2">
                 <span>Firebase Console Real-Time Sync & Permanent Leaderboard</span>
-                <span className="px-2 py-0.5 rounded-lg bg-[#DDF7ED] dark:bg-[#0D2E23] border border-[#34B88A] dark:border-[#1E6F54] text-emerald-800 dark:text-emerald-300 text-[10px] font-black uppercase whitespace-nowrap">
+                <span className="px-2 py-0.5 rounded-lg bg-[#DDF7ED] dark:bg-[#0D2E23] border border-[#34B88A] dark:border-[#1E6F54] text-emerald-800 dark:text-emerald-300 text-caption font-black uppercase whitespace-nowrap">
                   Connected
                 </span>
               </h5>
-              <p className="text-[#48436E] dark:text-[#B8B8C6] text-[11px] leading-relaxed max-w-2xl">
+              <p className="text-ink-soft text-caption leading-relaxed max-w-2xl">
                 All registered learner accounts (including 0 XP learners) remain on the leaderboard permanently with live Firebase sync. Student email addresses and private credentials are never publicly displayed or exposed on the leaderboard.
               </p>
             </div>

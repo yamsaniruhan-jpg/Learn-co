@@ -158,7 +158,7 @@ export const AdminAiCostDashboardPanel: React.FC<AdminAiCostDashboardPanelProps>
 
   if (loading && !dashboard) {
     return (
-      <div className="p-8 rounded-2xl border border-[#E4E2F2] dark:border-slate-800 bg-white dark:bg-slate-900 text-center text-sm text-slate-500">
+      <div className="p-8 rounded-2xl border border-line dark:border-slate-800 bg-white dark:bg-slate-900 text-center text-sm text-slate-500">
         Loading AI expenditure, token telemetry, and cache analytics...
       </div>
     );
@@ -181,7 +181,7 @@ export const AdminAiCostDashboardPanel: React.FC<AdminAiCostDashboardPanelProps>
   return (
     <div className="space-y-6">
       {/* Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-white dark:bg-slate-900 border border-[#E4E2F2] dark:border-slate-800">
+      <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-white dark:bg-slate-900 border border-line dark:border-slate-800">
         <div>
           <h2 className="text-lg font-black text-slate-900 dark:text-slate-100 flex items-center gap-2">
             <DollarSign className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
@@ -261,78 +261,78 @@ export const AdminAiCostDashboardPanel: React.FC<AdminAiCostDashboardPanelProps>
 
       {/* 8 KPI Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <Card className="p-4 border-[#E4E2F2] dark:border-slate-800">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Total AI Spend ({windowDays}d)</div>
+        <Card className="p-4 border-line dark:border-slate-800">
+          <div className="text-caption font-bold uppercase tracking-wider text-slate-500">Total AI Spend ({windowDays}d)</div>
           <div className="text-2xl font-black tabular-nums text-slate-900 dark:text-slate-100 mt-1">
             ${s.totalSpendUsd.toFixed(4)}
           </div>
-          <div className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 mt-0.5 tabular-nums">
+          <div className="text-caption font-semibold text-emerald-600 dark:text-emerald-400 mt-0.5 tabular-nums">
             Est. Saved: ${s.totalSavedUsd.toFixed(4)}
           </div>
         </Card>
 
-        <Card className="p-4 border-[#E4E2F2] dark:border-slate-800">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Daily / Monthly Spend</div>
+        <Card className="p-4 border-line dark:border-slate-800">
+          <div className="text-caption font-bold uppercase tracking-wider text-slate-500">Daily / Monthly Spend</div>
           <div className="text-2xl font-black tabular-nums text-slate-900 dark:text-slate-100 mt-1">
             ${s.dailySpendUsd.toFixed(4)}
           </div>
-          <div className="text-[11px] font-semibold text-slate-500 mt-0.5 tabular-nums">
+          <div className="text-caption font-semibold text-slate-500 mt-0.5 tabular-nums">
             Month: ${s.monthlySpendUsd.toFixed(4)} / ${dashboard.config.limits.monthlySpendLimitUsd}
           </div>
         </Card>
 
-        <Card className="p-4 border-[#E4E2F2] dark:border-slate-800">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Total AI Operations</div>
+        <Card className="p-4 border-line dark:border-slate-800">
+          <div className="text-caption font-bold uppercase tracking-wider text-slate-500">Total AI Operations</div>
           <div className="text-2xl font-black tabular-nums text-slate-900 dark:text-slate-100 mt-1">
             {s.totalRequests.toLocaleString()}
           </div>
-          <div className="text-[11px] font-semibold text-slate-500 mt-0.5 tabular-nums">
+          <div className="text-caption font-semibold text-slate-500 mt-0.5 tabular-nums">
             Avg/User: ${s.avgCostPerUserUsd.toFixed(4)} ({s.activeUsers} users)
           </div>
         </Card>
 
-        <Card className="p-4 border-[#E4E2F2] dark:border-slate-800">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Cache &amp; Bank Reuse Rate</div>
+        <Card className="p-4 border-line dark:border-slate-800">
+          <div className="text-caption font-bold uppercase tracking-wider text-slate-500">Cache &amp; Bank Reuse Rate</div>
           <div className="text-2xl font-black tabular-nums text-emerald-600 dark:text-emerald-400 mt-1">
             {s.cacheHitRatePct.toFixed(1)}%
           </div>
-          <div className="text-[11px] font-semibold text-slate-500 mt-0.5 tabular-nums">
+          <div className="text-caption font-semibold text-slate-500 mt-0.5 tabular-nums">
             Cache: {s.cacheHits} · Bank: {s.questionBankHits} ({s.questionBankSize} stored)
           </div>
         </Card>
 
-        <Card className="p-4 border-[#E4E2F2] dark:border-slate-800">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Input Tokens</div>
+        <Card className="p-4 border-line dark:border-slate-800">
+          <div className="text-caption font-bold uppercase tracking-wider text-slate-500">Input Tokens</div>
           <div className="text-xl font-black tabular-nums text-slate-900 dark:text-slate-100 mt-1">
             {s.totalInputTokens.toLocaleString()}
           </div>
-          <div className="text-[11px] text-slate-500 mt-0.5 tabular-nums">
+          <div className="text-caption text-slate-500 mt-0.5 tabular-nums">
             Prompt compaction saved {s.totalTokensSaved.toLocaleString()} tok
           </div>
         </Card>
 
-        <Card className="p-4 border-[#E4E2F2] dark:border-slate-800">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Output Tokens</div>
+        <Card className="p-4 border-line dark:border-slate-800">
+          <div className="text-caption font-bold uppercase tracking-wider text-slate-500">Output Tokens</div>
           <div className="text-xl font-black tabular-nums text-slate-900 dark:text-slate-100 mt-1">
             {s.totalOutputTokens.toLocaleString()}
           </div>
-          <div className="text-[11px] text-slate-500 mt-0.5">Bounded by per-feature output caps</div>
+          <div className="text-caption text-slate-500 mt-0.5">Bounded by per-feature output caps</div>
         </Card>
 
-        <Card className="p-4 border-[#E4E2F2] dark:border-slate-800">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Cache Layers Breakdown</div>
+        <Card className="p-4 border-line dark:border-slate-800">
+          <div className="text-caption font-bold uppercase tracking-wider text-slate-500">Cache Layers Breakdown</div>
           <div className="text-sm font-bold text-slate-900 dark:text-slate-100 mt-1.5 space-y-0.5 tabular-nums">
             <div>Exact: {dashboard.cacheBreakdown.exactHits} · Semantic: {dashboard.cacheBreakdown.semanticHits}</div>
             <div>FAQ: {dashboard.cacheBreakdown.faqHits} · Bank: {dashboard.cacheBreakdown.questionBankHits}</div>
           </div>
         </Card>
 
-        <Card className="p-4 border-[#E4E2F2] dark:border-slate-800">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Active Cache Store</div>
+        <Card className="p-4 border-line dark:border-slate-800">
+          <div className="text-caption font-bold uppercase tracking-wider text-slate-500">Active Cache Store</div>
           <div className="text-xl font-black tabular-nums text-slate-900 dark:text-slate-100 mt-1">
             {dashboard.cacheBreakdown.persistentEntries} entries
           </div>
-          <div className="text-[11px] text-slate-500 mt-0.5">
+          <div className="text-caption text-slate-500 mt-0.5">
             Redis: {dashboard.cacheBreakdown.redisActive ? 'Connected' : 'DB Persistent Fallback'}
           </div>
         </Card>
@@ -340,7 +340,7 @@ export const AdminAiCostDashboardPanel: React.FC<AdminAiCostDashboardPanelProps>
 
       {/* Charts */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card className="p-5 border-[#E4E2F2] dark:border-slate-800">
+        <Card className="p-5 border-line dark:border-slate-800">
           <h3 className="text-sm font-black text-slate-900 dark:text-slate-100 mb-3 flex items-center gap-2">
             <BarChart3 className="w-4 h-4 text-indigo-500" />
             <span>Daily Spend vs. Estimated Savings (USD)</span>
@@ -359,7 +359,7 @@ export const AdminAiCostDashboardPanel: React.FC<AdminAiCostDashboardPanelProps>
           </div>
         </Card>
 
-        <Card className="p-5 border-[#E4E2F2] dark:border-slate-800">
+        <Card className="p-5 border-line dark:border-slate-800">
           <h3 className="text-sm font-black text-slate-900 dark:text-slate-100 mb-3 flex items-center gap-2">
             <Layers className="w-4 h-4 text-emerald-500" />
             <span>Requests &amp; Spend by Feature</span>
@@ -381,14 +381,14 @@ export const AdminAiCostDashboardPanel: React.FC<AdminAiCostDashboardPanelProps>
 
       {/* Model Usage & Most Expensive Operations */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card className="p-5 border-[#E4E2F2] dark:border-slate-800 space-y-3">
+        <Card className="p-5 border-line dark:border-slate-800 space-y-3">
           <h3 className="text-sm font-black text-slate-900 dark:text-slate-100 flex items-center gap-2">
             <Cpu className="w-4 h-4 text-indigo-500" />
             <span>Model Usage Distribution</span>
           </h3>
           <div className="overflow-x-auto">
             <table className="w-full text-xs text-left">
-              <thead className="border-b border-slate-200 dark:border-slate-700 text-slate-500 uppercase text-[10px]">
+              <thead className="border-b border-slate-200 dark:border-slate-700 text-slate-500 uppercase text-caption">
                 <tr>
                   <th className="py-2 pr-2">Model</th>
                   <th className="py-2 px-2">Tier</th>
@@ -408,7 +408,7 @@ export const AdminAiCostDashboardPanel: React.FC<AdminAiCostDashboardPanelProps>
                   dashboard.byModel.map((m) => (
                     <tr key={`${m.model}-${m.tier}`}>
                       <td className="py-2 pr-2 font-bold text-slate-900 dark:text-slate-100">{m.model}</td>
-                      <td className="py-2 px-2 uppercase text-[10px] font-bold text-slate-500">{m.tier}</td>
+                      <td className="py-2 px-2 uppercase text-caption font-bold text-slate-500">{m.tier}</td>
                       <td className="py-2 px-2 text-right">{m.requests} ({m.sharePct.toFixed(0)}%)</td>
                       <td className="py-2 px-2 text-right">{(m.inputTokens + m.outputTokens).toLocaleString()}</td>
                       <td className="py-2 pl-2 text-right font-bold">${m.spendUsd.toFixed(4)}</td>
@@ -420,14 +420,14 @@ export const AdminAiCostDashboardPanel: React.FC<AdminAiCostDashboardPanelProps>
           </div>
         </Card>
 
-        <Card className="p-5 border-[#E4E2F2] dark:border-slate-800 space-y-3">
+        <Card className="p-5 border-line dark:border-slate-800 space-y-3">
           <h3 className="text-sm font-black text-slate-900 dark:text-slate-100 flex items-center gap-2">
             <DollarSign className="w-4 h-4 text-amber-500" />
             <span>Most Expensive AI Operations</span>
           </h3>
           <div className="overflow-x-auto">
             <table className="w-full text-xs text-left">
-              <thead className="border-b border-slate-200 dark:border-slate-700 text-slate-500 uppercase text-[10px]">
+              <thead className="border-b border-slate-200 dark:border-slate-700 text-slate-500 uppercase text-caption">
                 <tr>
                   <th className="py-2 pr-2">Operation</th>
                   <th className="py-2 px-2">Model</th>
@@ -460,7 +460,7 @@ export const AdminAiCostDashboardPanel: React.FC<AdminAiCostDashboardPanelProps>
 
       {/* Top Users + Question Bank Batch Generator */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <Card className="lg:col-span-7 p-5 border-[#E4E2F2] dark:border-slate-800 space-y-3">
+        <Card className="lg:col-span-7 p-5 border-line dark:border-slate-800 space-y-3">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-black text-slate-900 dark:text-slate-100 flex items-center gap-2">
               <Coins className="w-4 h-4 text-amber-500" />
@@ -477,7 +477,7 @@ export const AdminAiCostDashboardPanel: React.FC<AdminAiCostDashboardPanelProps>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-xs text-left">
-              <thead className="border-b border-slate-200 dark:border-slate-700 text-slate-500 uppercase text-[10px]">
+              <thead className="border-b border-slate-200 dark:border-slate-700 text-slate-500 uppercase text-caption">
                 <tr>
                   <th className="py-2 pr-2">User</th>
                   <th className="py-2 px-2 text-right">Requests</th>
@@ -498,7 +498,7 @@ export const AdminAiCostDashboardPanel: React.FC<AdminAiCostDashboardPanelProps>
                     <tr key={u.userId}>
                       <td className="py-2 pr-2 font-semibold text-slate-900 dark:text-slate-100">
                         <div>{u.displayName || u.userId}</div>
-                        {u.email && <div className="text-[10px] text-slate-500">{u.email}</div>}
+                        {u.email && <div className="text-caption text-slate-500">{u.email}</div>}
                       </td>
                       <td className="py-2 px-2 text-right">{u.requests}</td>
                       <td className="py-2 px-2 text-right">${u.spendUsd.toFixed(4)}</td>
@@ -524,7 +524,7 @@ export const AdminAiCostDashboardPanel: React.FC<AdminAiCostDashboardPanelProps>
           </div>
         </Card>
 
-        <Card className="lg:col-span-5 p-5 border-[#E4E2F2] dark:border-slate-800 space-y-3">
+        <Card className="lg:col-span-5 p-5 border-line dark:border-slate-800 space-y-3">
           <h3 className="text-sm font-black text-slate-900 dark:text-slate-100 flex items-center gap-2">
             <Database className="w-4 h-4 text-emerald-500" />
             <span>Batch Populate Reusable Question Bank</span>
@@ -596,7 +596,7 @@ export const AdminAiCostDashboardPanel: React.FC<AdminAiCostDashboardPanelProps>
 
       {/* Configurable Routing, Quotas & Alerts */}
       {configDraft && (
-        <Card className="p-5 border-[#E4E2F2] dark:border-slate-800 space-y-4">
+        <Card className="p-5 border-line dark:border-slate-800 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h3 className="text-sm font-black text-slate-900 dark:text-slate-100 flex items-center gap-2">
               <Sliders className="w-4 h-4 text-indigo-500" />

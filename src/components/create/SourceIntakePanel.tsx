@@ -351,29 +351,29 @@ export const SourceIntakePanel: React.FC<SourceIntakePanelProps> = ({
   return (
     <form onSubmit={handleSubmit} className="space-y-8">
       {/* 1. SOURCE INTAKE SELECTOR */}
-      <div className="p-6 rounded-2xl bg-white dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#23232D] space-y-5 shadow-xs">
+      <div className="p-6 rounded-2xl bg-surface border border-line space-y-5 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-base font-bold text-[#191536] dark:text-white flex items-center gap-2">
-              <span className="w-6 h-6 rounded-lg bg-[#6C5CE7] text-white flex items-center justify-center text-xs">
+            <h2 className="text-base font-bold text-ink dark:text-white flex items-center gap-2">
+              <span className="w-6 h-6 rounded-lg bg-action text-white flex items-center justify-center text-xs">
                 1
               </span>
               <span>Intake Source Material</span>
             </h2>
-            <p className="text-xs text-[#48436E] dark:text-[#9D9BB8] mt-0.5">
+            <p className="text-xs text-ink-soft dark:text-ink-muted mt-0.5">
               Upload documents, paste lecture notes, or scrape STEM articles to synthesize.
             </p>
           </div>
 
           {/* Intake Mode Switcher */}
-          <div className="flex bg-[#F5F5FB] dark:bg-[#16161C] p-1 rounded-xl border border-[#E4E2F2] dark:border-[#23232D] overflow-x-auto max-w-full scrollbar-none w-full sm:w-auto">
+          <div className="flex bg-canvas dark:bg-subtle p-1 rounded-xl border border-line overflow-x-auto max-w-full scrollbar-none w-full sm:w-auto">
             <button
               type="button"
               onClick={() => setSourceType('text')}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                 sourceType === 'text'
-                  ? 'bg-white dark:bg-[#23232D] text-[#6C5CE7] dark:text-[#CCFF00] shadow-xs'
-                  : 'text-[#48436E] dark:text-[#9D9BB8] hover:text-[#191536] dark:hover:text-white'
+                  ? 'bg-white dark:bg-hover text-brand-text shadow-xs'
+                  : 'text-ink-soft dark:text-ink-muted hover:text-ink dark:hover:text-white'
               }`}
             >
               <FileText className="w-3.5 h-3.5" />
@@ -385,8 +385,8 @@ export const SourceIntakePanel: React.FC<SourceIntakePanelProps> = ({
               onClick={() => setSourceType('pdf')}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                 sourceType === 'pdf'
-                  ? 'bg-white dark:bg-[#23232D] text-[#6C5CE7] dark:text-[#CCFF00] shadow-xs'
-                  : 'text-[#48436E] dark:text-[#9D9BB8] hover:text-[#191536] dark:hover:text-white'
+                  ? 'bg-white dark:bg-hover text-brand-text shadow-xs'
+                  : 'text-ink-soft dark:text-ink-muted hover:text-ink dark:hover:text-white'
               }`}
             >
               <UploadCloud className="w-3.5 h-3.5" />
@@ -398,8 +398,8 @@ export const SourceIntakePanel: React.FC<SourceIntakePanelProps> = ({
               onClick={() => setSourceType('url')}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                 sourceType === 'url'
-                  ? 'bg-white dark:bg-[#23232D] text-[#6C5CE7] dark:text-[#CCFF00] shadow-xs'
-                  : 'text-[#48436E] dark:text-[#9D9BB8] hover:text-[#191536] dark:hover:text-white'
+                  ? 'bg-white dark:bg-hover text-brand-text shadow-xs'
+                  : 'text-ink-soft dark:text-ink-muted hover:text-ink dark:hover:text-white'
               }`}
             >
               <Globe className="w-3.5 h-3.5" />
@@ -416,9 +416,9 @@ export const SourceIntakePanel: React.FC<SourceIntakePanelProps> = ({
               value={textContent}
               onChange={(e) => setTextContent(e.target.value)}
               placeholder="Paste raw lecture text, textbook excerpts, problem sets, or mathematical proofs..."
-              className="w-full p-4 rounded-xl border border-[#E4E2F2] dark:border-[#23232D] bg-[#ECECF6] dark:bg-[#16161C] text-xs sm:text-sm text-[#191536] dark:text-white placeholder:text-[#48436E] focus:outline-none focus:ring-2 focus:ring-[#6C5CE7]"
+              className="w-full p-4 rounded-xl border border-line bg-subtle text-xs sm:text-sm text-ink dark:text-white placeholder:text-ink-soft focus:outline-none focus:ring-2 focus:ring-brand"
             />
-            <div className="flex items-center justify-between text-[11px] text-[#48436E] dark:text-[#9D9BB8]">
+            <div className="flex items-center justify-between text-caption text-ink-soft dark:text-ink-muted">
               <span>Supports LaTeX mathematical equations ($x^2$, $\nabla f$)</span>
               <span>{textContent.split(/\s+/).filter(Boolean).length} words</span>
             </div>
@@ -443,27 +443,27 @@ export const SourceIntakePanel: React.FC<SourceIntakePanelProps> = ({
                 onClick={() => fileInputRef.current?.click()}
                 className={`p-8 border border-dashed rounded-2xl text-center cursor-pointer transition-all ${
                   isDragging
-                    ? 'border-[#6C5CE7] bg-[#F5F5FB] dark:bg-[#1C1A2E]'
-                    : 'border-[#E4E2F2] dark:border-[#2E2D3D] hover:border-[#6C5CE7] hover:bg-[#F5F5FB] dark:hover:bg-[#16161C]'
+                    ? 'border-brand bg-canvas dark:bg-[#1C1A2E]'
+                    : 'border-line dark:border-[#2E2D3D] hover:border-brand hover:bg-canvas dark:hover:bg-subtle'
                 }`}
               >
-                <UploadCloud className="w-10 h-10 text-[#6C5CE7] dark:text-[#A594FF] mx-auto mb-2" />
-                <p className="text-sm font-bold text-[#191536] dark:text-white">
+                <UploadCloud className="w-10 h-10 text-brand-text mx-auto mb-2" />
+                <p className="text-sm font-bold text-ink dark:text-white">
                   Drop your PDF, TXT, Markdown, or CSV lecture notes here
                 </p>
-                <p className="text-xs text-[#48436E] dark:text-[#9D9BB8] mt-1">
+                <p className="text-xs text-ink-soft dark:text-ink-muted mt-1">
                   or click to browse from device (up to 7 MB)
                 </p>
               </div>
             ) : (
-              <div className="p-4 rounded-xl border border-[#A79BE0] bg-[#ECECF6] dark:bg-[#16161C] flex flex-wrap items-center justify-between gap-3">
+              <div className="p-4 rounded-xl border border-tint-strong bg-subtle flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="p-2.5 bg-[#6C5CE7] text-white rounded-lg shrink-0">
+                  <div className="p-2.5 bg-action text-white rounded-lg shrink-0">
                     <File className="w-5 h-5" />
                   </div>
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <h4 className="text-xs font-bold text-[#191536] dark:text-white truncate">
+                      <h4 className="text-xs font-bold text-ink dark:text-white truncate">
                         {uploadedFile.name}
                       </h4>
                       {savedSourceId && (
@@ -472,7 +472,7 @@ export const SourceIntakePanel: React.FC<SourceIntakePanelProps> = ({
                         </Badge>
                       )}
                     </div>
-                    <p className="text-[11px] text-[#48436E] dark:text-[#9D9BB8]">
+                    <p className="text-caption text-ink-soft dark:text-ink-muted">
                       {(uploadedFile.size / 1024).toFixed(1)} KB • {savedSourceId ? 'Uploaded & ready for synthesis' : 'Ready to upload & synthesize'}
                     </p>
                   </div>
@@ -499,7 +499,7 @@ export const SourceIntakePanel: React.FC<SourceIntakePanelProps> = ({
                   <button
                     type="button"
                     onClick={() => { setUploadedFile(null); setSavedSourceId(null); onStorageStatus(''); if (fileInputRef.current) fileInputRef.current.value = ''; }}
-                    className="p-1.5 rounded-lg hover:bg-[#EDE9FE] dark:hover:bg-[#23232D] text-[#48436E]"
+                    className="p-1.5 rounded-lg hover:bg-tint dark:hover:bg-hover text-ink-soft"
                     aria-label="Remove selected file"
                   >
                     <X className="w-4 h-4" />
@@ -518,10 +518,10 @@ export const SourceIntakePanel: React.FC<SourceIntakePanelProps> = ({
                 value={urlInput}
                 onChange={(e) => setUrlInput(e.target.value)}
                 placeholder="https://en.wikipedia.org/wiki/Euler%27s_formula or textbook URL..."
-                className="flex-1 p-3.5 rounded-xl border border-[#E4E2F2] dark:border-[#23232D] bg-[#ECECF6] dark:bg-[#16161C] text-xs sm:text-sm text-[#191536] dark:text-white placeholder:text-[#48436E] focus:outline-none focus:ring-2 focus:ring-[#6C5CE7]"
+                className="flex-1 p-3.5 rounded-xl border border-line bg-subtle text-xs sm:text-sm text-ink dark:text-white placeholder:text-ink-soft focus:outline-none focus:ring-2 focus:ring-brand"
               />
             </div>
-            <p className="text-[11px] text-[#48436E] dark:text-[#9D9BB8]">
+            <p className="text-caption text-ink-soft dark:text-ink-muted">
               The AI Engine cleans HTML boilerplate, strips ads, and extracts core principles.
             </p>
           </div>
@@ -537,7 +537,7 @@ export const SourceIntakePanel: React.FC<SourceIntakePanelProps> = ({
                 type="button"
                 onClick={handleGuestFallbackClick}
                 disabled={isGenerating || isUploading}
-                className="px-3.5 py-1.5 rounded-xl bg-[#CCFF00] hover:bg-[#B8E600] text-[#0B0B10] text-xs font-extrabold shadow-sm cursor-pointer shrink-0"
+                className="px-3.5 py-1.5 rounded-xl bg-action hover:bg-action-hover text-white text-xs font-extrabold shadow-sm cursor-pointer shrink-0"
               >
                 Retry &amp; Create in Guest Mode (Not Saved)
               </button>
@@ -546,9 +546,9 @@ export const SourceIntakePanel: React.FC<SourceIntakePanelProps> = ({
         )}
 
         {/* Resource Title & Domain Config */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-[#E4E2F2] dark:border-[#23232D]">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-line">
           <div className="sm:col-span-1 space-y-1">
-            <label className="text-xs font-bold text-[#191536] dark:text-[#D4D2E8]">
+            <label className="text-xs font-bold text-ink dark:text-[#D4D2E8]">
               Artifact Title
             </label>
             <input
@@ -556,18 +556,18 @@ export const SourceIntakePanel: React.FC<SourceIntakePanelProps> = ({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g. Lagrangian Mechanics Mastery"
-              className="w-full p-2.5 rounded-lg border border-[#E4E2F2] dark:border-[#23232D] bg-[#ECECF6] dark:bg-[#16161C] text-xs text-[#191536] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#6C5CE7]"
+              className="w-full p-2.5 rounded-lg border border-line bg-subtle text-xs text-ink dark:text-white focus:outline-none focus:ring-2 focus:ring-brand"
             />
           </div>
 
           <div className="space-y-1">
-            <label className="text-xs font-bold text-[#191536] dark:text-[#D4D2E8]">
+            <label className="text-xs font-bold text-ink dark:text-[#D4D2E8]">
               Subject Pillar
             </label>
             <select
               value={subjectId}
               onChange={(e) => setSubjectId(e.target.value as SubjectId)}
-              className="w-full p-2.5 rounded-lg border border-[#E4E2F2] dark:border-[#23232D] bg-[#ECECF6] dark:bg-[#16161C] text-xs text-[#191536] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#6C5CE7] font-semibold"
+              className="w-full p-2.5 rounded-lg border border-line bg-subtle text-xs text-ink dark:text-white focus:outline-none focus:ring-2 focus:ring-brand font-semibold"
             >
               <option value="math">Mathematics (Pure & Applied)</option>
               <option value="physics">Physics & Mechanics</option>
@@ -578,13 +578,13 @@ export const SourceIntakePanel: React.FC<SourceIntakePanelProps> = ({
           </div>
 
           <div className="space-y-1">
-            <label className="text-xs font-bold text-[#191536] dark:text-[#D4D2E8]">
+            <label className="text-xs font-bold text-ink dark:text-[#D4D2E8]">
               Target Difficulty
             </label>
             <select
               value={difficulty}
               onChange={(e) => setDifficulty(e.target.value as DifficultyLevel)}
-              className="w-full p-2.5 rounded-lg border border-[#E4E2F2] dark:border-[#23232D] bg-[#ECECF6] dark:bg-[#16161C] text-xs text-[#191536] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#6C5CE7] font-semibold"
+              className="w-full p-2.5 rounded-lg border border-line bg-subtle text-xs text-ink dark:text-white focus:outline-none focus:ring-2 focus:ring-brand font-semibold"
             >
               <option value="easy">Introductory / Foundational</option>
               <option value="medium">Intermediate Undergraduate</option>
@@ -595,15 +595,15 @@ export const SourceIntakePanel: React.FC<SourceIntakePanelProps> = ({
       </div>
 
       {/* 2. TARGET SYNTHESIS ARTIFACT PICKER (8 Types) */}
-      <div className="p-6 rounded-2xl bg-white dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#23232D] space-y-5 shadow-xs">
+      <div className="p-6 rounded-2xl bg-surface border border-line space-y-5 shadow-xs">
         <div>
-          <h2 className="text-base font-bold text-[#191536] dark:text-white flex items-center gap-2">
-            <span className="w-6 h-6 rounded-lg bg-[#6C5CE7] text-white flex items-center justify-center text-xs">
+          <h2 className="text-base font-bold text-ink dark:text-white flex items-center gap-2">
+            <span className="w-6 h-6 rounded-lg bg-action text-white flex items-center justify-center text-xs">
               2
             </span>
             <span>Select Output Pedagogical Format</span>
           </h2>
-          <p className="text-xs text-[#48436E] dark:text-[#9D9BB8] mt-0.5">
+          <p className="text-xs text-ink-soft dark:text-ink-muted mt-0.5">
             Choose how you want this knowledge structured for active retention.
           </p>
         </div>
@@ -617,37 +617,37 @@ export const SourceIntakePanel: React.FC<SourceIntakePanelProps> = ({
                 onClick={() => setSelectedResourceType(item.type)}
                 className={`p-4 rounded-xl border transition-all cursor-pointer flex flex-col justify-between space-y-3 ${
                   isSelected
-                    ? 'border-[#6C5CE7] bg-[#F5F5FB] dark:bg-[#1C1A2E] ring-2 ring-[#6C5CE7] shadow-xs'
-                    : 'border-[#E4E2F2] dark:border-[#23232D] bg-white dark:bg-[#16161C] hover:border-[#6C5CE7]'
+                    ? 'border-brand bg-canvas dark:bg-[#1C1A2E] ring-2 ring-brand shadow-xs'
+                    : 'border-line bg-white dark:bg-subtle hover:border-brand'
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <div className="p-2 rounded-lg bg-[#F5F5FB] dark:bg-[#141419]">
+                  <div className="p-2 rounded-lg bg-canvas dark:bg-surface">
                     {item.icon}
                   </div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#48436E] dark:text-[#9D9BB8]">
+                  <span className="text-caption font-bold uppercase tracking-wider text-ink-soft dark:text-ink-muted">
                     {item.badge}
                   </span>
                 </div>
 
                 <div>
-                  <h3 className="text-xs sm:text-sm font-bold text-[#191536] dark:text-white">
+                  <h3 className="text-xs sm:text-sm font-bold text-ink dark:text-white">
                     {item.name}
                   </h3>
-                  <p className="text-[11px] text-[#48436E] dark:text-[#9D9BB8] mt-1 line-clamp-2">
+                  <p className="text-caption text-ink-soft dark:text-ink-muted mt-1 line-clamp-2">
                     {item.desc}
                   </p>
                 </div>
 
-                <div className="pt-2 border-t border-[#E4E2F2] dark:border-[#23232D] flex items-center justify-between text-[11px]">
+                <div className="pt-2 border-t border-line flex items-center justify-between text-caption">
                   <span
                     className={`font-bold ${
-                      isSelected ? 'text-[#6C5CE7] dark:text-[#CCFF00]' : 'text-[#48436E] dark:text-[#9D9BB8]'
+                      isSelected ? 'text-brand-text' : 'text-ink-soft dark:text-ink-muted'
                     }`}
                   >
                     {isSelected ? 'Selected' : 'Select'}
                   </span>
-                  {isSelected && <CheckCircle2 className="w-3.5 h-3.5 text-[#6C5CE7] dark:text-[#CCFF00]" />}
+                  {isSelected && <CheckCircle2 className="w-3.5 h-3.5 text-brand-text" />}
                 </div>
               </div>
             );
@@ -659,22 +659,22 @@ export const SourceIntakePanel: React.FC<SourceIntakePanelProps> = ({
           <button
             type="button"
             onClick={() => setShowAdvanced(!showAdvanced)}
-            className="flex items-center gap-1.5 text-xs font-bold text-[#48436E] dark:text-[#9D9BB8] hover:text-[#6C5CE7] cursor-pointer"
+            className="flex items-center gap-1.5 text-xs font-bold text-ink-soft dark:text-ink-muted hover:text-brand-text cursor-pointer"
           >
             <span>Advanced Pedagogical Parameters</span>
             {showAdvanced ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
           </button>
 
           {showAdvanced && (
-            <div className="mt-3 p-4 rounded-xl bg-[#F5F5FB] dark:bg-[#16161C] border border-[#E4E2F2] dark:border-[#23232D] grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs animate-in fade-in duration-150">
+            <div className="mt-3 p-4 rounded-xl bg-canvas dark:bg-subtle border border-line grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs animate-in fade-in duration-150">
               <div>
-                <label className="font-bold text-[#191536] dark:text-[#D4D2E8] block mb-1">
+                <label className="font-bold text-ink dark:text-[#D4D2E8] block mb-1">
                   Analytical Rigor
                 </label>
                 <select
                   value={depthLevel}
                   onChange={(e) => setDepthLevel(e.target.value as any)}
-                  className="w-full p-2 rounded-lg border border-[#E4E2F2] dark:border-[#23232D] bg-white dark:bg-[#141419] text-xs font-semibold text-[#191536] dark:text-white"
+                  className="w-full p-2 rounded-lg border border-line bg-surface text-xs font-semibold text-ink dark:text-white"
                 >
                   <option value="simplified">Simplified / Intuitive</option>
                   <option value="standard">Standard Undergraduate</option>
@@ -688,9 +688,9 @@ export const SourceIntakePanel: React.FC<SourceIntakePanelProps> = ({
                   id="includeFormulas"
                   checked={includeFormulas}
                   onChange={(e) => setIncludeFormulas(e.target.checked)}
-                  className="rounded border-[#E4E2F2] text-[#6C5CE7] focus:ring-[#6C5CE7]"
+                  className="rounded border-line text-brand-text focus:ring-brand"
                 />
-                <label htmlFor="includeFormulas" className="font-semibold text-[#191536] dark:text-[#D4D2E8]">
+                <label htmlFor="includeFormulas" className="font-semibold text-ink dark:text-[#D4D2E8]">
                   Force LaTeX Equation Derivations
                 </label>
               </div>
@@ -701,9 +701,9 @@ export const SourceIntakePanel: React.FC<SourceIntakePanelProps> = ({
                   id="includeBloomTaxonomy"
                   checked={includeBloomTaxonomy}
                   onChange={(e) => setIncludeBloomTaxonomy(e.target.checked)}
-                  className="rounded border-[#E4E2F2] text-[#6C5CE7] focus:ring-[#6C5CE7]"
+                  className="rounded border-line text-brand-text focus:ring-brand"
                 />
-                <label htmlFor="includeBloomTaxonomy" className="font-semibold text-[#191536] dark:text-[#D4D2E8]">
+                <label htmlFor="includeBloomTaxonomy" className="font-semibold text-ink dark:text-[#D4D2E8]">
                   Tag Bloom Taxonomy Cognitive Levels
                 </label>
               </div>
@@ -713,7 +713,7 @@ export const SourceIntakePanel: React.FC<SourceIntakePanelProps> = ({
       </div>
 
       {/* 3. GENERATION SUBMIT BUTTON */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 rounded-2xl bg-[#16161C] text-white border border-[#23232D] shadow-md">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 rounded-2xl bg-subtle text-white border border-line shadow-md">
         <div>
           <h3 className="text-sm font-bold text-white">Ready to Synthesize Artifact</h3>
           <p className="text-xs text-[#B4B0D5] mt-0.5">
@@ -727,7 +727,7 @@ export const SourceIntakePanel: React.FC<SourceIntakePanelProps> = ({
           size="lg"
           disabled={isGenerating || isUploading || isGenerationLimitReached || (sourceType === 'pdf' && !uploadedFile && !(prefillSource?.sourceType === 'pdf' && prefillSource?.sourceId)) || (sourceType === 'text' && !textContent.trim()) || (sourceType === 'url' && !urlInput.trim())}
           leftIcon={(isGenerating || isUploading) ? <Loader2 className="w-4 h-4 animate-spin" /> : isGenerationLimitReached ? <X className="w-4 h-4" /> : <Sparkles className="w-4 h-4" />}
-          className={isGenerationLimitReached ? "bg-red-500 text-white cursor-not-allowed" : "bg-[#CCFF00] text-[#0B0B10] hover:bg-[#B8E600] font-extrabold px-6 shadow-sm"}
+          className={isGenerationLimitReached ? "bg-red-500 text-white cursor-not-allowed" : "bg-action text-white hover:bg-action-hover font-extrabold px-6 shadow-sm"}
         >
           {isGenerating ? 'Synthesizing...' : isGenerationLimitReached ? 'Limit Reached' : 'Synthesize Resource'}
         </Button>

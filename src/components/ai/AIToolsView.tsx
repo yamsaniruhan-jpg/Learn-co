@@ -387,7 +387,7 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
         {/* Explanation Difficulty + Live Credits */}
         <div className="space-y-2 shrink-0">
           <div className="flex items-center justify-between gap-2">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--color-text-muted)]">
+            <div className="text-caption font-bold uppercase tracking-wider text-[var(--color-text-muted)]">
               Explanation Difficulty
             </div>
             <AIUsageIndicator />
@@ -416,7 +416,7 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
             })}
           </div>
           {lastCostSummary && (
-            <div className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 tabular-nums">
+            <div className="text-caption font-semibold text-emerald-700 dark:text-emerald-300 tabular-nums">
               {lastCostSummary}
             </div>
           )}
@@ -516,7 +516,7 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
                     key={sample}
                     type="button"
                     onClick={() => setTeacherTopic(sample)}
-                    className="text-[11px] font-semibold text-[var(--color-accent)] hover:underline cursor-pointer"
+                    className="text-caption font-semibold text-[var(--color-accent)] hover:underline cursor-pointer"
                   >
                     Try: {sample}
                   </button>
@@ -895,7 +895,7 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
                         Q{idx + 1}. <FormattedMathText text={q.questionText} inline />
                       </div>
                       {q.questionType && (
-                        <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded border border-[var(--color-border)] text-[var(--color-text-muted)] shrink-0">
+                        <span className="text-caption font-bold uppercase tracking-wider px-2 py-0.5 rounded border border-[var(--color-border)] text-[var(--color-text-muted)] shrink-0">
                           {q.questionType.replace(/_/g, ' ')}
                         </span>
                       )}
@@ -1173,7 +1173,7 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
                 className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] text-sm"
               />
               {weakTopicSuggestions.length > 0 && (
-                <p className="text-[11px] text-[var(--color-text-muted)]">
+                <p className="text-caption text-[var(--color-text-muted)]">
                   Detected weak/decayed topics: {weakTopicSuggestions.join(' · ')}
                 </p>
               )}

@@ -753,28 +753,28 @@ export const AmiLiveVoicePanel: React.FC<AmiLiveVoicePanelProps> = ({
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
       {/* Left Control Stage */}
       <div className="lg:col-span-5 space-y-4">
-        <div className="rounded-xl p-5 bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-4">
+        <div className="rounded-xl p-5 bg-surface border border-line space-y-4">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <h3 className="text-base font-black text-[#191536] dark:text-[#FFFFFF] flex items-center gap-2">
-                <Radio className="w-4 h-4 text-[#6C5CE7] dark:text-[#CCFF00]" />
+              <h3 className="text-base font-black text-ink flex items-center gap-2">
+                <Radio className="w-4 h-4 text-brand-text" />
                 AMI Live Voice Stage
               </h3>
-              <p className="text-xs font-medium text-[#48436E] dark:text-[#B8B8C6]">
+              <p className="text-xs font-medium text-ink-soft">
                 {isAuthenticated
                   ? 'Full-duplex 16kHz/24kHz Gemini Live + Voice Turn capture'
                   : 'Guest Voice Turn capture + spoken replies'}
               </p>
             </div>
             <span
-              className={`px-2.5 py-1 rounded-md border text-[11px] font-black uppercase ${
+              className={`px-2.5 py-1 rounded-md border text-caption font-black uppercase ${
                 status === 'live' || isTurnActive
                   ? 'bg-[#D9F7EA] dark:bg-[#113325] border-[#2FA87A] text-[#0E5E40] dark:text-[#6EE7B7]'
                   : status === 'connecting' || turnMicTranscribing
                   ? 'bg-[#FEF3C7] dark:bg-[#3A270B] border-[#D97706] text-[#78350F] dark:text-[#FCD34D]'
                   : status === 'error'
                   ? 'bg-[#FFE0E2] dark:bg-[#361116] border-[#E53935] text-[#9E1C24] dark:text-[#FCA5A5]'
-                  : 'bg-[#ECE7FF] dark:bg-[#1A1A22] border-[#E4E2F2] dark:border-[#3A3A48] text-[#48436E] dark:text-[#B8B8C6]'
+                  : 'bg-tint dark:bg-[#1A1A22] border-line dark:border-[#3A3A48] text-ink-soft'
               }`}
             >
               {status === 'live'
@@ -796,7 +796,7 @@ export const AmiLiveVoicePanel: React.FC<AmiLiveVoicePanelProps> = ({
 
           {/* Voice Persona */}
           <div className="space-y-1.5">
-            <label className="text-[11px] font-black uppercase tracking-wider text-[#48436E] dark:text-[#B8B8C6]">
+            <label className="text-caption font-black uppercase tracking-wider text-ink-soft">
               Voice Persona
             </label>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -806,16 +806,16 @@ export const AmiLiveVoicePanel: React.FC<AmiLiveVoicePanelProps> = ({
                   type="button"
                   disabled={status === 'live'}
                   onClick={() => setVoiceName(v.id)}
-                  className={`p-2 rounded-lg border text-left transition-colors cursor-pointer disabled:bg-[#EDEDF8] dark:disabled:bg-[#1B1B22] disabled:text-[#5F5A88] dark:disabled:text-[#9494A3] disabled:border-[#E4E2F2] dark:disabled:border-[#2A2A36] disabled:cursor-not-allowed ${
+                  className={`p-2 rounded-lg border text-left transition-colors cursor-pointer disabled:bg-tint dark:disabled:bg-subtle disabled:text-ink-muted disabled:border-line disabled:cursor-not-allowed ${
                     voiceName === v.id
-                      ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] border-[#4737C9] dark:border-[#99BF00] text-white dark:text-[#0B0B10]'
-                      : 'bg-[#F0F0F9] dark:bg-[#1B1B22] border-[#E4E2F2] dark:border-[#2A2A36] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] text-[#191536] dark:text-[#FFFFFF]'
+                      ? 'bg-action border-action text-white'
+                      : 'bg-subtle border-line hover:border-brand text-ink'
                   }`}
                 >
                   <div className="text-xs font-black">{v.label}</div>
                   <div
-                    className={`text-[10px] font-semibold ${
-                      voiceName === v.id ? 'text-[#EDE9FE] dark:text-[#18181B]' : 'text-[#48436E] dark:text-[#B8B8C6]'
+                    className={`text-caption font-semibold ${
+                      voiceName === v.id ? 'text-[#EDE9FE] dark:text-[#18181B]' : 'text-ink-soft'
                     }`}
                   >
                     {v.tone}
@@ -827,7 +827,7 @@ export const AmiLiveVoicePanel: React.FC<AmiLiveVoicePanelProps> = ({
 
           {/* Session Context */}
           <div className="space-y-1.5">
-            <label className="text-[11px] font-black uppercase tracking-wider text-[#48436E] dark:text-[#B8B8C6]">
+            <label className="text-caption font-black uppercase tracking-wider text-ink-soft">
               Optional Session Focus
             </label>
             <input
@@ -836,21 +836,21 @@ export const AmiLiveVoicePanel: React.FC<AmiLiveVoicePanelProps> = ({
               disabled={status === 'live'}
               onChange={(e) => setSessionFocus(e.target.value)}
               placeholder="e.g., Practice calculus derivations or quiz me orally..."
-              className="w-full px-3 py-2 rounded-lg bg-[#F5F5FB] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-bold text-[#191536] dark:text-[#FFFFFF] placeholder-[#6B6496] dark:placeholder-[#71717A] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
+              className="w-full px-3 py-2 rounded-lg bg-canvas dark:bg-subtle border border-line text-xs font-bold text-ink placeholder-[#6B6496] dark:placeholder-[#71717A] focus:outline-none focus:border-brand"
             />
           </div>
 
           {/* Live Mic Meter */}
           <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-[11px] font-bold text-[#48436E] dark:text-[#B8B8C6]">
+            <div className="flex items-center justify-between text-caption font-bold text-ink-soft">
               <span className="flex items-center gap-1.5">
                 <Volume2 className="w-3.5 h-3.5" /> Mic Input Level
               </span>
               <span className="tabular-nums">{micMuted && status === 'live' ? 'MUTED' : `${effectiveMicLevel}%`}</span>
             </div>
-            <div className="w-full h-3 rounded-md bg-[#ECE7FF] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] overflow-hidden">
+            <div className="w-full h-3 rounded-md bg-tint dark:bg-subtle border border-line overflow-hidden">
               <div
-                className="h-full bg-[#6C5CE7] dark:bg-[#CCFF00] transition-all duration-100"
+                className="h-full bg-action transition-all duration-100"
                 style={{ width: `${effectiveMicLevel}%` }}
               />
             </div>
@@ -858,8 +858,8 @@ export const AmiLiveVoicePanel: React.FC<AmiLiveVoicePanelProps> = ({
 
           {/* Live Voice Interim Preview while speaking in Voice Turn mode */}
           {isTurnActive && (
-            <div className="p-3 rounded-lg bg-[#ECE7FF] dark:bg-[#1A1A22] border border-[#6C5CE7] dark:border-[#CCFF00] text-xs font-bold text-[#191536] dark:text-[#FFFFFF]">
-              <div className="text-[10px] font-black uppercase text-[#6C5CE7] dark:text-[#CCFF00] mb-1">
+            <div className="p-3 rounded-lg bg-tint dark:bg-[#1A1A22] border border-brand text-xs font-bold text-ink">
+              <div className="text-caption font-black uppercase text-brand-text mb-1">
                 Hearing your voice...
               </div>
               <p className="min-h-[18px]">
@@ -892,7 +892,7 @@ export const AmiLiveVoicePanel: React.FC<AmiLiveVoicePanelProps> = ({
                   type="button"
                   disabled={turnMicTranscribing || turnPendingReply}
                   onClick={() => void startSession()}
-                  className="flex-1 min-h-[44px] px-4 py-2 rounded-lg bg-[#6C5CE7] hover:bg-[#5B4BD6] dark:bg-[#CCFF00] dark:hover:bg-[#BCEE00] border border-[#4737C9] dark:border-[#99BF00] text-white dark:text-[#0B0B10] text-xs font-black flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 transition-colors"
+                  className="flex-1 min-h-[44px] px-4 py-2 rounded-lg bg-action hover:bg-action-hover dark:hover:bg-action-hover border border-action text-white text-xs font-black flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 transition-colors"
                 >
                   {turnMicTranscribing || turnPendingReply ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
@@ -907,9 +907,9 @@ export const AmiLiveVoicePanel: React.FC<AmiLiveVoicePanelProps> = ({
                     disabled={turnMicTranscribing || turnPendingReply}
                     onClick={() => void startVoiceTurnFallback()}
                     title="Speak a single recorded turn transcribed via Gemini"
-                    className="min-h-[44px] px-3 py-2 rounded-lg bg-[#F5F5FB] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] text-[#191536] dark:text-[#FFFFFF] text-xs font-black flex items-center gap-1.5 cursor-pointer transition-colors"
+                    className="min-h-[44px] px-3 py-2 rounded-lg bg-canvas dark:bg-subtle border border-line hover:border-brand text-ink text-xs font-black flex items-center gap-1.5 cursor-pointer transition-colors"
                   >
-                    <Mic className="w-3.5 h-3.5 text-[#6C5CE7] dark:text-[#CCFF00]" />
+                    <Mic className="w-3.5 h-3.5 text-brand-text" />
                     Voice Turn
                   </button>
                 )}
@@ -920,10 +920,10 @@ export const AmiLiveVoicePanel: React.FC<AmiLiveVoicePanelProps> = ({
               type="button"
               onClick={() => setMicMuted((m) => !m)}
               disabled={status !== 'live'}
-              className={`min-h-[44px] px-3 py-2 rounded-lg border text-xs font-black flex items-center gap-1.5 cursor-pointer disabled:bg-[#EDEDF8] dark:disabled:bg-[#1B1B22] disabled:text-[#5F5A88] dark:disabled:text-[#9494A3] disabled:border-[#E4E2F2] dark:disabled:border-[#2A2A36] disabled:cursor-not-allowed ${
+              className={`min-h-[44px] px-3 py-2 rounded-lg border text-xs font-black flex items-center gap-1.5 cursor-pointer disabled:bg-tint dark:disabled:bg-subtle disabled:text-ink-muted disabled:border-line disabled:cursor-not-allowed ${
                 micMuted
                   ? 'bg-[#FFE0E2] dark:bg-[#361116] border-[#E53935] text-[#9E1C24] dark:text-[#FCA5A5]'
-                  : 'bg-[#F5F5FB] dark:bg-[#1B1B22] border-[#E4E2F2] dark:border-[#2A2A36] text-[#191536] dark:text-[#FFFFFF]'
+                  : 'bg-canvas dark:bg-subtle border-line text-ink'
               }`}
             >
               {micMuted ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
@@ -934,10 +934,10 @@ export const AmiLiveVoicePanel: React.FC<AmiLiveVoicePanelProps> = ({
               type="button"
               onClick={() => void toggleCamera()}
               disabled={status !== 'live'}
-              className={`min-h-[44px] px-3 py-2 rounded-lg border text-xs font-black flex items-center gap-1.5 cursor-pointer disabled:bg-[#EDEDF8] dark:disabled:bg-[#1B1B22] disabled:text-[#5F5A88] dark:disabled:text-[#9494A3] disabled:border-[#E4E2F2] dark:disabled:border-[#2A2A36] disabled:cursor-not-allowed ${
+              className={`min-h-[44px] px-3 py-2 rounded-lg border text-xs font-black flex items-center gap-1.5 cursor-pointer disabled:bg-tint dark:disabled:bg-subtle disabled:text-ink-muted disabled:border-line disabled:cursor-not-allowed ${
                 cameraOn
                   ? 'bg-[#D9F7EA] dark:bg-[#113325] border-[#2FA87A] text-[#0E5E40] dark:text-[#6EE7B7]'
-                  : 'bg-[#F5F5FB] dark:bg-[#1B1B22] border-[#E4E2F2] dark:border-[#2A2A36] text-[#191536] dark:text-[#FFFFFF]'
+                  : 'bg-canvas dark:bg-subtle border-line text-ink'
               }`}
             >
               {cameraOn ? <Camera className="w-4 h-4" /> : <CameraOff className="w-4 h-4" />}
@@ -953,7 +953,7 @@ export const AmiLiveVoicePanel: React.FC<AmiLiveVoicePanelProps> = ({
                 className={`flex-1 min-h-[44px] px-3 py-2 rounded-lg border text-xs font-black flex items-center justify-between cursor-pointer ${
                   wakeWordEnabled
                     ? 'bg-[#D9F7EA] dark:bg-[#113325] border-[#2FA87A] text-[#0E5E40] dark:text-[#6EE7B7]'
-                    : 'bg-[#F5F5FB] dark:bg-[#1B1B22] border-[#E4E2F2] dark:border-[#2A2A36] text-[#48436E] dark:text-[#B8B8C6]'
+                    : 'bg-canvas dark:bg-subtle border-line text-ink-soft'
                 }`}
               >
                 <span className="flex items-center gap-1.5">
@@ -978,7 +978,7 @@ export const AmiLiveVoicePanel: React.FC<AmiLiveVoicePanelProps> = ({
               className={`min-h-[44px] px-3 py-2 rounded-lg border text-xs font-black flex items-center gap-1.5 cursor-pointer ${
                 ttsMuted
                   ? 'bg-[#FFE0E2] dark:bg-[#361116] border-[#E53935] text-[#9E1C24] dark:text-[#FCA5A5]'
-                  : 'bg-[#F5F5FB] dark:bg-[#1B1B22] border-[#E4E2F2] dark:border-[#2A2A36] text-[#191536] dark:text-[#FFFFFF]'
+                  : 'bg-canvas dark:bg-subtle border-line text-ink'
               }`}
               title="Toggle spoken voice replies in Voice Turn mode"
             >
@@ -990,11 +990,11 @@ export const AmiLiveVoicePanel: React.FC<AmiLiveVoicePanelProps> = ({
 
         {/* Camera Preview */}
         <div
-          className={`rounded-xl overflow-hidden border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#0B0B10] ${
+          className={`rounded-xl overflow-hidden border border-line bg-canvas ${
             cameraOn ? 'block' : 'hidden'
           }`}
         >
-          <div className="px-3 py-2 bg-[#141419] border-b-2 border-[#2A2A36] flex items-center justify-between text-[11px] font-black text-[#CCFF00]">
+          <div className="px-3 py-2 bg-surface border-b border-line flex items-center justify-between text-caption font-black text-brand-text">
             <span>LIVE CAMERA FEED (1 FPS)</span>
             <CheckCircle2 className="w-3.5 h-3.5" />
           </div>
@@ -1003,10 +1003,10 @@ export const AmiLiveVoicePanel: React.FC<AmiLiveVoicePanelProps> = ({
       </div>
 
       {/* Right Live Transcript Feed */}
-      <div className="lg:col-span-7 rounded-xl p-5 bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] flex flex-col min-h-[420px]">
+      <div className="lg:col-span-7 rounded-xl p-5 bg-surface border border-line flex flex-col min-h-[420px]">
         <div className="flex items-center justify-between pb-3 border-b-2 border-[#E6E0FA] dark:border-[#27272A]">
-          <h4 className="text-sm font-black text-[#191536] dark:text-[#FFFFFF]">Live Voice Transcript</h4>
-          <span className="text-[11px] font-bold text-[#48436E] dark:text-[#B8B8C6]">
+          <h4 className="text-sm font-black text-ink">Live Voice Transcript</h4>
+          <span className="text-caption font-bold text-ink-soft">
             {status === 'live' ? 'Interrupt AMI anytime by speaking' : 'Voice input & text turns active'}
           </span>
         </div>
@@ -1017,13 +1017,13 @@ export const AmiLiveVoicePanel: React.FC<AmiLiveVoicePanelProps> = ({
               key={line.id}
               className={`p-3 rounded-lg border text-xs ${
                 line.speaker === 'you'
-                  ? 'bg-[#ECE7FF] dark:bg-[#1A1A22] border-[#6C5CE7] dark:border-[#CCFF00] text-[#191536] dark:text-[#FFFFFF] ml-6'
+                  ? 'bg-tint dark:bg-[#1A1A22] border-brand text-ink ml-6'
                   : line.speaker === 'ami'
-                  ? 'bg-[#F5F5FB] dark:bg-[#1B1B22] border-[#E4E2F2] dark:border-[#2A2A36] text-[#191536] dark:text-[#FFFFFF] mr-6'
-                  : 'bg-[#FAF8FF] dark:bg-[#0B0B10] border-[#E4E2F2] dark:border-[#27272A] text-[#48436E] dark:text-[#B8B8C6] font-bold'
+                  ? 'bg-canvas dark:bg-subtle border-line text-ink mr-6'
+                  : 'bg-[#FAF8FF] dark:bg-canvas border-line dark:border-[#27272A] text-ink-soft font-bold'
               }`}
             >
-              <div className="flex items-center justify-between text-[10px] font-black uppercase mb-1">
+              <div className="flex items-center justify-between text-caption font-black uppercase mb-1">
                 <span>{line.speaker === 'you' ? 'You' : line.speaker === 'ami' ? 'AMI Live' : 'System'}</span>
                 <span className="tabular-nums">{line.timestamp}</span>
               </div>
@@ -1043,12 +1043,12 @@ export const AmiLiveVoicePanel: React.FC<AmiLiveVoicePanelProps> = ({
                 ? 'Send a text nudge into the live session...'
                 : 'Type or tap Start Voice Input to speak with AMI...'
             }
-            className="flex-1 min-h-[44px] px-3 py-2 rounded-lg bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-bold text-[#191536] dark:text-[#FFFFFF] placeholder-[#5F5A88] dark:placeholder-[#9494A3] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
+            className="flex-1 min-h-[44px] px-3 py-2 rounded-lg bg-subtle border border-line text-xs font-bold text-ink placeholder-[#5F5A88] dark:placeholder-[#9494A3] focus:outline-none focus:border-brand"
           />
           <button
             type="submit"
             disabled={!textDraft.trim() || turnPendingReply}
-            className="min-h-[44px] px-4 py-2 rounded-lg bg-[#6C5CE7] hover:bg-[#5B4BD6] dark:bg-[#CCFF00] dark:hover:bg-[#BCEE00] border border-[#4737C9] dark:border-[#99BF00] text-white dark:text-[#0B0B10] text-xs font-black flex items-center gap-1.5 cursor-pointer disabled:bg-[#EDEDF8] dark:disabled:bg-[#1B1B22] disabled:text-[#5F5A88] dark:disabled:text-[#9494A3] disabled:border-[#E4E2F2] dark:disabled:border-[#2A2A36] disabled:cursor-not-allowed transition-colors"
+            className="min-h-[44px] px-4 py-2 rounded-lg bg-action hover:bg-action-hover dark:hover:bg-action-hover border border-action text-white text-xs font-black flex items-center gap-1.5 cursor-pointer disabled:bg-tint dark:disabled:bg-subtle disabled:text-ink-muted disabled:border-line disabled:cursor-not-allowed transition-colors"
           >
             {turnPendingReply ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
             Send

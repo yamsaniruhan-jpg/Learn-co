@@ -231,14 +231,14 @@ export const PasswordResetFlow: React.FC<PasswordResetFlowProps> = ({
             onChange={(e) => setConfirm(e.target.value)}
             autoComplete="new-password"
             required
-            className="w-full min-h-[44px] px-3 py-2.5 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-sm text-[#191536] dark:text-[#FFFFFF] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
+            className="w-full min-h-[44px] px-3 py-2.5 rounded-xl bg-subtle border border-line text-sm text-ink focus:outline-none focus:border-brand"
           />
         </div>
 
         <button
           type="submit"
           disabled={sending}
-          className="w-full min-h-[44px] py-2.5 rounded-xl bg-[#6C5CE7] hover:bg-[#5B4BC4] dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] text-white dark:text-[#0B0B10] border border-[#4737C9] dark:border-[#99BF00] disabled:bg-[#EDEDF8] dark:disabled:bg-[#1B1B22] disabled:text-[#5F5A88] dark:disabled:text-[#9494A3] disabled:border-[#E4E2F2] dark:disabled:border-[#2A2A36] disabled:cursor-not-allowed text-sm font-extrabold transition-colors flex items-center justify-center gap-2 cursor-pointer"
+          className="w-full min-h-[44px] py-2.5 rounded-xl bg-action hover:bg-action-hover dark:hover:bg-action-hover text-white border border-action disabled:bg-tint dark:disabled:bg-subtle disabled:text-ink-muted disabled:border-line disabled:cursor-not-allowed text-sm font-extrabold transition-colors flex items-center justify-center gap-2 cursor-pointer"
         >
           {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <KeyRound className="w-4 h-4" />}
           {sending ? 'Updating…' : 'Update password'}
@@ -278,7 +278,7 @@ export const PasswordResetFlow: React.FC<PasswordResetFlowProps> = ({
       {notice && (
         <div
           role="status"
-          className="flex items-start gap-2 p-3 rounded-xl bg-indigo-50 dark:bg-[#1E193A] border border-indigo-200 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300 text-xs"
+          className="flex items-start gap-2 p-3 rounded-xl bg-indigo-50 dark:bg-tint border border-indigo-200 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300 text-xs"
         >
           <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
           <span>{notice}</span>
@@ -297,14 +297,14 @@ export const PasswordResetFlow: React.FC<PasswordResetFlowProps> = ({
           autoComplete="email"
           required
           placeholder="you@example.com"
-          className="w-full min-h-[44px] px-3 py-2.5 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-sm text-[#191536] dark:text-[#FFFFFF] placeholder:text-[#5F5A88] dark:placeholder:text-[#9494A3] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
+          className="w-full min-h-[44px] px-3 py-2.5 rounded-xl bg-subtle border border-line text-sm text-ink placeholder:text-ink-muted dark:placeholder:text-ink-muted focus:outline-none focus:border-brand"
         />
       </div>
 
       <button
         type="submit"
         disabled={sending}
-        className="w-full min-h-[44px] py-2.5 rounded-xl bg-[#6C5CE7] hover:bg-[#5B4BC4] dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] text-white dark:text-[#0B0B10] border border-[#4737C9] dark:border-[#99BF00] disabled:bg-[#EDEDF8] dark:disabled:bg-[#1B1B22] disabled:text-[#5F5A88] dark:disabled:text-[#9494A3] disabled:border-[#E4E2F2] dark:disabled:border-[#2A2A36] disabled:cursor-not-allowed text-sm font-extrabold transition-colors flex items-center justify-center gap-2 cursor-pointer"
+        className="w-full min-h-[44px] py-2.5 rounded-xl bg-action hover:bg-action-hover dark:hover:bg-action-hover text-white border border-action disabled:bg-tint dark:disabled:bg-subtle disabled:text-ink-muted disabled:border-line disabled:cursor-not-allowed text-sm font-extrabold transition-colors flex items-center justify-center gap-2 cursor-pointer"
       >
         {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Mail className="w-4 h-4" />}
         {sending ? 'Sending…' : 'Send reset link'}

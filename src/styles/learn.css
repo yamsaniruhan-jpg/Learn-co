@@ -1,0 +1,39 @@
+.learn-head { align-items: flex-start; }
+.learn-eyebrow { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.learn-eyebrow .micro { color: var(--color-text-muted); }
+.learn-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--color-border); padding-bottom: 2px; }
+.learn-tabs button { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 14px; border-radius: 9px 9px 0 0; font-size: 13px; font-weight: 600; color: var(--color-text-muted); position: relative; }
+.learn-tabs button:hover { color: var(--color-text-primary); background: var(--color-bg-subtle); }
+.learn-tabs button[aria-selected="true"] { color: var(--brand-text); background: var(--brand-tint); }
+.learn-tabs button[aria-selected="true"]::after { content: ""; position: absolute; inset: auto 10px -3px; height: 2px; border-radius: 2px; background: var(--brand-text); }
+@media (max-width: 640px) {
+  .learn-head .page-actions { width: 100%; }
+  .learn-head .page-actions > button { flex: 1 1 auto; }
+}
+
+/* Concept lesson */
+.concept-topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.concept-crumbs { display: flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--color-text-muted); flex-wrap: wrap; min-width: 0; }
+.concept-crumbs button { font-size: 11.5px; font-weight: 600; color: var(--brand-text); }
+.concept-crumbs button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.concept-crumbs span { max-width: 220px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.concept-crumbs .is-current { color: var(--color-text-primary); font-weight: 600; }
+.concept-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.concept-actions > button:not(.btn-site) { display: inline-flex; align-items: center; gap: 5px; min-height: 34px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--color-border); background: var(--color-bg-surface); font-size: 11.5px; font-weight: 600; color: var(--color-text-secondary); }
+.concept-actions > button:not(.btn-site):hover { border-color: var(--color-border-strong); color: var(--color-text-primary); }
+.concept-head { padding: 4px 0 2px; max-width: 860px; }
+.concept-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.concept-tag { display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px; border-radius: 6px; border: 1px solid var(--color-border); font-size: 10.5px; font-weight: 650; color: var(--color-text-muted); background: var(--color-bg-surface); }
+.concept-tag.is-primary { color: var(--brand-text); background: var(--brand-tint); border-color: var(--brand-tint-strong); text-transform: capitalize; }
+.concept-head h1 { font-size: clamp(1.5rem, 3vw, 2.15rem); letter-spacing: -.045em; margin-top: 12px; line-height: 1.14; }
+.concept-head p { margin-top: 10px; font-size: 14px; line-height: 1.65; color: var(--color-text-secondary); }
+.concept-tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--color-border); overflow-x: auto; scrollbar-width: none; }
+.concept-tabs::-webkit-scrollbar { display: none; }
+.concept-tabs button { display: inline-flex; align-items: center; gap: 6px; min-height: 42px; padding: 0 13px; font-size: 12.5px; font-weight: 600; color: var(--color-text-muted); border-bottom: 2px solid transparent; white-space: nowrap; }
+.concept-tabs button:hover { color: var(--color-text-primary); }
+.concept-tabs button[aria-selected="true"] { color: var(--brand-text); border-color: var(--brand-text); }
+@media (max-width: 640px) {
+  .concept-actions span { display: none; }
+  .concept-actions > button:not(.btn-site) { width: 36px; justify-content: center; padding: 0; }
+  .concept-head h1 { font-size: 1.45rem; }
+}

@@ -100,7 +100,7 @@ export const OnboardingWizard: React.FC = () => {
     setIsSubmitting(true);
     try {
       await saveOnboarding({
-        displayName: displayName.trim() || 'Learn.co Scholar',
+        displayName: displayName.trim() || 'LearnCo Scholar',
         educationLevel,
         targetExam,
         targetScore,
@@ -132,9 +132,9 @@ export const OnboardingWizard: React.FC = () => {
       <div className="w-full max-w-2xl space-y-6">
         {/* Top Logo & Stepper Bar */}
         <div className="text-center space-y-2">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-indigo-50 dark:bg-[#1E193A] border border-indigo-200 dark:border-indigo-800 text-indigo-600 dark:text-indigo-400 text-xs font-semibold">
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-indigo-50 dark:bg-tint border border-indigo-200 dark:border-indigo-800 text-indigo-600 dark:text-indigo-400 text-xs font-semibold">
             <Sparkles className="w-3.5 h-3.5" />
-            <span>Welcome to Learn.co Initial Setup</span>
+            <span>Welcome to LearnCo Initial Setup</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-slate-100 font-display">
             Personalize Your Learning Matrix
@@ -208,7 +208,7 @@ export const OnboardingWizard: React.FC = () => {
                       aria-pressed={educationLevel === level}
                       className={`p-3 rounded-xl border text-left text-xs font-semibold transition-all cursor-pointer ${
                         educationLevel === level
-                          ? 'border-indigo-600 bg-indigo-50 dark:bg-[#1E193A] text-indigo-900 dark:text-indigo-200 ring-2 ring-indigo-500'
+                          ? 'border-indigo-600 bg-indigo-50 dark:bg-tint text-indigo-900 dark:text-indigo-200 ring-2 ring-indigo-500'
                           : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:border-slate-300'
                       }`}
                     >
@@ -228,7 +228,7 @@ export const OnboardingWizard: React.FC = () => {
                   Target Exam & Benchmark Score
                 </h3>
                 <p className="text-xs text-slate-500">
-                  Learn.co calibrates problem difficulty against your target examination.
+                  LearnCo calibrates problem difficulty against your target examination.
                 </p>
               </div>
 
@@ -245,7 +245,7 @@ export const OnboardingWizard: React.FC = () => {
                       aria-pressed={targetExam === exam}
                       className={`w-full p-3 rounded-xl border text-left text-xs font-semibold transition-all cursor-pointer flex items-center justify-between ${
                         targetExam === exam
-                          ? 'border-indigo-600 bg-indigo-50 dark:bg-[#1E193A] text-indigo-900 dark:text-indigo-200 ring-2 ring-indigo-500'
+                          ? 'border-indigo-600 bg-indigo-50 dark:bg-tint text-indigo-900 dark:text-indigo-200 ring-2 ring-indigo-500'
                           : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:border-slate-300'
                       }`}
                     >
@@ -295,7 +295,7 @@ export const OnboardingWizard: React.FC = () => {
                       aria-pressed={isSelected}
                       className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer flex items-start gap-3 ${
                         isSelected
-                          ? 'border-indigo-600 bg-[#EDEDF8] dark:bg-[#1E193A] text-slate-900 dark:text-slate-100 ring-2 ring-indigo-500'
+                          ? 'border-indigo-600 bg-tint text-slate-900 dark:text-slate-100 ring-2 ring-indigo-500'
                           : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300'
                       }`}
                     >
@@ -305,7 +305,7 @@ export const OnboardingWizard: React.FC = () => {
                           <span className="text-xs font-bold">{sub.name}</span>
                           {isSelected && <CheckCircle2 className="w-3.5 h-3.5 text-indigo-600" />}
                         </div>
-                        <p className="text-[11px] text-slate-400">{sub.desc}</p>
+                        <p className="text-caption text-slate-400">{sub.desc}</p>
                       </div>
                     </button>
                   );
@@ -327,7 +327,7 @@ export const OnboardingWizard: React.FC = () => {
               </div>
 
               {/* Study Time Slider */}
-              <div className="space-y-2 p-3.5 rounded-xl bg-slate-50 dark:bg-[#1B1B22] border border-slate-200 dark:border-slate-700">
+              <div className="space-y-2 p-3.5 rounded-xl bg-slate-50 dark:bg-subtle border border-slate-200 dark:border-slate-700">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-semibold text-slate-700 dark:text-slate-300">
                     Daily Targeted Study Session
@@ -362,7 +362,7 @@ export const OnboardingWizard: React.FC = () => {
                       aria-pressed={socraticLevel === lvl}
                       className={`p-2.5 rounded-xl border text-center text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
                         socraticLevel === lvl
-                          ? 'border-indigo-600 bg-indigo-50 dark:bg-[#1E193A] text-indigo-900 dark:text-indigo-200 ring-2 ring-indigo-500'
+                          ? 'border-indigo-600 bg-indigo-50 dark:bg-tint text-indigo-900 dark:text-indigo-200 ring-2 ring-indigo-500'
                           : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400'
                       }`}
                     >
@@ -457,7 +457,7 @@ export const OnboardingWizard: React.FC = () => {
                 rightIcon={<CheckCircle2 className="w-3.5 h-3.5" />}
                 onClick={handleComplete}
               >
-                {isSubmitting ? 'Finalizing...' : 'Launch Learn.co Workspace'}
+                {isSubmitting ? 'Finalizing...' : 'Launch LearnCo Workspace'}
               </Button>
             )}
           </div>

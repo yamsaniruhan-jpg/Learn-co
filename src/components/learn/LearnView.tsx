@@ -18,9 +18,13 @@ import { Card } from '../ui/Card';
 import { Button } from '../ui/Button';
 import { EmptyState } from '../ui/EmptyState';
 import { EXAM_TRACKS, SUBJECT_SUMMARIES } from '../../data/curriculumMeta';
+import { GUEST_LIMITS, isGuestExplorationActive } from '../../utils/guestMode';
+import '../../styles/learn.css';
 
 interface LearnViewProps {
   initialSubjectId?: SubjectId;
+  initialConceptId?: string;
+  onChangeSubject?: (subjectId: SubjectId) => void;
   onCompleteConcept?: (conceptId: string, xpEarned: number) => void;
   onOpenCopilotWithContext: (context: string) => void;
   onOpenKnowledgeTree?: () => void;
@@ -28,6 +32,8 @@ interface LearnViewProps {
 
 export const LearnView: React.FC<LearnViewProps> = ({
   initialSubjectId = 'math',
+  initialConceptId,
+  onChangeSubject,
   onCompleteConcept,
   onOpenCopilotWithContext,
   onOpenKnowledgeTree,
@@ -63,7 +69,7 @@ export const LearnView: React.FC<LearnViewProps> = ({
   const [sessionResults, setSessionResults] = useState<any | null>(null);
   const [isWarmUpOpen, setIsWarmUpOpen] = useState<boolean>(false);
 
-  const dailyQuotaRemaining = Math.max(0, 25 - (gamification?.dailyQuestionsSolvedToday || 0));
+  const dailyQuotaRemaining = Math.max(0, (isGuestExplorationActive() ? GUEST_LIMITS.practiceQuestions : 25) - (gamification?.dailyQuestionsSolvedToday || 0));
 
   useEffect(() => {
     LearningClient.getExamTracks().then(setTracks).catch(() => {});
@@ -119,6 +125,9 @@ export const LearnView: React.FC<LearnViewProps> = ({
             }
           }
         }
+        const subjectId = (detail.subjectId || selectedSubject) as SubjectId;
+        setSelectedSubject(subjectId);
+        onChangeSubject?.(subjectId);
         setActiveChapterTitle(foundChapter);
         setActiveTopicTitle(foundTopic);
         setActiveConceptDetail(detail);
@@ -127,6 +136,16 @@ export const LearnView: React.FC<LearnViewProps> = ({
       console.error('Failed to load concept detail:', err);
     }
   };
+
+  // A deep link (search result, dashboard, planner) opens the exact lesson, not just the subject.
+  useEffect(() => {
+    if (initialConceptId) void handleSelectConcept(initialConceptId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialConceptId]);
+
+  useEffect(() => {
+    setSelectedSubject(initialSubjectId);
+  }, [initialSubjectId]);
 
   const handleStartPracticeModal = (
     conceptId?: string,
@@ -219,101 +238,46 @@ export const LearnView: React.FC<LearnViewProps> = ({
       {/* 4. Main Curriculum Navigator */}
       {!activePracticeSession && !sessionResults && !activeConceptDetail && (
         <div className="space-y-6">
-          {/* Header Banner */}
-          <Card variant="elevated" padding="lg" className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <header className="page-head learn-head">
             <div>
-              <div className="flex flex-wrap items-center gap-2 mb-2">
-                <span className="px-3 py-1 rounded-full text-xs font-bold bg-[#ECECF6] dark:bg-[#1B1B22] text-[#6C5CE7] dark:text-[#A594FF] border border-[#E4E2F2] dark:border-[#2A2A36]">
-                  STEM Curriculum
-                </span>
+              <div className="learn-eyebrow">
+                <span className="micro">STEM curriculum</span>
                 <XPIndicator xp={gamification?.xp ?? 0} size="sm" />
               </div>
-              <h1 className="text-2xl sm:text-3xl font-black text-[#191536] dark:text-[#FFFFFF] font-display tracking-tight">
-                Learn
-              </h1>
-              <p className="text-sm text-[#48436E] dark:text-[#B8B8C6] mt-1 max-w-2xl">
-                Explore structured subjects, visual explanations, and topic problem ladders.
-              </p>
+              <h1>My learning</h1>
+              <p>Structured lessons with worked examples, interactive labs and practice ladders. Pick up a subject or continue where you stopped.</p>
             </div>
-
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="page-actions">
+              <Button type="button" variant="outline" size="md" onClick={() => { sounds.playClick(); setIsWarmUpOpen(true); }} leftIcon={<Brain className="w-4 h-4" />}>
+                Warm-up
+              </Button>
               <Button
                 type="button"
                 variant="outline"
                 size="md"
-                onClick={() => {
-                  sounds.playClick();
-                  setIsWarmUpOpen(true);
-                }}
-                leftIcon={<Brain className="w-4 h-4 text-[#FFB84D]" />}
+                onClick={() => onOpenCopilotWithContext(`I am studying the ${selectedSubject.toUpperCase()} curriculum on LearnCo. Guide me through the key theorems and exam heuristics.`)}
+                leftIcon={<Bot className="w-4 h-4" />}
               >
-                Warm-Up
+                Ask AI tutor
               </Button>
-
-              <Button
-                type="button"
-                variant="outline"
-                size="md"
-                onClick={() =>
-                  onOpenCopilotWithContext(
-                    `I am studying the ${selectedSubject.toUpperCase()} curriculum on Learn.co. Guide me through key foundational theorems and exam heuristics.`
-                  )
-                }
-                leftIcon={<Bot className="w-4 h-4 text-[#6C5CE7]" />}
-              >
-                Ask Doubt
-              </Button>
-
               {onOpenKnowledgeTree && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="md"
-                  onClick={onOpenKnowledgeTree}
-                  leftIcon={<GitBranch className="w-4 h-4 text-[#0E5E40] dark:text-[#6EE7B7]" />}
-                >
-                  Knowledge Tree
+                <Button type="button" variant="ghost" size="md" onClick={onOpenKnowledgeTree} leftIcon={<GitBranch className="w-4 h-4" />}>
+                  Skill tree
                 </Button>
               )}
-
-              <Button
-                type="button"
-                variant="primary"
-                size="md"
-                onClick={() => handleStartPracticeModal(undefined, selectedSubject)}
-                leftIcon={<Zap className="w-4 h-4 fill-current text-[#FFB84D]" />}
-              >
-                5-Q Ladder
+              <Button type="button" variant="primary" size="md" onClick={() => handleStartPracticeModal(undefined, selectedSubject)} leftIcon={<Zap className="w-4 h-4" />}>
+                Practice 5 questions
               </Button>
             </div>
-          </Card>
+          </header>
 
           {/* Mode Switcher Tabs */}
-          <div className="flex items-center gap-2 border-b border-[#E4E2F2] dark:border-[#2A2A36] pb-2">
-            <button
-              type="button"
-              onClick={() => setActiveTabMode('curriculum')}
-              className={`min-h-[44px] px-4 py-2 text-xs sm:text-sm font-bold rounded-xl flex items-center gap-2 transition-colors cursor-pointer ${
-                activeTabMode === 'curriculum'
-                  ? 'bg-[#6C5CE7] dark:bg-[#8577ED] text-white shadow-xs'
-                  : 'text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#FFFFFF] hover:bg-[#FFFFFF] dark:hover:bg-[#1B1B22]'
-              }`}
-            >
-              <BookOpen className="w-4 h-4" />
-              <span>Curriculum</span>
+          <div className="learn-tabs" role="tablist" aria-label="Learning sections">
+            <button type="button" role="tab" aria-selected={activeTabMode === 'curriculum'} onClick={() => setActiveTabMode('curriculum')}>
+              <BookOpen className="w-4 h-4" /> Curriculum
             </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTabMode('archives')}
-              className={`min-h-[44px] px-4 py-2 text-xs sm:text-sm font-bold rounded-xl flex items-center gap-2 transition-colors cursor-pointer ${
-                activeTabMode === 'archives'
-                  ? 'bg-[#6C5CE7] dark:bg-[#8577ED] text-white shadow-xs'
-                  : 'text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#FFFFFF] hover:bg-[#FFFFFF] dark:hover:bg-[#1B1B22]'
-              }`}
-            >
-              <Library className="w-4 h-4" />
-              <span>Archive &amp; Books</span>
+            <button type="button" role="tab" aria-selected={activeTabMode === 'archives'} onClick={() => setActiveTabMode('archives')}>
+              <Library className="w-4 h-4" /> Archive &amp; books
             </button>
           </div>
 

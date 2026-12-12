@@ -149,7 +149,7 @@ export const ActiveMentorshipHub: React.FC<ActiveMentorshipHubProps> = ({
       <Card
         variant="default"
         padding="md"
-        className="bg-[#FFFFFF] dark:bg-[#141419] border border-[#34B88A] dark:border-[#1E6F54] elev-1"
+        className="bg-surface border border-[#34B88A] dark:border-[#1E6F54] elev-1"
       >
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-start gap-4">
@@ -166,7 +166,7 @@ export const ActiveMentorshipHub: React.FC<ActiveMentorshipHubProps> = ({
 
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-xl font-bold text-[#191536] dark:text-white font-display">
+                <h2 className="text-xl font-bold text-ink dark:text-white font-display">
                   {relationship.mentorName}
                 </h2>
                 <Badge
@@ -176,19 +176,19 @@ export const ActiveMentorshipHub: React.FC<ActiveMentorshipHubProps> = ({
                 >
                   {relationship.status} Mentorship
                 </Badge>
-                <span className="text-xs font-medium text-[#5F5A88] dark:text-[#9494A3]">
+                <span className="text-xs font-medium text-ink-muted">
                   Cadence: {relationship.agreedCadence}
                 </span>
               </div>
 
-              <p className="text-xs font-medium text-[#48436E] dark:text-[#B8B8C6]">
+              <p className="text-xs font-medium text-ink-soft">
                 {relationship.mentorHeadline || 'STEM Domain Specialist & Research Mentor'}
               </p>
 
-              <div className="flex flex-wrap items-center gap-3 text-xs text-[#5F5A88] dark:text-[#9494A3] pt-1">
-                <span>Subject: <strong className="text-[#191536] dark:text-[#E2E0F0]">{relationship.subjectId.toUpperCase()}</strong></span>
+              <div className="flex flex-wrap items-center gap-3 text-xs text-ink-muted pt-1">
+                <span>Subject: <strong className="text-ink dark:text-[#E2E0F0]">{relationship.subjectId.toUpperCase()}</strong></span>
                 <span>•</span>
-                <span>Track: <strong className="text-[#191536] dark:text-[#E2E0F0]">{relationship.targetTrack}</strong></span>
+                <span>Track: <strong className="text-ink dark:text-[#E2E0F0]">{relationship.targetTrack}</strong></span>
                 <span>•</span>
                 <span className="tabular-nums">Active Since: {new Date(relationship.startDate).toLocaleDateString()}</span>
               </div>
@@ -212,10 +212,10 @@ export const ActiveMentorshipHub: React.FC<ActiveMentorshipHubProps> = ({
               id="btn-privacy-settings-header"
               variant="outline"
               size="sm"
-              className="text-xs font-bold flex items-center gap-1.5 border border-[#E4E2F2] dark:border-[#2A2A36] text-[#191536] dark:text-[#E2E0F0]"
+              className="text-xs font-bold flex items-center gap-1.5 border border-line text-ink dark:text-[#E2E0F0]"
               onClick={onOpenPrivacyModal}
             >
-              <Lock className="w-3.5 h-3.5 text-[#5F5A88] dark:text-[#9494A3]" />
+              <Lock className="w-3.5 h-3.5 text-ink-muted" />
               <span>Privacy Controls</span>
             </Button>
 
@@ -223,7 +223,7 @@ export const ActiveMentorshipHub: React.FC<ActiveMentorshipHubProps> = ({
               id="btn-toggle-pause"
               variant="outline"
               size="sm"
-              className="text-xs border border-[#E4E2F2] dark:border-[#2A2A36] text-[#48436E] dark:text-[#B8B8C6]"
+              className="text-xs border border-line text-ink-soft"
               onClick={onTogglePauseStatus}
               title={relationship.status === 'ACTIVE' ? 'Pause Mentorship' : 'Resume Mentorship'}
             >
@@ -238,7 +238,7 @@ export const ActiveMentorshipHub: React.FC<ActiveMentorshipHubProps> = ({
               id="btn-report-safety"
               variant="outline"
               size="sm"
-              className="text-xs border border-[#E4E2F2] dark:border-[#2A2A36] text-[#5F5A88] dark:text-[#9494A3] hover:text-rose-500"
+              className="text-xs border border-line text-ink-muted hover:text-rose-500"
               onClick={onOpenReportModal}
               title="Report safety issue"
             >
@@ -249,14 +249,14 @@ export const ActiveMentorshipHub: React.FC<ActiveMentorshipHubProps> = ({
       </Card>
 
       {/* Subtab Navigation */}
-      <div className="flex border-b-2 border-[#E4E2F2] dark:border-[#2A2A36] space-x-1 overflow-x-auto">
+      <div className="flex border-b border-line space-x-1 overflow-x-auto">
         <button
           id="subtab-overview-goals"
           onClick={() => setActiveSubTab('overview')}
           className={`py-3 px-4 text-xs font-bold border-b-2 transition-all flex items-center gap-2 shrink-0 whitespace-nowrap ${
             activeSubTab === 'overview'
-              ? 'border-[#6C5CE7] dark:border-[#CCFF00] text-[#6C5CE7] dark:text-[#CCFF00]'
-              : 'border-transparent text-[#5F5A88] dark:text-[#9494A3] hover:text-[#191536] dark:hover:text-white'
+              ? 'border-brand text-brand-text'
+              : 'border-transparent text-ink-muted hover:text-ink dark:hover:text-white'
           }`}
         >
           <Target className="w-4 h-4" />
@@ -268,8 +268,8 @@ export const ActiveMentorshipHub: React.FC<ActiveMentorshipHubProps> = ({
           onClick={() => setActiveSubTab('chat')}
           className={`py-3 px-4 text-xs font-bold border-b-2 transition-all flex items-center gap-2 shrink-0 whitespace-nowrap ${
             activeSubTab === 'chat'
-              ? 'border-[#6C5CE7] dark:border-[#CCFF00] text-[#6C5CE7] dark:text-[#CCFF00]'
-              : 'border-transparent text-[#5F5A88] dark:text-[#9494A3] hover:text-[#191536] dark:hover:text-white'
+              ? 'border-brand text-brand-text'
+              : 'border-transparent text-ink-muted hover:text-ink dark:hover:text-white'
           }`}
         >
           <MessageSquare className="w-4 h-4" />
@@ -281,8 +281,8 @@ export const ActiveMentorshipHub: React.FC<ActiveMentorshipHubProps> = ({
           onClick={() => setActiveSubTab('sessions')}
           className={`py-3 px-4 text-xs font-bold border-b-2 transition-all flex items-center gap-2 shrink-0 whitespace-nowrap ${
             activeSubTab === 'sessions'
-              ? 'border-[#6C5CE7] dark:border-[#CCFF00] text-[#6C5CE7] dark:text-[#CCFF00]'
-              : 'border-transparent text-[#5F5A88] dark:text-[#9494A3] hover:text-[#191536] dark:hover:text-white'
+              ? 'border-brand text-brand-text'
+              : 'border-transparent text-ink-muted hover:text-ink dark:hover:text-white'
           }`}
         >
           <Calendar className="w-4 h-4" />
@@ -294,8 +294,8 @@ export const ActiveMentorshipHub: React.FC<ActiveMentorshipHubProps> = ({
           onClick={() => setActiveSubTab('insights')}
           className={`py-3 px-4 text-xs font-bold border-b-2 transition-all flex items-center gap-2 shrink-0 whitespace-nowrap ${
             activeSubTab === 'insights'
-              ? 'border-[#6C5CE7] dark:border-[#CCFF00] text-[#6C5CE7] dark:text-[#CCFF00]'
-              : 'border-transparent text-[#5F5A88] dark:text-[#9494A3] hover:text-[#191536] dark:hover:text-white'
+              ? 'border-brand text-brand-text'
+              : 'border-transparent text-ink-muted hover:text-ink dark:hover:text-white'
           }`}
         >
           <TrendingUp className="w-4 h-4" />
@@ -315,14 +315,14 @@ export const ActiveMentorshipHub: React.FC<ActiveMentorshipHubProps> = ({
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+                    <span className="text-caption font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
                       Upcoming Mentorship Session
                     </span>
                   </div>
-                  <h4 className="text-sm font-bold text-[#191536] dark:text-white">
+                  <h4 className="text-sm font-bold text-ink dark:text-white">
                     {nextSession.title}
                   </h4>
-                  <p className="text-xs font-medium text-[#48436E] dark:text-[#B8B8C6] tabular-nums">
+                  <p className="text-xs font-medium text-ink-soft tabular-nums">
                     {nextSession.scheduledDate} at {nextSession.startTime} UTC ({nextSession.durationMinutes} mins)
                   </p>
                 </div>
@@ -333,7 +333,7 @@ export const ActiveMentorshipHub: React.FC<ActiveMentorshipHubProps> = ({
                   id="btn-prep-copilot-banner"
                   variant="outline"
                   size="sm"
-                  className="text-xs font-bold border border-[#34B88A] dark:border-[#1E6F54] bg-[#FFFFFF] dark:bg-[#141419] text-emerald-700 dark:text-emerald-300"
+                  className="text-xs font-bold border border-[#34B88A] dark:border-[#1E6F54] bg-surface text-emerald-700 dark:text-emerald-300"
                   onClick={() => onPrepareWithCopilot(nextSession.title)}
                 >
                   <Sparkles className="w-3.5 h-3.5 text-emerald-500" />
@@ -355,13 +355,13 @@ export const ActiveMentorshipHub: React.FC<ActiveMentorshipHubProps> = ({
           )}
 
           {/* Goal Progress Metric Bar */}
-          <Card variant="default" padding="md" className="space-y-3 bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36]">
+          <Card variant="default" padding="md" className="space-y-3 bg-surface border border-line">
             <div className="flex items-center justify-between">
               <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-[#5F5A88] dark:text-[#9494A3] block">
+                <span className="text-xs font-bold uppercase tracking-wider text-ink-muted block">
                   Mentorship Milestone Progress
                 </span>
-                <h3 className="text-lg font-bold text-[#191536] dark:text-white tabular-nums">
+                <h3 className="text-lg font-bold text-ink dark:text-white tabular-nums">
                   {completedGoalsCount} of {goals.length} Goals Achieved
                 </h3>
               </div>
@@ -374,10 +374,10 @@ export const ActiveMentorshipHub: React.FC<ActiveMentorshipHubProps> = ({
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-base font-bold text-[#191536] dark:text-white">
+                <h3 className="text-base font-bold text-ink dark:text-white">
                   Active Milestones & Conceptual Goals
                 </h3>
-                <p className="text-xs text-[#5F5A88] dark:text-[#9494A3]">
+                <p className="text-xs text-ink-muted">
                   Target competencies established with {relationship.mentorName}
                 </p>
               </div>
@@ -386,7 +386,7 @@ export const ActiveMentorshipHub: React.FC<ActiveMentorshipHubProps> = ({
                 id="btn-add-goal"
                 variant="outline"
                 size="sm"
-                className="text-xs font-bold flex items-center gap-1 border border-[#E4E2F2] dark:border-[#2A2A36]"
+                className="text-xs font-bold flex items-center gap-1 border border-line"
                 onClick={() => setShowNewGoalForm(!showNewGoalForm)}
               >
                 <Plus className="w-3.5 h-3.5" />
@@ -396,8 +396,8 @@ export const ActiveMentorshipHub: React.FC<ActiveMentorshipHubProps> = ({
 
             {/* New Goal Form Inline */}
             {showNewGoalForm && (
-              <form onSubmit={handleCreateGoalSubmit} className="p-4 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-3 animate-in fade-in">
-                <h4 className="text-xs font-bold text-[#191536] dark:text-white">
+              <form onSubmit={handleCreateGoalSubmit} className="p-4 rounded-xl bg-subtle border border-line space-y-3 animate-in fade-in">
+                <h4 className="text-xs font-bold text-ink dark:text-white">
                   Create New Mentorship Milestone
                 </h4>
                 <input
@@ -406,7 +406,7 @@ export const ActiveMentorshipHub: React.FC<ActiveMentorshipHubProps> = ({
                   value={newGoalTitle}
                   onChange={(e) => setNewGoalTitle(e.target.value)}
                   placeholder="e.g. Master Lagrange Multipliers on Constrained Extrema"
-                  className="w-full text-xs px-3 py-2 rounded-xl bg-[#FFFFFF] dark:bg-[#0B0B10] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#191536] dark:text-white focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
+                  className="w-full text-xs px-3 py-2 rounded-xl bg-surface dark:bg-canvas border border-line text-ink dark:text-white focus:outline-none focus:border-brand"
                   required
                 />
                 <textarea
@@ -414,7 +414,7 @@ export const ActiveMentorshipHub: React.FC<ActiveMentorshipHubProps> = ({
                   value={newGoalDescription}
                   onChange={(e) => setNewGoalDescription(e.target.value)}
                   placeholder="Specific derivation conditions or success criteria..."
-                  className="w-full text-xs px-3 py-2 rounded-xl bg-[#FFFFFF] dark:bg-[#0B0B10] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#191536] dark:text-white focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
+                  className="w-full text-xs px-3 py-2 rounded-xl bg-surface dark:bg-canvas border border-line text-ink dark:text-white focus:outline-none focus:border-brand"
                 />
                 <div className="flex flex-wrap items-center gap-3">
                   <input
@@ -422,7 +422,7 @@ export const ActiveMentorshipHub: React.FC<ActiveMentorshipHubProps> = ({
                     id="input-new-goal-date"
                     value={newGoalDate}
                     onChange={(e) => setNewGoalDate(e.target.value)}
-                    className="text-xs px-3 py-2 rounded-xl bg-[#FFFFFF] dark:bg-[#0B0B10] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#191536] dark:text-white tabular-nums"
+                    className="text-xs px-3 py-2 rounded-xl bg-surface dark:bg-canvas border border-line text-ink dark:text-white tabular-nums"
                     required
                   />
                   <Button type="submit" variant="primary" size="sm" className="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">
@@ -442,29 +442,29 @@ export const ActiveMentorshipHub: React.FC<ActiveMentorshipHubProps> = ({
                   id={`goal-card-${goal.id}`}
                   variant="default"
                   padding="md"
-                  className="space-y-3 bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36]"
+                  className="space-y-3 bg-surface border border-line"
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <h4 className="font-bold text-sm text-[#191536] dark:text-white">
+                    <h4 className="font-bold text-sm text-ink dark:text-white">
                       {goal.title}
                     </h4>
-                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-lg border shrink-0 ${
+                    <span className={`text-caption font-bold px-2 py-0.5 rounded-lg border shrink-0 ${
                       goal.status === 'COMPLETED'
                         ? 'bg-[#DDF7ED] dark:bg-[#0D2E23] text-emerald-700 dark:text-emerald-300 border-[#34B88A] dark:border-[#1E6F54]'
-                        : 'bg-[#EDEDF8] dark:bg-[#1E1E2E] text-[#6C5CE7] dark:text-[#A99DF5] border-[#E4E2F2] dark:border-[#3A3A5A]'
+                        : 'bg-tint dark:bg-[#1E1E2E] text-brand-text border-line dark:border-[#3A3A5A]'
                     }`}>
                       {goal.status}
                     </span>
                   </div>
 
                   {goal.description && (
-                    <p className="text-xs text-[#48436E] dark:text-[#B8B8C6] line-clamp-2">
+                    <p className="text-xs text-ink-soft line-clamp-2">
                       {goal.description}
                     </p>
                   )}
 
                   <div className="space-y-1.5 pt-1">
-                    <div className="flex items-center justify-between text-[11px] font-semibold text-[#5F5A88] dark:text-[#9494A3] tabular-nums">
+                    <div className="flex items-center justify-between text-caption font-semibold text-ink-muted tabular-nums">
                       <span>Progress: {goal.progressPercent}%</span>
                       <span>Target: {goal.targetDate}</span>
                     </div>
@@ -472,8 +472,8 @@ export const ActiveMentorshipHub: React.FC<ActiveMentorshipHubProps> = ({
                   </div>
 
                   {/* Progress slider adjustment */}
-                  <div className="pt-2 border-t border-[#EDEDF8] dark:border-[#2A2A36] flex items-center justify-between gap-2">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#5F5A88] dark:text-[#9494A3]">Update Progress:</span>
+                  <div className="pt-2 border-t border-line flex items-center justify-between gap-2">
+                    <span className="text-caption font-bold uppercase tracking-wider text-ink-muted">Update Progress:</span>
                     <input
                       type="range"
                       min="0"
@@ -481,7 +481,7 @@ export const ActiveMentorshipHub: React.FC<ActiveMentorshipHubProps> = ({
                       step="10"
                       value={goal.progressPercent}
                       onChange={(e) => onUpdateGoal(goal.id, { progressPercent: parseInt(e.target.value, 10) })}
-                      className="w-28 accent-[#6C5CE7] dark:accent-[#CCFF00] cursor-pointer"
+                      className="w-28 accent-brand cursor-pointer"
                     />
                   </div>
                 </Card>
@@ -490,13 +490,13 @@ export const ActiveMentorshipHub: React.FC<ActiveMentorshipHubProps> = ({
           </div>
 
           {/* Assigned Tasks & Drills Section */}
-          <div className="space-y-4 pt-4 border-t-2 border-[#EDEDF8] dark:border-[#2A2A36]">
+          <div className="space-y-4 pt-4 border-t border-line">
             <div className="flex items-center justify-between gap-2">
               <div>
-                <h3 className="text-base font-bold text-[#191536] dark:text-white">
+                <h3 className="text-base font-bold text-ink dark:text-white">
                   Assigned Actions & Practice Drills
                 </h3>
-                <p className="text-xs text-[#5F5A88] dark:text-[#9494A3]">
+                <p className="text-xs text-ink-muted">
                   Remediation tasks and active recall exercises
                 </p>
               </div>
@@ -504,7 +504,7 @@ export const ActiveMentorshipHub: React.FC<ActiveMentorshipHubProps> = ({
                 id="btn-add-task"
                 variant="outline"
                 size="sm"
-                className="text-xs font-bold flex items-center gap-1 border border-[#E4E2F2] dark:border-[#2A2A36]"
+                className="text-xs font-bold flex items-center gap-1 border border-line"
                 onClick={() => setShowNewTaskForm((v) => !v)}
               >
                 <Plus className="w-3.5 h-3.5" />
@@ -513,8 +513,8 @@ export const ActiveMentorshipHub: React.FC<ActiveMentorshipHubProps> = ({
             </div>
 
             {showNewTaskForm && (
-              <form onSubmit={handleCreateTaskSubmit} className="p-4 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-3 animate-in fade-in">
-                <h4 className="text-xs font-bold text-[#191536] dark:text-white">
+              <form onSubmit={handleCreateTaskSubmit} className="p-4 rounded-xl bg-subtle border border-line space-y-3 animate-in fade-in">
+                <h4 className="text-xs font-bold text-ink dark:text-white">
                   Assign Practice Drill / Action Item
                 </h4>
                 <input
@@ -522,7 +522,7 @@ export const ActiveMentorshipHub: React.FC<ActiveMentorshipHubProps> = ({
                   value={newTaskTitle}
                   onChange={(e) => setNewTaskTitle(e.target.value)}
                   placeholder="e.g. Solve 12 Stokes Theorem contour boundary drills"
-                  className="w-full text-xs px-3 py-2 rounded-xl bg-[#FFFFFF] dark:bg-[#0B0B10] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#191536] dark:text-white focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
+                  className="w-full text-xs px-3 py-2 rounded-xl bg-surface dark:bg-canvas border border-line text-ink dark:text-white focus:outline-none focus:border-brand"
                   required
                 />
                 <input
@@ -530,14 +530,14 @@ export const ActiveMentorshipHub: React.FC<ActiveMentorshipHubProps> = ({
                   value={newTaskDescription}
                   onChange={(e) => setNewTaskDescription(e.target.value)}
                   placeholder="Optional instructions or rubric focus..."
-                  className="w-full text-xs px-3 py-2 rounded-xl bg-[#FFFFFF] dark:bg-[#0B0B10] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#191536] dark:text-white focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
+                  className="w-full text-xs px-3 py-2 rounded-xl bg-surface dark:bg-canvas border border-line text-ink dark:text-white focus:outline-none focus:border-brand"
                 />
                 <div className="flex flex-wrap items-center gap-2">
                   <input
                     type="date"
                     value={newTaskDueDate}
                     onChange={(e) => setNewTaskDueDate(e.target.value)}
-                    className="text-xs px-3 py-2 rounded-xl bg-[#FFFFFF] dark:bg-[#0B0B10] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#191536] dark:text-white tabular-nums"
+                    className="text-xs px-3 py-2 rounded-xl bg-surface dark:bg-canvas border border-line text-ink dark:text-white tabular-nums"
                     required
                   />
                   <Button type="submit" variant="primary" size="sm" className="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">
@@ -552,7 +552,7 @@ export const ActiveMentorshipHub: React.FC<ActiveMentorshipHubProps> = ({
 
             <div className="space-y-2">
               {tasks.length === 0 ? (
-                <div className="p-6 text-center text-xs font-medium text-[#5F5A88] dark:text-[#9494A3] bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] rounded-xl">
+                <div className="p-6 text-center text-xs font-medium text-ink-muted bg-subtle border border-line rounded-xl">
                   No pending action items assigned.
                 </div>
               ) : (
@@ -560,7 +560,7 @@ export const ActiveMentorshipHub: React.FC<ActiveMentorshipHubProps> = ({
                   <div
                     key={task.id}
                     id={`task-row-${task.id}`}
-                    className="p-3 rounded-xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] flex items-start justify-between gap-3"
+                    className="p-3 rounded-xl bg-surface border border-line flex items-start justify-between gap-3"
                   >
                     <div className="flex items-start gap-3">
                       <button
@@ -572,23 +572,23 @@ export const ActiveMentorshipHub: React.FC<ActiveMentorshipHubProps> = ({
                         className={`mt-0.5 w-4 h-4 rounded border flex items-center justify-center transition-colors ${
                           task.status === 'COMPLETED'
                             ? 'bg-emerald-600 border-emerald-600 text-white'
-                            : 'border-[#E4E2F2] dark:border-[#4A4A5A] hover:border-emerald-500'
+                            : 'border-line dark:border-[#4A4A5A] hover:border-emerald-500'
                         }`}
                       >
                         {task.status === 'COMPLETED' && <CheckCircle2 className="w-3.5 h-3.5" />}
                       </button>
 
                       <div className="space-y-0.5">
-                        <span className={`text-xs font-bold ${task.status === 'COMPLETED' ? 'line-through text-[#5F5A88] dark:text-[#9494A3]' : 'text-[#191536] dark:text-white'}`}>
+                        <span className={`text-xs font-bold ${task.status === 'COMPLETED' ? 'line-through text-ink-muted' : 'text-ink dark:text-white'}`}>
                           {task.title}
                         </span>
                         {task.description && (
-                          <p className="text-[11px] text-[#48436E] dark:text-[#B8B8C6]">
+                          <p className="text-caption text-ink-soft">
                             {task.description}
                           </p>
                         )}
                         {task.linkedResource && (
-                          <span className="inline-flex items-center gap-1 text-[10px] text-emerald-600 dark:text-emerald-400 font-bold mt-1">
+                          <span className="inline-flex items-center gap-1 text-caption text-emerald-600 dark:text-emerald-400 font-bold mt-1">
                             <FileText className="w-3 h-3" />
                             {task.linkedResource.title}
                           </span>
@@ -596,7 +596,7 @@ export const ActiveMentorshipHub: React.FC<ActiveMentorshipHubProps> = ({
                       </div>
                     </div>
 
-                    <div className="text-right shrink-0 text-[11px] font-medium text-[#5F5A88] dark:text-[#9494A3] tabular-nums">
+                    <div className="text-right shrink-0 text-caption font-medium text-ink-muted tabular-nums">
                       <span>Due: {task.dueDate}</span>
                     </div>
                   </div>
@@ -623,10 +623,10 @@ export const ActiveMentorshipHub: React.FC<ActiveMentorshipHubProps> = ({
         <div className="space-y-6">
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="text-base font-bold text-[#191536] dark:text-white">
+              <h3 className="text-base font-bold text-ink dark:text-white">
                 1-on-1 Mentorship Sessions & In-Platform Meeting Logs
               </h3>
-              <p className="text-xs text-[#5F5A88] dark:text-[#9494A3]">
+              <p className="text-xs text-ink-muted">
                 Schedule meetings and access collaborative shared study notes
               </p>
             </div>
@@ -645,8 +645,8 @@ export const ActiveMentorshipHub: React.FC<ActiveMentorshipHubProps> = ({
 
           {/* Schedule Session Form Inline */}
           {showNewSessionForm && (
-            <form onSubmit={handleCreateSessionSubmit} className="p-4 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-3 animate-in fade-in">
-              <h4 className="text-xs font-bold text-[#191536] dark:text-white">
+            <form onSubmit={handleCreateSessionSubmit} className="p-4 rounded-xl bg-subtle border border-line space-y-3 animate-in fade-in">
+              <h4 className="text-xs font-bold text-ink dark:text-white">
                 Schedule 1-on-1 Study Session
               </h4>
               <input
@@ -654,7 +654,7 @@ export const ActiveMentorshipHub: React.FC<ActiveMentorshipHubProps> = ({
                 value={sessionTitle}
                 onChange={(e) => setSessionTitle(e.target.value)}
                 placeholder="e.g. Calculus Extrema Diagnostics & Inconclusive Second Derivatives"
-                className="w-full text-xs px-3 py-2 rounded-xl bg-[#FFFFFF] dark:bg-[#0B0B10] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#191536] dark:text-white focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
+                className="w-full text-xs px-3 py-2 rounded-xl bg-surface dark:bg-canvas border border-line text-ink dark:text-white focus:outline-none focus:border-brand"
                 required
               />
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -662,20 +662,20 @@ export const ActiveMentorshipHub: React.FC<ActiveMentorshipHubProps> = ({
                   type="date"
                   value={sessionDate}
                   onChange={(e) => setSessionDate(e.target.value)}
-                  className="text-xs px-3 py-2 rounded-xl bg-[#FFFFFF] dark:bg-[#0B0B10] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#191536] dark:text-white tabular-nums"
+                  className="text-xs px-3 py-2 rounded-xl bg-surface dark:bg-canvas border border-line text-ink dark:text-white tabular-nums"
                   required
                 />
                 <input
                   type="time"
                   value={sessionTime}
                   onChange={(e) => setSessionTime(e.target.value)}
-                  className="text-xs px-3 py-2 rounded-xl bg-[#FFFFFF] dark:bg-[#0B0B10] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#191536] dark:text-white tabular-nums"
+                  className="text-xs px-3 py-2 rounded-xl bg-surface dark:bg-canvas border border-line text-ink dark:text-white tabular-nums"
                   required
                 />
                 <select
                   value={sessionDuration}
                   onChange={(e) => setSessionDuration(parseInt(e.target.value, 10))}
-                  className="text-xs px-3 py-2 rounded-xl bg-[#FFFFFF] dark:bg-[#0B0B10] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#191536] dark:text-white tabular-nums"
+                  className="text-xs px-3 py-2 rounded-xl bg-surface dark:bg-canvas border border-line text-ink dark:text-white tabular-nums"
                 >
                   <option value={30}>30 Minutes</option>
                   <option value={45}>45 Minutes</option>
@@ -701,7 +701,7 @@ export const ActiveMentorshipHub: React.FC<ActiveMentorshipHubProps> = ({
                 id={`session-card-${sess.id}`}
                 variant="default"
                 padding="md"
-                className="space-y-3 bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36]"
+                className="space-y-3 bg-surface border border-line"
               >
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="flex items-start gap-3">
@@ -710,18 +710,18 @@ export const ActiveMentorshipHub: React.FC<ActiveMentorshipHubProps> = ({
                     </div>
                     <div>
                       <div className="flex items-center gap-2">
-                        <h4 className="font-bold text-sm text-[#191536] dark:text-white">
+                        <h4 className="font-bold text-sm text-ink dark:text-white">
                           {sess.title}
                         </h4>
-                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-lg border ${
+                        <span className={`text-caption font-bold px-2 py-0.5 rounded-lg border ${
                           sess.status === 'SCHEDULED'
                             ? 'bg-[#DDF7ED] dark:bg-[#0D2E23] text-emerald-700 dark:text-emerald-300 border-[#34B88A] dark:border-[#1E6F54]'
-                            : 'bg-[#F0F0F9] dark:bg-[#1B1B22] text-[#48436E] dark:text-[#B8B8C6] border-[#E4E2F2] dark:border-[#2A2A36]'
+                            : 'bg-subtle text-ink-soft border-line'
                         }`}>
                           {sess.status}
                         </span>
                       </div>
-                      <p className="text-xs font-medium text-[#5F5A88] dark:text-[#9494A3] mt-0.5 tabular-nums">
+                      <p className="text-xs font-medium text-ink-muted mt-0.5 tabular-nums">
                         {sess.scheduledDate} at {sess.startTime} UTC • Duration: {sess.durationMinutes} min
                       </p>
                     </div>
@@ -731,7 +731,7 @@ export const ActiveMentorshipHub: React.FC<ActiveMentorshipHubProps> = ({
                     <Button
                       variant="outline"
                       size="sm"
-                      className="text-xs font-bold border border-[#E4E2F2] dark:border-[#2A2A36]"
+                      className="text-xs font-bold border border-line"
                       onClick={() => onPrepareWithCopilot(sess.title)}
                     >
                       <Sparkles className="w-3.5 h-3.5 text-emerald-500" />
@@ -752,16 +752,16 @@ export const ActiveMentorshipHub: React.FC<ActiveMentorshipHubProps> = ({
                 </div>
 
                 {/* Topics & Shared Notes Snippet */}
-                <div className="p-3 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#EDEDF8] dark:border-[#2A2A36] text-xs space-y-1.5">
+                <div className="p-3 rounded-xl bg-subtle border border-line text-xs space-y-1.5">
                   <div className="flex flex-wrap gap-1.5">
                     {sess.topicsCovered.map((t, i) => (
-                      <span key={i} className="text-[10px] bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#48436E] dark:text-[#E2E0F0] px-2 py-0.5 rounded-md font-bold">
+                      <span key={i} className="text-caption bg-surface border border-line text-ink-soft dark:text-[#E2E0F0] px-2 py-0.5 rounded-md font-bold">
                         {t}
                       </span>
                     ))}
                   </div>
                   {sess.sharedNotes && (
-                    <p className="text-[#48436E] dark:text-[#B8B8C6] font-mono text-[11px] line-clamp-2">
+                    <p className="text-ink-soft font-mono text-caption line-clamp-2">
                       {sess.sharedNotes}
                     </p>
                   )}
@@ -777,10 +777,10 @@ export const ActiveMentorshipHub: React.FC<ActiveMentorshipHubProps> = ({
         <div className="space-y-6">
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="text-base font-bold text-[#191536] dark:text-white">
+              <h3 className="text-base font-bold text-ink dark:text-white">
                 Authorized Diagnostic Profile (Mentor View)
               </h3>
-              <p className="text-xs text-[#5F5A88] dark:text-[#9494A3]">
+              <p className="text-xs text-ink-muted">
                 Live preview of learning metrics and mistake records shared with {relationship.mentorName}
               </p>
             </div>
@@ -788,17 +788,17 @@ export const ActiveMentorshipHub: React.FC<ActiveMentorshipHubProps> = ({
             <Button
               variant="outline"
               size="sm"
-              className="text-xs font-bold flex items-center gap-1.5 border border-[#E4E2F2] dark:border-[#2A2A36]"
+              className="text-xs font-bold flex items-center gap-1.5 border border-line"
               onClick={onOpenPrivacyModal}
             >
-              <Lock className="w-3.5 h-3.5 text-[#5F5A88] dark:text-[#9494A3]" />
+              <Lock className="w-3.5 h-3.5 text-ink-muted" />
               <span>Edit Permissions</span>
             </Button>
           </div>
 
           {insights?.masteryHighlights ? (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <Card variant="default" padding="md" className="space-y-3 bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36]">
+              <Card variant="default" padding="md" className="space-y-3 bg-surface border border-line">
                 <span className="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300 flex items-center gap-1">
                   <CheckCircle2 className="w-3.5 h-3.5" />
                   <span>Strong Mastery Areas</span>
@@ -806,14 +806,14 @@ export const ActiveMentorshipHub: React.FC<ActiveMentorshipHubProps> = ({
                 <div className="space-y-2">
                   {insights.masteryHighlights.strongConcepts.map((c) => (
                     <div key={c.id} className="flex items-center justify-between text-xs p-2.5 rounded-lg bg-[#DDF7ED] dark:bg-[#0D2E23] border border-[#34B88A] dark:border-[#1E6F54]">
-                      <span className="font-bold text-[#191536] dark:text-white">{c.title}</span>
+                      <span className="font-bold text-ink dark:text-white">{c.title}</span>
                       <span className="font-black text-emerald-700 dark:text-emerald-300 tabular-nums">{c.score}%</span>
                     </div>
                   ))}
                 </div>
               </Card>
 
-              <Card variant="default" padding="md" className="space-y-3 bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36]">
+              <Card variant="default" padding="md" className="space-y-3 bg-surface border border-line">
                 <span className="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300 flex items-center gap-1">
                   <AlertCircle className="w-3.5 h-3.5" />
                   <span>Diagnostic Focus Areas</span>
@@ -821,7 +821,7 @@ export const ActiveMentorshipHub: React.FC<ActiveMentorshipHubProps> = ({
                 <div className="space-y-2">
                   {insights.masteryHighlights.weakConcepts.map((c) => (
                     <div key={c.id} className="flex items-center justify-between text-xs p-2.5 rounded-lg bg-[#FFF0C7] dark:bg-[#2F2107] border border-[#E6B84D] dark:border-[#996B15]">
-                      <span className="font-bold text-[#191536] dark:text-white">{c.title}</span>
+                      <span className="font-bold text-ink dark:text-white">{c.title}</span>
                       <span className="font-black text-amber-700 dark:text-amber-300 tabular-nums">{c.score}%</span>
                     </div>
                   ))}
@@ -829,26 +829,26 @@ export const ActiveMentorshipHub: React.FC<ActiveMentorshipHubProps> = ({
               </Card>
             </div>
           ) : (
-            <div className="p-6 text-center text-xs font-medium text-[#5F5A88] dark:text-[#9494A3] bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] rounded-xl">
+            <div className="p-6 text-center text-xs font-medium text-ink-muted bg-subtle border border-line rounded-xl">
               Mastery progress sharing is currently disabled in your privacy settings.
             </div>
           )}
 
           {/* Recent Mistake Records */}
           {insights?.mistakeDiagnostics && (
-            <Card variant="default" padding="md" className="space-y-3 bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36]">
-              <span className="text-xs font-bold uppercase tracking-wider text-[#5F5A88] dark:text-[#9494A3] block">
+            <Card variant="default" padding="md" className="space-y-3 bg-surface border border-line">
+              <span className="text-xs font-bold uppercase tracking-wider text-ink-muted block">
                 Recent Diagnostic Misconception Records
               </span>
               <div className="space-y-2">
                 {insights.mistakeDiagnostics.map((m) => (
-                  <div key={m.id} className="p-3 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#EDEDF8] dark:border-[#2A2A36] text-xs space-y-1">
-                    <div className="flex items-center justify-between font-bold text-[#191536] dark:text-white">
+                  <div key={m.id} className="p-3 rounded-xl bg-subtle border border-line text-xs space-y-1">
+                    <div className="flex items-center justify-between font-bold text-ink dark:text-white">
                       <span>{m.topicId}</span>
-                      <span className="text-[#5F5A88] dark:text-[#9494A3] text-[10px] tabular-nums">{new Date(m.date).toLocaleDateString()}</span>
+                      <span className="text-ink-muted text-caption tabular-nums">{new Date(m.date).toLocaleDateString()}</span>
                     </div>
-                    <p className="text-[#48436E] dark:text-[#B8B8C6] text-[11px]">{m.questionText}</p>
-                    <div className="pt-1 text-[11px] text-emerald-700 dark:text-emerald-300">
+                    <p className="text-ink-soft text-caption">{m.questionText}</p>
+                    <div className="pt-1 text-caption text-emerald-700 dark:text-emerald-300">
                       <strong>Invariant Solution: </strong>{m.explanation}
                     </div>
                   </div>

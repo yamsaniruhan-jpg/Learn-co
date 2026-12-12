@@ -68,22 +68,22 @@ export const ResourceEditorModal: React.FC<ResourceEditorModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#16132A] dark:bg-[#050507] animate-in fade-in duration-150">
-      <div className="w-full max-w-3xl max-h-[90vh] bg-[#FFFFFF] dark:bg-[#141419] rounded-2xl border border-[#E4E2F2] dark:border-[#2A2A36] elev-3 flex flex-col overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-scrim animate-in fade-in duration-150">
+      <div className="w-full max-w-3xl max-h-[90vh] bg-surface rounded-2xl border border-line elev-3 flex flex-col overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between p-5 border-b-2 border-[#EDEDF8] dark:border-[#2A2A36] bg-[#F0F0F9] dark:bg-[#1B1B22]">
+        <div className="flex items-center justify-between p-5 border-b border-line bg-subtle">
           <div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#6C5CE7] dark:text-[#CCFF00] tabular-nums">
+            <span className="text-caption font-bold uppercase tracking-wider text-brand-text tabular-nums">
               Version {resource.version} Editor
             </span>
-            <h2 className="text-base font-bold text-[#191536] dark:text-white font-display">
+            <h2 className="text-base font-bold text-ink dark:text-white font-display">
               Edit Artifact Content &amp; Metadata
             </h2>
           </div>
 
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg hover:bg-[#EDEDF8] dark:hover:bg-[#2A2A36] text-[#5F5A88] dark:text-[#9494A3] cursor-pointer"
+            className="p-1.5 rounded-lg hover:bg-tint dark:hover:bg-[#2A2A36] text-ink-muted cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -93,19 +93,19 @@ export const ResourceEditorModal: React.FC<ResourceEditorModalProps> = ({
         <div className="p-5 space-y-4 overflow-y-auto flex-1 text-xs">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1">
-              <label className="font-bold text-[#191536] dark:text-white">
+              <label className="font-bold text-ink dark:text-white">
                 Artifact Title
               </label>
               <input
                 type="text"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="w-full p-2.5 rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#F0F0F9] dark:bg-[#1B1B22] text-[#191536] dark:text-white font-medium focus:border-[#6C5CE7] dark:focus:border-[#CCFF00] outline-none"
+                className="w-full p-2.5 rounded-xl border border-line bg-subtle text-ink dark:text-white font-medium focus:border-brand outline-none"
               />
             </div>
 
             <div className="space-y-1">
-              <label className="font-bold text-[#191536] dark:text-white">
+              <label className="font-bold text-ink dark:text-white">
                 Comma-separated Tags
               </label>
               <input
@@ -113,18 +113,18 @@ export const ResourceEditorModal: React.FC<ResourceEditorModalProps> = ({
                 value={tagsString}
                 onChange={(e) => setTagsString(e.target.value)}
                 placeholder="calculus, derivatives, optimization"
-                className="w-full p-2.5 rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#F0F0F9] dark:bg-[#1B1B22] text-[#191536] dark:text-white font-medium focus:border-[#6C5CE7] dark:focus:border-[#CCFF00] outline-none"
+                className="w-full p-2.5 rounded-xl border border-line bg-subtle text-ink dark:text-white font-medium focus:border-brand outline-none"
               />
             </div>
 
             <div className="space-y-1">
-              <label className="font-bold text-[#191536] dark:text-white">
+              <label className="font-bold text-ink dark:text-white">
                 Subject
               </label>
               <select
                 value={subjectId}
                 onChange={(e) => setSubjectId(e.target.value as SubjectId)}
-                className="w-full p-2.5 rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#F0F0F9] dark:bg-[#1B1B22] text-[#191536] dark:text-white font-semibold focus:border-[#6C5CE7] dark:focus:border-[#CCFF00] outline-none"
+                className="w-full p-2.5 rounded-xl border border-line bg-subtle text-ink dark:text-white font-semibold focus:border-brand outline-none"
               >
                 <option value="math">Mathematics</option>
                 <option value="physics">Physics</option>
@@ -135,13 +135,13 @@ export const ResourceEditorModal: React.FC<ResourceEditorModalProps> = ({
             </div>
 
             <div className="space-y-1">
-              <label className="font-bold text-[#191536] dark:text-white">
+              <label className="font-bold text-ink dark:text-white">
                 Difficulty
               </label>
               <select
                 value={difficulty}
                 onChange={(e) => setDifficulty(e.target.value as DifficultyLevel)}
-                className="w-full p-2.5 rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#F0F0F9] dark:bg-[#1B1B22] text-[#191536] dark:text-white font-semibold focus:border-[#6C5CE7] dark:focus:border-[#CCFF00] outline-none"
+                className="w-full p-2.5 rounded-xl border border-line bg-subtle text-ink dark:text-white font-semibold focus:border-brand outline-none"
               >
                 <option value="easy">Easy</option>
                 <option value="medium">Medium</option>
@@ -153,10 +153,10 @@ export const ResourceEditorModal: React.FC<ResourceEditorModalProps> = ({
           {/* JSON Content Editor */}
           <div className="space-y-1">
             <div className="flex items-center justify-between">
-              <label className="font-bold text-[#191536] dark:text-white">
+              <label className="font-bold text-ink dark:text-white">
                 Raw Structured Content (JSON Schema)
               </label>
-              <span className="text-[11px] text-[#5F5A88] dark:text-[#9494A3] font-mono">
+              <span className="text-caption text-ink-muted font-mono">
                 type: {resource.resourceType}
               </span>
             </div>
@@ -167,7 +167,7 @@ export const ResourceEditorModal: React.FC<ResourceEditorModalProps> = ({
                 setRawJson(e.target.value);
                 setJsonError(null);
               }}
-              className="w-full p-3 font-mono text-xs rounded-xl border border-[#2A2A36] bg-[#0B0B10] text-white focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
+              className="w-full p-3 font-mono text-xs rounded-xl border border-line bg-canvas text-white focus:outline-none focus:border-brand"
             />
             {jsonError && (
               <div className="flex items-center gap-1.5 text-rose-600 dark:text-rose-400 text-xs font-semibold">
@@ -179,7 +179,7 @@ export const ResourceEditorModal: React.FC<ResourceEditorModalProps> = ({
 
           {/* Version Changelog note */}
           <div className="space-y-1">
-            <label className="font-bold text-[#191536] dark:text-white">
+            <label className="font-bold text-ink dark:text-white">
               Version Changelog Summary
             </label>
             <input
@@ -187,13 +187,13 @@ export const ResourceEditorModal: React.FC<ResourceEditorModalProps> = ({
               value={changelog}
               onChange={(e) => setChangelog(e.target.value)}
               placeholder="e.g. Corrected sign error in Theorem 2 derivation"
-              className="w-full p-2.5 rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#F0F0F9] dark:bg-[#1B1B22] text-[#191536] dark:text-white focus:border-[#6C5CE7] dark:focus:border-[#CCFF00] outline-none"
+              className="w-full p-2.5 rounded-xl border border-line bg-subtle text-ink dark:text-white focus:border-brand outline-none"
             />
           </div>
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between p-4 border-t-2 border-[#EDEDF8] dark:border-[#2A2A36] bg-[#F0F0F9] dark:bg-[#1B1B22]">
+        <div className="flex items-center justify-between p-4 border-t border-line bg-subtle">
           <Button variant="outline" size="sm" onClick={onClose} className="text-xs">
             Cancel
           </Button>

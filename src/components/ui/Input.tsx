@@ -18,13 +18,13 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
     return (
       <div className="w-full space-y-1.5">
         {label && (
-          <label htmlFor={inputId} className="block text-xs font-extrabold uppercase tracking-wider text-[#191536] dark:text-[#FFFFFF]">
+          <label htmlFor={inputId} className="block text-xs font-bold text-ink">
             {label}
           </label>
         )}
         <div className="relative flex items-center">
           {leftIcon && (
-            <div className="absolute left-3.5 text-[#48436E] dark:text-[#B8B8C6] pointer-events-none flex items-center">
+            <div className="absolute left-3.5 text-ink-soft pointer-events-none flex items-center">
               {leftIcon}
             </div>
           )}
@@ -33,22 +33,22 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             ref={ref}
             aria-invalid={error ? true : undefined}
             aria-describedby={errorId || helperId}
-            className={`w-full min-h-[44px] rounded-xl border bg-[#FFFFFF] dark:bg-[#1B1B22] px-4 py-2.5 text-sm font-semibold text-[#191536] dark:text-[#FFFFFF] transition-all placeholder:text-[#5F5A88] dark:placeholder:text-[#9494A3] focus:outline-none focus:ring-2 focus:ring-[#6C5CE7] dark:focus:ring-[#CCFF00] focus:border-[#6C5CE7] dark:focus:border-[#CCFF00] disabled:bg-[#ECECF6] dark:disabled:bg-[#141419] disabled:text-[#5F5A88] dark:disabled:text-[#9494A3] disabled:border-[#E4E2F2] dark:disabled:border-[#2A2A36] disabled:cursor-not-allowed ${
+            className={`w-full min-h-[44px] rounded-xl border bg-surface dark:bg-subtle px-4 py-2.5 text-sm font-semibold text-ink transition-all placeholder:text-ink-muted dark:placeholder:text-ink-muted focus:outline-none focus:ring-2 focus:ring-brand focus:border-brand disabled:bg-subtle dark:disabled:bg-surface disabled:text-ink-muted disabled:border-line disabled:cursor-not-allowed ${
               leftIcon ? 'pl-10' : ''
             } ${rightIcon ? 'pr-10' : ''} ${
               error
                 ? 'border-[#E53935] focus:border-[#E53935] focus:ring-[#E53935]'
-                : 'border-[#E4E2F2] dark:border-[#323240]'
+                : 'border-line'
             } ${className}`}
             {...props}
           />
           {rightIcon && (
-            <div className="absolute right-3.5 text-[#48436E] dark:text-[#B8B8C6] flex items-center">{rightIcon}</div>
+            <div className="absolute right-3.5 text-ink-soft flex items-center">{rightIcon}</div>
           )}
         </div>
         {error && <p id={errorId} role="alert" className="text-xs text-[#E53935] dark:text-[#FF6B6B] font-extrabold">{error}</p>}
         {!error && helperText && (
-          <p id={helperId} className="text-xs text-[#48436E] dark:text-[#B8B8C6] font-semibold">{helperText}</p>
+          <p id={helperId} className="text-xs text-ink-soft font-semibold">{helperText}</p>
         )}
       </div>
     );
@@ -72,7 +72,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
     return (
       <div className="w-full space-y-1.5">
         {label && (
-          <label htmlFor={inputId} className="block text-xs font-extrabold uppercase tracking-wider text-[#191536] dark:text-[#FFFFFF]">
+          <label htmlFor={inputId} className="block text-xs font-bold text-ink">
             {label}
           </label>
         )}
@@ -81,16 +81,16 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           ref={ref}
           aria-invalid={error ? true : undefined}
           aria-describedby={errorId || helperId}
-          className={`w-full min-h-[96px] rounded-xl border bg-[#FFFFFF] dark:bg-[#1B1B22] p-3.5 text-sm font-semibold text-[#191536] dark:text-[#FFFFFF] transition-all placeholder:text-[#5F5A88] dark:placeholder:text-[#9494A3] focus:outline-none focus:ring-2 focus:ring-[#6C5CE7] dark:focus:ring-[#CCFF00] focus:border-[#6C5CE7] dark:focus:border-[#CCFF00] disabled:bg-[#ECECF6] dark:disabled:bg-[#141419] disabled:text-[#5F5A88] dark:disabled:text-[#9494A3] disabled:border-[#E4E2F2] dark:disabled:border-[#2A2A36] disabled:cursor-not-allowed ${
+          className={`w-full min-h-[96px] rounded-xl border bg-surface dark:bg-subtle p-3.5 text-sm font-semibold text-ink transition-all placeholder:text-ink-muted dark:placeholder:text-ink-muted focus:outline-none focus:ring-2 focus:ring-brand focus:border-brand disabled:bg-subtle dark:disabled:bg-surface disabled:text-ink-muted disabled:border-line disabled:cursor-not-allowed ${
             error
               ? 'border-[#E53935] focus:border-[#E53935] focus:ring-[#E53935]'
-              : 'border-[#E4E2F2] dark:border-[#323240]'
+              : 'border-line'
           } ${className}`}
           {...props}
         />
         {error && <p id={errorId} role="alert" className="text-xs text-[#E53935] dark:text-[#FF6B6B] font-extrabold">{error}</p>}
         {!error && helperText && (
-          <p id={helperId} className="text-xs text-[#48436E] dark:text-[#B8B8C6] font-semibold">{helperText}</p>
+          <p id={helperId} className="text-xs text-ink-soft font-semibold">{helperText}</p>
         )}
       </div>
     );

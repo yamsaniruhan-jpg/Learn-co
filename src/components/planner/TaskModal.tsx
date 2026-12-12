@@ -120,23 +120,23 @@ export const TaskModal: React.FC<TaskModalProps> = ({
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#16132A] dark:bg-[#050507]">
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-scrim">
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.95 }}
-          className="relative w-full max-w-lg bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] rounded-2xl elev-3 p-6 text-[#191536] dark:text-[#FFFFFF] overflow-hidden max-h-[90vh] flex flex-col"
+          className="relative w-full max-w-lg bg-surface border border-line rounded-2xl elev-3 p-6 text-ink overflow-hidden max-h-[90vh] flex flex-col"
         >
           {/* Header */}
-          <div className="flex items-center justify-between pb-4 border-b-2 border-[#E4E2F2] dark:border-[#2A2A36] shrink-0">
-            <h3 className="font-black text-[#191536] dark:text-[#FFFFFF] text-base font-display">
+          <div className="flex items-center justify-between pb-4 border-b border-line shrink-0">
+            <h3 className="font-black text-ink text-base font-display">
               {task ? 'Edit Study Task' : 'Create New Study Task'}
             </h3>
             <button
               type="button"
               onClick={onClose}
               aria-label="Close task modal"
-              className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl border border-transparent hover:border-[#E4E2F2] dark:hover:border-[#2A2A36] text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-white hover:bg-[#F0F0F9] dark:hover:bg-[#1B1B22] transition-colors cursor-pointer"
+              className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl border border-transparent hover:border-line text-ink-soft hover:text-ink dark:hover:text-white hover:bg-subtle transition-colors cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
@@ -145,7 +145,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
           {/* Form */}
           <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto pr-1 py-4 space-y-4">
             <div>
-              <label className="block text-xs font-bold text-[#191536] dark:text-[#FFFFFF] mb-1.5">
+              <label className="block text-xs font-bold text-ink mb-1.5">
                 Task Title *
               </label>
               <input
@@ -155,20 +155,20 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="e.g. Master Chain Rule Proof & Derivations"
-                className="w-full min-h-[44px] px-3 py-2 bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] rounded-xl text-[#191536] dark:text-[#FFFFFF] placeholder-[#5F5A88] dark:placeholder-[#9494A3] text-xs font-medium focus:outline-none focus:ring-2 focus:ring-[#6C5CE7] dark:focus:ring-[#CCFF00]"
+                className="w-full min-h-[44px] px-3 py-2 bg-subtle border border-line rounded-xl text-ink placeholder-[#5F5A88] dark:placeholder-[#9494A3] text-xs font-medium focus:outline-none focus:ring-2 focus:ring-brand"
               />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-bold text-[#191536] dark:text-[#FFFFFF] mb-1.5">
+                <label className="block text-xs font-bold text-ink mb-1.5">
                   Subject
                 </label>
                 <select
                   id="select-task-subject"
                   value={subjectId}
                   onChange={(e) => setSubjectId(e.target.value as SubjectId)}
-                  className="w-full min-h-[44px] px-3 py-2 bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] rounded-xl text-[#191536] dark:text-[#FFFFFF] text-xs font-medium focus:outline-none focus:ring-2 focus:ring-[#6C5CE7] dark:focus:ring-[#CCFF00]"
+                  className="w-full min-h-[44px] px-3 py-2 bg-subtle border border-line rounded-xl text-ink text-xs font-medium focus:outline-none focus:ring-2 focus:ring-brand"
                 >
                   {SUBJECTS.map((s) => (
                     <option key={s.id} value={s.id}>
@@ -179,14 +179,14 @@ export const TaskModal: React.FC<TaskModalProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#191536] dark:text-[#FFFFFF] mb-1.5">
+                <label className="block text-xs font-bold text-ink mb-1.5">
                   Task Category
                 </label>
                 <select
                   id="select-task-type"
                   value={taskType}
                   onChange={(e) => setTaskType(e.target.value as StudyTaskType)}
-                  className="w-full min-h-[44px] px-3 py-2 bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] rounded-xl text-[#191536] dark:text-[#FFFFFF] text-xs font-medium focus:outline-none focus:ring-2 focus:ring-[#6C5CE7] dark:focus:ring-[#CCFF00]"
+                  className="w-full min-h-[44px] px-3 py-2 bg-subtle border border-line rounded-xl text-ink text-xs font-medium focus:outline-none focus:ring-2 focus:ring-brand"
                 >
                   {TASK_TYPES.map((t) => (
                     <option key={t.id} value={t.id}>
@@ -199,7 +199,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label className="block text-xs font-bold text-[#191536] dark:text-[#FFFFFF] mb-1.5">
+                <label className="block text-xs font-bold text-ink mb-1.5">
                   Scheduled Date
                 </label>
                 <input
@@ -208,12 +208,12 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                   required
                   value={scheduledDate}
                   onChange={(e) => setScheduledDate(e.target.value)}
-                  className="w-full min-h-[44px] px-3 py-2 bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] rounded-xl text-[#191536] dark:text-[#FFFFFF] text-xs font-medium tabular-nums focus:outline-none focus:ring-2 focus:ring-[#6C5CE7] dark:focus:ring-[#CCFF00]"
+                  className="w-full min-h-[44px] px-3 py-2 bg-subtle border border-line rounded-xl text-ink text-xs font-medium tabular-nums focus:outline-none focus:ring-2 focus:ring-brand"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#191536] dark:text-[#FFFFFF] mb-1.5">
+                <label className="block text-xs font-bold text-ink mb-1.5">
                   Start Time
                 </label>
                 <input
@@ -221,19 +221,19 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                   type="time"
                   value={scheduledStartTime}
                   onChange={(e) => setScheduledStartTime(e.target.value)}
-                  className="w-full min-h-[44px] px-3 py-2 bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] rounded-xl text-[#191536] dark:text-[#FFFFFF] text-xs font-medium tabular-nums focus:outline-none focus:ring-2 focus:ring-[#6C5CE7] dark:focus:ring-[#CCFF00]"
+                  className="w-full min-h-[44px] px-3 py-2 bg-subtle border border-line rounded-xl text-ink text-xs font-medium tabular-nums focus:outline-none focus:ring-2 focus:ring-brand"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#191536] dark:text-[#FFFFFF] mb-1.5">
+                <label className="block text-xs font-bold text-ink mb-1.5">
                   Duration (mins)
                 </label>
                 <select
                   id="select-task-duration"
                   value={estimatedDurationMinutes}
                   onChange={(e) => setEstimatedDurationMinutes(Number(e.target.value))}
-                  className="w-full min-h-[44px] px-3 py-2 bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] rounded-xl text-[#191536] dark:text-[#FFFFFF] text-xs font-medium tabular-nums focus:outline-none focus:ring-2 focus:ring-[#6C5CE7] dark:focus:ring-[#CCFF00]"
+                  className="w-full min-h-[44px] px-3 py-2 bg-subtle border border-line rounded-xl text-ink text-xs font-medium tabular-nums focus:outline-none focus:ring-2 focus:ring-brand"
                 >
                   <option value={20}>20 mins</option>
                   <option value={30}>30 mins</option>
@@ -246,7 +246,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-bold text-[#191536] dark:text-[#FFFFFF] mb-1.5">
+                <label className="block text-xs font-bold text-ink mb-1.5">
                   Priority
                 </label>
                 <div className="flex gap-1.5">
@@ -255,14 +255,14 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                       key={p}
                       type="button"
                       onClick={() => setPriority(p)}
-                      className={`flex-1 min-h-[44px] py-1.5 rounded-xl border text-[11px] font-bold transition-all cursor-pointer ${
+                      className={`flex-1 min-h-[44px] py-1.5 rounded-xl border text-caption font-bold transition-all cursor-pointer ${
                         priority === p
                           ? p === 'CRITICAL'
                             ? 'bg-rose-600 border-rose-700 text-white'
                             : p === 'HIGH'
                               ? 'bg-amber-600 border-amber-700 text-white'
-                              : 'bg-[#6C5CE7] border-[#4737C9] text-white dark:bg-[#CCFF00] dark:border-[#99BF00] dark:text-[#0B0B10]'
-                          : 'bg-[#F0F0F9] dark:bg-[#1B1B22] border-[#E4E2F2] dark:border-[#2A2A36] text-[#48436E] dark:text-[#B8B8C6]'
+                              : 'bg-action border-action text-white dark:border-action dark:text-white'
+                          : 'bg-subtle border-line text-ink-soft'
                       }`}
                     >
                       {p}
@@ -272,7 +272,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#191536] dark:text-[#FFFFFF] mb-1.5">
+                <label className="block text-xs font-bold text-ink mb-1.5">
                   Practice Questions (Optional)
                 </label>
                 <input
@@ -283,13 +283,13 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                   value={practiceQuestionCount}
                   onChange={(e) => setPracticeQuestionCount(Number(e.target.value))}
                   placeholder="0 (max 10 questions/task)"
-                  className="w-full min-h-[44px] px-3 py-2 bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] rounded-xl text-[#191536] dark:text-[#FFFFFF] text-xs font-medium tabular-nums focus:outline-none focus:ring-2 focus:ring-[#6C5CE7] dark:focus:ring-[#CCFF00]"
+                  className="w-full min-h-[44px] px-3 py-2 bg-subtle border border-line rounded-xl text-ink text-xs font-medium tabular-nums focus:outline-none focus:ring-2 focus:ring-brand"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#191536] dark:text-[#FFFFFF] mb-1.5">
+              <label className="block text-xs font-bold text-ink mb-1.5">
                 Description &amp; Invariant Checknotes
               </label>
               <textarea
@@ -298,11 +298,11 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Key concepts to review, derivation goals, or textbook problems..."
                 rows={2}
-                className="w-full px-3 py-2 bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] rounded-xl text-[#191536] dark:text-[#FFFFFF] placeholder-[#5F5A88] dark:placeholder-[#9494A3] text-xs font-medium focus:outline-none focus:ring-2 focus:ring-[#6C5CE7] dark:focus:ring-[#CCFF00] resize-none"
+                className="w-full px-3 py-2 bg-subtle border border-line rounded-xl text-ink placeholder-[#5F5A88] dark:placeholder-[#9494A3] text-xs font-medium focus:outline-none focus:ring-2 focus:ring-brand resize-none"
               />
             </div>
 
-            <div className="flex items-center justify-between pt-4 border-t-2 border-[#E4E2F2] dark:border-[#2A2A36]">
+            <div className="flex items-center justify-between pt-4 border-t border-line">
               {task && onDelete ? (
                 <button
                   type="button"
@@ -319,7 +319,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="min-h-[44px] px-4 py-2 text-xs font-bold text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-white bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] rounded-xl transition-colors cursor-pointer"
+                  className="min-h-[44px] px-4 py-2 text-xs font-bold text-ink-soft hover:text-ink dark:hover:text-white bg-subtle border border-line rounded-xl transition-colors cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -327,7 +327,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                   id="btn-save-study-task"
                   type="submit"
                   disabled={isSubmitting}
-                  className="min-h-[44px] flex items-center gap-1.5 px-5 py-2 text-xs font-bold rounded-xl bg-[#6C5CE7] hover:bg-[#5B4BC4] border border-[#4737C9] text-white dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] dark:border-[#99BF00] dark:text-[#0B0B10] elev-1 transition-all disabled:bg-[#EDEDF8] dark:disabled:bg-[#1B1B22] disabled:text-[#5F5A88] dark:disabled:text-[#9494A3] disabled:border-[#E4E2F2] dark:disabled:border-[#2A2A36] disabled:shadow-none disabled:cursor-not-allowed cursor-pointer"
+                  className="min-h-[44px] flex items-center gap-1.5 px-5 py-2 text-xs font-bold rounded-xl bg-action hover:bg-action-hover border border-action text-white dark:hover:bg-action-hover dark:border-action dark:text-white elev-1 transition-all disabled:bg-tint dark:disabled:bg-subtle disabled:text-ink-muted disabled:border-line disabled:shadow-none disabled:cursor-not-allowed cursor-pointer"
                 >
                   <CheckCircle2 className="w-4 h-4" /> {task ? 'Save Changes' : 'Create Task'}
                 </button>

@@ -1,72 +1,66 @@
+import { Upload, MessagesSquare, Repeat2, ArrowRight } from "lucide-react";
 import Reveal from "./Reveal";
-import SectionLabel from "./SectionLabel";
-import { STUDIO_FIGURES } from "../../assets/figures";
 
 const STEPS = [
-  { title: "Ingest & summarise", desc: "Drop PDFs or URLs into Creator Studio and get instant study notes, presentations and quizzes." },
-  { title: "Visualise & practise", desc: "Test the concept with practice ladders and dynamic 3D simulations before it slips away." },
-  { title: "Ask Omni Copilot", desc: "Get context-aware explanations the moment a step stops making sense." },
-  { title: "Focus & collaborate", desc: "Run Zen Focus sessions, join Study Rooms and track mentor feedback in one loop." },
+  {
+    icon: Upload,
+    title: "Bring your material",
+    desc: "Upload lecture notes, PDFs or a link. LearnCo turns them into structured lessons, summaries and practice sets in seconds.",
+    meta: "Creator Studio · 7 MB limit · PDF, TXT, MD, CSV",
+  },
+  {
+    icon: MessagesSquare,
+    title: "Learn with guidance",
+    desc: "Read the concept, then ask your tutor anything. It starts with a hint, checks your reasoning, and shows a full solution only when you need it.",
+    meta: "Omni Copilot · Socratic hints · photo doubts",
+  },
+  {
+    icon: Repeat2,
+    title: "Practice until it sticks",
+    desc: "Adaptive question sets and spaced review bring back exactly the topics you’re about to forget. Your plan updates around real progress.",
+    meta: "Practice arena · spaced repetition · planner",
+  },
 ];
 
-export default function Workflow() {
-  const fig = STUDIO_FIGURES.simulation;
-
+export default function Workflow({ onLaunchApp }) {
   return (
-    <section id="workflow" className="relative border-b-2 border-border py-20 lg:py-28">
-      <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-10">
-        <div className="grid gap-14 lg:grid-cols-2 lg:gap-20">
-          <div className="lg:sticky lg:top-28 lg:self-start">
-            <Reveal>
-              <SectionLabel index="02">Connected workflow</SectionLabel>
-              <h2 className="mt-8 font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
-                Four moves. One continuous loop.
-              </h2>
-              <p className="mt-5 max-w-md text-[15px] leading-relaxed text-muted-foreground font-medium">
-                Instead of jumping between disconnected tabs, note apps and search engines, LearnCo
-                links every step of your study workflow into a single feedback loop.
-              </p>
-            </Reveal>
-            <Reveal delay={0.1}>
-              <div className="mt-10 overflow-hidden rounded-2xl border border-border bg-card elev-3">
-                <div className="flex items-center justify-between border-b-2 border-border bg-background px-4 py-2">
-                  <span className="micro font-bold text-foreground">
-                    {fig.code} — {fig.title}
-                  </span>
-                  <span className="micro font-bold text-primary">{fig.badge}</span>
-                </div>
-                <div className="aspect-[3/2] overflow-hidden bg-[#101017]">
-                  <img
-                    src={fig.src}
-                    alt={fig.alt}
-                    referrerPolicy="no-referrer"
-                    className="h-full w-full object-cover"
-                  />
-                </div>
-                <div className="border-t-2 border-border bg-card px-4 py-2.5">
-                  <span className="text-xs font-bold text-foreground">{fig.subtitle}</span>
-                </div>
-              </div>
-            </Reveal>
+    <section id="workflow" className="site-section site-section-alt">
+      <div className="site-container">
+        <Reveal>
+          <div className="site-section-head">
+            <span className="site-kicker">How it works</span>
+            <h2>One continuous loop, from notes to mastery.</h2>
+            <p>Instead of jumping between notes, search results and video tabs, LearnCo links every step of studying into one feedback loop.</p>
           </div>
+        </Reveal>
 
-          <ol className="relative">
-            <span className="absolute left-[15px] top-2 bottom-2 w-0.5 bg-border" aria-hidden="true" />
-            {STEPS.map((step, i) => (
-              <Reveal key={step.title} delay={i * 0.06}>
-                <li className="relative flex gap-6 pb-10 last:pb-0">
-                  <span className="relative z-10 grid h-8 w-8 shrink-0 place-items-center border border-primary bg-card micro font-bold text-primary">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <div className="pt-1">
-                    <h3 className="font-display text-lg font-bold tracking-tight">{step.title}</h3>
-                    <p className="mt-2 max-w-md text-[14px] leading-relaxed text-muted-foreground">{step.desc}</p>
+        <ol className="workflow-grid">
+          {STEPS.map((step, i) => {
+            const Icon = step.icon;
+            return (
+              <Reveal key={step.title} delay={i * 0.07}>
+                <li className="workflow-step">
+                  <div className="workflow-top">
+                    <span className="workflow-icon"><Icon size={20} /></span>
+                    <span className="workflow-num">0{i + 1}</span>
                   </div>
+                  <h3>{step.title}</h3>
+                  <p>{step.desc}</p>
+                  <span className="workflow-meta">{step.meta}</span>
                 </li>
               </Reveal>
-            ))}
-          </ol>
-        </div>
+            );
+          })}
+        </ol>
+
+        <Reveal delay={0.1}>
+          <div className="workflow-cta">
+            <p>Start with a single lesson. Your dashboard, planner and tutor follow along.</p>
+            <button type="button" className="btn-site btn-site-primary" onClick={() => onLaunchApp?.("signup")}>
+              Create your workspace <ArrowRight size={16} />
+            </button>
+          </div>
+        </Reveal>
       </div>
     </section>
   );

@@ -110,7 +110,7 @@ export const AIUsageIndicator: React.FC<AIUsageIndicatorProps> = ({
           isCritical
             ? 'bg-[#E53935] border-[#B71C1C] text-white'
             : isWarning
-            ? 'bg-[#FFB84D] border-[#D4830D] text-[#191536]'
+            ? 'bg-[#FFB84D] border-[#D4830D] text-ink'
             : 'bg-[#2FA87A] border-[#1C6E4E] text-white'
         } ${className}`}
         title={
@@ -133,7 +133,7 @@ export const AIUsageIndicator: React.FC<AIUsageIndicatorProps> = ({
         <button
           type="button"
           onClick={onUpgradeClick}
-          className="ml-1 inline-flex items-center gap-0.5 px-2 py-1 rounded-lg bg-white text-[#B71C1C] border border-[#B71C1C]/30 hover:bg-[#EDEDF8] text-xs font-black cursor-pointer min-h-[36px]"
+          className="ml-1 inline-flex items-center gap-0.5 px-2 py-1 rounded-lg bg-white text-[#B71C1C] border border-[#B71C1C]/30 hover:bg-tint text-xs font-black cursor-pointer min-h-[36px]"
         >
           <span>Upgrade</span>
           <ArrowUpRight className="w-3 h-3" />
@@ -149,32 +149,32 @@ export const AIUsageIndicator: React.FC<AIUsageIndicatorProps> = ({
       >
         <div className="space-y-5 text-sm">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="p-3 rounded-xl border border-[#ECECF6] dark:border-[#2A2A35] bg-[#F7F7FC] dark:bg-[#1B1B23]">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--color-text-muted)]">
+            <div className="p-3 rounded-xl border border-line dark:border-[#2A2A35] bg-[#F7F7FC] dark:bg-[#1B1B23]">
+              <div className="text-caption font-bold uppercase tracking-wider text-[var(--color-text-muted)]">
                 Balance
               </div>
               <div className="text-xl font-black tabular-nums text-[var(--color-text-primary)] mt-0.5">
                 {credits?.balance ?? '--'} <span className="text-xs font-bold">credits</span>
               </div>
             </div>
-            <div className="p-3 rounded-xl border border-[#ECECF6] dark:border-[#2A2A35] bg-[#F7F7FC] dark:bg-[#1B1B23]">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--color-text-muted)]">
+            <div className="p-3 rounded-xl border border-line dark:border-[#2A2A35] bg-[#F7F7FC] dark:bg-[#1B1B23]">
+              <div className="text-caption font-bold uppercase tracking-wider text-[var(--color-text-muted)]">
                 Daily Requests
               </div>
               <div className="text-xl font-black tabular-nums text-[var(--color-text-primary)] mt-0.5">
                 {credits ? `${credits.dailyRequestsUsed} / ${credits.dailyRequestLimit}` : `${used} / ${limit}`}
               </div>
             </div>
-            <div className="p-3 rounded-xl border border-[#ECECF6] dark:border-[#2A2A35] bg-[#F7F7FC] dark:bg-[#1B1B23]">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--color-text-muted)]">
+            <div className="p-3 rounded-xl border border-line dark:border-[#2A2A35] bg-[#F7F7FC] dark:bg-[#1B1B23]">
+              <div className="text-caption font-bold uppercase tracking-wider text-[var(--color-text-muted)]">
                 Monthly Requests
               </div>
               <div className="text-xl font-black tabular-nums text-[var(--color-text-primary)] mt-0.5">
                 {credits ? `${credits.monthlyRequestsUsed} / ${credits.monthlyRequestLimit}` : '--'}
               </div>
             </div>
-            <div className="p-3 rounded-xl border border-[#ECECF6] dark:border-[#2A2A35] bg-[#F7F7FC] dark:bg-[#1B1B23]">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--color-text-muted)]">
+            <div className="p-3 rounded-xl border border-line dark:border-[#2A2A35] bg-[#F7F7FC] dark:bg-[#1B1B23]">
+              <div className="text-caption font-bold uppercase tracking-wider text-[var(--color-text-muted)]">
                 Daily Spend Cap
               </div>
               <div className="text-xl font-black tabular-nums text-[var(--color-text-primary)] mt-0.5">
@@ -191,7 +191,7 @@ export const AIUsageIndicator: React.FC<AIUsageIndicatorProps> = ({
             <button
               type="button"
               onClick={() => void loadQuotaAndCredits()}
-              className="px-2.5 py-1 rounded-lg border border-[#D9D5F0] dark:border-[#3A3A4A] font-bold inline-flex items-center gap-1 cursor-pointer"
+              className="px-2.5 py-1 rounded-lg border border-line font-bold inline-flex items-center gap-1 cursor-pointer"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               <span>Refresh</span>
@@ -209,7 +209,7 @@ export const AIUsageIndicator: React.FC<AIUsageIndicatorProps> = ({
                 .map(([key, cost]) => (
                   <div
                     key={key}
-                    className="flex items-center justify-between px-3 py-2 rounded-lg border border-[#ECECF6] dark:border-[#2A2A35] text-xs"
+                    className="flex items-center justify-between px-3 py-2 rounded-lg border border-line dark:border-[#2A2A35] text-xs"
                   >
                     <span className="font-semibold text-[var(--color-text-secondary)] truncate pr-2">
                       {FEATURE_LABELS[key] || key}
@@ -227,11 +227,11 @@ export const AIUsageIndicator: React.FC<AIUsageIndicatorProps> = ({
               <span className="text-xs font-bold uppercase tracking-wider text-[var(--color-text-muted)]">
                 Recent Credit Ledger
               </span>
-              <span className="text-[11px] font-semibold text-[var(--color-text-muted)]">
+              <span className="text-caption font-semibold text-[var(--color-text-muted)]">
                 Earned: {credits?.totalEarned ?? 0} · Spent: {credits?.totalSpent ?? 0}
               </span>
             </div>
-            <div className="max-h-56 overflow-y-auto border border-[#ECECF6] dark:border-[#2A2A35] rounded-xl divide-y divide-[#ECECF6] dark:divide-[#2A2A35]">
+            <div className="max-h-56 overflow-y-auto border border-line dark:border-[#2A2A35] rounded-xl divide-y divide-[#ECECF6] dark:divide-[#2A2A35]">
               {(!credits?.transactions || credits.transactions.length === 0) ? (
                 <div className="p-4 text-center text-xs text-[var(--color-text-muted)]">
                   No credit transactions recorded yet.
@@ -241,7 +241,7 @@ export const AIUsageIndicator: React.FC<AIUsageIndicatorProps> = ({
                   <div key={tx.id} className="px-3 py-2.5 flex items-center justify-between gap-3 text-xs">
                     <div className="min-w-0">
                       <div className="font-semibold text-[var(--color-text-primary)] truncate">{tx.reason}</div>
-                      <div className="text-[11px] text-[var(--color-text-muted)]">
+                      <div className="text-caption text-[var(--color-text-muted)]">
                         {new Date(tx.timestamp).toLocaleString()} · Balance after: {tx.balanceAfter}
                       </div>
                     </div>

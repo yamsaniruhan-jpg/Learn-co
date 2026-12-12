@@ -441,7 +441,7 @@ export const PlannerView: React.FC = () => {
   };
 
   return (
-    <div className="flex flex-col min-h-[calc(100vh-4rem)] bg-[#F5F5FB] dark:bg-[#0B0B10] text-[#191536] dark:text-[#F4F4F6] rounded-2xl overflow-hidden border border-[#E4E2F2] dark:border-[#2A2A36]">
+    <div className="flex flex-col min-h-[calc(100vh-4rem)] bg-canvas text-ink rounded-2xl overflow-hidden border border-line">
       {/* Planner Header & Navigation Sub-tabs */}
       <PlannerHeader
         plan={activePlan}
@@ -458,14 +458,14 @@ export const PlannerView: React.FC = () => {
 
       {isGuestSession && (
         <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-4">
-          <div className="p-3 rounded-xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div className="flex items-center gap-2 text-[#191536] dark:text-[#F4F4F6]">
-              <Sparkles className="w-4 h-4 text-[#6C5CE7] dark:text-[#CCFF00] shrink-0" />
+          <div className="p-3 rounded-xl bg-surface border border-line flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div className="flex items-center gap-2 text-ink">
+              <Sparkles className="w-4 h-4 text-brand-text shrink-0" />
               <span>
                 <strong>Guest Mode Preview</strong> · Interactive study schedule, goals &amp; calendar are temporary and will not be saved.
               </span>
             </div>
-            <span className="text-[11px] font-semibold text-[#48436E] dark:text-[#9E9EA9]">
+            <span className="text-caption font-semibold text-ink-soft dark:text-ink-muted">
               Sign in anytime to save &amp; sync
             </span>
           </div>

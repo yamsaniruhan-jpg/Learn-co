@@ -32,8 +32,8 @@ export const NotesViewer: React.FC<NotesViewerProps> = ({
   const renderFormulaBlock = (formula: string) => {
     if (readerMode === 'normal') {
       return (
-        <div className="p-3 rounded-xl bg-indigo-50 dark:bg-[#1E193A] border border-indigo-200 dark:border-indigo-800 text-xs sm:text-sm font-semibold text-indigo-950 dark:text-indigo-200 text-center font-sans shadow-2xs">
-          <span className="text-[10px] font-bold text-indigo-500 block uppercase tracking-wider mb-0.5">
+        <div className="p-3 rounded-xl bg-indigo-50 dark:bg-tint border border-indigo-200 dark:border-indigo-800 text-xs sm:text-sm font-semibold text-indigo-950 dark:text-indigo-200 text-center font-sans shadow-2xs">
+          <span className="text-caption font-bold text-indigo-500 block uppercase tracking-wider mb-0.5">
             Equation (Reader Format)
           </span>
           {cleanLatexToNormalText(formula)}
@@ -121,7 +121,7 @@ export const NotesViewer: React.FC<NotesViewerProps> = ({
 
               {section.formulas && section.formulas.length > 0 && (
                 <div className="space-y-2 pt-2 border-t border-slate-100 dark:border-slate-800">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  <span className="text-caption font-bold uppercase tracking-wider text-slate-400">
                     Governing Equations ({readerMode === 'normal' ? 'Reader Format' : 'LaTeX Typeset'})
                   </span>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -150,7 +150,7 @@ export const NotesViewer: React.FC<NotesViewerProps> = ({
             {notes.keyDerivations.map((d, idx) => (
               <div
                 key={idx}
-                className="p-5 rounded-xl border border-indigo-200 dark:border-indigo-900 bg-[#EDEDF8] dark:bg-[#1E193A] space-y-3"
+                className="p-5 rounded-xl border border-indigo-200 dark:border-indigo-900 bg-tint space-y-3"
               >
                 <h5 className="text-xs sm:text-sm font-bold text-indigo-950 dark:text-indigo-200">
                   {renderMathContent(d.name)}

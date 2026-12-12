@@ -73,18 +73,18 @@ export class ErrorBoundary extends Component<Props, State> {
         return this.props.fallback;
       }
       return (
-        <div className="p-6 my-4 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#F25F5C] text-[#191536] dark:text-[#FFFFFF] elev-2 animate-in fade-in duration-200">
+        <div className="p-6 my-4 rounded-2xl bg-surface border border-[#F25F5C] text-ink elev-2 animate-in fade-in duration-200">
           <div className="flex items-start gap-4">
             <div className="p-3 rounded-xl bg-[#F25F5C] border border-[#B91C1C] text-white shrink-0">
               <AlertTriangle className="w-6 h-6" />
             </div>
             <div className="flex-1 min-w-0">
-              <h3 className="text-base font-black text-[#191536] dark:text-[#FFFFFF] font-display">
+              <h3 className="text-base font-black text-ink font-display">
                 {this.state.isChunkError
                   ? 'Module Refresh Needed'
                   : this.props.fallbackTitle || 'Component Rendering Recovered'}
               </h3>
-              <p className="text-xs text-[#48436E] dark:text-[#B8B8C6] mt-1 leading-relaxed font-medium">
+              <p className="text-xs text-ink-soft mt-1 leading-relaxed font-medium">
                 {this.state.isChunkError
                   ? 'A newer version of this workspace module is available after a server update. Refreshing reloads the updated bundle without losing your saved progress.'
                   : this.props.fallbackMessage ||
@@ -105,7 +105,7 @@ export class ErrorBoundary extends Component<Props, State> {
                   <button
                     type="button"
                     onClick={() => window.location.reload()}
-                    className="min-h-[44px] flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] hover:bg-[#EDEDF8] dark:hover:bg-[#22222B] text-[#191536] dark:text-[#FFFFFF] text-xs font-semibold border border-[#E4E2F2] dark:border-[#2A2A36] transition cursor-pointer"
+                    className="min-h-[44px] flex items-center gap-1.5 px-3 py-2 rounded-xl bg-subtle hover:bg-tint dark:hover:bg-hover text-ink text-xs font-semibold border border-line transition cursor-pointer"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     <span>Full Reload</span>
@@ -115,7 +115,7 @@ export class ErrorBoundary extends Component<Props, State> {
                 <button
                   type="button"
                   onClick={() => this.setState((prev) => ({ showDetails: !prev.showDetails }))}
-                  className="min-h-[44px] flex items-center gap-1 px-3 py-2 rounded-xl bg-[#FFFFFF] dark:bg-[#141419] text-[#48436E] dark:text-[#B8B8C6] text-xs font-semibold border border-[#E4E2F2] dark:border-[#2A2A36] hover:bg-[#F0F0F9] dark:hover:bg-[#1B1B22] transition-colors cursor-pointer"
+                  className="min-h-[44px] flex items-center gap-1 px-3 py-2 rounded-xl bg-surface text-ink-soft text-xs font-semibold border border-line hover:bg-subtle transition-colors cursor-pointer"
                 >
                   <span>{this.state.showDetails ? 'Hide Error Details' : 'View Error Details'}</span>
                   {this.state.showDetails ? (
@@ -127,10 +127,10 @@ export class ErrorBoundary extends Component<Props, State> {
               </div>
 
               {this.state.showDetails && this.state.error && (
-                <div className="mt-4 p-3 rounded-xl bg-[#0B0B10] text-slate-200 font-mono text-[11px] overflow-x-auto max-h-48 border border-[#2A2A36]">
+                <div className="mt-4 p-3 rounded-xl bg-canvas text-slate-200 font-mono text-caption overflow-x-auto max-h-48 border border-line">
                   <div className="font-bold text-rose-400">{this.state.error.toString()}</div>
                   {this.state.errorInfo?.componentStack && (
-                    <pre className="mt-2 text-[#9494A3] text-[10px] whitespace-pre-wrap">
+                    <pre className="mt-2 text-ink-muted text-caption whitespace-pre-wrap">
                       {this.state.errorInfo.componentStack}
                     </pre>
                   )}

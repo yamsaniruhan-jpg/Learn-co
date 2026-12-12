@@ -88,7 +88,7 @@ export const RevisionRadarCard: React.FC<RevisionRadarCardProps> = ({
                 className="p-4 rounded-xl bg-[var(--color-bg-subtle)] border border-[var(--color-border)] flex items-center justify-between gap-3"
               >
                 <div className="min-w-0 space-y-1">
-                  <div className="flex items-center gap-2 text-[11px] font-bold">
+                  <div className="flex items-center gap-2 text-caption font-bold">
                     {isCritical ? (
                       <AlertTriangle className="w-3.5 h-3.5 text-rose-500 shrink-0" />
                     ) : (
@@ -102,7 +102,7 @@ export const RevisionRadarCard: React.FC<RevisionRadarCardProps> = ({
                   <div className="text-sm font-bold text-[var(--color-text-primary)] truncate">
                     {item.conceptTitle}
                   </div>
-                  <div className="text-[11px] text-[var(--color-text-secondary)] tabular-nums">
+                  <div className="text-caption text-[var(--color-text-secondary)] tabular-nums">
                     Retention: {Math.round(item.retentionStrength)}% · Mastery: {item.masteryScore}%
                   </div>
                 </div>

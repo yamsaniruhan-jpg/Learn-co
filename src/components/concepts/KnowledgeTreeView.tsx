@@ -236,13 +236,13 @@ export const KnowledgeTreeView: React.FC<KnowledgeTreeViewProps> = ({
 
         <div className="flex items-center gap-4 text-xs font-bold tabular-nums shrink-0">
           <div className="px-4 py-2.5 rounded-xl bg-[var(--color-bg-subtle)] border border-[var(--color-border)] text-center">
-            <div className="text-[11px] text-[var(--color-text-muted)] uppercase">Unlocked</div>
+            <div className="text-caption text-[var(--color-text-muted)] uppercase">Unlocked</div>
             <div className="text-lg font-black text-[var(--color-text-primary)]">
               {totals.unlocked} / {totals.total}
             </div>
           </div>
           <div className="px-4 py-2.5 rounded-xl bg-[var(--color-bg-subtle)] border border-[var(--color-border)] text-center">
-            <div className="text-[11px] text-[var(--color-text-muted)] uppercase">Mastered</div>
+            <div className="text-caption text-[var(--color-text-muted)] uppercase">Mastered</div>
             <div className="text-lg font-black text-emerald-600 dark:text-emerald-400">
               {totals.mastered}
             </div>
@@ -336,7 +336,7 @@ export const KnowledgeTreeView: React.FC<KnowledgeTreeViewProps> = ({
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="space-y-1 min-w-0">
-                          <div className="text-[11px] font-bold text-[var(--color-text-muted)] truncate">
+                          <div className="text-caption font-bold text-[var(--color-text-muted)] truncate">
                             {node.topicTitle}
                           </div>
                           <h3 className="text-sm font-bold text-[var(--color-text-primary)] line-clamp-2">
@@ -356,7 +356,7 @@ export const KnowledgeTreeView: React.FC<KnowledgeTreeViewProps> = ({
                       </div>
 
                       <div className="space-y-1.5">
-                        <div className="flex items-center justify-between text-[11px] font-semibold tabular-nums">
+                        <div className="flex items-center justify-between text-caption font-semibold tabular-nums">
                           <span
                             className={
                               isLocked

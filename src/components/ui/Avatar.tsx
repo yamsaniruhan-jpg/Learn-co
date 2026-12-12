@@ -46,7 +46,7 @@ export const Avatar: React.FC<AvatarProps> = ({
         />
       ) : (
         <div
-          className={`${sizeStyles[size]} rounded-full bg-[#6C5CE7] dark:bg-[#22222B] border border-[#4737C9] dark:border-[#CCFF00] text-white dark:text-[#CCFF00] font-bold flex items-center justify-center`}
+          className={`${sizeStyles[size]} rounded-full bg-action dark:bg-hover border border-action dark:border-brand text-white dark:text-brand-text font-bold flex items-center justify-center`}
         >
           {getInitials(name)}
         </div>

@@ -6,8 +6,8 @@
 
 export const DESIGN_TOKENS = {
   brand: {
-    name: 'Learn.co',
-    tagline: 'Intelligent STEM Learning Operating System',
+    name: 'LearnCo',
+    tagline: 'Your AI learning workspace',
     version: '2.0.0',
   },
   colors: {
@@ -16,32 +16,32 @@ export const DESIGN_TOKENS = {
       DEFAULT: '#6C5CE7',
       soft: '#8577ED',
       deep: '#5B4BC4',
-      dark: '#8577ED', // the app lightens the brand colour in dark mode
+      dark: '#A393FF', // the app lightens the brand colour in dark mode
     },
     // Semantic surfaces, mirroring the CSS custom properties in index.css.
     surface: {
-      canvas: '#F5F5FB',
+      canvas: '#F7F8FC',
       surface: '#FFFFFF',
-      subtle: '#ECECF6',
-      canvasDark: '#0B0B10',
-      surfaceDark: '#141419',
-      subtleDark: '#1B1B22',
+      subtle: '#F4F5FA',
+      canvasDark: '#101119',
+      surfaceDark: '#191B27',
+      subtleDark: '#222536',
     },
     text: {
-      primary: '#191536',
-      secondary: '#48436E',
-      muted: '#5F5A88',
+      primary: '#181B2E',
+      secondary: '#545B72',
+      muted: '#6A7085',
       primaryDark: '#FFFFFF',
-      secondaryDark: '#B8B8C6',
+      secondaryDark: '#C1C5D8',
     },
     border: {
-      subtle: '#EDEBF8',
-      strong: '#A79BE0',
-      dark: '#2A2A36',
+      subtle: '#EDEFF5',
+      strong: '#CDD1E0',
+      dark: '#2F3347',
     },
     status: {
-      success: '#2FA87A',
-      error: '#E53935',
+      success: '#0C8866',
+      error: '#C8324F',
       warning: '#FFB84D',
       accent: '#00B8A9',
     },
@@ -110,23 +110,24 @@ export const DESIGN_TOKENS = {
   },
   borderRadius: {
     none: '0px',
-    sm: '6px',
-    md: '10px',
-    lg: '14px',
-    xl: '18px',
-    '2xl': '24px',
+    sm: '4px',
+    md: '8px',
+    lg: '10px',
+    xl: '13px',
+    '2xl': '18px',
     full: '9999px',
   },
   typography: {
-    // These are the fonts actually loaded in index.html.
+    // These are the fonts actually used in index.css.
     fontFamily: {
-      sans: ['Nunito', 'Poppins', 'system-ui', '-apple-system', 'sans-serif'],
-      display: ['Poppins', 'Nunito', 'system-ui', '-apple-system', 'sans-serif'],
-      mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+      sans: ['DM Sans', 'system-ui', '-apple-system', 'sans-serif'],
+      display: ['DM Sans', 'system-ui', '-apple-system', 'sans-serif'],
+      mono: ['ui-monospace', 'monospace'],
     },
     fontSizes: {
-      xs: '0.75rem',     // 12px
-      sm: '0.875rem',    // 14px
+      caption: '0.75rem',
+      xs: '0.8125rem',
+      sm: '0.90625rem',
       base: '1rem',      // 16px
       lg: '1.125rem',    // 18px
       xl: '1.25rem',     // 20px
@@ -138,11 +139,11 @@ export const DESIGN_TOKENS = {
   },
   // Soft layered elevation — mirrors `--elev-*` in src/index.css.
   shadows: {
-    sm: '0 1px 2px rgba(25, 21, 54, 0.06), 0 2px 6px rgba(25, 21, 54, 0.05)',
-    card: '0 2px 4px rgba(25, 21, 54, 0.06), 0 8px 20px rgba(25, 21, 54, 0.08)',
-    elevated: '0 4px 8px rgba(25, 21, 54, 0.08), 0 20px 40px rgba(25, 21, 54, 0.12)',
-    modal: '0 4px 8px rgba(25, 21, 54, 0.08), 0 20px 40px rgba(25, 21, 54, 0.12)',
-    glow: '0 4px 12px rgba(108, 92, 231, 0.28), 0 12px 28px rgba(108, 92, 231, 0.18)',
+    sm: '0 2px 5px rgb(33 38 74 / 3%), 0 1px 2px rgb(33 38 74 / 2%)',
+    card: '0 5px 20px rgb(33 38 74 / 6%), 0 1px 3px rgb(33 38 74 / 3%)',
+    elevated: '0 18px 60px rgb(27 28 63 / 14%), 0 4px 12px rgb(27 28 63 / 7%)',
+    modal: '0 18px 60px rgb(27 28 63 / 14%), 0 4px 12px rgb(27 28 63 / 7%)',
+    glow: '0 5px 12px rgb(103 77 232 / 20%)',
     glowXp: '0 4px 12px rgba(255, 184, 77, 0.35), 0 12px 28px rgba(255, 184, 77, 0.2)',
   },
   transitions: {

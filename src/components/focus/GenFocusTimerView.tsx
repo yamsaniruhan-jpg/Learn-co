@@ -432,20 +432,20 @@ export const GenFocusTimerView: React.FC<GenFocusTimerViewProps> = ({
   return (
     <div className="max-w-6xl mx-auto space-y-6 sm:space-y-8 animate-in fade-in duration-200">
       {/* Top Header & Breadcrumb */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E4E2F2] dark:border-[#2A2A36] pb-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-line pb-5">
         <div>
           <div className="flex items-center gap-2.5">
-            <span className="p-2 rounded-xl bg-[#EDEDF8] text-[#6C5CE7] dark:text-[#A99DF5]">
+            <span className="p-2 rounded-xl bg-tint text-brand-text">
               <Clock className="w-5 h-5" />
             </span>
-            <h1 className="text-2xl font-black text-[#191536] dark:text-[#FFFFFF] font-display tracking-tight">
+            <h1 className="text-2xl font-black text-ink font-display tracking-tight">
               Focus Timer
             </h1>
             <Badge variant="primary" size="sm">
               Deep Work
             </Badge>
           </div>
-          <p className="text-xs sm:text-sm text-[#48436E] dark:text-[#B8B8C6] mt-1">
+          <p className="text-xs sm:text-sm text-ink-soft mt-1">
             Calibrated focus cycles, ambient soundscapes, and instant XP logs.
           </p>
         </div>
@@ -456,7 +456,7 @@ export const GenFocusTimerView: React.FC<GenFocusTimerViewProps> = ({
             <Button
               variant="outline"
               size="md"
-              leftIcon={<Maximize2 className="w-4 h-4 text-[#6C5CE7] dark:text-[#A99DF5]" />}
+              leftIcon={<Maximize2 className="w-4 h-4 text-brand-text" />}
               onClick={onToggleZenMode}
               title="Enter distraction-free fullscreen Zen mode (Esc to exit)"
             >
@@ -486,8 +486,8 @@ export const GenFocusTimerView: React.FC<GenFocusTimerViewProps> = ({
                 onClick={() => setSessionType('focus')}
                 className={`min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   sessionType === 'focus'
-                    ? 'bg-[#6C5CE7] text-white shadow-sm'
-                    : 'bg-[#F5F5FB] dark:bg-[#1B1B22] text-[#48436E] dark:text-[#B8B8C6] border border-[#E4E2F2] dark:border-[#2A2A36]'
+                    ? 'bg-action text-white shadow-sm'
+                    : 'bg-canvas dark:bg-subtle text-ink-soft border border-line'
                 }`}
               >
                 Deep Focus Sprint
@@ -497,7 +497,7 @@ export const GenFocusTimerView: React.FC<GenFocusTimerViewProps> = ({
                 className={`min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   sessionType === 'short_break'
                     ? 'bg-[#00B8A9] text-white shadow-sm'
-                    : 'bg-[#F5F5FB] dark:bg-[#1B1B22] text-[#48436E] dark:text-[#B8B8C6] border border-[#E4E2F2] dark:border-[#2A2A36]'
+                    : 'bg-canvas dark:bg-subtle text-ink-soft border border-line'
                 }`}
               >
                 Rest &amp; Recovery
@@ -545,7 +545,7 @@ export const GenFocusTimerView: React.FC<GenFocusTimerViewProps> = ({
                 </span>
 
                 {/* Selected Topic Tag */}
-                <div className="mt-3 flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 dark:bg-[#1B1B22] border border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-300 max-w-[200px] truncate">
+                <div className="mt-3 flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 dark:bg-subtle border border-slate-200 dark:border-slate-700 text-caption font-semibold text-slate-700 dark:text-slate-300 max-w-[200px] truncate">
                   <span
                     className="w-2 h-2 rounded-full shrink-0"
                     style={{ backgroundColor: currentSubject.color }}
@@ -571,8 +571,8 @@ export const GenFocusTimerView: React.FC<GenFocusTimerViewProps> = ({
                 onClick={() => setIsRunning((prev) => !prev)}
                 className={`min-w-[56px] min-h-[56px] p-5 rounded-full text-white shadow-md transition-all active:scale-95 cursor-pointer ${
                   isRunning
-                    ? 'bg-[#FFB84D] hover:bg-[#F0A432] text-[#191536]'
-                    : 'bg-[#6C5CE7] hover:bg-[#5B4BC4]'
+                    ? 'bg-[#FFB84D] hover:bg-[#F0A432] text-ink'
+                    : 'bg-action hover:bg-action-hover'
                 }`}
                 title={isRunning ? 'Pause Timer' : 'Start Focus Sprint'}
                 aria-label={isRunning ? 'Pause Timer' : 'Start Focus Sprint'}
@@ -612,8 +612,8 @@ export const GenFocusTimerView: React.FC<GenFocusTimerViewProps> = ({
             </div>
 
             {/* Mode Presets Buttons */}
-            <div className="mt-6 pt-6 border-t border-[#E4E2F2] dark:border-[#2A2A36]">
-              <div className="text-[11px] font-bold text-[#48436E] dark:text-[#B8B8C6] uppercase tracking-wider mb-2.5">
+            <div className="mt-6 pt-6 border-t border-line">
+              <div className="text-caption font-bold text-ink-soft uppercase tracking-wider mb-2.5">
                 Calibrated Focus Presets
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -626,12 +626,12 @@ export const GenFocusTimerView: React.FC<GenFocusTimerViewProps> = ({
                     }}
                     className={`min-h-[44px] p-2.5 rounded-xl text-left border transition-colors cursor-pointer ${
                       activeMode === mode
-                        ? 'bg-[#EDEDF8] dark:bg-[#22222B] border-[#6C5CE7] dark:border-[#CCFF00] text-[#5B4BC4] dark:text-[#CCFF00]'
-                        : 'bg-[#F0F0F9] dark:bg-[#1B1B22] border-[#E4E2F2] dark:border-[#2A2A36] text-[#48436E] dark:text-[#B8B8C6] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00]'
+                        ? 'bg-tint dark:bg-hover border-brand text-brand-text'
+                        : 'bg-subtle border-line text-ink-soft hover:border-brand'
                     }`}
                   >
                     <div className="text-xs font-extrabold">{MODE_CONFIGS[mode].label.split(' ')[0]}</div>
-                    <div className="text-[10px] font-bold text-[#48436E] dark:text-[#B8B8C6] font-mono tabular-nums mt-0.5">
+                    <div className="text-caption font-bold text-ink-soft font-mono tabular-nums mt-0.5">
                       {MODE_CONFIGS[mode].focusMin}m / {MODE_CONFIGS[mode].breakMin}m
                     </div>
                   </button>
@@ -651,7 +651,7 @@ export const GenFocusTimerView: React.FC<GenFocusTimerViewProps> = ({
               </div>
               <div className="flex items-center gap-2 text-xs">
                 {isNotesSaved && (
-                  <span className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400 text-[11px] font-semibold animate-in fade-in">
+                  <span className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400 text-caption font-semibold animate-in fade-in">
                     <Check className="w-3.5 h-3.5" /> Saved
                   </span>
                 )}
@@ -691,7 +691,7 @@ export const GenFocusTimerView: React.FC<GenFocusTimerViewProps> = ({
 
             {/* Subject Selector Buttons */}
             <div>
-              <label className="text-xs font-semibold text-[#48436E] dark:text-[#B8B8C6] block mb-1.5">
+              <label className="text-xs font-semibold text-ink-soft block mb-1.5">
                 Target Subject:
               </label>
               <div className="flex flex-wrap gap-1.5">
@@ -701,8 +701,8 @@ export const GenFocusTimerView: React.FC<GenFocusTimerViewProps> = ({
                     onClick={() => setSelectedSubjectId(sub.id as SubjectId)}
                     className={`min-h-[44px] px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                       selectedSubjectId === sub.id
-                        ? 'bg-[#6C5CE7] text-white shadow-xs'
-                        : 'bg-[#F5F5FB] dark:bg-[#1B1B22] text-[#48436E] dark:text-[#B8B8C6] border border-[#E4E2F2] dark:border-[#2A2A36]'
+                        ? 'bg-action text-white shadow-xs'
+                        : 'bg-canvas dark:bg-subtle text-ink-soft border border-line'
                     }`}
                   >
                     {sub.name}
@@ -713,7 +713,7 @@ export const GenFocusTimerView: React.FC<GenFocusTimerViewProps> = ({
 
             {/* Topic Dropdown */}
             <div>
-              <label className="text-xs font-semibold text-[#48436E] dark:text-[#B8B8C6] block mb-1.5">
+              <label className="text-xs font-semibold text-ink-soft block mb-1.5">
                 Active Topic:
               </label>
               {isLoadingTopics ? (
@@ -743,7 +743,7 @@ export const GenFocusTimerView: React.FC<GenFocusTimerViewProps> = ({
                 <select
                   value={selectedTopicId}
                   onChange={(e) => setSelectedTopicId(e.target.value)}
-                  className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-[#F5F5FB] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-medium text-[#191536] dark:text-[#FFFFFF]"
+                  className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-canvas dark:bg-subtle border border-line text-xs font-medium text-ink"
                 >
                   {allTopics.map((t) => (
                     <option key={t.id} value={t.id}>
@@ -781,12 +781,12 @@ export const GenFocusTimerView: React.FC<GenFocusTimerViewProps> = ({
           <Card variant="default" padding="md" className="space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Radio className="w-4 h-4 text-[#6C5CE7] dark:text-[#A99DF5]" />
-                <h3 className="text-sm font-bold text-[#191536] dark:text-[#FFFFFF]">
+                <Radio className="w-4 h-4 text-brand-text" />
+                <h3 className="text-sm font-bold text-ink">
                   Ambient Audio Synthesizer
                 </h3>
               </div>
-              <span className="text-[11px] text-[#48436E] dark:text-[#B8B8C6] font-mono">Web Audio API</span>
+              <span className="text-caption text-ink-soft font-mono">Web Audio API</span>
             </div>
 
             {/* Sound Selection Grid */}
@@ -803,8 +803,8 @@ export const GenFocusTimerView: React.FC<GenFocusTimerViewProps> = ({
                   onClick={() => handleSelectSound(sound.id as AmbientSound)}
                   className={`min-h-[44px] p-2.5 rounded-xl text-left border text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer ${
                     ambientSound === sound.id
-                      ? 'bg-[#EDEDF8] dark:bg-[#26204A] border-[#6C5CE7] text-[#6C5CE7] dark:text-[#A99DF5]'
-                      : 'bg-[#F5F5FB] dark:bg-[#1B1B22] border-[#E4E2F2] dark:border-[#2A2A36] text-[#48436E] dark:text-[#B8B8C6]'
+                      ? 'bg-tint border-brand text-brand-text'
+                      : 'bg-canvas dark:bg-subtle border-line text-ink-soft'
                   }`}
                 >
                   <sound.icon className="w-3.5 h-3.5 shrink-0" />
@@ -826,7 +826,7 @@ export const GenFocusTimerView: React.FC<GenFocusTimerViewProps> = ({
                   onChange={(e) => setAmbientVolume(parseFloat(e.target.value))}
                   className="w-full accent-indigo-600"
                 />
-                <span className="text-[11px] font-mono text-slate-400 w-8 text-right">
+                <span className="text-caption text-slate-400 w-8 text-right">
                   {Math.round(ambientVolume * 100)}%
                 </span>
               </div>
@@ -842,7 +842,7 @@ export const GenFocusTimerView: React.FC<GenFocusTimerViewProps> = ({
               <div className="text-xl font-black text-slate-900 dark:text-white">
                 {completedSessionsToday}
               </div>
-              <div className="text-[10px] text-slate-400 uppercase font-semibold tracking-wider mt-0.5">
+              <div className="text-caption text-slate-400 uppercase font-semibold tracking-wider mt-0.5">
                 Sessions
               </div>
             </div>
@@ -854,7 +854,7 @@ export const GenFocusTimerView: React.FC<GenFocusTimerViewProps> = ({
               <div className="text-xl font-black text-slate-900 dark:text-white">
                 {totalMinutesFocusedToday}m
               </div>
-              <div className="text-[10px] text-slate-400 uppercase font-semibold tracking-wider mt-0.5">
+              <div className="text-caption text-slate-400 uppercase font-semibold tracking-wider mt-0.5">
                 Focus Time
               </div>
             </div>
@@ -866,7 +866,7 @@ export const GenFocusTimerView: React.FC<GenFocusTimerViewProps> = ({
               <div className="text-xl font-black text-slate-900 dark:text-white">
                 +{completedSessionsToday * 25}
               </div>
-              <div className="text-[10px] text-slate-400 uppercase font-semibold tracking-wider mt-0.5">
+              <div className="text-caption text-slate-400 uppercase font-semibold tracking-wider mt-0.5">
                 XP Earned
               </div>
             </div>

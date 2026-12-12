@@ -3,10 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>learn.co — Immersive, Gamified Mastery</title>
-    <meta name="description" content="LearnCo — 10,000+ practice questions, 132 concept-level lessons, adaptive AI mentors, Creator Studio, simulations, and an Omni Co-Pilot. Built for deep, immersive STEM study." />
-    <meta property="og:title" content="learn.co — Immersive, Gamified Mastery" />
-    <meta property="og:description" content="LearnCo — 10,000+ practice questions, 132 concept-level lessons, adaptive AI mentors, Creator Studio, simulations, and an Omni Co-Pilot. Built for deep, immersive STEM study." />
+    <title>LearnCo — Your AI learning workspace</title>
+    <meta name="description" content="Learn at your pace with an AI tutor, interactive lessons, practice questions, and a personal study planner." />
+    <meta property="og:title" content="LearnCo — Your AI learning workspace" />
+    <meta property="og:description" content="Learn at your pace with an AI tutor, interactive lessons, practice questions, and a personal study planner." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://learn-co.ai.studio/" />
     <link rel="canonical" href="https://learn-co.ai.studio/" />
@@ -22,11 +22,17 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="apple-touch-icon-precomposed" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="apple-touch-startup-image" href="/icons/icon-512.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&family=Poppins:wght@400;500;600;700;800&family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="icon" type="image/svg+xml" href="/learnco.svg" />
+    <link rel="preload" as="font" href="/node_modules/@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2" type="font/woff2" crossorigin />
+    <script>
+      try {
+        const preference = localStorage.getItem('learnco_theme');
+        const dark = preference === 'dark' || (preference === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.classList.toggle('dark', dark);
+      } catch {}
+    </script>
   </head>
-  <body class="bg-[#F7F5FF] dark:bg-[#09090B] text-[#2D2A4A] dark:text-[#F4F4F6] antialiased selection:bg-[#6C5CE7] selection:text-white">
+  <body class="antialiased">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

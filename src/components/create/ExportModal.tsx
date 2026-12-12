@@ -131,17 +131,17 @@ export const ExportModal: React.FC<ExportModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#16132A] dark:bg-[#050507] animate-in fade-in duration-150">
-      <div className="w-full max-w-2xl max-h-[88vh] bg-[#FFFFFF] dark:bg-[#141419] rounded-2xl border border-[#E4E2F2] dark:border-[#2A2A36] elev-3 flex flex-col overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-scrim animate-in fade-in duration-150">
+      <div className="w-full max-w-2xl max-h-[88vh] bg-surface rounded-2xl border border-line elev-3 flex flex-col overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between p-5 sm:p-6 border-b-2 border-[#EDEDF8] dark:border-[#2A2A36] bg-[#F0F0F9] dark:bg-[#1B1B22]">
+        <div className="flex items-center justify-between p-5 sm:p-6 border-b border-line bg-subtle">
           <div className="flex items-center gap-3">
-            <img src="/logo-mark.png" alt="LearnCo" className="w-9 h-9 rounded-xl object-cover border border-[#A99DF5] dark:border-[#2A2A36] shrink-0" />
+            <img src="/logo-mark.png" alt="LearnCo" className="w-9 h-9 rounded-xl object-cover border border-tint-strong dark:border-line shrink-0" />
             <div>
-              <span className="text-[10px] font-black uppercase tracking-wider text-[#6C5CE7] dark:text-[#CCFF00]">
+              <span className="text-caption font-black uppercase tracking-wider text-brand-text">
                 Save &amp; Export Clean Study File
               </span>
-              <h2 className="text-base sm:text-lg font-black text-[#191536] dark:text-white font-display">
+              <h2 className="text-base sm:text-lg font-black text-ink dark:text-white font-display">
                 {toCleanDocumentText(resource.title)}
               </h2>
             </div>
@@ -149,7 +149,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
 
           <button
             onClick={onClose}
-            className="p-2 text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-white hover:bg-[#EDEDF8] dark:hover:bg-[#2A2A36] rounded-xl transition-colors cursor-pointer"
+            className="p-2 text-ink-soft hover:text-ink dark:hover:text-white hover:bg-tint dark:hover:bg-[#2A2A36] rounded-xl transition-colors cursor-pointer"
             aria-label="Close export modal"
           >
             <X className="w-5 h-5" />
@@ -157,14 +157,14 @@ export const ExportModal: React.FC<ExportModalProps> = ({
         </div>
 
         {/* Format Selector (Default: Normal Text) */}
-        <div className="p-4 sm:p-5 border-b-2 border-[#EDEDF8] dark:border-[#2A2A36] bg-[#FFFFFF] dark:bg-[#141419] flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-1 p-1 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36]">
+        <div className="p-4 sm:p-5 border-b border-line bg-surface flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-1 p-1 rounded-xl bg-subtle border border-line">
             <button
               onClick={() => setFormat('normal')}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-black transition-colors cursor-pointer whitespace-nowrap ${
                 format === 'normal'
-                  ? 'bg-[#6C5CE7] text-white dark:bg-[#CCFF00] dark:text-[#0B0B10]'
-                  : 'text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-white'
+                  ? 'bg-action text-white dark:text-white'
+                  : 'text-ink-soft hover:text-ink dark:hover:text-white'
               }`}
             >
               Normal Text
@@ -173,8 +173,8 @@ export const ExportModal: React.FC<ExportModalProps> = ({
               onClick={() => setFormat('markdown')}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
                 format === 'markdown'
-                  ? 'bg-[#6C5CE7] text-white dark:bg-[#CCFF00] dark:text-[#0B0B10]'
-                  : 'text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-white'
+                  ? 'bg-action text-white dark:text-white'
+                  : 'text-ink-soft hover:text-ink dark:hover:text-white'
               }`}
             >
               Markdown
@@ -183,8 +183,8 @@ export const ExportModal: React.FC<ExportModalProps> = ({
               onClick={() => setFormat('json')}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
                 format === 'json'
-                  ? 'bg-[#6C5CE7] text-white dark:bg-[#CCFF00] dark:text-[#0B0B10]'
-                  : 'text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-white'
+                  ? 'bg-action text-white dark:text-white'
+                  : 'text-ink-soft hover:text-ink dark:hover:text-white'
               }`}
             >
               JSON
@@ -203,12 +203,12 @@ export const ExportModal: React.FC<ExportModalProps> = ({
         </div>
 
         {/* Clean Readable Preview Canvas */}
-        <div className="flex-1 p-4 sm:p-6 overflow-y-auto bg-[#F0F0F9] dark:bg-[#0B0B10] text-xs sm:text-sm text-[#191536] dark:text-[#E2E0F0] leading-relaxed whitespace-pre-wrap select-text">
+        <div className="flex-1 p-4 sm:p-6 overflow-y-auto bg-subtle dark:bg-canvas text-xs sm:text-sm text-ink dark:text-[#E2E0F0] leading-relaxed whitespace-pre-wrap select-text">
           {exportText}
         </div>
 
         {/* Action Footer */}
-        <div className="p-4 sm:p-5 bg-[#FFFFFF] dark:bg-[#141419] border-t-2 border-[#EDEDF8] dark:border-[#2A2A36] flex flex-wrap items-center justify-between gap-3">
+        <div className="p-4 sm:p-5 bg-surface border-t border-line flex flex-wrap items-center justify-between gap-3">
           <Button
             variant="outline"
             size="sm"

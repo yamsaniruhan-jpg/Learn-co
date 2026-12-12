@@ -108,8 +108,8 @@ export const PWAInstallButton: React.FC<{
         className={
           className ||
           (compact
-            ? 'w-full flex items-center justify-center gap-1.5 px-2.5 py-1.5 min-h-[36px] rounded-lg border border-[#4737C9] dark:border-[#99BF00] bg-[#6C5CE7] hover:bg-[#5645D4] dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] text-white dark:text-[#0B0B10] text-[11px] font-black transition-colors cursor-pointer whitespace-nowrap'
-            : 'flex items-center justify-center gap-1.5 px-3.5 py-1.5 min-h-[36px] rounded-lg border border-[#4737C9] dark:border-[#99BF00] bg-[#6C5CE7] hover:bg-[#5645D4] dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] text-white dark:text-[#0B0B10] text-xs font-black elev-1 transition-colors cursor-pointer whitespace-nowrap')
+            ? 'w-full flex items-center justify-center gap-1.5 px-2.5 py-1.5 min-h-[36px] rounded-lg border border-action bg-action hover:bg-action-hover dark:hover:bg-action-hover text-white text-caption font-black transition-colors cursor-pointer whitespace-nowrap'
+            : 'flex items-center justify-center gap-1.5 px-3.5 py-1.5 min-h-[36px] rounded-lg border border-action bg-action hover:bg-action-hover dark:hover:bg-action-hover text-white text-xs font-black elev-1 transition-colors cursor-pointer whitespace-nowrap')
         }
         title="Add LearnCo directly to your Home Screen"
       >
@@ -122,18 +122,18 @@ export const PWAInstallButton: React.FC<{
       </button>
 
       {showInstallGuide && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#16132A] dark:bg-[#050507] p-4 animate-in fade-in duration-150">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim p-4 animate-in fade-in duration-150">
           <div
             ref={installDialogRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby={installTitleId}
             tabIndex={-1}
-            className="w-full max-w-md max-h-[90vh] overflow-y-auto overscroll-contain rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] p-6 elev-3 border border-[#D9D5F0] dark:border-[#3A3A4A] space-y-5 text-left"
+            className="w-full max-w-md max-h-[90vh] overflow-y-auto overscroll-contain rounded-2xl bg-surface p-6 elev-3 border border-line space-y-5 text-left"
           >
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-xl bg-[#0B0B10] flex items-center justify-center border border-[#6C5CE7] dark:border-[#CCFF00] overflow-hidden shrink-0">
+                <div className="w-12 h-12 rounded-xl bg-canvas flex items-center justify-center border border-brand overflow-hidden shrink-0">
                   <img
                     src="/icons/icon-192.png"
                     alt="LearnCo Home Screen Icon"
@@ -141,10 +141,10 @@ export const PWAInstallButton: React.FC<{
                   />
                 </div>
                 <div>
-                  <h3 id={installTitleId} className="text-base font-black text-[#191536] dark:text-[#FFFFFF] font-display">
+                  <h3 id={installTitleId} className="text-base font-black text-ink font-display">
                     {isMobile ? 'Add LearnCo to your mobile' : 'Add LearnCo to Home Screen'}
                   </h3>
-                  <p className="text-xs font-medium text-[#48436E] dark:text-[#B8B8C6]">
+                  <p className="text-xs font-medium text-ink-soft">
                     Stores app files &amp; places the LearnCo icon on your Home Screen
                   </p>
                 </div>
@@ -152,7 +152,7 @@ export const PWAInstallButton: React.FC<{
               <button
                 type="button"
                 onClick={() => setShowInstallGuide(false)}
-                className="w-9 h-9 min-h-[44px] min-w-[44px] rounded-lg flex items-center justify-center text-[#48436E] dark:text-[#B8B8C6] hover:bg-[#ECECF6] dark:hover:bg-[#1B1B22] cursor-pointer shrink-0"
+                className="w-9 h-9 min-h-[44px] min-w-[44px] rounded-lg flex items-center justify-center text-ink-soft hover:bg-subtle cursor-pointer shrink-0"
                 aria-label="Close install instructions"
               >
                 <X className="w-5 h-5" />
@@ -161,12 +161,12 @@ export const PWAInstallButton: React.FC<{
 
             {/* Live App Readiness Indicators */}
             <div className="grid grid-cols-2 gap-2">
-              <div className="p-2.5 rounded-xl bg-[#F5F5FB] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] flex items-center gap-2 text-[11px] font-bold text-[#191536] dark:text-[#FFFFFF]">
+              <div className="p-2.5 rounded-xl bg-canvas dark:bg-subtle border border-line flex items-center gap-2 text-caption font-bold text-ink">
                 <CheckCircle2 className={`w-4 h-4 shrink-0 ${isInstallable || isInstalled ? 'text-[#2FA87A]' : 'text-[#D97706]'}`} />
                 <span>{isInstallable ? '1-Tap Install Ready' : 'Use Browser Install'}</span>
               </div>
-              <div className="p-2.5 rounded-xl bg-[#F5F5FB] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] flex items-center gap-2 text-[11px] font-bold text-[#191536] dark:text-[#FFFFFF]">
-                <Wifi className={`w-4 h-4 shrink-0 ${swReady || swSupported ? 'text-[#2FA87A]' : 'text-[#5F5A88]'}`} />
+              <div className="p-2.5 rounded-xl bg-canvas dark:bg-subtle border border-line flex items-center gap-2 text-caption font-bold text-ink">
+                <Wifi className={`w-4 h-4 shrink-0 ${swReady || swSupported ? 'text-[#2FA87A]' : 'text-ink-muted'}`} />
                 <span>{swReady ? 'Service Worker Active' : swSupported ? 'Offline Cache Ready' : 'Offline Unsupported'}</span>
               </div>
             </div>
@@ -207,7 +207,7 @@ export const PWAInstallButton: React.FC<{
                   <button
                     type="button"
                     onClick={handleCopyUrl}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#FFFFFF] dark:bg-[#141419] border border-[#D4830D] text-[#6B4000] dark:text-[#FCD34D] font-bold text-xs cursor-pointer transition-colors"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-surface border border-[#D4830D] text-[#6B4000] dark:text-[#FCD34D] font-bold text-xs cursor-pointer transition-colors"
                   >
                     {copiedUrl ? <Check className="w-3.5 h-3.5 text-[#2FA87A]" /> : <Copy className="w-3.5 h-3.5" />}
                     <span>{copiedUrl ? 'Link Copied' : 'Copy App Link'}</span>
@@ -216,14 +216,14 @@ export const PWAInstallButton: React.FC<{
               </div>
             )}
 
-            <p className="text-xs font-medium text-[#48436E] dark:text-[#B8B8C6]">
+            <p className="text-xs font-medium text-ink-soft">
               This adds LearnCo straight to your Home Screen or Desktop Apps — not an APK or file download. Signing in and loading fresh cloud drills still require a connection.
             </p>
 
             {isIOS ? (
-              <ol className="text-xs sm:text-sm text-[#191536] dark:text-[#FFFFFF] space-y-2.5 bg-[#F5F5FB] dark:bg-[#1B1B22] p-4 rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36] leading-relaxed">
+              <ol className="text-xs sm:text-sm text-ink space-y-2.5 bg-canvas dark:bg-subtle p-4 rounded-xl border border-line leading-relaxed">
                 <li className="flex items-start gap-2">
-                  <Share className="w-4 h-4 text-[#6C5CE7] dark:text-[#CCFF00] shrink-0 mt-0.5" />
+                  <Share className="w-4 h-4 text-brand-text shrink-0 mt-0.5" />
                   <span>
                     1. Tap the <strong>Share</strong> icon in Safari&apos;s toolbar.
                   </span>
@@ -236,22 +236,22 @@ export const PWAInstallButton: React.FC<{
                 </li>
               </ol>
             ) : (
-              <div className="space-y-2.5 text-xs text-[#191536] dark:text-[#FFFFFF]">
-                <div className="p-3.5 rounded-xl bg-[#F5F5FB] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-1">
+              <div className="space-y-2.5 text-xs text-ink">
+                <div className="p-3.5 rounded-xl bg-canvas dark:bg-subtle border border-line space-y-1">
                   <p className="font-black text-[#008C81] dark:text-[#00D1C1] flex items-center gap-1.5">
                     <Smartphone className="w-3.5 h-3.5" />
                     <span>Android (Chrome / Edge / Samsung Internet)</span>
                   </p>
-                  <p className="text-[#48436E] dark:text-[#B8B8C6] leading-relaxed font-medium">
+                  <p className="text-ink-soft leading-relaxed font-medium">
                     Tap the browser menu (<MoreVertical className="w-3 h-3 inline" />) &rarr; <strong>Add to Home screen</strong> &rarr; <strong>Install</strong> to place LearnCo directly on your Home Screen.
                   </p>
                 </div>
                 {!isMobile && (
-                  <div className="p-3.5 rounded-xl bg-[#F5F5FB] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-1">
-                    <p className="font-black text-[#6C5CE7] dark:text-[#CCFF00]">
+                  <div className="p-3.5 rounded-xl bg-canvas dark:bg-subtle border border-line space-y-1">
+                    <p className="font-black text-brand-text">
                       Desktop Direct App Install (Chrome / Edge)
                     </p>
-                    <p className="text-[#48436E] dark:text-[#B8B8C6] leading-relaxed font-medium">
+                    <p className="text-ink-soft leading-relaxed font-medium">
                       Click the <strong>Install</strong> icon on the right side of the address bar, or open menu (&vellip;) &rarr; <strong>Cast, save, and share</strong> &rarr; <strong>Install LearnCo</strong>.
                     </p>
                   </div>
@@ -259,7 +259,7 @@ export const PWAInstallButton: React.FC<{
               </div>
             )}
 
-            <div className="space-y-2 text-xs text-[#191536] dark:text-[#FFFFFF]">
+            <div className="space-y-2 text-xs text-ink">
               <button
                 type="button"
                 disabled={syncingPack}
@@ -267,17 +267,17 @@ export const PWAInstallButton: React.FC<{
                   setPackMessage(null);
                   await runHomeScreenFileSync(true);
                 }}
-                className="w-full min-h-[44px] rounded-xl bg-[#00B8A9] hover:bg-[#00998C] border border-[#007D73] px-4 py-2 font-black text-white disabled:bg-[#EDEDF8] dark:disabled:bg-[#1B1B22] disabled:text-[#5F5A88] dark:disabled:text-[#9494A3] disabled:border-[#E4E2F2] dark:disabled:border-[#2A2A36] disabled:cursor-not-allowed cursor-pointer"
+                className="w-full min-h-[44px] rounded-xl bg-[#00B8A9] hover:bg-[#00998C] border border-[#007D73] px-4 py-2 font-black text-white disabled:bg-tint dark:disabled:bg-subtle disabled:text-ink-muted disabled:border-line disabled:cursor-not-allowed cursor-pointer"
               >
                 {syncingPack ? 'Storing files & Home Screen pack...' : 'Cache & Sync Offline Study Pack'}
               </button>
-              {packMessage && <p role="status" className="text-[11px] font-bold text-[#2FA87A]">{packMessage}</p>}
-              <p className="text-[11px] text-[#48436E] dark:text-[#B8B8C6]">Saved practice may need a connection and an active session to sync.</p>
+              {packMessage && <p role="status" className="text-caption font-bold text-[#2FA87A]">{packMessage}</p>}
+              <p className="text-caption text-ink-soft">Saved practice may need a connection and an active session to sync.</p>
             </div>
             <button
               type="button"
               onClick={() => setShowInstallGuide(false)}
-              className="w-full py-2.5 min-h-[44px] rounded-xl bg-[#6C5CE7] hover:bg-[#5645D4] dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] border border-[#4737C9] dark:border-[#99BF00] text-white dark:text-[#0B0B10] font-black text-sm transition-colors cursor-pointer"
+              className="w-full py-2.5 min-h-[44px] rounded-xl bg-action hover:bg-action-hover dark:hover:bg-action-hover border border-action text-white font-black text-sm transition-colors cursor-pointer"
             >
               Done
             </button>

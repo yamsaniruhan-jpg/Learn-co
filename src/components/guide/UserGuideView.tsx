@@ -77,7 +77,7 @@ const QUOTA_LIMITS: QuotaItem[] = [
     rationale: 'Generates deep, high-yield interactive flashcards, quizzes, and study guides without content overload.',
     tabId: 'create',
     xpReward: '+20 XP / Artifact',
-    badgeColor: 'bg-[#ECE7FF] text-[#4737C9] dark:bg-[#1E193A] dark:text-[#C4B5FD] border-[#B4A7F5] dark:border-[#5547B8]',
+    badgeColor: 'bg-tint text-brand-text dark:text-[#C4B5FD] border-[#B4A7F5] dark:border-tint-strong',
   },
   {
     feature: 'Gemini Socratic Copilot & Doubts',
@@ -88,7 +88,7 @@ const QUOTA_LIMITS: QuotaItem[] = [
     rationale: 'Enforces cognitive struggle and invariant-based reasoning before consulting AI hints.',
     tabId: 'copilot',
     xpReward: '+5 XP / Clarification',
-    badgeColor: 'bg-[#ECE7FF] text-[#4737C9] dark:bg-[#1E193A] dark:text-[#C4B5FD] border-[#B4A7F5] dark:border-[#5547B8]',
+    badgeColor: 'bg-tint text-brand-text dark:text-[#C4B5FD] border-[#B4A7F5] dark:border-tint-strong',
   },
   {
     feature: 'AMI AI Intelligence Suite',
@@ -99,7 +99,7 @@ const QUOTA_LIMITS: QuotaItem[] = [
     rationale: 'Unified multimodal command center located in the Left Sidebar ("AMI AI"), Top Navbar ("AMI AI"), and Dashboard quick tiles.',
     tabId: 'ami',
     xpReward: 'Memory Vault + Cloud Sync',
-    badgeColor: 'bg-[#F0FFC2] text-[#2F3D00] dark:bg-[#232D00] dark:text-[#CCFF00] border-[#A3CC00] dark:border-[#789600]',
+    badgeColor: 'bg-[#F0FFC2] text-[#2F3D00] dark:bg-[#232D00] dark:text-brand-text border-[#A3CC00] dark:border-[#789600]',
   },
   {
     feature: 'Paced AI Study Plans',
@@ -176,7 +176,7 @@ const QUOTA_LIMITS: QuotaItem[] = [
     rationale: 'Real-time 3D coordinate spaces for calculus, AI loss surfaces, 3D Chemistry Beaker Mixer & Kinetics, 3D Physics Trajectory & Vectors, SN2, and wave optics.',
     tabId: 'simulations',
     xpReward: '+20 XP / Lab Exploration',
-    badgeColor: 'bg-[#ECE7FF] text-[#4737C9] dark:bg-[#1E193A] dark:text-[#C4B5FD] border-[#B4A7F5] dark:border-[#5547B8]',
+    badgeColor: 'bg-tint text-brand-text dark:text-[#C4B5FD] border-[#B4A7F5] dark:border-tint-strong',
   },
   {
     feature: 'Achievers RPG Hub (Arena, Mentors, Coding)',
@@ -187,7 +187,7 @@ const QUOTA_LIMITS: QuotaItem[] = [
     rationale: 'Accessed via Left Sidebar ("Achievers RPG"), Dashboard ("Achievers" tile), or Mobile Drawer — unifies study & workout quests with RPG progression.',
     tabId: 'achievers',
     xpReward: 'XP, Gold, Gear & 22 Badges',
-    badgeColor: 'bg-[#F0FFC2] text-[#2F3D00] dark:bg-[#232D00] dark:text-[#CCFF00] border-[#A3CC00] dark:border-[#789600]',
+    badgeColor: 'bg-[#F0FFC2] text-[#2F3D00] dark:bg-[#232D00] dark:text-brand-text border-[#A3CC00] dark:border-[#789600]',
   },
 ];
 
@@ -451,7 +451,7 @@ const ALL_FEATURES: FeatureDetail[] = [
     icon: ShieldCheck,
     tagline: 'Continue studying and solving questions even without an active internet connection.',
     description:
-      'Learn.co is fully PWA compliant. It caches question sets, formulas, and local notes in IndexedDB/localStorage. All questions solved offline are automatically queued and synced to Firebase when your connection resumes.',
+      'LearnCo is fully PWA compliant. It caches question sets, formulas, and local notes in IndexedDB/localStorage. All questions solved offline are automatically queued and synced to Firebase when your connection resumes.',
     dailyQuota: 'Always Available Offline.',
     howToUse: [
       'Open the PWA Offline Sync tab to check local cached assets and network status.',
@@ -459,7 +459,7 @@ const ALL_FEATURES: FeatureDetail[] = [
       'Reconnecting automatically syncs your XP, streak, and attempts to the cloud database.',
     ],
     proTips: [
-      'Install Learn.co to your home screen or desktop dock for an app-like fullscreen experience.',
+      'Install LearnCo to your home screen or desktop dock for an app-like fullscreen experience.',
     ],
     tabId: 'offline-sync',
     actionText: 'Check Offline Status',
@@ -532,15 +532,15 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
   return (
     <div className="max-w-7xl mx-auto space-y-6 animate-in fade-in duration-200 pb-16">
       {/* Hero Welcome Banner */}
-      <div className="relative overflow-hidden rounded-2xl bg-[#191536] dark:bg-[#141419] text-white border border-[#4737C9] dark:border-[#2A2A36] p-6 sm:p-8 elev-2">
+      <div className="relative overflow-hidden rounded-2xl bg-[#191536] dark:bg-surface text-white border border-[#4737C9] dark:border-line p-6 sm:p-8 elev-2">
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
           <div className="space-y-3 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#6C5CE7] dark:bg-[#CCFF00] text-xs font-black text-white dark:text-[#0B0B10]">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-action text-xs font-black text-white">
               <BookOpen className="w-3.5 h-3.5" />
               <span>Official Complete User Guide &amp; Quota Limits Manual</span>
             </div>
             <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black font-display tracking-tight text-white">
-              Learn.co Mastery Guide &amp; Feature Manual
+              LearnCo Mastery Guide &amp; Feature Manual
             </h1>
             <p className="text-sm sm:text-base text-[#E2DCF8] dark:text-[#D4D4D8] leading-relaxed font-medium">
               Detailed walkthroughs for every workspace module, calibrated daily quotas for Creator Studio, Socratic Copilot, Practice Arena, and AMI AI.
@@ -551,7 +551,7 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
             <button
               type="button"
               onClick={() => onNavigateToTab('dashboard')}
-              className="min-h-[42px] px-4 py-2 rounded-lg bg-[#FFFFFF] text-[#191536] border border-[#E4E2F2] text-xs sm:text-sm font-black hover:bg-[#F5F5FB] transition-colors cursor-pointer flex items-center gap-1.5 whitespace-nowrap"
+              className="min-h-[42px] px-4 py-2 rounded-lg bg-surface text-ink border border-line text-xs sm:text-sm font-black hover:bg-canvas transition-colors cursor-pointer flex items-center gap-1.5 whitespace-nowrap"
             >
               <span>Back to Dashboard</span>
               <ChevronRight className="w-4 h-4" />
@@ -559,7 +559,7 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
             <button
               type="button"
               onClick={() => onNavigateToTab('practice')}
-              className="min-h-[42px] px-4 py-2 rounded-lg bg-[#6C5CE7] hover:bg-[#5B4BD6] dark:bg-[#CCFF00] dark:hover:bg-[#BCEE00] border border-[#4737C9] dark:border-[#99BF00] text-white dark:text-[#0B0B10] text-xs sm:text-sm font-black transition-colors cursor-pointer flex items-center gap-1.5 whitespace-nowrap"
+              className="min-h-[42px] px-4 py-2 rounded-lg bg-action hover:bg-action-hover dark:hover:bg-action-hover border border-action text-white text-xs sm:text-sm font-black transition-colors cursor-pointer flex items-center gap-1.5 whitespace-nowrap"
             >
               <Target className="w-4 h-4" />
               <span>Practice Arena (25/Day)</span>
@@ -568,20 +568,20 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
         </div>
 
         {/* Navigation Tabs & Search Inside Hero Header */}
-        <div className="relative z-10 mt-6 pt-5 border-t-2 border-[#312A60] dark:border-[#23232D] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="relative z-10 mt-6 pt-5 border-t-2 border-[#312A60] dark:border-line flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => setActiveTab('limits')}
               className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition-colors cursor-pointer flex items-center gap-2 border whitespace-nowrap ${
                 activeTab === 'limits'
-                  ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] border-[#8C7DF2] dark:border-[#99BF00]'
-                  : 'bg-[#25204D] dark:bg-[#1B1B22] hover:bg-[#312A60] dark:hover:bg-[#22222B] text-[#E2DCF8] dark:text-[#D4D4D8] border-[#3D3670] dark:border-[#2A2A36]'
+                  ? 'bg-action text-white border-tint-strong dark:border-action'
+                  : 'bg-tint dark:bg-subtle hover:bg-[#312A60] dark:hover:bg-hover text-[#E2DCF8] dark:text-[#D4D4D8] border-[#3D3670] dark:border-line'
               }`}
             >
               <Gauge className="w-4 h-4" />
               <span>Daily Quota &amp; Limits</span>
-              <span className="text-[10px] font-black bg-[#CCFF00] text-[#0B0B10] px-1.5 py-0.5 rounded border border-[#99BF00]">
+              <span className="text-caption font-black bg-action text-white px-1.5 py-0.5 rounded border border-action">
                 Essential
               </span>
             </button>
@@ -591,8 +591,8 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
               onClick={() => setActiveTab('features')}
               className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition-colors cursor-pointer flex items-center gap-2 border whitespace-nowrap ${
                 activeTab === 'features'
-                  ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] border-[#8C7DF2] dark:border-[#99BF00]'
-                  : 'bg-[#25204D] dark:bg-[#1B1B22] hover:bg-[#312A60] dark:hover:bg-[#22222B] text-[#E2DCF8] dark:text-[#D4D4D8] border-[#3D3670] dark:border-[#2A2A36]'
+                  ? 'bg-action text-white border-tint-strong dark:border-action'
+                  : 'bg-tint dark:bg-subtle hover:bg-[#312A60] dark:hover:bg-hover text-[#E2DCF8] dark:text-[#D4D4D8] border-[#3D3670] dark:border-line'
               }`}
             >
               <Layers className="w-4 h-4" />
@@ -604,8 +604,8 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
               onClick={() => setActiveTab('ami')}
               className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition-colors cursor-pointer flex items-center gap-2 border whitespace-nowrap ${
                 activeTab === 'ami'
-                  ? 'bg-[#CCFF00] text-[#0B0B10] border-[#99BF00]'
-                  : 'bg-[#25204D] dark:bg-[#1B1B22] hover:bg-[#312A60] dark:hover:bg-[#22222B] text-[#CCFF00] border-[#3D3670] dark:border-[#2A2A36]'
+                  ? 'bg-action text-white border-action'
+                  : 'bg-tint dark:bg-subtle hover:bg-[#312A60] dark:hover:bg-hover text-brand-text border-[#3D3670] dark:border-line'
               }`}
             >
               <Sparkles className="w-4 h-4" />
@@ -617,8 +617,8 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
               onClick={() => setActiveTab('quickstart')}
               className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition-colors cursor-pointer flex items-center gap-2 border whitespace-nowrap ${
                 activeTab === 'quickstart'
-                  ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] border-[#8C7DF2] dark:border-[#99BF00]'
-                  : 'bg-[#25204D] dark:bg-[#1B1B22] hover:bg-[#312A60] dark:hover:bg-[#22222B] text-[#E2DCF8] dark:text-[#D4D4D8] border-[#3D3670] dark:border-[#2A2A36]'
+                  ? 'bg-action text-white border-tint-strong dark:border-action'
+                  : 'bg-tint dark:bg-subtle hover:bg-[#312A60] dark:hover:bg-hover text-[#E2DCF8] dark:text-[#D4D4D8] border-[#3D3670] dark:border-line'
               }`}
             >
               <Zap className="w-4 h-4" />
@@ -630,8 +630,8 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
               onClick={() => setActiveTab('workflows')}
               className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition-colors cursor-pointer flex items-center gap-2 border whitespace-nowrap ${
                 activeTab === 'workflows'
-                  ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] border-[#8C7DF2] dark:border-[#99BF00]'
-                  : 'bg-[#25204D] dark:bg-[#1B1B22] hover:bg-[#312A60] dark:hover:bg-[#22222B] text-[#E2DCF8] dark:text-[#D4D4D8] border-[#3D3670] dark:border-[#2A2A36]'
+                  ? 'bg-action text-white border-tint-strong dark:border-action'
+                  : 'bg-tint dark:bg-subtle hover:bg-[#312A60] dark:hover:bg-hover text-[#E2DCF8] dark:text-[#D4D4D8] border-[#3D3670] dark:border-line'
               }`}
             >
               <Lightbulb className="w-4 h-4" />
@@ -643,8 +643,8 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
               onClick={() => setActiveTab('faq')}
               className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition-colors cursor-pointer flex items-center gap-2 border whitespace-nowrap ${
                 activeTab === 'faq'
-                  ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] border-[#8C7DF2] dark:border-[#99BF00]'
-                  : 'bg-[#25204D] dark:bg-[#1B1B22] hover:bg-[#312A60] dark:hover:bg-[#22222B] text-[#E2DCF8] dark:text-[#D4D4D8] border-[#3D3670] dark:border-[#2A2A36]'
+                  ? 'bg-action text-white border-tint-strong dark:border-action'
+                  : 'bg-tint dark:bg-subtle hover:bg-[#312A60] dark:hover:bg-hover text-[#E2DCF8] dark:text-[#D4D4D8] border-[#3D3670] dark:border-line'
               }`}
             >
               <HelpCircle className="w-4 h-4" />
@@ -653,19 +653,19 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
           </div>
 
           <div className="relative min-w-[240px] sm:min-w-[260px]">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#B9B0FA] dark:text-[#9494A3]" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#B9B0FA] dark:text-ink-muted" />
             <input
               type="text"
               placeholder="Search features, limits..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full min-h-[38px] pl-9 pr-12 py-2 rounded-lg bg-[#25204D] dark:bg-[#1B1B22] border border-[#463E80] dark:border-[#2A2A36] text-xs font-bold text-white placeholder-[#B9B0FA] dark:placeholder-[#9494A3] focus:outline-none focus:border-[#CCFF00] transition-colors"
+              className="w-full min-h-[38px] pl-9 pr-12 py-2 rounded-lg bg-tint dark:bg-subtle border border-[#463E80] dark:border-line text-xs font-bold text-white placeholder-[#B9B0FA] dark:placeholder-[#9494A3] focus:outline-none focus:border-brand transition-colors"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-[#CCFF00] hover:underline cursor-pointer"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-caption font-bold text-brand-text hover:underline cursor-pointer"
               >
                 Clear
               </button>
@@ -677,23 +677,23 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
       {/* TAB 1: DAILY QUOTAS & LIMITS TABLE */}
       {activeTab === 'limits' && (
         <div className="space-y-6 animate-in fade-in duration-150">
-          <div className="p-5 sm:p-6 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-5">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b-2 border-[#ECECF6] dark:border-[#23232D]">
+          <div className="p-5 sm:p-6 rounded-2xl bg-surface border border-line space-y-5">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-line">
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
-                  <Gauge className="w-5 h-5 text-[#6C5CE7] dark:text-[#CCFF00]" />
-                  <h2 className="text-xl sm:text-2xl font-black font-display text-[#191536] dark:text-[#FFFFFF]">
+                  <Gauge className="w-5 h-5 text-brand-text" />
+                  <h2 className="text-xl sm:text-2xl font-black font-display text-ink">
                     Platform Daily Quotas &amp; System Limits
                   </h2>
                 </div>
-                <p className="text-xs font-medium text-[#48436E] dark:text-[#B8B8C6] max-w-3xl leading-relaxed">
-                  Learn.co enforces predictable daily limits for AI generation and practice to maintain infrastructure stability and encourage scientifically proven <strong>cognitive spacing</strong>.
+                <p className="text-xs font-medium text-ink-soft max-w-3xl leading-relaxed">
+                  LearnCo enforces predictable daily limits for AI generation and practice to maintain infrastructure stability and encourage scientifically proven <strong>cognitive spacing</strong>.
                 </p>
               </div>
 
               <div className="flex items-center gap-2 shrink-0">
-                <span className="text-xs font-bold text-[#48436E] dark:text-[#B8B8C6]">Reset Cycle:</span>
-                <span className="text-xs font-mono font-black px-2.5 py-1 rounded-md bg-[#F0F0F9] dark:bg-[#1B1B22] text-[#6C5CE7] dark:text-[#CCFF00] border border-[#E4E2F2] dark:border-[#2A2A36] tabular-nums">
+                <span className="text-xs font-bold text-ink-soft">Reset Cycle:</span>
+                <span className="text-xs font-mono font-black px-2.5 py-1 rounded-md bg-subtle text-brand-text border border-line tabular-nums">
                   00:00 UTC
                 </span>
               </div>
@@ -701,18 +701,18 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
 
             {/* Quotas Summary Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="p-4 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] flex flex-col justify-between gap-3">
+              <div className="p-4 rounded-xl bg-subtle border border-line flex flex-col justify-between gap-3">
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-black uppercase tracking-wider text-[#6C5CE7] dark:text-[#C4B5FD]">
+                    <span className="text-xs font-black uppercase tracking-wider text-brand-text dark:text-[#C4B5FD]">
                       Creator Studio
                     </span>
-                    <Sparkles className="w-4 h-4 text-[#6C5CE7] dark:text-[#CCFF00]" />
+                    <Sparkles className="w-4 h-4 text-brand-text" />
                   </div>
-                  <div className="text-2xl font-black text-[#191536] dark:text-[#FFFFFF] tabular-nums">
+                  <div className="text-2xl font-black text-ink tabular-nums">
                     3 Artifacts
                   </div>
-                  <p className="text-[11px] font-medium text-[#48436E] dark:text-[#B8B8C6] leading-relaxed">
+                  <p className="text-caption font-medium text-ink-soft leading-relaxed">
                     Flashcard decks, quizzes &amp; structured study guides per day.
                   </p>
                 </div>
@@ -721,18 +721,18 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
                 </Button>
               </div>
 
-              <div className="p-4 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] flex flex-col justify-between gap-3">
+              <div className="p-4 rounded-xl bg-subtle border border-line flex flex-col justify-between gap-3">
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-black uppercase tracking-wider text-[#4737C9] dark:text-[#93C5FD]">
+                    <span className="text-xs font-black uppercase tracking-wider text-brand-text dark:text-[#93C5FD]">
                       Gemini Copilot
                     </span>
-                    <Bot className="w-4 h-4 text-[#4737C9] dark:text-[#93C5FD]" />
+                    <Bot className="w-4 h-4 text-brand-text dark:text-[#93C5FD]" />
                   </div>
-                  <div className="text-2xl font-black text-[#191536] dark:text-[#FFFFFF] tabular-nums">
+                  <div className="text-2xl font-black text-ink tabular-nums">
                     25 AI Doubts
                   </div>
-                  <p className="text-[11px] font-medium text-[#48436E] dark:text-[#B8B8C6] leading-relaxed">
+                  <p className="text-caption font-medium text-ink-soft leading-relaxed">
                     Socratic hints, first-principles explanations &amp; code tutoring per day.
                   </p>
                 </div>
@@ -741,7 +741,7 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
                 </Button>
               </div>
 
-              <div className="p-4 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] flex flex-col justify-between gap-3">
+              <div className="p-4 rounded-xl bg-subtle border border-line flex flex-col justify-between gap-3">
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-black uppercase tracking-wider text-[#0E5E40] dark:text-[#6EE7B7]">
@@ -749,10 +749,10 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
                     </span>
                     <Target className="w-4 h-4 text-[#0E5E40] dark:text-[#6EE7B7]" />
                   </div>
-                  <div className="text-2xl font-black text-[#191536] dark:text-[#FFFFFF] tabular-nums">
+                  <div className="text-2xl font-black text-ink tabular-nums">
                     25 Problems
                   </div>
-                  <p className="text-[11px] font-medium text-[#48436E] dark:text-[#B8B8C6] leading-relaxed">
+                  <p className="text-caption font-medium text-ink-soft leading-relaxed">
                     Daily allowance across Math, CS, Physics &amp; Chem with derivations.
                   </p>
                 </div>
@@ -761,7 +761,7 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
                 </Button>
               </div>
 
-              <div className="p-4 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] flex flex-col justify-between gap-3">
+              <div className="p-4 rounded-xl bg-subtle border border-line flex flex-col justify-between gap-3">
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-black uppercase tracking-wider text-[#78350F] dark:text-[#FCD34D]">
@@ -769,10 +769,10 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
                     </span>
                     <Zap className="w-4 h-4 text-[#D97706] dark:text-[#FCD34D]" />
                   </div>
-                  <div className="text-2xl font-black text-[#191536] dark:text-[#FFFFFF] tabular-nums">
+                  <div className="text-2xl font-black text-ink tabular-nums">
                     1 Check (60s)
                   </div>
-                  <p className="text-[11px] font-medium text-[#48436E] dark:text-[#B8B8C6] leading-relaxed">
+                  <p className="text-caption font-medium text-ink-soft leading-relaxed">
                     3 diagnostic recall questions in 60s for streak ignition &amp; +15 XP.
                   </p>
                 </div>
@@ -783,9 +783,9 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
             </div>
 
             {/* Comprehensive Quota Details Table */}
-            <div className="overflow-x-auto rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36]">
+            <div className="overflow-x-auto rounded-xl border border-line">
               <table className="w-full text-left text-xs">
-                <thead className="bg-[#F0F0F9] dark:bg-[#1B1B22] text-[#48436E] dark:text-[#B8B8C6] font-black uppercase tracking-wider text-[11px] border-b-2 border-[#E4E2F2] dark:border-[#2A2A36]">
+                <thead className="bg-subtle text-ink-soft font-black uppercase tracking-wider text-caption border-b border-line">
                   <tr>
                     <th className="p-3.5">Feature &amp; System</th>
                     <th className="p-3.5">Daily Quota Limit</th>
@@ -794,12 +794,12 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
                     <th className="p-3.5 text-right">Quick Jump</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y-2 divide-[#ECECF6] dark:divide-[#23232D] text-[#191536] dark:text-[#D4D4D8]">
+                <tbody className="divide-y-2 divide-[#ECECF6] dark:divide-[#23232D] text-ink dark:text-[#D4D4D8]">
                   {QUOTA_LIMITS.map((q, idx) => (
-                    <tr key={idx} className="hover:bg-[#F0F0F9] dark:hover:bg-[#1B1B22] transition-colors">
-                      <td className="p-3.5 font-extrabold text-[#191536] dark:text-[#FFFFFF]">
+                    <tr key={idx} className="hover:bg-subtle transition-colors">
+                      <td className="p-3.5 font-extrabold text-ink">
                         <div className="text-sm">{q.feature}</div>
-                        <div className="text-[10px] font-bold text-[#5F5A88] dark:text-[#9494A3] mt-0.5">
+                        <div className="text-caption font-bold text-ink-muted mt-0.5">
                           {q.category}
                         </div>
                       </td>
@@ -807,14 +807,14 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
                         <span className={`inline-flex items-center px-2.5 py-1 rounded-md text-xs font-black border ${q.badgeColor} tabular-nums whitespace-nowrap`}>
                           {q.dailyLimit} {q.unit.includes('/') ? q.unit.split('/')[1] : ''}
                         </span>
-                        <div className="text-[10px] font-semibold text-[#5F5A88] dark:text-[#9494A3] mt-1">
+                        <div className="text-caption font-semibold text-ink-muted mt-1">
                           {q.resetCycle}
                         </div>
                       </td>
-                      <td className="p-3.5 font-bold text-[#6C5CE7] dark:text-[#CCFF00] tabular-nums">
+                      <td className="p-3.5 font-bold text-brand-text tabular-nums">
                         {q.xpReward || 'N/A'}
                       </td>
-                      <td className="p-3.5 text-[#48436E] dark:text-[#B8B8C6] max-w-sm leading-relaxed font-medium">
+                      <td className="p-3.5 text-ink-soft max-w-sm leading-relaxed font-medium">
                         {q.rationale}
                       </td>
                       <td className="p-3.5 text-right">
@@ -835,9 +835,9 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
                 <h4 className="font-black text-[#0E4A8A] dark:text-[#93C5FD]">
                   Firebase Console Sync &amp; Permanent Leaderboard Storage Guarantee
                 </h4>
-                <p className="text-[#191536] dark:text-[#E4E4E7] leading-relaxed font-medium">
+                <p className="text-ink dark:text-[#E4E4E7] leading-relaxed font-medium">
                   Every user account created or signed in (email or user ID) is persisted to Cloud Firestore (database ID:{' '}
-                  <code className="font-mono bg-[#FFFFFF] dark:bg-[#141419] px-1.5 py-0.5 rounded border border-[#93C5FD] dark:border-[#2B5AA6]">
+                  <code className="font-mono bg-surface px-1.5 py-0.5 rounded border border-[#93C5FD] dark:border-[#2B5AA6]">
                     ai-studio-learnco-ea5511bf-17f5-45c1-a004-aa58035900a8
                   </code>
                   ). Registered accounts remain persisted and appear on the Leaderboard with accumulated XP, streak stats, and league divisions.
@@ -866,8 +866,8 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
                 onClick={() => setSelectedCategory(cat.id)}
                 className={`min-h-[36px] px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition-colors cursor-pointer border whitespace-nowrap ${
                   selectedCategory === cat.id
-                    ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] border-[#4737C9] dark:border-[#99BF00]'
-                    : 'bg-[#FFFFFF] dark:bg-[#141419] text-[#48436E] dark:text-[#B8B8C6] border-[#E4E2F2] dark:border-[#2A2A36] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00]'
+                    ? 'bg-action text-white border-action'
+                    : 'bg-surface text-ink-soft border-line hover:border-brand'
                 }`}
               >
                 {cat.label}
@@ -884,23 +884,23 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
               return (
                 <div
                   key={feat.id}
-                  className={`p-5 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border transition-colors ${
+                  className={`p-5 rounded-2xl bg-surface border transition-colors ${
                     isExpanded
-                      ? 'border-[#6C5CE7] dark:border-[#CCFF00]'
-                      : 'border-[#E4E2F2] dark:border-[#2A2A36] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00]'
+                      ? 'border-brand'
+                      : 'border-line hover:border-brand'
                   }`}
                 >
                   <div className="space-y-3">
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-10 h-10 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] flex items-center justify-center text-[#6C5CE7] dark:text-[#CCFF00] shrink-0">
+                        <div className="w-10 h-10 rounded-xl bg-subtle border border-line flex items-center justify-center text-brand-text shrink-0">
                           <Icon className="w-5 h-5" />
                         </div>
                         <div className="min-w-0">
-                          <h3 className="text-base font-black text-[#191536] dark:text-[#FFFFFF] truncate">
+                          <h3 className="text-base font-black text-ink truncate">
                             {feat.name}
                           </h3>
-                          <p className="text-xs font-medium text-[#48436E] dark:text-[#B8B8C6] line-clamp-1">
+                          <p className="text-xs font-medium text-ink-soft line-clamp-1">
                             {feat.tagline}
                           </p>
                         </div>
@@ -909,34 +909,34 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
                       <button
                         type="button"
                         onClick={() => setExpandedFeature(isExpanded ? null : feat.id)}
-                        className="text-xs font-extrabold text-[#6C5CE7] dark:text-[#CCFF00] hover:underline cursor-pointer shrink-0"
+                        className="text-xs font-extrabold text-brand-text hover:underline cursor-pointer shrink-0"
                       >
                         {isExpanded ? 'Less' : 'Details'}
                       </button>
                     </div>
 
-                    <p className="text-xs font-medium text-[#48436E] dark:text-[#B8B8C6] leading-relaxed">
+                    <p className="text-xs font-medium text-ink-soft leading-relaxed">
                       {feat.description}
                     </p>
 
                     {/* Daily Quota Tag */}
-                    <div className="p-2.5 rounded-lg bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] flex items-center gap-2 text-xs">
+                    <div className="p-2.5 rounded-lg bg-subtle border border-line flex items-center gap-2 text-xs">
                       <Gauge className="w-3.5 h-3.5 text-[#D97706] dark:text-[#FCD34D] shrink-0" />
-                      <span className="font-black text-[#191536] dark:text-[#FFFFFF] shrink-0">Daily Quota:</span>
-                      <span className="font-semibold text-[#48436E] dark:text-[#B8B8C6] truncate">
+                      <span className="font-black text-ink shrink-0">Daily Quota:</span>
+                      <span className="font-semibold text-ink-soft truncate">
                         {feat.dailyQuota}
                       </span>
                     </div>
 
                     {/* Expanded Step-by-Step Instructions */}
                     {isExpanded && (
-                      <div className="space-y-3 pt-3 border-t-2 border-[#ECECF6] dark:border-[#23232D] text-xs animate-in fade-in">
+                      <div className="space-y-3 pt-3 border-t border-line text-xs animate-in fade-in">
                         <div>
-                          <h4 className="font-black text-[#191536] dark:text-[#FFFFFF] mb-1.5 flex items-center gap-1.5">
+                          <h4 className="font-black text-ink mb-1.5 flex items-center gap-1.5">
                             <CheckCircle2 className="w-3.5 h-3.5 text-[#0E5E40] dark:text-[#6EE7B7]" />
                             <span>How to Use Step-by-Step:</span>
                           </h4>
-                          <ol className="list-decimal list-inside space-y-1 text-[#48436E] dark:text-[#B8B8C6] pl-1 font-medium">
+                          <ol className="list-decimal list-inside space-y-1 text-ink-soft pl-1 font-medium">
                             {feat.howToUse.map((step, sIdx) => (
                               <li key={sIdx} className="leading-relaxed">
                                 {step}
@@ -946,11 +946,11 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
                         </div>
 
                         <div>
-                          <h4 className="font-black text-[#191536] dark:text-[#FFFFFF] mb-1.5 flex items-center gap-1.5">
+                          <h4 className="font-black text-ink mb-1.5 flex items-center gap-1.5">
                             <Lightbulb className="w-3.5 h-3.5 text-[#D97706] dark:text-[#FCD34D]" />
                             <span>Pro-Scholar Tips:</span>
                           </h4>
-                          <ul className="list-disc list-inside space-y-1 text-[#48436E] dark:text-[#B8B8C6] pl-1 font-medium">
+                          <ul className="list-disc list-inside space-y-1 text-ink-soft pl-1 font-medium">
                             {feat.proTips.map((tip, tIdx) => (
                               <li key={tIdx} className="leading-relaxed">
                                 {tip}
@@ -963,7 +963,7 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
 
                     {/* Action Button */}
                     <div className="pt-2 flex items-center justify-between">
-                      <span className="text-[11px] font-bold text-[#5F5A88] dark:text-[#9494A3] font-mono">
+                      <span className="text-caption font-bold text-ink-muted font-mono">
                         Module: {feat.id}
                       </span>
                       <Button
@@ -987,15 +987,15 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
       {/* TAB 2B: AMI AI LOCATION & ACCESS GUIDE */}
       {activeTab === 'ami' && (
         <div className="space-y-6 animate-in fade-in duration-150">
-          <div className="p-6 sm:p-8 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b-2 border-[#ECECF6] dark:border-[#23232D]">
+          <div className="p-6 sm:p-8 rounded-2xl bg-surface border border-line space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-line">
               <div className="space-y-1">
-                <h2 className="text-xl sm:text-2xl font-black font-display text-[#191536] dark:text-[#FFFFFF] flex items-center gap-2">
-                  <Sparkles className="w-5 h-5 text-[#6C5CE7] dark:text-[#CCFF00]" />
+                <h2 className="text-xl sm:text-2xl font-black font-display text-ink flex items-center gap-2">
+                  <Sparkles className="w-5 h-5 text-brand-text" />
                   <span>Where AMI AI Is Located &amp; How to Access It</span>
                 </h2>
-                <p className="text-xs font-medium text-[#48436E] dark:text-[#B8B8C6]">
-                  AMI (Advanced Multimodal Intelligence) is built directly into Learn.co with instant entry points across desktop and mobile.
+                <p className="text-xs font-medium text-ink-soft">
+                  AMI (Advanced Multimodal Intelligence) is built directly into LearnCo with instant entry points across desktop and mobile.
                 </p>
               </div>
               <Button size="sm" variant="primary" onClick={() => onNavigateToTab('ami')}>
@@ -1004,54 +1004,54 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="p-4 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-1.5">
-                <div className="text-xs font-black uppercase text-[#6C5CE7] dark:text-[#CCFF00]">1. Top Header Bar</div>
-                <p className="text-xs font-medium text-[#191536] dark:text-[#FFFFFF]">
+              <div className="p-4 rounded-xl bg-subtle border border-line space-y-1.5">
+                <div className="text-xs font-black uppercase text-brand-text">1. Top Header Bar</div>
+                <p className="text-xs font-medium text-ink">
                   Click the <strong>AMI AI</strong> tab button next to the search bar at the top of the screen.
                 </p>
               </div>
-              <div className="p-4 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-1.5">
-                <div className="text-xs font-black uppercase text-[#6C5CE7] dark:text-[#CCFF00]">2. Left Sidebar</div>
-                <p className="text-xs font-medium text-[#191536] dark:text-[#FFFFFF]">
+              <div className="p-4 rounded-xl bg-subtle border border-line space-y-1.5">
+                <div className="text-xs font-black uppercase text-brand-text">2. Left Sidebar</div>
+                <p className="text-xs font-medium text-ink">
                   Select <strong>AMI AI (LIVE)</strong> directly under <strong>Doubts</strong> in the left navigation rail.
                 </p>
               </div>
-              <div className="p-4 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-1.5">
-                <div className="text-xs font-black uppercase text-[#6C5CE7] dark:text-[#CCFF00]">3. Home &amp; Mobile Tab</div>
-                <p className="text-xs font-medium text-[#191536] dark:text-[#FFFFFF]">
+              <div className="p-4 rounded-xl bg-subtle border border-line space-y-1.5">
+                <div className="text-xs font-black uppercase text-brand-text">3. Home &amp; Mobile Tab</div>
+                <p className="text-xs font-medium text-ink">
                   Tap the <strong>AMI AI</strong> tile on the Home Dashboard, in the mobile bottom bar, or press <strong>⌘K</strong> and type <em>AMI</em>.
                 </p>
               </div>
             </div>
 
             <div className="space-y-3">
-              <h3 className="text-sm font-black uppercase tracking-wider text-[#48436E] dark:text-[#B8B8C6]">
+              <h3 className="text-sm font-black uppercase tracking-wider text-ink-soft">
                 Inside the AMI Suite (7 Workspaces)
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-                <div className="p-3.5 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36]">
-                  <strong className="text-[#191536] dark:text-[#FFFFFF]">Live Voice &amp; Voice Input:</strong>{' '}
-                  <span className="text-[#48436E] dark:text-[#B8B8C6]">Two-way Gemini Live mic + optional 1 FPS webcam stream, Guest Voice Turn capture, &quot;Hey AMI&quot; wake word, and Speak mic buttons across all AMI agents &amp; panels.</span>
+                <div className="p-3.5 rounded-xl bg-subtle border border-line">
+                  <strong className="text-ink">Live Voice &amp; Voice Input:</strong>{' '}
+                  <span className="text-ink-soft">Two-way Gemini Live mic + optional 1 FPS webcam stream, Guest Voice Turn capture, &quot;Hey AMI&quot; wake word, and Speak mic buttons across all AMI agents &amp; panels.</span>
                 </div>
-                <div className="p-3.5 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36]">
-                  <strong className="text-[#191536] dark:text-[#FFFFFF]">AI Agents (11 Modes):</strong>{' '}
-                  <span className="text-[#48436E] dark:text-[#B8B8C6]">Auto Orchestrator, Research, Coding, Education, Productivity, Assistant, Document, Vision, Data, Planning, and Concise Voice.</span>
+                <div className="p-3.5 rounded-xl bg-subtle border border-line">
+                  <strong className="text-ink">AI Agents (11 Modes):</strong>{' '}
+                  <span className="text-ink-soft">Auto Orchestrator, Research, Coding, Education, Productivity, Assistant, Document, Vision, Data, Planning, and Concise Voice.</span>
                 </div>
-                <div className="p-3.5 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36]">
-                  <strong className="text-[#191536] dark:text-[#FFFFFF]">Web Research Engine:</strong>{' '}
-                  <span className="text-[#48436E] dark:text-[#B8B8C6]">6 research modes (Quick, Deep, Technical, Academic, Comparative, News) with Google Search grounding &amp; focus URLs.</span>
+                <div className="p-3.5 rounded-xl bg-subtle border border-line">
+                  <strong className="text-ink">Web Research Engine:</strong>{' '}
+                  <span className="text-ink-soft">6 research modes (Quick, Deep, Technical, Academic, Comparative, News) with Google Search grounding &amp; focus URLs.</span>
                 </div>
-                <div className="p-3.5 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36]">
-                  <strong className="text-[#191536] dark:text-[#FFFFFF]">Vision &amp; Files:</strong>{' '}
-                  <span className="text-[#48436E] dark:text-[#B8B8C6]">Drop, paste, or snap webcam frames of diagrams, PDFs, or CSV/JSON files to extract findings &amp; charts.</span>
+                <div className="p-3.5 rounded-xl bg-subtle border border-line">
+                  <strong className="text-ink">Vision &amp; Files:</strong>{' '}
+                  <span className="text-ink-soft">Drop, paste, or snap webcam frames of diagrams, PDFs, or CSV/JSON files to extract findings &amp; charts.</span>
                 </div>
-                <div className="p-3.5 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36]">
-                  <strong className="text-[#191536] dark:text-[#FFFFFF]">Personal Memory Vault:</strong>{' '}
-                  <span className="text-[#48436E] dark:text-[#B8B8C6]">Store categorized study preferences and goals so every AMI Agent, Brief, and Research query remembers them.</span>
+                <div className="p-3.5 rounded-xl bg-subtle border border-line">
+                  <strong className="text-ink">Personal Memory Vault:</strong>{' '}
+                  <span className="text-ink-soft">Store categorized study preferences and goals so every AMI Agent, Brief, and Research query remembers them.</span>
                 </div>
-                <div className="p-3.5 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36]">
-                  <strong className="text-[#191536] dark:text-[#FFFFFF]">Workflows, Simulator, Weather &amp; Briefs:</strong>{' '}
-                  <span className="text-[#48436E] dark:text-[#B8B8C6]">Build step-by-step plans linked to Learn.co tabs, simulate multi-variable outcomes, and pull live city weather &amp; daily prep briefs.</span>
+                <div className="p-3.5 rounded-xl bg-subtle border border-line">
+                  <strong className="text-ink">Workflows, Simulator, Weather &amp; Briefs:</strong>{' '}
+                  <span className="text-ink-soft">Build step-by-step plans linked to LearnCo tabs, simulate multi-variable outcomes, and pull live city weather &amp; daily prep briefs.</span>
                 </div>
               </div>
             </div>
@@ -1062,27 +1062,27 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
       {/* TAB 3: 60-SECOND QUICKSTART */}
       {activeTab === 'quickstart' && (
         <div className="space-y-6 animate-in fade-in duration-150">
-          <div className="p-6 sm:p-8 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-6">
-            <div className="pb-4 border-b-2 border-[#ECECF6] dark:border-[#23232D]">
-              <h2 className="text-xl sm:text-2xl font-black font-display text-[#191536] dark:text-[#FFFFFF] flex items-center gap-2">
-                <Zap className="w-5 h-5 text-[#D97706] dark:text-[#CCFF00]" />
+          <div className="p-6 sm:p-8 rounded-2xl bg-surface border border-line space-y-6">
+            <div className="pb-4 border-b border-line">
+              <h2 className="text-xl sm:text-2xl font-black font-display text-ink flex items-center gap-2">
+                <Zap className="w-5 h-5 text-[#D97706] dark:text-brand-text" />
                 <span>60-Second Rapid Onboarding Walkthrough</span>
               </h2>
-              <p className="text-xs font-medium text-[#48436E] dark:text-[#B8B8C6] mt-1">
-                New to Learn.co? Follow this 3-step sprint to get fully set up in under 60 seconds.
+              <p className="text-xs font-medium text-ink-soft mt-1">
+                New to LearnCo? Follow this 3-step sprint to get fully set up in under 60 seconds.
               </p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="p-5 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] flex flex-col justify-between gap-4">
+              <div className="p-5 rounded-xl bg-subtle border border-line flex flex-col justify-between gap-4">
                 <div className="space-y-2.5">
-                  <div className="w-8 h-8 rounded-lg bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] font-black flex items-center justify-center text-sm tabular-nums">
+                  <div className="w-8 h-8 rounded-lg bg-action text-white font-black flex items-center justify-center text-sm tabular-nums">
                     1
                   </div>
-                  <h3 className="text-sm font-black text-[#191536] dark:text-[#FFFFFF]">
+                  <h3 className="text-sm font-black text-ink">
                     Authenticate Your Scholar Profile
                   </h3>
-                  <p className="text-xs font-medium text-[#48436E] dark:text-[#B8B8C6] leading-relaxed">
+                  <p className="text-xs font-medium text-ink-soft leading-relaxed">
                     Click <strong>Sign In</strong> or enter your email. Your account syncs automatically to Cloud Firestore and registers on the permanent Leaderboard.
                   </p>
                 </div>
@@ -1091,15 +1091,15 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
                 </Button>
               </div>
 
-              <div className="p-5 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] flex flex-col justify-between gap-4">
+              <div className="p-5 rounded-xl bg-subtle border border-line flex flex-col justify-between gap-4">
                 <div className="space-y-2.5">
                   <div className="w-8 h-8 rounded-lg bg-[#D97706] text-white font-black flex items-center justify-center text-sm tabular-nums">
                     2
                   </div>
-                  <h3 className="text-sm font-black text-[#191536] dark:text-[#FFFFFF]">
+                  <h3 className="text-sm font-black text-ink">
                     Ignite Streak with Flash Check
                   </h3>
-                  <p className="text-xs font-medium text-[#48436E] dark:text-[#B8B8C6] leading-relaxed">
+                  <p className="text-xs font-medium text-ink-soft leading-relaxed">
                     Click <strong>⚡ Flash Check</strong> in the top navigation header. Answer 3 diagnostic questions in 60s to advance your streak and earn <strong>+15 XP</strong>.
                   </p>
                 </div>
@@ -1108,15 +1108,15 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
                 </Button>
               </div>
 
-              <div className="p-5 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] flex flex-col justify-between gap-4">
+              <div className="p-5 rounded-xl bg-subtle border border-line flex flex-col justify-between gap-4">
                 <div className="space-y-2.5">
                   <div className="w-8 h-8 rounded-lg bg-[#0E5E40] dark:bg-[#2FA87A] text-white dark:text-[#0B0B10] font-black flex items-center justify-center text-sm tabular-nums">
                     3
                   </div>
-                  <h3 className="text-sm font-black text-[#191536] dark:text-[#FFFFFF]">
+                  <h3 className="text-sm font-black text-ink">
                     Execute Your 25-Minute Deep Sprint
                   </h3>
-                  <p className="text-xs font-medium text-[#48436E] dark:text-[#B8B8C6] leading-relaxed">
+                  <p className="text-xs font-medium text-ink-soft leading-relaxed">
                     Open <strong>Zen Focus Timer</strong>, activate 40Hz Gamma Audio, and solve 5 calibrated practice problems to bag <strong>+50 XP</strong>.
                   </p>
                 </div>
@@ -1127,27 +1127,27 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
             </div>
 
             {/* Keyboard Shortcuts Matrix */}
-            <div className="p-5 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-3">
-              <h3 className="text-sm font-black text-[#191536] dark:text-[#FFFFFF] flex items-center gap-2">
-                <Sliders className="w-4 h-4 text-[#6C5CE7] dark:text-[#CCFF00]" />
+            <div className="p-5 rounded-xl bg-subtle border border-line space-y-3">
+              <h3 className="text-sm font-black text-ink flex items-center gap-2">
+                <Sliders className="w-4 h-4 text-brand-text" />
                 <span>Scholar Power Shortcuts</span>
               </h3>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-                <div className="p-2.5 rounded-lg bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36]">
-                  <span className="font-mono text-[#6C5CE7] dark:text-[#CCFF00] font-black block">⌘K / Ctrl+K</span>
-                  <span className="text-[#48436E] dark:text-[#B8B8C6] text-[11px] font-medium">Global Search Modal</span>
+                <div className="p-2.5 rounded-lg bg-surface border border-line">
+                  <span className="font-mono text-brand-text font-black block">⌘K / Ctrl+K</span>
+                  <span className="text-ink-soft text-caption font-medium">Global Search Modal</span>
                 </div>
-                <div className="p-2.5 rounded-lg bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36]">
-                  <span className="font-mono text-[#6C5CE7] dark:text-[#CCFF00] font-black block">Alt + F</span>
-                  <span className="text-[#48436E] dark:text-[#B8B8C6] text-[11px] font-medium">Instant Flash Check</span>
+                <div className="p-2.5 rounded-lg bg-surface border border-line">
+                  <span className="font-mono text-brand-text font-black block">Alt + F</span>
+                  <span className="text-ink-soft text-caption font-medium">Instant Flash Check</span>
                 </div>
-                <div className="p-2.5 rounded-lg bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36]">
-                  <span className="font-mono text-[#6C5CE7] dark:text-[#CCFF00] font-black block">Click Formula</span>
-                  <span className="text-[#48436E] dark:text-[#B8B8C6] text-[11px] font-medium">Formula Inspector</span>
+                <div className="p-2.5 rounded-lg bg-surface border border-line">
+                  <span className="font-mono text-brand-text font-black block">Click Formula</span>
+                  <span className="text-ink-soft text-caption font-medium">Formula Inspector</span>
                 </div>
-                <div className="p-2.5 rounded-lg bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36]">
-                  <span className="font-mono text-[#6C5CE7] dark:text-[#CCFF00] font-black block">Zen Toggle</span>
-                  <span className="text-[#48436E] dark:text-[#B8B8C6] text-[11px] font-medium">Distraction-Free Canvas</span>
+                <div className="p-2.5 rounded-lg bg-surface border border-line">
+                  <span className="font-mono text-brand-text font-black block">Zen Toggle</span>
+                  <span className="text-ink-soft text-caption font-medium">Distraction-Free Canvas</span>
                 </div>
               </div>
             </div>
@@ -1158,33 +1158,33 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
       {/* TAB 4: EFFICIENT STUDY WORKFLOWS */}
       {activeTab === 'workflows' && (
         <div className="space-y-6 animate-in fade-in duration-150">
-          <div className="p-6 sm:p-8 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-6">
-            <div className="pb-4 border-b-2 border-[#ECECF6] dark:border-[#23232D]">
-              <h2 className="text-xl sm:text-2xl font-black font-display text-[#191536] dark:text-[#FFFFFF] flex items-center gap-2">
-                <Lightbulb className="w-5 h-5 text-[#D97706] dark:text-[#CCFF00]" />
+          <div className="p-6 sm:p-8 rounded-2xl bg-surface border border-line space-y-6">
+            <div className="pb-4 border-b border-line">
+              <h2 className="text-xl sm:text-2xl font-black font-display text-ink flex items-center gap-2">
+                <Lightbulb className="w-5 h-5 text-[#D97706] dark:text-brand-text" />
                 <span>Battle-Tested Study Workflows (By Objective)</span>
               </h2>
-              <p className="text-xs font-medium text-[#48436E] dark:text-[#B8B8C6] mt-1">
+              <p className="text-xs font-medium text-ink-soft mt-1">
                 Select your current academic goal to see the exact sequence of tools and recommended daily minutes.
               </p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Routine 1 */}
-              <div className="p-5 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] flex flex-col justify-between gap-4">
+              <div className="p-5 rounded-xl bg-subtle border border-line flex flex-col justify-between gap-4">
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="px-2.5 py-0.5 rounded-md text-[10px] font-black bg-[#ECE7FF] dark:bg-[#1E193A] text-[#4737C9] dark:text-[#C4B5FD] border border-[#B4A7F5] dark:border-[#5547B8] uppercase">
+                    <span className="px-2.5 py-0.5 rounded-md text-caption font-black bg-tint text-brand-text dark:text-[#C4B5FD] border border-[#B4A7F5] dark:border-tint-strong uppercase">
                       Objective A
                     </span>
-                    <span className="text-xs font-bold text-[#48436E] dark:text-[#B8B8C6] tabular-nums">
+                    <span className="text-xs font-bold text-ink-soft tabular-nums">
                       45 Minutes / Day
                     </span>
                   </div>
-                  <h3 className="text-base font-black text-[#191536] dark:text-[#FFFFFF]">
+                  <h3 className="text-base font-black text-ink">
                     &ldquo;I want maximum exam retention with zero burnout&rdquo;
                   </h3>
-                  <ol className="list-decimal list-inside space-y-2 text-xs font-medium text-[#48436E] dark:text-[#B8B8C6]">
+                  <ol className="list-decimal list-inside space-y-2 text-xs font-medium text-ink-soft">
                     <li><strong>Minutes 0–2</strong>: Trigger Flash Check (3 questions) to wake up retrieval mechanisms (+15 XP).</li>
                     <li><strong>Minutes 2–27</strong>: Launch a 25m Focus Sprint with 40Hz Gamma Audio. Solve 10 problems in Practice Arena.</li>
                     <li><strong>Minutes 27–35</strong>: For any problem missed, consult Omni Copilot on &ldquo;Socratic Hint&rdquo; mode.</li>
@@ -1197,20 +1197,20 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
               </div>
 
               {/* Routine 2 */}
-              <div className="p-5 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] flex flex-col justify-between gap-4">
+              <div className="p-5 rounded-xl bg-subtle border border-line flex flex-col justify-between gap-4">
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="px-2.5 py-0.5 rounded-md text-[10px] font-black bg-[#ECE7FF] dark:bg-[#1E193A] text-[#4737C9] dark:text-[#C4B5FD] border border-[#B4A7F5] dark:border-[#5547B8] uppercase">
+                    <span className="px-2.5 py-0.5 rounded-md text-caption font-black bg-tint text-brand-text dark:text-[#C4B5FD] border border-[#B4A7F5] dark:border-tint-strong uppercase">
                       Objective B
                     </span>
-                    <span className="text-xs font-bold text-[#48436E] dark:text-[#B8B8C6] tabular-nums">
+                    <span className="text-xs font-bold text-ink-soft tabular-nums">
                       30 Minutes / Session
                     </span>
                   </div>
-                  <h3 className="text-base font-black text-[#191536] dark:text-[#FFFFFF]">
+                  <h3 className="text-base font-black text-ink">
                     &ldquo;I have dense lecture notes and need flashcards&rdquo;
                   </h3>
-                  <ol className="list-decimal list-inside space-y-2 text-xs font-medium text-[#48436E] dark:text-[#B8B8C6]">
+                  <ol className="list-decimal list-inside space-y-2 text-xs font-medium text-ink-soft">
                     <li><strong>Step 1</strong>: Open <strong>Creator Studio</strong> and paste your syllabus section or textbook summary.</li>
                     <li><strong>Step 2</strong>: If formulas are dense, toggle <strong>LaTeX Free Text Mode</strong> for clean conversational explanations.</li>
                     <li><strong>Step 3</strong>: Click &ldquo;Generate Flashcards Deck&rdquo; (Quota: 3/day).</li>
@@ -1223,20 +1223,20 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
               </div>
 
               {/* Routine 3 */}
-              <div className="p-5 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] flex flex-col justify-between gap-4">
+              <div className="p-5 rounded-xl bg-subtle border border-line flex flex-col justify-between gap-4">
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="px-2.5 py-0.5 rounded-md text-[10px] font-black bg-[#D9F7EA] dark:bg-[#113325] text-[#0E5E40] dark:text-[#6EE7B7] border border-[#2FA87A] dark:border-[#1E6F54] uppercase">
+                    <span className="px-2.5 py-0.5 rounded-md text-caption font-black bg-[#D9F7EA] dark:bg-[#113325] text-[#0E5E40] dark:text-[#6EE7B7] border border-[#2FA87A] dark:border-[#1E6F54] uppercase">
                       Objective C
                     </span>
-                    <span className="text-xs font-bold text-[#48436E] dark:text-[#B8B8C6] tabular-nums">
+                    <span className="text-xs font-bold text-ink-soft tabular-nums">
                       10 Minutes
                     </span>
                   </div>
-                  <h3 className="text-base font-black text-[#191536] dark:text-[#FFFFFF]">
+                  <h3 className="text-base font-black text-ink">
                     &ldquo;I want to become a verified STEM Mentor&rdquo;
                   </h3>
-                  <ol className="list-decimal list-inside space-y-2 text-xs font-medium text-[#48436E] dark:text-[#B8B8C6]">
+                  <ol className="list-decimal list-inside space-y-2 text-xs font-medium text-ink-soft">
                     <li><strong>Step 1</strong>: Navigate to <strong>Personal Mentorship</strong> from the sidebar.</li>
                     <li><strong>Step 2</strong>: Click &ldquo;Apply to Become a Mentor&rdquo; and enter your academic specialties.</li>
                     <li><strong>Step 3</strong>: Your application appears immediately on the Mentor Access Card.</li>
@@ -1249,20 +1249,20 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
               </div>
 
               {/* Routine 4 */}
-              <div className="p-5 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] flex flex-col justify-between gap-4">
+              <div className="p-5 rounded-xl bg-subtle border border-line flex flex-col justify-between gap-4">
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="px-2.5 py-0.5 rounded-md text-[10px] font-black bg-[#FEF3C7] dark:bg-[#3A270B] text-[#78350F] dark:text-[#FCD34D] border border-[#D97706] dark:border-[#996B15] uppercase">
+                    <span className="px-2.5 py-0.5 rounded-md text-caption font-black bg-[#FEF3C7] dark:bg-[#3A270B] text-[#78350F] dark:text-[#FCD34D] border border-[#D97706] dark:border-[#996B15] uppercase">
                       Objective D
                     </span>
-                    <span className="text-xs font-bold text-[#48436E] dark:text-[#B8B8C6]">
+                    <span className="text-xs font-bold text-ink-soft">
                       Exam Preparation
                     </span>
                   </div>
-                  <h3 className="text-base font-black text-[#191536] dark:text-[#FFFFFF]">
+                  <h3 className="text-base font-black text-ink">
                     &ldquo;I have an exam in 2–4 weeks&rdquo;
                   </h3>
-                  <ol className="list-decimal list-inside space-y-2 text-xs font-medium text-[#48436E] dark:text-[#B8B8C6]">
+                  <ol className="list-decimal list-inside space-y-2 text-xs font-medium text-ink-soft">
                     <li><strong>Step 1</strong>: Open <strong>Paced Study Planner</strong>, input your exam date and daily available hours.</li>
                     <li><strong>Step 2</strong>: Check your Bayesian confidence ratings in <strong>Mastery Matrix</strong>.</li>
                     <li><strong>Step 3</strong>: Review predicted exam scores in <strong>Exam Forecaster</strong>.</li>
@@ -1281,13 +1281,13 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
       {/* TAB 5: FAQ & TROUBLESHOOTING */}
       {activeTab === 'faq' && (
         <div className="space-y-6 animate-in fade-in duration-150">
-          <div className="p-6 sm:p-8 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-5">
-            <div className="pb-4 border-b-2 border-[#ECECF6] dark:border-[#23232D]">
-              <h2 className="text-xl sm:text-2xl font-black font-display text-[#191536] dark:text-[#FFFFFF] flex items-center gap-2">
-                <HelpCircle className="w-5 h-5 text-[#6C5CE7] dark:text-[#CCFF00]" />
+          <div className="p-6 sm:p-8 rounded-2xl bg-surface border border-line space-y-5">
+            <div className="pb-4 border-b border-line">
+              <h2 className="text-xl sm:text-2xl font-black font-display text-ink flex items-center gap-2">
+                <HelpCircle className="w-5 h-5 text-brand-text" />
                 <span>Frequently Asked Questions &amp; Scholar Knowledge Base</span>
               </h2>
-              <p className="text-xs font-medium text-[#48436E] dark:text-[#B8B8C6] mt-1">
+              <p className="text-xs font-medium text-ink-soft mt-1">
                 Answers to common questions about quotas, Firebase accounts, leaderboard positions, and AI features.
               </p>
             </div>
@@ -1296,7 +1296,7 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
               {[
                 {
                   q: 'Why is there a limit of 25 practice questions and 3 Creator Studio artifacts per day?',
-                  a: 'Learn.co is designed around spaced repetition and deliberate practice. Solving 20–25 calibrated problems daily over 30 days yields dramatically higher retention than cramming 150 problems in a single weekend while keeping generation reliable.',
+                  a: 'LearnCo is designed around spaced repetition and deliberate practice. Solving 20–25 calibrated problems daily over 30 days yields dramatically higher retention than cramming 150 problems in a single weekend while keeping generation reliable.',
                 },
                 {
                   q: 'How does my name appear on the Leaderboard?',
@@ -1315,19 +1315,19 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
                   a: 'In the Omni Copilot view, open the History tab to download individual sessions as Markdown or clear local conversation logs.',
                 },
                 {
-                  q: 'Can I use Learn.co when I am offline or traveling?',
-                  a: 'Yes! Learn.co includes a service worker and local cache via PWA Offline Sync. Cached questions and notes work offline and sync automatically once reconnected.',
+                  q: 'Can I use LearnCo when I am offline or traveling?',
+                  a: 'Yes! LearnCo includes a service worker and local cache via PWA Offline Sync. Cached questions and notes work offline and sync automatically once reconnected.',
                 },
               ].map((item, idx) => (
                 <div
                   key={idx}
-                  className="p-4 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-1.5"
+                  className="p-4 rounded-xl bg-subtle border border-line space-y-1.5"
                 >
-                  <h3 className="text-sm font-black text-[#191536] dark:text-[#FFFFFF] flex items-center gap-2">
+                  <h3 className="text-sm font-black text-ink flex items-center gap-2">
                     <Check className="w-4 h-4 text-[#0E5E40] dark:text-[#6EE7B7] shrink-0" />
                     <span>{item.q}</span>
                   </h3>
-                  <p className="text-xs font-medium text-[#48436E] dark:text-[#B8B8C6] leading-relaxed pl-6">
+                  <p className="text-xs font-medium text-ink-soft leading-relaxed pl-6">
                     {item.a}
                   </p>
                 </div>

@@ -108,7 +108,7 @@ export const MentorPortal: React.FC<MentorPortalProps> = ({
       <Card
         variant="default"
         padding="md"
-        className="bg-[#191536] dark:bg-[#141419] text-white border border-[#6C5CE7] dark:border-[#2A2A36] elev-2"
+        className="bg-[#191536] dark:bg-surface text-white border border-brand dark:border-line elev-2"
       >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
@@ -120,11 +120,11 @@ export const MentorPortal: React.FC<MentorPortalProps> = ({
                 <h2 className="text-lg sm:text-xl font-bold font-display text-white">
                   Educator & Mentor Command Center
                 </h2>
-                <span className="text-[11px] bg-emerald-600 text-white font-bold px-2.5 py-0.5 rounded-lg border border-emerald-400">
+                <span className="text-caption bg-emerald-600 text-white font-bold px-2.5 py-0.5 rounded-lg border border-emerald-400">
                   Accredited Mentor
                 </span>
               </div>
-              <p className="text-xs text-[#D5D1F5] dark:text-[#B8B8C6] mt-0.5">
+              <p className="text-xs text-[#D5D1F5] dark:text-ink-soft mt-0.5">
                 Manage your active mentee cohort, review applications, and coordinate sessions.
               </p>
             </div>
@@ -132,11 +132,11 @@ export const MentorPortal: React.FC<MentorPortalProps> = ({
 
           <div className="flex items-center gap-4 text-xs shrink-0">
             <div className="text-right">
-              <span className="text-[#A99DF5] dark:text-[#9494A3] block text-[10px] uppercase font-bold">Active Mentees</span>
-              <span className="text-lg font-black text-[#CCFF00] tabular-nums">{activeMentees.length}</span>
+              <span className="text-brand-text dark:text-ink-muted block text-caption uppercase font-bold">Active Mentees</span>
+              <span className="text-lg font-black text-brand-text tabular-nums">{activeMentees.length}</span>
             </div>
-            <div className="text-right border-l-2 border-[#3A326D] dark:border-[#2A2A36] pl-4">
-              <span className="text-[#A99DF5] dark:text-[#9494A3] block text-[10px] uppercase font-bold">Pending Review</span>
+            <div className="text-right border-l-2 border-[#3A326D] dark:border-line pl-4">
+              <span className="text-brand-text dark:text-ink-muted block text-caption uppercase font-bold">Pending Review</span>
               <span className="text-lg font-black text-amber-300 tabular-nums">{pendingRequests.length}</span>
             </div>
           </div>
@@ -144,14 +144,14 @@ export const MentorPortal: React.FC<MentorPortalProps> = ({
       </Card>
 
       {/* Tabs */}
-      <div className="flex border-b-2 border-[#E4E2F2] dark:border-[#2A2A36] space-x-2 overflow-x-auto">
+      <div className="flex border-b border-line space-x-2 overflow-x-auto">
         <button
           id="tab-mentor-roster"
           onClick={() => setActiveTab('roster')}
           className={`py-3 px-4 text-xs font-bold border-b-2 transition-all flex items-center gap-2 shrink-0 whitespace-nowrap ${
             activeTab === 'roster'
-              ? 'border-[#6C5CE7] dark:border-[#CCFF00] text-[#6C5CE7] dark:text-[#CCFF00]'
-              : 'border-transparent text-[#5F5A88] dark:text-[#9494A3] hover:text-[#191536] dark:hover:text-white'
+              ? 'border-brand text-brand-text'
+              : 'border-transparent text-ink-muted hover:text-ink dark:hover:text-white'
           }`}
         >
           <Users className="w-4 h-4" />
@@ -163,14 +163,14 @@ export const MentorPortal: React.FC<MentorPortalProps> = ({
           onClick={() => setActiveTab('requests')}
           className={`py-3 px-4 text-xs font-bold border-b-2 transition-all flex items-center gap-2 shrink-0 whitespace-nowrap ${
             activeTab === 'requests'
-              ? 'border-[#6C5CE7] dark:border-[#CCFF00] text-[#6C5CE7] dark:text-[#CCFF00]'
-              : 'border-transparent text-[#5F5A88] dark:text-[#9494A3] hover:text-[#191536] dark:hover:text-white'
+              ? 'border-brand text-brand-text'
+              : 'border-transparent text-ink-muted hover:text-ink dark:hover:text-white'
           }`}
         >
           <Clock className="w-4 h-4" />
           <span>Pending Applications</span>
           {pendingRequests.length > 0 && (
-            <span className="px-1.5 py-0.5 rounded-md bg-amber-500 text-[#191536] text-[10px] font-black flex items-center justify-center tabular-nums">
+            <span className="px-1.5 py-0.5 rounded-md bg-amber-500 text-ink text-caption font-black flex items-center justify-center tabular-nums">
               {pendingRequests.length}
             </span>
           )}
@@ -181,8 +181,8 @@ export const MentorPortal: React.FC<MentorPortalProps> = ({
           onClick={() => setActiveTab('profile')}
           className={`py-3 px-4 text-xs font-bold border-b-2 transition-all flex items-center gap-2 shrink-0 whitespace-nowrap ${
             activeTab === 'profile'
-              ? 'border-[#6C5CE7] dark:border-[#CCFF00] text-[#6C5CE7] dark:text-[#CCFF00]'
-              : 'border-transparent text-[#5F5A88] dark:text-[#9494A3] hover:text-[#191536] dark:hover:text-white'
+              ? 'border-brand text-brand-text'
+              : 'border-transparent text-ink-muted hover:text-ink dark:hover:text-white'
           }`}
         >
           <Settings className="w-4 h-4" />
@@ -194,10 +194,10 @@ export const MentorPortal: React.FC<MentorPortalProps> = ({
       {activeTab === 'roster' && (
         <div className="space-y-4">
           {activeMentees.length === 0 ? (
-            <div className="p-10 text-center bg-[#F0F0F9] dark:bg-[#1B1B22] rounded-2xl border border-[#E4E2F2] dark:border-[#2A2A36]">
-              <Users className="w-10 h-10 stroke-1 mx-auto mb-2 text-[#5F5A88] dark:text-[#9494A3]" />
-              <p className="text-sm font-bold text-[#191536] dark:text-white">No active mentees currently</p>
-              <p className="text-xs text-[#5F5A88] dark:text-[#9494A3] mt-1">Pending student applications will appear in the Requests tab.</p>
+            <div className="p-10 text-center bg-subtle rounded-2xl border border-line">
+              <Users className="w-10 h-10 stroke-1 mx-auto mb-2 text-ink-muted" />
+              <p className="text-sm font-bold text-ink dark:text-white">No active mentees currently</p>
+              <p className="text-xs text-ink-muted mt-1">Pending student applications will appear in the Requests tab.</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -207,20 +207,20 @@ export const MentorPortal: React.FC<MentorPortalProps> = ({
                   id={`mentee-card-${relationship.id}`}
                   variant="default"
                   padding="md"
-                  className="space-y-3 bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] transition-all"
+                  className="space-y-3 bg-surface border border-line hover:border-brand transition-all"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3">
                       <img
                         src={relationship.learnerAvatar}
                         alt={relationship.learnerName}
-                        className="w-11 h-11 rounded-xl object-cover border border-[#E4E2F2] dark:border-[#2A2A36]"
+                        className="w-11 h-11 rounded-xl object-cover border border-line"
                       />
                       <div>
-                        <h4 className="font-bold text-sm text-[#191536] dark:text-white">
+                        <h4 className="font-bold text-sm text-ink dark:text-white">
                           {relationship.learnerName}
                         </h4>
-                        <p className="text-xs text-[#5F5A88] dark:text-[#9494A3]">
+                        <p className="text-xs text-ink-muted">
                           {relationship.subjectId.toUpperCase()} • {relationship.targetTrack}
                         </p>
                       </div>
@@ -232,21 +232,21 @@ export const MentorPortal: React.FC<MentorPortalProps> = ({
                   </div>
 
                   {/* Goal and Insight Preview */}
-                  <div className="p-3 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#EDEDF8] dark:border-[#2A2A36] text-xs space-y-1.5">
-                    <div className="flex items-center justify-between text-[#5F5A88] dark:text-[#9494A3] text-[11px] tabular-nums">
-                      <span>Agreed Cadence: <strong className="text-[#191536] dark:text-[#E2E0F0]">{relationship.agreedCadence}</strong></span>
+                  <div className="p-3 rounded-xl bg-subtle border border-line text-xs space-y-1.5">
+                    <div className="flex items-center justify-between text-ink-muted text-caption tabular-nums">
+                      <span>Agreed Cadence: <strong className="text-ink dark:text-[#E2E0F0]">{relationship.agreedCadence}</strong></span>
                       <span>Since: {new Date(relationship.startDate).toLocaleDateString()}</span>
                     </div>
 
                     {insights?.masteryHighlights && (
-                      <div className="text-[11px] text-[#48436E] dark:text-[#B8B8C6] pt-1">
+                      <div className="text-caption text-ink-soft pt-1">
                         <span className="font-bold text-amber-700 dark:text-amber-300">Diagnostic Weak Focus: </span>
                         {insights.masteryHighlights.weakConcepts.map((c) => c.title).join(', ') || 'High retention on all drills'}
                       </div>
                     )}
                   </div>
 
-                  <div className="pt-2 border-t border-[#EDEDF8] dark:border-[#2A2A36] flex items-center justify-between">
+                  <div className="pt-2 border-t border-line flex items-center justify-between">
                     <Button
                       id={`btn-open-mentee-hub-${relationship.id}`}
                       variant="primary"
@@ -269,7 +269,7 @@ export const MentorPortal: React.FC<MentorPortalProps> = ({
       {activeTab === 'requests' && (
         <div className="space-y-4">
           {pendingRequests.length === 0 ? (
-            <div className="p-10 text-center text-xs font-medium text-[#5F5A88] dark:text-[#9494A3] bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] rounded-2xl">
+            <div className="p-10 text-center text-xs font-medium text-ink-muted bg-subtle border border-line rounded-2xl">
               No pending applications to review.
             </div>
           ) : (
@@ -279,40 +279,40 @@ export const MentorPortal: React.FC<MentorPortalProps> = ({
                 id={`request-review-card-${req.id}`}
                 variant="default"
                 padding="md"
-                className="space-y-3.5 bg-[#FFFFFF] dark:bg-[#141419] border border-[#E6B84D] dark:border-[#996B15]"
+                className="space-y-3.5 bg-surface border border-[#E6B84D] dark:border-[#996B15]"
               >
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
                     <img
                       src={req.learnerAvatar}
                       alt={req.learnerName}
-                      className="w-11 h-11 rounded-xl object-cover border border-[#E4E2F2] dark:border-[#2A2A36]"
+                      className="w-11 h-11 rounded-xl object-cover border border-line"
                     />
                     <div>
-                      <h4 className="font-bold text-sm text-[#191536] dark:text-white">
+                      <h4 className="font-bold text-sm text-ink dark:text-white">
                         {req.learnerName}
                       </h4>
-                      <p className="text-xs text-[#5F5A88] dark:text-[#9494A3]">
-                        Subject: <strong className="text-[#191536] dark:text-[#E2E0F0]">{req.subjectId.toUpperCase()}</strong> • Target: {req.targetTrack}
+                      <p className="text-xs text-ink-muted">
+                        Subject: <strong className="text-ink dark:text-[#E2E0F0]">{req.subjectId.toUpperCase()}</strong> • Target: {req.targetTrack}
                         {req.learnerEmail ? ` • ${req.learnerEmail}` : ''}
                       </p>
                     </div>
                   </div>
 
-                  <span className="text-[11px] font-medium text-[#5F5A88] dark:text-[#9494A3] tabular-nums">
+                  <span className="text-caption font-medium text-ink-muted tabular-nums">
                     Received: {new Date(req.createdAt).toLocaleDateString()}
                   </span>
                 </div>
 
                 {/* Stated Learning Goal */}
-                <div className="p-3 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#EDEDF8] dark:border-[#2A2A36] text-xs space-y-1">
-                  <span className="font-bold text-[#191536] dark:text-white block">
+                <div className="p-3 rounded-xl bg-subtle border border-line text-xs space-y-1">
+                  <span className="font-bold text-ink dark:text-white block">
                     Stated Milestone Target:
                   </span>
-                  <p className="text-[#48436E] dark:text-[#B8B8C6]">
+                  <p className="text-ink-soft">
                     "{req.goalDescription}"
                   </p>
-                  <p className="text-[11px] text-[#5F5A88] dark:text-[#9494A3] italic pt-1">
+                  <p className="text-caption text-ink-muted italic pt-1">
                     Introduction note: "{req.initialMessage}"
                   </p>
                 </div>
@@ -324,17 +324,17 @@ export const MentorPortal: React.FC<MentorPortalProps> = ({
                     placeholder="Add a personalized acceptance / introduction message..."
                     value={responseNote[req.id] || ''}
                     onChange={(e) => setResponseNote({ ...responseNote, [req.id]: e.target.value })}
-                    className="w-full text-xs px-3 py-2 rounded-xl bg-[#F0F0F9] dark:bg-[#0B0B10] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#191536] dark:text-white focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
+                    className="w-full text-xs px-3 py-2 rounded-xl bg-subtle dark:bg-canvas border border-line text-ink dark:text-white focus:outline-none focus:border-brand"
                   />
                 </div>
 
                 {/* Actions */}
-                <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#EDEDF8] dark:border-[#2A2A36]">
+                <div className="flex items-center justify-end gap-2 pt-2 border-t border-line">
                   <Button
                     id={`btn-decline-req-${req.id}`}
                     variant="outline"
                     size="sm"
-                    className="text-xs font-bold border border-[#E4E2F2] dark:border-[#2A2A36] text-[#5F5A88] dark:text-[#9494A3] hover:text-rose-600"
+                    className="text-xs font-bold border border-line text-ink-muted hover:text-rose-600"
                     disabled={isResponding === req.id}
                     onClick={() => handleResponse(req.id, 'DECLINE')}
                   >
@@ -369,47 +369,47 @@ export const MentorPortal: React.FC<MentorPortalProps> = ({
           )}
 
           <div>
-            <label className="text-xs font-bold text-[#191536] dark:text-white block mb-1">
+            <label className="text-xs font-bold text-ink dark:text-white block mb-1">
               Professional Headline
             </label>
             <input
               type="text"
               value={headline}
               onChange={(e) => setHeadline(e.target.value)}
-              className="w-full text-xs px-3 py-2 rounded-xl bg-[#FFFFFF] dark:bg-[#0B0B10] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#191536] dark:text-white focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
+              className="w-full text-xs px-3 py-2 rounded-xl bg-surface dark:bg-canvas border border-line text-ink dark:text-white focus:outline-none focus:border-brand"
             />
           </div>
 
           <div>
-            <label className="text-xs font-bold text-[#191536] dark:text-white block mb-1">
+            <label className="text-xs font-bold text-ink dark:text-white block mb-1">
               About & Research Bio
             </label>
             <textarea
               rows={4}
               value={bio}
               onChange={(e) => setBio(e.target.value)}
-              className="w-full text-xs px-3 py-2 rounded-xl bg-[#FFFFFF] dark:bg-[#0B0B10] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#191536] dark:text-white focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
+              className="w-full text-xs px-3 py-2 rounded-xl bg-surface dark:bg-canvas border border-line text-ink dark:text-white focus:outline-none focus:border-brand"
             />
           </div>
 
           <div>
-            <label className="text-xs font-bold text-[#191536] dark:text-white block mb-1">
+            <label className="text-xs font-bold text-ink dark:text-white block mb-1">
               Mentoring & Pedagogical Style
             </label>
             <input
               type="text"
               value={mentoringStyle}
               onChange={(e) => setMentoringStyle(e.target.value)}
-              className="w-full text-xs px-3 py-2 rounded-xl bg-[#FFFFFF] dark:bg-[#0B0B10] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#191536] dark:text-white focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
+              className="w-full text-xs px-3 py-2 rounded-xl bg-surface dark:bg-canvas border border-line text-ink dark:text-white focus:outline-none focus:border-brand"
             />
           </div>
 
-          <div className="p-4 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] flex items-center justify-between">
+          <div className="p-4 rounded-xl bg-subtle border border-line flex items-center justify-between">
             <div>
-              <span className="text-xs font-bold text-[#191536] dark:text-white block">
+              <span className="text-xs font-bold text-ink dark:text-white block">
                 Accepting New Mentees
               </span>
-              <p className="text-[11px] text-[#5F5A88] dark:text-[#9494A3]">
+              <p className="text-caption text-ink-muted">
                 When enabled, your profile is listed in the Discover Mentors directory.
               </p>
             </div>
@@ -417,7 +417,7 @@ export const MentorPortal: React.FC<MentorPortalProps> = ({
               type="checkbox"
               checked={acceptingMentees}
               onChange={(e) => setAcceptingMentees(e.target.checked)}
-              className="w-4 h-4 accent-[#6C5CE7] dark:accent-[#CCFF00] rounded cursor-pointer"
+              className="w-4 h-4 accent-brand rounded cursor-pointer"
             />
           </div>
 

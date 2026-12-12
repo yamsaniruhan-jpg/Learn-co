@@ -32,8 +32,8 @@ export const KeyConceptsViewer: React.FC<KeyConceptsViewerProps> = ({
   const renderFormulaBlock = (formula: string) => {
     if (readerMode === 'normal') {
       return (
-        <div className="p-3 rounded-xl bg-indigo-50 dark:bg-[#1E193A] border border-indigo-200 dark:border-indigo-800 text-xs font-semibold text-indigo-950 dark:text-indigo-200 text-center font-sans">
-          <span className="text-[10px] font-bold text-indigo-500 block uppercase tracking-wider mb-0.5">
+        <div className="p-3 rounded-xl bg-indigo-50 dark:bg-tint border border-indigo-200 dark:border-indigo-800 text-xs font-semibold text-indigo-950 dark:text-indigo-200 text-center font-sans">
+          <span className="text-caption font-bold text-indigo-500 block uppercase tracking-wider mb-0.5">
             Formula (Normal Reader Mode)
           </span>
           {cleanLatexToNormalText(formula)}
@@ -93,7 +93,7 @@ export const KeyConceptsViewer: React.FC<KeyConceptsViewerProps> = ({
             className="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-3.5 shadow-xs"
           >
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950 px-2 py-0.5 rounded-md">
+              <span className="text-caption font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950 px-2 py-0.5 rounded-md">
                 Invariant {idx + 1}
               </span>
             </div>
@@ -108,9 +108,9 @@ export const KeyConceptsViewer: React.FC<KeyConceptsViewerProps> = ({
 
             {item.formula && renderFormulaBlock(item.formula)}
 
-            <div className="space-y-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-[11px]">
+            <div className="space-y-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-caption">
               {item.invariant && (
-                <div className="text-indigo-900 dark:text-indigo-300 bg-[#EDEDF8] dark:bg-[#1E193A] p-2 rounded-md">
+                <div className="text-indigo-900 dark:text-indigo-300 bg-tint p-2 rounded-md">
                   <strong>Conservation Rule:</strong> {renderMathContent(item.invariant)}
                 </div>
               )}

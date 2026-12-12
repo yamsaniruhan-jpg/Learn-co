@@ -27,6 +27,11 @@ import {
   X,
   ImagePlus,
   Lightbulb,
+  Plus,
+  Search,
+  MessageCircle,
+  ArrowUpRight,
+  FlaskConical,
   RefreshCw,
 } from 'lucide-react';
 import {
@@ -41,6 +46,7 @@ import {
 } from '../../types/copilot';
 import { UserProfile } from '../../types';
 import { Button } from '../ui/Button';
+import '../../styles/copilot.css';
 import { ScreenSkeleton } from '../ui/Skeleton';
 import { EmptyState } from '../ui/EmptyState';
 import { CopilotClient } from '../../services/copilotClient';
@@ -691,9 +697,11 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
     'Analyze my past mistakes and diagnose root misconceptions.',
   ];
 
+  const activeTitle = activeConversation?.title || 'New conversation';
+  const showWelcome = !isLoadingSession && !loadError && messages.length === 0 && !isStreaming;
+
   return (
-    <div className="max-w-7xl mx-auto h-[calc(100vh-7.5rem)] sm:h-[calc(100vh-6.5rem)] flex bg-[#FFFFFF] dark:bg-[#141419] rounded-2xl border border-[#E4E2F2] dark:border-[#2A2A36] elev-1 overflow-hidden animate-in fade-in duration-200">
-      {/* 1. Left Session Sidebar */}
+    <div className="copilot">
       <CopilotSidebar
         conversations={conversations}
         activeConversationId={activeConversationId}
@@ -727,310 +735,170 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
         onExportHistory={handleExportHistory}
       />
 
-      {/* 2. Center Main Chat Canvas */}
-      <div className="flex-1 flex flex-col h-full overflow-hidden bg-[#F0F0F9] dark:bg-[#0B0B10]">
-        {/* Top Control Header */}
-        <div className="min-h-[56px] px-3 sm:px-4 py-1.5 border-b-2 border-[#E4E2F2] dark:border-[#2A2A36] bg-[#FFFFFF] dark:bg-[#141419] flex items-center justify-between gap-2 sm:gap-3 shrink-0">
-          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-            {/* Mobile Sessions Toggle Button */}
-            <button
-              type="button"
-              onClick={() => setIsMobileSidebarOpen(true)}
-              className="md:hidden min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] text-[#6C5CE7] dark:text-[#CCFF00] border border-[#E4E2F2] dark:border-[#2A2A36] shrink-0 cursor-pointer"
-              title="Open Chat Sessions & Modes"
-              aria-label="Open sessions"
-            >
-              <Layers className="w-4 h-4" />
-            </button>
-
-            {/* Sub-Tab Switcher: Live Tutoring Chat vs Session History */}
-            <div className="flex items-center bg-[#F0F0F9] dark:bg-[#1B1B22] p-1 rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36]">
-              <button
-                type="button"
-                onClick={() => setCopilotViewTab('chat')}
-                className={`min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
-                  copilotViewTab === 'chat'
-                    ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10]'
-                    : 'text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#FFFFFF]'
-                }`}
-              >
-                <Bot className="w-3.5 h-3.5" />
-                <span>Doubts</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setCopilotViewTab('history')}
-                className={`min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap tabular-nums ${
-                  copilotViewTab === 'history'
-                    ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10]'
-                    : 'text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#FFFFFF]'
-                }`}
-              >
-                <Bookmark className="w-3.5 h-3.5" />
-                <span>History ({conversations.length})</span>
-              </button>
-            </div>
-
-            <div className="hidden sm:flex items-center gap-1.5 min-w-0">
-              <h2 className="text-xs sm:text-sm font-bold text-[#191536] dark:text-[#FFFFFF] truncate">
-                {activeConversation?.title || 'Ask a Doubt'}
-              </h2>
+      <section className="copilot-main">
+        <header className="copilot-head">
+          <button type="button" className="icon-button copilot-menu md:hidden" onClick={() => setIsMobileSidebarOpen(true)} aria-label="Open sessions">
+            <Layers size={19} />
+          </button>
+          <div className="copilot-title">
+            <span className="soft-icon"><Sparkles size={17} /></span>
+            <div>
+              <h1>AI tutor</h1>
+              <p>{activeTitle}</p>
             </div>
           </div>
-
-          <div className="flex items-center gap-2 shrink-0">
-            {/* Model Selector Dropdown */}
-            <div className="flex items-center gap-1 bg-[#F0F0F9] dark:bg-[#1B1B22] px-2 py-1 rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36] min-h-[44px]">
-              <Cpu className="w-3.5 h-3.5 text-[#48436E] dark:text-[#B8B8C6] ml-1 shrink-0" />
-              <select
-                value={selectedModel}
-                onChange={(e) => setSelectedModel(e.target.value)}
-                aria-label="Select AI model"
-                className="bg-transparent text-xs font-semibold text-[#191536] dark:text-[#FFFFFF] outline-hidden pr-2 cursor-pointer"
-              >
-                <option value="gemini-4-hydrogen" className="dark:bg-[#1B1B22]">Gemini 4 Hydrogen (Recommended)</option>
-                <option value="gemini-3.1-flash-lite" className="dark:bg-[#1B1B22]">Gemini 3.1 Flash-Lite (Fast)</option>
-              </select>
+          <div className="copilot-head-actions">
+            <div className="copilot-seg" role="tablist" aria-label="Tutor views">
+              <button type="button" role="tab" aria-selected={copilotViewTab === 'chat'} onClick={() => setCopilotViewTab('chat')}>
+                <Bot size={15} /> Tutor
+              </button>
+              <button type="button" role="tab" aria-selected={copilotViewTab === 'history'} onClick={() => setCopilotViewTab('history')}>
+                <Bookmark size={15} /> History
+              </button>
             </div>
-
-            {/* Clear Messages */}
-            <button
-              type="button"
-              onClick={handleClearConversation}
-              title="Clear message history in active session"
-              aria-label="Clear conversation"
-              className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-[#48436E] dark:text-[#B8B8C6] hover:text-rose-600 dark:hover:text-rose-400 hover:bg-[#FFE0E2] dark:hover:bg-[#361116] transition-colors cursor-pointer"
-            >
-              <Trash2 className="w-4 h-4" />
+            <label className="copilot-model">
+              <span className="sr-only">AI model</span>
+              <Cpu size={15} />
+              <select value={selectedModel} onChange={(e) => setSelectedModel(e.target.value)} aria-label="Select AI model">
+                <option value="gemini-4-hydrogen">Gemini 4 Hydrogen</option>
+                <option value="gemini-3.1-flash-lite">Gemini Flash-Lite</option>
+              </select>
+            </label>
+            <button type="button" className="icon-button" onClick={handleNewConversation} aria-label="New conversation" title="New conversation">
+              <Plus size={19} />
             </button>
-
-            {/* Context Drawer Toggle */}
+            <button type="button" className="icon-button" onClick={handleClearConversation} aria-label="Clear conversation" title="Clear messages">
+              <Trash2 size={18} />
+            </button>
             <button
               type="button"
+              className="icon-button"
               onClick={() => setIsContextDrawerOpen((prev) => !prev)}
               aria-label="Toggle study context"
-              className={`min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border transition-colors cursor-pointer ${
-                isContextDrawerOpen
-                  ? 'bg-[#EDEDF8] dark:bg-[#22222B] border-[#6C5CE7] dark:border-[#CCFF00] text-[#6C5CE7] dark:text-[#CCFF00]'
-                  : 'border-transparent text-[#48436E] dark:text-[#B8B8C6] hover:bg-[#F0F0F9] dark:hover:bg-[#1B1B22]'
-              }`}
-              title="Toggle Study Context & Knowledge Matrix"
+              aria-expanded={isContextDrawerOpen}
+              title="Study context"
             >
-              <PanelRight className="w-4 h-4" />
+              <PanelRight size={19} />
             </button>
           </div>
-        </div>
+        </header>
 
-        {/* Inline Status Notice Banner */}
         {statusNotice && (
-          <div
-            role={statusNotice.type === 'error' ? 'alert' : 'status'}
-            className={`px-4 py-2.5 border-b-2 flex flex-wrap items-center justify-between gap-2 text-xs shrink-0 ${
-              statusNotice.type === 'error'
-                ? 'bg-[#FFE0E2] dark:bg-[#361116] border-[#E86D72] dark:border-[#8F2833] text-rose-800 dark:text-rose-300'
-                : 'bg-[#DDF7ED] dark:bg-[#0D2E23] border-[#34B88A] dark:border-[#1E6F54] text-emerald-800 dark:text-emerald-300'
-            }`}
-          >
-            <div className="flex items-center gap-2 min-w-0 flex-1">
-              {statusNotice.type === 'error' ? (
-                <AlertTriangle className="w-4 h-4 shrink-0" />
-              ) : (
-                <CheckCircle2 className="w-4 h-4 shrink-0" />
-              )}
-              <span className="font-medium">{statusNotice.message}</span>
-            </div>
-            <div className="flex items-center gap-2 shrink-0">
+          <div role={statusNotice.type === 'error' ? 'alert' : 'status'} className={`copilot-notice ${statusNotice.type}`}>
+            <span>
+              {statusNotice.type === 'error' ? <AlertTriangle size={16} /> : <CheckCircle2 size={16} />}
+              {statusNotice.message}
+            </span>
+            <span className="copilot-notice-actions">
               {statusNotice.type === 'error' && failedRetryPayload && (
-                <button
-                  type="button"
-                  onClick={handleRetryFailedBanner}
-                  className="px-3 py-1.5 rounded-lg bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] font-bold text-[11px] flex items-center gap-1 cursor-pointer"
-                >
-                  <RefreshCw className="w-3 h-3" />
-                  <span>{failedRetryPayload.isAuthError ? 'Retry in Guest Mode' : 'Retry'}</span>
+                <button type="button" onClick={handleRetryFailedBanner}>
+                  <RefreshCw size={14} /> {failedRetryPayload.isAuthError ? 'Retry in guest mode' : 'Retry'}
                 </button>
               )}
-              <button
-                onClick={() => setStatusNotice(null)}
-                className="p-1 rounded-lg hover:bg-[#EDEDF8] dark:hover:bg-[#2A2A36] shrink-0 cursor-pointer"
-                aria-label="Dismiss notice"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            </div>
+              <button type="button" className="icon-button" onClick={() => setStatusNotice(null)} aria-label="Dismiss notice"><X size={15} /></button>
+            </span>
           </div>
         )}
 
-        {/* Active Study Context Banner if present */}
         {activeContextNote && (
-          <div className="px-4 py-2 bg-[#EDEDF8] dark:bg-[#22222B] border-b-2 border-[#E4E2F2] dark:border-[#2A2A36] flex items-center justify-between text-xs text-[#191536] dark:text-[#FFFFFF] shrink-0">
-            <div className="flex items-center gap-2 truncate">
-              <Info className="w-4 h-4 text-[#6C5CE7] dark:text-[#CCFF00] shrink-0" />
-              <span className="font-semibold">Active Context:</span>
-              <span className="truncate text-[#48436E] dark:text-[#B8B8C6]">{activeContextNote}</span>
-            </div>
-            <button
-              onClick={() => setActiveContextNote('')}
-              className="text-[11px] text-[#6C5CE7] dark:text-[#CCFF00] hover:underline shrink-0 ml-2 font-bold cursor-pointer"
-            >
-              Clear Context
-            </button>
+          <div className="copilot-context">
+            <Info size={16} />
+            <span><strong>Study context</strong>{activeContextNote}</span>
+            <button type="button" onClick={() => setActiveContextNote('')}>Clear</button>
           </div>
         )}
 
-        {/* Content Canvas: Chat Tab vs History Tab */}
         {copilotViewTab === 'history' ? (
-          <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
-            {/* History Control Card */}
-            <div className="p-4 sm:p-6 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] elev-1 space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                  <h3 className="text-base sm:text-lg font-extrabold text-[#191536] dark:text-[#FFFFFF] flex items-center gap-2">
-                    <Bookmark className="w-5 h-5 text-[#6C5CE7] dark:text-[#CCFF00]" />
-                    <span>Tutoring Session History & Saved Archives</span>
-                  </h3>
-                  <p className="text-xs font-medium text-[#48436E] dark:text-[#B8B8C6] mt-1">
-                    Review past Socratic dialogues, save and export complete transcripts, or purge history.
-                  </p>
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <button
-                    onClick={handleExportHistory}
-                    disabled={conversations.length === 0}
-                    className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] hover:bg-[#EDEDF8] dark:hover:bg-[#22222B] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#6C5CE7] dark:text-[#C5BAFF] text-xs font-extrabold flex items-center gap-1.5 transition-colors cursor-pointer disabled:bg-[#EDEDF8] dark:disabled:bg-[#1B1B22] disabled:text-[#5F5A88] dark:disabled:text-[#9494A3] disabled:border-[#E4E2F2] dark:disabled:border-[#2A2A36] disabled:cursor-not-allowed"
-                    title="Save & Download All History as JSON"
-                  >
-                    <FileText className="w-4 h-4" />
-                    <span>Save All History</span>
-                  </button>
-                  <button
-                    onClick={handleDeleteAllHistory}
-                    disabled={conversations.length === 0}
-                    className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#FFE0E2] dark:bg-[#361116] hover:bg-[#FECDD3] dark:hover:bg-[#4A171E] border border-[#E86D72] dark:border-[#8F2833] text-rose-800 dark:text-rose-300 text-xs font-extrabold flex items-center gap-1.5 transition-colors cursor-pointer disabled:bg-[#EDEDF8] dark:disabled:bg-[#1B1B22] disabled:text-[#5F5A88] dark:disabled:text-[#9494A3] disabled:border-[#E4E2F2] dark:disabled:border-[#2A2A36] disabled:cursor-not-allowed"
-                    title="Permanently Delete All History"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                    <span>Delete All History</span>
-                  </button>
-                </div>
+          <div className="copilot-history">
+            <div className="history-head">
+              <div>
+                <h2>Conversation history</h2>
+                <p>Every tutoring session is saved so you can revisit an explanation later.</p>
               </div>
-
-              {/* Search History Filter */}
-              <div className="relative">
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => {
-                    setSearchQuery(e.target.value);
-                    CopilotClient.listConversations(e.target.value).then(setConversations);
-                  }}
-                  placeholder="Filter saved sessions by title or keyword..."
-                  className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-bold text-[#191536] dark:text-[#FFFFFF] placeholder:text-[#5F5A88] dark:placeholder:text-[#9494A3] focus:outline-none focus:border-[#6C5CE7] dark:focus:border-[#CCFF00]"
-                />
+              <div className="history-actions">
+                <Button variant="outline" size="sm" onClick={handleExportHistory} disabled={conversations.length === 0} leftIcon={<FileText size={15} />}>Export all</Button>
+                <Button variant="ghost" size="sm" onClick={handleDeleteAllHistory} disabled={conversations.length === 0} leftIcon={<Trash2 size={15} />}>Delete all</Button>
               </div>
             </div>
-
-            {/* Conversations Grid List */}
+            <label className="history-search">
+              <Search size={16} />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  CopilotClient.listConversations(e.target.value).then(setConversations);
+                }}
+                placeholder="Search saved sessions"
+                aria-label="Search saved sessions"
+              />
+            </label>
             {conversations.length === 0 ? (
               <EmptyState
-                icon={<BookOpen className="w-6 h-6" />}
-                title="No tutoring sessions yet"
-                description="Ask your first STEM doubt to build a saved revision log."
-                actionLabel="Start new doubt session"
-                onAction={() => {
-                  handleNewConversation();
-                  setCopilotViewTab('chat');
-                }}
+                icon={<BookOpen size={22} />}
+                title="No saved sessions yet"
+                description="Ask your first question and it will appear here automatically."
+                actionLabel="Start a conversation"
+                onAction={() => { handleNewConversation(); setCopilotViewTab('chat'); }}
               />
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              <ul className="history-list">
                 {conversations.map((conv) => (
-                  <div
-                    key={conv.id}
-                    className={`p-4 rounded-2xl border transition-colors space-y-3 ${
-                      activeConversationId === conv.id
-                        ? 'bg-[#EDEDF8] dark:bg-[#22222B] border-[#6C5CE7] dark:border-[#CCFF00] elev-1'
-                        : 'bg-[#FFFFFF] dark:bg-[#141419] border-[#E4E2F2] dark:border-[#2A2A36] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00] elev-1'
-                    }`}
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="space-y-1 min-w-0">
-                        <h4 className="text-xs sm:text-sm font-extrabold text-[#191536] dark:text-[#FFFFFF] truncate">
-                          {conv.title}
-                        </h4>
-                        <div className="flex flex-wrap items-center gap-2 text-[10px] font-semibold text-[#48436E] dark:text-[#B8B8C6] tabular-nums">
-                          <span>{new Date(conv.updatedAt).toLocaleDateString()}</span>
-                          <span>•</span>
-                          <span className="capitalize text-[#6C5CE7] dark:text-[#A594FF] font-bold">
-                            {conv.mode ? conv.mode.replace('_', ' ') : 'Socratic'}
-                          </span>
-                          <span>•</span>
-                          <span className="uppercase text-[#6C5CE7] dark:text-[#CCFF00] font-bold">
-                            {conv.learnerLevel || 'Intermediate'}
-                          </span>
-                        </div>
-                      </div>
+                  <li key={conv.id} className={activeConversationId === conv.id ? 'is-active' : ''}>
+                    <button type="button" className="history-open" onClick={() => { selectConversation(conv.id); setCopilotViewTab('chat'); }}>
+                      <span className="history-icon"><MessageCircle size={16} /></span>
+                      <span>
+                        <strong>{conv.title}</strong>
+                        <em>{new Date(conv.updatedAt).toLocaleDateString()} · {conv.mode?.replace(/_/g, ' ') || 'Socratic'} · {conv.learnerLevel || 'intermediate'}</em>
+                      </span>
+                      <ChevronRight size={16} />
+                    </button>
+                    <div className="history-item-actions">
+                      <button type="button" onClick={() => handleExportSingleSession(conv)} title="Save transcript"><FileText size={15} /> <span className="sr-only sm:not-sr-only">Save</span></button>
+                      <button type="button" onClick={() => handleDeleteConversation(conv.id)} title="Delete session" aria-label={`Delete ${conv.title}`}><Trash2 size={15} /></button>
                     </div>
-
-                    <div className="flex items-center justify-between pt-2.5 border-t-2 border-[#EDEDF8] dark:border-[#2A2A36] text-xs gap-2">
-                      <button
-                        onClick={() => {
-                          selectConversation(conv.id);
-                          setCopilotViewTab('chat');
-                        }}
-                        className="min-h-[40px] px-3 py-1.5 rounded-lg bg-[#6C5CE7] hover:bg-[#5B4BC4] dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] text-white dark:text-[#0B0B10] border border-[#4737C9] dark:border-[#99BF00] font-extrabold text-xs cursor-pointer flex items-center gap-1 transition-colors"
-                      >
-                        <span>Open in Chat</span>
-                        <ChevronRight className="w-3.5 h-3.5" />
-                      </button>
-
-                      <div className="flex items-center gap-1">
-                        <button
-                          onClick={() => handleExportSingleSession(conv)}
-                          className="min-h-[40px] px-2.5 py-1 rounded-lg border border-transparent hover:border-[#E4E2F2] dark:hover:border-[#2A2A36] text-[#48436E] dark:text-[#D4D2E8] hover:text-[#6C5CE7] dark:hover:text-[#CCFF00] hover:bg-[#F0F0F9] dark:hover:bg-[#1B1B22] text-[11px] font-bold flex items-center gap-1 transition-colors cursor-pointer"
-                          title="Save this session transcript as Markdown"
-                        >
-                          <FileText className="w-3.5 h-3.5" />
-                          <span>Save Markdown</span>
-                        </button>
-                        <button
-                          onClick={() => handleDeleteConversation(conv.id)}
-                          className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg border border-transparent hover:border-[#E86D72] dark:hover:border-[#8F2833] text-[#48436E] dark:text-[#B8B8C6] hover:text-rose-700 dark:hover:text-rose-300 hover:bg-[#FFE0E2] dark:hover:bg-[#361116] transition-colors cursor-pointer"
-                          title="Delete this session"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    </div>
-                  </div>
+                  </li>
                 ))}
-              </div>
+              </ul>
             )}
           </div>
         ) : (
-          /* Live Chat Canvas */
           <>
-            {/* Conversation Message Stream */}
-            <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
+            <div className="copilot-thread" aria-live="polite">
               {isLoadingSession ? (
                 <ScreenSkeleton rows={4} />
               ) : loadError ? (
                 <EmptyState
-                  icon={<AlertTriangle className="w-6 h-6" />}
-                  title="Could not load doubts"
+                  icon={<AlertTriangle size={22} />}
+                  variant="error"
+                  title="Couldn’t load your tutor"
                   description={loadError}
-                  action={
-                    <Button variant="primary" onClick={loadConversations} leftIcon={<RefreshCw className="w-4 h-4" />}>
-                      Retry
-                    </Button>
-                  }
+                  action={<Button onClick={loadConversations} leftIcon={<RefreshCw size={16} />}>Retry</Button>}
                 />
-              ) : messages.length === 0 ? (
-                <EmptyState
-                  icon={<Bot className="w-6 h-6" />}
-                  title="Ask your first doubt"
-                  description="Type a question or upload a photo of a problem. You'll get a 1-line answer, step-by-step reasoning, and a quick check."
-                />
+              ) : showWelcome ? (
+                <div className="copilot-welcome">
+                  <span className="welcome-icon"><Sparkles size={24} /></span>
+                  <h2>What are you working on?</h2>
+                  <p>Ask a question in words or upload a photo of a problem. You’ll get a direct answer, a step-by-step explanation, and a quick check to make it stick.</p>
+                  <div className="welcome-prompts">
+                    {[
+                      { icon: FlaskConical, text: suggestedPrompts[0], label: 'Chemistry' },
+                      { icon: Calculator, text: suggestedPrompts[1], label: 'Calculus' },
+                      { icon: Code2, text: suggestedPrompts[2], label: 'Machine learning' },
+                      { icon: Target, text: suggestedPrompts[3], label: 'Practice' },
+                    ].map(({ icon: Icon, text, label }) => (
+                      <button key={label} type="button" onClick={() => handleQuickPrompt(text)}>
+                        <span className="welcome-prompt-icon"><Icon size={16} /></span>
+                        <span><strong>{label}</strong><em>{text}</em></span>
+                        <ArrowUpRight size={15} />
+                      </button>
+                    ))}
+                  </div>
+                  <div className="welcome-foot">
+                    <button type="button" onClick={() => fileInputRef.current?.click()}><ImagePlus size={16} /> Upload a photo of a problem</button>
+                    <span>{photoRemaining}/{DAILY_COPILOT_PHOTO_LIMIT} photos left today</span>
+                  </div>
+                </div>
               ) : (
                 messages.map((msg) => (
                   <CopilotMessageItem
@@ -1042,326 +910,163 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
                     onRetryUnavailable={handleRetryFromMessage}
                     onRegenerate={() => {
                       const lastUserMsg = [...messages].reverse().find((m) => m.role === 'user');
-                      if (lastUserMsg) {
-                        handleSendMessage(lastUserMsg.content);
-                      }
+                      if (lastUserMsg) handleSendMessage(lastUserMsg.content);
                     }}
-                    onNavigateToCreator={() => {
-                      if (onNavigateToTab) {
-                        onNavigateToTab('create');
-                      }
-                    }}
+                    onNavigateToCreator={() => onNavigateToTab?.('create')}
                   />
                 ))
               )}
 
-              {/* Active Live Streaming Item */}
               {isStreaming && (
-                <div className="flex gap-3 max-w-4xl mr-auto animate-in fade-in">
-                  <div className="w-8 h-8 rounded-xl bg-[#6C5CE7] border border-[#4737C9] text-white flex items-center justify-center font-extrabold text-xs shrink-0 mt-0.5">
-                    <Sparkles className="w-4 h-4 animate-spin" />
-                  </div>
-                  <div className="space-y-2 flex-1 max-w-[92%]">
-                    <div className="flex items-center justify-between text-[11px] text-[#6C5CE7] dark:text-[#CCFF00] font-bold px-1">
+                <div className="copilot-stream">
+                  <span className="copilot-avatar"><Sparkles size={15} /></span>
+                  <div className="copilot-stream-body">
+                    <div className="copilot-stream-head">
                       <span>
-                        {isReconnecting
-                          ? 'Connection dropped — recovering response...'
-                          : hintFirst
-                          ? 'Preparing targeted hint...'
-                          : 'Solving step-by-step...'}
+                        {isReconnecting ? 'Reconnecting…' : hintFirst ? 'Preparing a hint' : 'Working through it'}
                       </span>
-                      <button
-                        type="button"
-                        onClick={handleStopStreaming}
-                        className="min-h-[36px] flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#FFE0E2] dark:bg-[#361116] border border-[#E86D72] dark:border-[#8F2833] text-rose-800 dark:text-rose-300 text-[11px] font-extrabold hover:bg-[#FECDD3] dark:hover:bg-[#4A171E] cursor-pointer transition-colors"
-                      >
-                        <Square className="w-3 h-3 fill-current" />
-                        <span>Stop</span>
-                      </button>
+                      <button type="button" onClick={handleStopStreaming}><Square size={11} fill="currentColor" /> Stop</button>
                     </div>
-
-                    <div className="p-4 rounded-2xl bg-[#FFFFFF] dark:bg-[#1B1B22] text-[#191536] dark:text-[#FFFFFF] rounded-tl-xs border border-[#E4E2F2] dark:border-[#2A2A36]">
-                      {streamingContent ? (
-                        <div className="prose prose-sm dark:prose-invert max-w-none text-xs sm:text-sm space-y-2 whitespace-pre-wrap leading-relaxed">
-                          <FormattedMathText text={streamingContent} preferNormalText />
-                        </div>
-                      ) : (
-                        <ScreenSkeleton rows={2} />
-                      )}
-                    </div>
+                    {streamingContent ? (
+                      <div className="copilot-stream-text">
+                        <FormattedMathText text={streamingContent} preferNormalText />
+                      </div>
+                    ) : (
+                      <div className="typing-dots" role="status" aria-label="AI is typing"><i /><i /><i /></div>
+                    )}
                   </div>
                 </div>
               )}
-
               <div ref={messagesEndRef} />
             </div>
 
-            {/* Study Controls Bar: Hint-first toggle + Quick Prompts */}
-            <div className="px-4 pb-2 flex items-center gap-2 overflow-x-auto shrink-0 scrollbar-none">
-              <button
-                type="button"
-                aria-pressed={hintFirst}
-                onClick={() => setHintFirst((prev) => !prev)}
-                className={`min-h-[44px] px-3 py-1.5 rounded-xl border text-xs font-extrabold whitespace-nowrap transition-colors shrink-0 cursor-pointer flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C5CE7] dark:focus-visible:ring-[#CCFF00] ${
-                  hintFirst
-                    ? 'bg-[#FFF0C7] dark:bg-[#2F2107] border-[#E6B84D] dark:border-[#996B15] text-amber-800 dark:text-amber-300'
-                    : 'bg-[#FFFFFF] dark:bg-[#1B1B22] border-[#E4E2F2] dark:border-[#2A2A36] text-[#191536] dark:text-[#FFFFFF] hover:border-[#6C5CE7] dark:hover:border-[#CCFF00]'
-                }`}
-              >
-                <Lightbulb className="w-3.5 h-3.5" />
-                <span>Hint first: {hintFirst ? 'ON' : 'OFF'}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setInputPrompt('Why does SN2 inversion require backside nucleophilic attack?')}
-                className="min-h-[44px] px-3 py-1.5 rounded-xl bg-[#EDEDF8] dark:bg-[#1B1B22] hover:bg-[#DDD6FE] dark:hover:bg-[#22222B] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#5B4BC4] dark:text-[#C2BAFF] text-xs font-bold whitespace-nowrap transition-colors shrink-0 cursor-pointer"
-              >
-                SN2 inversion
-              </button>
-              <button
-                type="button"
-                onClick={() => setInputPrompt('Check extrema when f\'(c) = 0 and f\'\'(c) = 0.')}
-                className="min-h-[44px] px-3 py-1.5 rounded-xl bg-[#EDEDF8] dark:bg-[#1B1B22] hover:bg-[#DDD6FE] dark:hover:bg-[#22222B] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#5B4BC4] dark:text-[#C2BAFF] text-xs font-bold whitespace-nowrap transition-colors shrink-0 cursor-pointer"
-              >
-                Extrema test
-              </button>
-              <button
-                type="button"
-                onClick={() => setInputPrompt('Derive the gradient descent step-size limit.')}
-                className="min-h-[44px] px-3 py-1.5 rounded-xl bg-[#EDEDF8] dark:bg-[#1B1B22] hover:bg-[#DDD6FE] dark:hover:bg-[#22222B] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#5B4BC4] dark:text-[#C2BAFF] text-xs font-bold whitespace-nowrap transition-colors shrink-0 cursor-pointer"
-              >
-                Gradient descent
-              </button>
-            </div>
-
-            {/* Bottom Input Prompt Bar */}
-            <div className="p-3 sm:p-4 bg-[#FFFFFF] dark:bg-[#141419] border-t-2 border-[#E4E2F2] dark:border-[#2A2A36] shrink-0 space-y-2">
-              {attachedImage && (
-                <div className="flex items-center gap-3 p-2 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36]">
-                  <img
-                    src={attachedImage.previewUrl}
-                    alt="Question preview"
-                    className="w-12 h-12 rounded-lg object-cover border border-[#E4E2F2] dark:border-[#2A2A36]"
-                  />
-                  <div className="flex-1 min-w-0">
-                    <p className="text-xs font-bold text-[#191536] dark:text-[#FFFFFF] truncate">
-                      {attachedImage.attachment.name || 'Question photo attached'}
-                    </p>
-                    <p className="text-[11px] font-medium text-[#48436E] dark:text-[#B8B8C6] tabular-nums">
-                      Ready to analyze ({photoRemaining}/{DAILY_COPILOT_PHOTO_LIMIT} photos remaining today)
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setAttachedImage(null)}
-                    aria-label="Remove attached photo"
-                    className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-rose-700 dark:text-rose-300 hover:bg-[#FFE0E2] dark:hover:bg-[#361116] cursor-pointer"
-                  >
-                    <X className="w-4 h-4" />
+            <div className="copilot-composer-wrap">
+              <div className="copilot-quick">
+                <button type="button" aria-pressed={hintFirst} onClick={() => setHintFirst((prev) => !prev)} className={hintFirst ? 'is-on' : ''}>
+                  <Lightbulb size={15} /> Hint first {hintFirst ? 'on' : 'off'}
+                </button>
+                {suggestedPrompts.slice(0, 3).map((prompt, index) => (
+                  <button key={prompt} type="button" onClick={() => setInputPrompt(prompt)} className="copilot-quick-prompt">
+                    {['SN2 inversion', 'Extrema test', 'Gradient descent'][index] || 'Try this'}
                   </button>
-                </div>
-              )}
+                ))}
+              </div>
 
               <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  handleSendMessage();
-                }}
-                className="relative flex items-center gap-1.5 bg-[#F0F0F9] dark:bg-[#1B1B22] rounded-2xl border border-[#E4E2F2] dark:border-[#2A2A36] focus-within:border-[#6C5CE7] dark:focus-within:border-[#CCFF00] transition-colors p-1.5"
+                className="copilot-composer"
+                onSubmit={(e) => { e.preventDefault(); handleSendMessage(); }}
               >
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    handleImageFileSelected(file);
-                    e.target.value = '';
-                  }}
-                />
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  title={`Attach photo or screenshot (${photoRemaining}/${DAILY_COPILOT_PHOTO_LIMIT} left today)`}
-                  aria-label="Upload photo of a question"
-                  className="min-h-[44px] min-w-[44px] relative flex items-center justify-center rounded-xl text-[#48436E] dark:text-[#B8B8C6] hover:text-[#6C5CE7] dark:hover:text-[#CCFF00] hover:bg-[#FFFFFF] dark:hover:bg-[#141419] border border-transparent hover:border-[#E4E2F2] dark:hover:border-[#2A2A36] transition-colors shrink-0 cursor-pointer"
-                >
-                  <ImagePlus className="w-5 h-5" />
-                  <span className="absolute -top-1 -right-1 bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] border border-[#FFFFFF] dark:border-[#141419] text-[9px] font-extrabold px-1.5 rounded-lg tabular-nums">
-                    {photoRemaining}
-                  </span>
-                </button>
-
-                <textarea
-                  rows={1}
-                  value={inputPrompt}
-                  onChange={(e) => setInputPrompt(e.target.value)}
-                  onPaste={(e) => {
-                    const items = Array.from(e.clipboardData?.items || []);
-                    const imgItem = items.find((item) => item.type.startsWith('image/'));
-                    if (imgItem) {
-                      const file = imgItem.getAsFile();
-                      if (file) {
-                        e.preventDefault();
-                        handleImageFileSelected(file);
-                      }
-                    }
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' && !e.shiftKey) {
-                      e.preventDefault();
-                      handleSendMessage();
-                    }
-                  }}
-                  placeholder={
-                    hintFirst
-                      ? 'Ask a doubt or paste a screenshot (Hint-First ON)...'
-                      : 'Ask a doubt, type an equation, or paste a screenshot...'
-                  }
-                  className="flex-1 bg-transparent px-2 py-2.5 text-xs sm:text-sm font-medium text-[#191536] dark:text-[#FFFFFF] placeholder:text-[#5F5A88] dark:placeholder:text-[#9494A3] focus:outline-none resize-none max-h-32"
-                />
-
-                <div className="flex items-center gap-1.5 pr-1 shrink-0">
+                {attachedImage && (
+                  <div className="composer-attachment">
+                    <img src={attachedImage.previewUrl} alt="Question preview" />
+                    <span>
+                      <strong>{attachedImage.attachment.name || 'Question photo'}</strong>
+                      <em>{photoRemaining}/{DAILY_COPILOT_PHOTO_LIMIT} photos left today</em>
+                    </span>
+                    <button type="button" className="icon-button" onClick={() => setAttachedImage(null)} aria-label="Remove attached photo"><X size={15} /></button>
+                  </div>
+                )}
+                <div className="composer-row">
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      handleImageFileSelected(file);
+                      e.target.value = '';
+                    }}
+                  />
+                  <button type="button" className="icon-button composer-attach" onClick={() => fileInputRef.current?.click()}
+                    title={`Attach photo (${photoRemaining}/${DAILY_COPILOT_PHOTO_LIMIT} left today)`} aria-label="Upload photo of a question">
+                    <ImagePlus size={20} />
+                  </button>
+                  <textarea
+                    rows={1}
+                    value={inputPrompt}
+                    onChange={(e) => setInputPrompt(e.target.value)}
+                    onPaste={(e) => {
+                      const imgItem = Array.from(e.clipboardData?.items || []).find((item) => item.type.startsWith('image/'));
+                      const file = imgItem?.getAsFile();
+                      if (file) { e.preventDefault(); handleImageFileSelected(file); }
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSendMessage(); }
+                    }}
+                    placeholder={hintFirst ? 'Ask a question — hints first…' : 'Ask a question, type an equation, or paste a screenshot…'}
+                    aria-label="Message the AI tutor"
+                    className="composer-input"
+                  />
                   {isStreaming ? (
-                    <button
-                      type="button"
-                      onClick={handleStopStreaming}
-                      className="min-h-[44px] px-3 rounded-xl bg-rose-600 hover:bg-rose-700 border border-rose-800 text-white text-xs font-extrabold flex items-center gap-1 cursor-pointer transition-colors"
-                    >
-                      <Square className="w-3.5 h-3.5 fill-white" />
-                      <span className="hidden sm:inline">Stop</span>
+                    <button type="button" className="composer-send is-stop" onClick={handleStopStreaming} aria-label="Stop generating">
+                      <Square size={14} fill="currentColor" />
                     </button>
                   ) : (
-                    <Button
-                      type="submit"
-                      variant="primary"
-                      size="sm"
-                      className="min-h-[44px]"
-                      disabled={!inputPrompt.trim() && !attachedImage}
-                      leftIcon={<Send className="w-3.5 h-3.5" />}
-                    >
-                      Ask
-                    </Button>
+                    <button type="submit" className="composer-send" disabled={!inputPrompt.trim() && !attachedImage} aria-label="Send message">
+                      <Send size={17} />
+                    </button>
                   )}
                 </div>
               </form>
-
-              <div className="flex items-center justify-between text-[11px] font-medium text-[#48436E] dark:text-[#B8B8C6] px-1 tabular-nums">
-                <span>
-                  Model: {selectedModel} · Photos left today: {photoRemaining}/{DAILY_COPILOT_PHOTO_LIMIT}
-                  {!AuthClient.hasSession() ? ` · Guest doubts left: ${guestDoubtsRemaining}/${GUEST_LIMITS.doubts}` : ''}
-                </span>
-                <span className="hidden sm:inline font-mono text-[10px]">Paste screenshot or Shift+Enter</span>
-              </div>
+              <p className="composer-note">
+                <span>{selectedModel} · {photoRemaining}/{DAILY_COPILOT_PHOTO_LIMIT} photos left{!AuthClient.hasSession() ? ` · ${guestDoubtsRemaining}/${GUEST_LIMITS.doubts} guest questions` : ''}</span>
+                <span>Enter to send · Shift + Enter for a new line</span>
+              </p>
             </div>
           </>
         )}
-      </div>
+      </section>
 
-      {/* 3. Right Context Drawer */}
       {isContextDrawerOpen && (
-        <aside className="w-80 border-l-2 border-[#E4E2F2] dark:border-[#2A2A36] bg-[#FFFFFF] dark:bg-[#141419] p-4 overflow-y-auto space-y-4 shrink-0 animate-in slide-in-from-right-4 duration-200">
-          <div className="flex items-center justify-between pb-2.5 border-b-2 border-[#EDEDF8] dark:border-[#2A2A36]">
-            <div className="flex items-center gap-1.5 text-xs font-extrabold text-[#191536] dark:text-[#FFFFFF] uppercase tracking-wider">
-              <Brain className="w-4 h-4 text-[#6C5CE7] dark:text-[#CCFF00]" />
-              <span>Learner Matrix & Context</span>
-            </div>
-            <button
-              onClick={() => setIsContextDrawerOpen(false)}
-              className="text-xs font-bold text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#FFFFFF] cursor-pointer"
-            >
-              Close
-            </button>
+        <aside className="copilot-context-panel" aria-label="Study context">
+          <div className="context-panel-head">
+            <span><Brain size={17} /> Study context</span>
+            <button type="button" className="icon-button" onClick={() => setIsContextDrawerOpen(false)} aria-label="Close context"><X size={16} /></button>
           </div>
-
-          {/* User Gamification Card */}
-          <div className="p-3 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-2">
-            <span className="text-[10px] font-extrabold text-[#48436E] dark:text-[#B8B8C6] uppercase tracking-wider block">
-              Active Scholar Profile
-            </span>
-            <div className="flex items-center justify-between gap-2 text-xs font-bold text-[#191536] dark:text-[#FFFFFF]">
-              <span className="truncate">{user.fullName}</span>
-              <span className="px-2 py-0.5 rounded-lg bg-[#EDEDF8] dark:bg-[#141419] text-[#6C5CE7] dark:text-[#CCFF00] font-extrabold border border-[#E4E2F2] dark:border-[#2A2A36] tabular-nums whitespace-nowrap">
-                Level {user.level} ({user.xp} XP)
-              </span>
-            </div>
-            <div className="flex items-center justify-between text-[11px] font-semibold text-[#48436E] dark:text-[#B8B8C6] tabular-nums">
-              <span>Streak: {user.currentStreak} Days</span>
-              <span>Quota: {user.dailyQuestionsSolvedToday}/{user.dailyAllowanceLimit}</span>
+          <div className="context-card">
+            <span className="micro">Learner</span>
+            <div className="context-learner"><strong>{user.fullName}</strong><span>Level {user.level}</span></div>
+            <div className="context-stats">
+              <div><strong>{user.xp}</strong><span>XP</span></div>
+              <div><strong>{user.currentStreak}</strong><span>day streak</span></div>
+              <div><strong>{user.dailyQuestionsSolvedToday}/{user.dailyAllowanceLimit}</strong><span>today</span></div>
             </div>
           </div>
-
-          {/* Active Target Exam */}
-          <div className="p-3 rounded-xl bg-[#EDEDF8] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-1 text-xs">
-            <div className="flex items-center gap-1.5 font-extrabold text-[#191536] dark:text-[#FFFFFF] text-[11px]">
-              <Target className="w-3.5 h-3.5 text-[#6C5CE7] dark:text-[#CCFF00]" />
-              <span>Target Benchmark</span>
-            </div>
-            <p className="text-[#48436E] dark:text-[#B8B8C6] text-[11px] font-medium">
-              {user.targetExam || 'Advanced STEM Olympiad'}
-            </p>
+          <div className="context-card">
+            <span className="micro">Target</span>
+            <p className="context-target"><Target size={15} /> {user.targetExam || 'Advanced STEM diagnostics'}</p>
           </div>
-
-          {/* Quick RAG Search Tool */}
-          <div className="space-y-2">
-            <span className="text-[10px] font-extrabold text-[#48436E] dark:text-[#B8B8C6] uppercase tracking-wider block">
-              Creator Studio Notebook
-            </span>
-            <div className="p-3 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs space-y-2.5">
-              <p className="text-[11px] font-medium text-[#48436E] dark:text-[#B8B8C6]">
-                Copilot automatically retrieves relevant notes, flashcards, and derivations from your Creator Studio during conversations.
-              </p>
-              <button
-                onClick={() => onNavigateToTab && onNavigateToTab('create')}
-                className="w-full min-h-[40px] flex items-center justify-center gap-1 py-1.5 rounded-lg bg-[#6C5CE7] hover:bg-[#5B4BC4] dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] text-white dark:text-[#0B0B10] border border-[#4737C9] dark:border-[#99BF00] text-[11px] font-extrabold cursor-pointer transition-colors"
-              >
-                <span>Open Creator Studio</span>
-                <ChevronRight className="w-3 h-3" />
-              </button>
-            </div>
+          <div className="context-card">
+            <span className="micro">Creator Studio</span>
+            <p className="context-note">Your notes, flashcards and summaries are retrieved automatically when they’re relevant to a question.</p>
+            <Button size="sm" variant="outline" className="w-full" onClick={() => onNavigateToTab?.('create')} rightIcon={<ChevronRight size={14} />}>Open studio</Button>
+          </div>
+          <div className="context-card">
+            <span className="micro">Mode</span>
+            <p className="context-note">Switch tutoring style, learner level and hint-first behaviour from the session panel.</p>
           </div>
         </aside>
       )}
-      {/* In-App Confirmation Modal */}
+
       {pendingConfirmAction && (
-        <div className="fixed inset-0 z-50 bg-[#16132A] dark:bg-[#050507] flex items-center justify-center p-4 animate-in fade-in duration-150">
-          <div className="w-full max-w-sm rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] elev-3 p-6 space-y-4">
+        <div className="overlay flex items-center justify-center p-4" role="presentation">
+          <div role="dialog" aria-modal="true" aria-label="Confirm deletion" className="panel elev-3 w-full max-w-sm p-5 space-y-4">
             <div className="flex items-start gap-3">
-              <div className="p-2 rounded-xl bg-[#FFE0E2] dark:bg-[#361116] border border-[#E86D72] dark:border-[#8F2833] text-rose-700 dark:text-rose-300 shrink-0">
-                <AlertTriangle className="w-5 h-5" />
-              </div>
-              <div className="space-y-1">
-                <h3 className="text-sm font-extrabold text-[#191536] dark:text-[#FFFFFF]">
+              <span className="soft-icon" style={{ color: 'var(--color-error)', background: 'color-mix(in srgb, var(--color-error) 12%, transparent)' }}><AlertTriangle size={20} /></span>
+              <div>
+                <h3 className="text-base font-bold text-ink">{pendingConfirmAction === 'delete_all' ? 'Delete all history?' : 'Clear this session?'}</h3>
+                <p className="text-sm text-ink-soft mt-1">
                   {pendingConfirmAction === 'delete_all'
-                    ? 'Delete All Tutoring History?'
-                    : 'Clear Session Messages?'}
-                </h3>
-                <p className="text-xs font-medium text-[#48436E] dark:text-[#B8B8C6] leading-relaxed">
-                  {pendingConfirmAction === 'delete_all'
-                    ? 'This will permanently delete all saved Omni Copilot conversations and cannot be undone.'
-                    : 'This will remove all messages in the current tutoring session.'}
+                    ? 'Every saved tutoring conversation will be permanently removed.'
+                    : 'All messages in the current session will be removed.'}
                 </p>
               </div>
             </div>
-            <div className="flex items-center justify-end gap-2 pt-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setPendingConfirmAction(null)}
-              >
-                Cancel
-              </Button>
-              <Button
-                variant="destructive"
-                size="sm"
-                onClick={
-                  pendingConfirmAction === 'delete_all'
-                    ? confirmDeleteAllHistory
-                    : confirmClearConversation
-                }
-              >
-                {pendingConfirmAction === 'delete_all' ? 'Delete All' : 'Clear Messages'}
+            <div className="flex justify-end gap-2">
+              <Button variant="outline" size="sm" onClick={() => setPendingConfirmAction(null)}>Cancel</Button>
+              <Button variant="destructive" size="sm" onClick={pendingConfirmAction === 'delete_all' ? confirmDeleteAllHistory : confirmClearConversation}>
+                {pendingConfirmAction === 'delete_all' ? 'Delete all' : 'Clear messages'}
               </Button>
             </div>
           </div>

@@ -183,16 +183,16 @@ export const OfflineSyncView: React.FC<OfflineSyncViewProps> = ({ onNavigateToTa
 
   return (
     <div className="max-w-5xl mx-auto space-y-6 animate-in fade-in duration-200 pb-12">
-      <div className="rounded-2xl bg-[#191536] dark:bg-[#141419] text-white p-6 sm:p-8 elev-3 border border-[#6C5CE7] dark:border-[#2A2A36] flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+      <div className="rounded-2xl bg-[#191536] dark:bg-surface text-white p-6 sm:p-8 elev-3 border border-brand dark:border-line flex flex-col lg:flex-row lg:items-center justify-between gap-6">
         <div className="space-y-2">
-          <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#CCFF00]">
+          <div className="inline-flex items-center gap-1.5 text-xs font-bold text-brand-text">
             <ShieldCheck className="w-4 h-4 text-emerald-400" />
             <span>PWA Service Worker &middot; Cloud Sync &middot; Offline Curriculum Cache</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
             PWA Online &amp; Offline Synchronization
           </h1>
-          <p className="text-sm text-[#D7D0FF] dark:text-[#B8B8C6] max-w-2xl leading-relaxed">
+          <p className="text-sm text-[#D7D0FF] dark:text-ink-soft max-w-2xl leading-relaxed">
             Real-time health check across your browser network, API server session, Firestore cloud profile, service worker cache, and queued practice attempts.
           </p>
         </div>
@@ -210,16 +210,16 @@ export const OfflineSyncView: React.FC<OfflineSyncViewProps> = ({ onNavigateToTa
       </div>
 
       {/* Offline Olympiad Study Pack */}
-      <div className="rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] elev-1 p-6 sm:p-8 space-y-5">
+      <div className="rounded-2xl bg-surface border border-line elev-1 p-6 sm:p-8 space-y-5">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1">
-            <div className="text-xs font-bold uppercase tracking-wider text-[#6C5CE7] dark:text-[#CCFF00]">
+            <div className="text-xs font-bold uppercase tracking-wider text-brand-text">
               Flight &amp; Commute Ready &middot; IPhO &middot; IChO &middot; IBHO &middot; IJSO &middot; ICT
             </div>
-            <h2 className="text-lg sm:text-xl font-black text-[#191536] dark:text-[#FFFFFF]">
+            <h2 className="text-lg sm:text-xl font-black text-ink">
               Offline Olympiad Study Pack
             </h2>
-            <p className="text-xs sm:text-sm text-[#48436E] dark:text-[#B8B8C6] max-w-2xl">
+            <p className="text-xs sm:text-sm text-ink-soft max-w-2xl">
               Cache curated Olympiad question sets and essential formula cheat sheets locally on your device so you can practice and review solutions without an active internet connection.
             </p>
           </div>
@@ -229,7 +229,7 @@ export const OfflineSyncView: React.FC<OfflineSyncViewProps> = ({ onNavigateToTa
               type="button"
               disabled={isDownloadingPack}
               onClick={() => void handleDownloadOlympiadPack()}
-              className="min-h-[44px] px-4 py-2.5 rounded-xl bg-[#6C5CE7] hover:bg-[#5B4BC4] border border-[#4737C9] text-white dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] dark:border-[#99BF00] dark:text-[#0B0B10] disabled:bg-[#EDEDF8] dark:disabled:bg-[#1B1B22] disabled:text-[#5F5A88] dark:disabled:text-[#9494A3] disabled:border-[#E4E2F2] dark:disabled:border-[#2A2A36] disabled:cursor-not-allowed text-xs font-bold flex items-center gap-2 cursor-pointer elev-1"
+              className="min-h-[44px] px-4 py-2.5 rounded-xl bg-action hover:bg-action-hover border border-action text-white dark:hover:bg-action-hover dark:border-action dark:text-white disabled:bg-tint dark:disabled:bg-subtle disabled:text-ink-muted disabled:border-line disabled:cursor-not-allowed text-xs font-bold flex items-center gap-2 cursor-pointer elev-1"
             >
               <Download className="w-4 h-4" />
               <span>
@@ -255,7 +255,7 @@ export const OfflineSyncView: React.FC<OfflineSyncViewProps> = ({ onNavigateToTa
                   type="button"
                   onClick={handleClearPack}
                   aria-label="Clear offline Olympiad pack"
-                  className="min-h-[44px] min-w-[44px] px-3 py-2.5 rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36] text-[#48436E] dark:text-[#B8B8C6] hover:text-rose-600 dark:hover:text-rose-400 hover:border-[#E86D72] dark:hover:border-[#8F2833] flex items-center justify-center cursor-pointer"
+                  className="min-h-[44px] min-w-[44px] px-3 py-2.5 rounded-xl border border-line text-ink-soft hover:text-rose-600 dark:hover:text-rose-400 hover:border-[#E86D72] dark:hover:border-[#8F2833] flex items-center justify-center cursor-pointer"
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>
@@ -265,7 +265,7 @@ export const OfflineSyncView: React.FC<OfflineSyncViewProps> = ({ onNavigateToTa
         </div>
 
         {packMessage && (
-          <div className="p-3 rounded-xl bg-[#EDEDF8] dark:bg-[#1E193A] border border-[#8C7DF2] dark:border-[#5547B8] text-xs font-medium text-[#191536] dark:text-[#E0DBFF]">
+          <div className="p-3 rounded-xl bg-tint border border-tint-strong text-xs font-medium text-ink dark:text-[#E0DBFF]">
             {packMessage}
           </div>
         )}
@@ -273,33 +273,33 @@ export const OfflineSyncView: React.FC<OfflineSyncViewProps> = ({ onNavigateToTa
         {olympiadPack && (
           <div className="space-y-4">
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <div className="p-3.5 rounded-2xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36]">
-                <div className="text-[11px] text-[#48436E] dark:text-[#9494A3] font-semibold">Cached Problems</div>
-                <div className="text-lg font-black text-[#191536] dark:text-[#FFFFFF] tabular-nums">
+              <div className="p-3.5 rounded-2xl bg-subtle border border-line">
+                <div className="text-caption text-ink-soft dark:text-ink-muted font-semibold">Cached Problems</div>
+                <div className="text-lg font-black text-ink tabular-nums">
                   {olympiadPack.questions.length}
                 </div>
               </div>
-              <div className="p-3.5 rounded-2xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36]">
-                <div className="text-[11px] text-[#48436E] dark:text-[#9494A3] font-semibold">Formula Sheets</div>
-                <div className="text-lg font-black text-[#191536] dark:text-[#FFFFFF] tabular-nums">
+              <div className="p-3.5 rounded-2xl bg-subtle border border-line">
+                <div className="text-caption text-ink-soft dark:text-ink-muted font-semibold">Formula Sheets</div>
+                <div className="text-lg font-black text-ink tabular-nums">
                   {olympiadPack.cheatSheets.length}
                 </div>
               </div>
-              <div className="p-3.5 rounded-2xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36]">
-                <div className="text-[11px] text-[#48436E] dark:text-[#9494A3] font-semibold">Device Footprint</div>
-                <div className="text-lg font-black text-[#6C5CE7] dark:text-[#CCFF00] tabular-nums">
+              <div className="p-3.5 rounded-2xl bg-subtle border border-line">
+                <div className="text-caption text-ink-soft dark:text-ink-muted font-semibold">Device Footprint</div>
+                <div className="text-lg font-black text-brand-text tabular-nums">
                   {olympiadPack.approxSizeKb} KB
                 </div>
               </div>
-              <div className="p-3.5 rounded-2xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36]">
-                <div className="text-[11px] text-[#48436E] dark:text-[#9494A3] font-semibold">Last Saved</div>
-                <div className="text-xs font-bold text-[#191536] dark:text-[#FFFFFF] mt-1 tabular-nums">
+              <div className="p-3.5 rounded-2xl bg-subtle border border-line">
+                <div className="text-caption text-ink-soft dark:text-ink-muted font-semibold">Last Saved</div>
+                <div className="text-xs font-bold text-ink mt-1 tabular-nums">
                   {new Date(olympiadPack.downloadedAt).toLocaleString()}
                 </div>
               </div>
             </div>
 
-            <div className="text-xs text-[#48436E] dark:text-[#B8B8C6] font-medium tabular-nums">
+            <div className="text-xs text-ink-soft font-medium tabular-nums">
               Track breakdown: IPhO ({olympiadPack.trackCounts.IPhO}) &middot; IChO ({olympiadPack.trackCounts.IChO}) &middot; IBHO ({olympiadPack.trackCounts.IBHO}) &middot; IJSO ({olympiadPack.trackCounts.IJSO}) &middot; ICT ({olympiadPack.trackCounts.ICT})
             </div>
 
@@ -307,9 +307,9 @@ export const OfflineSyncView: React.FC<OfflineSyncViewProps> = ({ onNavigateToTa
               <button
                 type="button"
                 onClick={() => setShowCheatSheets((prev) => !prev)}
-                className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#FFFFFF] dark:bg-[#1B1B22] text-xs font-bold text-[#191536] dark:text-[#FFFFFF] hover:bg-[#EDEDF8] dark:hover:bg-[#22222B] flex items-center gap-2 cursor-pointer"
+                className="min-h-[44px] px-3.5 py-2 rounded-xl border border-line bg-surface dark:bg-subtle text-xs font-bold text-ink hover:bg-tint dark:hover:bg-hover flex items-center gap-2 cursor-pointer"
               >
-                <BookOpen className="w-4 h-4 text-[#6C5CE7] dark:text-[#CCFF00]" />
+                <BookOpen className="w-4 h-4 text-brand-text" />
                 <span>{showCheatSheets ? 'Hide Offline Formula Cheat Sheets' : 'View Cached Olympiad Formula Cheat Sheets'}</span>
                 {showCheatSheets ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
               </button>
@@ -319,16 +319,16 @@ export const OfflineSyncView: React.FC<OfflineSyncViewProps> = ({ onNavigateToTa
                   {olympiadPack.cheatSheets.map((sheet) => (
                     <div
                       key={sheet.track}
-                      className="p-4 rounded-2xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-2"
+                      className="p-4 rounded-2xl bg-subtle border border-line space-y-2"
                     >
-                      <div className="text-xs font-black text-[#6C5CE7] dark:text-[#CCFF00]">
+                      <div className="text-xs font-black text-brand-text">
                         {sheet.track} &middot; {sheet.title}
                       </div>
-                      <ul className="space-y-1.5 text-xs text-[#191536] dark:text-[#FFFFFF]">
+                      <ul className="space-y-1.5 text-xs text-ink">
                         {sheet.keyFormulas.map((kf, idx) => (
                           <li key={idx} className="flex flex-col">
-                            <span className="font-semibold text-[#191536] dark:text-[#FFFFFF]">{kf.label}</span>
-                            <span className="text-[#48436E] dark:text-[#B8B8C6]">
+                            <span className="font-semibold text-ink">{kf.label}</span>
+                            <span className="text-ink-soft">
                               <FormattedMathText text={kf.formula} />
                             </span>
                           </li>
@@ -343,14 +343,14 @@ export const OfflineSyncView: React.FC<OfflineSyncViewProps> = ({ onNavigateToTa
         )}
       </div>
 
-      <div className="rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] elev-1 p-6 sm:p-8 space-y-6">
+      <div className="rounded-2xl bg-surface border border-line elev-1 p-6 sm:p-8 space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {/* 1. Network Connectivity */}
-          <div className="p-4 rounded-2xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-2">
+          <div className="p-4 rounded-2xl bg-subtle border border-line space-y-2">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-bold text-[#191536] dark:text-[#FFFFFF]">Network State</span>
+              <span className="text-xs font-bold text-ink">Network State</span>
               <span
-                className={`px-2 py-0.5 rounded-lg border font-bold text-[10px] inline-flex items-center gap-1 whitespace-nowrap ${
+                className={`px-2 py-0.5 rounded-lg border font-bold text-caption inline-flex items-center gap-1 whitespace-nowrap ${
                   isOnline
                     ? 'bg-[#DDF7ED] dark:bg-[#0D2E23] text-emerald-800 dark:text-emerald-300 border-[#34B88A] dark:border-[#1E6F54]'
                     : 'bg-[#FFF0C7] dark:bg-[#2F2107] text-amber-800 dark:text-amber-300 border-[#E6B84D] dark:border-[#996B15]'
@@ -360,7 +360,7 @@ export const OfflineSyncView: React.FC<OfflineSyncViewProps> = ({ onNavigateToTa
                 <span>{isOnline ? 'ONLINE' : 'OFFLINE'}</span>
               </span>
             </div>
-            <p className="text-xs text-[#48436E] dark:text-[#B8B8C6]">
+            <p className="text-xs text-ink-soft">
               {isOnline
                 ? 'Browser reports an active network connection for live sync.'
                 : 'Offline mode active; eligible practice attempts queue locally.'}
@@ -368,14 +368,14 @@ export const OfflineSyncView: React.FC<OfflineSyncViewProps> = ({ onNavigateToTa
           </div>
 
           {/* 2. API & Auth Session */}
-          <div className="p-4 rounded-2xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-2">
+          <div className="p-4 rounded-2xl bg-subtle border border-line space-y-2">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-bold text-[#191536] dark:text-[#FFFFFF] flex items-center gap-1.5">
-                <Server className="w-3.5 h-3.5 text-[#6C5CE7] dark:text-[#CCFF00]" />
+              <span className="text-xs font-bold text-ink flex items-center gap-1.5">
+                <Server className="w-3.5 h-3.5 text-brand-text" />
                 <span>API &amp; Session</span>
               </span>
               <span
-                className={`px-2 py-0.5 rounded-lg border font-bold text-[10px] whitespace-nowrap ${
+                className={`px-2 py-0.5 rounded-lg border font-bold text-caption whitespace-nowrap ${
                   backendStatus === 'ONLINE'
                     ? 'bg-[#DDF7ED] dark:bg-[#0D2E23] text-emerald-800 dark:text-emerald-300 border-[#34B88A] dark:border-[#1E6F54]'
                     : 'bg-[#FFF0C7] dark:bg-[#2F2107] text-amber-800 dark:text-amber-300 border-[#E6B84D] dark:border-[#996B15]'
@@ -384,7 +384,7 @@ export const OfflineSyncView: React.FC<OfflineSyncViewProps> = ({ onNavigateToTa
                 {backendStatus}
               </span>
             </div>
-            <p className="text-xs text-[#48436E] dark:text-[#B8B8C6]">
+            <p className="text-xs text-ink-soft">
               {isAuthenticated
                 ? `Signed in as ${user?.email || profile?.email || 'Verified Scholar'}.`
                 : 'Guest session — sign in to persist server XP and cross-device progress.'}
@@ -392,19 +392,19 @@ export const OfflineSyncView: React.FC<OfflineSyncViewProps> = ({ onNavigateToTa
           </div>
 
           {/* 3. Firestore Cloud Sync */}
-          <div className="p-4 rounded-2xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-2">
+          <div className="p-4 rounded-2xl bg-subtle border border-line space-y-2">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-bold text-[#191536] dark:text-[#FFFFFF] flex items-center gap-1.5">
+              <span className="text-xs font-bold text-ink flex items-center gap-1.5">
                 <Cloud className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
                 <span>Firestore Cloud Sync</span>
               </span>
               <span
-                className={`px-2 py-0.5 rounded-lg border font-bold text-[10px] whitespace-nowrap ${
+                className={`px-2 py-0.5 rounded-lg border font-bold text-caption whitespace-nowrap ${
                   firebaseConfigured && firebaseUserConnected
                     ? 'bg-[#DDF7ED] dark:bg-[#0D2E23] text-emerald-800 dark:text-emerald-300 border-[#34B88A] dark:border-[#1E6F54]'
                     : firebaseConfigured
-                    ? 'bg-[#EDEDF8] dark:bg-[#1E193A] text-[#4737C9] dark:text-[#A598FF] border-[#8C7DF2] dark:border-[#5547B8]'
-                    : 'bg-[#FFFFFF] dark:bg-[#141419] text-[#48436E] dark:text-[#B8B8C6] border-[#E4E2F2] dark:border-[#2A2A36]'
+                    ? 'bg-tint text-brand-text dark:text-[#A598FF] border-tint-strong'
+                    : 'bg-surface text-ink-soft border-line'
                 }`}
               >
                 {firebaseConfigured && firebaseUserConnected
@@ -414,35 +414,35 @@ export const OfflineSyncView: React.FC<OfflineSyncViewProps> = ({ onNavigateToTa
                   : 'LOCAL DB'}
               </span>
             </div>
-            <p className="text-xs text-[#48436E] dark:text-[#B8B8C6]">
+            <p className="text-xs text-ink-soft">
               {firebaseConfigured && firebaseUserConnected
                 ? 'Firebase Auth + Firestore cloud synchronization active for this scholar.'
                 : firebaseConfigured
                 ? 'Firebase project configured; backend SQL/JSON database remains authoritative.'
-                : 'Operating via Learn.co backend API persistence.'}
+                : 'Operating via LearnCo backend API persistence.'}
             </p>
           </div>
 
           {/* 4. Service Worker Status */}
-          <div className="p-4 rounded-2xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-2">
+          <div className="p-4 rounded-2xl bg-subtle border border-line space-y-2">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-bold text-[#191536] dark:text-[#FFFFFF] flex items-center gap-1.5">
+              <span className="text-xs font-bold text-ink flex items-center gap-1.5">
                 <Smartphone className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                 <span>Service Worker</span>
               </span>
               <span
-                className={`px-2 py-0.5 rounded-lg border font-bold text-[10px] whitespace-nowrap ${
+                className={`px-2 py-0.5 rounded-lg border font-bold text-caption whitespace-nowrap ${
                   swStatus === 'ACTIVE'
                     ? 'bg-[#DDF7ED] dark:bg-[#0D2E23] text-emerald-800 dark:text-emerald-300 border-[#34B88A] dark:border-[#1E6F54]'
                     : swStatus === 'INSTALLING'
                     ? 'bg-[#FFF0C7] dark:bg-[#2F2107] text-amber-800 dark:text-amber-300 border-[#E6B84D] dark:border-[#996B15]'
-                    : 'bg-[#FFFFFF] dark:bg-[#141419] text-[#48436E] dark:text-[#B8B8C6] border-[#E4E2F2] dark:border-[#2A2A36]'
+                    : 'bg-surface text-ink-soft border-line'
                 }`}
               >
                 {swStatus}
               </span>
             </div>
-            <p className="text-xs text-[#48436E] dark:text-[#B8B8C6]">
+            <p className="text-xs text-ink-soft">
               {swStatus === 'ACTIVE'
                 ? `Active (${cacheCount} cache store${cacheCount === 1 ? '' : 's'}) ready for Home Screen launch.`
                 : 'Service worker activates automatically in supported HTTPS / standalone app browsers.'}
@@ -450,17 +450,17 @@ export const OfflineSyncView: React.FC<OfflineSyncViewProps> = ({ onNavigateToTa
           </div>
 
           {/* 5. Pending Sync Queue */}
-          <div className="p-4 rounded-2xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-2 md:col-span-2 lg:col-span-2">
+          <div className="p-4 rounded-2xl bg-subtle border border-line space-y-2 md:col-span-2 lg:col-span-2">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-bold text-[#191536] dark:text-[#FFFFFF] flex items-center gap-1.5">
-                <UserCheck className="w-3.5 h-3.5 text-[#6C5CE7] dark:text-[#CCFF00]" />
+              <span className="text-xs font-bold text-ink flex items-center gap-1.5">
+                <UserCheck className="w-3.5 h-3.5 text-brand-text" />
                 <span>Pending Sync Queue</span>
               </span>
-              <span className="px-2 py-0.5 rounded-lg border border-[#8C7DF2] dark:border-[#5547B8] bg-[#EDEDF8] dark:bg-[#1E193A] text-[#4737C9] dark:text-[#A598FF] font-bold text-[10px] tabular-nums whitespace-nowrap">
+              <span className="px-2 py-0.5 rounded-lg border border-tint-strong bg-tint text-brand-text dark:text-[#A598FF] font-bold text-caption tabular-nums whitespace-nowrap">
                 {pendingOfflineCount} QUEUED
               </span>
             </div>
-            <p className="text-xs text-[#48436E] dark:text-[#B8B8C6]">
+            <p className="text-xs text-ink-soft">
               {pendingOfflineCount === 0
                 ? `No pending offline attempts on this device.${
                     lastSyncedAt ? ` Last synced at ${new Date(lastSyncedAt).toLocaleTimeString()}.` : ''
@@ -472,8 +472,8 @@ export const OfflineSyncView: React.FC<OfflineSyncViewProps> = ({ onNavigateToTa
           </div>
         </div>
 
-        <div className="pt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t-2 border-[#EDEDF8] dark:border-[#2A2A36]">
-          <span role="status" aria-live="polite" className="text-xs text-[#48436E] dark:text-[#B8B8C6]">
+        <div className="pt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-line">
+          <span role="status" aria-live="polite" className="text-xs text-ink-soft">
             {syncNotice ||
               'The workspace automatically syncs eligible attempts when online or reconnecting.'}
           </span>

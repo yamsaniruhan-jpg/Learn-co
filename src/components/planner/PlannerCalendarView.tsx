@@ -77,14 +77,14 @@ export const PlannerCalendarView: React.FC<PlannerCalendarViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Calendar Navigation Header */}
-      <div className="flex items-center justify-between p-4 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36]">
+      <div className="flex items-center justify-between p-4 rounded-2xl bg-surface border border-line">
         <div className="flex items-center gap-3">
-          <div className="p-2 rounded-xl bg-[#EDEDF8] text-[#6C5CE7] dark:text-[#A99DF5]">
+          <div className="p-2 rounded-xl bg-tint text-brand-text">
             <CalendarIcon className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="font-bold text-[#191536] dark:text-[#FFFFFF] text-base sm:text-lg">{monthName}</h3>
-            <p className="text-xs text-[#48436E] dark:text-[#B8B8C6]">Paced Curriculum &amp; Diagnostic Matrix</p>
+            <h3 className="font-bold text-ink text-base sm:text-lg">{monthName}</h3>
+            <p className="text-xs text-ink-soft">Paced Curriculum &amp; Diagnostic Matrix</p>
           </div>
         </div>
 
@@ -92,7 +92,7 @@ export const PlannerCalendarView: React.FC<PlannerCalendarViewProps> = ({
           <button
             onClick={prevMonth}
             aria-label="Previous month"
-            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-[#F5F5FB] dark:bg-[#1B1B22] text-[#191536] dark:text-[#FFFFFF] border border-[#E4E2F2] dark:border-[#2A2A36] hover:bg-[#EDE9FE] dark:hover:bg-[#1D1D24] transition-colors cursor-pointer"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-canvas dark:bg-subtle text-ink border border-line hover:bg-tint dark:hover:bg-[#1D1D24] transition-colors cursor-pointer"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
@@ -101,14 +101,14 @@ export const PlannerCalendarView: React.FC<PlannerCalendarViewProps> = ({
               setCurrentMonthDate(new Date());
               setSelectedDateStr(new Date().toISOString().split('T')[0]);
             }}
-            className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#F5F5FB] dark:bg-[#1B1B22] text-[#191536] dark:text-[#FFFFFF] border border-[#E4E2F2] dark:border-[#2A2A36] hover:bg-[#EDE9FE] dark:hover:bg-[#1D1D24] text-xs font-semibold cursor-pointer"
+            className="min-h-[44px] px-3.5 py-2 rounded-xl bg-canvas dark:bg-subtle text-ink border border-line hover:bg-tint dark:hover:bg-[#1D1D24] text-xs font-semibold cursor-pointer"
           >
             Today
           </button>
           <button
             onClick={nextMonth}
             aria-label="Next month"
-            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-[#F5F5FB] dark:bg-[#1B1B22] text-[#191536] dark:text-[#FFFFFF] border border-[#E4E2F2] dark:border-[#2A2A36] hover:bg-[#EDE9FE] dark:hover:bg-[#1D1D24] transition-colors cursor-pointer"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-canvas dark:bg-subtle text-ink border border-line hover:bg-tint dark:hover:bg-[#1D1D24] transition-colors cursor-pointer"
           >
             <ChevronRight className="w-4 h-4" />
           </button>
@@ -118,9 +118,9 @@ export const PlannerCalendarView: React.FC<PlannerCalendarViewProps> = ({
       {/* Grid Layout: Calendar on Left, Selected Day Details on Right */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left: Monthly Matrix Grid */}
-        <div className="lg:col-span-2 p-5 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] shadow-sm">
+        <div className="lg:col-span-2 p-5 rounded-2xl bg-surface border border-line shadow-sm">
           {/* Day Names Row */}
-          <div className="grid grid-cols-7 gap-1.5 text-center text-xs font-semibold text-[#48436E] dark:text-[#B8B8C6] pb-3 mb-2 border-b border-[#E4E2F2] dark:border-[#2A2A36]">
+          <div className="grid grid-cols-7 gap-1.5 text-center text-xs font-semibold text-ink-soft pb-3 mb-2 border-b border-line">
             <span>Sun</span>
             <span>Mon</span>
             <span>Tue</span>
@@ -134,7 +134,7 @@ export const PlannerCalendarView: React.FC<PlannerCalendarViewProps> = ({
           <div className="grid grid-cols-7 gap-1.5">
             {/* Blank leading days */}
             {Array.from({ length: firstDay }).map((_, i) => (
-              <div key={`blank-${i}`} className="h-20 sm:h-24 rounded-xl bg-[#ECECF6] dark:bg-[#141419] border border-[#E6E3F5] dark:border-[#22222B]" />
+              <div key={`blank-${i}`} className="h-20 sm:h-24 rounded-xl bg-subtle dark:bg-surface border border-line dark:border-[#22222B]" />
             ))}
 
             {/* Month days */}
@@ -153,18 +153,18 @@ export const PlannerCalendarView: React.FC<PlannerCalendarViewProps> = ({
                   onClick={() => setSelectedDateStr(dateStr)}
                   className={`h-20 sm:h-24 p-1.5 sm:p-2 rounded-xl border flex flex-col justify-between text-left cursor-pointer transition-all ${
                     isSelected
-                      ? 'bg-[#EDEDF8] dark:bg-[#26204A] border-[#6C5CE7] ring-1 ring-[#6C5CE7]'
+                      ? 'bg-tint border-brand ring-1 ring-brand'
                       : isToday
-                        ? 'bg-[#F5F5FB] dark:bg-[#1B1B22] border-[#6C5CE7]'
-                        : 'bg-[#ECECF6] dark:bg-[#1B1B22] border-[#E4E2F2] dark:border-[#2A2A36] hover:border-[#6C5CE7]'
+                        ? 'bg-canvas dark:bg-subtle border-brand'
+                        : 'bg-subtle border-line hover:border-brand'
                   }`}
                 >
                   <div className="flex items-center justify-between w-full">
                     <span
                       className={`text-xs font-semibold ${
                         isToday
-                          ? 'w-5 h-5 rounded-full bg-[#6C5CE7] text-white flex items-center justify-center'
-                          : 'text-[#191536] dark:text-[#FFFFFF]'
+                          ? 'w-5 h-5 rounded-full bg-action text-white flex items-center justify-center'
+                          : 'text-ink'
                       }`}
                     >
                       {dayNum}
@@ -180,17 +180,17 @@ export const PlannerCalendarView: React.FC<PlannerCalendarViewProps> = ({
                     {dateTasks.slice(0, 2).map((t) => (
                       <div
                         key={t.id}
-                        className={`text-[9px] font-medium px-1 py-0.5 rounded truncate ${
+                        className={`text-caption font-medium px-1 py-0.5 rounded truncate ${
                           t.status === 'COMPLETED'
                             ? 'bg-[#DDF7ED] dark:bg-[#0D2E23] text-[#247A5E] dark:text-[#7ADEC0] line-through'
-                            : 'bg-[#EDEDF8] text-[#6C5CE7] dark:text-[#A99DF5]'
+                            : 'bg-tint text-brand-text'
                         }`}
                       >
                         {t.title}
                       </div>
                     ))}
                     {dateTasks.length > 2 && (
-                      <span className="text-[9px] text-[#48436E] dark:text-[#B8B8C6] font-medium block">
+                      <span className="text-caption text-ink-soft font-medium block">
                         +{dateTasks.length - 2} more
                       </span>
                     )}
@@ -202,18 +202,18 @@ export const PlannerCalendarView: React.FC<PlannerCalendarViewProps> = ({
         </div>
 
         {/* Right: Selected Date Day Pane */}
-        <div className="p-5 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] shadow-sm flex flex-col">
-          <div className="flex items-center justify-between pb-3 border-b border-[#E4E2F2] dark:border-[#2A2A36]">
+        <div className="p-5 rounded-2xl bg-surface border border-line shadow-sm flex flex-col">
+          <div className="flex items-center justify-between pb-3 border-b border-line">
             <div>
-              <span className="text-[11px] text-[#48436E] dark:text-[#B8B8C6] uppercase tracking-wider font-semibold">
+              <span className="text-caption text-ink-soft uppercase tracking-wider font-semibold">
                 Selected Day Schedule
               </span>
-              <h4 className="text-sm font-bold text-[#191536] dark:text-[#FFFFFF]">{selectedDateStr}</h4>
+              <h4 className="text-sm font-bold text-ink">{selectedDateStr}</h4>
             </div>
             <button
               id="btn-calendar-add-task"
               onClick={() => onOpenNewTaskForDate(selectedDateStr)}
-              className="min-h-[44px] flex items-center gap-1 px-3.5 py-2 rounded-xl bg-[#6C5CE7] hover:bg-[#5B4BC4] text-white text-xs font-semibold transition-colors cursor-pointer"
+              className="min-h-[44px] flex items-center gap-1 px-3.5 py-2 rounded-xl bg-action hover:bg-action-hover text-white text-xs font-semibold transition-colors cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" /> Add Task
             </button>
@@ -247,8 +247,8 @@ export const PlannerCalendarView: React.FC<PlannerCalendarViewProps> = ({
                     key={t.id}
                     className={`p-3 rounded-xl border text-xs transition-all ${
                       isDone
-                        ? 'bg-[#ECECF6] dark:bg-[#1B1B22] border-[#E4E2F2] dark:border-[#323240]'
-                        : 'bg-[#F5F5FB] dark:bg-[#1B1B22] border-[#E4E2F2] dark:border-[#2A2A36]'
+                        ? 'bg-subtle border-line'
+                        : 'bg-canvas dark:bg-subtle border-line'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
@@ -256,7 +256,7 @@ export const PlannerCalendarView: React.FC<PlannerCalendarViewProps> = ({
                         <button
                           onClick={() => onToggleTaskStatus(t.id, t.status)}
                           aria-label={isDone ? 'Mark task incomplete' : 'Mark task complete'}
-                          className="min-w-[44px] min-h-[44px] -ml-2 -mt-2 flex items-center justify-center text-[#48436E] hover:text-[#4CAF8E] shrink-0 cursor-pointer"
+                          className="min-w-[44px] min-h-[44px] -ml-2 -mt-2 flex items-center justify-center text-ink-soft hover:text-[#4CAF8E] shrink-0 cursor-pointer"
                         >
                           {isDone ? (
                             <CheckCircle2 className="w-4 h-4 text-[#4CAF8E] fill-[#DDF7ED] dark:fill-[#0D2E23]" />
@@ -266,16 +266,16 @@ export const PlannerCalendarView: React.FC<PlannerCalendarViewProps> = ({
                         </button>
                         <div className="min-w-0">
                           <div className="flex items-center gap-1.5 mb-1">
-                            <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-[#EDEDF8] text-[#6C5CE7] dark:text-[#A99DF5] uppercase">
+                            <span className="px-1.5 py-0.5 rounded text-caption font-bold bg-tint text-brand-text uppercase">
                               {t.subjectId}
                             </span>
-                            <span className="text-[10px] text-[#48436E] dark:text-[#B8B8C6]">
+                            <span className="text-caption text-ink-soft">
                               {t.scheduledStartTime || 'Flexible'} ({t.estimatedDurationMinutes}m)
                             </span>
                           </div>
                           <p
                             className={`font-semibold line-clamp-1 ${
-                              isDone ? 'line-through text-[#5F5A88] dark:text-[#9494A3]' : 'text-[#191536] dark:text-[#FFFFFF]'
+                              isDone ? 'line-through text-ink-muted' : 'text-ink'
                             }`}
                           >
                             {t.title}
@@ -287,7 +287,7 @@ export const PlannerCalendarView: React.FC<PlannerCalendarViewProps> = ({
                         {!isDone && (
                           <button
                             onClick={() => onStartFocusSession(t)}
-                            className="min-w-[36px] min-h-[36px] flex items-center justify-center text-[#6C5CE7] dark:text-[#A99DF5] rounded-lg hover:bg-[#EDEDF8] cursor-pointer"
+                            className="min-w-[36px] min-h-[36px] flex items-center justify-center text-brand-text rounded-lg hover:bg-tint cursor-pointer"
                             title="Focus Mode"
                             aria-label="Focus Mode"
                           >
@@ -296,14 +296,14 @@ export const PlannerCalendarView: React.FC<PlannerCalendarViewProps> = ({
                         )}
                         <button
                           onClick={() => onEditTask(t)}
-                          className="min-w-[36px] min-h-[36px] flex items-center justify-center text-[#48436E] dark:text-[#B8B8C6] hover:text-[#191536] dark:hover:text-[#F1EFFF] rounded-lg cursor-pointer"
+                          className="min-w-[36px] min-h-[36px] flex items-center justify-center text-ink-soft hover:text-ink dark:hover:text-[#F1EFFF] rounded-lg cursor-pointer"
                           aria-label="Edit task"
                         >
                           <Edit2 className="w-3.5 h-3.5" />
                         </button>
                         <button
                           onClick={() => onDeleteTask(t.id)}
-                          className="min-w-[36px] min-h-[36px] flex items-center justify-center text-[#48436E] dark:text-[#B8B8C6] hover:text-rose-600 rounded-lg cursor-pointer"
+                          className="min-w-[36px] min-h-[36px] flex items-center justify-center text-ink-soft hover:text-rose-600 rounded-lg cursor-pointer"
                           aria-label="Delete task"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -316,9 +316,9 @@ export const PlannerCalendarView: React.FC<PlannerCalendarViewProps> = ({
             )}
           </div>
 
-          <div className="pt-3 border-t border-[#E4E2F2] dark:border-[#2A2A36] text-xs text-[#48436E] dark:text-[#B8B8C6] flex justify-between">
+          <div className="pt-3 border-t border-line text-xs text-ink-soft flex justify-between">
             <span>Total Day Time:</span>
-            <span className="font-semibold text-[#191536] dark:text-[#FFFFFF]">
+            <span className="font-semibold text-ink">
               {selectedDateTasks.reduce((s, t) => s + (t.estimatedDurationMinutes || 0), 0)} mins
             </span>
           </div>

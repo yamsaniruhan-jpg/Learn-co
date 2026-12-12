@@ -205,8 +205,8 @@ export const GlobalTestScannerTab: React.FC<GlobalTestScannerTabProps> = ({
               onClick={() => setSubView(t.id)}
               className={`min-h-[44px] px-3.5 py-2 rounded-xl border text-xs font-extrabold flex items-center gap-2 cursor-pointer ${
                 active
-                  ? 'bg-[#6C5CE7] text-white border-[#4737C9] dark:bg-[#CCFF00] dark:text-[#0B0B10] dark:border-[#99BF00]'
-                  : 'bg-[#FFFFFF] dark:bg-[#141419] text-[#48436E] dark:text-[#B8B8C6] border-[#E4E2F2] dark:border-[#2A2A36]'
+                  ? 'bg-action text-white border-action dark:text-white dark:border-action'
+                  : 'bg-surface text-ink-soft border-line'
               }`}
             >
               <Icon className="w-4 h-4" />
@@ -219,9 +219,9 @@ export const GlobalTestScannerTab: React.FC<GlobalTestScannerTabProps> = ({
       {/* 1. WEEKLY BALLOT & 30-QUESTION GLOBAL TEST */}
       {subView === 'ballot' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-5 p-5 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-4">
-            <h3 className="text-sm font-black text-[#191536] dark:text-[#FFFFFF] flex items-center gap-2">
-              <Vote className="w-4 h-4 text-[#6C5CE7] dark:text-[#CCFF00]" />
+          <div className="lg:col-span-5 p-5 rounded-2xl bg-surface border border-line space-y-4">
+            <h3 className="text-sm font-black text-ink flex items-center gap-2">
+              <Vote className="w-4 h-4 text-brand-text" />
               Weekly Community Topic Ballot
             </h3>
 
@@ -231,13 +231,13 @@ export const GlobalTestScannerTab: React.FC<GlobalTestScannerTabProps> = ({
                 placeholder="Propose next week's exam topic..."
                 value={proposedTopic}
                 onChange={(e) => setProposedTopic(e.target.value)}
-                className="flex-1 min-h-[42px] px-3 py-2 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-bold"
+                className="flex-1 min-h-[42px] px-3 py-2 rounded-xl bg-subtle border border-line text-xs font-bold"
               />
               <button
                 type="button"
                 disabled={busy || !proposedTopic.trim()}
                 onClick={() => void handlePropose()}
-                className="min-h-[42px] px-3.5 py-2 rounded-xl bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] text-xs font-black cursor-pointer flex items-center gap-1"
+                className="min-h-[42px] px-3.5 py-2 rounded-xl bg-action text-white text-xs font-black cursor-pointer flex items-center gap-1"
               >
                 <Plus className="w-4 h-4" />
                 Propose
@@ -250,11 +250,11 @@ export const GlobalTestScannerTab: React.FC<GlobalTestScannerTabProps> = ({
                 return (
                   <div
                     key={topic.id}
-                    className="p-3 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] flex items-center justify-between gap-2"
+                    className="p-3 rounded-xl bg-subtle border border-line flex items-center justify-between gap-2"
                   >
                     <div className="min-w-0">
-                      <div className="text-xs font-black text-[#191536] dark:text-[#FFFFFF] truncate">{topic.title}</div>
-                      <div className="text-[11px] font-mono text-[#48436E] dark:text-[#B8B8C6] tabular-nums">
+                      <div className="text-xs font-black text-ink truncate">{topic.title}</div>
+                      <div className="text-caption text-ink-soft tabular-nums">
                         {topic.votes} votes · by {topic.proposedBy}
                       </div>
                     </div>
@@ -265,7 +265,7 @@ export const GlobalTestScannerTab: React.FC<GlobalTestScannerTabProps> = ({
                       className={`min-h-[38px] px-3 py-1 rounded-lg border text-xs font-black cursor-pointer shrink-0 ${
                         voted
                           ? 'bg-[#DDF7ED] dark:bg-[#113325] border-[#2FA87A] text-[#0E5E40] dark:text-[#6EE7B7]'
-                          : 'bg-[#6C5CE7] dark:bg-[#CCFF00] border-[#4737C9] text-white dark:text-[#0B0B10]'
+                          : 'bg-action border-action text-white'
                       }`}
                     >
                       {voted ? 'Voted' : 'Vote'}
@@ -277,16 +277,16 @@ export const GlobalTestScannerTab: React.FC<GlobalTestScannerTabProps> = ({
           </div>
 
           {/* 30-Q Exam Panel */}
-          <div className="lg:col-span-7 p-5 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-4">
+          <div className="lg:col-span-7 p-5 rounded-2xl bg-surface border border-line space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <h3 className="text-sm font-black text-[#191536] dark:text-[#FFFFFF]">
+              <h3 className="text-sm font-black text-ink">
                 30-Question Global Cohort Exam
               </h3>
               <button
                 type="button"
                 disabled={aiBusy}
                 onClick={() => void handleGenerateWeekly()}
-                className="min-h-[42px] px-4 py-2 rounded-xl bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] text-xs font-black cursor-pointer flex items-center gap-1.5"
+                className="min-h-[42px] px-4 py-2 rounded-xl bg-action text-white text-xs font-black cursor-pointer flex items-center gap-1.5"
               >
                 <Sparkles className="w-4 h-4" />
                 {aiBusy ? 'Generating 30 Qs...' : 'Generate 30-Q Weekly Exam'}
@@ -298,7 +298,7 @@ export const GlobalTestScannerTab: React.FC<GlobalTestScannerTabProps> = ({
               placeholder="Optional custom topic override (defaults to winning ballot topic)..."
               value={customExamTopic}
               onChange={(e) => setCustomExamTopic(e.target.value)}
-              className="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-bold"
+              className="w-full min-h-[42px] px-3 py-2 rounded-xl bg-subtle border border-line text-xs font-bold"
             />
 
             {weeklyResult && (
@@ -309,15 +309,15 @@ export const GlobalTestScannerTab: React.FC<GlobalTestScannerTabProps> = ({
 
             {globalState.activeWeeklyExam ? (
               <div className="space-y-4 max-h-[460px] overflow-y-auto pr-1">
-                <div className="text-xs font-mono font-bold text-[#6C5CE7] dark:text-[#CCFF00]">
+                <div className="text-xs font-mono font-bold text-brand-text">
                   Active Exam Topic: {globalState.activeWeeklyExam.topic} ({globalState.activeWeeklyExam.questions.length} Qs)
                 </div>
                 {globalState.activeWeeklyExam.questions.map((q, idx) => (
                   <div
                     key={q.id}
-                    className="p-3.5 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-2"
+                    className="p-3.5 rounded-xl bg-subtle border border-line space-y-2"
                   >
-                    <div className="text-xs font-black text-[#191536] dark:text-[#FFFFFF]">
+                    <div className="text-xs font-black text-ink">
                       Q{idx + 1}. {q.prompt}
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
@@ -328,8 +328,8 @@ export const GlobalTestScannerTab: React.FC<GlobalTestScannerTabProps> = ({
                           onClick={() => setWeeklyAnswers((prev) => ({ ...prev, [q.id]: oi }))}
                           className={`min-h-[38px] px-3 py-1.5 rounded-lg border text-left text-xs font-bold cursor-pointer ${
                             weeklyAnswers[q.id] === oi
-                              ? 'bg-[#6C5CE7] text-white border-[#4737C9] dark:bg-[#CCFF00] dark:text-[#0B0B10]'
-                              : 'bg-[#FFFFFF] dark:bg-[#141419] border-[#E4E2F2] dark:border-[#2A2A36]'
+                              ? 'bg-action text-white border-action dark:text-white'
+                              : 'bg-surface border-line'
                           }`}
                         >
                           {opt}
@@ -349,7 +349,7 @@ export const GlobalTestScannerTab: React.FC<GlobalTestScannerTabProps> = ({
                 </button>
               </div>
             ) : (
-              <div className="p-6 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs text-[#48436E] dark:text-[#B8B8C6] text-center">
+              <div className="p-6 rounded-xl bg-subtle border border-line text-xs text-ink-soft text-center">
                 Generate the 30-question exam from the winning ballot topic to compete for cohort standings.
               </div>
             )}
@@ -359,20 +359,20 @@ export const GlobalTestScannerTab: React.FC<GlobalTestScannerTabProps> = ({
 
       {/* 2. CUSTOM 5-MCQ TOPIC TEST */}
       {subView === 'custom' && (
-        <div className="p-5 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-4">
-          <h3 className="text-sm font-black text-[#191536] dark:text-[#FFFFFF]">Custom 5-MCQ Topic Test</h3>
+        <div className="p-5 rounded-2xl bg-surface border border-line space-y-4">
+          <h3 className="text-sm font-black text-ink">Custom 5-MCQ Topic Test</h3>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <input
               type="text"
               value={customTopic}
               onChange={(e) => setCustomTopic(e.target.value)}
-              className="sm:col-span-2 min-h-[44px] px-3 py-2 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-bold"
+              className="sm:col-span-2 min-h-[44px] px-3 py-2 rounded-xl bg-subtle border border-line text-xs font-bold"
               placeholder="Enter any STEM topic..."
             />
             <select
               value={customDiff}
               onChange={(e) => setCustomDiff(e.target.value)}
-              className="min-h-[44px] px-3 py-2 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-bold"
+              className="min-h-[44px] px-3 py-2 rounded-xl bg-subtle border border-line text-xs font-bold"
             >
               <option value="Foundations">Foundations</option>
               <option value="Olympiad / AP">Olympiad / AP</option>
@@ -384,7 +384,7 @@ export const GlobalTestScannerTab: React.FC<GlobalTestScannerTabProps> = ({
             type="button"
             disabled={aiBusy}
             onClick={() => void handleGenerateCustomTest()}
-            className="min-h-[44px] px-5 py-2 rounded-xl bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] text-xs font-black cursor-pointer flex items-center gap-1.5"
+            className="min-h-[44px] px-5 py-2 rounded-xl bg-action text-white text-xs font-black cursor-pointer flex items-center gap-1.5"
           >
             <Sparkles className="w-4 h-4" />
             {aiBusy ? 'Generating 5 MCQs...' : 'Generate 5-MCQ Test'}
@@ -401,9 +401,9 @@ export const GlobalTestScannerTab: React.FC<GlobalTestScannerTabProps> = ({
               {customQs.map((q, idx) => (
                 <div
                   key={idx}
-                  className="p-4 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-2"
+                  className="p-4 rounded-xl bg-subtle border border-line space-y-2"
                 >
-                  <div className="text-xs font-black text-[#191536] dark:text-[#FFFFFF]">
+                  <div className="text-xs font-black text-ink">
                     {idx + 1}. {q.prompt}
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -414,8 +414,8 @@ export const GlobalTestScannerTab: React.FC<GlobalTestScannerTabProps> = ({
                         onClick={() => setCustomAnswers((prev) => ({ ...prev, [idx]: oi }))}
                         className={`min-h-[40px] px-3 py-1.5 rounded-lg border text-left text-xs font-bold cursor-pointer ${
                           customAnswers[idx] === oi
-                            ? 'bg-[#6C5CE7] text-white border-[#4737C9] dark:bg-[#CCFF00] dark:text-[#0B0B10]'
-                            : 'bg-[#FFFFFF] dark:bg-[#141419] border-[#E4E2F2] dark:border-[#2A2A36]'
+                            ? 'bg-action text-white border-action dark:text-white'
+                            : 'bg-surface border-line'
                         }`}
                       >
                         {opt}
@@ -423,7 +423,7 @@ export const GlobalTestScannerTab: React.FC<GlobalTestScannerTabProps> = ({
                     ))}
                   </div>
                   {customGraded && q.explanation && (
-                    <p className="text-[11px] font-medium text-[#48436E] dark:text-[#B8B8C6] pt-1">
+                    <p className="text-caption font-medium text-ink-soft pt-1">
                       Explanation: {q.explanation}
                     </p>
                   )}
@@ -445,13 +445,13 @@ export const GlobalTestScannerTab: React.FC<GlobalTestScannerTabProps> = ({
 
       {/* 3. TEXTBOOK SCANNER */}
       {subView === 'scanner' && (
-        <div className="p-5 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-4">
+        <div className="p-5 rounded-2xl bg-surface border border-line space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 className="text-sm font-black text-[#191536] dark:text-[#FFFFFF]">
+              <h3 className="text-sm font-black text-ink">
                 Textbook Page Scanner &amp; Insight Buff (+20% Boss Damage)
               </h3>
-              <p className="text-xs text-[#48436E] dark:text-[#B8B8C6]">
+              <p className="text-xs text-ink-soft">
                 Upload a textbook/notes image or paste paragraphs to extract key equations and auto-add Flashcards.
               </p>
             </div>
@@ -466,7 +466,7 @@ export const GlobalTestScannerTab: React.FC<GlobalTestScannerTabProps> = ({
             <select
               value={scanSubject}
               onChange={(e) => setScanSubject(e.target.value)}
-              className="min-h-[44px] px-3 py-2 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-bold"
+              className="min-h-[44px] px-3 py-2 rounded-xl bg-subtle border border-line text-xs font-bold"
             >
               <option value="Physics">Physics</option>
               <option value="Chemistry">Chemistry</option>
@@ -474,8 +474,8 @@ export const GlobalTestScannerTab: React.FC<GlobalTestScannerTabProps> = ({
               <option value="Computer Science">Computer Science</option>
             </select>
 
-            <label className="min-h-[44px] px-3 py-2 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-extrabold cursor-pointer flex items-center gap-2">
-              <Upload className="w-4 h-4 text-[#6C5CE7] dark:text-[#CCFF00]" />
+            <label className="min-h-[44px] px-3 py-2 rounded-xl bg-subtle border border-line text-xs font-extrabold cursor-pointer flex items-center gap-2">
+              <Upload className="w-4 h-4 text-brand-text" />
               <span>{scanImageBase64 ? 'Image Loaded — Click to Replace' : 'Upload Textbook / Note Photo'}</span>
               <input
                 type="file"
@@ -499,28 +499,28 @@ export const GlobalTestScannerTab: React.FC<GlobalTestScannerTabProps> = ({
             value={scanNoteText}
             onChange={(e) => setScanNoteText(e.target.value)}
             placeholder="Or paste raw textbook notes, derivations, or theorem text here..."
-            className="w-full p-3 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-medium"
+            className="w-full p-3 rounded-xl bg-subtle border border-line text-xs font-medium"
           />
 
           <button
             type="button"
             disabled={aiBusy}
             onClick={() => void handleScan()}
-            className="min-h-[44px] px-5 py-2 rounded-xl bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] text-xs font-black cursor-pointer flex items-center gap-2"
+            className="min-h-[44px] px-5 py-2 rounded-xl bg-action text-white text-xs font-black cursor-pointer flex items-center gap-2"
           >
             <ScanLine className="w-4 h-4" />
             {aiBusy ? 'Scanning Notes...' : 'Analyze Page, Add Flashcards & Activate Insight Buff'}
           </button>
 
           {scanResult && (
-            <div className="p-4 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#2FA87A] space-y-3 text-xs">
+            <div className="p-4 rounded-xl bg-subtle border border-[#2FA87A] space-y-3 text-xs">
               <div className="font-black text-[#0E5E40] dark:text-[#6EE7B7]">Scan Complete!</div>
-              <p className="text-[#191536] dark:text-[#FFFFFF] leading-relaxed">{scanResult.summary}</p>
+              <p className="text-ink leading-relaxed">{scanResult.summary}</p>
               {scanResult.keyEquations?.length > 0 && (
                 <div className="space-y-1">
-                  <div className="font-black uppercase text-[11px] text-[#6C5CE7] dark:text-[#CCFF00]">Key Equations:</div>
+                  <div className="font-black uppercase text-caption text-brand-text">Key Equations:</div>
                   {scanResult.keyEquations.map((eq, i) => (
-                    <div key={i} className="font-mono bg-[#FFFFFF] dark:bg-[#141419] px-2.5 py-1 rounded border border-[#E4E2F2] dark:border-[#2A2A36]">
+                    <div key={i} className="font-mono bg-surface px-2.5 py-1 rounded border border-line">
                       {eq}
                     </div>
                   ))}
@@ -533,10 +533,10 @@ export const GlobalTestScannerTab: React.FC<GlobalTestScannerTabProps> = ({
 
       {/* 4. MISTAKE BANK */}
       {subView === 'mistakes' && (
-        <div className="p-5 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-3">
-          <h3 className="text-sm font-black text-[#191536] dark:text-[#FFFFFF]">Exam Mistake Bank &amp; Remediation</h3>
+        <div className="p-5 rounded-2xl bg-surface border border-line space-y-3">
+          <h3 className="text-sm font-black text-ink">Exam Mistake Bank &amp; Remediation</h3>
           {profile.mistakes.length === 0 ? (
-            <div className="p-6 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] text-xs font-bold text-[#48436E] dark:text-[#B8B8C6] text-center">
+            <div className="p-6 rounded-xl bg-subtle border border-line text-xs font-bold text-ink-soft text-center">
               Zero unresolved mistakes logged! Missed answers from your Weekly 30-Q Exams are automatically captured here.
             </div>
           ) : (
@@ -552,8 +552,8 @@ export const GlobalTestScannerTab: React.FC<GlobalTestScannerTabProps> = ({
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <span className="text-[10px] font-mono font-black uppercase text-[#6C5CE7] dark:text-[#CCFF00]">{m.topic}</span>
-                      <div className="text-xs font-black text-[#191536] dark:text-[#FFFFFF]">{m.question}</div>
+                      <span className="text-caption font-black uppercase text-brand-text">{m.topic}</span>
+                      <div className="text-xs font-black text-ink">{m.question}</div>
                     </div>
                     {!m.resolved && (
                       <button
@@ -569,11 +569,11 @@ export const GlobalTestScannerTab: React.FC<GlobalTestScannerTabProps> = ({
                       </button>
                     )}
                   </div>
-                  <div className="text-[11px] font-bold">
+                  <div className="text-caption font-bold">
                     Your Answer: <span className="text-rose-600">{m.selectedAnswer}</span> · Correct:{' '}
                     <span className="text-emerald-600">{m.correctAnswer}</span>
                   </div>
-                  <p className="text-[11px] text-[#48436E] dark:text-[#B8B8C6]">{m.explanation}</p>
+                  <p className="text-caption text-ink-soft">{m.explanation}</p>
                 </div>
               ))}
             </div>
@@ -587,16 +587,16 @@ export const GlobalTestScannerTab: React.FC<GlobalTestScannerTabProps> = ({
           {FORMULA_CHEAT_SHEETS.map((sheet) => (
             <div
               key={sheet.subject}
-              className="p-4 rounded-2xl bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] space-y-3"
+              className="p-4 rounded-2xl bg-surface border border-line space-y-3"
             >
-              <h4 className="text-xs font-black uppercase tracking-wider text-[#6C5CE7] dark:text-[#CCFF00]">
+              <h4 className="text-xs font-black uppercase tracking-wider text-brand-text">
                 {sheet.subject}
               </h4>
               <div className="space-y-2">
                 {sheet.items.map((line, i) => (
                   <div
                     key={i}
-                    className="p-2.5 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] font-mono text-[11px] font-bold text-[#191536] dark:text-[#FFFFFF]"
+                    className="p-2.5 rounded-xl bg-subtle border border-line font-mono text-caption font-bold text-ink"
                   >
                     {line}
                   </div>

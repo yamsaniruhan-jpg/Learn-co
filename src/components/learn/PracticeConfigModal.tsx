@@ -89,47 +89,47 @@ export const PracticeConfigModal: React.FC<PracticeConfigModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#16132A] dark:bg-[#050507] p-4 animate-in fade-in duration-150">
-      <div className="bg-[#FFFFFF] dark:bg-[#141419] border border-[#E4E2F2] dark:border-[#2A2A36] rounded-2xl max-w-lg w-full p-6 elev-3 space-y-5">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim p-4 animate-in fade-in duration-150">
+      <div className="bg-surface border border-line rounded-2xl max-w-lg w-full p-6 elev-3 space-y-5">
         {/* Header */}
-        <div className="flex items-center justify-between border-b-2 border-[#EDEDF8] dark:border-[#2A2A36] pb-3">
+        <div className="flex items-center justify-between border-b border-line pb-3">
           <div className="flex items-center gap-2">
-            <div className="p-2 rounded-xl bg-[#EDEDF8] dark:bg-[#22222B] border border-[#E4E2F2] dark:border-[#2A2A36] text-[#6C5CE7] dark:text-[#CCFF00]">
+            <div className="p-2 rounded-xl bg-tint dark:bg-hover border border-line text-brand-text">
               <Zap className="w-5 h-5 fill-current text-amber-500" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-[#191536] dark:text-white font-display">Configure Practice Session</h3>
-              <p className="text-xs text-[#48436E] dark:text-[#B8B8C6]">Tailor your problem ladder &amp; constraints</p>
+              <h3 className="text-base font-bold text-ink dark:text-white font-display">Configure Practice Session</h3>
+              <p className="text-xs text-ink-soft">Tailor your problem ladder &amp; constraints</p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 text-[#5F5A88] dark:text-[#9494A3] hover:text-[#191536] dark:hover:text-white rounded-lg hover:bg-[#EDEDF8] dark:hover:bg-[#2A2A36] cursor-pointer"
+            className="p-1.5 text-ink-muted hover:text-ink dark:hover:text-white rounded-lg hover:bg-tint dark:hover:bg-[#2A2A36] cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Daily Quota Notice */}
-        <div className="p-3 rounded-xl bg-[#F0F0F9] dark:bg-[#1B1B22] border border-[#E4E2F2] dark:border-[#2A2A36] flex items-center justify-between text-xs">
+        <div className="p-3 rounded-xl bg-subtle border border-line flex items-center justify-between text-xs">
           <div className="flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-            <span className="text-[#191536] dark:text-white font-semibold">Daily Limit Quota:</span>
+            <span className="text-ink dark:text-white font-semibold">Daily Limit Quota:</span>
           </div>
-          <span className="font-mono font-bold text-[#6C5CE7] dark:text-[#CCFF00] tabular-nums">
+          <span className="font-mono font-bold text-brand-text tabular-nums">
             {dailyQuotaRemaining} / 25 remaining today
           </span>
         </div>
 
         {/* Exam / Olympiad Track Filter */}
         <div className="space-y-1.5">
-          <label className="text-xs font-bold text-[#191536] dark:text-white">
+          <label className="text-xs font-bold text-ink dark:text-white">
             Target Exam / Olympiad Track
           </label>
           <select
             value={examTrack}
             onChange={(e) => setExamTrack(e.target.value as ExamTrackId)}
-            className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#F0F0F9] dark:bg-[#1B1B22] text-xs font-semibold text-[#191536] dark:text-white focus:border-[#6C5CE7] dark:focus:border-[#CCFF00] outline-none cursor-pointer"
+            className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-line bg-subtle text-xs font-semibold text-ink dark:text-white focus:border-brand outline-none cursor-pointer"
           >
             {MODAL_EXAM_TRACK_OPTIONS.map((opt) => (
               <option key={opt.id} value={opt.id}>
@@ -141,21 +141,21 @@ export const PracticeConfigModal: React.FC<PracticeConfigModalProps> = ({
 
         {/* Difficulty Progression Mode */}
         <div className="space-y-2">
-          <label className="text-xs font-bold text-[#191536] dark:text-white">Difficulty Archetype</label>
+          <label className="text-xs font-bold text-ink dark:text-white">Difficulty Archetype</label>
           <div className="grid grid-cols-2 gap-2">
             <button
               onClick={() => setDifficultyMode('calibrated_ladder')}
               className={`p-3 rounded-xl border text-left transition-colors cursor-pointer ${
                 difficultyMode === 'calibrated_ladder'
-                  ? 'border-[#6C5CE7] dark:border-[#CCFF00] bg-[#EDEDF8] dark:bg-[#22222B] text-[#191536] dark:text-white'
-                  : 'border-[#E4E2F2] dark:border-[#2A2A36] bg-[#FFFFFF] dark:bg-[#141419] hover:border-[#A99DF5] text-[#48436E] dark:text-[#B8B8C6]'
+                  ? 'border-brand bg-tint dark:bg-hover text-ink dark:text-white'
+                  : 'border-line bg-surface hover:border-tint-strong text-ink-soft'
               }`}
             >
-              <div className="flex items-center gap-1.5 font-bold text-xs mb-1 text-[#6C5CE7] dark:text-[#CCFF00]">
+              <div className="flex items-center gap-1.5 font-bold text-xs mb-1 text-brand-text">
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>Calibrated Ladder</span>
               </div>
-              <p className="text-[11px] text-[#48436E] dark:text-[#B8B8C6]">
+              <p className="text-caption text-ink-soft">
                 Ascending questions (Easy → Easy/Med → Med → Med/Hard → Hard).
               </p>
             </button>
@@ -164,12 +164,12 @@ export const PracticeConfigModal: React.FC<PracticeConfigModalProps> = ({
               onClick={() => setDifficultyMode('medium')}
               className={`p-3 rounded-xl border text-left transition-colors cursor-pointer ${
                 difficultyMode === 'medium'
-                  ? 'border-[#6C5CE7] dark:border-[#CCFF00] bg-[#EDEDF8] dark:bg-[#22222B] text-[#191536] dark:text-white'
-                  : 'border-[#E4E2F2] dark:border-[#2A2A36] bg-[#FFFFFF] dark:bg-[#141419] hover:border-[#A99DF5] text-[#48436E] dark:text-[#B8B8C6]'
+                  ? 'border-brand bg-tint dark:bg-hover text-ink dark:text-white'
+                  : 'border-line bg-surface hover:border-tint-strong text-ink-soft'
               }`}
             >
-              <div className="font-bold text-xs mb-1 text-[#191536] dark:text-white">Standard Medium</div>
-              <p className="text-[11px] text-[#48436E] dark:text-[#B8B8C6]">
+              <div className="font-bold text-xs mb-1 text-ink dark:text-white">Standard Medium</div>
+              <p className="text-caption text-ink-soft">
                 Balanced core exam-level questions.
               </p>
             </button>
@@ -178,7 +178,7 @@ export const PracticeConfigModal: React.FC<PracticeConfigModalProps> = ({
 
         {/* Question Count Selection */}
         <div className="space-y-2">
-          <label className="text-xs font-bold text-[#191536] dark:text-white">Session Length</label>
+          <label className="text-xs font-bold text-ink dark:text-white">Session Length</label>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             {[5, 10, 15, 20].map((cnt) => (
               <button
@@ -186,8 +186,8 @@ export const PracticeConfigModal: React.FC<PracticeConfigModalProps> = ({
                 onClick={() => setQuestionCount(cnt)}
                 className={`py-2 px-2 rounded-xl border text-center text-xs font-bold transition-colors cursor-pointer whitespace-nowrap tabular-nums ${
                   questionCount === cnt
-                    ? 'bg-[#6C5CE7] dark:bg-[#CCFF00] text-white dark:text-[#0B0B10] border-[#4737C9] dark:border-[#99BF00]'
-                    : 'bg-[#F0F0F9] dark:bg-[#1B1B22] border-[#E4E2F2] dark:border-[#2A2A36] text-[#48436E] dark:text-[#B8B8C6] hover:border-[#A99DF5]'
+                    ? 'bg-action text-white border-action'
+                    : 'bg-subtle border-line text-ink-soft hover:border-tint-strong'
                 }`}
               >
                 {cnt} Questions
@@ -197,22 +197,22 @@ export const PracticeConfigModal: React.FC<PracticeConfigModalProps> = ({
         </div>
 
         {/* Timed Drill Mode */}
-        <div className="p-3.5 rounded-xl border border-[#E4E2F2] dark:border-[#2A2A36] bg-[#F0F0F9] dark:bg-[#1B1B22] flex items-center justify-between">
+        <div className="p-3.5 rounded-xl border border-line bg-subtle flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <Clock className="w-4 h-4 text-[#6C5CE7] dark:text-[#CCFF00]" />
+            <Clock className="w-4 h-4 text-brand-text" />
             <div>
-              <div className="text-xs font-bold text-[#191536] dark:text-white">Timed Exam Simulation</div>
-              <div className="text-[11px] text-[#5F5A88] dark:text-[#9494A3]">Live countdown with pace pacing indicators</div>
+              <div className="text-xs font-bold text-ink dark:text-white">Timed Exam Simulation</div>
+              <div className="text-caption text-ink-muted">Live countdown with pace pacing indicators</div>
             </div>
           </div>
           <button
             onClick={() => setIsTimed(!isTimed)}
             className={`w-10 h-6 rounded-full transition-colors relative cursor-pointer ${
-              isTimed ? 'bg-[#6C5CE7] dark:bg-[#CCFF00]' : 'bg-[#E4E2F2] dark:bg-[#2A2A36]'
+              isTimed ? 'bg-action' : 'bg-[#E4E2F2] dark:bg-[#2A2A36]'
             }`}
           >
             <div
-              className={`w-4 h-4 rounded-full bg-white dark:bg-[#0B0B10] absolute top-1 transition-transform ${
+              className={`w-4 h-4 rounded-full bg-white dark:bg-canvas absolute top-1 transition-transform ${
                 isTimed ? 'left-5' : 'left-1'
               }`}
             />
@@ -221,7 +221,7 @@ export const PracticeConfigModal: React.FC<PracticeConfigModalProps> = ({
 
         {/* Question Types Included */}
         <div className="space-y-2">
-          <label className="text-xs font-bold text-[#191536] dark:text-white">
+          <label className="text-xs font-bold text-ink dark:text-white">
             Allowed Question Formats
           </label>
           <div className="grid grid-cols-2 gap-1.5 text-xs">
@@ -241,14 +241,14 @@ export const PracticeConfigModal: React.FC<PracticeConfigModalProps> = ({
                 <button
                   key={type.id}
                   onClick={() => toggleType(type.id as QuestionTypeId)}
-                  className={`p-2 rounded-lg border text-left flex items-center justify-between text-[11px] font-semibold transition-colors cursor-pointer ${
+                  className={`p-2 rounded-lg border text-left flex items-center justify-between text-caption font-semibold transition-colors cursor-pointer ${
                     isChecked
-                      ? 'border-[#6C5CE7] dark:border-[#CCFF00] bg-[#EDEDF8] dark:bg-[#22222B] text-[#191536] dark:text-white'
-                      : 'border-[#E4E2F2] dark:border-[#2A2A36] bg-[#FFFFFF] dark:bg-[#141419] text-[#5F5A88] dark:text-[#9494A3]'
+                      ? 'border-brand bg-tint dark:bg-hover text-ink dark:text-white'
+                      : 'border-line bg-surface text-ink-muted'
                   }`}
                 >
                   <span>{type.label}</span>
-                  {isChecked && <CheckSquare className="w-3.5 h-3.5 text-[#6C5CE7] dark:text-[#CCFF00]" />}
+                  {isChecked && <CheckSquare className="w-3.5 h-3.5 text-brand-text" />}
                 </button>
               );
             })}
@@ -259,16 +259,16 @@ export const PracticeConfigModal: React.FC<PracticeConfigModalProps> = ({
         <div className="pt-2 flex items-center gap-3">
           <button
             onClick={onClose}
-            className="flex-1 py-2.5 bg-[#F0F0F9] dark:bg-[#1B1B22] hover:bg-[#EDEDF8] dark:hover:bg-[#2A2A36] text-[#191536] dark:text-white border border-[#E4E2F2] dark:border-[#2A2A36] rounded-xl text-xs font-bold transition-colors cursor-pointer"
+            className="flex-1 py-2.5 bg-subtle hover:bg-tint dark:hover:bg-[#2A2A36] text-ink dark:text-white border border-line rounded-xl text-xs font-bold transition-colors cursor-pointer"
           >
             Cancel
           </button>
           <button
             onClick={handleLaunch}
             disabled={dailyQuotaRemaining <= 0}
-            className="flex-2 py-2.5 bg-[#6C5CE7] hover:bg-[#5B4BC4] dark:bg-[#CCFF00] dark:hover:bg-[#B8E600] disabled:bg-[#EDEDF8] dark:disabled:bg-[#1B1B22] disabled:text-[#5F5A88] disabled:border-[#E4E2F2] disabled:cursor-not-allowed text-white dark:text-[#0B0B10] border border-[#4737C9] dark:border-[#99BF00] rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer tabular-nums"
+            className="flex-2 py-2.5 bg-action hover:bg-action-hover dark:hover:bg-action-hover disabled:bg-tint dark:disabled:bg-subtle disabled:text-ink-muted disabled:border-line disabled:cursor-not-allowed text-white border border-action rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer tabular-nums"
           >
-            <Zap className="w-4 h-4 fill-current text-amber-300 dark:text-[#0B0B10]" />
+            <Zap className="w-4 h-4 fill-current text-amber-300 dark:text-white" />
             <span>Launch {questionCount}-Question Session</span>
           </button>
         </div>
