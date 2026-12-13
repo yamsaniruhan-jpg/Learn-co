@@ -243,7 +243,7 @@ export const PWAInstallButton: React.FC<{
                     <span>Android (Chrome / Edge / Samsung Internet)</span>
                   </p>
                   <p className="text-ink-soft leading-relaxed font-medium">
-                    Tap the browser menu (<MoreVertical className="w-3 h-3 inline" />) &rarr; <strong>Add to Home screen</strong> &rarr; <strong>Install</strong> to place LearnCo directly on your Home Screen.
+                    Tap the browser menu (<MoreVertical className="w-3 h-3 inline" />), choose <strong>Add to Home screen</strong>, then <strong>Install</strong> to place LearnCo directly on your Home Screen.
                   </p>
                 </div>
                 {!isMobile && (
@@ -252,7 +252,7 @@ export const PWAInstallButton: React.FC<{
                       Desktop Direct App Install (Chrome / Edge)
                     </p>
                     <p className="text-ink-soft leading-relaxed font-medium">
-                      Click the <strong>Install</strong> icon on the right side of the address bar, or open menu (&vellip;) &rarr; <strong>Cast, save, and share</strong> &rarr; <strong>Install LearnCo</strong>.
+                      Click the <strong>Install</strong> icon on the right side of the address bar, or open the three-dot menu and choose <strong>Cast, save, and share</strong>, then <strong>Install LearnCo</strong>.
                     </p>
                   </div>
                 )}

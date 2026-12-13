@@ -1,7 +1,7 @@
-import ecosystemArtifactImg from './images/fig_ecosystem_artifact_1795707522796.jpg';
-import simulationApparatusImg from './images/fig_simulation_apparatus_1795707524456.jpg';
-import studyPavilionImg from './images/fig_study_pavilion_single_1795707539623.jpg';
-import stemWorkspaceImg from './images/fig_stem_workspace_1795707524852.jpg';
+import ecosystemArtifactImg from './images/fig_ecosystem_artifact_1795707522796.webp';
+import simulationApparatusImg from './images/fig_simulation_apparatus_1795707524456.webp';
+import studyPavilionImg from './images/fig_study_pavilion_single_1795707539623.webp';
+import stemWorkspaceImg from './images/fig_stem_workspace_1795707524852.webp';
 
 export interface StudioFigure {
   id: string;

@@ -263,9 +263,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsGoogleDialogOpen(true)}
-                  className="text-caption font-semibold text-ink-soft dark:text-ink-muted hover:text-brand-text transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1 text-caption font-semibold text-ink-soft dark:text-ink-muted hover:text-brand-text transition-colors cursor-pointer"
                 >
-                  Choose specific Google email &rarr;
+                  Choose specific Google email
+                  <ArrowRight size={12} aria-hidden="true" />
                 </button>
               </div>
             </div>

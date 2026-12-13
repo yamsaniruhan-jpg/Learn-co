@@ -531,146 +531,61 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
 
   return (
     <div className="max-w-7xl mx-auto space-y-6 animate-in fade-in duration-200 pb-16">
-      {/* Hero Welcome Banner */}
-      <div className="relative overflow-hidden rounded-2xl bg-[#191536] dark:bg-surface text-white border border-[#4737C9] dark:border-line p-6 sm:p-8 elev-2">
-        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-          <div className="space-y-3 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-action text-xs font-black text-white">
-              <BookOpen className="w-3.5 h-3.5" />
-              <span>Official Complete User Guide &amp; Quota Limits Manual</span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black font-display tracking-tight text-white">
-              LearnCo Mastery Guide &amp; Feature Manual
-            </h1>
-            <p className="text-sm sm:text-base text-[#E2DCF8] dark:text-[#D4D4D8] leading-relaxed font-medium">
-              Detailed walkthroughs for every workspace module, calibrated daily quotas for Creator Studio, Socratic Copilot, Practice Arena, and AMI AI.
-            </p>
+      <header className="page-head">
+        <div>
+          <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[.13em] text-ink-muted">
+            <BookOpen size={14} className="text-brand-text" />
+            <span>LearnCo guide</span>
           </div>
-
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
-            <button
-              type="button"
-              onClick={() => onNavigateToTab('dashboard')}
-              className="min-h-[42px] px-4 py-2 rounded-lg bg-surface text-ink border border-line text-xs sm:text-sm font-black hover:bg-canvas transition-colors cursor-pointer flex items-center gap-1.5 whitespace-nowrap"
-            >
-              <span>Back to Dashboard</span>
-              <ChevronRight className="w-4 h-4" />
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigateToTab('practice')}
-              className="min-h-[42px] px-4 py-2 rounded-lg bg-action hover:bg-action-hover dark:hover:bg-action-hover border border-action text-white text-xs sm:text-sm font-black transition-colors cursor-pointer flex items-center gap-1.5 whitespace-nowrap"
-            >
-              <Target className="w-4 h-4" />
-              <span>Practice Arena (25/Day)</span>
-            </button>
-          </div>
+          <h1 className="mt-2 text-[clamp(1.65rem,3vw,2.15rem)] font-semibold tracking-[-.035em] text-ink">
+            Help center
+          </h1>
+          <p>
+            Walkthroughs for every workspace module, the daily quotas for Creator Studio, the AI
+            tutor and Practice, plus quick answers to common questions.
+          </p>
         </div>
+        <div className="page-actions">
+          <Button variant="outline" size="md" onClick={() => onNavigateToTab('dashboard')}>
+            Back to dashboard
+          </Button>
+          <Button variant="primary" size="md" onClick={() => onNavigateToTab('practice')}>
+            Practice arena
+          </Button>
+        </div>
+      </header>
 
-        {/* Navigation Tabs & Search Inside Hero Header */}
-        <div className="relative z-10 mt-6 pt-5 border-t-2 border-[#312A60] dark:border-line flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-2">
+      <div className="help-toolbar">
+        <div className="planner-tabs" role="tablist" aria-label="Help sections">
+          {([
+            { id: 'limits', label: 'Daily quotas', Icon: Gauge },
+            { id: 'features', label: 'Feature catalog', Icon: Layers },
+            { id: 'ami', label: 'AMI guide', Icon: Sparkles },
+            { id: 'quickstart', label: 'Quickstart', Icon: Zap },
+            { id: 'workflows', label: 'Workflows', Icon: Lightbulb },
+            { id: 'faq', label: 'FAQ', Icon: HelpCircle },
+          ] as const).map(({ id, label, Icon }) => (
             <button
+              key={id}
               type="button"
-              onClick={() => setActiveTab('limits')}
-              className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition-colors cursor-pointer flex items-center gap-2 border whitespace-nowrap ${
-                activeTab === 'limits'
-                  ? 'bg-action text-white border-tint-strong dark:border-action'
-                  : 'bg-tint dark:bg-subtle hover:bg-[#312A60] dark:hover:bg-hover text-[#E2DCF8] dark:text-[#D4D4D8] border-[#3D3670] dark:border-line'
-              }`}
+              role="tab"
+              aria-selected={activeTab === id}
+              onClick={() => setActiveTab(id)}
             >
-              <Gauge className="w-4 h-4" />
-              <span>Daily Quota &amp; Limits</span>
-              <span className="text-caption font-black bg-action text-white px-1.5 py-0.5 rounded border border-action">
-                Essential
-              </span>
+              <Icon size={15} />
+              {label}
             </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab('features')}
-              className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition-colors cursor-pointer flex items-center gap-2 border whitespace-nowrap ${
-                activeTab === 'features'
-                  ? 'bg-action text-white border-tint-strong dark:border-action'
-                  : 'bg-tint dark:bg-subtle hover:bg-[#312A60] dark:hover:bg-hover text-[#E2DCF8] dark:text-[#D4D4D8] border-[#3D3670] dark:border-line'
-              }`}
-            >
-              <Layers className="w-4 h-4" />
-              <span>All Features Catalog</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab('ami')}
-              className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition-colors cursor-pointer flex items-center gap-2 border whitespace-nowrap ${
-                activeTab === 'ami'
-                  ? 'bg-action text-white border-action'
-                  : 'bg-tint dark:bg-subtle hover:bg-[#312A60] dark:hover:bg-hover text-brand-text border-[#3D3670] dark:border-line'
-              }`}
-            >
-              <Sparkles className="w-4 h-4" />
-              <span>AMI AI Access Guide</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab('quickstart')}
-              className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition-colors cursor-pointer flex items-center gap-2 border whitespace-nowrap ${
-                activeTab === 'quickstart'
-                  ? 'bg-action text-white border-tint-strong dark:border-action'
-                  : 'bg-tint dark:bg-subtle hover:bg-[#312A60] dark:hover:bg-hover text-[#E2DCF8] dark:text-[#D4D4D8] border-[#3D3670] dark:border-line'
-              }`}
-            >
-              <Zap className="w-4 h-4" />
-              <span>60-Second Quickstart</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab('workflows')}
-              className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition-colors cursor-pointer flex items-center gap-2 border whitespace-nowrap ${
-                activeTab === 'workflows'
-                  ? 'bg-action text-white border-tint-strong dark:border-action'
-                  : 'bg-tint dark:bg-subtle hover:bg-[#312A60] dark:hover:bg-hover text-[#E2DCF8] dark:text-[#D4D4D8] border-[#3D3670] dark:border-line'
-              }`}
-            >
-              <Lightbulb className="w-4 h-4" />
-              <span>Study Workflows</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab('faq')}
-              className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition-colors cursor-pointer flex items-center gap-2 border whitespace-nowrap ${
-                activeTab === 'faq'
-                  ? 'bg-action text-white border-tint-strong dark:border-action'
-                  : 'bg-tint dark:bg-subtle hover:bg-[#312A60] dark:hover:bg-hover text-[#E2DCF8] dark:text-[#D4D4D8] border-[#3D3670] dark:border-line'
-              }`}
-            >
-              <HelpCircle className="w-4 h-4" />
-              <span>FAQ</span>
-            </button>
-          </div>
-
-          <div className="relative min-w-[240px] sm:min-w-[260px]">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#B9B0FA] dark:text-ink-muted" />
-            <input
-              type="text"
-              placeholder="Search features, limits..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full min-h-[38px] pl-9 pr-12 py-2 rounded-lg bg-tint dark:bg-subtle border border-[#463E80] dark:border-line text-xs font-bold text-white placeholder-[#B9B0FA] dark:placeholder-[#9494A3] focus:outline-none focus:border-brand transition-colors"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-caption font-bold text-brand-text hover:underline cursor-pointer"
-              >
-                Clear
-              </button>
-            )}
-          </div>
+          ))}
+        </div>
+        <div className="help-search">
+          <Search size={15} aria-hidden="true" />
+          <input
+            type="text"
+            placeholder="Search features and limits"
+            aria-label="Search features and limits"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
         </div>
       </div>
 

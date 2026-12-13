@@ -376,9 +376,10 @@ export const AuthView: React.FC<AuthViewProps> = ({
               <button
                 type="button"
                 onClick={() => setIsGoogleDialogOpen(true)}
-                className="text-caption font-semibold text-ink-soft dark:text-ink-muted hover:text-brand-text whitespace-nowrap cursor-pointer"
+                className="inline-flex items-center gap-1 text-caption font-semibold text-ink-soft dark:text-ink-muted hover:text-brand-text whitespace-nowrap cursor-pointer"
               >
-                Specific email &rarr;
+                Specific email
+                <ArrowRight size={12} aria-hidden="true" />
               </button>
             </div>
             {typeof window !== 'undefined' && window.self !== window.top && (
