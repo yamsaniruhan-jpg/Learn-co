@@ -171,28 +171,29 @@ export interface CopilotGenerationResult {
   creditsRemaining?: number;
 }
 
+export interface CopilotStreamCallbacks {
+  onToken: (chunk: string) => void;
+  signal?: AbortSignal;
+}
+
 export class CopilotGateway {
   static readonly REQUEST_TIMEOUT_MS = 20000;
 
-  /**
-   * Main entrypoint for Copilot generation with full RAG context, semantic/exact cache,
-   * token budget compaction, server credit reservation, and fallback resilience
-   */
-  static async generate(params: {
-    userId: string;
-    conversationId?: string;
-    prompt: string;
-    mode?: CopilotMode;
-    learnerLevel?: LearnerLevel;
-    context?: CopilotContextPayload;
-    selectedModel?: string;
-    hintFirst?: boolean;
-    revealFullSolution?: boolean;
-    imageAttachment?: CopilotImageAttachment;
-    timeoutMs?: number;
-    idempotencyKey?: string;
-  }): Promise<CopilotGenerationResult> {
-    const started = Date.now();
+  private static async prepareGeneration(
+    params: {
+      userId: string;
+      conversationId?: string;
+      prompt: string;
+      mode?: CopilotMode;
+      learnerLevel?: LearnerLevel;
+      context?: CopilotContextPayload;
+      selectedModel?: string;
+      hintFirst?: boolean;
+      revealFullSolution?: boolean;
+      imageAttachment?: CopilotImageAttachment;
+    },
+    started: number
+  ) {
     const {
       userId,
       conversationId,
@@ -204,8 +205,6 @@ export class CopilotGateway {
       hintFirst = false,
       revealFullSolution = false,
       imageAttachment,
-      timeoutMs = CopilotGateway.REQUEST_TIMEOUT_MS,
-      idempotencyKey,
     } = params;
 
     const effectiveHintFirst = Boolean(hintFirst && !revealFullSolution);
@@ -312,14 +311,16 @@ Explanation: "${context.activeQuestion.explanation || ''}"\n\n`;
         success: true,
       });
       return {
-        reply: cached.reply,
-        modelUsed: `${cached.modelUsed} (⚡ Zero-Cost Cache)`,
-        citations: cached.citations || [],
-        toolCalls: [],
-        fromCache: true,
-        hintOnly: effectiveHintFirst,
-        creditsCharged: 0,
-        creditsRemaining: recorded.creditsRemaining,
+        earlyResult: {
+          reply: cached.reply,
+          modelUsed: `${cached.modelUsed} (⚡ Zero-Cost Cache)`,
+          citations: cached.citations || [],
+          toolCalls: [],
+          fromCache: true,
+          hintOnly: effectiveHintFirst,
+          creditsCharged: 0,
+          creditsRemaining: recorded.creditsRemaining,
+        } as CopilotGenerationResult,
       };
     }
 
@@ -367,17 +368,194 @@ Explanation: "${context.activeQuestion.explanation || ''}"\n\n`;
           success: true,
         });
         return {
-          reply: semanticHit.entry.responseText,
-          modelUsed: `${semanticHit.entry.modelUsed} (⚡ Semantic Cache)`,
-          citations: [],
-          toolCalls: [],
-          fromCache: true,
-          hintOnly: effectiveHintFirst,
-          creditsCharged: 0,
-          creditsRemaining: recorded.creditsRemaining,
+          earlyResult: {
+            reply: semanticHit.entry.responseText,
+            modelUsed: `${semanticHit.entry.modelUsed} (⚡ Semantic Cache)`,
+            citations: [],
+            toolCalls: [],
+            fromCache: true,
+            hintOnly: effectiveHintFirst,
+            creditsCharged: 0,
+            creditsRemaining: recorded.creditsRemaining,
+          } as CopilotGenerationResult,
         };
       }
     }
+
+    return {
+      prepared: {
+        userId,
+        mode,
+        context,
+        effectiveHintFirst,
+        validImage,
+        effectivePrompt,
+        citations,
+        routeDecision,
+        systemInstruction,
+        fullPrompt,
+        tokensSavedByCompaction,
+        cacheKey,
+        sharedScope,
+        isEligibleForSharedSemantic,
+      },
+    };
+  }
+
+  private static async finalizeSuccess(params: {
+    prepared: NonNullable<Awaited<ReturnType<typeof CopilotGateway.prepareGeneration>>['prepared']>;
+    rawReply: string;
+    model: string;
+    usageMeta: any;
+    started: number;
+    reservation?: CreditReservation;
+    replyAlreadySuffixed?: boolean;
+  }): Promise<CopilotGenerationResult> {
+    const { prepared, model, usageMeta, started, reservation } = params;
+    const wantsArtifact =
+      /flashcard|create cards|save deck|practice question|quiz me/i.test(prepared.effectivePrompt) ||
+      prepared.mode === 'practice_generator';
+    const artifactNotice =
+      '\n\nAutomatic artifact creation from this response is not available. Review the answer before using it; no deck or practice question was saved.';
+    const reply =
+      wantsArtifact && !params.replyAlreadySuffixed
+        ? `${params.rawReply}${artifactNotice}`
+        : params.rawReply;
+
+    const inputTokens =
+      Number(usageMeta?.promptTokenCount) ||
+      estimateTokens(prepared.fullPrompt + prepared.systemInstruction);
+    const outputTokens =
+      Number(usageMeta?.candidatesTokenCount) || estimateTokens(reply);
+
+    const recorded = await AiCostControlService.recordUsageOutcome({
+      reservation,
+      userId: prepared.userId,
+      feature: 'copilot_chat',
+      model,
+      tier: prepared.routeDecision.tier,
+      inputTokens,
+      outputTokens,
+      tokensSaved: prepared.tokensSavedByCompaction,
+      cacheHit: false,
+      cacheLayer: 'none',
+      latencyMs: Date.now() - started,
+      success: true,
+    });
+
+    CopilotCacheEngine.set(prepared.cacheKey, {
+      reply,
+      modelUsed: model,
+      mode: prepared.mode,
+      citations: prepared.citations,
+      toolCalls: [],
+    });
+
+    if (prepared.isEligibleForSharedSemantic && !wantsArtifact) {
+      await AiResponseCache.store({
+        prompt: prepared.effectivePrompt,
+        scope: prepared.sharedScope,
+        semanticQueryText: prepared.effectivePrompt,
+        modelUsed: model,
+        responseText: reply,
+        inputTokens,
+        outputTokens,
+        isFaq: true,
+      });
+    }
+
+    return {
+      reply,
+      modelUsed: model,
+      citations: prepared.citations,
+      toolCalls: [],
+      fromCache: false,
+      hintOnly: prepared.effectiveHintFirst,
+      creditsCharged: recorded.record.creditsCharged,
+      creditsRemaining: recorded.creditsRemaining,
+    };
+  }
+
+  private static async buildUnavailableResult(params: {
+    prepared: NonNullable<Awaited<ReturnType<typeof CopilotGateway.prepareGeneration>>['prepared']>;
+    aiAvailable: boolean;
+    sawTimeout: boolean;
+    started: number;
+    reservation?: CreditReservation;
+  }): Promise<CopilotGenerationResult> {
+    const { prepared, aiAvailable, sawTimeout, started, reservation } = params;
+    const unavailableReason: CopilotUnavailableReason = !aiAvailable
+      ? 'API_KEY_MISSING'
+      : sawTimeout
+      ? 'TIMEOUT'
+      : 'MODEL_UNAVAILABLE';
+
+    if (reservation) {
+      await AiCostControlService.recordUsageOutcome({
+        reservation,
+        userId: prepared.userId,
+        feature: 'copilot_chat',
+        model: 'unavailable',
+        tier: prepared.routeDecision.tier,
+        inputTokens: 0,
+        outputTokens: 0,
+        cacheHit: false,
+        cacheLayer: 'none',
+        latencyMs: Date.now() - started,
+        success: false,
+        errorCode: unavailableReason,
+      });
+    }
+
+    const fallbackPracticeQuestions = selectFallbackPracticeQuestions(
+      prepared.effectivePrompt,
+      prepared.context,
+      3
+    );
+    const friendlyReply =
+      unavailableReason === 'API_KEY_MISSING'
+        ? 'AI tutor is currently offline because the server AI key is not configured. Retry later, or practice these verified questions on the same topic below.'
+        : unavailableReason === 'TIMEOUT'
+        ? 'The AI tutor timed out after 20s while waiting for a model response. Tap Retry below, or solve these practice questions on the same topic.'
+        : 'AI models are temporarily busy or unreachable right now. Tap Retry below, or work through these practice questions on the same topic.';
+
+    return {
+      reply: friendlyReply,
+      modelUsed: 'unavailable',
+      citations: [],
+      toolCalls: [],
+      fromCache: false,
+      hintOnly: false,
+      unavailableReason,
+      fallbackPracticeQuestions,
+      creditsCharged: 0,
+      creditsRemaining: Database.getAiCreditAccount(prepared.userId)?.balance ?? undefined,
+    };
+  }
+
+  /**
+   * Main entrypoint for Copilot generation with full RAG context, semantic/exact cache,
+   * token budget compaction, server credit reservation, and fallback resilience
+   */
+  static async generate(params: {
+    userId: string;
+    conversationId?: string;
+    prompt: string;
+    mode?: CopilotMode;
+    learnerLevel?: LearnerLevel;
+    context?: CopilotContextPayload;
+    selectedModel?: string;
+    hintFirst?: boolean;
+    revealFullSolution?: boolean;
+    imageAttachment?: CopilotImageAttachment;
+    timeoutMs?: number;
+    idempotencyKey?: string;
+  }): Promise<CopilotGenerationResult> {
+    const started = Date.now();
+    const prep = await this.prepareGeneration(params, started);
+    if (prep.earlyResult) return prep.earlyResult;
+    const prepared = prep.prepared!;
+    const timeoutMs = params.timeoutMs ?? CopilotGateway.REQUEST_TIMEOUT_MS;
 
     const ai = getGeminiClient();
     let sawTimeout = false;
@@ -386,42 +564,41 @@ Explanation: "${context.activeQuestion.explanation || ''}"\n\n`;
     if (ai) {
       // Reserve credits & check server-side limits right before external API calls
       reservation = await AiCostControlService.reserveForRequest({
-        userId,
+        userId: prepared.userId,
         feature: 'copilot_chat',
-        idempotencyKey,
+        idempotencyKey: params.idempotencyKey,
       });
 
-      const candidateModels = routeDecision.fallbackModels;
-
-      const requestContents: any = validImage
+      const candidateModels = prepared.routeDecision.fallbackModels;
+      const requestContents: any = prepared.validImage
         ? [
             {
               inlineData: {
-                mimeType: validImage.mimeType,
-                data: validImage.data,
+                mimeType: prepared.validImage.mimeType,
+                data: prepared.validImage.data,
               },
             },
-            { text: fullPrompt },
+            { text: prepared.fullPrompt },
           ]
-        : fullPrompt;
+        : prepared.fullPrompt;
 
       for (const model of candidateModels) {
         for (let attempt = 1; attempt <= 2; attempt++) {
           try {
             const isGemini4 = model.startsWith('gemini-4');
             const config: any = {
-              systemInstruction,
-              maxOutputTokens: Math.max(routeDecision.maxOutputTokens || 2200, 1800),
+              systemInstruction: prepared.systemInstruction,
+              maxOutputTokens: Math.max(prepared.routeDecision.maxOutputTokens || 2200, 1800),
             };
             if (isGemini4) {
               config.thinkingConfig = {
                 thinkingLevel:
-                  routeDecision.tier === 'advanced'
+                  prepared.routeDecision.tier === 'advanced'
                     ? (ThinkingLevel?.MEDIUM ?? 'MEDIUM')
                     : (ThinkingLevel?.LOW ?? 'LOW'),
               };
             } else {
-              config.temperature = routeDecision.temperature;
+              config.temperature = prepared.routeDecision.temperature;
             }
 
             const response = await withTimeout(
@@ -435,67 +612,14 @@ Explanation: "${context.activeQuestion.explanation || ''}"\n\n`;
             );
 
             if (response.text && response.text.trim()) {
-              const rawReply = response.text.trim();
-
-              const wantsArtifact =
-                /flashcard|create cards|save deck|practice question|quiz me/i.test(effectivePrompt) ||
-                mode === 'practice_generator';
-              const reply = wantsArtifact
-                ? `${rawReply}\n\nAutomatic artifact creation from this response is not available. Review the answer before using it; no deck or practice question was saved.`
-                : rawReply;
-
-              const usageMeta: any = response.usageMetadata || {};
-              const inputTokens =
-                Number(usageMeta.promptTokenCount) || estimateTokens(fullPrompt + systemInstruction);
-              const outputTokens =
-                Number(usageMeta.candidatesTokenCount) || estimateTokens(reply);
-
-              const recorded = await AiCostControlService.recordUsageOutcome({
-                reservation,
-                userId,
-                feature: 'copilot_chat',
+              return await this.finalizeSuccess({
+                prepared,
+                rawReply: response.text.trim(),
                 model,
-                tier: routeDecision.tier,
-                inputTokens,
-                outputTokens,
-                tokensSaved: tokensSavedByCompaction,
-                cacheHit: false,
-                cacheLayer: 'none',
-                latencyMs: Date.now() - started,
-                success: true,
+                usageMeta: response.usageMetadata,
+                started,
+                reservation,
               });
-
-              CopilotCacheEngine.set(cacheKey, {
-                reply,
-                modelUsed: model,
-                mode,
-                citations,
-                toolCalls: [],
-              });
-
-              if (isEligibleForSharedSemantic && !wantsArtifact) {
-                await AiResponseCache.store({
-                  prompt: effectivePrompt,
-                  scope: sharedScope,
-                  semanticQueryText: effectivePrompt,
-                  modelUsed: model,
-                  responseText: reply,
-                  inputTokens,
-                  outputTokens,
-                  isFaq: true,
-                });
-              }
-
-              return {
-                reply,
-                modelUsed: model,
-                citations,
-                toolCalls: [],
-                fromCache: false,
-                hintOnly: effectiveHintFirst,
-                creditsCharged: recorded.record.creditsCharged,
-                creditsRemaining: recorded.creditsRemaining,
-              };
             }
           } catch (err: any) {
             const msg = String(err?.message || err || '');
@@ -525,48 +649,194 @@ Explanation: "${context.activeQuestion.explanation || ''}"\n\n`;
       }
     }
 
-    const unavailableReason: CopilotUnavailableReason = !ai
-      ? 'API_KEY_MISSING'
-      : sawTimeout
-      ? 'TIMEOUT'
-      : 'MODEL_UNAVAILABLE';
+    return this.buildUnavailableResult({
+      prepared,
+      aiAvailable: Boolean(ai),
+      sawTimeout,
+      started,
+      reservation,
+    });
+  }
 
-    if (reservation) {
-      await AiCostControlService.recordUsageOutcome({
-        reservation,
-        userId,
-        feature: 'copilot_chat',
-        model: 'unavailable',
-        tier: routeDecision.tier,
-        inputTokens: 0,
-        outputTokens: 0,
-        cacheHit: false,
-        cacheLayer: 'none',
-        latencyMs: Date.now() - started,
-        success: false,
-        errorCode: unavailableReason,
-      });
+  /**
+   * Live token-streaming entrypoint for SSE endpoints with spy compatibility and abort handling.
+   */
+  static async generateStream(
+    params: Parameters<typeof CopilotGateway.generate>[0],
+    callbacks: CopilotStreamCallbacks
+  ): Promise<CopilotGenerationResult> {
+    if (this.generate !== defaultCopilotGenerate) {
+      const result = await this.generate(params);
+      if (!callbacks.signal?.aborted && result?.reply) {
+        callbacks.onToken(result.reply);
+      }
+      return result;
     }
 
-    const fallbackPracticeQuestions = selectFallbackPracticeQuestions(effectivePrompt, context, 3);
-    const friendlyReply =
-      unavailableReason === 'API_KEY_MISSING'
-        ? 'AI tutor is currently offline because the server AI key is not configured. Retry later, or practice these verified questions on the same topic below.'
-        : unavailableReason === 'TIMEOUT'
-        ? 'The AI tutor timed out after 20s while waiting for a model response. Tap Retry below, or solve these practice questions on the same topic.'
-        : 'AI models are temporarily busy or unreachable right now. Tap Retry below, or work through these practice questions on the same topic.';
+    const started = Date.now();
+    const prep = await this.prepareGeneration(params, started);
+    if (prep.earlyResult) {
+      if (!callbacks.signal?.aborted && prep.earlyResult.reply) {
+        callbacks.onToken(prep.earlyResult.reply);
+      }
+      return prep.earlyResult;
+    }
+    const prepared = prep.prepared!;
+    const timeoutMs = params.timeoutMs ?? CopilotGateway.REQUEST_TIMEOUT_MS;
 
-    return {
-      reply: friendlyReply,
-      modelUsed: 'unavailable',
-      citations: [],
-      toolCalls: [],
-      fromCache: false,
-      hintOnly: false,
-      unavailableReason,
-      fallbackPracticeQuestions,
-      creditsCharged: 0,
-      creditsRemaining: Database.getAiCreditAccount(userId)?.balance ?? undefined,
-    };
+    const ai = getGeminiClient();
+    let sawTimeout = false;
+    let reservation: CreditReservation | undefined;
+
+    if (ai) {
+      reservation = await AiCostControlService.reserveForRequest({
+        userId: prepared.userId,
+        feature: 'copilot_chat',
+        idempotencyKey: params.idempotencyKey,
+      });
+
+      const candidateModels = prepared.routeDecision.fallbackModels;
+      const requestContents: any = prepared.validImage
+        ? [
+            {
+              inlineData: {
+                mimeType: prepared.validImage.mimeType,
+                data: prepared.validImage.data,
+              },
+            },
+            { text: prepared.fullPrompt },
+          ]
+        : prepared.fullPrompt;
+
+      const wantsArtifact =
+        /flashcard|create cards|save deck|practice question|quiz me/i.test(prepared.effectivePrompt) ||
+        prepared.mode === 'practice_generator';
+      const artifactNotice =
+        '\n\nAutomatic artifact creation from this response is not available. Review the answer before using it; no deck or practice question was saved.';
+
+      for (const model of candidateModels) {
+        if (callbacks.signal?.aborted) break;
+        for (let attempt = 1; attempt <= 2; attempt++) {
+          if (callbacks.signal?.aborted) break;
+          try {
+            const isGemini4 = model.startsWith('gemini-4');
+            const config: any = {
+              systemInstruction: prepared.systemInstruction,
+              maxOutputTokens: Math.max(prepared.routeDecision.maxOutputTokens || 2200, 1800),
+            };
+            if (isGemini4) {
+              config.thinkingConfig = {
+                thinkingLevel:
+                  prepared.routeDecision.tier === 'advanced'
+                    ? (ThinkingLevel?.MEDIUM ?? 'MEDIUM')
+                    : (ThinkingLevel?.LOW ?? 'LOW'),
+              };
+            } else {
+              config.temperature = prepared.routeDecision.temperature;
+            }
+
+            let rawReply = '';
+            let usageMeta: any = {};
+
+            if (typeof (ai.models as any).generateContentStream === 'function') {
+              const stream = await withTimeout(
+                (ai.models as any).generateContentStream({
+                  model,
+                  contents: requestContents,
+                  config,
+                }) as Promise<AsyncIterable<any>>,
+                timeoutMs,
+                `Gemini request to ${model} timed out after ${Math.round(timeoutMs / 1000)}s`
+              );
+              for await (const chunk of stream) {
+                if (callbacks.signal?.aborted) break;
+                const piece = typeof chunk?.text === 'string' ? chunk.text : '';
+                if (piece) {
+                  rawReply += piece;
+                  callbacks.onToken(piece);
+                }
+                if (chunk?.usageMetadata) {
+                  usageMeta = chunk.usageMetadata;
+                }
+              }
+              rawReply = rawReply.trim();
+            } else {
+              const response = await withTimeout(
+                ai.models.generateContent({
+                  model,
+                  contents: requestContents,
+                  config,
+                }),
+                timeoutMs,
+                `Gemini request to ${model} timed out after ${Math.round(timeoutMs / 1000)}s`
+              );
+              rawReply = String(response?.text || '').trim();
+              usageMeta = response?.usageMetadata || {};
+              if (rawReply && !callbacks.signal?.aborted) {
+                callbacks.onToken(rawReply);
+              }
+            }
+
+            if (callbacks.signal?.aborted) {
+              break;
+            }
+
+            if (rawReply) {
+              if (wantsArtifact) {
+                callbacks.onToken(artifactNotice);
+                rawReply = `${rawReply}${artifactNotice}`;
+              }
+              return await this.finalizeSuccess({
+                prepared,
+                rawReply,
+                model,
+                usageMeta,
+                started,
+                reservation,
+                replyAlreadySuffixed: wantsArtifact,
+              });
+            }
+          } catch (err: any) {
+            if (callbacks.signal?.aborted) break;
+            const msg = String(err?.message || err || '');
+            if (/timed out/i.test(msg)) {
+              sawTimeout = true;
+            }
+            const isTransient =
+              err?.status === 503 ||
+              err?.status === 429 ||
+              msg.includes('503') ||
+              msg.includes('429') ||
+              msg.includes('high demand') ||
+              msg.includes('quota');
+
+            console.warn(
+              `Copilot Gemini stream with ${model} (attempt ${attempt}) encountered ${isTransient ? 'transient error' : 'error'}:`,
+              msg
+            );
+
+            if (isTransient && attempt === 1) {
+              await new Promise((r) => setTimeout(r, 600));
+              continue;
+            }
+            break;
+          }
+        }
+      }
+    }
+
+    const fallback = await this.buildUnavailableResult({
+      prepared,
+      aiAvailable: Boolean(ai),
+      sawTimeout,
+      started,
+      reservation,
+    });
+    if (!callbacks.signal?.aborted && fallback.reply) {
+      callbacks.onToken(fallback.reply);
+    }
+    return fallback;
   }
 }
+
+const defaultCopilotGenerate = CopilotGateway.generate;

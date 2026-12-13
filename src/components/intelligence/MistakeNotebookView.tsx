@@ -296,10 +296,10 @@ export const MistakeNotebookView: React.FC<MistakeNotebookViewProps> = ({
           <div className="w-12 h-12 rounded-full bg-emerald-50 dark:bg-[#0D2E23] text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto mb-3">
             <CheckCircle2 className="w-6 h-6" />
           </div>
-          <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
+          <h3 className="text-base font-bold text-ink">
             No Mistakes Found
           </h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto mt-1">
+          <p className="text-xs text-ink-soft max-w-sm mx-auto mt-1">
             {filterResolved === 'unresolved'
               ? 'Great work! You have no unresolved mistake backlog matching this filter.'
               : 'No mistake records matching the selected criteria.'}
@@ -328,7 +328,7 @@ export const MistakeNotebookView: React.FC<MistakeNotebookViewProps> = ({
                     <Badge variant={mistake.subjectId} size="sm">
                       {mistake.subjectId.toUpperCase()}
                     </Badge>
-                    <span className="text-xs font-bold text-slate-900 dark:text-slate-100">
+                    <span className="text-xs font-bold text-ink">
                       {latexToPlainText(mistake.topicId)}
                     </span>
                     {mistake.resolved ? (

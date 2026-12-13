@@ -320,6 +320,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
   }, [localAttempts]);
 
   const handleLaunchSession = async (config: PracticeSessionConfig, allowGuestFallback = false) => {
+    if (launchingDrill) return;
     setIsConfigModalOpen(false);
     setDrillError(null);
     setLaunchingDrill(true);
@@ -582,7 +583,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
           )}
 
           {/* Sub Navigation Bar */}
-          <div className="flex border-b border-line gap-1 overflow-x-auto pb-1">
+          <div role="tablist" aria-label="Practice modes" className="flex border-b border-line gap-1 overflow-x-auto pb-1">
             {[
               { id: 'hub', label: 'Practice Hub & Ladders', icon: Target },
               { id: 'contest', label: 'Olympiad Mock Contest', icon: Trophy },
@@ -598,6 +599,9 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
               return (
                 <button
                   key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
                   onClick={() => setActiveTab(tab.id as any)}
                   className={`min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap tabular-nums ${
                     isActive
@@ -605,7 +609,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                       : 'text-ink-soft dark:text-ink-muted hover:bg-subtle'
                   }`}
                 >
-                  <Icon className="w-3.5 h-3.5" />
+                  <Icon className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>{tab.label}</span>
                 </button>
               );
@@ -694,10 +698,11 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                     {/* Step 1: Subject */}
                     <div className="space-y-1.5">
-                      <label className="text-caption font-bold uppercase tracking-wider text-ink-soft dark:text-ink-muted">
+                      <label htmlFor="practice-drill-subject" className="text-caption font-bold uppercase tracking-wider text-ink-soft dark:text-ink-muted">
                         1. Subject
                       </label>
                       <select
+                        id="practice-drill-subject"
                         aria-label="Select Subject"
                         value={activeDrillSubject?.id || drillSubjectId}
                         onChange={(e) => setDrillSubjectId(e.target.value as SubjectId)}
@@ -713,10 +718,11 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
 
                     {/* Step 2: Topic */}
                     <div className="space-y-1.5">
-                      <label className="text-caption font-bold uppercase tracking-wider text-ink-soft dark:text-ink-muted">
+                      <label htmlFor="practice-drill-topic" className="text-caption font-bold uppercase tracking-wider text-ink-soft dark:text-ink-muted">
                         2. Topic
                       </label>
                       <select
+                        id="practice-drill-topic"
                         aria-label="Select Topic"
                         value={activeDrillTopic?.id || ''}
                         onChange={(e) => setDrillTopicId(e.target.value)}
@@ -732,10 +738,11 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
 
                     {/* Step 3: Subtopic */}
                     <div className="space-y-1.5">
-                      <label className="text-caption font-bold uppercase tracking-wider text-ink-soft dark:text-ink-muted">
+                      <label htmlFor="practice-drill-subtopic" className="text-caption font-bold uppercase tracking-wider text-ink-soft dark:text-ink-muted">
                         3. Subtopic
                       </label>
                       <select
+                        id="practice-drill-subtopic"
                         aria-label="Select Subtopic"
                         value={activeDrillSubtopic?.id || ''}
                         onChange={(e) => setDrillSubtopicId(e.target.value)}
@@ -1016,8 +1023,9 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
             <div className="space-y-4">
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-surface p-4 rounded-2xl border border-line">
                 <div className="flex items-center gap-2">
-                  <Filter className="w-4 h-4 text-ink-soft dark:text-ink-muted" />
+                  <Filter className="w-4 h-4 text-ink-soft dark:text-ink-muted" aria-hidden="true" />
                   <select
+                    aria-label="Filter question bank by subject"
                     value={bankSubjectFilter}
                     onChange={(e) => setBankSubjectFilter(e.target.value)}
                     className="text-xs font-bold bg-subtle dark:bg-canvas border border-line rounded-xl px-2.5 py-1.5 text-ink dark:text-white cursor-pointer"
@@ -1034,9 +1042,10 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                 </div>
 
                 <div className="relative flex-1 max-w-sm sm:ml-auto">
-                  <Search className="w-4 h-4 text-ink-soft dark:text-ink-muted absolute left-3 top-1/2 transform -translate-y-1/2" />
+                  <Search className="w-4 h-4 text-ink-soft dark:text-ink-muted absolute left-3 top-1/2 transform -translate-y-1/2" aria-hidden="true" />
                   <input
-                    type="text"
+                    type="search"
+                    aria-label="Search question bank"
                     placeholder="Search question bank..."
                     value={bankSearchQuery}
                     onChange={(e) => setBankSearchQuery(e.target.value)}

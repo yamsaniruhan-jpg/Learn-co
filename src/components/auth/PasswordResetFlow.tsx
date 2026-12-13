@@ -131,7 +131,7 @@ export const PasswordResetFlow: React.FC<PasswordResetFlowProps> = ({
     <button
       type="button"
       onClick={onBackToSignIn}
-      className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors cursor-pointer"
+      className="inline-flex items-center gap-1.5 text-xs font-bold text-ink-soft hover:text-brand-text transition-colors cursor-pointer"
     >
       <ArrowLeft className="w-3.5 h-3.5" />
       Back to sign in
@@ -141,7 +141,7 @@ export const PasswordResetFlow: React.FC<PasswordResetFlowProps> = ({
   const errorBox = error && (
     <div
       role="alert"
-      className="flex items-start gap-2 p-3 rounded-xl bg-rose-50 dark:bg-[#361116] border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs"
+      className="flex items-start gap-2 p-3 rounded-xl bg-rose-500/12 border border-rose-500/40 text-rose-700 dark:text-rose-300 text-xs"
     >
       <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
       <span>{error}</span>
@@ -150,7 +150,7 @@ export const PasswordResetFlow: React.FC<PasswordResetFlowProps> = ({
 
   if (step === 'checking') {
     return (
-      <div className="p-6 flex items-center justify-center gap-3 text-sm text-slate-500 dark:text-slate-400">
+      <div className="p-6 flex items-center justify-center gap-3 text-sm text-ink-soft">
         <Loader2 className="w-4 h-4 animate-spin" />
         Checking your reset link…
       </div>
@@ -160,19 +160,19 @@ export const PasswordResetFlow: React.FC<PasswordResetFlowProps> = ({
   if (step === 'done') {
     return (
       <div className="p-6 space-y-4 text-center">
-        <div className="mx-auto w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-[#0D2E23] border border-emerald-200 dark:border-emerald-800 flex items-center justify-center">
+        <div className="mx-auto w-12 h-12 rounded-2xl bg-emerald-500/12 border border-emerald-500/35 flex items-center justify-center">
           <CheckCircle2 className="w-6 h-6 text-emerald-600 dark:text-emerald-400" />
         </div>
         <div className="space-y-1">
-          <h3 className="text-base font-black text-slate-900 dark:text-slate-100">Password updated</h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <h3 className="text-base font-black text-ink">Password updated</h3>
+          <p className="text-xs text-ink-soft">
             You're signed in with your new password. All other devices have been signed out.
           </p>
         </div>
         <button
           type="button"
           onClick={onBackToSignIn}
-          className="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition-colors cursor-pointer"
+          className="w-full py-2.5 rounded-xl bg-action hover:bg-action-hover text-white text-sm font-bold transition-colors cursor-pointer"
         >
           Continue to LearnCo
         </button>
@@ -184,11 +184,11 @@ export const PasswordResetFlow: React.FC<PasswordResetFlowProps> = ({
     return (
       <form onSubmit={handleReset} className="p-6 space-y-4">
         <div className="space-y-1">
-          <h3 className="text-base font-black text-slate-900 dark:text-slate-100 flex items-center gap-2">
-            <KeyRound className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+          <h3 className="text-base font-black text-ink flex items-center gap-2">
+            <KeyRound className="w-4 h-4 text-brand-text" />
             Choose a new password
           </h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-ink-soft">
             At least 8 characters, including a letter and a number.
           </p>
         </div>
@@ -196,7 +196,7 @@ export const PasswordResetFlow: React.FC<PasswordResetFlowProps> = ({
         {errorBox}
 
         <div className="space-y-1.5">
-          <label htmlFor="reset-password" className="block text-xs font-bold text-slate-700 dark:text-slate-300">
+          <label htmlFor="reset-password" className="block text-xs font-bold text-ink-soft">
             New password
           </label>
           <div className="relative">
@@ -207,12 +207,12 @@ export const PasswordResetFlow: React.FC<PasswordResetFlowProps> = ({
               onChange={(e) => setPassword(e.target.value)}
               autoComplete="new-password"
               required
-              className="w-full px-3 py-2.5 pr-10 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full px-3 py-2.5 pr-10 rounded-xl bg-subtle border border-line text-sm text-ink focus:outline-none focus:ring-2 focus:ring-brand"
             />
             <button
               type="button"
               onClick={() => setShowPassword((v) => !v)}
-              className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+              className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-ink-muted hover:text-ink cursor-pointer"
               aria-label={showPassword ? 'Hide password' : 'Show password'}
             >
               {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -221,7 +221,7 @@ export const PasswordResetFlow: React.FC<PasswordResetFlowProps> = ({
         </div>
 
         <div className="space-y-1.5">
-          <label htmlFor="reset-confirm" className="block text-xs font-bold text-slate-700 dark:text-slate-300">
+          <label htmlFor="reset-confirm" className="block text-xs font-bold text-ink-soft">
             Confirm new password
           </label>
           <input
@@ -238,7 +238,7 @@ export const PasswordResetFlow: React.FC<PasswordResetFlowProps> = ({
         <button
           type="submit"
           disabled={sending}
-          className="w-full min-h-[44px] py-2.5 rounded-xl bg-action hover:bg-action-hover dark:hover:bg-action-hover text-white border border-action disabled:bg-tint dark:disabled:bg-subtle disabled:text-ink-muted disabled:border-line disabled:cursor-not-allowed text-sm font-extrabold transition-colors flex items-center justify-center gap-2 cursor-pointer"
+          className="w-full min-h-[44px] py-2.5 rounded-xl bg-action hover:bg-action-hover text-white border border-action disabled:bg-subtle disabled:text-ink-muted disabled:border-line disabled:cursor-not-allowed text-sm font-extrabold transition-colors flex items-center justify-center gap-2 cursor-pointer"
         >
           {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <KeyRound className="w-4 h-4" />}
           {sending ? 'Updating…' : 'Update password'}
@@ -252,11 +252,11 @@ export const PasswordResetFlow: React.FC<PasswordResetFlowProps> = ({
   return (
     <form onSubmit={handleRequest} className="p-6 space-y-4">
       <div className="space-y-1">
-        <h3 className="text-base font-black text-slate-900 dark:text-slate-100 flex items-center gap-2">
-          <Mail className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+        <h3 className="text-base font-black text-ink flex items-center gap-2">
+          <Mail className="w-4 h-4 text-brand-text" />
           Reset your password
         </h3>
-        <p className="text-xs text-slate-500 dark:text-slate-400">
+        <p className="text-xs text-ink-soft">
           Enter the email address on your account and we'll send a reset link.
         </p>
       </div>
@@ -266,7 +266,7 @@ export const PasswordResetFlow: React.FC<PasswordResetFlowProps> = ({
       {mailStatus && !mailStatus.configured && !notice && (
         <div
           role="status"
-          className="flex items-start gap-2 p-3 rounded-xl bg-amber-50 dark:bg-[#2F2107] border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300 text-xs"
+          className="flex items-start gap-2 p-3 rounded-xl bg-amber-500/10 border border-amber-500/35 text-amber-800 dark:text-amber-300 text-xs"
         >
           <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
           <span>
@@ -278,7 +278,7 @@ export const PasswordResetFlow: React.FC<PasswordResetFlowProps> = ({
       {notice && (
         <div
           role="status"
-          className="flex items-start gap-2 p-3 rounded-xl bg-indigo-50 dark:bg-tint border border-indigo-200 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300 text-xs"
+          className="flex items-start gap-2 p-3 rounded-xl bg-tint border border-tint-strong text-brand-text text-xs"
         >
           <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
           <span>{notice}</span>
@@ -286,7 +286,7 @@ export const PasswordResetFlow: React.FC<PasswordResetFlowProps> = ({
       )}
 
       <div className="space-y-1.5">
-        <label htmlFor="reset-email" className="block text-xs font-bold text-slate-700 dark:text-slate-300">
+        <label htmlFor="reset-email" className="block text-xs font-bold text-ink-soft">
           Email address
         </label>
         <input

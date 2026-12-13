@@ -11,7 +11,7 @@ import {
   CopilotUnavailableReason,
 } from '../types/copilot';
 import { SubjectId } from '../types/curriculum';
-import { buildApiHeaders } from '../utils/csrf';
+import { apiFetch, buildApiHeaders, ensureCsrfToken, getCsrfToken } from '../utils/csrf';
 import { AuthClient } from './authClient';
 
 function getAuthHeader(includeContentType = true): Record<string, string> {
@@ -51,13 +51,7 @@ export class CopilotClient {
     }
     try {
       const query = search ? `?search=${encodeURIComponent(search)}` : '';
-      const response = await fetch(`/api/copilot/conversations${query}`, {
-        credentials: 'include',
-        headers: {
-          'Content-Type': 'application/json',
-          ...getAuthHeader(),
-        },
-      });
+      const response = await apiFetch(`/api/copilot/conversations${query}`);
 
       if (response.status === 401) {
         return [];
@@ -89,13 +83,7 @@ export class CopilotClient {
       return null;
     }
     try {
-      const response = await fetch(`/api/copilot/conversations/${conversationId}`, {
-        credentials: 'include',
-        headers: {
-          'Content-Type': 'application/json',
-          ...getAuthHeader(),
-        },
-      });
+      const response = await apiFetch(`/api/copilot/conversations/${conversationId}`);
 
       if (!response.ok) {
         return null;
@@ -125,13 +113,8 @@ export class CopilotClient {
       return buildGuestConversation(params);
     }
 
-    const response = await fetch('/api/copilot/conversations', {
+    const response = await apiFetch('/api/copilot/conversations', {
       method: 'POST',
-      credentials: 'include',
-      headers: {
-        'Content-Type': 'application/json',
-        ...getAuthHeader(),
-      },
       body: JSON.stringify(params),
     });
 
@@ -159,13 +142,8 @@ export class CopilotClient {
       return null;
     }
     try {
-      const response = await fetch(`/api/copilot/conversations/${conversationId}`, {
+      const response = await apiFetch(`/api/copilot/conversations/${conversationId}`, {
         method: 'PATCH',
-        credentials: 'include',
-        headers: {
-          'Content-Type': 'application/json',
-          ...getAuthHeader(),
-        },
         body: JSON.stringify(updates),
       });
 
@@ -186,12 +164,8 @@ export class CopilotClient {
       return true;
     }
     try {
-      const response = await fetch(`/api/copilot/conversations/${conversationId}`, {
+      const response = await apiFetch(`/api/copilot/conversations/${conversationId}`, {
         method: 'DELETE',
-        credentials: 'include',
-        headers: {
-          ...getAuthHeader(false),
-        },
       });
       return response.ok;
     } catch (err) {
@@ -208,12 +182,8 @@ export class CopilotClient {
       return true;
     }
     try {
-      const response = await fetch(`/api/copilot/conversations/${conversationId}/clear`, {
+      const response = await apiFetch(`/api/copilot/conversations/${conversationId}/clear`, {
         method: 'POST',
-        credentials: 'include',
-        headers: {
-          ...getAuthHeader(false),
-        },
       });
       return response.ok;
     } catch (err) {
@@ -230,12 +200,8 @@ export class CopilotClient {
       return true;
     }
     try {
-      const response = await fetch('/api/copilot/conversations', {
+      const response = await apiFetch('/api/copilot/conversations', {
         method: 'DELETE',
-        credentials: 'include',
-        headers: {
-          ...getAuthHeader(false),
-        },
       });
       return response.ok;
     } catch (err) {
@@ -252,12 +218,7 @@ export class CopilotClient {
       return null;
     }
     try {
-      const response = await fetch('/api/copilot/history/export', {
-        credentials: 'include',
-        headers: {
-          ...getAuthHeader(false),
-        },
-      });
+      const response = await apiFetch('/api/copilot/history/export');
       if (!response.ok) return null;
       const data = await response.json();
       return data.data;
@@ -280,13 +241,8 @@ export class CopilotClient {
     unavailableReason?: CopilotUnavailableReason;
     fallbackPracticeQuestions?: CopilotFallbackQuestion[];
   }> {
-    const response = await fetch('/api/copilot/chat', {
+    const response = await apiFetch('/api/copilot/chat', {
       method: 'POST',
-      credentials: 'include',
-      headers: {
-        'Content-Type': 'application/json',
-        ...getAuthHeader(),
-      },
       body: JSON.stringify(options),
     });
 
@@ -327,6 +283,9 @@ export class CopilotClient {
     let explicitServerError: string | undefined;
 
     try {
+      if (!getCsrfToken() && AuthClient.hasSession()) {
+        await ensureCsrfToken();
+      }
       const response = await fetch('/api/copilot/stream', {
         method: 'POST',
         credentials: 'include',
@@ -479,13 +438,8 @@ export class CopilotClient {
     correctAnswer: string;
     timeSpentSeconds?: number;
   }): Promise<{ isCorrect: boolean; xpEarned: number; message: string; gamification: any }> {
-    const response = await fetch('/api/copilot/practice/submit', {
+    const response = await apiFetch('/api/copilot/practice/submit', {
       method: 'POST',
-      credentials: 'include',
-      headers: {
-        'Content-Type': 'application/json',
-        ...getAuthHeader(),
-      },
       body: JSON.stringify(params),
     });
 
@@ -500,13 +454,8 @@ export class CopilotClient {
    * Execute a tool explicitly
    */
   static async executeTool(toolName: string, toolInput: any): Promise<any> {
-    const response = await fetch('/api/copilot/tools/execute', {
+    const response = await apiFetch('/api/copilot/tools/execute', {
       method: 'POST',
-      credentials: 'include',
-      headers: {
-        'Content-Type': 'application/json',
-        ...getAuthHeader(),
-      },
       body: JSON.stringify({ toolName, toolInput }),
     });
 

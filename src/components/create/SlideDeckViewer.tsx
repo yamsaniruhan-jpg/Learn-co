@@ -30,7 +30,7 @@ export const SlideDeckViewer: React.FC<SlideDeckViewerProps> = ({ slides, title 
 
   if (!slides || slides.length === 0) {
     return (
-      <div className="p-8 text-center text-slate-400 text-sm">
+      <div className="p-8 text-center text-ink-muted text-sm">
         No presentation slides generated.
       </div>
     );

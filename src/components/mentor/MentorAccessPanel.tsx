@@ -356,7 +356,7 @@ export const MentorAccessPanel: React.FC<MentorAccessPanelProps> = ({
             {!submitBanner.emailDispatched && submitBanner.mailtoUrl && (
               <a
                 href={submitBanner.mailtoUrl}
-                className="px-3.5 py-2 rounded-lg bg-white text-brand-text font-bold text-xs shrink-0 hover:bg-tint transition-colors inline-flex items-center gap-1.5"
+                className="px-3.5 py-2 rounded-lg bg-surface text-brand-text font-bold text-xs shrink-0 hover:bg-tint transition-colors inline-flex items-center gap-1.5"
               >
                 <Mail className="w-3.5 h-3.5" />
                 <span>Send Copy via Email App</span>

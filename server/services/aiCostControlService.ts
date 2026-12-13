@@ -73,6 +73,93 @@ function getMonthPrefix(): string {
 }
 
 export class AiCostControlService {
+  private static usageAggregateCache: {
+    signature: string;
+    today: string;
+    monthPrefix: string;
+    globalDailySpend: number;
+    globalMonthlySpend: number;
+    byUser: Map<
+      string,
+      {
+        dailyRequests: number;
+        monthlyRequests: number;
+        dailyCostUsd: number;
+        monthlyCostUsd: number;
+        totalTokensToday: number;
+        cacheHitsToday: number;
+      }
+    >;
+  } | null = null;
+
+  static invalidateUsageCache() {
+    this.usageAggregateCache = null;
+  }
+
+  private static getAggregates() {
+    const records = Database.listAiUsageRecords();
+    const today = getTodayDateKey();
+    const monthPrefix = getMonthPrefix();
+    const signature = `${records.length}:${records[0]?.id || ''}:${records[records.length - 1]?.id || ''}:${today}:${monthPrefix}`;
+    if (this.usageAggregateCache && this.usageAggregateCache.signature === signature) {
+      return this.usageAggregateCache;
+    }
+
+    let globalDailySpend = 0;
+    let globalMonthlySpend = 0;
+    const byUser = new Map<
+      string,
+      {
+        dailyRequests: number;
+        monthlyRequests: number;
+        dailyCostUsd: number;
+        monthlyCostUsd: number;
+        totalTokensToday: number;
+        cacheHitsToday: number;
+      }
+    >();
+
+    for (const r of records) {
+      if (!r.timestamp.startsWith(monthPrefix)) continue;
+      const cost = r.estimatedCostUsd || 0;
+      globalMonthlySpend += cost;
+      const isToday = r.timestamp.startsWith(today);
+      if (isToday) globalDailySpend += cost;
+
+      let u = byUser.get(r.userId);
+      if (!u) {
+        u = {
+          dailyRequests: 0,
+          monthlyRequests: 0,
+          dailyCostUsd: 0,
+          monthlyCostUsd: 0,
+          totalTokensToday: 0,
+          cacheHitsToday: 0,
+        };
+        byUser.set(r.userId, u);
+      }
+
+      if (!r.cached && !r.questionBankHit) u.monthlyRequests += 1;
+      u.monthlyCostUsd += cost;
+      if (isToday) {
+        if (!r.cached && !r.questionBankHit) u.dailyRequests += 1;
+        else u.cacheHitsToday += 1;
+        u.dailyCostUsd += cost;
+        u.totalTokensToday += (r.inputTokens || 0) + (r.outputTokens || 0);
+      }
+    }
+
+    this.usageAggregateCache = {
+      signature,
+      today,
+      monthPrefix,
+      globalDailySpend,
+      globalMonthlySpend,
+      byUser,
+    };
+    return this.usageAggregateCache;
+  }
+
   static resolveUserTier(userId: string): 'free' | 'pro' | 'super' | 'admin' {
     const user = Database.getUserById(userId);
     const profile = Database.getProfile(userId);
@@ -157,43 +244,21 @@ export class AiCostControlService {
     const dailyUsdCap = cfg.limits.dailyUsdCapByTier[tier] ?? cfg.tierLimits[tier].dailyUsdCap;
     const monthlyUsdCap = cfg.limits.monthlyUsdCapByTier[tier] ?? cfg.tierLimits[tier].monthlyUsdCap;
 
-    const today = getTodayDateKey();
-    const monthPrefix = getMonthPrefix();
-
-    const records = Database.listAiUsageRecords().filter((r) => r.userId === userId);
-    let dailyRequests = 0;
-    let monthlyRequests = 0;
-    let dailyCostUsd = 0;
-    let monthlyCostUsd = 0;
-    let totalTokensToday = 0;
-    let cacheHitsToday = 0;
-
-    for (const r of records) {
-      if (r.timestamp.startsWith(monthPrefix)) {
-        if (!r.cached && !r.questionBankHit) monthlyRequests += 1;
-        monthlyCostUsd += r.estimatedCostUsd || 0;
-        if (r.timestamp.startsWith(today)) {
-          if (!r.cached && !r.questionBankHit) dailyRequests += 1;
-          else cacheHitsToday += 1;
-          dailyCostUsd += r.estimatedCostUsd || 0;
-          totalTokensToday += (r.inputTokens || 0) + (r.outputTokens || 0);
-        }
-      }
-    }
+    const u = this.getAggregates().byUser.get(userId);
 
     return {
       userId,
       tier,
-      dailyRequests,
+      dailyRequests: u?.dailyRequests || 0,
       dailyRequestLimit,
-      monthlyRequests,
+      monthlyRequests: u?.monthlyRequests || 0,
       monthlyRequestLimit,
-      dailyCostUsd: Number(dailyCostUsd.toFixed(6)),
+      dailyCostUsd: Number((u?.dailyCostUsd || 0).toFixed(6)),
       dailyUsdCap,
-      monthlyCostUsd: Number(monthlyCostUsd.toFixed(6)),
+      monthlyCostUsd: Number((u?.monthlyCostUsd || 0).toFixed(6)),
       monthlyUsdCap,
-      totalTokensToday,
-      cacheHitsToday,
+      totalTokensToday: u?.totalTokensToday || 0,
+      cacheHitsToday: u?.cacheHitsToday || 0,
     };
   }
 
@@ -244,18 +309,9 @@ export class AiCostControlService {
       const acct = Database.getAiCreditAccount(params.userId)!;
 
       // Global daily & monthly spend governance caps
-      const today = getTodayDateKey();
-      const monthPrefix = getMonthPrefix();
-      let globalDailySpend = 0;
-      let globalMonthlySpend = 0;
-      for (const r of Database.listAiUsageRecords()) {
-        if (r.timestamp.startsWith(monthPrefix)) {
-          globalMonthlySpend += r.estimatedCostUsd || 0;
-          if (r.timestamp.startsWith(today)) {
-            globalDailySpend += r.estimatedCostUsd || 0;
-          }
-        }
-      }
+      const agg = this.getAggregates();
+      const globalDailySpend = agg.globalDailySpend;
+      const globalMonthlySpend = agg.globalMonthlySpend;
       if (!bypass && usage.tier !== 'admin') {
         if (globalDailySpend >= cfg.limits.dailySpendLimitUsd) {
           throw new AiLimitError(
@@ -504,6 +560,7 @@ export class AiCostControlService {
     };
 
     Database.appendAiUsageRecord(record);
+    this.invalidateUsageCache();
     return { record, creditsRemaining };
   }
 
@@ -551,7 +608,9 @@ export class AiCostControlService {
       timestamp: new Date().toISOString(),
     };
 
-    return Database.appendAiUsageRecord(rec);
+    const saved = Database.appendAiUsageRecord(rec);
+    this.invalidateUsageCache();
+    return saved;
   }
 
   static async adminAdjustCredits(params: {

@@ -294,14 +294,14 @@ export const DigitalArchiveHub: React.FC<DigitalArchiveHubProps> = ({
                   <span className="text-caption font-bold font-mono px-2 py-0.5 rounded-md bg-tint dark:bg-hover border border-line text-brand-text uppercase">
                     {selectedBook.subjectId} • {selectedBook.level}
                   </span>
-                  <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+                  <span className="text-xs text-ink-soft font-medium">
                     {selectedBook.bookTitle}
                   </span>
                 </div>
-                <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100 mt-1">
+                <h2 className="text-lg font-bold text-ink mt-1">
                   {selectedBook.chapterTitle}
                 </h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
+                <p className="text-xs text-ink-soft">
                   By {selectedBook.authors} ({selectedBook.editionOrYear})
                 </p>
               </div>
@@ -309,14 +309,14 @@ export const DigitalArchiveHub: React.FC<DigitalArchiveHubProps> = ({
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => handleOpenCitation(selectedBook)}
-                  className="flex items-center gap-1.5 px-3 py-1.5 bg-indigo-50 dark:bg-tint text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 dark:hover:bg-tint rounded-lg text-xs font-semibold transition-colors cursor-pointer"
+                  className="flex items-center gap-1.5 px-3 py-1.5 bg-tint text-brand-text border border-tint-strong hover:bg-hover rounded-lg text-xs font-semibold transition-colors cursor-pointer"
                 >
                   <Bookmark className="w-3.5 h-3.5" />
                   <span>Cite / Zotero</span>
                 </button>
                 <button
                   onClick={() => setSelectedBook(null)}
-                  className="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-lg text-xs font-semibold transition-colors cursor-pointer"
+                  className="px-3 py-1.5 bg-subtle hover:bg-hover border border-line text-ink-soft rounded-lg text-xs font-semibold transition-colors cursor-pointer"
                 >
                   Close
                 </button>
@@ -325,19 +325,19 @@ export const DigitalArchiveHub: React.FC<DigitalArchiveHubProps> = ({
 
             {/* In-App Theory & Derivations */}
             <div className="space-y-4">
-              <div className="flex items-center gap-2 text-xs font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider">
-                <Layers className="w-4 h-4 text-indigo-500" />
+              <div className="flex items-center gap-2 text-xs font-bold text-ink uppercase tracking-wider">
+                <Layers className="w-4 h-4 text-brand" />
                 <span>Chapter Conceptual Framework</span>
               </div>
 
-              <div className="p-4 bg-slate-50 dark:bg-canvas rounded-xl border border-line text-xs text-slate-700 dark:text-slate-300 space-y-2 whitespace-pre-line leading-relaxed">
+              <div className="p-4 bg-subtle rounded-xl border border-line text-xs text-ink-soft space-y-2 whitespace-pre-line leading-relaxed">
                 <FormattedMathText text={selectedBook.chapterSummaryMarkdown} />
               </div>
 
               {/* Core Theorems & Proofs */}
               {selectedBook.coreTheorems && selectedBook.coreTheorems.length > 0 && (
                 <div className="space-y-3">
-                  <h4 className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                  <h4 className="text-xs font-bold text-ink">
                     Core Theoretical Theorems & Proof Invariants:
                   </h4>
                   {selectedBook.coreTheorems.map((theorem, idx) => (
@@ -346,22 +346,22 @@ export const DigitalArchiveHub: React.FC<DigitalArchiveHubProps> = ({
                       className="p-3.5 bg-tint rounded-xl border border-tint-strong space-y-2"
                     >
                       <div className="flex items-center gap-2">
-                        <GraduationCap className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
-                        <span className="text-xs font-bold text-indigo-900 dark:text-indigo-200">
+                        <GraduationCap className="w-4 h-4 text-brand-text" />
+                        <span className="text-xs font-bold text-ink">
                           {theorem.name}
                         </span>
                       </div>
-                      <div className="text-xs text-slate-800 dark:text-slate-200 font-medium">
+                      <div className="text-xs text-ink font-medium">
                         <FormattedMathText text={theorem.statement} />
                       </div>
-                      <div className="text-caption text-slate-600 dark:text-slate-400">
-                        <strong className="text-indigo-600 dark:text-indigo-400 font-semibold">
+                      <div className="text-caption text-ink-soft">
+                        <strong className="text-brand-text font-semibold">
                           Intuition:
                         </strong>{' '}
                         <FormattedMathText text={theorem.intuition} inline />
                       </div>
                       {theorem.proofSnippet && (
-                        <div className="text-caption p-2 rounded bg-white dark:bg-slate-900 border border-indigo-100 dark:border-indigo-900 text-slate-700 dark:text-slate-300">
+                        <div className="text-caption p-2 rounded bg-surface border border-line text-ink-soft">
                           <FormattedMathText text={theorem.proofSnippet} />
                         </div>
                       )}
@@ -372,13 +372,13 @@ export const DigitalArchiveHub: React.FC<DigitalArchiveHubProps> = ({
             </div>
 
             {/* Interactive Chapter Questions */}
-            <div className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+            <div className="space-y-4 pt-4 border-t border-line">
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2 text-xs font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider">
+                <div className="flex items-center gap-2 text-xs font-bold text-ink uppercase tracking-wider">
                   <Zap className="w-4 h-4 text-amber-500" />
                   <span>Interactive Chapter Check Questions</span>
                 </div>
-                <span className="text-xs text-amber-600 dark:text-amber-400 font-bold">
+                <span className="text-xs text-amber-600 dark:text-amber-400 font-bold tabular-nums">
                   Earn +25 to +35 XP per question
                 </span>
               </div>
@@ -388,19 +388,18 @@ export const DigitalArchiveHub: React.FC<DigitalArchiveHubProps> = ({
                   const selectedOpt = answers[q.id];
                   const isSolved = solvedQuestions[q.id];
                   const isCorrect = selectedOpt === q.correctAnswerIndex;
-                  const isWrong = selectedOpt !== undefined && !isCorrect;
 
                   return (
                     <div
                       key={q.id}
-                      className="p-4 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-3"
+                      className="p-4 rounded-xl bg-surface border border-line space-y-3"
                     >
                       <div className="flex items-start justify-between gap-2">
-                        <div className="text-xs font-bold text-slate-900 dark:text-slate-100 font-serif">
+                        <div className="text-xs font-bold text-ink font-serif">
                           <span className="font-sans mr-1">{qIdx + 1}.</span>
                           <FormattedMathText text={q.questionText} inline />
                         </div>
-                        <span className="text-caption font-bold px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 shrink-0">
+                        <span className="text-caption font-bold px-2 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/25 shrink-0 tabular-nums">
                           +{q.xpReward} XP
                         </span>
                       </div>
@@ -412,15 +411,15 @@ export const DigitalArchiveHub: React.FC<DigitalArchiveHubProps> = ({
                           const isThisCorrect = optIdx === q.correctAnswerIndex;
 
                           let btnClasses =
-                            'bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-indigo-400';
+                            'bg-subtle border-line text-ink-soft hover:border-brand';
 
                           if (selectedOpt !== undefined) {
                             if (isThisCorrect) {
                               btnClasses =
-                                'bg-emerald-50 dark:bg-[#0D2E23] border-emerald-500 text-emerald-800 dark:text-emerald-200 font-semibold';
+                                'bg-emerald-500/10 border-emerald-500 text-emerald-800 dark:text-emerald-200 font-semibold';
                             } else if (isOptionSelected && !isThisCorrect) {
                               btnClasses =
-                                'bg-rose-50 dark:bg-[#361116] border-rose-500 text-rose-800 dark:text-rose-200 font-semibold';
+                                'bg-rose-500/10 border-rose-500 text-rose-800 dark:text-rose-200 font-semibold';
                             }
                           }
 
@@ -449,14 +448,14 @@ export const DigitalArchiveHub: React.FC<DigitalArchiveHubProps> = ({
                       <div className="flex items-center justify-between pt-2">
                         <button
                           onClick={() => toggleHint(q.id)}
-                          className="text-caption text-indigo-600 dark:text-indigo-400 font-medium flex items-center gap-1 hover:underline cursor-pointer"
+                          className="text-caption text-brand-text font-medium flex items-center gap-1 hover:underline cursor-pointer"
                         >
                           <HelpCircle className="w-3 h-3" />
                           <span>{showHints[q.id] ? 'Hide Hint' : 'Need a Hint?'}</span>
                         </button>
 
                         {isSolved && (
-                          <span className="text-caption font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
+                          <span className="text-caption font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1 tabular-nums">
                             <Sparkles className="w-3.5 h-3.5" />
                             Correct! +{q.xpReward} XP Awarded
                           </span>
@@ -464,7 +463,7 @@ export const DigitalArchiveHub: React.FC<DigitalArchiveHubProps> = ({
                       </div>
 
                       {showHints[q.id] && (
-                        <div className="p-2.5 rounded-lg bg-amber-50 dark:bg-[#2F2107] border border-amber-200 dark:border-[#996B15] text-caption text-amber-800 dark:text-amber-200 flex items-start gap-1.5">
+                        <div className="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-caption text-amber-800 dark:text-amber-200 flex items-start gap-1.5">
                           <Lightbulb className="w-3.5 h-3.5 text-amber-500 shrink-0 mt-0.5" />
                           <div>
                             <FormattedMathText text={q.hint} />
@@ -473,8 +472,8 @@ export const DigitalArchiveHub: React.FC<DigitalArchiveHubProps> = ({
                       )}
 
                       {selectedOpt !== undefined && (
-                        <div className="p-2.5 rounded-lg bg-slate-100 dark:bg-slate-900 text-caption text-slate-600 dark:text-slate-400 space-y-1">
-                          <strong className="text-slate-800 dark:text-slate-200 font-semibold block">
+                        <div className="p-2.5 rounded-lg bg-subtle border border-line text-caption text-ink-soft space-y-1">
+                          <strong className="text-ink font-semibold block">
                             Explanation:
                           </strong>
                           <FormattedMathText text={q.explanation} />

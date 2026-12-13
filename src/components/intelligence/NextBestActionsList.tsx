@@ -66,7 +66,7 @@ export const NextBestActionsList: React.FC<NextBestActionsListProps> = ({
       case 'LOW':
       default:
         return (
-          <span className="px-2 py-0.5 rounded text-caption font-bold bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+          <span className="px-2 py-0.5 rounded text-caption font-bold bg-subtle text-ink-soft">
             OPTIONAL SPRINT
           </span>
         );
@@ -76,13 +76,13 @@ export const NextBestActionsList: React.FC<NextBestActionsListProps> = ({
   if (!actions || actions.length === 0) {
     return (
       <Card variant="default" padding="lg" className="text-center py-8">
-        <div className="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-tint text-indigo-600 dark:text-indigo-400 flex items-center justify-center mx-auto mb-3">
+        <div className="w-12 h-12 rounded-2xl bg-tint text-brand-text flex items-center justify-center mx-auto mb-3">
           <Sparkles className="w-6 h-6" />
         </div>
-        <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
+        <h3 className="text-base font-bold text-ink">
           All Concepts in Optimal State
         </h3>
-        <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto mt-1">
+        <p className="text-xs text-ink-soft max-w-md mx-auto mt-1">
           No critical decay or unresolved error patterns detected. Continue regular curriculum progression or challenge an exam ladder.
         </p>
       </Card>
@@ -100,33 +100,33 @@ export const NextBestActionsList: React.FC<NextBestActionsListProps> = ({
             key={action.id}
             variant="default"
             padding="md"
-            className="transition-all hover:border-indigo-200 dark:hover:border-indigo-900 space-y-3"
+            className="transition-all hover:border-brand/50 space-y-3"
           >
             <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
               <div className="space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="w-5 h-5 rounded-full bg-tint text-indigo-600 dark:text-indigo-400 text-xs font-bold flex items-center justify-center">
+                  <span className="w-5 h-5 rounded-full bg-tint text-brand-text text-xs font-bold flex items-center justify-center tabular-nums">
                     {idx + 1}
                   </span>
                   <Badge variant={action.subjectId} size="sm">
                     {action.subjectId.toUpperCase()}
                   </Badge>
                   {getUrgencyBadge(action.urgency)}
-                  <span className="text-caption text-slate-400">
+                  <span className="text-caption text-ink-muted tabular-nums">
                     Priority Score: {action.priorityScore}/100
                   </span>
                 </div>
-                <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                <h4 className="text-sm font-bold text-ink">
                   {action.title}
                 </h4>
-                <p className="text-xs text-slate-600 dark:text-slate-400">
+                <p className="text-xs text-ink-soft">
                   {action.description}
                 </p>
               </div>
 
-              <div className="flex items-center gap-3 shrink-0 text-xs text-slate-500 dark:text-slate-400">
+              <div className="flex items-center gap-3 shrink-0 text-xs text-ink-soft tabular-nums">
                 <span className="flex items-center gap-1">
-                  <Clock className="w-3.5 h-3.5 text-slate-400" />
+                  <Clock className="w-3.5 h-3.5 text-ink-muted" />
                   {action.estimatedMinutes} mins
                 </span>
                 <span className="flex items-center gap-1 font-semibold text-amber-500">
@@ -137,10 +137,10 @@ export const NextBestActionsList: React.FC<NextBestActionsListProps> = ({
             </div>
 
             {/* Pedagogical Justification Box */}
-            <div className="bg-slate-50 dark:bg-canvas p-2.5 rounded-xl border border-slate-100 dark:border-line flex items-start gap-2">
-              <HelpCircle className="w-4 h-4 text-indigo-500 shrink-0 mt-0.5" />
-              <div className="text-caption text-slate-600 dark:text-slate-300">
-                <span className="font-semibold text-slate-900 dark:text-slate-100">Pedagogical Rationale: </span>
+            <div className="bg-canvas p-2.5 rounded-xl border border-line flex items-start gap-2">
+              <HelpCircle className="w-4 h-4 text-brand shrink-0 mt-0.5" />
+              <div className="text-caption text-ink-soft">
+                <span className="font-semibold text-ink">Pedagogical Rationale: </span>
                 {action.explanation}
               </div>
             </div>
@@ -188,7 +188,7 @@ export const NextBestActionsList: React.FC<NextBestActionsListProps> = ({
                     });
                   }
                 }}
-                className="text-xs text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-tint py-1.5 px-2.5"
+                className="text-xs text-brand-text hover:bg-tint py-1.5 px-2.5"
               >
                 <Bot className="w-3.5 h-3.5 mr-1" />
                 Ask Copilot

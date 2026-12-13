@@ -1464,3 +1464,12 @@ for (const subject of CURRICULUM_DATA) {
   }
 }
 
+export const MASTER_QUESTION_BY_ID = new Map<string, QuestionBankItem>(
+  MASTER_QUESTION_BANK.map((q) => [q.id, q])
+);
+
+export function findMasterQuestionById(id: string): QuestionBankItem | undefined {
+  return MASTER_QUESTION_BY_ID.get(id);
+}
+
+

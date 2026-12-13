@@ -2,7 +2,7 @@
   "id": "/",
   "name": "LearnCo — AI Learning Workspace",
   "short_name": "LearnCo",
-  "description": "10,000+ practice questions, 132 concept lessons, adaptive AI mentors and simulations for deep STEM study.",
+  "description": "Learn at your pace with an AI tutor, interactive lessons, practice questions, and a personal study planner.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

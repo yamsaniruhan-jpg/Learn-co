@@ -69,7 +69,7 @@ export const ResourceViewer: React.FC<ResourceViewerProps> = ({
       case 'summary':
         return <FileText className="w-4 h-4 text-blue-500" />;
       case 'notes':
-        return <FileText className="w-4 h-4 text-indigo-500" />;
+        return <FileText className="w-4 h-4 text-brand" />;
       case 'slides':
         return <Presentation className="w-4 h-4 text-purple-500" />;
       case 'worksheet':
@@ -85,7 +85,7 @@ export const ResourceViewer: React.FC<ResourceViewerProps> = ({
   const renderActiveViewer = () => {
     if (showRawJson) {
       return (
-        <div className="p-4 rounded-xl bg-slate-900 text-slate-100 text-xs font-mono overflow-x-auto max-h-[600px]">
+        <div className="p-4 rounded-xl bg-subtle text-ink border border-line text-xs font-mono overflow-x-auto max-h-[600px]">
           <pre>{JSON.stringify(resource.content, null, 2)}</pre>
         </div>
       );
@@ -168,15 +168,15 @@ export const ResourceViewer: React.FC<ResourceViewerProps> = ({
         </div>
       )}
       {/* Header & Meta Bar */}
-      <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4 shadow-xs">
+      <div className="p-6 rounded-2xl bg-surface border border-line space-y-4 elev-1">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <span className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800">
+            <span className="p-2 rounded-xl bg-subtle">
               {getResourceTypeIcon(resource.resourceType)}
             </span>
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-caption font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                <span className="text-caption font-bold uppercase tracking-wider text-brand-text">
                   {resource.resourceType.replace(/_/g, ' ')}
                 </span>
                 <Badge variant="default" size="sm">
@@ -188,9 +188,9 @@ export const ResourceViewer: React.FC<ResourceViewerProps> = ({
                 >
                   {resource.difficulty}
                 </Badge>
-                <span className="text-xs text-slate-400">v{resource.version}</span>
+                <span className="text-xs text-ink-muted tabular-nums">v{resource.version}</span>
               </div>
-              <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-slate-100 mt-1">
+              <h1 className="text-xl sm:text-2xl font-black text-ink mt-1">
                 {resource.title}
               </h1>
             </div>
@@ -238,11 +238,11 @@ export const ResourceViewer: React.FC<ResourceViewerProps> = ({
               variant="outline"
               size="sm"
               onClick={() => setReaderMode(readerMode === 'normal' ? 'typeset' : 'normal')}
-              leftIcon={readerMode === 'normal' ? <Eye className="w-3.5 h-3.5 text-indigo-600" /> : <FunctionSquare className="w-3.5 h-3.5" />}
+              leftIcon={readerMode === 'normal' ? <Eye className="w-3.5 h-3.5 text-brand-text" /> : <FunctionSquare className="w-3.5 h-3.5" />}
               className="text-xs"
               title="Toggle between Normal Reader Mode (clean plain text) and LaTeX Typeset Mode"
             >
-              {readerMode === 'normal' ? '📖 Reader Mode (Active)' : '🧮 LaTeX Typeset'}
+              {readerMode === 'normal' ? 'Reader Mode (Active)' : 'LaTeX Typeset'}
             </Button>
 
             <Button
@@ -271,27 +271,27 @@ export const ResourceViewer: React.FC<ResourceViewerProps> = ({
         </div>
 
         {/* Version dropdown and Tags */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-line text-xs text-ink-soft">
           <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="font-semibold text-slate-400">Tags:</span>
+            <span className="font-semibold text-ink-muted">Tags:</span>
             {resource.tags && resource.tags.length > 0 ? (
               resource.tags.map((tag, idx) => (
                 <span
                   key={idx}
-                  className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 text-caption"
+                  className="px-2 py-0.5 rounded-md bg-subtle text-ink-soft text-caption"
                 >
                   #{tag}
                 </span>
               ))
             ) : (
-              <span className="text-slate-400 italic">No tags</span>
+              <span className="text-ink-muted italic">No tags</span>
             )}
           </div>
 
           <div className="flex items-center gap-3">
             {versions && versions.length > 1 && (
               <div className="flex items-center gap-1.5">
-                <Clock className="w-3.5 h-3.5 text-slate-400" />
+                <Clock className="w-3.5 h-3.5 text-ink-muted" />
                 <select
                   value={resource.version}
                   onChange={(e) => {
@@ -299,7 +299,7 @@ export const ResourceViewer: React.FC<ResourceViewerProps> = ({
                     const match = versions.find((v) => v.versionNumber === verNum);
                     if (match && onSelectVersion) onSelectVersion(match);
                   }}
-                  className="bg-slate-100 dark:bg-slate-800 border-none text-xs rounded-md px-2 py-1 text-slate-700 dark:text-slate-300 font-semibold"
+                  className="bg-subtle border border-line text-xs rounded-md px-2 py-1 text-ink font-semibold"
                 >
                   {versions.map((v) => (
                     <option key={v.id} value={v.versionNumber}>
@@ -313,7 +313,7 @@ export const ResourceViewer: React.FC<ResourceViewerProps> = ({
             <button
               onClick={handleCopyShare}
               title="Copies the workspace address, not a shareable link to this resource"
-              className="flex items-center gap-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
+              className="flex items-center gap-1 text-xs font-semibold text-brand-text hover:underline"
             >
               {copiedLink ? (
                 <>
@@ -332,7 +332,7 @@ export const ResourceViewer: React.FC<ResourceViewerProps> = ({
       </div>
 
       {/* Main Interactive Content Canvas */}
-      <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs">
+      <div className="p-6 rounded-2xl bg-surface border border-line elev-1">
         {renderActiveViewer()}
       </div>
     </div>

@@ -22,16 +22,16 @@ export const ConfidenceSummary: React.FC<{ attempts: QuestionAttempt[] }> = ({ a
   const { rows, excluded } = summarizeConfidence(attempts);
   const total = rows.reduce((sum, row) => sum + row.total, 0);
   return (
-    <section aria-labelledby="confidence-title" className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-3">
-      <h3 id="confidence-title" className="text-sm font-bold text-slate-900 dark:text-white">Confidence check-in</h3>
-      <p className="text-xs text-slate-600 dark:text-slate-400">Optional confidence choices compared with bank-checked answers on this device. This is a practice summary, not a measure of mastery or a prediction; repeated questions count again.</p>
-      {total === 0 ? <p className="text-sm text-slate-600 dark:text-slate-300">No bank-checked attempts with confidence recorded yet. You can choose a confidence level before submitting a practice answer.</p> : (
-        <ul className="space-y-1 text-sm text-slate-700 dark:text-slate-300">
+    <section aria-labelledby="confidence-title" className="rounded-2xl bg-surface border border-line p-5 space-y-3 elev-1">
+      <h3 id="confidence-title" className="text-sm font-bold text-ink">Confidence check-in</h3>
+      <p className="text-xs text-ink-soft">Optional confidence choices compared with bank-checked answers on this device. This is a practice summary, not a measure of mastery or a prediction; repeated questions count again.</p>
+      {total === 0 ? <p className="text-sm text-ink-soft">No bank-checked attempts with confidence recorded yet. You can choose a confidence level before submitting a practice answer.</p> : (
+        <ul className="space-y-1 text-sm text-ink tabular-nums">
           {rows.map(row => <li key={row.level}>{row.label}: {row.total ? `${row.correct} correct out of ${row.total}` : 'no recorded attempts'}</li>)}
         </ul>
       )}
-      {excluded > 0 && <p className="text-xs text-slate-600 dark:text-slate-400">{excluded} self-checked, provisional, or older unverified attempt{excluded === 1 ? '' : 's'} excluded. Offline records remain provisional in this device summary even after sync.</p>}
-      <p className="text-xs text-slate-600 dark:text-slate-400">Only the most recent 200 locally recorded attempts are kept. Clearing browser storage removes this summary.</p>
+      {excluded > 0 && <p className="text-xs text-ink-soft tabular-nums">{excluded} self-checked, provisional, or older unverified attempt{excluded === 1 ? '' : 's'} excluded. Offline records remain provisional in this device summary even after sync.</p>}
+      <p className="text-xs text-ink-muted">Only the most recent 200 locally recorded attempts are kept. Clearing browser storage removes this summary.</p>
     </section>
   );
 };

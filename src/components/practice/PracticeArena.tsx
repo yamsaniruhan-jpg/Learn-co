@@ -753,7 +753,7 @@ export const PracticeArena: React.FC<PracticeArenaProps> = ({
                       ? 'bg-[#FFE0E2] dark:bg-[#361116] border-rose-500 text-rose-950 dark:text-rose-200'
                       : isSelected
                       ? 'bg-tint dark:bg-hover border-brand text-ink'
-                      : 'bg-white dark:bg-subtle border-line text-ink dark:text-[#D4D2E8] hover:border-brand'
+                      : 'bg-surface border-line text-ink hover:border-brand'
                   }`}
                 >
                   <div className="flex items-center gap-3">
@@ -808,7 +808,7 @@ export const PracticeArena: React.FC<PracticeArenaProps> = ({
                       ? 'bg-[#FFE0E2] dark:bg-[#361116] border-rose-500 text-rose-950 dark:text-rose-200'
                       : isSelected
                       ? 'bg-tint dark:bg-hover border-brand text-ink'
-                      : 'bg-white dark:bg-subtle border-line text-ink dark:text-[#D4D2E8] hover:border-brand'
+                      : 'bg-surface border-line text-ink hover:border-brand'
                   }`}
                 >
                   <div className="flex items-center gap-3">
@@ -885,7 +885,7 @@ export const PracticeArena: React.FC<PracticeArenaProps> = ({
                       ? 'bg-[#FFE0E2] dark:bg-[#361116] border-rose-500 text-rose-950 dark:text-rose-200'
                       : isSelected
                       ? 'bg-tint dark:bg-hover border-brand text-ink'
-                      : 'bg-white dark:bg-subtle border-line text-ink dark:text-[#D4D2E8] hover:border-brand'
+                      : 'bg-surface border-line text-ink hover:border-brand'
                   }`}
                 >
                   {tf}
@@ -990,7 +990,7 @@ export const PracticeArena: React.FC<PracticeArenaProps> = ({
                       setDragSrcIdx(null);
                     }
                   }}
-                  className="p-3.5 rounded-xl bg-white dark:bg-subtle border border-line flex items-center justify-between gap-3 cursor-grab"
+                  className="p-3.5 rounded-xl bg-surface border border-line flex items-center justify-between gap-3 cursor-grab"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <GripVertical className="w-4 h-4 text-ink-muted shrink-0" />

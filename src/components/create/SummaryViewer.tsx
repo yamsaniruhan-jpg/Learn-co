@@ -32,7 +32,7 @@ export const SummaryViewer: React.FC<SummaryViewerProps> = ({
   const [readerMode, setReaderMode] = useState<'normal' | 'typeset'>(defaultReaderMode);
 
   if (!summary) {
-    return <div className="p-8 text-center text-slate-400 text-sm">No summary content found.</div>;
+    return <div className="p-8 text-center text-ink-muted text-sm">No summary content found.</div>;
   }
 
   const toggleTheorem = (idx: number) => {

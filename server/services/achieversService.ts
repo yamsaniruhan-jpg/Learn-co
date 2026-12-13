@@ -976,7 +976,28 @@ function parseJsonResponse<T>(rawText: string): T {
     .replace(/^```(?:json)?/i, '')
     .replace(/```$/i, '')
     .trim();
-  return JSON.parse(cleaned) as T;
+  if (!cleaned) {
+    throw new Error('AI returned an empty JSON response.');
+  }
+  try {
+    return JSON.parse(cleaned) as T;
+  } catch {
+    const objStart = cleaned.indexOf('{');
+    const objEnd = cleaned.lastIndexOf('}');
+    if (objStart !== -1 && objEnd > objStart) {
+      try {
+        return JSON.parse(cleaned.slice(objStart, objEnd + 1)) as T;
+      } catch {
+        // fall through to array check
+      }
+    }
+    const arrStart = cleaned.indexOf('[');
+    const arrEnd = cleaned.lastIndexOf(']');
+    if (arrStart !== -1 && arrEnd > arrStart) {
+      return JSON.parse(cleaned.slice(arrStart, arrEnd + 1)) as T;
+    }
+    throw new Error('AI response contained malformed JSON. Please retry.');
+  }
 }
 
 export async function generateWeeklyExam(userId: string, customTopic?: string) {
@@ -993,11 +1014,12 @@ export async function generateWeeklyExam(userId: string, customTopic?: string) {
 
   const aiRes = await AiGateway.generateText({
     userId,
-    feature: 'achievers_ai',
+    feature: 'achievers_weekly_exam',
     prompt: `Generate a 30-question multiple-choice STEM mastery exam on "${winningTopic}". Return ONLY valid JSON with key "questions" containing 30 items: { id, prompt, options (4 strings), correctIndex (0-3), explanation, topic }.`,
     responseMimeType: 'application/json',
+    thinkingLevel: 'LOW',
     bypassCache: true,
-    maxOutputTokens: 2500,
+    maxOutputTokens: 16384,
   });
 
   const parsed = parseJsonResponse<{ questions: AchieversWeeklyQuestion[] }>(aiRes.text || '{}');

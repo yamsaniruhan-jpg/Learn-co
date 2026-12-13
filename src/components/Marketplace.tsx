@@ -969,7 +969,7 @@ export default function Marketplace() {
                           isDone
                             ? 'bg-emerald-500 text-white'
                             : isCurrent
-                            ? 'bg-white dark:bg-canvas text-brand-text'
+                            ? 'bg-surface text-brand-text'
                             : 'bg-tint dark:bg-subtle text-brand-text'
                         }`}
                       >

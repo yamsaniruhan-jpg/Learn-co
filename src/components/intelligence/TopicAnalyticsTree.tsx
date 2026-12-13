@@ -42,7 +42,7 @@ export const TopicAnalyticsTree: React.FC<TopicAnalyticsTreeProps> = ({
         );
       case 'STRONG':
         return (
-          <span className="px-2 py-0.5 rounded text-caption font-bold bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300">
+          <span className="px-2 py-0.5 rounded text-caption font-bold bg-tint text-brand-text">
             STRONG
           </span>
         );
@@ -61,7 +61,7 @@ export const TopicAnalyticsTree: React.FC<TopicAnalyticsTreeProps> = ({
       case 'NOT_STARTED':
       default:
         return (
-          <span className="px-2 py-0.5 rounded text-caption font-bold bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-300">
+          <span className="px-2 py-0.5 rounded text-caption font-bold bg-subtle text-ink-soft">
             NOT STARTED
           </span>
         );
@@ -81,15 +81,15 @@ export const TopicAnalyticsTree: React.FC<TopicAnalyticsTreeProps> = ({
   return (
     <div className="space-y-6">
       {/* Subject Pill Selector */}
-      <div className="flex gap-2 overflow-x-auto p-1 bg-slate-100 dark:bg-subtle rounded-2xl border border-slate-200 dark:border-line">
+      <div className="flex gap-2 overflow-x-auto p-1 bg-subtle rounded-2xl border border-line">
         {subjects.map((sub) => (
           <button
             key={sub.id}
             onClick={() => onSelectSubject(sub.id)}
-            className={`flex-1 py-2 px-4 rounded-xl text-xs font-bold uppercase tracking-wider transition-colors whitespace-nowrap ${
+            className={`flex-1 py-2 px-4 rounded-xl text-xs font-bold uppercase tracking-wider transition-colors whitespace-nowrap shrink-0 ${
               selectedSubject === sub.id
-                ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                ? 'bg-action text-white shadow-xs'
+                : 'text-ink-soft hover:text-ink'
             }`}
           >
             {sub.label}
@@ -115,7 +115,7 @@ export const TopicAnalyticsTree: React.FC<TopicAnalyticsTreeProps> = ({
                 className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer select-none"
               >
                 <div className="flex items-center gap-3">
-                  <button className="p-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-900 dark:hover:text-white">
+                  <button className="p-1 rounded-lg bg-subtle text-ink-muted hover:text-ink">
                     {isExpanded ? (
                       <ChevronDown className="w-4 h-4" />
                     ) : (
@@ -123,10 +123,10 @@ export const TopicAnalyticsTree: React.FC<TopicAnalyticsTreeProps> = ({
                     )}
                   </button>
                   <div>
-                    <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100">
+                    <h3 className="text-sm sm:text-base font-bold text-ink">
                       {topic.topicTitle}
                     </h3>
-                    <span className="text-caption text-slate-400">
+                    <span className="text-caption text-ink-muted tabular-nums">
                       {topic.concepts.length} concepts • {topic.attemptsCount} questions solved
                     </span>
                   </div>
@@ -134,10 +134,10 @@ export const TopicAnalyticsTree: React.FC<TopicAnalyticsTreeProps> = ({
 
                 <div className="flex items-center gap-4 text-xs font-semibold shrink-0">
                   <div className="text-right">
-                    <span className="text-slate-400 block text-caption uppercase">
+                    <span className="text-ink-muted block text-caption uppercase">
                       Topic Mastery
                     </span>
-                    <span className="text-sm font-bold text-indigo-600 dark:text-indigo-400">
+                    <span className="text-sm font-bold text-brand-text tabular-nums">
                       {topic.masteryScore}%
                     </span>
                   </div>
@@ -150,15 +150,15 @@ export const TopicAnalyticsTree: React.FC<TopicAnalyticsTreeProps> = ({
 
               {/* Expanded Concepts Sub-Table */}
               {isExpanded && (
-                <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2">
+                <div className="mt-3 pt-3 border-t border-line space-y-2">
                   {topic.concepts.map((concept) => (
                     <div
                       key={concept.conceptId}
-                      className="p-3 rounded-xl bg-canvas border border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                      className="p-3 rounded-xl bg-canvas border border-line flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                     >
                       <div className="space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-xs font-bold text-slate-900 dark:text-slate-100">
+                          <span className="text-xs font-bold text-ink">
                             {concept.conceptTitle}
                           </span>
                           {getLabelBadge(concept.masteryLabel)}
@@ -169,17 +169,17 @@ export const TopicAnalyticsTree: React.FC<TopicAnalyticsTreeProps> = ({
                           )}
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-3 text-caption text-slate-500 dark:text-slate-400">
+                        <div className="flex flex-wrap items-center gap-3 text-caption text-ink-muted tabular-nums">
                           <span>
-                            Accuracy: <strong className="text-slate-700 dark:text-slate-200">{concept.accuracy !== null ? `${concept.accuracy}%` : 'N/A'}</strong> ({concept.correctCount}/{concept.attemptsCount})
+                            Accuracy: <strong className="text-ink-soft">{concept.accuracy !== null ? `${concept.accuracy}%` : 'N/A'}</strong> ({concept.correctCount}/{concept.attemptsCount})
                           </span>
                           <span>•</span>
                           <span>
-                            Retention Stability: <strong className="text-slate-700 dark:text-slate-200">{concept.retentionStrength}%</strong>
+                            Retention Stability: <strong className="text-ink-soft">{concept.retentionStrength}%</strong>
                           </span>
                           <span>•</span>
                           <span>
-                            Revision: <strong className="text-indigo-600 dark:text-indigo-400 capitalize">{concept.revisionStatus.replace('_', ' ')}</strong>
+                            Revision: <strong className="text-brand-text capitalize">{concept.revisionStatus.replace('_', ' ')}</strong>
                           </span>
                         </div>
                       </div>
@@ -187,7 +187,7 @@ export const TopicAnalyticsTree: React.FC<TopicAnalyticsTreeProps> = ({
                       {/* Mini Bar & Practice Launch */}
                       <div className="flex items-center gap-3 shrink-0">
                         <div className="w-16">
-                          <div className="text-right text-caption font-bold text-slate-700 dark:text-slate-300 mb-0.5">
+                          <div className="text-right text-caption font-bold text-ink-soft mb-0.5 tabular-nums">
                             {concept.masteryScore}%
                           </div>
                           <Progress
@@ -215,7 +215,7 @@ export const TopicAnalyticsTree: React.FC<TopicAnalyticsTreeProps> = ({
                               });
                             }
                           }}
-                          className="text-xs text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-tint py-1 px-2.5"
+                          className="text-xs text-brand-text hover:bg-tint py-1 px-2.5"
                         >
                           <span>Practice</span>
                           <ArrowRight className="w-3 h-3 ml-1" />

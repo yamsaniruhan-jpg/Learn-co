@@ -9,6 +9,9 @@
     <meta property="og:description" content="Learn at your pace with an AI tutor, interactive lessons, practice questions, and a personal study planner." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://learn-co.ai.studio/" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="LearnCo — Your AI learning workspace" />
+    <meta name="twitter:description" content="Learn at your pace with an AI tutor, interactive lessons, practice questions, and a personal study planner." />
     <link rel="canonical" href="https://learn-co.ai.studio/" />
     <meta name="theme-color" content="#6C5CE7" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -23,12 +26,12 @@
     <link rel="apple-touch-icon-precomposed" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="apple-touch-startup-image" href="/icons/icon-512.png" />
     <link rel="icon" type="image/svg+xml" href="/learnco.svg" />
-    <link rel="preload" as="font" href="/node_modules/@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2" type="font/woff2" crossorigin />
     <script>
       try {
         const preference = localStorage.getItem('learnco_theme');
         const dark = preference === 'dark' || (preference === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
         document.documentElement.classList.toggle('dark', dark);
+        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#101119' : '#6C5CE7');
       } catch {}
     </script>
   </head>

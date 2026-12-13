@@ -1,7 +1,7 @@
 import { Database } from '../db';
 import { CURRICULUM_DATA, EXAM_TRACKS } from '../../src/data/curriculumData';
-import { MASTER_QUESTION_BANK } from '../data/questionBankData';
-import { MistakeRecord } from '../../src/types/auth';
+import { MistakeRecord, QuestionAttemptRecord, UserGamification, UserProfile, XPTransaction } from '../../src/types/auth';
+import { StudyTask } from '../../src/types/planner';
 import {
   SubjectId,
   DifficultyLevel,
@@ -65,9 +65,16 @@ export class AdaptiveAnalyticsEngine {
   /**
    * Calculate deterministic multi-factor mastery estimates across all concepts
    */
-  static calculateConceptMasteries(userId: string): ConceptMasteryEstimate[] {
-    const attempts = Database.getUserAttempts(userId);
-    const mistakes = Database.getMistakes(userId);
+  static calculateConceptMasteries(
+    userId: string,
+    preloaded?: {
+      attempts?: ReturnType<typeof Database.getUserAttempts>;
+      mistakes?: MistakeRecord[];
+    }
+  ): ConceptMasteryEstimate[] {
+    const attempts = preloaded?.attempts ?? Database.getUserAttempts(userId);
+    const mistakes = preloaded?.mistakes ?? Database.getMistakes(userId);
+    const nowMs = Date.now();
 
     // Group attempts by conceptId
     const attemptsByConcept: Record<string, typeof attempts> = {};
@@ -123,7 +130,7 @@ export class AdaptiveAnalyticsEngine {
                 lastPracticedAt = cAttempts[0].submittedAt;
                 daysSinceLast = Math.max(
                   0,
-                  (Date.now() - new Date(lastPracticedAt).getTime()) / (1000 * 60 * 60 * 24)
+                  (nowMs - new Date(lastPracticedAt).getTime()) / (1000 * 60 * 60 * 24)
                 );
               }
 
@@ -292,9 +299,11 @@ export class AdaptiveAnalyticsEngine {
    */
   static calculateSubjectSummaries(
     userId: string,
-    masteries: ConceptMasteryEstimate[]
+    masteries: ConceptMasteryEstimate[],
+    preloadedAttempts?: ReturnType<typeof Database.getUserAttempts>
   ): SubjectAnalyticsSummary[] {
-    const attempts = Database.getUserAttempts(userId);
+    const attempts = preloadedAttempts ?? Database.getUserAttempts(userId);
+    const sevenDaysCutoffMs = Date.now() - 7 * 24 * 60 * 60 * 1000;
 
     const summaries: SubjectAnalyticsSummary[] = [];
 
@@ -387,8 +396,7 @@ export class AdaptiveAnalyticsEngine {
         developingTopics: developingTopics.slice(0, 5),
         weakTopics: weakTopics.slice(0, 5),
         recentActivityCount: subjectAttempts.filter(
-          (a) =>
-            Date.now() - new Date(a.submittedAt).getTime() < 7 * 24 * 60 * 60 * 1000
+          (a) => new Date(a.submittedAt).getTime() > sevenDaysCutoffMs
         ).length,
         improvementTrend,
         decayRiskCount,
@@ -404,13 +412,16 @@ export class AdaptiveAnalyticsEngine {
   static calculateTopicDetails(
     userId: string,
     subjectId: SubjectId,
-    masteries: ConceptMasteryEstimate[]
+    masteries: ConceptMasteryEstimate[],
+    preloadedAttempts?: ReturnType<typeof Database.getUserAttempts>,
+    preloadedMistakes?: MistakeRecord[]
   ): TopicAnalyticsDetail[] {
     const subject = CURRICULUM_DATA.find((s) => s.id === subjectId);
     if (!subject) return [];
 
-    const attempts = Database.getUserAttempts(userId);
-    const mistakes = Database.getMistakes(userId);
+    const attempts = preloadedAttempts ?? Database.getUserAttempts(userId);
+    const mistakes = preloadedMistakes ?? Database.getMistakes(userId);
+    const nowMs = Date.now();
 
     const details: TopicAnalyticsDetail[] = [];
 
@@ -455,7 +466,7 @@ export class AdaptiveAnalyticsEngine {
         // Decay risk
         let decayRisk: DecayRisk = 'low';
         if (lastPracticedAt) {
-          const days = (Date.now() - new Date(lastPracticedAt).getTime()) / (1000 * 60 * 60 * 24);
+          const days = (nowMs - new Date(lastPracticedAt).getTime()) / (1000 * 60 * 60 * 24);
           if (days > 14 || (accuracy !== null && accuracy < 40)) decayRisk = 'critical';
           else if (days > 7 || (accuracy !== null && accuracy < 60)) decayRisk = 'high';
           else if (days > 3) decayRisk = 'moderate';
@@ -486,8 +497,11 @@ export class AdaptiveAnalyticsEngine {
   /**
    * Mistake Analytics Summary
    */
-  static calculateMistakeAnalytics(userId: string): MistakeAnalyticsSummary {
-    const mistakes = Database.getMistakes(userId);
+  static calculateMistakeAnalytics(
+    userId: string,
+    preloadedMistakes?: MistakeRecord[]
+  ): MistakeAnalyticsSummary {
+    const mistakes = preloadedMistakes ?? Database.getMistakes(userId);
 
     const subjectBreakdown: Record<SubjectId, number> = {
       math: 0,
@@ -578,14 +592,19 @@ export class AdaptiveAnalyticsEngine {
   static calculateExamReadiness(
     userId: string,
     masteries: ConceptMasteryEstimate[],
-    targetTrackOverride?: ExamTrackId
+    targetTrackOverride?: ExamTrackId,
+    preloaded?: {
+      attempts?: ReturnType<typeof Database.getUserAttempts>;
+      profile?: ReturnType<typeof Database.getProfile>;
+      gam?: ReturnType<typeof Database.getGamification>;
+    }
   ): ExamReadinessEstimate {
-    const profile = Database.getProfile(userId);
+    const profile = preloaded?.profile ?? Database.getProfile(userId);
     const trackId: ExamTrackId = targetTrackOverride || (profile?.targetExam?.toLowerCase().includes('jee') ? 'jee_advanced' : 'all');
     const examTrack = EXAM_TRACKS.find((t) => t.id === trackId) || EXAM_TRACKS[0];
 
-    const attempts = Database.getUserAttempts(userId);
-    const gam = Database.getGamification(userId);
+    const attempts = preloaded?.attempts ?? Database.getUserAttempts(userId);
+    const gam = preloaded?.gam ?? Database.getGamification(userId);
 
     // Filter concepts relevant to track
     let trackConcepts = masteries;
@@ -701,10 +720,11 @@ export class AdaptiveAnalyticsEngine {
   static generateNextBestActions(
     userId: string,
     masteries: ConceptMasteryEstimate[],
-    mistakes: MistakeRecord[]
+    mistakes: MistakeRecord[],
+    preloadedTasks?: ReturnType<typeof Database.listTasks>
   ): NextBestAction[] {
     const actions: NextBestAction[] = [];
-    const tasks = Database.listTasks(userId);
+    const tasks = preloadedTasks ?? Database.listTasks(userId);
     const creatorResources = Database.getResources(userId);
 
     // 1. Unresolved Repeated Mistakes (Highest Urgency)
@@ -866,14 +886,21 @@ export class AdaptiveAnalyticsEngine {
    * Progress Trends Time-Series (Daily 7-day, Weekly 4-week, Monthly 3-month)
    * Computed strictly from real attempts, tasks, and XP transactions (0 on cold start).
    */
-  static calculateProgressTrends(userId: string): {
+  static calculateProgressTrends(
+    userId: string,
+    preloaded?: {
+      attempts?: ReturnType<typeof Database.getUserAttempts>;
+      tasks?: ReturnType<typeof Database.listTasks>;
+      xpTxs?: ReturnType<typeof Database.getUserXpTransactions>;
+    }
+  ): {
     daily: ProgressTrendPoint[];
     weekly: ProgressTrendPoint[];
     monthly: ProgressTrendPoint[];
   } {
-    const attempts = Database.getUserAttempts(userId);
-    const tasks = Database.listTasks(userId);
-    const xpTxs = Database.getUserXpTransactions(userId);
+    const attempts = preloaded?.attempts ?? Database.getUserAttempts(userId);
+    const tasks = preloaded?.tasks ?? Database.listTasks(userId);
+    const xpTxs = preloaded?.xpTxs ?? Database.getUserXpTransactions(userId);
 
     const cumulativeXpUpTo = (cutoffMs: number): number =>
       xpTxs.reduce((sum, tx) => {
@@ -1007,14 +1034,24 @@ export class AdaptiveAnalyticsEngine {
       return cached.data;
     }
 
-    const userStats = Database.getUserStatistics(userId);
-    const masteries = this.calculateConceptMasteries(userId);
-    const subjectSummaries = this.calculateSubjectSummaries(userId, masteries);
+    const attempts = Database.getUserAttempts(userId);
     const mistakes = Database.getMistakes(userId);
-    const mistakeAnalytics = this.calculateMistakeAnalytics(userId);
-    const examReadiness = this.calculateExamReadiness(userId, masteries);
-    const nextBestActions = this.generateNextBestActions(userId, masteries, mistakes);
-    const progressTrends = this.calculateProgressTrends(userId);
+    const tasks = Database.listTasks(userId);
+    const xpTxs = Database.getUserXpTransactions(userId);
+    const profile = Database.getProfile(userId);
+    const gam = Database.getGamification(userId);
+
+    const userStats = Database.getUserStatistics(userId, attempts);
+    const masteries = this.calculateConceptMasteries(userId, { attempts, mistakes });
+    const subjectSummaries = this.calculateSubjectSummaries(userId, masteries, attempts);
+    const mistakeAnalytics = this.calculateMistakeAnalytics(userId, mistakes);
+    const examReadiness = this.calculateExamReadiness(userId, masteries, undefined, {
+      attempts,
+      profile,
+      gam,
+    });
+    const nextBestActions = this.generateNextBestActions(userId, masteries, mistakes, tasks);
+    const progressTrends = this.calculateProgressTrends(userId, { attempts, tasks, xpTxs });
 
     const masteredCount = masteries.filter((m) => m.masteryLabel === 'MASTERED').length;
     const developingCount = masteries.filter((m) => m.masteryLabel === 'DEVELOPING' || m.masteryLabel === 'STRONG').length;
@@ -1031,7 +1068,7 @@ export class AdaptiveAnalyticsEngine {
 
     const isColdStart = userStats.totalAttempts === 0;
     const overallAccuracy = userStats.completedAttempts > 0 ? userStats.accuracyPercentage : null;
-    const topicDetails = this.getTopicAnalyticsForSubject(userId, 'math');
+    const topicDetails = this.calculateTopicDetails(userId, 'math', masteries, attempts, mistakes);
 
     const dashboard: LearnerAnalyticsDashboardData = {
       userStatistics: userStats,

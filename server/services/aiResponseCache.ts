@@ -112,11 +112,39 @@ function resolveScopeAndUser(params: {
 
 export class AiResponseCache {
   private static readonly FAQ_HIT_THRESHOLD = 3;
+  private static readonly HIT_FLUSH_DELAY_MS = 2000;
   private static stats = {
     exactHits: 0,
     semanticHits: 0,
     faqHits: 0,
   };
+  private static pendingHitUpdates = new Map<string, AiPersistentCacheEntry>();
+  private static hitFlushTimer: ReturnType<typeof setTimeout> | null = null;
+
+  private static scheduleHitSave(entry: AiPersistentCacheEntry) {
+    this.pendingHitUpdates.set(entry.key, entry);
+    if (this.hitFlushTimer) return;
+    this.hitFlushTimer = setTimeout(() => {
+      this.flushPendingHitUpdates();
+    }, this.HIT_FLUSH_DELAY_MS);
+    if (typeof (this.hitFlushTimer as any).unref === 'function') {
+      (this.hitFlushTimer as any).unref();
+    }
+  }
+
+  private static flushPendingHitUpdates() {
+    if (this.hitFlushTimer) {
+      clearTimeout(this.hitFlushTimer);
+      this.hitFlushTimer = null;
+    }
+    if (this.pendingHitUpdates.size === 0) return;
+    const maxEntries = getAiCostConfig().cache.maxEntries;
+    const entries = Array.from(this.pendingHitUpdates.values());
+    this.pendingHitUpdates.clear();
+    for (const entry of entries) {
+      Database.saveAiResponseCacheEntry(entry, maxEntries);
+    }
+  }
 
   static async lookup(params: CacheLookupParams): Promise<CacheLookupResult> {
     const cfg = getAiCostConfig();
@@ -151,7 +179,7 @@ export class AiResponseCache {
             parsed.lastHitAt = now;
             parsed.lastAccessedAt = now;
             if (parsed.hits >= this.FAQ_HIT_THRESHOLD) parsed.isFaq = true;
-            Database.saveAiResponseCacheEntry(parsed, cfg.cache.maxEntries);
+            this.scheduleHitSave(parsed);
             this.recordHitCounter(matchType);
             return { hit: true, layer: matchType, matchType, entry: parsed, similarity: 1 };
           }
@@ -161,11 +189,11 @@ export class AiResponseCache {
       }
     }
 
-    // 2. Check persistent DB cache (exact match)
-    const allEntries = Database.listAiResponseCacheEntries();
-    const exactEntry = allEntries.find((e) => e.key === exactKey);
+    // 2. Check persistent DB cache (O(1) exact lookup first)
+    const exactEntry = Database.getAiResponseCacheEntry(exactKey);
     if (exactEntry) {
       if (exactEntry.expiresAt <= now) {
+        this.pendingHitUpdates.delete(exactEntry.key);
         Database.deleteAiResponseCacheEntry(exactEntry.key);
       } else {
         const matchType = exactEntry.isFaq ? 'faq' : 'exact';
@@ -174,7 +202,7 @@ export class AiResponseCache {
         exactEntry.lastHitAt = now;
         exactEntry.lastAccessedAt = now;
         if (exactEntry.hits >= this.FAQ_HIT_THRESHOLD) exactEntry.isFaq = true;
-        Database.saveAiResponseCacheEntry(exactEntry, cfg.cache.maxEntries);
+        this.scheduleHitSave(exactEntry);
         this.recordHitCounter(matchType);
         return { hit: true, layer: matchType, matchType, entry: exactEntry, similarity: 1 };
       }
@@ -193,12 +221,14 @@ export class AiResponseCache {
       return { hit: false, layer: 'none', matchType: 'none', similarity: 0 };
     }
 
+    const allEntries = Database.listAiResponseCacheEntries();
     const threshold = cfg.cache.semanticThreshold ?? cfg.cache.semanticSimilarityThreshold ?? 0.78;
     let bestCandidate: AiPersistentCacheEntry | null = null;
     let bestScore = 0;
 
     for (const candidate of allEntries) {
       if (candidate.expiresAt <= now) {
+        this.pendingHitUpdates.delete(candidate.key);
         Database.deleteAiResponseCacheEntry(candidate.key);
         continue;
       }
@@ -225,7 +255,7 @@ export class AiResponseCache {
       bestCandidate.lastHitAt = now;
       bestCandidate.lastAccessedAt = now;
       if (bestCandidate.hits >= this.FAQ_HIT_THRESHOLD) bestCandidate.isFaq = true;
-      Database.saveAiResponseCacheEntry(bestCandidate, cfg.cache.maxEntries);
+      this.scheduleHitSave(bestCandidate);
       this.recordHitCounter(matchType);
       return {
         hit: true,
@@ -291,6 +321,7 @@ export class AiResponseCache {
       lastAccessedAt: now,
     };
 
+    this.pendingHitUpdates.delete(key);
     Database.saveAiResponseCacheEntry(entry, cfg.cache.maxEntries);
 
     if (RedisCacheAdapter.isConfigured()) {
@@ -301,6 +332,11 @@ export class AiResponseCache {
   }
 
   static async clearAll(): Promise<number> {
+    if (this.hitFlushTimer) {
+      clearTimeout(this.hitFlushTimer);
+      this.hitFlushTimer = null;
+    }
+    this.pendingHitUpdates.clear();
     const dbCleared = Database.clearAiResponseCache();
     const redisCleared = await RedisCacheAdapter.clearPrefix('aicache:').catch(() => 0);
     return Math.max(dbCleared, redisCleared);

@@ -34,8 +34,8 @@ export class QuestionSelectionEngine {
       userAttempts.filter((a) => a.isCorrect).map((a) => a.questionId)
     );
 
-    // Get all available questions (master bank + any creator imported questions from DB)
-    let candidatePool: QuestionBankItem[] = [...MASTER_QUESTION_BANK];
+    // Get all available questions (master bank) without eagerly cloning until filtered/shuffled
+    let candidatePool: readonly QuestionBankItem[] = MASTER_QUESTION_BANK;
 
     // Filter by subject if specified
     if (config.subjectId && config.subjectId !== ('all' as any)) {
@@ -85,7 +85,7 @@ export class QuestionSelectionEngine {
     if (candidatePool.length === 0) {
       candidatePool = config.subjectId
         ? MASTER_QUESTION_BANK.filter((q) => q.subjectId === config.subjectId)
-        : [...MASTER_QUESTION_BANK];
+        : MASTER_QUESTION_BANK;
     }
 
     // When a learner opens practice for one specific concept, lead with the
@@ -98,7 +98,7 @@ export class QuestionSelectionEngine {
     const remainder = candidatePool.filter((q) => !conceptNativeIds.has(q.id));
 
     // Unbiased Fisher-Yates shuffle so repeated sessions draw uniformly
-    const shuffle = <T,>(items: T[]): T[] => {
+    const shuffle = <T,>(items: readonly T[]): T[] => {
       const arr = [...items];
       for (let i = arr.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
@@ -394,13 +394,14 @@ export class QuestionSelectionEngine {
     }
 
     const weakSignals: WeakTopicSignal[] = [];
+    const nowMs = Date.now();
 
     for (const stat of Object.values(topicStats)) {
       const accuracy = stat.total > 0 ? Math.round(((stat.total - stat.incorrect) / stat.total) * 100) : 0;
       
       // Calculate decay risk based on time elapsed
       const daysSince = Math.floor(
-        (Date.now() - new Date(stat.lastAttempt).getTime()) / (1000 * 60 * 60 * 24)
+        (nowMs - new Date(stat.lastAttempt).getTime()) / (1000 * 60 * 60 * 24)
       );
 
       let decayRisk: 'low' | 'moderate' | 'high' | 'critical' = 'low';

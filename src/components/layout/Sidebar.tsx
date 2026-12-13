@@ -66,14 +66,14 @@ export function Sidebar({ activeTab, setActiveTab, dailyAllowanceRemaining, onSe
         <div className="rail-bottom">
           {isAuthenticated ? (
             <button className="rail-card" type="button" onClick={() => setActiveTab('gamification')} title={`${xp} XP · Level ${level.level}`}>
-              <img src="/illustrations/trophy.webp" width="39" height="39" alt=""/>
+              <img src="/illustrations/trophy.webp" width="39" height="39" decoding="async" alt=""/>
               <strong>Level {level.level}</strong>
               <span>{xp.toLocaleString()} / {level.nextLevelMinXp.toLocaleString()} XP</span>
               <Progress aria-label="Progress to next level" value={level.progressPercent} size="xs" className="mt-3" />
             </button>
           ) : (
             <button className="rail-card" type="button" onClick={onSignIn} title="Sign in to LearnCo">
-              <img src="/illustrations/rocket.webp" width="46" height="46" alt="" />
+              <img src="/illustrations/rocket.webp" width="46" height="46" decoding="async" alt="" />
               <strong>Guest preview</strong><span>Explore with sample data.</span>
               <span className="rail-login">Sign in to save progress <ArrowRight size={14} /></span>
             </button>

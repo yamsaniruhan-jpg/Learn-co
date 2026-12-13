@@ -72,10 +72,10 @@ export const Tabs: React.FC<TabsProps> = ({
               <span>{tab.label}</span>
               {tab.badge !== undefined && (
                 <span
-                  className={`text-caption px-2 py-0.5 rounded-md font-black ${
+                  className={`text-caption px-2 py-0.5 rounded-md font-black tabular-nums ${
                     isActive
-                      ? 'bg-[#4737C9] dark:bg-canvas text-white dark:text-brand-text'
-                      : 'bg-progress-track dark:bg-[#2A2A36] text-ink'
+                      ? 'bg-white/20 text-white'
+                      : 'bg-progress-track text-ink'
                   }`}
                 >
                   {tab.badge}
@@ -107,7 +107,7 @@ export const Tabs: React.FC<TabsProps> = ({
               <span>{tab.label}</span>
               {tab.badge !== undefined && (
                 <span
-                  className={`text-caption px-1.5 py-0.5 rounded-md font-black ${
+                  className={`text-caption px-1.5 py-0.5 rounded-md font-black tabular-nums ${
                     isActive
                       ? 'bg-action text-white'
                       : 'bg-subtle text-ink-soft'
@@ -142,10 +142,10 @@ export const Tabs: React.FC<TabsProps> = ({
             <span>{tab.label}</span>
             {tab.badge !== undefined && (
               <span
-                className={`text-caption px-1.5 py-0.5 rounded-md font-black ${
+                className={`text-caption px-1.5 py-0.5 rounded-md font-black tabular-nums ${
                   isActive
-                    ? 'bg-white dark:bg-canvas text-brand-text'
-                    : 'bg-subtle dark:bg-[#2A2A36] text-ink'
+                    ? 'bg-white/20 text-white'
+                    : 'bg-subtle text-ink'
                 }`}
               >
                 {tab.badge}

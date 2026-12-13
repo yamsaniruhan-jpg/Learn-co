@@ -631,9 +631,9 @@ export const SimulationsHubView: React.FC<SimulationsHubViewProps> = ({ onNaviga
                 <Calculus3DLab />
               </Suspense>
             ) : (
-              <div className="relative aspect-[16/9] w-full rounded-2xl bg-canvas border border-line overflow-hidden p-6 flex flex-col justify-between text-white elev-1">
-                <div className="z-10 flex items-center justify-between text-xs font-mono text-indigo-300">
-                  <span className="bg-tint text-[#E0DBFF] px-3 py-1 rounded-lg border border-tint-strong font-bold">
+              <div className="relative aspect-[16/9] w-full rounded-2xl bg-subtle border border-line overflow-hidden p-6 flex flex-col justify-between text-ink elev-1">
+                <div className="z-10 flex items-center justify-between text-xs font-mono text-brand-text">
+                  <span className="bg-tint text-brand-text px-3 py-1 rounded-lg border border-tint-strong font-bold">
                     Analytical Coordinate Slice
                   </span>
                   <span>f(x) = x², df/dx = 2x</span>
@@ -645,22 +645,22 @@ export const SimulationsHubView: React.FC<SimulationsHubViewProps> = ({ onNaviga
                       <div className="text-xs font-bold text-ink-muted uppercase">Live Analytical State</div>
                       <div className="flex justify-between text-xs font-mono">
                         <span>Position x:</span>
-                        <span className="text-indigo-400 font-bold">{calcX.toFixed(2)}</span>
+                        <span className="text-brand-text font-bold">{calcX.toFixed(2)}</span>
                       </div>
                       <div className="flex justify-between text-xs font-mono">
                         <span>Height z = f(x):</span>
-                        <span className="text-amber-400 font-bold">{(calcX * calcX).toFixed(2)}</span>
+                        <span className="text-amber-600 dark:text-amber-400 font-bold">{(calcX * calcX).toFixed(2)}</span>
                       </div>
                       <div className="flex justify-between text-xs font-mono">
                         <span>Slope df/dx:</span>
-                        <span className="text-emerald-400 font-bold">{(2 * calcX).toFixed(2)}</span>
+                        <span className="text-emerald-600 dark:text-emerald-400 font-bold">{(2 * calcX).toFixed(2)}</span>
                       </div>
                     </div>
 
                     <div className="space-y-1.5">
                       <div className="flex justify-between text-xs text-ink-soft">
                         <span>Adjust Coordinate Position (x)</span>
-                        <span className="font-mono text-indigo-300 tabular-nums">{calcX}</span>
+                        <span className="font-mono text-brand-text tabular-nums">{calcX}</span>
                       </div>
                       <input
                         type="range"
@@ -1405,9 +1405,9 @@ export const SimulationsHubView: React.FC<SimulationsHubViewProps> = ({ onNaviga
                   </svg>
                 </div>
 
-                <div className="flex items-center justify-between text-caption text-slate-400 border-t border-slate-800 pt-2">
+                <div className="flex items-center justify-between text-caption text-ink-soft border-t border-line pt-2">
                   <span>Cyan Fill: Probability Density |ψₙ(x)|²</span>
-                  <span className="text-cyan-400 font-bold">Blue Line: Wave Amplitude ψₙ(x)</span>
+                  <span className="text-cyan-600 dark:text-cyan-400 font-bold">Blue Line: Wave Amplitude ψₙ(x)</span>
                 </div>
               </div>
             </div>

@@ -124,7 +124,7 @@ export const SourceIntakePanel: React.FC<SourceIntakePanelProps> = ({
       type: 'notes',
       name: 'Lecture Compendium',
       desc: 'Structured study guide with step-by-step derivations',
-      icon: <FileText className="w-5 h-5 text-indigo-500" />,
+      icon: <FileText className="w-5 h-5 text-brand" />,
       badge: 'Deep Study',
     },
     {
@@ -372,8 +372,8 @@ export const SourceIntakePanel: React.FC<SourceIntakePanelProps> = ({
               onClick={() => setSourceType('text')}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                 sourceType === 'text'
-                  ? 'bg-white dark:bg-hover text-brand-text shadow-xs'
-                  : 'text-ink-soft dark:text-ink-muted hover:text-ink dark:hover:text-white'
+                  ? 'bg-action text-white shadow-xs'
+                  : 'text-ink-soft hover:text-ink'
               }`}
             >
               <FileText className="w-3.5 h-3.5" />
@@ -385,8 +385,8 @@ export const SourceIntakePanel: React.FC<SourceIntakePanelProps> = ({
               onClick={() => setSourceType('pdf')}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                 sourceType === 'pdf'
-                  ? 'bg-white dark:bg-hover text-brand-text shadow-xs'
-                  : 'text-ink-soft dark:text-ink-muted hover:text-ink dark:hover:text-white'
+                  ? 'bg-action text-white shadow-xs'
+                  : 'text-ink-soft hover:text-ink'
               }`}
             >
               <UploadCloud className="w-3.5 h-3.5" />
@@ -398,8 +398,8 @@ export const SourceIntakePanel: React.FC<SourceIntakePanelProps> = ({
               onClick={() => setSourceType('url')}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                 sourceType === 'url'
-                  ? 'bg-white dark:bg-hover text-brand-text shadow-xs'
-                  : 'text-ink-soft dark:text-ink-muted hover:text-ink dark:hover:text-white'
+                  ? 'bg-action text-white shadow-xs'
+                  : 'text-ink-soft hover:text-ink'
               }`}
             >
               <Globe className="w-3.5 h-3.5" />
@@ -617,8 +617,8 @@ export const SourceIntakePanel: React.FC<SourceIntakePanelProps> = ({
                 onClick={() => setSelectedResourceType(item.type)}
                 className={`p-4 rounded-xl border transition-all cursor-pointer flex flex-col justify-between space-y-3 ${
                   isSelected
-                    ? 'border-brand bg-canvas dark:bg-[#1C1A2E] ring-2 ring-brand shadow-xs'
-                    : 'border-line bg-white dark:bg-subtle hover:border-brand'
+                    ? 'border-brand bg-tint ring-2 ring-brand shadow-xs'
+                    : 'border-line bg-surface hover:border-brand'
                 }`}
               >
                 <div className="flex items-center justify-between">
@@ -713,10 +713,10 @@ export const SourceIntakePanel: React.FC<SourceIntakePanelProps> = ({
       </div>
 
       {/* 3. GENERATION SUBMIT BUTTON */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 rounded-2xl bg-subtle text-white border border-line shadow-md">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 rounded-2xl bg-tint border border-tint-strong elev-1">
         <div>
-          <h3 className="text-sm font-bold text-white">Ready to Synthesize Artifact</h3>
-          <p className="text-xs text-[#B4B0D5] mt-0.5">
+          <h3 className="text-sm font-bold text-ink">Ready to Synthesize Artifact</h3>
+          <p className="text-xs text-ink-soft mt-0.5">
             Will generate a verified <strong>{selectedResourceType.replace(/_/g, ' ')}</strong> grounded in first principles.
           </p>
         </div>

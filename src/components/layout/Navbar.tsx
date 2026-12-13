@@ -7,7 +7,7 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import { BrandLogo } from '../ui/BrandLogo';
 import { Avatar } from '../ui/Avatar';
-import { DAILY_PRACTICE_LIMIT } from '../../types/auth';
+import { DAILY_PRACTICE_LIMIT, calculateLevelFromXp } from '../../types/auth';
 import { useNetworkStatus } from '../../utils/offlineStorage';
 import { AIUsageIndicator } from '../common/AIUsageIndicator';
 import { PWAInstallButton } from '../pwa/PWAInstallButton';
@@ -106,11 +106,11 @@ export function Navbar({
         <div className="topbar-actions">
           {!isOnline && <span role="status" aria-label="Offline mode" className="flex items-center gap-1 text-xs text-ink-muted"><WifiOff size={16}/><span className="hidden sm:inline">Offline</span></span>}
           {isAuthenticated && <>
-            <div className="hidden xl:flex text-xs font-semibold gap-2 text-ink-soft mr-2" title="Practice questions remaining today"><span>Quota</span><span>{remaining}/{DAILY_PRACTICE_LIMIT}</span></div>
-            <button type="button" className="hidden xl:flex items-center gap-1 px-2 py-2" onClick={() => setActiveTab('gamification')}><img src="/illustrations/bolt.webp" alt="" className="size-5 object-contain"/><div className="hidden xl:block font-bold text-sm">{xp} XP</div></button>
+            <div className="hidden xl:flex text-xs font-semibold gap-2 text-ink-soft mr-2 tabular-nums" title="Practice questions remaining today"><span>Quota</span><span>{remaining}/{DAILY_PRACTICE_LIMIT}</span></div>
+            <button type="button" className="hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl hover:bg-subtle" onClick={() => setActiveTab('gamification')}><img src="/illustrations/bolt.webp" decoding="async" alt="" className="size-5 object-contain"/><div className="hidden xl:block font-bold text-sm tabular-nums">{xp} XP</div></button>
           </>}
           <button type="button" className="streak-chip" onClick={onOpenStreak} title="Open streak calendar">
-            <img src="/illustrations/fire.webp" width="20" height="21" alt="" />
+            <img src="/illustrations/fire.webp" width="20" height="21" decoding="async" alt="" />
             <span>{streak}<span className="streak-label"> day streak</span></span>
           </button>
           <span className="topbar-divider" />
@@ -128,10 +128,13 @@ export function Navbar({
             </button>
             {open && <div className="menu-surface account-dropdown">
               <div className="px-3 pt-2 pb-3 text-xs text-ink-muted border-b border-line mb-1">
-                <p className="font-extrabold text-ink text-sm truncate">{name}{!isAuthenticated && ' · Guest preview'}</p>
+                <div className="flex items-center justify-between gap-2">
+                  <p className="font-extrabold text-ink text-sm truncate">{name}{!isAuthenticated && ' · Guest preview'}</p>
+                  {isAuthenticated && <span className="micro px-1.5 py-0.5 rounded bg-tint text-brand-text shrink-0">Lv {calculateLevelFromXp(xp).level}</span>}
+                </div>
                 {isAuthenticated ? <p className="truncate mt-0.5">{user?.email}</p> : <>
                   <p className="mt-0.5">Sample progress. Not saved to an account.</p>
-                  <p className="mt-2 text-caption">{quota.practiceRemaining}/{GUEST_LIMITS.practiceQuestions} questions · {quota.doubtsRemaining}/{GUEST_LIMITS.doubts} chats · {quota.creationsRemaining}/{GUEST_LIMITS.creations} creations</p>
+                  <p className="mt-2 text-caption tabular-nums">{quota.practiceRemaining}/{GUEST_LIMITS.practiceQuestions} questions · {quota.doubtsRemaining}/{GUEST_LIMITS.doubts} chats · {quota.creationsRemaining}/{GUEST_LIMITS.creations} creations</p>
                 </>}
               </div>
               <div role="menu" aria-label="My account">

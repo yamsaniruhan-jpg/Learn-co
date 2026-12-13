@@ -21,7 +21,7 @@ export const Button: React.FC<ButtonProps> = ({
   ...props
 }) => {
   const baseStyles =
-    'inline-flex items-center justify-center font-bold tracking-tight rounded-lg border border-transparent transition-colors disabled:opacity-55 disabled:cursor-not-allowed select-none disabled:shadow-none';
+    'inline-flex items-center justify-center font-bold tracking-tight rounded-xl border border-transparent transition-all duration-150 disabled:opacity-55 disabled:cursor-not-allowed select-none disabled:shadow-none active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-canvas whitespace-nowrap shrink-0';
 
   const sizeStyles = {
     sm: 'text-xs px-3.5 py-2 min-h-[38px] gap-1.5',
@@ -30,7 +30,7 @@ export const Button: React.FC<ButtonProps> = ({
   };
 
   const variantStyles = {
-    primary: 'bg-action hover:bg-action-hover text-white elev-brand-soft',
+    primary: 'bg-action hover:bg-action-hover text-white elev-brand-soft hover:elev-brand',
     secondary: 'bg-tint text-brand-text hover:bg-tint-strong',
     outline: 'border-line bg-surface hover:bg-subtle hover:border-line-strong text-ink elev-1',
     ghost: 'hover:bg-subtle text-ink-soft hover:text-ink',

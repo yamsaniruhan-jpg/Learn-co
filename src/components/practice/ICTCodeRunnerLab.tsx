@@ -321,7 +321,7 @@ export const ICTCodeRunnerLab: React.FC = () => {
               value={currentCode}
               onChange={(e) => updateCode(e.target.value)}
               onKeyDown={handleEditorKeyDown}
-              className="w-full h-72 sm:h-80 p-4 bg-canvas text-slate-100 font-mono text-xs sm:text-sm leading-relaxed focus:outline-none resize-y"
+              className="w-full h-72 sm:h-80 p-4 bg-subtle text-ink font-mono text-xs sm:text-sm leading-relaxed focus:outline-none resize-y"
             />
 
             <div className="px-4 py-3 border-t border-line flex flex-wrap items-center justify-between gap-3 bg-subtle">
@@ -424,7 +424,7 @@ export const ICTCodeRunnerLab: React.FC = () => {
               )}
 
               {runResult.logs.length > 0 && (
-                <div className="p-3 rounded-xl bg-canvas border border-line text-slate-200 font-mono text-caption space-y-1">
+                <div className="p-3 rounded-xl bg-subtle border border-line text-ink font-mono text-caption space-y-1">
                   <div className="flex items-center gap-1.5 text-ink-muted font-sans font-bold text-xs mb-1">
                     <Terminal className="w-3.5 h-3.5" />
                     <span>Console Output</span>

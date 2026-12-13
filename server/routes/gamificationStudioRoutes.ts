@@ -1,7 +1,7 @@
 import { Router, Response } from 'express';
 import { requireAuth, AuthenticatedRequest } from '../middleware/authMiddleware';
 import { Database, withUserLock, getDateInTimezone } from '../db';
-import { MASTER_QUESTION_BANK } from '../data/questionBankData';
+import { findMasterQuestionById } from '../data/questionBankData';
 import { CURRICULUM_DATA } from '../../src/data/curriculumData';
 import { gradeQuestionAnswer, isValidSubmittedAnswer } from '../../src/utils/gradeAnswer';
 import { QuestionSelectionEngine } from '../services/questionSelectionEngine';
@@ -384,6 +384,10 @@ router.post('/claim-mission', requireAuth, async (req: AuthenticatedRequest, res
       });
 
       invalidateUserAnalyticsCache(userId);
+      mission.claimed = true;
+      state.gamification = Database.getGamification(userId)!;
+      state.extras = extras;
+      state.recentRewards = Database.getUserXpTransactions(userId).slice(0, 8);
       return {
         status: 200,
         body: {
@@ -391,7 +395,7 @@ router.post('/claim-mission', requireAuth, async (req: AuthenticatedRequest, res
           awarded: award.awarded,
           xp: award.xp,
           level: award.level,
-          summary: buildGamificationState(userId),
+          summary: state,
         },
       };
     });
@@ -519,7 +523,7 @@ router.post('/mystery-challenge/submit', requireAuth, async (req: AuthenticatedR
 
       for (const qId of record.questionIds) {
         const bankQ =
-          MASTER_QUESTION_BANK.find((q) => q.id === qId) ||
+          findMasterQuestionById(qId) ||
           resolveParameterizedQuestionById(qId);
         if (!bankQ) continue;
         const userAns = answers[qId];
@@ -614,7 +618,7 @@ router.post('/survival/complete', requireAuth, async (req: AuthenticatedRequest,
       for (const item of submittedAnswers.slice(0, 50)) {
         const qId = String(item?.questionId || '');
         const bankQ =
-          MASTER_QUESTION_BANK.find((q) => q.id === qId) ||
+          findMasterQuestionById(qId) ||
           resolveParameterizedQuestionById(qId);
         if (!bankQ || !isValidSubmittedAnswer(item?.selectedAnswer)) break;
         if (!gradeQuestionAnswer(bankQ, item.selectedAnswer)) break;
@@ -678,7 +682,7 @@ router.post('/boss/complete', requireAuth, async (req: AuthenticatedRequest, res
       for (const item of submissions.slice(0, 20)) {
         const qId = String(item?.questionId || '');
         const bankQ =
-          MASTER_QUESTION_BANK.find((q) => q.id === qId) ||
+          findMasterQuestionById(qId) ||
           resolveParameterizedQuestionById(qId);
         if (!bankQ) continue;
         total += 1;

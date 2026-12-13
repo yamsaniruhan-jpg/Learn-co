@@ -27,7 +27,7 @@ export const QuizViewer: React.FC<QuizViewerProps> = ({ quiz, title, onComplete 
 
   if (!quiz || quiz.length === 0) {
     return (
-      <div className="p-8 text-center text-slate-400 text-sm">
+      <div className="p-8 text-center text-ink-muted text-sm">
         No quiz questions found.
       </div>
     );

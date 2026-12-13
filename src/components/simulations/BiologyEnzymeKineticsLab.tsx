@@ -134,34 +134,36 @@ export const BiologyEnzymeKineticsLab: React.FC = () => {
           </div>
         </div>
 
-        <div className="lg:col-span-2 rounded-2xl bg-canvas border border-line p-5 flex flex-col justify-between text-white">
+        <div className="lg:col-span-2 rounded-2xl bg-subtle border border-line p-5 flex flex-col justify-between text-ink">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
-            <span className="text-rose-300">Velocity v₀ vs Substrate [S]</span>
-            <span className="text-slate-400">Dashed: Baseline · Solid: Active Assay</span>
+            <span className="text-rose-600 dark:text-rose-400 font-semibold">Velocity v₀ vs Substrate [S]</span>
+            <span className="text-ink-soft">Dashed: Baseline · Solid: Active Assay</span>
           </div>
 
-          <svg viewBox="0 0 460 190" className="w-full h-56 my-2">
-            <line x1="40" y1="165" x2="440" y2="165" stroke="#475569" strokeWidth="1.5" />
-            <line x1="40" y1="15" x2="40" y2="165" stroke="#475569" strokeWidth="1.5" />
+          <div className="rounded-xl bg-[#0F172A] p-2 my-2">
+            <svg viewBox="0 0 460 190" className="w-full h-56">
+              <line x1="40" y1="165" x2="440" y2="165" stroke="#475569" strokeWidth="1.5" />
+              <line x1="40" y1="15" x2="40" y2="165" stroke="#475569" strokeWidth="1.5" />
 
-            {/* Baseline dashed curve */}
-            <polyline points={curves.basePts} fill="none" stroke="#64748b" strokeWidth="2" strokeDasharray="5 4" />
-            {/* Active solid curve */}
-            <polyline points={curves.inhPts} fill="none" stroke="#fb7185" strokeWidth="3" />
+              {/* Baseline dashed curve */}
+              <polyline points={curves.basePts} fill="none" stroke="#64748b" strokeWidth="2" strokeDasharray="5 4" />
+              {/* Active solid curve */}
+              <polyline points={curves.inhPts} fill="none" stroke="#fb7185" strokeWidth="3" />
 
-            {/* Half Vmax marker */}
-            <line x1="40" y1={curves.halfVY} x2={curves.kmX} y2={curves.halfVY} stroke="#38bdf8" strokeDasharray="3 3" strokeWidth="1" />
-            <line x1={curves.kmX} y1={curves.halfVY} x2={curves.kmX} y2="165" stroke="#38bdf8" strokeDasharray="3 3" strokeWidth="1" />
-            <circle cx={curves.kmX} cy={curves.halfVY} r="4.5" fill="#38bdf8" />
-            <text x={Math.min(365, curves.kmX + 6)} y={curves.halfVY - 6} fill="#7dd3fc" fontSize="10" fontFamily="monospace">
-              (K_m^app, V_max^app/2)
-            </text>
-            <text x="200" y="182" fill="#94a3b8" fontSize="10" fontFamily="monospace">Substrate [S] (0 → 140 μM)</text>
-          </svg>
+              {/* Half Vmax marker */}
+              <line x1="40" y1={curves.halfVY} x2={curves.kmX} y2={curves.halfVY} stroke="#38bdf8" strokeDasharray="3 3" strokeWidth="1" />
+              <line x1={curves.kmX} y1={curves.halfVY} x2={curves.kmX} y2="165" stroke="#38bdf8" strokeDasharray="3 3" strokeWidth="1" />
+              <circle cx={curves.kmX} cy={curves.halfVY} r="4.5" fill="#38bdf8" />
+              <text x={Math.min(365, curves.kmX + 6)} y={curves.halfVY - 6} fill="#7dd3fc" fontSize="10" fontFamily="monospace">
+                (K_m^app, V_max^app/2)
+              </text>
+              <text x="200" y="182" fill="#94a3b8" fontSize="10" fontFamily="monospace">Substrate [S] (0 → 140 μM)</text>
+            </svg>
+          </div>
 
-          <div className="border-t border-slate-800 pt-2 flex flex-wrap items-center justify-between gap-2 text-caption text-slate-300">
+          <div className="border-t border-line pt-2 flex flex-wrap items-center justify-between gap-2 text-caption text-ink-soft">
             <FormattedMathText text="$$v_0 = \frac{V_{\max}[S]}{K_m + [S]}$$" />
-            <span className="text-slate-400">{params.note}</span>
+            <span className="text-ink-muted">{params.note}</span>
           </div>
         </div>
       </div>

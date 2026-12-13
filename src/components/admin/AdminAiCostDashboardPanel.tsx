@@ -158,7 +158,7 @@ export const AdminAiCostDashboardPanel: React.FC<AdminAiCostDashboardPanelProps>
 
   if (loading && !dashboard) {
     return (
-      <div className="p-8 rounded-2xl border border-line dark:border-slate-800 bg-white dark:bg-slate-900 text-center text-sm text-slate-500">
+      <div className="p-8 rounded-2xl border border-line bg-surface text-center text-sm text-ink-muted">
         Loading AI expenditure, token telemetry, and cache analytics...
       </div>
     );
@@ -181,28 +181,28 @@ export const AdminAiCostDashboardPanel: React.FC<AdminAiCostDashboardPanelProps>
   return (
     <div className="space-y-6">
       {/* Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-white dark:bg-slate-900 border border-line dark:border-slate-800">
+      <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-surface border border-line elev-1">
         <div>
-          <h2 className="text-lg font-black text-slate-900 dark:text-slate-100 flex items-center gap-2">
+          <h2 className="text-lg font-black text-ink flex items-center gap-2">
             <DollarSign className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
             <span>AI Cost Governance &amp; Efficiency Monitor</span>
           </h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-ink-muted">
             Real-time spend, cache hit rates, Question Bank reuse, model distribution, and server-side quota enforcement.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center p-1 bg-slate-100 dark:bg-slate-800 rounded-xl">
+          <div className="flex items-center p-1 bg-subtle border border-line rounded-xl">
             {[7, 14, 30, 90].map((d) => (
               <button
                 key={d}
                 type="button"
                 onClick={() => setWindowDays(d)}
-                className={`px-2.5 py-1 text-xs font-bold rounded-lg cursor-pointer tabular-nums ${
+                className={`px-2.5 py-1 text-xs font-bold rounded-lg cursor-pointer tabular-nums transition-colors ${
                   windowDays === d
-                    ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-xs'
-                    : 'text-slate-600 dark:text-slate-400'
+                    ? 'bg-surface text-brand-text elev-1'
+                    : 'text-ink-soft hover:text-ink'
                 }`}
               >
                 {d}d
@@ -261,9 +261,9 @@ export const AdminAiCostDashboardPanel: React.FC<AdminAiCostDashboardPanelProps>
 
       {/* 8 KPI Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <Card className="p-4 border-line dark:border-slate-800">
-          <div className="text-caption font-bold uppercase tracking-wider text-slate-500">Total AI Spend ({windowDays}d)</div>
-          <div className="text-2xl font-black tabular-nums text-slate-900 dark:text-slate-100 mt-1">
+        <Card className="p-4 border-line">
+          <div className="text-caption font-bold uppercase tracking-wider text-ink-muted">Total AI Spend ({windowDays}d)</div>
+          <div className="text-2xl font-black tabular-nums text-ink mt-1">
             ${s.totalSpendUsd.toFixed(4)}
           </div>
           <div className="text-caption font-semibold text-emerald-600 dark:text-emerald-400 mt-0.5 tabular-nums">
@@ -271,68 +271,68 @@ export const AdminAiCostDashboardPanel: React.FC<AdminAiCostDashboardPanelProps>
           </div>
         </Card>
 
-        <Card className="p-4 border-line dark:border-slate-800">
-          <div className="text-caption font-bold uppercase tracking-wider text-slate-500">Daily / Monthly Spend</div>
-          <div className="text-2xl font-black tabular-nums text-slate-900 dark:text-slate-100 mt-1">
+        <Card className="p-4 border-line">
+          <div className="text-caption font-bold uppercase tracking-wider text-ink-muted">Daily / Monthly Spend</div>
+          <div className="text-2xl font-black tabular-nums text-ink mt-1">
             ${s.dailySpendUsd.toFixed(4)}
           </div>
-          <div className="text-caption font-semibold text-slate-500 mt-0.5 tabular-nums">
+          <div className="text-caption font-semibold text-ink-muted mt-0.5 tabular-nums">
             Month: ${s.monthlySpendUsd.toFixed(4)} / ${dashboard.config.limits.monthlySpendLimitUsd}
           </div>
         </Card>
 
-        <Card className="p-4 border-line dark:border-slate-800">
-          <div className="text-caption font-bold uppercase tracking-wider text-slate-500">Total AI Operations</div>
-          <div className="text-2xl font-black tabular-nums text-slate-900 dark:text-slate-100 mt-1">
+        <Card className="p-4 border-line">
+          <div className="text-caption font-bold uppercase tracking-wider text-ink-muted">Total AI Operations</div>
+          <div className="text-2xl font-black tabular-nums text-ink mt-1">
             {s.totalRequests.toLocaleString()}
           </div>
-          <div className="text-caption font-semibold text-slate-500 mt-0.5 tabular-nums">
+          <div className="text-caption font-semibold text-ink-muted mt-0.5 tabular-nums">
             Avg/User: ${s.avgCostPerUserUsd.toFixed(4)} ({s.activeUsers} users)
           </div>
         </Card>
 
-        <Card className="p-4 border-line dark:border-slate-800">
-          <div className="text-caption font-bold uppercase tracking-wider text-slate-500">Cache &amp; Bank Reuse Rate</div>
+        <Card className="p-4 border-line">
+          <div className="text-caption font-bold uppercase tracking-wider text-ink-muted">Cache &amp; Bank Reuse Rate</div>
           <div className="text-2xl font-black tabular-nums text-emerald-600 dark:text-emerald-400 mt-1">
             {s.cacheHitRatePct.toFixed(1)}%
           </div>
-          <div className="text-caption font-semibold text-slate-500 mt-0.5 tabular-nums">
+          <div className="text-caption font-semibold text-ink-muted mt-0.5 tabular-nums">
             Cache: {s.cacheHits} · Bank: {s.questionBankHits} ({s.questionBankSize} stored)
           </div>
         </Card>
 
-        <Card className="p-4 border-line dark:border-slate-800">
-          <div className="text-caption font-bold uppercase tracking-wider text-slate-500">Input Tokens</div>
-          <div className="text-xl font-black tabular-nums text-slate-900 dark:text-slate-100 mt-1">
+        <Card className="p-4 border-line">
+          <div className="text-caption font-bold uppercase tracking-wider text-ink-muted">Input Tokens</div>
+          <div className="text-xl font-black tabular-nums text-ink mt-1">
             {s.totalInputTokens.toLocaleString()}
           </div>
-          <div className="text-caption text-slate-500 mt-0.5 tabular-nums">
+          <div className="text-caption text-ink-muted mt-0.5 tabular-nums">
             Prompt compaction saved {s.totalTokensSaved.toLocaleString()} tok
           </div>
         </Card>
 
-        <Card className="p-4 border-line dark:border-slate-800">
-          <div className="text-caption font-bold uppercase tracking-wider text-slate-500">Output Tokens</div>
-          <div className="text-xl font-black tabular-nums text-slate-900 dark:text-slate-100 mt-1">
+        <Card className="p-4 border-line">
+          <div className="text-caption font-bold uppercase tracking-wider text-ink-muted">Output Tokens</div>
+          <div className="text-xl font-black tabular-nums text-ink mt-1">
             {s.totalOutputTokens.toLocaleString()}
           </div>
-          <div className="text-caption text-slate-500 mt-0.5">Bounded by per-feature output caps</div>
+          <div className="text-caption text-ink-muted mt-0.5">Bounded by per-feature output caps</div>
         </Card>
 
-        <Card className="p-4 border-line dark:border-slate-800">
-          <div className="text-caption font-bold uppercase tracking-wider text-slate-500">Cache Layers Breakdown</div>
-          <div className="text-sm font-bold text-slate-900 dark:text-slate-100 mt-1.5 space-y-0.5 tabular-nums">
+        <Card className="p-4 border-line">
+          <div className="text-caption font-bold uppercase tracking-wider text-ink-muted">Cache Layers Breakdown</div>
+          <div className="text-sm font-bold text-ink mt-1.5 space-y-0.5 tabular-nums">
             <div>Exact: {dashboard.cacheBreakdown.exactHits} · Semantic: {dashboard.cacheBreakdown.semanticHits}</div>
             <div>FAQ: {dashboard.cacheBreakdown.faqHits} · Bank: {dashboard.cacheBreakdown.questionBankHits}</div>
           </div>
         </Card>
 
-        <Card className="p-4 border-line dark:border-slate-800">
-          <div className="text-caption font-bold uppercase tracking-wider text-slate-500">Active Cache Store</div>
-          <div className="text-xl font-black tabular-nums text-slate-900 dark:text-slate-100 mt-1">
+        <Card className="p-4 border-line">
+          <div className="text-caption font-bold uppercase tracking-wider text-ink-muted">Active Cache Store</div>
+          <div className="text-xl font-black tabular-nums text-ink mt-1">
             {dashboard.cacheBreakdown.persistentEntries} entries
           </div>
-          <div className="text-caption text-slate-500 mt-0.5">
+          <div className="text-caption text-ink-muted mt-0.5">
             Redis: {dashboard.cacheBreakdown.redisActive ? 'Connected' : 'DB Persistent Fallback'}
           </div>
         </Card>
@@ -340,38 +340,52 @@ export const AdminAiCostDashboardPanel: React.FC<AdminAiCostDashboardPanelProps>
 
       {/* Charts */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card className="p-5 border-line dark:border-slate-800">
-          <h3 className="text-sm font-black text-slate-900 dark:text-slate-100 mb-3 flex items-center gap-2">
-            <BarChart3 className="w-4 h-4 text-indigo-500" />
+        <Card className="p-5 border-line">
+          <h3 className="text-sm font-black text-ink mb-3 flex items-center gap-2">
+            <BarChart3 className="w-4 h-4 text-brand" />
             <span>Daily Spend vs. Estimated Savings (USD)</span>
           </h3>
           <div className="h-60 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={dashboard.dailySeries}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                <XAxis dataKey="date" tick={{ fontSize: 11 }} />
-                <YAxis tick={{ fontSize: 11 }} />
-                <Tooltip />
-                <Area type="monotone" dataKey="spendUsd" name="Actual Spend ($)" stroke="#4F46E5" fill="#4F46E5" fillOpacity={0.2} />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--border-line)" />
+                <XAxis dataKey="date" tick={{ fontSize: 11, fill: 'var(--text-muted)' }} />
+                <YAxis tick={{ fontSize: 11, fill: 'var(--text-muted)' }} />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: 'var(--bg-surface)',
+                    borderColor: 'var(--border-line)',
+                    borderRadius: '0.75rem',
+                    color: 'var(--text-primary)',
+                  }}
+                />
+                <Area type="monotone" dataKey="spendUsd" name="Actual Spend ($)" stroke="var(--brand)" fill="var(--brand)" fillOpacity={0.2} />
                 <Area type="monotone" dataKey="savedUsd" name="Est. Saved ($)" stroke="#10B981" fill="#10B981" fillOpacity={0.2} />
               </AreaChart>
             </ResponsiveContainer>
           </div>
         </Card>
 
-        <Card className="p-5 border-line dark:border-slate-800">
-          <h3 className="text-sm font-black text-slate-900 dark:text-slate-100 mb-3 flex items-center gap-2">
+        <Card className="p-5 border-line">
+          <h3 className="text-sm font-black text-ink mb-3 flex items-center gap-2">
             <Layers className="w-4 h-4 text-emerald-500" />
             <span>Requests &amp; Spend by Feature</span>
           </h3>
           <div className="h-60 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={dashboard.byFeature.slice(0, 8)}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                <XAxis dataKey="feature" tick={{ fontSize: 10 }} />
-                <YAxis tick={{ fontSize: 11 }} />
-                <Tooltip />
-                <Bar dataKey="requests" name="Total Calls" fill="#4F46E5" radius={[4, 4, 0, 0]} />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--border-line)" />
+                <XAxis dataKey="feature" tick={{ fontSize: 10, fill: 'var(--text-muted)' }} />
+                <YAxis tick={{ fontSize: 11, fill: 'var(--text-muted)' }} />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: 'var(--bg-surface)',
+                    borderColor: 'var(--border-line)',
+                    borderRadius: '0.75rem',
+                    color: 'var(--text-primary)',
+                  }}
+                />
+                <Bar dataKey="requests" name="Total Calls" fill="var(--brand)" radius={[4, 4, 0, 0]} />
                 <Bar dataKey="cacheHits" name="Cache/Bank Hits" fill="#10B981" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
@@ -381,14 +395,14 @@ export const AdminAiCostDashboardPanel: React.FC<AdminAiCostDashboardPanelProps>
 
       {/* Model Usage & Most Expensive Operations */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card className="p-5 border-line dark:border-slate-800 space-y-3">
-          <h3 className="text-sm font-black text-slate-900 dark:text-slate-100 flex items-center gap-2">
-            <Cpu className="w-4 h-4 text-indigo-500" />
+        <Card className="p-5 border-line space-y-3">
+          <h3 className="text-sm font-black text-ink flex items-center gap-2">
+            <Cpu className="w-4 h-4 text-brand" />
             <span>Model Usage Distribution</span>
           </h3>
           <div className="overflow-x-auto">
             <table className="w-full text-xs text-left">
-              <thead className="border-b border-slate-200 dark:border-slate-700 text-slate-500 uppercase text-caption">
+              <thead className="border-b border-line text-ink-muted uppercase text-caption">
                 <tr>
                   <th className="py-2 pr-2">Model</th>
                   <th className="py-2 px-2">Tier</th>
@@ -397,21 +411,21 @@ export const AdminAiCostDashboardPanel: React.FC<AdminAiCostDashboardPanelProps>
                   <th className="py-2 pl-2 text-right">Spend</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800 tabular-nums">
+              <tbody className="divide-y divide-[var(--border-line)] tabular-nums">
                 {dashboard.byModel.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="py-4 text-center text-slate-500">
+                    <td colSpan={5} className="py-4 text-center text-ink-muted">
                       No AI calls recorded in this window.
                     </td>
                   </tr>
                 ) : (
                   dashboard.byModel.map((m) => (
                     <tr key={`${m.model}-${m.tier}`}>
-                      <td className="py-2 pr-2 font-bold text-slate-900 dark:text-slate-100">{m.model}</td>
-                      <td className="py-2 px-2 uppercase text-caption font-bold text-slate-500">{m.tier}</td>
-                      <td className="py-2 px-2 text-right">{m.requests} ({m.sharePct.toFixed(0)}%)</td>
-                      <td className="py-2 px-2 text-right">{(m.inputTokens + m.outputTokens).toLocaleString()}</td>
-                      <td className="py-2 pl-2 text-right font-bold">${m.spendUsd.toFixed(4)}</td>
+                      <td className="py-2 pr-2 font-bold text-ink">{m.model}</td>
+                      <td className="py-2 px-2 uppercase text-caption font-bold text-ink-muted">{m.tier}</td>
+                      <td className="py-2 px-2 text-right text-ink-soft">{m.requests} ({m.sharePct.toFixed(0)}%)</td>
+                      <td className="py-2 px-2 text-right text-ink-soft">{(m.inputTokens + m.outputTokens).toLocaleString()}</td>
+                      <td className="py-2 pl-2 text-right font-bold text-ink">${m.spendUsd.toFixed(4)}</td>
                     </tr>
                   ))
                 )}
@@ -420,14 +434,14 @@ export const AdminAiCostDashboardPanel: React.FC<AdminAiCostDashboardPanelProps>
           </div>
         </Card>
 
-        <Card className="p-5 border-line dark:border-slate-800 space-y-3">
-          <h3 className="text-sm font-black text-slate-900 dark:text-slate-100 flex items-center gap-2">
+        <Card className="p-5 border-line space-y-3">
+          <h3 className="text-sm font-black text-ink flex items-center gap-2">
             <DollarSign className="w-4 h-4 text-amber-500" />
             <span>Most Expensive AI Operations</span>
           </h3>
           <div className="overflow-x-auto">
             <table className="w-full text-xs text-left">
-              <thead className="border-b border-slate-200 dark:border-slate-700 text-slate-500 uppercase text-caption">
+              <thead className="border-b border-line text-ink-muted uppercase text-caption">
                 <tr>
                   <th className="py-2 pr-2">Operation</th>
                   <th className="py-2 px-2">Model</th>
@@ -435,20 +449,20 @@ export const AdminAiCostDashboardPanel: React.FC<AdminAiCostDashboardPanelProps>
                   <th className="py-2 pl-2 text-right">Cost (USD)</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800 tabular-nums">
+              <tbody className="divide-y divide-[var(--border-line)] tabular-nums">
                 {dashboard.mostExpensiveOperations.length === 0 ? (
                   <tr>
-                    <td colSpan={4} className="py-4 text-center text-slate-500">
+                    <td colSpan={4} className="py-4 text-center text-ink-muted">
                       No paid operations recorded yet.
                     </td>
                   </tr>
                 ) : (
                   dashboard.mostExpensiveOperations.slice(0, 8).map((op) => (
                     <tr key={op.id}>
-                      <td className="py-2 pr-2 font-bold text-slate-900 dark:text-slate-100">{op.feature}</td>
-                      <td className="py-2 px-2 text-slate-600 dark:text-slate-400">{op.model}</td>
-                      <td className="py-2 px-2 text-right">{(op.inputTokens + op.outputTokens).toLocaleString()}</td>
-                      <td className="py-2 pl-2 text-right font-bold">${op.estimatedCostUsd.toFixed(5)}</td>
+                      <td className="py-2 pr-2 font-bold text-ink">{op.feature}</td>
+                      <td className="py-2 px-2 text-ink-muted">{op.model}</td>
+                      <td className="py-2 px-2 text-right text-ink-soft">{(op.inputTokens + op.outputTokens).toLocaleString()}</td>
+                      <td className="py-2 pl-2 text-right font-bold text-ink">${op.estimatedCostUsd.toFixed(5)}</td>
                     </tr>
                   ))
                 )}
@@ -460,9 +474,9 @@ export const AdminAiCostDashboardPanel: React.FC<AdminAiCostDashboardPanelProps>
 
       {/* Top Users + Question Bank Batch Generator */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <Card className="lg:col-span-7 p-5 border-line dark:border-slate-800 space-y-3">
+        <Card className="lg:col-span-7 p-5 border-line space-y-3">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-black text-slate-900 dark:text-slate-100 flex items-center gap-2">
+            <h3 className="text-sm font-black text-ink flex items-center gap-2">
               <Coins className="w-4 h-4 text-amber-500" />
               <span>Per-User Spend &amp; Credit Balances</span>
             </h3>
@@ -477,7 +491,7 @@ export const AdminAiCostDashboardPanel: React.FC<AdminAiCostDashboardPanelProps>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-xs text-left">
-              <thead className="border-b border-slate-200 dark:border-slate-700 text-slate-500 uppercase text-caption">
+              <thead className="border-b border-line text-ink-muted uppercase text-caption">
                 <tr>
                   <th className="py-2 pr-2">User</th>
                   <th className="py-2 px-2 text-right">Requests</th>
@@ -486,23 +500,23 @@ export const AdminAiCostDashboardPanel: React.FC<AdminAiCostDashboardPanelProps>
                   <th className="py-2 pl-2 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800 tabular-nums">
+              <tbody className="divide-y divide-[var(--border-line)] tabular-nums">
                 {dashboard.topUsers.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="py-4 text-center text-slate-500">
+                    <td colSpan={5} className="py-4 text-center text-ink-muted">
                       No per-user AI records yet.
                     </td>
                   </tr>
                 ) : (
                   dashboard.topUsers.slice(0, 10).map((u) => (
                     <tr key={u.userId}>
-                      <td className="py-2 pr-2 font-semibold text-slate-900 dark:text-slate-100">
+                      <td className="py-2 pr-2 font-semibold text-ink">
                         <div>{u.displayName || u.userId}</div>
-                        {u.email && <div className="text-caption text-slate-500">{u.email}</div>}
+                        {u.email && <div className="text-caption text-ink-muted">{u.email}</div>}
                       </td>
-                      <td className="py-2 px-2 text-right">{u.requests}</td>
-                      <td className="py-2 px-2 text-right">${u.spendUsd.toFixed(4)}</td>
-                      <td className="py-2 px-2 text-right font-bold">{u.creditBalance}</td>
+                      <td className="py-2 px-2 text-right text-ink-soft">{u.requests}</td>
+                      <td className="py-2 px-2 text-right text-ink-soft">${u.spendUsd.toFixed(4)}</td>
+                      <td className="py-2 px-2 text-right font-bold text-ink">{u.creditBalance}</td>
                       <td className="py-2 pl-2 text-right">
                         <button
                           type="button"
@@ -511,7 +525,7 @@ export const AdminAiCostDashboardPanel: React.FC<AdminAiCostDashboardPanelProps>
                             setCreditAmount('50');
                             setIsCreditModalOpen(true);
                           }}
-                          className="text-indigo-600 dark:text-indigo-400 font-bold hover:underline cursor-pointer"
+                          className="text-brand-text font-bold hover:underline cursor-pointer"
                         >
                           + Credits
                         </button>
@@ -524,12 +538,12 @@ export const AdminAiCostDashboardPanel: React.FC<AdminAiCostDashboardPanelProps>
           </div>
         </Card>
 
-        <Card className="lg:col-span-5 p-5 border-line dark:border-slate-800 space-y-3">
-          <h3 className="text-sm font-black text-slate-900 dark:text-slate-100 flex items-center gap-2">
+        <Card className="lg:col-span-5 p-5 border-line space-y-3">
+          <h3 className="text-sm font-black text-ink flex items-center gap-2">
             <Database className="w-4 h-4 text-emerald-500" />
             <span>Batch Populate Reusable Question Bank</span>
           </h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-ink-muted">
             Pre-generate batches of reusable questions so future student quiz requests cost 0 AI tokens and 0 credits.
           </p>
           <form onSubmit={handleGenerateBatch} className="space-y-3">
@@ -538,7 +552,7 @@ export const AdminAiCostDashboardPanel: React.FC<AdminAiCostDashboardPanelProps>
                 aria-label="Batch Subject"
                 value={batchSubject}
                 onChange={(e) => setBatchSubject(e.target.value)}
-                className="min-h-[40px] px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold"
+                className="min-h-[40px] px-3 py-2 rounded-xl border border-line bg-subtle text-ink text-xs font-bold"
               >
                 <option value="math">Mathematics</option>
                 <option value="cs">Computer Science</option>
@@ -551,7 +565,7 @@ export const AdminAiCostDashboardPanel: React.FC<AdminAiCostDashboardPanelProps>
                 aria-label="Batch Difficulty"
                 value={batchDifficulty}
                 onChange={(e) => setBatchDifficulty(e.target.value as any)}
-                className="min-h-[40px] px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold"
+                className="min-h-[40px] px-3 py-2 rounded-xl border border-line bg-subtle text-ink text-xs font-bold"
               >
                 <option value="easy">Easy</option>
                 <option value="medium">Medium</option>
@@ -563,7 +577,7 @@ export const AdminAiCostDashboardPanel: React.FC<AdminAiCostDashboardPanelProps>
                 aria-label="Batch Question Type"
                 value={batchType}
                 onChange={(e) => setBatchType(e.target.value as any)}
-                className="min-h-[40px] px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold"
+                className="min-h-[40px] px-3 py-2 rounded-xl border border-line bg-subtle text-ink text-xs font-bold"
               >
                 <option value="multiple_choice">Multiple Choice</option>
                 <option value="true_false">True / False</option>
@@ -576,7 +590,7 @@ export const AdminAiCostDashboardPanel: React.FC<AdminAiCostDashboardPanelProps>
                 max={15}
                 value={batchCount}
                 onChange={(e) => setBatchCount(Math.max(1, Math.min(15, Number(e.target.value) || 5)))}
-                className="min-h-[40px] px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold tabular-nums"
+                className="min-h-[40px] px-3 py-2 rounded-xl border border-line bg-subtle text-ink text-xs font-bold tabular-nums"
               />
             </div>
             <input
@@ -585,7 +599,7 @@ export const AdminAiCostDashboardPanel: React.FC<AdminAiCostDashboardPanelProps>
               value={batchTopic}
               onChange={(e) => setBatchTopic(e.target.value)}
               placeholder="Topic (e.g. Bayes Theorem, Binary Trees, Electrochemistry)"
-              className="w-full min-h-[40px] px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
+              className="w-full min-h-[40px] px-3 py-2 rounded-xl border border-line bg-subtle text-ink placeholder:text-ink-muted text-xs"
             />
             <Button type="submit" variant="primary" size="sm" disabled={generatingBatch || !batchTopic.trim()}>
               {generatingBatch ? 'Generating Batch...' : 'Generate & Store Batch'}
@@ -596,10 +610,10 @@ export const AdminAiCostDashboardPanel: React.FC<AdminAiCostDashboardPanelProps>
 
       {/* Configurable Routing, Quotas & Alerts */}
       {configDraft && (
-        <Card className="p-5 border-line dark:border-slate-800 space-y-4">
+        <Card className="p-5 border-line space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h3 className="text-sm font-black text-slate-900 dark:text-slate-100 flex items-center gap-2">
-              <Sliders className="w-4 h-4 text-indigo-500" />
+            <h3 className="text-sm font-black text-ink flex items-center gap-2">
+              <Sliders className="w-4 h-4 text-brand" />
               <span>Model Routing, Quotas &amp; Spending Alert Configuration</span>
             </h3>
             <Button
@@ -615,41 +629,41 @@ export const AdminAiCostDashboardPanel: React.FC<AdminAiCostDashboardPanelProps>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
             <div className="space-y-1">
-              <label className="font-bold text-slate-600 dark:text-slate-400">Lite Tier Model (Simple Tasks)</label>
+              <label className="font-bold text-ink-soft">Lite Tier Model (Simple Tasks)</label>
               <input
                 type="text"
                 value={configDraft.models.lite}
                 onChange={(e) =>
                   setConfigDraft({ ...configDraft, models: { ...configDraft.models, lite: e.target.value } })
                 }
-                className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
+                className="w-full px-3 py-2 rounded-xl border border-line bg-subtle text-ink"
               />
             </div>
             <div className="space-y-1">
-              <label className="font-bold text-slate-600 dark:text-slate-400">Standard Tier Model</label>
+              <label className="font-bold text-ink-soft">Standard Tier Model</label>
               <input
                 type="text"
                 value={configDraft.models.standard}
                 onChange={(e) =>
                   setConfigDraft({ ...configDraft, models: { ...configDraft.models, standard: e.target.value } })
                 }
-                className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
+                className="w-full px-3 py-2 rounded-xl border border-line bg-subtle text-ink"
               />
             </div>
             <div className="space-y-1">
-              <label className="font-bold text-slate-600 dark:text-slate-400">Advanced Reasoning Model</label>
+              <label className="font-bold text-ink-soft">Advanced Reasoning Model</label>
               <input
                 type="text"
                 value={configDraft.models.advanced}
                 onChange={(e) =>
                   setConfigDraft({ ...configDraft, models: { ...configDraft.models, advanced: e.target.value } })
                 }
-                className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
+                className="w-full px-3 py-2 rounded-xl border border-line bg-subtle text-ink"
               />
             </div>
 
             <div className="space-y-1">
-              <label className="font-bold text-slate-600 dark:text-slate-400">Global Daily Spend Limit (USD)</label>
+              <label className="font-bold text-ink-soft">Global Daily Spend Limit (USD)</label>
               <input
                 type="number"
                 step="0.5"
@@ -661,11 +675,11 @@ export const AdminAiCostDashboardPanel: React.FC<AdminAiCostDashboardPanelProps>
                     limits: { ...configDraft.limits, dailySpendLimitUsd: Number(e.target.value) || 25 },
                   })
                 }
-                className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 tabular-nums"
+                className="w-full px-3 py-2 rounded-xl border border-line bg-subtle text-ink tabular-nums"
               />
             </div>
             <div className="space-y-1">
-              <label className="font-bold text-slate-600 dark:text-slate-400">Global Monthly Spend Limit (USD)</label>
+              <label className="font-bold text-ink-soft">Global Monthly Spend Limit (USD)</label>
               <input
                 type="number"
                 step="1"
@@ -677,11 +691,11 @@ export const AdminAiCostDashboardPanel: React.FC<AdminAiCostDashboardPanelProps>
                     limits: { ...configDraft.limits, monthlySpendLimitUsd: Number(e.target.value) || 400 },
                   })
                 }
-                className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 tabular-nums"
+                className="w-full px-3 py-2 rounded-xl border border-line bg-subtle text-ink tabular-nums"
               />
             </div>
             <div className="space-y-1">
-              <label className="font-bold text-slate-600 dark:text-slate-400">Daily Spend Alert Threshold (USD)</label>
+              <label className="font-bold text-ink-soft">Daily Spend Alert Threshold (USD)</label>
               <input
                 type="number"
                 step="0.5"
@@ -693,12 +707,12 @@ export const AdminAiCostDashboardPanel: React.FC<AdminAiCostDashboardPanelProps>
                     alerts: { ...configDraft.alerts, dailySpendAlertUsd: Number(e.target.value) || 15 },
                   })
                 }
-                className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 tabular-nums"
+                className="w-full px-3 py-2 rounded-xl border border-line bg-subtle text-ink tabular-nums"
               />
             </div>
 
             <div className="space-y-1">
-              <label className="font-bold text-slate-600 dark:text-slate-400">Free Tier Daily Req Limit</label>
+              <label className="font-bold text-ink-soft">Free Tier Daily Req Limit</label>
               <input
                 type="number"
                 min={1}
@@ -715,11 +729,11 @@ export const AdminAiCostDashboardPanel: React.FC<AdminAiCostDashboardPanelProps>
                     },
                   })
                 }
-                className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 tabular-nums"
+                className="w-full px-3 py-2 rounded-xl border border-line bg-subtle text-ink tabular-nums"
               />
             </div>
             <div className="space-y-1">
-              <label className="font-bold text-slate-600 dark:text-slate-400">Semantic Cache Threshold (0.6-0.98)</label>
+              <label className="font-bold text-ink-soft">Semantic Cache Threshold (0.6-0.98)</label>
               <input
                 type="number"
                 step="0.02"
@@ -735,11 +749,11 @@ export const AdminAiCostDashboardPanel: React.FC<AdminAiCostDashboardPanelProps>
                     },
                   })
                 }
-                className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 tabular-nums"
+                className="w-full px-3 py-2 rounded-xl border border-line bg-subtle text-ink tabular-nums"
               />
             </div>
             <div className="flex items-center gap-4 pt-5">
-              <label className="inline-flex items-center gap-2 font-bold text-slate-700 dark:text-slate-300 cursor-pointer">
+              <label className="inline-flex items-center gap-2 font-bold text-ink cursor-pointer">
                 <input
                   type="checkbox"
                   checked={configDraft.cache.enabled}
@@ -749,10 +763,11 @@ export const AdminAiCostDashboardPanel: React.FC<AdminAiCostDashboardPanelProps>
                       cache: { ...configDraft.cache, enabled: e.target.checked },
                     })
                   }
+                  className="accent-brand"
                 />
                 <span>Response Cache</span>
               </label>
-              <label className="inline-flex items-center gap-2 font-bold text-slate-700 dark:text-slate-300 cursor-pointer">
+              <label className="inline-flex items-center gap-2 font-bold text-ink cursor-pointer">
                 <input
                   type="checkbox"
                   checked={configDraft.cache.semanticEnabled}
@@ -762,6 +777,7 @@ export const AdminAiCostDashboardPanel: React.FC<AdminAiCostDashboardPanelProps>
                       cache: { ...configDraft.cache, semanticEnabled: e.target.checked },
                     })
                   }
+                  className="accent-brand"
                 />
                 <span>Semantic Cache</span>
               </label>
@@ -780,33 +796,33 @@ export const AdminAiCostDashboardPanel: React.FC<AdminAiCostDashboardPanelProps>
       >
         <form onSubmit={handleAdjustCredits} className="space-y-4 text-xs">
           <div className="space-y-1">
-            <label className="font-bold text-slate-700 dark:text-slate-300">Target User ID</label>
+            <label className="font-bold text-ink">Target User ID</label>
             <input
               type="text"
               required
               value={creditTargetUserId}
               onChange={(e) => setCreditTargetUserId(e.target.value)}
               placeholder="e.g. usr-123..."
-              className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
+              className="w-full px-3 py-2 rounded-xl border border-line bg-subtle text-ink"
             />
           </div>
           <div className="space-y-1">
-            <label className="font-bold text-slate-700 dark:text-slate-300">Credit Delta (positive to grant, negative to deduct)</label>
+            <label className="font-bold text-ink">Credit Delta (positive to grant, negative to deduct)</label>
             <input
               type="number"
               required
               value={creditAmount}
               onChange={(e) => setCreditAmount(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 tabular-nums"
+              className="w-full px-3 py-2 rounded-xl border border-line bg-subtle text-ink tabular-nums"
             />
           </div>
           <div className="space-y-1">
-            <label className="font-bold text-slate-700 dark:text-slate-300">Audit Reason</label>
+            <label className="font-bold text-ink">Audit Reason</label>
             <input
               type="text"
               value={creditReason}
               onChange={(e) => setCreditReason(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
+              className="w-full px-3 py-2 rounded-xl border border-line bg-subtle text-ink"
             />
           </div>
           <div className="flex justify-end gap-2 pt-2">

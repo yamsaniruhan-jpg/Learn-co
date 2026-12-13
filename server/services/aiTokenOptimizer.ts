@@ -63,6 +63,22 @@ export function truncateToTokenBudget(
  * Deterministically compacts long multi-turn conversation histories with zero extra LLM calls.
  * Older turns beyond `maxRecentTurns` are distilled into a concise `<conversation_summary>` block.
  */
+function clipAtWordBoundary(text: string, maxChars: number): string {
+  const clean = text.trim();
+  if (clean.length <= maxChars) return clean;
+  let cut = clean.slice(0, Math.max(24, maxChars - 3));
+  const lastSpace = cut.lastIndexOf(' ');
+  if (lastSpace > cut.length * 0.55) {
+    cut = cut.slice(0, lastSpace);
+  }
+  const inlineDollarCount = (cut.replace(/\$\$/g, '').match(/\$/g) || []).length;
+  if (inlineDollarCount % 2 === 1) {
+    const lastDollar = cut.lastIndexOf('$');
+    if (lastDollar > 0) cut = cut.slice(0, lastDollar);
+  }
+  return `${cut.trim()}...`;
+}
+
 export function compactConversationHistory(
   messages: CompactHistoryMessage[],
   optionsOrMaxRecent:
@@ -128,7 +144,7 @@ export function compactConversationHistory(
       .map((m) => {
         const clean = m.content.replace(/\s+/g, ' ').trim();
         const firstSentence = clean.split(/(?<=[.!?])\s+/)[0] || clean;
-        return `- ${m.role === 'user' ? 'Student' : 'Tutor'}: ${firstSentence.slice(0, 110)}`;
+        return `- ${m.role === 'user' ? 'Student' : 'Tutor'}: ${clipAtWordBoundary(firstSentence, 110)}`;
       });
     summaryText = `<conversation_summary turns="${older.length}">\n${bullets.join('\n')}\n</conversation_summary>`;
   }
@@ -144,10 +160,7 @@ export function compactConversationHistory(
     const trimmed = m.content.trim();
     return {
       role: m.role,
-      content:
-        trimmed.length > maxCharsPerRecent
-          ? `${trimmed.slice(0, maxCharsPerRecent - 3)}...`
-          : trimmed,
+      content: clipAtWordBoundary(trimmed, maxCharsPerRecent),
     };
   });
 
@@ -209,6 +222,20 @@ export function selectRelevantContextChunks(
     )
   );
 
+  const scoreChunkTokens = (chunk: string, idx: number) => {
+    const words = chunk.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length >= 3);
+    const freq = new Map<string, number>();
+    for (const w of words) {
+      freq.set(w, (freq.get(w) || 0) + 1);
+    }
+    let score = idx === 0 ? 1.5 : 0;
+    for (const term of queryTerms) {
+      const hits = freq.get(term) || 0;
+      if (hits > 0) score += 3 + Math.min(2, (hits - 1) * 0.75);
+    }
+    return score;
+  };
+
   if (Array.isArray(textOrChunks)) {
     const maxChunks =
       typeof optionsOrMaxChunks === 'number'
@@ -224,14 +251,11 @@ export function selectRelevantContextChunks(
     const cleanChunks = textOrChunks.map((c) => String(c || '').trim()).filter(Boolean);
     if (cleanChunks.length === 0) return [];
 
-    const scored = cleanChunks.map((chunk, idx) => {
-      const lower = chunk.toLowerCase();
-      let score = idx === 0 ? 1.5 : 0;
-      for (const term of queryTerms) {
-        if (lower.includes(term)) score += 3;
-      }
-      return { idx, chunk, score };
-    });
+    const scored = cleanChunks.map((chunk, idx) => ({
+      idx,
+      chunk,
+      score: scoreChunkTokens(chunk, idx),
+    }));
 
     scored.sort((a, b) => b.score - a.score || a.idx - b.idx);
     const chosen = scored.slice(0, maxChunks).sort((a, b) => a.idx - b.idx);
@@ -277,14 +301,11 @@ export function selectRelevantContextChunks(
     return truncateToTokenBudget(cleanText, Math.floor(maxTotalChars / 4)).text;
   }
 
-  const scored = chunks.map((chunk, idx) => {
-    const lower = chunk.toLowerCase();
-    let score = idx === 0 ? 1.5 : 0;
-    for (const term of queryTerms) {
-      if (lower.includes(term)) score += 3;
-    }
-    return { idx, chunk, score };
-  });
+  const scored = chunks.map((chunk, idx) => ({
+    idx,
+    chunk,
+    score: scoreChunkTokens(chunk, idx),
+  }));
 
   scored.sort((a, b) => b.score - a.score || a.idx - b.idx);
   const chosen = scored.slice(0, maxChunks).sort((a, b) => a.idx - b.idx);

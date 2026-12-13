@@ -252,19 +252,53 @@ function selectGeminiModel(modelMode: AmiModelMode = 'auto', needsSearch = false
   thinkingLevel?: ThinkingLevel;
 } {
   const cfg = getAiCostConfig();
-  if (modelMode === 'fast' && !needsSearch && !hasMedia) {
+  if (modelMode === 'fast') {
     return { model: cfg.models.lite || AMI_MODELS.fast };
   }
   if (modelMode === 'deep') {
-    return { model: AMI_MODELS.reasoning, thinkingLevel: ThinkingLevel.HIGH };
-  }
-  if (modelMode === 'fast') {
-    return { model: cfg.models.lite || AMI_MODELS.fast };
+    return { model: cfg.models.advanced || AMI_MODELS.reasoning, thinkingLevel: ThinkingLevel.HIGH };
   }
   if (!needsSearch && !hasMedia) {
     return { model: cfg.models.lite || AMI_MODELS.fast };
   }
-  return { model: AMI_MODELS.reasoning, thinkingLevel: ThinkingLevel.MEDIUM };
+  return {
+    model: (hasMedia ? cfg.models.vision : cfg.models.standard) || AMI_MODELS.reasoning,
+    thinkingLevel: ThinkingLevel.MEDIUM,
+  };
+}
+
+function parseAmiJson<T>(rawText: string, contextLabel: string): T {
+  const cleaned = String(rawText || '')
+    .trim()
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/i, '')
+    .trim();
+  if (!cleaned) {
+    throw new Error(`AMI ${contextLabel} returned an empty response. Please retry.`);
+  }
+  try {
+    return JSON.parse(cleaned) as T;
+  } catch {
+    const objStart = cleaned.indexOf('{');
+    const objEnd = cleaned.lastIndexOf('}');
+    if (objStart !== -1 && objEnd > objStart) {
+      try {
+        return JSON.parse(cleaned.slice(objStart, objEnd + 1)) as T;
+      } catch {
+        // try array
+      }
+    }
+    const arrStart = cleaned.indexOf('[');
+    const arrEnd = cleaned.lastIndexOf(']');
+    if (arrStart !== -1 && arrEnd > arrStart) {
+      try {
+        return JSON.parse(cleaned.slice(arrStart, arrEnd + 1)) as T;
+      } catch {
+        // fall through
+      }
+    }
+    throw new Error(`AMI ${contextLabel} returned malformed JSON output. Please retry.`);
+  }
 }
 
 export async function runAmiChat(params: {
@@ -371,13 +405,14 @@ ${focusUrls.length > 0 ? `Focus URLs:\n${focusUrls.join('\n')}\n` : ''}
 ${formatMemoriesForPrompt(memories)}
 Format: 1) "**Title:** <title>", 2) 2-sentence **Executive Summary**, 3) Markdown **Verified Findings** & **Open Debates / Limitations**. Never fabricate URLs or numbers.`;
 
+  const cfg = getAiCostConfig();
   const aiRes = await AiGateway.generateText({
     userId: params.userId,
     feature: 'ami_research',
     prompt,
     tools,
     thinkingLevel: mode === 'quick' ? ThinkingLevel.LOW : ThinkingLevel.HIGH,
-    requestedModel: mode === 'quick' ? getAiCostConfig().models.standard : AMI_MODELS.reasoning,
+    requestedModel: mode === 'quick' ? (cfg.models.standard || AMI_MODELS.reasoning) : (cfg.models.advanced || AMI_MODELS.reasoning),
     cacheScope: {
       mode,
       topic: query.slice(0, 120),
@@ -436,12 +471,13 @@ export async function runAmiVisionFile(params: {
 
   const userGoal = String(params.prompt || '').trim() || 'Analyze this input thoroughly.';
 
+  const cfg = getAiCostConfig();
   const aiRes = await AiGateway.generateText({
     userId: params.userId,
     feature: 'ami_vision',
     prompt: `Mode: ${params.mode.toUpperCase()} (${modePromptMap[params.mode] || modePromptMap.general}).\nGoal: ${userGoal}`,
     extraParts: [attachmentToGeminiPart(att)],
-    requestedModel: AMI_MODELS.reasoning,
+    requestedModel: cfg.models.vision || cfg.models.advanced || AMI_MODELS.reasoning,
     thinkingLevel: ThinkingLevel.MEDIUM,
     responseMimeType: 'application/json',
     responseSchema: {
@@ -471,7 +507,7 @@ export async function runAmiVisionFile(params: {
     bypassCache: true,
   });
 
-  const parsed = JSON.parse(aiRes.text || '{}');
+  const parsed = parseAmiJson<any>(aiRes.text || '{}', 'vision analysis');
   return {
     title: String(parsed.title || att.name),
     mode: params.mode,
@@ -513,11 +549,12 @@ Domain: ${params.domain} | Horizon: ${params.horizon || '3 months'}
 ${varsText ? `Variables:\n${varsText}\n` : ''}${params.context ? `Context: ${params.context}\n` : ''}${formatMemoriesForPrompt(memories)}
 Return 3 outcome branches (Best, Base, Downside) summing ~100% probability with 4 trajectoryPoints (0-100).`;
 
+  const cfg = getAiCostConfig();
   const aiRes = await AiGateway.generateText({
     userId: params.userId,
     feature: 'ami_simulate',
     prompt,
-    requestedModel: AMI_MODELS.reasoning,
+    requestedModel: cfg.models.advanced || AMI_MODELS.reasoning,
     thinkingLevel: ThinkingLevel.MEDIUM,
     responseMimeType: 'application/json',
     responseSchema: {
@@ -552,7 +589,7 @@ Return 3 outcome branches (Best, Base, Downside) summing ~100% probability with 
     },
   });
 
-  const parsed = JSON.parse(aiRes.text || '{}');
+  const parsed = parseAmiJson<any>(aiRes.text || '{}', 'scenario simulation');
   return {
     title: String(parsed.title || scenario.slice(0, 80)),
     domain: params.domain,
@@ -588,11 +625,12 @@ Objective: ${goal}
 ${formatMemoriesForPrompt(memories)}
 actionType in: research | note | task | focus_timer | simulate | navigate (tabId in learn,practice,planner,create,simulations,intelligence,focus,mentor) | open_website (requiresConfirm=true).`;
 
+  const cfg = getAiCostConfig();
   const aiRes = await AiGateway.generateText({
     userId: params.userId,
     feature: 'ami_workflow',
     prompt,
-    requestedModel: AMI_MODELS.reasoning,
+    requestedModel: cfg.models.standard || AMI_MODELS.reasoning,
     thinkingLevel: ThinkingLevel.LOW,
     responseMimeType: 'application/json',
     responseSchema: {
@@ -625,7 +663,7 @@ actionType in: research | note | task | focus_timer | simulate | navigate (tabId
     bypassCache: true,
   });
 
-  const parsed = JSON.parse(aiRes.text || '{}');
+  const parsed = parseAmiJson<any>(aiRes.text || '{}', 'workflow planner');
   const validActions = new Set(['research', 'note', 'task', 'focus_timer', 'simulate', 'navigate', 'open_website']);
   const now = new Date().toISOString();
 
@@ -699,7 +737,7 @@ ${formatMemoriesForPrompt(memories)}`;
     bypassCache: true,
   });
 
-  const parsed = JSON.parse(aiRes.text || '{}');
+  const parsed = parseAmiJson<any>(aiRes.text || '{}', 'brief generator');
   return {
     mode: params.mode,
     title: String(parsed.title || briefTypeLabel),

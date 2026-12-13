@@ -127,8 +127,8 @@ export class ErrorBoundary extends Component<Props, State> {
               </div>
 
               {this.state.showDetails && this.state.error && (
-                <div className="mt-4 p-3 rounded-xl bg-canvas text-slate-200 font-mono text-caption overflow-x-auto max-h-48 border border-line">
-                  <div className="font-bold text-rose-400">{this.state.error.toString()}</div>
+                <div className="mt-4 p-3 rounded-xl bg-subtle text-ink font-mono text-caption overflow-x-auto max-h-48 border border-line">
+                  <div className="font-bold text-rose-500 dark:text-rose-400">{this.state.error.toString()}</div>
                   {this.state.errorInfo?.componentStack && (
                     <pre className="mt-2 text-ink-muted text-caption whitespace-pre-wrap">
                       {this.state.errorInfo.componentStack}

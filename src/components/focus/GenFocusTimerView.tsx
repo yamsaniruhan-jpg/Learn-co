@@ -512,7 +512,7 @@ export const GenFocusTimerView: React.FC<GenFocusTimerViewProps> = ({
                   cx="150"
                   cy="150"
                   r={circleRadius}
-                  className="stroke-slate-100 dark:stroke-slate-700"
+                  className="stroke-[var(--bg-progress-track)]"
                   strokeWidth="12"
                   fill="none"
                 />
@@ -523,7 +523,7 @@ export const GenFocusTimerView: React.FC<GenFocusTimerViewProps> = ({
                   r={circleRadius}
                   className={`transition-all duration-1000 ease-linear ${
                     sessionType === 'focus'
-                      ? 'stroke-indigo-600 dark:stroke-indigo-500'
+                      ? 'stroke-[var(--brand)]'
                       : 'stroke-emerald-500 dark:stroke-emerald-400'
                   }`}
                   strokeWidth="12"
@@ -536,16 +536,16 @@ export const GenFocusTimerView: React.FC<GenFocusTimerViewProps> = ({
 
               {/* Central Clock Display */}
               <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-6">
-                <span className="text-5xl sm:text-6xl font-black font-mono tracking-tight text-slate-900 dark:text-white drop-shadow-sm">
+                <span className="text-5xl sm:text-6xl font-black font-mono tabular-nums tracking-tight text-ink drop-shadow-sm">
                   {timeFormatted}
                 </span>
 
-                <span className="text-xs uppercase font-bold tracking-widest text-slate-400 dark:text-slate-500 mt-2">
+                <span className="text-xs uppercase font-bold tracking-widest text-ink-muted mt-2">
                   {sessionType === 'focus' ? 'Focus Interval' : 'Restorative Break'}
                 </span>
 
                 {/* Selected Topic Tag */}
-                <div className="mt-3 flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 dark:bg-subtle border border-slate-200 dark:border-slate-700 text-caption font-semibold text-slate-700 dark:text-slate-300 max-w-[200px] truncate">
+                <div className="mt-3 flex items-center gap-1.5 px-3 py-1 rounded-full bg-subtle border border-line text-caption font-semibold text-ink-soft max-w-[200px] truncate">
                   <span
                     className="w-2 h-2 rounded-full shrink-0"
                     style={{ backgroundColor: currentSubject.color }}
@@ -644,8 +644,8 @@ export const GenFocusTimerView: React.FC<GenFocusTimerViewProps> = ({
           <Card variant="default" padding="md" className="space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Edit3 className="w-4 h-4 text-indigo-500" />
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                <Edit3 className="w-4 h-4 text-brand" />
+                <h3 className="text-sm font-bold text-ink">
                   Distraction Dump & Focus Scratchpad
                 </h3>
               </div>
@@ -657,7 +657,7 @@ export const GenFocusTimerView: React.FC<GenFocusTimerViewProps> = ({
                 )}
                 <button
                   onClick={() => handleNotesChange('')}
-                  className="text-slate-400 hover:text-rose-500 transition-colors p-1"
+                  className="text-ink-muted hover:text-rose-500 transition-colors p-1 cursor-pointer"
                   title="Clear scratchpad"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
@@ -668,7 +668,7 @@ export const GenFocusTimerView: React.FC<GenFocusTimerViewProps> = ({
               value={scratchNotes}
               onChange={(e) => handleNotesChange(e.target.value)}
               placeholder="Dump stray thoughts, formulas, or questions here to clear working memory without breaking flow..."
-              className="w-full h-28 p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-mono text-slate-800 dark:text-slate-200 resize-none focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              className="w-full h-28 p-3 rounded-xl bg-subtle border border-line text-xs font-mono text-ink placeholder:text-ink-muted resize-none focus:outline-none focus:ring-1 focus:ring-brand"
             />
           </Card>
         </div>
@@ -679,8 +679,8 @@ export const GenFocusTimerView: React.FC<GenFocusTimerViewProps> = ({
           <Card variant="default" padding="md" className="space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Compass className="w-4 h-4 text-indigo-500" />
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                <Compass className="w-4 h-4 text-brand" />
+                <h3 className="text-sm font-bold text-ink">
                   Subject & Concept Target
                 </h3>
               </div>
@@ -816,7 +816,7 @@ export const GenFocusTimerView: React.FC<GenFocusTimerViewProps> = ({
             {/* Volume Slider */}
             {ambientSound !== 'none' && (
               <div className="pt-2 flex items-center gap-3">
-                <Volume2 className="w-3.5 h-3.5 text-slate-400" />
+                <Volume2 className="w-3.5 h-3.5 text-ink-muted" />
                 <input
                   type="range"
                   min="0.05"
@@ -824,9 +824,9 @@ export const GenFocusTimerView: React.FC<GenFocusTimerViewProps> = ({
                   step="0.05"
                   value={ambientVolume}
                   onChange={(e) => setAmbientVolume(parseFloat(e.target.value))}
-                  className="w-full accent-indigo-600"
+                  className="w-full accent-brand"
                 />
-                <span className="text-caption text-slate-400 w-8 text-right">
+                <span className="text-caption text-ink-muted w-8 text-right tabular-nums">
                   {Math.round(ambientVolume * 100)}%
                 </span>
               </div>
@@ -835,38 +835,38 @@ export const GenFocusTimerView: React.FC<GenFocusTimerViewProps> = ({
 
           {/* Daily Productivity & Focus Stats */}
           <div className="grid grid-cols-3 gap-3">
-            <div className="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center">
+            <div className="p-3.5 rounded-2xl bg-surface border border-line elev-1 text-center">
               <div className="flex items-center justify-center text-amber-500 mb-1">
                 <Flame className="w-4 h-4 fill-amber-500" />
               </div>
-              <div className="text-xl font-black text-slate-900 dark:text-white">
+              <div className="text-xl font-black text-ink tabular-nums">
                 {completedSessionsToday}
               </div>
-              <div className="text-caption text-slate-400 uppercase font-semibold tracking-wider mt-0.5">
+              <div className="text-caption text-ink-muted uppercase font-semibold tracking-wider mt-0.5">
                 Sessions
               </div>
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center">
-              <div className="flex items-center justify-center text-indigo-500 mb-1">
+            <div className="p-3.5 rounded-2xl bg-surface border border-line elev-1 text-center">
+              <div className="flex items-center justify-center text-brand mb-1">
                 <Clock className="w-4 h-4" />
               </div>
-              <div className="text-xl font-black text-slate-900 dark:text-white">
+              <div className="text-xl font-black text-ink tabular-nums">
                 {totalMinutesFocusedToday}m
               </div>
-              <div className="text-caption text-slate-400 uppercase font-semibold tracking-wider mt-0.5">
+              <div className="text-caption text-ink-muted uppercase font-semibold tracking-wider mt-0.5">
                 Focus Time
               </div>
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center">
+            <div className="p-3.5 rounded-2xl bg-surface border border-line elev-1 text-center">
               <div className="flex items-center justify-center text-emerald-500 mb-1">
                 <Award className="w-4 h-4" />
               </div>
-              <div className="text-xl font-black text-slate-900 dark:text-white">
+              <div className="text-xl font-black text-ink tabular-nums">
                 +{completedSessionsToday * 25}
               </div>
-              <div className="text-caption text-slate-400 uppercase font-semibold tracking-wider mt-0.5">
+              <div className="text-caption text-ink-muted uppercase font-semibold tracking-wider mt-0.5">
                 XP Earned
               </div>
             </div>

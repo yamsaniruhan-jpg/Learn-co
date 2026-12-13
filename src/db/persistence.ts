@@ -543,6 +543,31 @@ export async function persistPracticeAttemptAtomicToSql(
   }
 }
 
+export async function persistMistakeToSql(mistake: MistakeRecord): Promise<void> {
+  if (!isSqlConfigured()) return;
+  try {
+    await db
+      .insert(userMistakes)
+      .values({
+        mistakeId: mistake.id,
+        userId: mistake.userId,
+        subjectId: mistake.subjectId || 'math',
+        resolved: Boolean(mistake.resolved),
+        mistakeJson: mistake as unknown as Record<string, any>,
+        createdAt: mistake.createdAt ? new Date(mistake.createdAt) : new Date(),
+      })
+      .onConflictDoUpdate({
+        target: userMistakes.mistakeId,
+        set: {
+          resolved: Boolean(mistake.resolved),
+          mistakeJson: mistake as unknown as Record<string, any>,
+        },
+      });
+  } catch (err) {
+    logSqlFailure('Persist mistake update failed', err);
+  }
+}
+
 export async function persistXpUpdateAtomicToSql(
   gamification: UserGamification,
   xpTx?: XPTransaction | null

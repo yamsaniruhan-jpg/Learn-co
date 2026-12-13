@@ -19,7 +19,7 @@ export const NotesViewer: React.FC<NotesViewerProps> = ({
   const [readerMode, setReaderMode] = useState<'normal' | 'typeset'>(defaultReaderMode);
 
   if (!notes) {
-    return <div className="p-8 text-center text-slate-400 text-sm">No lecture notes found.</div>;
+    return <div className="p-8 text-center text-ink-muted text-sm">No lecture notes found.</div>;
   }
 
   const renderMathContent = (content: string) => {
@@ -32,8 +32,8 @@ export const NotesViewer: React.FC<NotesViewerProps> = ({
   const renderFormulaBlock = (formula: string) => {
     if (readerMode === 'normal') {
       return (
-        <div className="p-3 rounded-xl bg-indigo-50 dark:bg-tint border border-indigo-200 dark:border-indigo-800 text-xs sm:text-sm font-semibold text-indigo-950 dark:text-indigo-200 text-center font-sans shadow-2xs">
-          <span className="text-caption font-bold text-indigo-500 block uppercase tracking-wider mb-0.5">
+        <div className="p-3 rounded-xl bg-tint border border-tint-strong text-xs sm:text-sm font-semibold text-ink text-center font-sans shadow-2xs">
+          <span className="text-caption font-bold text-brand-text block uppercase tracking-wider mb-0.5">
             Equation (Reader Format)
           </span>
           {cleanLatexToNormalText(formula)}
@@ -42,7 +42,7 @@ export const NotesViewer: React.FC<NotesViewerProps> = ({
     }
 
     return (
-      <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm text-center">
+      <div className="p-3 rounded-xl bg-subtle border border-line text-xs sm:text-sm text-center">
         <FormattedMathText text={`$$${formula.replace(/^\$\$|\$\$/g, '')}$$`} />
       </div>
     );
@@ -51,7 +51,7 @@ export const NotesViewer: React.FC<NotesViewerProps> = ({
   return (
     <div className="space-y-6">
       {/* Title & Reader Mode Toggle Bar */}
-      <div className="space-y-3 border-b border-slate-100 dark:border-slate-800 pb-5">
+      <div className="space-y-3 border-b border-line pb-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <Badge variant="primary" size="sm">
@@ -60,13 +60,13 @@ export const NotesViewer: React.FC<NotesViewerProps> = ({
           </div>
 
           {/* Reader Mode Format Toggle */}
-          <div className="flex items-center gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold select-none">
+          <div className="flex items-center gap-1.5 p-1 rounded-xl bg-subtle border border-line text-xs font-bold select-none">
             <button
               onClick={() => setReaderMode('normal')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all cursor-pointer min-h-[36px] ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all cursor-pointer min-h-[36px] whitespace-nowrap shrink-0 ${
                 readerMode === 'normal'
-                  ? 'bg-indigo-600 text-white shadow-xs'
-                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900'
+                  ? 'bg-action text-white shadow-xs'
+                  : 'text-ink-soft hover:text-ink'
               }`}
               title="Normal Reader Mode: Human-readable plain text without raw LaTeX syntax"
             >
@@ -75,10 +75,10 @@ export const NotesViewer: React.FC<NotesViewerProps> = ({
             </button>
             <button
               onClick={() => setReaderMode('typeset')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all cursor-pointer min-h-[36px] ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all cursor-pointer min-h-[36px] whitespace-nowrap shrink-0 ${
                 readerMode === 'typeset'
-                  ? 'bg-indigo-600 text-white shadow-xs'
-                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900'
+                  ? 'bg-action text-white shadow-xs'
+                  : 'text-ink-soft hover:text-ink'
               }`}
               title="Typeset Mode: Formatted TeX typography"
             >
@@ -88,11 +88,11 @@ export const NotesViewer: React.FC<NotesViewerProps> = ({
           </div>
         </div>
 
-        <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-slate-100">
+        <h2 className="text-xl sm:text-2xl font-black text-ink">
           {notes.title || title || 'Analytical Lecture Notes'}
         </h2>
         {notes.overview && (
-          <div className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed font-medium">
+          <div className="text-xs sm:text-sm text-ink-soft leading-relaxed font-medium">
             {renderMathContent(notes.overview)}
           </div>
         )}
@@ -104,24 +104,24 @@ export const NotesViewer: React.FC<NotesViewerProps> = ({
           {notes.sections.map((section, idx) => (
             <div
               key={idx}
-              className="p-5 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-4 shadow-xs"
+              className="p-5 sm:p-6 rounded-2xl border border-line bg-surface space-y-4 elev-1"
             >
-              <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-                <span className="w-6 h-6 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 font-bold text-xs flex items-center justify-center">
+              <h3 className="text-base font-bold text-ink flex items-center gap-2">
+                <span className="w-6 h-6 rounded-lg bg-tint text-brand-text font-bold text-xs flex items-center justify-center tabular-nums">
                   {idx + 1}
                 </span>
                 <span>{renderMathContent(section.heading)}</span>
               </h3>
 
-              <div className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed space-y-3 font-normal">
+              <div className="text-xs sm:text-sm text-ink-soft leading-relaxed space-y-3 font-normal">
                 {section.markdownContent.split('\n\n').map((para, pIdx) => (
                   <div key={pIdx}>{renderMathContent(para)}</div>
                 ))}
               </div>
 
               {section.formulas && section.formulas.length > 0 && (
-                <div className="space-y-2 pt-2 border-t border-slate-100 dark:border-slate-800">
-                  <span className="text-caption font-bold uppercase tracking-wider text-slate-400">
+                <div className="space-y-2 pt-2 border-t border-line">
+                  <span className="text-caption font-bold uppercase tracking-wider text-ink-muted">
                     Governing Equations ({readerMode === 'normal' ? 'Reader Format' : 'LaTeX Typeset'})
                   </span>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -141,8 +141,8 @@ export const NotesViewer: React.FC<NotesViewerProps> = ({
       {/* Step-by-Step Derivations */}
       {notes.keyDerivations && notes.keyDerivations.length > 0 && (
         <div className="space-y-4 pt-2">
-          <h4 className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 flex items-center gap-2">
-            <FunctionSquare className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+          <h4 className="text-xs font-bold uppercase tracking-wider text-ink-soft flex items-center gap-2">
+            <FunctionSquare className="w-4 h-4 text-brand-text" />
             <span>Formal Mathematical Derivations</span>
           </h4>
 
@@ -150,12 +150,12 @@ export const NotesViewer: React.FC<NotesViewerProps> = ({
             {notes.keyDerivations.map((d, idx) => (
               <div
                 key={idx}
-                className="p-5 rounded-xl border border-indigo-200 dark:border-indigo-900 bg-tint space-y-3"
+                className="p-5 rounded-xl border border-tint-strong bg-tint space-y-3"
               >
-                <h5 className="text-xs sm:text-sm font-bold text-indigo-950 dark:text-indigo-200">
+                <h5 className="text-xs sm:text-sm font-bold text-ink">
                   {renderMathContent(d.name)}
                 </h5>
-                <ol className="space-y-2 text-xs text-slate-700 dark:text-slate-300 font-medium list-decimal list-inside">
+                <ol className="space-y-2 text-xs text-ink-soft font-medium list-decimal list-inside">
                   {d.steps.map((step, sIdx) => (
                     <li key={sIdx} className="leading-relaxed pl-1">
                       {renderMathContent(step)}

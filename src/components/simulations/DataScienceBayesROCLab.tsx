@@ -165,7 +165,7 @@ export const DataScienceBayesROCLab: React.FC = () => {
                     setTrials(nextT);
                     if (successes > nextT) setSuccesses(nextT);
                   }}
-                  className="w-full h-2 accent-indigo-600"
+                  className="w-full h-2 accent-brand"
                 />
               </div>
               <div>
@@ -173,7 +173,7 @@ export const DataScienceBayesROCLab: React.FC = () => {
                   <span className="text-ink">Successes (k)</span>
                   <span className="font-mono tabular-nums text-brand-text">{successes}</span>
                 </div>
-                <input type="range" min="0" max={trials} value={successes} onChange={(e) => setSuccesses(Number(e.target.value))} className="w-full h-2 accent-indigo-600" />
+                <input type="range" min="0" max={trials} value={successes} onChange={(e) => setSuccesses(Number(e.target.value))} className="w-full h-2 accent-brand" />
               </div>
             </div>
 
@@ -195,19 +195,21 @@ export const DataScienceBayesROCLab: React.FC = () => {
             </div>
           </div>
 
-          <div className="lg:col-span-2 rounded-2xl bg-canvas border border-line p-5 flex flex-col justify-between text-white">
+          <div className="lg:col-span-2 rounded-2xl bg-subtle border border-line p-5 flex flex-col justify-between text-ink">
             <div className="flex items-center justify-between text-xs font-mono">
-              <span className="text-teal-300">Dashed: Prior Beta(α₀, β₀) · Solid: Posterior</span>
+              <span className="text-teal-600 dark:text-teal-300 font-semibold">Dashed: Prior Beta(α₀, β₀) · Solid: Posterior</span>
               <span className="text-ink-muted">θ ∈ [0, 1]</span>
             </div>
-            <svg viewBox="0 0 460 185" className="w-full h-56 my-2">
-              <line x1="35" y1="160" x2="430" y2="160" stroke="#475569" strokeWidth="1.5" />
-              <polyline points={bayesSvg.priorPts} fill="none" stroke="#94a3b8" strokeWidth="2" strokeDasharray="4 4" />
-              <polyline points={bayesSvg.postPts} fill="none" stroke="#2dd4bf" strokeWidth="3" />
-              <text x="35" y="176" fill="#94a3b8" fontSize="10" fontFamily="monospace">0.0</text>
-              <text x="225" y="176" fill="#94a3b8" fontSize="10" fontFamily="monospace">0.5</text>
-              <text x="415" y="176" fill="#94a3b8" fontSize="10" fontFamily="monospace">1.0</text>
-            </svg>
+            <div className="rounded-xl bg-[#0F172A] p-2 my-2">
+              <svg viewBox="0 0 460 185" className="w-full h-56">
+                <line x1="35" y1="160" x2="430" y2="160" stroke="#475569" strokeWidth="1.5" />
+                <polyline points={bayesSvg.priorPts} fill="none" stroke="#94a3b8" strokeWidth="2" strokeDasharray="4 4" />
+                <polyline points={bayesSvg.postPts} fill="none" stroke="#2dd4bf" strokeWidth="3" />
+                <text x="35" y="176" fill="#94a3b8" fontSize="10" fontFamily="monospace">0.0</text>
+                <text x="225" y="176" fill="#94a3b8" fontSize="10" fontFamily="monospace">0.5</text>
+                <text x="415" y="176" fill="#94a3b8" fontSize="10" fontFamily="monospace">1.0</text>
+              </svg>
+            </div>
             <div className="border-t border-line pt-2 flex items-center justify-between text-caption text-ink-soft">
               <FormattedMathText text="$$P(\theta \mid k, N) \propto \theta^{\alpha_0 + k - 1}(1-\theta)^{\beta_0 + N - k - 1}$$" />
               <button
@@ -236,7 +238,7 @@ export const DataScienceBayesROCLab: React.FC = () => {
                   <span className="text-ink">Class Separation d&apos;</span>
                   <span className="font-mono tabular-nums text-brand-text">{separation.toFixed(1)} σ</span>
                 </div>
-                <input type="range" min="0.4" max="3.2" step="0.2" value={separation} onChange={(e) => setSeparation(Number(e.target.value))} className="w-full h-2 accent-indigo-600" />
+                <input type="range" min="0.4" max="3.2" step="0.2" value={separation} onChange={(e) => setSeparation(Number(e.target.value))} className="w-full h-2 accent-brand" />
               </div>
             </div>
 
@@ -260,21 +262,23 @@ export const DataScienceBayesROCLab: React.FC = () => {
             </div>
           </div>
 
-          <div className="lg:col-span-2 rounded-2xl bg-canvas border border-line p-5 flex flex-col justify-between text-white">
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
-              <span className="text-teal-300">ROC Curve (AUC ≈ {rocStats.aucApprox.toFixed(3)})</span>
-              <span className="text-slate-300">
+          <div className="lg:col-span-2 rounded-2xl bg-subtle border border-line p-5 flex flex-col justify-between text-ink">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono tabular-nums">
+              <span className="text-teal-600 dark:text-teal-300 font-semibold">ROC Curve (AUC ≈ {rocStats.aucApprox.toFixed(3)})</span>
+              <span className="text-ink-soft">
                 Precision {(rocStats.precision * 100).toFixed(0)}% · Recall {(rocStats.recall * 100).toFixed(0)}% · F1 {rocStats.f1.toFixed(2)}
               </span>
             </div>
-            <svg viewBox="0 0 260 185" className="w-full h-56 my-2">
-              <rect x="40" y="25" width="180" height="135" fill="#0f172a" stroke="#334155" />
-              <line x1="40" y1="160" x2="220" y2="25" stroke="#475569" strokeDasharray="4 4" strokeWidth="1" />
-              <polyline points={rocStats.curvePts} fill="none" stroke="#2dd4bf" strokeWidth="2.5" />
-              <circle cx={40 + rocStats.fpr * 180} cy={160 - rocStats.tpr * 135} r="5.5" fill="#f59e0b" stroke="#fff" strokeWidth="1.5" />
-              <text x="95" y="176" fill="#94a3b8" fontSize="10" fontFamily="monospace">FPR = {rocStats.fpr.toFixed(2)}</text>
-              <text x="6" y="95" fill="#94a3b8" fontSize="10" fontFamily="monospace">TPR</text>
-            </svg>
+            <div className="rounded-xl bg-[#0F172A] p-2 my-2">
+              <svg viewBox="0 0 260 185" className="w-full h-56">
+                <rect x="40" y="25" width="180" height="135" fill="#0f172a" stroke="#334155" />
+                <line x1="40" y1="160" x2="220" y2="25" stroke="#475569" strokeDasharray="4 4" strokeWidth="1" />
+                <polyline points={rocStats.curvePts} fill="none" stroke="#2dd4bf" strokeWidth="2.5" />
+                <circle cx={40 + rocStats.fpr * 180} cy={160 - rocStats.tpr * 135} r="5.5" fill="#f59e0b" stroke="#fff" strokeWidth="1.5" />
+                <text x="95" y="176" fill="#94a3b8" fontSize="10" fontFamily="monospace">FPR = {rocStats.fpr.toFixed(2)}</text>
+                <text x="6" y="95" fill="#94a3b8" fontSize="10" fontFamily="monospace">TPR</text>
+              </svg>
+            </div>
           </div>
         </div>
       )}

@@ -279,7 +279,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
                 href={window.location.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-1 w-full py-2 px-3 rounded-lg bg-white dark:bg-subtle border border-rose-300 dark:border-rose-700 text-rose-700 dark:text-rose-200 hover:bg-[#FFE0E2] dark:hover:bg-hover font-bold text-xs flex items-center justify-center gap-1.5 transition-colors"
+                className="mt-1 w-full py-2 px-3 rounded-lg bg-surface border border-rose-300 dark:border-rose-700 text-rose-700 dark:text-rose-200 hover:bg-[#FFE0E2] dark:hover:bg-hover font-bold text-xs flex items-center justify-center gap-1.5 transition-colors"
               >
                 <ExternalLink className="w-3.5 h-3.5" />
                 <span>Open App in New Tab for Google Sign-In</span>

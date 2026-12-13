@@ -87,7 +87,7 @@ export function buildDefaultAiCostConfig(): AiCostConfigState {
     achievers_ai: { tier: 'standard', creditCost: 2, maxInputTokens: 1400, maxOutputTokens: 2200, maxHistoryTurns: 4, summaryTriggerTurns: 6, cacheable: true, semanticCache: false },
     achievers_mentor: { tier: 'lite', creditCost: 1, maxInputTokens: 1000, maxOutputTokens: 900, maxHistoryTurns: 6, summaryTriggerTurns: 8, cacheable: true, semanticCache: false },
     achievers_quiz: { tier: 'standard', creditCost: 2, maxInputTokens: 900, maxOutputTokens: 1800, maxHistoryTurns: 2, summaryTriggerTurns: 4, cacheable: true, semanticCache: true },
-    achievers_weekly_exam: { tier: 'standard', creditCost: 5, maxInputTokens: 1000, maxOutputTokens: 3200, maxHistoryTurns: 2, summaryTriggerTurns: 4, cacheable: false, semanticCache: false },
+    achievers_weekly_exam: { tier: 'standard', creditCost: 5, maxInputTokens: 1000, maxOutputTokens: 16384, maxHistoryTurns: 2, summaryTriggerTurns: 4, cacheable: false, semanticCache: false },
     achievers_code: { tier: 'standard', creditCost: 2, maxInputTokens: 1500, maxOutputTokens: 1800, maxHistoryTurns: 2, summaryTriggerTurns: 4, cacheable: true, semanticCache: false },
     achievers_vision: { tier: 'vision', creditCost: 3, maxInputTokens: 1800, maxOutputTokens: 1800, maxHistoryTurns: 2, summaryTriggerTurns: 4, cacheable: false, semanticCache: false },
     achievers_workout: { tier: 'lite', creditCost: 1, maxInputTokens: 800, maxOutputTokens: 1400, maxHistoryTurns: 2, summaryTriggerTurns: 4, cacheable: true, semanticCache: false },

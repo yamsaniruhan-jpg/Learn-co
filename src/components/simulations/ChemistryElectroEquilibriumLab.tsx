@@ -106,7 +106,7 @@ export const ChemistryElectroEquilibriumLab: React.FC = () => {
 
             <div>
               <div className="flex justify-between text-xs font-bold mb-1">
-                <span className="text-slate-700 dark:text-slate-300">Temperature T</span>
+                <span className="text-ink-soft">Temperature T</span>
                 <span className="font-mono tabular-nums text-amber-600 dark:text-amber-400">{tempK} K</span>
               </div>
               <input
@@ -116,17 +116,17 @@ export const ChemistryElectroEquilibriumLab: React.FC = () => {
                 step="5"
                 value={tempK}
                 onChange={(e) => setTempK(Number(e.target.value))}
-                className="w-full h-2 rounded-lg appearance-none cursor-pointer accent-amber-600 bg-slate-200 dark:bg-slate-700"
+                className="w-full h-2 rounded-lg appearance-none cursor-pointer accent-amber-600 bg-progress-track"
               />
             </div>
 
             <div>
               <div className="flex justify-between text-xs font-bold mb-1">
-                <span className="text-slate-700 dark:text-slate-300 flex items-center gap-1">
-                  <Sliders className="w-3.5 h-3.5 text-indigo-500" />
+                <span className="text-ink-soft flex items-center gap-1">
+                  <Sliders className="w-3.5 h-3.5 text-brand" />
                   Quotient log₁₀(Q)
                 </span>
-                <span className="font-mono tabular-nums text-indigo-600 dark:text-indigo-400">
+                <span className="font-mono tabular-nums text-brand-text">
                   10^{log10Q}
                 </span>
               </div>
@@ -137,7 +137,7 @@ export const ChemistryElectroEquilibriumLab: React.FC = () => {
                 step="1"
                 value={log10Q}
                 onChange={(e) => setLog10Q(Number(e.target.value))}
-                className="w-full h-2 rounded-lg appearance-none cursor-pointer accent-indigo-600 bg-slate-200 dark:bg-slate-700"
+                className="w-full h-2 rounded-lg appearance-none cursor-pointer accent-brand bg-progress-track"
               />
             </div>
 
@@ -195,56 +195,60 @@ export const ChemistryElectroEquilibriumLab: React.FC = () => {
 
         <div className="lg:col-span-2 grid grid-cols-1 gap-4">
           {/* Galvanic Cell Schematic */}
-          <div className="rounded-2xl bg-canvas border border-line p-4 text-white">
-            <div className="flex items-center justify-between text-xs font-mono text-amber-300 mb-2">
+          <div className="rounded-2xl bg-subtle border border-line p-4 text-ink">
+            <div className="flex items-center justify-between text-xs font-mono text-amber-600 dark:text-amber-400 mb-2 tabular-nums">
               <span>Galvanic Cell Potential Readout</span>
               <span>Voltmeter: {metrics.eCell.toFixed(3)} V</span>
             </div>
-            <svg viewBox="0 0 460 155" className="w-full h-36">
-              {/* Anode Beaker */}
-              <rect x="40" y="60" width="120" height="80" rx="8" fill="#1e293b" stroke="#475569" strokeWidth="1.5" />
-              <rect x="82" y="40" width="16" height="85" fill="#94a3b8" />
-              <text x="58" y="132" fill="#94a3b8" fontSize="10" fontFamily="monospace">Anode (Oxidation)</text>
+            <div className="rounded-xl bg-[#0F172A] p-2">
+              <svg viewBox="0 0 460 155" className="w-full h-36">
+                {/* Anode Beaker */}
+                <rect x="40" y="60" width="120" height="80" rx="8" fill="#1e293b" stroke="#475569" strokeWidth="1.5" />
+                <rect x="82" y="40" width="16" height="85" fill="#94a3b8" />
+                <text x="58" y="132" fill="#94a3b8" fontSize="10" fontFamily="monospace">Anode (Oxidation)</text>
 
-              {/* Cathode Beaker */}
-              <rect x="300" y="60" width="120" height="80" rx="8" fill="#1e293b" stroke="#0ea5e9" strokeWidth="1.5" />
-              <rect x="352" y="40" width="16" height="85" fill="#d97706" />
-              <text x="315" y="132" fill="#7dd3fc" fontSize="10" fontFamily="monospace">Cathode (Reduction)</text>
+                {/* Cathode Beaker */}
+                <rect x="300" y="60" width="120" height="80" rx="8" fill="#1e293b" stroke="#0ea5e9" strokeWidth="1.5" />
+                <rect x="352" y="40" width="16" height="85" fill="#d97706" />
+                <text x="315" y="132" fill="#7dd3fc" fontSize="10" fontFamily="monospace">Cathode (Reduction)</text>
 
-              {/* Salt Bridge */}
-              <path d="M 135 88 L 135 55 L 325 55 L 325 88" fill="none" stroke="#a855f7" strokeWidth="12" strokeLinecap="round" opacity="0.45" />
-              <text x="195" y="72" fill="#e9d5ff" fontSize="10" fontFamily="monospace">Salt Bridge (KNO₃)</text>
+                {/* Salt Bridge */}
+                <path d="M 135 88 L 135 55 L 325 55 L 325 88" fill="none" stroke="#a855f7" strokeWidth="12" strokeLinecap="round" opacity="0.45" />
+                <text x="195" y="72" fill="#e9d5ff" fontSize="10" fontFamily="monospace">Salt Bridge (KNO₃)</text>
 
-              {/* Wire + Voltmeter */}
-              <polyline points="90,40 90,18 205,18" fill="none" stroke="#eab308" strokeWidth="2.5" />
-              <polyline points="255,18 360,18 360,40" fill="none" stroke="#eab308" strokeWidth="2.5" />
-              <rect x="195" y="4" width="70" height="28" rx="6" fill="#0f172a" stroke={metrics.spontaneous ? '#10b981' : '#f43f5e'} strokeWidth="2" />
-              <text x="206" y="22" fill="#ffffff" fontSize="11" fontFamily="monospace" fontWeight="bold">
-                {metrics.eCell.toFixed(2)}V
-              </text>
-              <text x="115" y="13" fill="#fde047" fontSize="10" fontFamily="monospace">
-                {metrics.spontaneous ? 'e⁻ flow →' : '← e⁻ reverse'}
-              </text>
-            </svg>
+                {/* Wire + Voltmeter */}
+                <polyline points="90,40 90,18 205,18" fill="none" stroke="#eab308" strokeWidth="2.5" />
+                <polyline points="255,18 360,18 360,40" fill="none" stroke="#eab308" strokeWidth="2.5" />
+                <rect x="195" y="4" width="70" height="28" rx="6" fill="#0f172a" stroke={metrics.spontaneous ? '#10b981' : '#f43f5e'} strokeWidth="2" />
+                <text x="206" y="22" fill="#ffffff" fontSize="11" fontFamily="monospace" fontWeight="bold">
+                  {metrics.eCell.toFixed(2)}V
+                </text>
+                <text x="115" y="13" fill="#fde047" fontSize="10" fontFamily="monospace">
+                  {metrics.spontaneous ? 'e⁻ flow →' : '← e⁻ reverse'}
+                </text>
+              </svg>
+            </div>
           </div>
 
           {/* Van 't Hoff Plot */}
-          <div className="rounded-2xl bg-canvas border border-line p-4 text-white">
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs mb-1">
-              <span className="font-mono text-sky-300">Van &apos;t Hoff Plot: ln(K) vs 1/T</span>
-              <span className="font-mono text-slate-400">Slope = -ΔH° / R</span>
+          <div className="rounded-2xl bg-subtle border border-line p-4 text-ink">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs mb-2">
+              <span className="font-mono text-sky-600 dark:text-sky-400">Van &apos;t Hoff Plot: ln(K) vs 1/T</span>
+              <span className="font-mono text-ink-soft">Slope = -ΔH° / R</span>
             </div>
-            <svg viewBox="0 0 460 185" className="w-full h-40">
-              <line x1="35" y1="95" x2="425" y2="95" stroke="#334155" strokeDasharray="3 3" strokeWidth="1" />
-              <line x1="35" y1="20" x2="35" y2="170" stroke="#475569" strokeWidth="1" />
-              <polyline points={vantHoffCurve.pts} fill="none" stroke="#f59e0b" strokeWidth="2.5" />
-              <circle cx={vantHoffCurve.curX} cy={vantHoffCurve.curY} r="5.5" fill="#38bdf8" stroke="#ffffff" strokeWidth="1.5" />
-              <text x="42" y="172" fill="#94a3b8" fontSize="10" fontFamily="monospace">450 K (Hot)</text>
-              <text x="365" y="172" fill="#94a3b8" fontSize="10" fontFamily="monospace">250 K (Cold)</text>
-            </svg>
-            <div className="border-t border-slate-800 pt-2 text-caption text-slate-400 flex items-center justify-between">
+            <div className="rounded-xl bg-[#0F172A] p-2 mb-2">
+              <svg viewBox="0 0 460 185" className="w-full h-40">
+                <line x1="35" y1="95" x2="425" y2="95" stroke="#334155" strokeDasharray="3 3" strokeWidth="1" />
+                <line x1="35" y1="20" x2="35" y2="170" stroke="#475569" strokeWidth="1" />
+                <polyline points={vantHoffCurve.pts} fill="none" stroke="#f59e0b" strokeWidth="2.5" />
+                <circle cx={vantHoffCurve.curX} cy={vantHoffCurve.curY} r="5.5" fill="#38bdf8" stroke="#ffffff" strokeWidth="1.5" />
+                <text x="42" y="172" fill="#94a3b8" fontSize="10" fontFamily="monospace">450 K (Hot)</text>
+                <text x="365" y="172" fill="#94a3b8" fontSize="10" fontFamily="monospace">250 K (Cold)</text>
+              </svg>
+            </div>
+            <div className="border-t border-line pt-2 text-caption text-ink-soft flex items-center justify-between">
               <FormattedMathText text="$$E = E^\circ - \frac{RT}{nF}\ln Q$$" />
-              <span className="font-mono text-amber-400">ln(K) = {metrics.lnK.toFixed(2)}</span>
+              <span className="font-mono text-amber-600 dark:text-amber-400 tabular-nums">ln(K) = {metrics.lnK.toFixed(2)}</span>
             </div>
           </div>
         </div>

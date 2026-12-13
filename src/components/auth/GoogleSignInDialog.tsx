@@ -137,17 +137,17 @@ export const GoogleSignInDialog: React.FC<GoogleSignInDialogProps> = ({
               </svg>
             </div>
             <div>
-              <h3 id={titleId} className="text-base font-bold text-slate-900 dark:text-slate-100">
+              <h3 id={titleId} className="text-base font-bold text-ink">
                 {intent === 'signup' ? 'Create Account with Google' : 'Sign in with Google'}
               </h3>
-              <p id={descriptionId} className="text-xs text-slate-400">Google OAuth 2.0 Identity Protocol</p>
+              <p id={descriptionId} className="text-xs text-ink-muted">Google OAuth 2.0 Identity Protocol</p>
             </div>
           </div>
 
           <button
             onClick={onClose}
             disabled={isSubmitting}
-            className="p-1.5 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            className="p-1.5 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-ink-muted hover:text-ink hover:bg-subtle transition-colors cursor-pointer"
             aria-label="Close Google sign-in"
           >
             <X className="w-4 h-4" />
@@ -195,7 +195,7 @@ export const GoogleSignInDialog: React.FC<GoogleSignInDialogProps> = ({
         {/* Content Body */}
         <div className="p-6 space-y-5">
           {error && (
-            <div role="alert" aria-live="assertive" className="p-3.5 rounded-2xl bg-rose-50 dark:bg-[#361116] border border-rose-200 dark:border-rose-900 text-xs text-rose-700 dark:text-rose-300 space-y-2">
+            <div role="alert" aria-live="assertive" className="p-3.5 rounded-2xl bg-rose-500/12 border border-rose-500/40 text-xs text-rose-700 dark:text-rose-300 space-y-2">
               <div className="flex items-start gap-2">
                 <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                 <span className="font-semibold leading-relaxed">{error}</span>
@@ -207,7 +207,7 @@ export const GoogleSignInDialog: React.FC<GoogleSignInDialogProps> = ({
                     href={window.location.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-full mt-1 py-2 px-3 rounded-xl bg-white dark:bg-slate-900 border border-rose-300 dark:border-rose-700 text-rose-700 dark:text-rose-200 hover:bg-[#FFE0E2] dark:hover:bg-slate-800 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors"
+                    className="w-full mt-1 py-2 px-3 rounded-xl bg-surface border border-rose-500/40 text-rose-700 dark:text-rose-200 hover:bg-rose-500/15 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors"
                   >
                     <ExternalLink className="w-3.5 h-3.5" />
                     <span>Open App in New Tab for Google Sign-In</span>
@@ -222,7 +222,7 @@ export const GoogleSignInDialog: React.FC<GoogleSignInDialogProps> = ({
                     setError(null);
                     handlePopupGoogleAuth('signup');
                   }}
-                  className="w-full mt-1 py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                  className="w-full mt-1 py-2 px-3 rounded-xl bg-action hover:bg-action-hover text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <UserPlus className="w-3.5 h-3.5" />
                   <span>
@@ -235,23 +235,23 @@ export const GoogleSignInDialog: React.FC<GoogleSignInDialogProps> = ({
 
           {step === 'authorizing' ? (
             <div className="py-8 text-center space-y-3 animate-in fade-in">
-              <div className="w-12 h-12 rounded-full border-3 border-indigo-600 border-t-transparent animate-spin mx-auto" />
-              <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+              <div className="w-12 h-12 rounded-full border-3 border-brand border-t-transparent animate-spin mx-auto" />
+              <h4 className="text-sm font-bold text-ink">
                 Opening Google Account Chooser...
               </h4>
-              <p className="text-xs text-slate-400 max-w-xs mx-auto">
+              <p className="text-xs text-ink-muted max-w-xs mx-auto">
                 Select your Google account in the popup window to verify your cryptographically signed identity token.
               </p>
             </div>
           ) : step === 'success' ? (
             <div className="py-8 text-center space-y-3 animate-in fade-in">
-              <div className="w-12 h-12 rounded-full bg-emerald-100 dark:bg-[#0D2E23] text-emerald-600 flex items-center justify-center mx-auto">
+              <div className="w-12 h-12 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto">
                 <CheckCircle2 className="w-6 h-6" />
               </div>
-              <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+              <h4 className="text-sm font-bold text-ink">
                 Google Authorization Verified!
               </h4>
-              <p className="text-xs text-slate-400">Loading your LearnCo workspace...</p>
+              <p className="text-xs text-ink-muted">Loading your LearnCo workspace...</p>
             </div>
           ) : (
             <>
@@ -260,14 +260,14 @@ export const GoogleSignInDialog: React.FC<GoogleSignInDialogProps> = ({
                   <button
                     type="button"
                     onClick={() => handlePopupGoogleAuth(intent)}
-                    className="w-full p-3 rounded-xl bg-tint dark:bg-subtle border border-tint-strong dark:border-line hover:border-brand transition-colors flex items-center justify-between text-left group cursor-pointer"
+                    className="w-full p-3 rounded-xl bg-tint border border-line hover:border-brand transition-colors flex items-center justify-between text-left group cursor-pointer"
                   >
                     <div className="flex items-center gap-3">
                       <div className="w-8 h-8 rounded-full bg-action text-white font-bold text-xs flex items-center justify-center uppercase">
                         {savedGoogleEmail.charAt(0)}
                       </div>
                       <div>
-                        <span className="text-xs font-bold text-ink dark:text-white block group-hover:text-brand-text">
+                        <span className="text-xs font-bold text-ink block group-hover:text-brand-text">
                           {savedGoogleName || savedGoogleEmail.split('@')[0]}
                         </span>
                         <span className="text-caption text-ink-muted">
@@ -283,25 +283,25 @@ export const GoogleSignInDialog: React.FC<GoogleSignInDialogProps> = ({
                 )}
 
                 <div className="space-y-2 pt-1">
-                  <label className="flex items-center gap-2 text-caption font-semibold text-slate-600 dark:text-slate-300 cursor-pointer">
+                  <label className="flex items-center gap-2 text-caption font-semibold text-ink-soft cursor-pointer">
                     <input
                       type="checkbox"
                       checked={requireExactEmail}
                       onChange={(e) => setRequireExactEmail(e.target.checked)}
-                      className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                      className="rounded border-line-strong"
                     />
                     <span>Verify against a specific Google email address</span>
                   </label>
 
                   {requireExactEmail && (
                     <div className="relative">
-                      <Mail className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                      <Mail className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-ink-muted" />
                       <input
                         type="email"
                         value={optionalEmailHint}
                         onChange={(e) => setOptionalEmailHint(e.target.value)}
                         placeholder="your.email@gmail.com"
-                        className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-subtle text-slate-900 dark:text-slate-100 focus:outline-hidden focus:ring-2 focus:ring-indigo-500 focus:border-indigo-600"
+                        className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-line bg-subtle text-ink focus:outline-hidden focus:ring-2 focus:ring-brand focus:border-brand"
                       />
                     </div>
                   )}
@@ -309,7 +309,7 @@ export const GoogleSignInDialog: React.FC<GoogleSignInDialogProps> = ({
               </div>
 
               {intent === 'signup' && (
-                <div className="p-3 rounded-2xl bg-amber-50 dark:bg-[#2F2107] border border-amber-200 dark:border-[#996B15] text-caption text-amber-800 dark:text-amber-300 space-y-1">
+                <div className="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/35 text-caption text-amber-800 dark:text-amber-300 space-y-1">
                   <div className="flex items-center gap-1.5 font-bold">
                     <Sparkles className="w-3.5 h-3.5 text-amber-500" />
                     <span>New Account Initialization</span>
@@ -320,8 +320,8 @@ export const GoogleSignInDialog: React.FC<GoogleSignInDialogProps> = ({
                 </div>
               )}
 
-              <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-subtle border border-slate-200 dark:border-slate-700 text-caption text-slate-500 dark:text-slate-400 space-y-1.5">
-                <div className="flex items-center gap-1.5 font-bold text-slate-700 dark:text-slate-300">
+              <div className="p-3.5 rounded-2xl bg-subtle border border-line text-caption text-ink-muted space-y-1.5">
+                <div className="flex items-center gap-1.5 font-bold text-ink-soft">
                   <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
                   <span>Google OAuth 2.0 Verification</span>
                 </div>
@@ -355,12 +355,12 @@ export const GoogleSignInDialog: React.FC<GoogleSignInDialogProps> = ({
         </div>
 
         {/* Footer info */}
-        <div className="px-6 py-3 bg-slate-50 dark:bg-subtle border-t border-slate-100 dark:border-slate-800 text-caption text-slate-400 flex items-center justify-between">
+        <div className="px-6 py-3 bg-subtle border-t border-line text-caption text-ink-muted flex items-center justify-between">
           <span className="flex items-center gap-1.5">
             <Lock className="w-3 h-3 text-emerald-500" />
             <span>Cryptographic Firebase ID Token Auth</span>
           </span>
-          <span className="flex items-center gap-1 text-slate-500">
+          <span className="flex items-center gap-1 text-ink-soft">
             <span>LearnCo Privacy</span>
             <ExternalLink className="w-3 h-3" />
           </span>

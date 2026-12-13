@@ -1,7 +1,7 @@
 import { GoogleGenAI, ThinkingLevel } from '@google/genai';
 import type { AiCachedResponseContextMeta, AiFeatureKey, AiModelTier } from '../../src/types/aiCost';
 import { getAiCostConfig, getFeatureTokenBudget } from './aiCostConfig';
-import { AiCostControlService, type CreditReservation } from './aiCostControlService';
+import { AiCostControlService, AiCreditError, AiLimitError, type CreditReservation } from './aiCostControlService';
 import { AiResponseCache } from './aiResponseCache';
 import {
   compactConversationHistory,
@@ -225,6 +225,7 @@ function inferFeatureTier(feature: AiFeatureKey, explicit?: AiGatewayGeneratePar
 
 export class AiGateway {
   static readonly DEFAULT_TIMEOUT_MS = 22_000;
+  private static inFlightRequests = new Map<string, Promise<AiGatewayGenerateResult>>();
 
   static async generateText(params: AiGatewayGenerateParams): Promise<AiGatewayGenerateResult> {
     const startedAt = Date.now();
@@ -292,26 +293,62 @@ export class AiGateway {
       }
     }
 
-    // Check API key availability BEFORE deducting user credits
-    const ai = getServerGeminiClient();
-    if (!ai) {
-      throw new AiUnavailableError(
-        'GEMINI_API_KEY is not configured on the server. Add a Gemini API key to enable live AI generation.',
-        'API_KEY_MISSING',
-        503
-      );
+    const canCoalesce =
+      cacheAllowed &&
+      Boolean(effectiveCachePrompt) &&
+      !params.tools?.length;
+    const dedupKey = canCoalesce
+      ? [
+          userScope,
+          params.feature,
+          contextMeta.subject || '',
+          contextMeta.chapter || '',
+          contextMeta.topic || '',
+          contextMeta.difficulty || '',
+          contextMeta.mode || '',
+          params.requestedModel || '',
+          params.responseMimeType || '',
+          effectiveCachePrompt,
+        ].join('::')
+      : '';
+
+    if (dedupKey) {
+      const existingInFlight = AiGateway.inFlightRequests.get(dedupKey);
+      if (existingInFlight) {
+        const shared = await existingInFlight;
+        return {
+          ...shared,
+          cacheHit: true,
+          cached: true,
+          cacheLayer: 'exact',
+          cacheMatchType: 'exact',
+          creditsCharged: 0,
+          latencyMs: Date.now() - startedAt,
+        };
+      }
     }
 
-    // Priority 2: Server-authoritative usage caps (429) & credit balance reservation (402)
-    // Note: AiLimitError and AiCreditError propagate directly with their statusCode (429 / 402).
-    const reservation: CreditReservation = await AiCostControlService.reserveForRequest({
-      userId: params.userId,
-      feature: params.feature,
-      bypassCredits: Boolean(params.bypassCredits || params.skipCredits),
-      idempotencyKey: params.idempotencyKey,
-    });
+    const executeUpstream = async (): Promise<AiGatewayGenerateResult> => {
+      // Check API key availability BEFORE deducting user credits
+      const ai = getServerGeminiClient();
+      if (!ai) {
+        throw new AiUnavailableError(
+          'GEMINI_API_KEY is not configured on the server. Add a Gemini API key to enable live AI generation.',
+          'API_KEY_MISSING',
+          503
+        );
+      }
 
-    try {
+      // Priority 2: Server-authoritative usage caps (429) & credit balance reservation (402)
+      // Placed inside executeUpstream so concurrent identical requests coalesce before reserving.
+      let reservation: CreditReservation | undefined;
+      try {
+        reservation = await AiCostControlService.reserveForRequest({
+          userId: params.userId,
+          feature: params.feature,
+          bypassCredits: Boolean(params.bypassCredits || params.skipCredits),
+          idempotencyKey: params.idempotencyKey,
+        });
       // Priority 3: Token optimization (history compaction + relevant context chunking + prompt budget)
       const optimizedSystem = optimizeSystemPrompt(
         params.systemInstruction,
@@ -437,6 +474,15 @@ export class AiGateway {
                   ? (ThinkingLevel?.LOW ?? 'LOW')
                   : level;
               configPayload.thinkingConfig = { thinkingLevel: safeLevel };
+              if (isGemini4) {
+                const headroom =
+                  safeLevel === (ThinkingLevel?.HIGH ?? 'HIGH')
+                    ? 1024
+                    : safeLevel === (ThinkingLevel?.MEDIUM ?? 'MEDIUM')
+                    ? 512
+                    : 256;
+                configPayload.maxOutputTokens = Math.min(16384, maxOutputTokens + headroom);
+              }
             }
           }
 
@@ -526,21 +572,27 @@ export class AiGateway {
 
       throw primaryErr || lastErr || new Error('All AI fallback models failed to generate a response.');
     } catch (err: any) {
+      if (err instanceof AiLimitError || err instanceof AiCreditError) {
+        throw err;
+      }
+
       const classified = classifyGeminiError(err);
-      await AiCostControlService.recordUsageOutcome({
-        reservation,
-        userId: params.userId,
-        feature: params.feature,
-        model: 'unavailable',
-        tier: inferFeatureTier(params.feature, params.complexity),
-        inputTokens: 0,
-        outputTokens: 0,
-        cacheHit: false,
-        cacheLayer: 'none',
-        latencyMs: Date.now() - startedAt,
-        success: false,
-        errorCode: classified.code,
-      }).catch(() => {});
+      if (reservation) {
+        await AiCostControlService.recordUsageOutcome({
+          reservation,
+          userId: params.userId,
+          feature: params.feature,
+          model: 'unavailable',
+          tier: inferFeatureTier(params.feature, params.complexity),
+          inputTokens: 0,
+          outputTokens: 0,
+          cacheHit: false,
+          cacheLayer: 'none',
+          latencyMs: Date.now() - startedAt,
+          success: false,
+          errorCode: classified.code,
+        }).catch(() => {});
+      }
 
       if (err instanceof AiUnavailableError) {
         throw err;
@@ -550,6 +602,19 @@ export class AiGateway {
         classified.code,
         503
       );
+    }
+    };
+
+    const upstreamPromise = executeUpstream();
+    if (dedupKey) {
+      AiGateway.inFlightRequests.set(dedupKey, upstreamPromise);
+    }
+    try {
+      return await upstreamPromise;
+    } finally {
+      if (dedupKey) {
+        AiGateway.inFlightRequests.delete(dedupKey);
+      }
     }
   }
 

@@ -4,7 +4,7 @@ import { Database } from '../db';
 import { XpEngine } from '../xpEngine';
 import { QuestionSelectionEngine } from '../services/questionSelectionEngine';
 import { CURRICULUM_DATA, EXAM_TRACKS } from '../../src/data/curriculumData';
-import { MASTER_QUESTION_BANK } from '../data/questionBankData';
+import { MASTER_QUESTION_BANK, findMasterQuestionById } from '../data/questionBankData';
 import { convertCreatorQuiz } from '../services/creatorQuizConversion';
 import { PracticeSessionConfig, QuestionBankItem } from '../../src/types/curriculum';
 // Legacy CommonJS service (its folder is marked "type": "commonjs").
@@ -251,7 +251,7 @@ router.post('/contest/submit', requireAuth, async (req: AuthenticatedRequest, re
     for (let idx = 0; idx < orderedIds.length; idx++) {
       const qId = orderedIds[idx];
       const bankQ =
-        MASTER_QUESTION_BANK.find((q) => q.id === qId) ||
+        findMasterQuestionById(qId) ||
         resolveParameterizedQuestionById(qId);
       if (!bankQ) continue;
 
@@ -456,7 +456,7 @@ router.post('/socratic-hint', requireAuth, async (req: AuthenticatedRequest, res
       feature: 'socratic_hint',
       prompt: `Question: "${cleanQ}"\nTopic: "${cleanTopic}"\nHint #${currentHintCount + 1}. Give 1-2 sentences of Socratic intuition without revealing the answer.`,
       systemInstruction: 'Socratic STEM tutor. Concise first-principles nudge only.',
-      maxOutputTokens: 200,
+      maxOutputTokens: 700,
       cacheScope: {
         topic: cleanTopic,
         mode: `hint_${Math.min(3, Number(currentHintCount) || 0)}`,

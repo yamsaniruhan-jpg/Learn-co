@@ -1388,12 +1388,11 @@ mentorshipRouter.get('/relationships/:id/mentee-analytics', (req: Request, res: 
     const menteeId = relationship.learnerId;
     const privacy = relationship.privacySettings;
     const isLearner = participantRole === 'learner';
-    const analytics = isLearner || privacy.shareMasteryProgress
+    const canViewMastery = isLearner || privacy.shareMasteryProgress;
+    const canViewActivity = isLearner || privacy.sharePracticeActivity;
+    const dashboard = canViewMastery || canViewActivity
       ? AdaptiveAnalyticsEngine.getDashboard(menteeId)
       : null;
-    const masteryList = isLearner || privacy.shareMasteryProgress
-      ? AdaptiveAnalyticsEngine.getConceptMasteries(menteeId)
-      : [];
 
     res.json({
       success: true,
@@ -1402,13 +1401,11 @@ mentorshipRouter.get('/relationships/:id/mentee-analytics', (req: Request, res: 
         menteeName: relationship.learnerName,
         subjectId: relationship.subjectId,
         privacy,
-        masteryMatrix: analytics ? analytics.subjectSummaries : [],
-        criticalGaps: analytics ? analytics.examReadiness.criticalGaps : [],
-        weakAreas: masteryList.filter((m) => m.isWeakArea),
-        examReadiness: analytics ? analytics.examReadiness : null,
-        practiceActivity: isLearner || privacy.sharePracticeActivity
-          ? AdaptiveAnalyticsEngine.getDashboard(menteeId).overallAccuracy
-          : null,
+        masteryMatrix: canViewMastery && dashboard ? dashboard.subjectSummaries : [],
+        criticalGaps: canViewMastery && dashboard ? dashboard.examReadiness.criticalGaps : [],
+        weakAreas: canViewMastery && dashboard ? dashboard.masteryList.filter((m) => m.isWeakArea) : [],
+        examReadiness: canViewMastery && dashboard ? dashboard.examReadiness : null,
+        practiceActivity: canViewActivity && dashboard ? dashboard.overallAccuracy : null,
       },
     });
   } catch (error: any) {

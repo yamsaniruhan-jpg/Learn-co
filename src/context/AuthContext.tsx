@@ -320,7 +320,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return () => {
       window.removeEventListener('learnco_xp_awarded', handleXpAwarded);
     };
-  }, [user, profile]);
+  }, []);
 
   const clearMismatchedFirebaseIdentity = async (email?: string) => {
     if (auth?.app && auth.currentUser && !hasMatchingFirebaseIdentity(auth.currentUser.email, email)) {

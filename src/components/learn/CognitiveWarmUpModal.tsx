@@ -272,30 +272,30 @@ export const CognitiveWarmUpModal: React.FC<CognitiveWarmUpModalProps> = ({
                     max="100"
                     value={energyLevel}
                     onChange={(e) => setEnergyLevel(Number(e.target.value))}
-                    className="w-full h-2.5 bg-slate-200 dark:bg-slate-800 rounded-lg appearance-none cursor-pointer accent-indigo-600"
+                    className="w-full h-2.5 bg-progress-track rounded-lg appearance-none cursor-pointer accent-brand"
                   />
 
                   {/* Mood Status Preview */}
                   <div className="pt-2 flex items-start gap-3.5">
-                    <div className="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shrink-0">
+                    <div className="p-3 rounded-xl bg-surface border border-line shrink-0">
                       {energyLevel <= 30 ? (
                         <BatteryLow className="w-6 h-6 text-rose-500" />
                       ) : energyLevel <= 55 ? (
                         <Battery className="w-6 h-6 text-amber-500" />
                       ) : energyLevel <= 80 ? (
-                        <BrainCircuit className="w-6 h-6 text-indigo-500" />
+                        <BrainCircuit className="w-6 h-6 text-brand" />
                       ) : (
                         <Zap className="w-6 h-6 text-emerald-500" />
                       )}
                     </div>
                     <div>
-                      <h4 className="text-sm font-bold text-slate-900 dark:text-white">
+                      <h4 className="text-sm font-bold text-ink">
                         {currentMood === 'STRESSED' && 'Decompression & Calm Focus'}
                         {currentMood === 'TIRED' && 'Low Battery / Gentle Ramp-up'}
                         {currentMood === 'ENERGETIC' && 'Curious & Energized State'}
                         {currentMood === 'LASER_FOCUSED' && 'Peak Performance & Speed Mode'}
                       </h4>
-                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+                      <p className="text-xs text-ink-soft mt-1 leading-relaxed">
                         {gameMode === 'CALM_TILES'
                           ? 'Starting with a soothing memory tile alignment exercise to rebuild cognitive flow with zero stress.'
                           : 'Starting with a high-octane 20-second Speed Logic surge with streak multipliers to prime rapid recall.'}
