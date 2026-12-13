@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { BarChart3, CheckCircle2, TrendingUp, ShieldCheck, Target, Loader2, AlertCircle } from 'lucide-react';
 import { Button } from '../ui/Button';
 import { AnalyticsClient } from '../../services/analyticsClient';
+import { AuthClient } from '../../services/authClient';
 import { LearnerAnalyticsDashboardData } from '../../types/analytics';
 
 interface ExamForecasterViewProps {
@@ -12,8 +13,13 @@ export const ExamForecasterView: React.FC<ExamForecasterViewProps> = ({ onNaviga
   const [data, setData] = useState<LearnerAnalyticsDashboardData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const hasSession = AuthClient.hasSession();
 
   useEffect(() => {
+    if (!hasSession) {
+      setIsLoading(false);
+      return;
+    }
     let active = true;
     AnalyticsClient.getDashboard()
       .then((res) => {
@@ -33,7 +39,7 @@ export const ExamForecasterView: React.FC<ExamForecasterViewProps> = ({ onNaviga
     return () => {
       active = false;
     };
-  }, []);
+  }, [hasSession]);
 
   const readiness = data?.examReadiness;
   const activeSubjects = (data?.subjectSummaries || []).filter((s) => s.totalAttempts > 0);
@@ -41,28 +47,26 @@ export const ExamForecasterView: React.FC<ExamForecasterViewProps> = ({ onNaviga
 
   return (
     <div className="max-w-6xl mx-auto space-y-6 animate-in fade-in duration-200 pb-12">
-      <div className="rounded-2xl bg-[#191536] dark:bg-surface text-white p-6 sm:p-8 elev-3 border border-brand dark:border-line flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-        <div className="space-y-2">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#2A2452] dark:bg-subtle text-xs font-bold text-brand-text border border-tint-strong dark:border-line whitespace-nowrap">
-            <BarChart3 className="w-3.5 h-3.5 text-brand-text" />
-            <span>Predictive Grade Forecasting & Readiness Intelligence</span>
+      <header className="page-head">
+        <div>
+          <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[.13em] text-ink-muted">
+            <BarChart3 size={14} className="text-brand-text" />
+            <span>Readiness intelligence</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
-            AI Exam Forecaster & Readiness Index
+          <h1 className="mt-2 text-[clamp(1.65rem,3vw,2.15rem)] font-semibold tracking-[-.035em] text-ink">
+            Exam forecast
           </h1>
-          <p className="text-sm text-[#D7D0FF] dark:text-ink-soft max-w-xl">
-            Statistical projection of exam readiness calculated from your verified practice attempts, concept masteries, and syllabus coverage.
+          <p>
+            Statistical projection of exam readiness from verified practice attempts, concept
+            mastery and syllabus coverage.
           </p>
         </div>
-        <Button
-          variant="primary"
-          size="md"
-          onClick={() => onNavigateToTab('practice')}
-          className="min-h-[44px] shrink-0"
-        >
-          Practice Arena
-        </Button>
-      </div>
+        <div className="page-actions">
+          <Button variant="primary" size="md" onClick={() => onNavigateToTab('practice')}>
+            Practice arena
+          </Button>
+        </div>
+      </header>
 
       {isLoading ? (
         <div className="p-10 rounded-2xl bg-surface border border-line elev-1 flex items-center justify-center gap-3 text-sm text-ink-soft">
@@ -91,14 +95,14 @@ export const ExamForecasterView: React.FC<ExamForecasterViewProps> = ({ onNaviga
           </div>
           <div className="space-y-1 max-w-md mx-auto">
             <h2 className="text-lg font-bold text-ink">
-              No Diagnostic Telemetry Yet
+              No diagnostic data yet
             </h2>
             <p className="text-xs sm:text-sm text-ink-soft">
               Complete practice questions in the Practice Arena to unlock real-time score forecasting, syllabus coverage tracking, and concept mastery bands.
             </p>
           </div>
           <Button variant="primary" size="md" onClick={() => onNavigateToTab('practice')} className="min-h-[44px]">
-            Launch First Diagnostic Drill
+            Start a diagnostic set
           </Button>
         </div>
       ) : (

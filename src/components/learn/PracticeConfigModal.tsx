@@ -156,7 +156,7 @@ export const PracticeConfigModal: React.FC<PracticeConfigModalProps> = ({
                 <span>Calibrated Ladder</span>
               </div>
               <p className="text-caption text-ink-soft">
-                Ascending questions (Easy → Easy/Med → Med → Med/Hard → Hard).
+                Ascending difficulty: easy, then easy/medium, medium, medium/hard, then hard.
               </p>
             </button>
 

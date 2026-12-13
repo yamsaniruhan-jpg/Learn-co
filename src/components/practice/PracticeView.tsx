@@ -905,7 +905,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                   <h3 className="text-sm font-bold text-ink dark:text-white uppercase tracking-wider">
                     Launch Calibrated 5-Question Ladders by Subject
                   </h3>
-                  <span className="text-xs text-ink-muted">Easy &rarr; Medium &rarr; Hard progression</span>
+                  <span className="text-xs text-ink-muted">Easy to medium to hard progression</span>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7 gap-3">

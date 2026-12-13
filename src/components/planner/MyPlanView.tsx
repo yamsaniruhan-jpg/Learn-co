@@ -145,7 +145,7 @@ export const MyPlanView: React.FC<MyPlanViewProps> = ({
           <div>
             <span className="text-caption text-ink-soft">Timeline</span>
             <div className="text-xs font-semibold text-ink mt-1">
-              {plan.startDate} → {plan.targetEndDate}
+              {plan.startDate} – {plan.targetEndDate}
             </div>
           </div>
           <div>

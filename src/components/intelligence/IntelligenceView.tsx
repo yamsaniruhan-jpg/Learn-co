@@ -442,11 +442,29 @@ export const IntelligenceView: React.FC<IntelligenceViewProps> = ({
               </span>
             </div>
 
-            <NextBestActionsList
-              actions={data.nextBestActions}
-              onNavigateTab={onNavigateTab}
-              onRefresh={() => fetchDashboard(true)}
-            />
+            {data.totalAttemptsCount === 0 && masteriesList.length === 0 ? (
+              <div className="rounded-2xl border border-line bg-surface px-6 py-10 text-center">
+                <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-tint text-brand-text">
+                  <Sparkles size={19} />
+                </div>
+                <h3 className="mt-3 text-[15px] font-semibold text-ink">No recommendations yet</h3>
+                <p className="mx-auto mt-1 max-w-md text-[13px] leading-6 text-ink-soft">
+                  Answer a few practice questions and this panel will rank the concepts that need
+                  attention, with the reasoning behind each recommendation.
+                </p>
+                <div className="mt-4 flex justify-center">
+                  <Button size="sm" onClick={() => onNavigateTab?.('practice')}>
+                    Start a practice set
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <NextBestActionsList
+                actions={data.nextBestActions}
+                onNavigateTab={onNavigateTab}
+                onRefresh={() => fetchDashboard(true)}
+              />
+            )}
           </div>
 
           <RevisionRadarCard
