@@ -131,7 +131,7 @@ export const RightContextPanel: React.FC<RightContextPanelProps> = ({
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={Math.round(averageMastery)}
-            className="w-full bg-progress-track dark:bg-[#2A2A36] rounded-lg h-2"
+            className="w-full bg-progress-track rounded-lg h-2 overflow-hidden"
           >
             <div
               aria-hidden="true"
@@ -156,13 +156,13 @@ export const RightContextPanel: React.FC<RightContextPanelProps> = ({
             placeholder="Ask quick Socratic question..."
             value={quickQuestion}
             onChange={(e) => setQuickQuestion(e.target.value)}
-            className="w-full bg-surface border border-line rounded-lg px-3 py-2 text-xs font-semibold text-ink placeholder:text-ink-muted dark:placeholder:text-ink-muted focus:outline-none focus:ring-2 focus:ring-brand pr-9"
+            className="w-full bg-surface border border-line rounded-xl px-3 py-2 text-xs font-semibold text-ink placeholder:text-ink-muted focus:outline-none focus:ring-2 focus:ring-brand pr-10"
           />
           <button
             type="submit"
             aria-label="Send question to Socratic tutor"
             disabled={!quickQuestion.trim()}
-            className="absolute right-2 p-1 text-brand-text disabled:text-[#9A94BC] dark:disabled:text-[#555566] disabled:cursor-not-allowed hover:bg-subtle rounded-md transition-colors cursor-pointer"
+            className="absolute right-2 p-1.5 text-brand-text disabled:text-ink-muted disabled:opacity-45 disabled:cursor-not-allowed hover:bg-subtle rounded-lg transition-colors cursor-pointer"
           >
             <Send className="w-3.5 h-3.5" />
           </button>

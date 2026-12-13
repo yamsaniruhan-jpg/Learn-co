@@ -2,7 +2,7 @@ import { Router, Response } from 'express';
 import { Database } from '../db';
 import { requireAuth, AuthenticatedRequest } from '../middleware/authMiddleware';
 import { XpEngine } from '../xpEngine';
-import { MASTER_QUESTION_BANK } from '../data/questionBankData';
+import { findMasterQuestionById } from '../data/questionBankData';
 import { invalidateUserAnalyticsCache } from '../services/adaptiveAnalyticsEngine';
 import { isValidSubmittedAnswer } from '../../src/utils/gradeAnswer';
 import { resolveParameterizedQuestionById } from '../services/parameterizedQuestionGenerator';
@@ -75,7 +75,7 @@ router.post('/submit-attempt', requireAuth, async (req: AuthenticatedRequest, re
     // A bank or server-parameterized question must always be graded and recorded using
     // server-owned metadata. A caller-supplied answer key must never override the bank.
     const bankQuestion =
-      MASTER_QUESTION_BANK.find((q) => q.id === questionId) ||
+      findMasterQuestionById(questionId) ||
       resolveParameterizedQuestionById(questionId);
     if (bankQuestion) {
       subjectId = bankQuestion.subjectId;

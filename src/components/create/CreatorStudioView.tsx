@@ -90,15 +90,25 @@ export const CreatorStudioView: React.FC<CreatorStudioViewProps> = ({
     id: string;
   } | null>(null);
 
+  const [isDeletingTarget, setIsDeletingTarget] = useState<boolean>(false);
+
   // Alert/Toast feedback
   const [toastMessage, setToastMessage] = useState<{
     type: 'success' | 'error';
     text: string;
   } | null>(null);
+  const toastTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
+  }, []);
 
   const showToast = (text: string, type: 'success' | 'error' = 'success') => {
     setToastMessage({ text, type });
-    setTimeout(() => setToastMessage(null), 4000);
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => setToastMessage(null), 4000);
   };
 
   const refreshSourcesAndQuota = async () => {
@@ -350,11 +360,11 @@ export const CreatorStudioView: React.FC<CreatorStudioViewProps> = ({
   };
 
   const confirmPendingDelete = async () => {
-    if (!pendingDeleteTarget) return;
+    if (!pendingDeleteTarget || isDeletingTarget) return;
     const { type, id } = pendingDeleteTarget;
-    setPendingDeleteTarget(null);
-    if (type === 'resource') {
-      try {
+    setIsDeletingTarget(true);
+    try {
+      if (type === 'resource') {
         await CreatorClient.deleteResource(id);
         const remaining = resources.filter((r) => r.id !== id);
         setResources(remaining);
@@ -362,17 +372,16 @@ export const CreatorStudioView: React.FC<CreatorStudioViewProps> = ({
           setActiveResource(remaining.length > 0 ? remaining[0] : null);
         }
         showToast('Resource artifact deleted.');
-      } catch (err: any) {
-        showToast(err.message || 'Failed to delete resource.', 'error');
-      }
-    } else {
-      try {
+      } else {
         await CreatorClient.deleteSource(id);
         setSources((prev) => prev.filter((s) => s.id !== id));
         showToast('Source document deleted.');
-      } catch (err: any) {
-        showToast(err.message || 'Failed to delete source.', 'error');
       }
+      setPendingDeleteTarget(null);
+    } catch (err: any) {
+      showToast(err.message || `Failed to delete ${type}.`, 'error');
+    } finally {
+      setIsDeletingTarget(false);
     }
   };
 
@@ -780,20 +789,25 @@ export const CreatorStudioView: React.FC<CreatorStudioViewProps> = ({
       )}
 
       {pendingDeleteTarget && (
-        <div className="fixed inset-0 z-50 bg-scrim flex items-center justify-center p-4 animate-in fade-in duration-150">
+        <div
+          className="fixed inset-0 z-50 bg-scrim flex items-center justify-center p-4 animate-in fade-in duration-150"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="creator-delete-dialog-title"
+        >
           <div className="w-full max-w-sm rounded-2xl bg-surface border border-line p-6 elev-3 space-y-4">
-            <h3 className="text-base font-black text-ink dark:text-white font-display">
+            <h3 id="creator-delete-dialog-title" className="text-base font-black text-ink dark:text-white font-display">
               {pendingDeleteTarget.type === 'resource' ? 'Delete Resource Artifact?' : 'Delete Source Document?'}
             </h3>
             <p className="text-xs text-ink-soft leading-relaxed">
               This action permanently removes the selected {pendingDeleteTarget.type} from your studio library.
             </p>
             <div className="flex justify-end gap-2 pt-2">
-              <Button variant="outline" size="sm" onClick={() => setPendingDeleteTarget(null)}>
+              <Button variant="outline" size="sm" disabled={isDeletingTarget} onClick={() => setPendingDeleteTarget(null)}>
                 Cancel
               </Button>
-              <Button variant="destructive" size="sm" onClick={confirmPendingDelete}>
-                Delete
+              <Button variant="destructive" size="sm" disabled={isDeletingTarget} onClick={confirmPendingDelete}>
+                {isDeletingTarget ? 'Deleting...' : 'Delete'}
               </Button>
             </div>
           </div>

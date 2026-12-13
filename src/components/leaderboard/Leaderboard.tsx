@@ -428,7 +428,7 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({
             {/* Weekly Countdown */}
             <div className="text-center px-3 py-1.5 rounded-xl bg-[#2A2452] dark:bg-subtle border border-[#463E80] dark:border-line">
               <div className="text-caption text-[#E2E0F0] font-bold uppercase tracking-wider flex items-center justify-center gap-1">
-                <Clock className="w-3 h-3 text-indigo-300" />
+                <Clock className="w-3 h-3 text-[#C7C2FF]" />
                 <span>Reset Cutoff</span>
               </div>
               <div className="text-sm font-mono font-black text-amber-300 mt-0.5 tabular-nums">

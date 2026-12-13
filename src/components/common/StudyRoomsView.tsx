@@ -1190,10 +1190,10 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
                       type="button"
                       key={idx}
                       onClick={() => handleVotePoll(idx)}
-                      className={`relative overflow-hidden text-left p-2.5 rounded-xl border text-xs font-semibold transition cursor-pointer ${
+                      className={`relative overflow-hidden text-left p-2.5 rounded-xl border text-xs font-semibold transition-colors cursor-pointer ${
                         votedHere
-                          ? 'border-brand bg-white dark:bg-subtle text-brand-text ring-1 ring-brand'
-                          : 'border-line bg-white dark:bg-subtle text-ink'
+                          ? 'border-brand bg-tint text-brand-text ring-1 ring-brand'
+                          : 'border-line bg-surface hover:bg-hover text-ink'
                       }`}
                     >
                       <div className="relative flex items-center justify-between gap-2">

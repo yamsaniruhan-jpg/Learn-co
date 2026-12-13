@@ -32,7 +32,7 @@ export function useTheme() {
     if (!initial.current) root.classList.add('theme-changing');
     initial.current = false;
     root.classList.toggle('dark', isDarkMode);
-    document.querySelector('meta[name=theme-color]')?.setAttribute('content', isDarkMode ? '#191B27' : '#FFFFFF');
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content', isDarkMode ? '#101119' : '#6C5CE7');
     try { localStorage.setItem('learnco_theme', preference); } catch { /* session only */ }
     const timer = window.setTimeout(() => root.classList.remove('theme-changing'), 220);
     return () => window.clearTimeout(timer);

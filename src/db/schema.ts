@@ -8,6 +8,7 @@ import {
   boolean,
   jsonb,
   uniqueIndex,
+  index,
 } from 'drizzle-orm/pg-core';
 
 /**
@@ -43,53 +44,84 @@ export const authAccounts = pgTable('auth_accounts', {
 /**
  * Persistent bearer sessions so logins survive container restarts.
  */
-export const authSessions = pgTable('auth_sessions', {
-  id: serial('id').primaryKey(),
-  token: text('token').notNull().unique(),
-  tokenVersion: integer('token_version').default(2),
-  userId: text('user_id').notNull(),
-  verifiedOwner: boolean('verified_owner').notNull().default(false),
-  createdAt: timestamp('created_at').defaultNow().notNull(),
-  expiresAt: timestamp('expires_at').notNull(),
-});
+export const authSessions = pgTable(
+  'auth_sessions',
+  {
+    id: serial('id').primaryKey(),
+    token: text('token').notNull().unique(),
+    tokenVersion: integer('token_version').default(2),
+    userId: text('user_id').notNull(),
+    verifiedOwner: boolean('verified_owner').notNull().default(false),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+    expiresAt: timestamp('expires_at').notNull(),
+  },
+  (table) => ({
+    userIdx: index('auth_sessions_user_idx').on(table.userId),
+    expiresIdx: index('auth_sessions_expires_idx').on(table.expiresAt),
+  })
+);
 
-export const practiceAttempts = pgTable('practice_attempts', {
-  id: serial('id').primaryKey(),
-  userId: text('user_id').notNull(),
-  attemptId: text('attempt_id'),
-  questionId: text('question_id'),
-  subjectId: text('subject_id'),
-  topicId: text('topic_id'),
-  isCorrect: boolean('is_correct').default(false),
-  xpAwarded: integer('xp_awarded').default(0),
-  attemptJson: jsonb('attempt_json').$type<Record<string, any>>().notNull(),
-  submittedAt: timestamp('submitted_at').defaultNow().notNull(),
-  createdAt: timestamp('created_at').defaultNow().notNull(),
-});
+export const practiceAttempts = pgTable(
+  'practice_attempts',
+  {
+    id: serial('id').primaryKey(),
+    userId: text('user_id').notNull(),
+    attemptId: text('attempt_id'),
+    questionId: text('question_id'),
+    subjectId: text('subject_id'),
+    topicId: text('topic_id'),
+    isCorrect: boolean('is_correct').default(false),
+    xpAwarded: integer('xp_awarded').default(0),
+    attemptJson: jsonb('attempt_json').$type<Record<string, any>>().notNull(),
+    submittedAt: timestamp('submitted_at').defaultNow().notNull(),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+  },
+  (table) => ({
+    userSubmittedIdx: index('practice_attempts_user_submitted_idx').on(
+      table.userId,
+      table.submittedAt
+    ),
+  })
+);
 
-export const xpLedger = pgTable('xp_ledger', {
-  id: serial('id').primaryKey(),
-  userId: text('user_id').notNull(),
-  txId: text('tx_id'),
-  amount: integer('amount').default(0),
-  reason: text('reason'),
-  transactionJson: jsonb('transaction_json').$type<Record<string, any>>(),
-  txJson: jsonb('tx_json').$type<Record<string, any>>(),
-  timestamp: timestamp('timestamp').defaultNow().notNull(),
-  createdAt: timestamp('created_at').defaultNow().notNull(),
-});
+export const xpLedger = pgTable(
+  'xp_ledger',
+  {
+    id: serial('id').primaryKey(),
+    userId: text('user_id').notNull(),
+    txId: text('tx_id'),
+    amount: integer('amount').default(0),
+    reason: text('reason'),
+    transactionJson: jsonb('transaction_json').$type<Record<string, any>>(),
+    txJson: jsonb('tx_json').$type<Record<string, any>>(),
+    timestamp: timestamp('timestamp').defaultNow().notNull(),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+  },
+  (table) => ({
+    userTimestampIdx: index('xp_ledger_user_ts_idx').on(table.userId, table.timestamp),
+  })
+);
 
-export const userMistakes = pgTable('user_mistakes', {
-  id: serial('id').primaryKey(),
-  userId: text('user_id').notNull(),
-  mistakeId: text('mistake_id'),
-  subjectId: text('subject_id'),
-  topicId: text('topic_id'),
-  isCorrect: boolean('is_correct').default(false),
-  resolved: boolean('resolved').default(false),
-  mistakeJson: jsonb('mistake_json').$type<Record<string, any>>().notNull(),
-  createdAt: timestamp('created_at').defaultNow().notNull(),
-});
+export const userMistakes = pgTable(
+  'user_mistakes',
+  {
+    id: serial('id').primaryKey(),
+    userId: text('user_id').notNull(),
+    mistakeId: text('mistake_id'),
+    subjectId: text('subject_id'),
+    topicId: text('topic_id'),
+    isCorrect: boolean('is_correct').default(false),
+    resolved: boolean('resolved').default(false),
+    mistakeJson: jsonb('mistake_json').$type<Record<string, any>>().notNull(),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+  },
+  (table) => ({
+    userResolvedIdx: index('user_mistakes_user_resolved_idx').on(
+      table.userId,
+      table.resolved
+    ),
+  })
+);
 
 export const mentorshipProfiles = pgTable('mentorship_profiles', {
   id: serial('id').primaryKey(),
@@ -102,27 +134,41 @@ export const mentorshipProfiles = pgTable('mentorship_profiles', {
   createdAt: timestamp('created_at').defaultNow().notNull(),
 });
 
-export const mentorshipRequests = pgTable('mentorship_requests', {
-  id: serial('id').primaryKey(),
-  requestId: text('request_id').notNull().unique(),
-  learnerId: text('learner_id'),
-  mentorId: text('mentor_id'),
-  status: text('status'),
-  requestJson: jsonb('request_json').$type<Record<string, any>>().notNull(),
-  updatedAt: timestamp('updated_at').defaultNow().notNull(),
-  createdAt: timestamp('created_at').defaultNow().notNull(),
-});
+export const mentorshipRequests = pgTable(
+  'mentorship_requests',
+  {
+    id: serial('id').primaryKey(),
+    requestId: text('request_id').notNull().unique(),
+    learnerId: text('learner_id'),
+    mentorId: text('mentor_id'),
+    status: text('status'),
+    requestJson: jsonb('request_json').$type<Record<string, any>>().notNull(),
+    updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+  },
+  (table) => ({
+    learnerIdx: index('mentorship_requests_learner_idx').on(table.learnerId),
+    mentorIdx: index('mentorship_requests_mentor_idx').on(table.mentorId),
+  })
+);
 
-export const mentorshipRelationships = pgTable('mentorship_relationships', {
-  id: serial('id').primaryKey(),
-  relationshipId: text('relationship_id').notNull().unique(),
-  learnerId: text('learner_id'),
-  mentorId: text('mentor_id'),
-  status: text('status'),
-  relationshipJson: jsonb('relationship_json').$type<Record<string, any>>().notNull(),
-  updatedAt: timestamp('updated_at').defaultNow().notNull(),
-  createdAt: timestamp('created_at').defaultNow().notNull(),
-});
+export const mentorshipRelationships = pgTable(
+  'mentorship_relationships',
+  {
+    id: serial('id').primaryKey(),
+    relationshipId: text('relationship_id').notNull().unique(),
+    learnerId: text('learner_id'),
+    mentorId: text('mentor_id'),
+    status: text('status'),
+    relationshipJson: jsonb('relationship_json').$type<Record<string, any>>().notNull(),
+    updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+  },
+  (table) => ({
+    learnerIdx: index('mentorship_rel_learner_idx').on(table.learnerId),
+    mentorIdx: index('mentorship_rel_mentor_idx').on(table.mentorId),
+  })
+);
 
 export const mentorshipItems = pgTable('mentorship_items', {
   id: serial('id').primaryKey(),
@@ -135,16 +181,25 @@ export const mentorshipItems = pgTable('mentorship_items', {
   createdAt: timestamp('created_at').defaultNow().notNull(),
 });
 
-export const appDomainRecords = pgTable('app_domain_records', {
-  id: serial('id').primaryKey(),
-  recordKey: text('record_key').notNull().unique(),
-  domain: text('domain'),
-  ownerId: text('owner_id'),
-  recordJson: jsonb('record_json').$type<Record<string, any>>(),
-  payloadJson: jsonb('payload_json').$type<Record<string, any>>(),
-  updatedAt: timestamp('updated_at').defaultNow().notNull(),
-  createdAt: timestamp('created_at').defaultNow().notNull(),
-});
+export const appDomainRecords = pgTable(
+  'app_domain_records',
+  {
+    id: serial('id').primaryKey(),
+    recordKey: text('record_key').notNull().unique(),
+    domain: text('domain'),
+    ownerId: text('owner_id'),
+    recordJson: jsonb('record_json').$type<Record<string, any>>(),
+    payloadJson: jsonb('payload_json').$type<Record<string, any>>(),
+    updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+  },
+  (table) => ({
+    domainOwnerIdx: index('app_domain_records_domain_owner_idx').on(
+      table.domain,
+      table.ownerId
+    ),
+  })
+);
 
 /**
  * Persistent learner profiles and onboarding state.

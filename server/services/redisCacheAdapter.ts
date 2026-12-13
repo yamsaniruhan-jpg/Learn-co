@@ -96,11 +96,12 @@ class RedisCacheAdapterService {
         if (settled) return;
         settled = true;
         clearTimeout(timer);
-        socket.end();
         if (err) {
+          socket.destroy();
           this.lastConnected = false;
           reject(err);
         } else {
+          socket.end();
           this.lastConnected = true;
           resolve((res || []).slice(preamble.length));
         }
@@ -220,12 +221,29 @@ class RedisCacheAdapterService {
   async clearPrefix(prefix: string): Promise<number> {
     if (!this.isConfigured()) return 0;
     try {
-      const [keys] = await this.runPipeline([['KEYS', `${prefix}*`]]);
-      if (Array.isArray(keys) && keys.length > 0) {
-        await this.runPipeline([['DEL', ...keys]]);
-        return keys.length;
+      let cursor = '0';
+      let deletedCount = 0;
+      const pattern = `${prefix}*`;
+
+      for (let round = 0; round < 500; round++) {
+        const [scanRes] = await this.runPipeline([['SCAN', cursor, 'MATCH', pattern, 'COUNT', 200]]);
+        if (!Array.isArray(scanRes) || scanRes.length < 2) break;
+
+        const nextCursor = String(scanRes[0] ?? '0');
+        const batchKeys = Array.isArray(scanRes[1])
+          ? scanRes[1].filter((k): k is string => typeof k === 'string' && k.length > 0)
+          : [];
+
+        if (batchKeys.length > 0) {
+          await this.runPipeline([['DEL', ...batchKeys]]);
+          deletedCount += batchKeys.length;
+        }
+
+        cursor = nextCursor;
+        if (cursor === '0') break;
       }
-      return 0;
+
+      return deletedCount;
     } catch {
       return 0;
     }

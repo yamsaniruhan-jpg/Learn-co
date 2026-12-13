@@ -149,11 +149,11 @@ export const ExamReadinessCard: React.FC<ExamReadinessCardProps> = ({
           {/* Syllabus Coverage */}
           <div>
             <div className="flex justify-between text-xs font-semibold mb-1">
-              <span className="text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
-                <BookOpen className="w-3.5 h-3.5 text-indigo-500" />
+              <span className="text-ink-soft flex items-center gap-1.5">
+                <BookOpen className="w-3.5 h-3.5 text-brand" />
                 Syllabus Coverage (Weight: 35%)
               </span>
-              <span className="font-bold text-slate-900 dark:text-slate-100">
+              <span className="font-bold text-ink tabular-nums">
                 {readiness.syllabusCoveragePercent}%
               </span>
             </div>
@@ -163,11 +163,11 @@ export const ExamReadinessCard: React.FC<ExamReadinessCardProps> = ({
           {/* Concept Mastery */}
           <div>
             <div className="flex justify-between text-xs font-semibold mb-1">
-              <span className="text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+              <span className="text-ink-soft flex items-center gap-1.5">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
                 Empirical Concept Mastery (Weight: 35%)
               </span>
-              <span className="font-bold text-slate-900 dark:text-slate-100">
+              <span className="font-bold text-ink tabular-nums">
                 {readiness.conceptMasteryPercent}%
               </span>
             </div>
@@ -177,11 +177,11 @@ export const ExamReadinessCard: React.FC<ExamReadinessCardProps> = ({
           {/* Historical Accuracy */}
           <div>
             <div className="flex justify-between text-xs font-semibold mb-1">
-              <span className="text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+              <span className="text-ink-soft flex items-center gap-1.5">
                 <Target className="w-3.5 h-3.5 text-amber-500" />
                 Calibrated Accuracy (Weight: 20%)
               </span>
-              <span className="font-bold text-slate-900 dark:text-slate-100">
+              <span className="font-bold text-ink tabular-nums">
                 {readiness.accuracyScore !== null ? `${readiness.accuracyScore}%` : 'No attempts'}
               </span>
             </div>
@@ -191,11 +191,11 @@ export const ExamReadinessCard: React.FC<ExamReadinessCardProps> = ({
           {/* Practice Volume */}
           <div>
             <div className="flex justify-between text-xs font-semibold mb-1">
-              <span className="text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+              <span className="text-ink-soft flex items-center gap-1.5">
                 <Zap className="w-3.5 h-3.5 text-blue-500" />
                 Practice Volume Calibration (Weight: 10%)
               </span>
-              <span className="font-bold text-slate-900 dark:text-slate-100">
+              <span className="font-bold text-ink tabular-nums">
                 {readiness.practiceVolumeScore}%
               </span>
             </div>

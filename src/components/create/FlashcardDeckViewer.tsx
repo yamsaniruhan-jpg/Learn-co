@@ -42,7 +42,7 @@ export const FlashcardDeckViewer: React.FC<FlashcardDeckViewerProps> = ({
 
   if (!cards || cards.length === 0) {
     return (
-      <div className="p-8 text-center text-slate-400 text-sm">
+      <div className="p-8 text-center text-ink-muted text-sm">
         No flashcards in this deck.
       </div>
     );

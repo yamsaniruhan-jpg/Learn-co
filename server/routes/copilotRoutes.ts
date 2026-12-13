@@ -7,7 +7,7 @@ import { CopilotCacheEngine } from '../services/copilotCacheEngine';
 import { AiCostControlService, AiCreditError, AiLimitError } from '../services/aiCostControlService';
 import { XpEngine } from '../xpEngine';
 import { DAILY_DOUBTS_LIMIT } from '../../src/types/auth';
-import { MASTER_QUESTION_BANK } from '../data/questionBankData';
+import { findMasterQuestionById } from '../data/questionBankData';
 import { isValidSubmittedAnswer } from '../../src/utils/gradeAnswer';
 import {
   CopilotPromptOptions,
@@ -400,48 +400,78 @@ router.post('/stream', requireAuth, async (req: AuthenticatedRequest, res: Respo
       mode,
     });
 
+    const abortController = new AbortController();
+    req.on('close', () => {
+      if (!res.writableEnded) {
+        abortController.abort();
+      }
+    });
+
+    let sseStarted = false;
+    const ensureSseHeaders = () => {
+      if (sseStarted || res.headersSent || res.writableEnded) return;
+      sseStarted = true;
+      res.setHeader('Content-Type', 'text/event-stream');
+      res.setHeader('Cache-Control', 'no-cache, no-transform');
+      res.setHeader('Connection', 'keep-alive');
+      res.flushHeaders?.();
+    };
+
+    let chunkIndex = 0;
     let genResult;
     try {
-      genResult = await CopilotGateway.generate({
-        userId,
-        conversationId: targetConvId,
-        prompt,
-        mode,
-        learnerLevel,
-        context,
-        selectedModel,
-        hintFirst: Boolean(hintFirst),
-        revealFullSolution: Boolean(revealFullSolution),
-        imageAttachment: validImage,
-        idempotencyKey: typeof (req.body as any)?.idempotencyKey === 'string' ? (req.body as any).idempotencyKey : req.get('x-idempotency-key'),
-      });
+      genResult = await CopilotGateway.generateStream(
+        {
+          userId,
+          conversationId: targetConvId,
+          prompt,
+          mode,
+          learnerLevel,
+          context,
+          selectedModel,
+          hintFirst: Boolean(hintFirst),
+          revealFullSolution: Boolean(revealFullSolution),
+          imageAttachment: validImage,
+          idempotencyKey: typeof (req.body as any)?.idempotencyKey === 'string' ? (req.body as any).idempotencyKey : req.get('x-idempotency-key'),
+        },
+        {
+          signal: abortController.signal,
+          onToken: (chunk: string) => {
+            if (abortController.signal.aborted || res.writableEnded) return;
+            ensureSseHeaders();
+            if (!Database.getCopilotConversation(userId, targetConvId)) return;
+            res.write(`data: ${JSON.stringify({ type: 'token', content: chunk, index: chunkIndex, conversationId: targetConvId })}\n\n`);
+            chunkIndex += chunk.length;
+          },
+        }
+      );
     } catch (policyErr: any) {
       if (policyErr instanceof AiLimitError || policyErr instanceof AiCreditError) {
         refundUnavailableDoubt(userId, reservationDate);
-        res.status(policyErr.statusCode).json({ error: policyErr.message, code: policyErr.code });
+        if (!sseStarted && !res.headersSent) {
+          res.status(policyErr.statusCode).json({ error: policyErr.message, code: policyErr.code });
+        } else if (!res.writableEnded) {
+          res.write(`data: ${JSON.stringify({ type: 'error', error: policyErr.message, code: policyErr.code })}\n\n`);
+          res.end();
+        }
         return;
       }
       throw policyErr;
     }
 
-    res.setHeader('Content-Type', 'text/event-stream');
-    res.setHeader('Cache-Control', 'no-cache, no-transform');
-    res.setHeader('Connection', 'keep-alive');
-    res.flushHeaders?.();
+    if (abortController.signal.aborted || res.writableEnded) {
+      if (genResult.modelUsed === 'unavailable') refundUnavailableDoubt(userId, reservationDate);
+      if (!res.writableEnded) res.end();
+      return;
+    }
+
+    ensureSseHeaders();
 
     if (genResult.modelUsed === 'unavailable') refundUnavailableDoubt(userId, reservationDate);
     if (!Database.getCopilotConversation(userId, targetConvId)) {
       res.write(`data: ${JSON.stringify({ type: 'error', error: 'Conversation is no longer available.' })}\n\n`);
       res.end();
       return;
-    }
-
-    const text = genResult.reply;
-    const chunkSize = 20;
-    for (let i = 0; i < text.length; i += chunkSize) {
-      const chunk = text.slice(i, i + chunkSize);
-      res.write(`data: ${JSON.stringify({ type: 'token', content: chunk, index: i, conversationId: targetConvId })}\n\n`);
-      await new Promise((r) => setTimeout(r, 15));
     }
 
     if (genResult.citations && genResult.citations.length > 0) {
@@ -489,8 +519,14 @@ router.post('/stream', requireAuth, async (req: AuthenticatedRequest, res: Respo
     res.end();
   } catch (err: any) {
     console.error('Error in /api/copilot/stream:', err);
-    res.write(`data: ${JSON.stringify({ type: 'error', error: err.message || 'Streaming failed.' })}\n\n`);
-    res.end();
+    if (!res.writableEnded) {
+      if (!res.headersSent) {
+        res.setHeader('Content-Type', 'text/event-stream');
+        res.setHeader('Cache-Control', 'no-cache, no-transform');
+      }
+      res.write(`data: ${JSON.stringify({ type: 'error', error: err.message || 'Streaming failed.' })}\n\n`);
+      res.end();
+    }
   }
 });
 
@@ -531,7 +567,7 @@ router.post('/practice/submit', requireAuth, async (req: AuthenticatedRequest, r
     } = req.body;
 
     let resolvedCorrectAnswer = providedCorrectAnswer;
-    const bankQuestion = MASTER_QUESTION_BANK.find((q) => q.id === questionId);
+    const bankQuestion = findMasterQuestionById(questionId);
     if (bankQuestion) {
       // Never allow a submitted answer key to override a known bank question.
       resolvedCorrectAnswer = Array.isArray(bankQuestion.correctAnswer)

@@ -218,8 +218,12 @@ function normalizeQuestionType(raw?: string): ReusableQuestionType {
 
 export class ReusableQuestionBank {
   private static totalReuses = 0;
+  private static cachedMasterReusable: ReusableQuestionEntry[] | null = null;
 
   private static getMasterAsReusable(): ReusableQuestionEntry[] {
+    if (this.cachedMasterReusable) {
+      return this.cachedMasterReusable;
+    }
     const converted: ReusableQuestionEntry[] = MASTER_QUESTION_BANK
       .filter((q) => Array.isArray(q.options) && q.options.length >= 2)
       .map((q) => ({
@@ -246,7 +250,8 @@ export class ReusableQuestionBank {
         createdAt: '2026-01-01T00:00:00.000Z',
         usageCount: 0,
       }));
-    return [...converted, ...CURATED_INTERACTIVE_BANK];
+    this.cachedMasterReusable = [...converted, ...CURATED_INTERACTIVE_BANK];
+    return this.cachedMasterReusable;
   }
 
   static listAll(): ReusableQuestionEntry[] {
@@ -327,13 +332,14 @@ export class ReusableQuestionBank {
     if (selected.length > 0) {
       this.totalReuses += selected.length;
       const storedIds = new Set(Database.listAiQuestionBank().map((s) => s.id));
-      for (const q of selected) {
-        if (q.source !== 'master_bank' || storedIds.has(q.id)) {
-          Database.saveAiQuestionBankItem({
-            ...q,
-            usageCount: (q.usageCount || 0) + 1,
-          });
-        }
+      const updatedItems = selected
+        .filter((q) => q.source !== 'master_bank' || storedIds.has(q.id))
+        .map((q) => ({
+          ...q,
+          usageCount: (q.usageCount || 0) + 1,
+        }));
+      if (updatedItems.length > 0) {
+        Database.saveAiQuestionBankBatch(updatedItems);
       }
     }
 

@@ -16,7 +16,7 @@ import {
   DailyPracticeQuota,
   SubjectId,
 } from '../src/types/auth';
-import { MASTER_QUESTION_BANK } from './data/questionBankData';
+import { findMasterQuestionById } from './data/questionBankData';
 import { resolveParameterizedQuestionById } from './services/parameterizedQuestionGenerator';
 import { flushCurrentState } from './services/flushCurrentState';
 import { gradeQuestionAnswer, type SubmittedAnswer } from '../src/utils/gradeAnswer';
@@ -157,7 +157,7 @@ export class XpEngine {
       // Only the server's bank (or deterministic parameterized engine) can provide a verified answer key.
       // Imported or custom questions remain client-reported and do not mint competitive XP.
       const bankQuestion =
-        MASTER_QUESTION_BANK.find(question => question.id === req.questionId) ||
+        findMasterQuestionById(req.questionId) ||
         resolveParameterizedQuestionById(req.questionId);
       const verification = bankQuestion ? 'bank' as const : 'unverified' as const;
       const answerKey = bankQuestion
@@ -167,8 +167,8 @@ export class XpEngine {
       const isCorrect = bankQuestion
         ? gradeQuestionAnswer(bankQuestion, req.selectedAnswer)
         : (req.unverifiedCorrect ?? (String(selectedText).trim().toLowerCase() === String(answerKey).trim().toLowerCase()));
-      const rewardedToday = db.questionAttempts.some(attempt => {
-        if (attempt.userId !== userId || attempt.questionId !== req.questionId || !(attempt.xpAwarded > 0)) return false;
+      const rewardedToday = Database.getUserAttempts(userId).some(attempt => {
+        if (attempt.questionId !== req.questionId || !(attempt.xpAwarded > 0)) return false;
         const submittedAt = new Date(attempt.submittedAt);
         return Number.isFinite(submittedAt.getTime()) && getDateInTimezone(userTimezone, submittedAt) === todayDateStr;
       });

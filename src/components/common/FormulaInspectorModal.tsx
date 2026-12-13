@@ -121,9 +121,10 @@ export const FormulaInspectorModal: React.FC<FormulaInspectorModalProps> = ({
     renderedHtml = katex.renderToString(latex, {
       displayMode: true,
       throwOnError: false,
+      trust: false,
     });
   } catch {
-    renderedHtml = `<span>${cleanLatexToNormalText(latex)}</span>`;
+    renderedHtml = '';
   }
 
   const handleCopyLatex = () => {
@@ -189,10 +190,16 @@ export const FormulaInspectorModal: React.FC<FormulaInspectorModalProps> = ({
             <span className="text-caption font-bold text-ink-soft dark:text-ink-muted uppercase tracking-wider block">
               Symbolic Equation
             </span>
-            <div
-              className="py-2 overflow-x-auto text-lg sm:text-xl text-ink font-serif"
-              dangerouslySetInnerHTML={{ __html: renderedHtml }}
-            />
+            {renderedHtml ? (
+              <div
+                className="py-2 overflow-x-auto text-lg sm:text-xl text-ink font-serif"
+                dangerouslySetInnerHTML={{ __html: renderedHtml }}
+              />
+            ) : (
+              <div className="py-2 overflow-x-auto text-lg sm:text-xl text-ink font-serif">
+                {normalText}
+              </div>
+            )}
             <div className="flex items-center justify-center gap-2 pt-1">
               <button
                 onClick={handleCopyLatex}

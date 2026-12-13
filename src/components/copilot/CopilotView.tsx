@@ -64,6 +64,7 @@ import {
 import {
   canConsumeGuestQuota,
   consumeGuestQuota,
+  extractTextFromFileClient,
   generateGuestDoubtReply,
   getGuestQuotaRemaining,
   GUEST_LIMITS,
@@ -114,11 +115,17 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
   const [isContextDrawerOpen, setIsContextDrawerOpen] = useState<boolean>(false);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState<boolean>(false);
 
-  // Photo / Screenshot Attachment State
+  // Photo / Document Attachment State
   const [attachedImage, setAttachedImage] = useState<{
     attachment: CopilotImageAttachment;
     previewUrl: string;
   } | null>(null);
+  const [attachedDoc, setAttachedDoc] = useState<{
+    name: string;
+    sizeLabel: string;
+    extractedText: string;
+  } | null>(null);
+  const [isComposerDragOver, setIsComposerDragOver] = useState<boolean>(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   // Input & Streaming States
@@ -145,6 +152,8 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
   const abortControllerRef = useRef<AbortController | null>(null);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const loadSeqRef = useRef<number>(0);
+  const searchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const searchSeqRef = useRef<number>(0);
 
   // Load conversations on mount & sync photo/guest quotas
   useEffect(() => {
@@ -159,6 +168,12 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
     window.addEventListener('focus', syncQuotas);
     return () => {
       loadSeqRef.current += 1;
+      searchSeqRef.current += 1;
+      if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
+      if (abortControllerRef.current) {
+        abortControllerRef.current.abort();
+        abortControllerRef.current = null;
+      }
       window.removeEventListener(GUEST_QUOTA_UPDATED_EVENT, syncQuotas);
       window.removeEventListener('learnco_photo_quota_updated', syncQuotas);
       window.removeEventListener('focus', syncQuotas);
@@ -387,10 +402,33 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
 
   const handleImageFileSelected = async (file?: File | null) => {
     if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      try {
+        if (file.size > 8 * 1024 * 1024) {
+          setStatusNotice({ type: 'error', message: 'Document exceeds 8 MB size limit.' });
+          return;
+        }
+        const extracted = (await extractTextFromFileClient(file)).trim();
+        if (!extracted) {
+          setStatusNotice({ type: 'error', message: `Could not read text from "${file.name}". Try a PDF, TXT, Markdown, CSV, or code file.` });
+          return;
+        }
+        setAttachedDoc({
+          name: file.name,
+          sizeLabel: `${Math.max(1, Math.round(file.size / 1024))} KB`,
+          extractedText: extracted.slice(0, 4000),
+        });
+        setStatusNotice(null);
+      } catch (err: any) {
+        setStatusNotice({ type: 'error', message: err?.message || 'Could not read that document.' });
+      }
+      return;
+    }
+
     if (!canUploadPhotoToday()) {
       setStatusNotice({
         type: 'error',
-        message: `Daily photo upload limit reached (${DAILY_COPILOT_PHOTO_LIMIT}/${DAILY_COPILOT_PHOTO_LIMIT} photos used today). You can keep asking text questions.`,
+        message: `Daily photo upload limit reached (${DAILY_COPILOT_PHOTO_LIMIT}/${DAILY_COPILOT_PHOTO_LIMIT} photos used today). You can keep asking text questions or attach study documents.`,
       });
       return;
     }
@@ -415,9 +453,20 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
   ) => {
     const rawText = (customPrompt ?? inputPrompt).trim();
     const pendingImage = overrides?.skipUserEcho ? null : attachedImage;
-    if ((!rawText && !pendingImage) || isStreaming) return;
+    const pendingDoc = overrides?.skipUserEcho ? null : attachedDoc;
+    if ((!rawText && !pendingImage && !pendingDoc) || isStreaming) return;
 
-    const textToSend = rawText || 'Solve and explain the question shown in this photo.';
+    const basePrompt =
+      rawText ||
+      (pendingDoc
+        ? `Summarize and explain the key concepts and problems in "${pendingDoc.name}".`
+        : 'Solve and explain the question shown in this photo.');
+
+    const textToSend = pendingDoc
+      ? `[Attached document: ${pendingDoc.name} (${pendingDoc.sizeLabel})]\n${pendingDoc.extractedText.slice(0, 3200)}\n\nQuestion: ${basePrompt}`
+      : basePrompt;
+    const displayUserText = pendingDoc ? `📎 ${pendingDoc.name} — ${basePrompt}` : basePrompt;
+
     const useHintFirst = overrides?.hintFirst ?? hintFirst;
     const revealFullSolution = overrides?.revealFullSolution ?? false;
     const hadImage = Boolean(pendingImage || overrides?.hadImage);
@@ -425,6 +474,7 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
     if (!overrides?.skipUserEcho) {
       if (!customPrompt) setInputPrompt('');
       setAttachedImage(null);
+      setAttachedDoc(null);
     }
     setStatusNotice(null);
     setFailedRetryPayload(null);
@@ -442,7 +492,7 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
     if (!currentConvId) {
       try {
         const newConv = await CopilotClient.createConversation({
-          title: textToSend.slice(0, 40),
+          title: basePrompt.slice(0, 40),
           mode: activeMode,
           learnerLevel: learnerLevel,
         });
@@ -453,6 +503,7 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
       } catch {
         if (!customPrompt && !overrides?.skipUserEcho) setInputPrompt(rawText);
         if (pendingImage && !overrides?.skipUserEcho) setAttachedImage(pendingImage);
+        if (pendingDoc && !overrides?.skipUserEcho) setAttachedDoc(pendingDoc);
         setStatusNotice({ type: 'error', message: 'Could not start a conversation. Check your connection and try again.' });
         return;
       }
@@ -464,7 +515,7 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
         conversationId: currentConvId,
         userId: user.id || 'guest',
         role: 'user',
-        content: textToSend,
+        content: displayUserText,
         mode: activeMode,
         imageDataUrl: pendingImage?.previewUrl,
         timestamp: new Date().toISOString(),
@@ -697,6 +748,19 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
     'Analyze my past mistakes and diagnose root misconceptions.',
   ];
 
+  const handleSearchChange = (q: string) => {
+    setSearchQuery(q);
+    if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
+    const seq = ++searchSeqRef.current;
+    searchTimerRef.current = setTimeout(() => {
+      CopilotClient.listConversations(q)
+        .then((res) => {
+          if (seq === searchSeqRef.current) setConversations(res);
+        })
+        .catch(() => {});
+    }, 250);
+  };
+
   const activeTitle = activeConversation?.title || 'New conversation';
   const showWelcome = !isLoadingSession && !loadError && messages.length === 0 && !isStreaming;
 
@@ -725,10 +789,7 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
           }
         }}
         searchQuery={searchQuery}
-        onSearchChange={(q) => {
-          setSearchQuery(q);
-          CopilotClient.listConversations(q).then(setConversations);
-        }}
+        onSearchChange={handleSearchChange}
         isMobileOpen={isMobileSidebarOpen}
         onCloseMobile={() => setIsMobileSidebarOpen(false)}
         onDeleteAllHistory={handleDeleteAllHistory}
@@ -825,10 +886,7 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
               <input
                 type="search"
                 value={searchQuery}
-                onChange={(e) => {
-                  setSearchQuery(e.target.value);
-                  CopilotClient.listConversations(e.target.value).then(setConversations);
-                }}
+                onChange={(e) => handleSearchChange(e.target.value)}
                 placeholder="Search saved sessions"
                 aria-label="Search saved sessions"
               />
@@ -895,8 +953,8 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
                     ))}
                   </div>
                   <div className="welcome-foot">
-                    <button type="button" onClick={() => fileInputRef.current?.click()}><ImagePlus size={16} /> Upload a photo of a problem</button>
-                    <span>{photoRemaining}/{DAILY_COPILOT_PHOTO_LIMIT} photos left today</span>
+                    <button type="button" onClick={() => fileInputRef.current?.click()}><ImagePlus size={16} /> Upload a photo or study document</button>
+                    <span>{photoRemaining}/{DAILY_COPILOT_PHOTO_LIMIT} photos left today · PDF, TXT, MD, CSV, code supported</span>
                   </div>
                 </div>
               ) : (
@@ -929,7 +987,7 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
                     </div>
                     {streamingContent ? (
                       <div className="copilot-stream-text">
-                        <FormattedMathText text={streamingContent} preferNormalText />
+                        <FormattedMathText text={streamingContent} />
                       </div>
                     ) : (
                       <div className="typing-dots" role="status" aria-label="AI is typing"><i /><i /><i /></div>
@@ -953,8 +1011,16 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
               </div>
 
               <form
-                className="copilot-composer"
+                className={`copilot-composer${isComposerDragOver ? ' is-drag-over' : ''}`}
                 onSubmit={(e) => { e.preventDefault(); handleSendMessage(); }}
+                onDragOver={(e) => { e.preventDefault(); setIsComposerDragOver(true); }}
+                onDragLeave={() => setIsComposerDragOver(false)}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  setIsComposerDragOver(false);
+                  const droppedFile = e.dataTransfer?.files?.[0];
+                  if (droppedFile) void handleImageFileSelected(droppedFile);
+                }}
               >
                 {attachedImage && (
                   <div className="composer-attachment">
@@ -966,20 +1032,30 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
                     <button type="button" className="icon-button" onClick={() => setAttachedImage(null)} aria-label="Remove attached photo"><X size={15} /></button>
                   </div>
                 )}
+                {attachedDoc && (
+                  <div className="composer-attachment">
+                    <span className="composer-doc-icon"><FileText size={17} /></span>
+                    <span>
+                      <strong>{attachedDoc.name}</strong>
+                      <em>{attachedDoc.sizeLabel} · {attachedDoc.extractedText.length.toLocaleString()} chars ready</em>
+                    </span>
+                    <button type="button" className="icon-button" onClick={() => setAttachedDoc(null)} aria-label="Remove attached document"><X size={15} /></button>
+                  </div>
+                )}
                 <div className="composer-row">
                   <input
                     ref={fileInputRef}
                     type="file"
-                    accept="image/*"
+                    accept="image/*,.pdf,.txt,.md,.csv,.json,.py,.js,.ts,.tsx,.jsx"
                     className="hidden"
                     onChange={(e) => {
                       const file = e.target.files?.[0];
-                      handleImageFileSelected(file);
+                      void handleImageFileSelected(file);
                       e.target.value = '';
                     }}
                   />
                   <button type="button" className="icon-button composer-attach" onClick={() => fileInputRef.current?.click()}
-                    title={`Attach photo (${photoRemaining}/${DAILY_COPILOT_PHOTO_LIMIT} left today)`} aria-label="Upload photo of a question">
+                    title={`Attach photo (${photoRemaining}/${DAILY_COPILOT_PHOTO_LIMIT} left) or document (PDF, TXT, MD, CSV, code)`} aria-label="Attach photo or document">
                     <ImagePlus size={20} />
                   </button>
                   <textarea
@@ -989,12 +1065,12 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
                     onPaste={(e) => {
                       const imgItem = Array.from(e.clipboardData?.items || []).find((item) => item.type.startsWith('image/'));
                       const file = imgItem?.getAsFile();
-                      if (file) { e.preventDefault(); handleImageFileSelected(file); }
+                      if (file) { e.preventDefault(); void handleImageFileSelected(file); }
                     }}
                     onKeyDown={(e) => {
                       if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSendMessage(); }
                     }}
-                    placeholder={hintFirst ? 'Ask a question — hints first…' : 'Ask a question, type an equation, or paste a screenshot…'}
+                    placeholder={hintFirst ? 'Ask a question — hints first…' : 'Ask a question, paste a screenshot, or drop a PDF/note…'}
                     aria-label="Message the AI tutor"
                     className="composer-input"
                   />
@@ -1003,7 +1079,7 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
                       <Square size={14} fill="currentColor" />
                     </button>
                   ) : (
-                    <button type="submit" className="composer-send" disabled={!inputPrompt.trim() && !attachedImage} aria-label="Send message">
+                    <button type="submit" className="composer-send" disabled={!inputPrompt.trim() && !attachedImage && !attachedDoc} aria-label="Send message">
                       <Send size={17} />
                     </button>
                   )}

@@ -266,15 +266,15 @@ export const IntelligenceView: React.FC<IntelligenceViewProps> = ({
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="p-1 rounded-lg bg-tint text-indigo-600 dark:text-indigo-400 font-bold text-xs flex items-center gap-1">
+            <span className="px-2 py-1 rounded-lg bg-tint text-brand-text font-bold text-xs flex items-center gap-1.5 border border-tint-strong/40">
               <Brain className="w-3.5 h-3.5" />
               <span>Volume 9 Adaptive Analytics Engine</span>
             </span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-slate-100 font-display">
+          <h1 className="text-2xl sm:text-3xl font-black text-ink font-display">
             Adaptive Learning & Cognitive Analytics
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-xs sm:text-sm text-ink-soft mt-0.5">
             Multi-factor empirical mastery: M(c) = 0.40 A_eff + 0.25 D_res + 0.20 R(t) + 0.15 Rec - MistakePenalty.
           </p>
         </div>
@@ -334,11 +334,11 @@ export const IntelligenceView: React.FC<IntelligenceViewProps> = ({
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Composite Mastery */}
         <Card variant="default" padding="md" className="space-y-1.5">
-          <span className="text-caption font-bold text-slate-400 uppercase tracking-wider">
+          <span className="text-caption font-bold text-ink-muted uppercase tracking-wider">
             Composite Mastery Index
           </span>
           <div className="flex items-baseline justify-between">
-            <span className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-slate-100 font-display">
+            <span className="text-2xl sm:text-3xl font-black text-ink font-display tabular-nums">
               {data.overallMasteryScore}%
             </span>
             <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 flex items-center tabular-nums">
@@ -360,14 +360,14 @@ export const IntelligenceView: React.FC<IntelligenceViewProps> = ({
 
         {/* Calibrated Accuracy */}
         <Card variant="default" padding="md" className="space-y-1.5">
-          <span className="text-caption font-bold text-slate-400 uppercase tracking-wider">
+          <span className="text-caption font-bold text-ink-muted uppercase tracking-wider">
             Calibrated Accuracy
           </span>
           <div className="flex items-baseline justify-between">
-            <span className="text-2xl sm:text-3xl font-black text-emerald-600 dark:text-emerald-400 font-display">
+            <span className="text-2xl sm:text-3xl font-black text-emerald-600 dark:text-emerald-400 font-display tabular-nums">
               {data.overallAccuracy !== null ? `${data.overallAccuracy}%` : 'N/A'}
             </span>
-            <span className="text-xs text-slate-400 font-medium">
+            <span className="text-xs text-ink-muted font-medium tabular-nums">
               {data.totalAttemptsCount} questions
             </span>
           </div>
@@ -378,17 +378,17 @@ export const IntelligenceView: React.FC<IntelligenceViewProps> = ({
         <Card
           variant="default"
           padding="md"
-          className="space-y-1.5 cursor-pointer hover:border-indigo-300 dark:hover:border-indigo-800 transition-colors"
+          className="space-y-1.5 cursor-pointer hover:border-brand transition-colors"
           onClick={() => setActiveSubTab('readiness')}
         >
-          <span className="text-caption font-bold text-slate-400 uppercase tracking-wider">
+          <span className="text-caption font-bold text-ink-muted uppercase tracking-wider">
             {data.examReadiness.examName}
           </span>
           <div className="flex items-baseline justify-between">
-            <span className="text-2xl sm:text-3xl font-black text-indigo-600 dark:text-indigo-400 font-display">
+            <span className="text-2xl sm:text-3xl font-black text-brand-text font-display tabular-nums">
               {data.examReadiness.estimatedReadinessScore}%
             </span>
-            <span className="text-caption font-bold px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">
+            <span className="text-caption font-bold px-2 py-0.5 rounded-full bg-tint text-brand-text">
               {data.examReadiness.readinessBand.replace('_', ' ')}
             </span>
           </div>
@@ -402,14 +402,14 @@ export const IntelligenceView: React.FC<IntelligenceViewProps> = ({
           className="space-y-1.5 cursor-pointer hover:border-rose-300 dark:hover:border-rose-800 transition-colors"
           onClick={() => setActiveSubTab('mistakes')}
         >
-          <span className="text-caption font-bold text-slate-400 uppercase tracking-wider">
+          <span className="text-caption font-bold text-ink-muted uppercase tracking-wider">
             Unresolved Misconceptions
           </span>
           <div className="flex items-baseline justify-between">
-            <span className="text-2xl sm:text-3xl font-black text-rose-500 font-display">
+            <span className="text-2xl sm:text-3xl font-black text-rose-500 font-display tabular-nums">
               {data.mistakeSummary.unresolvedCount}
             </span>
-            <span className="text-xs text-slate-400">
+            <span className="text-xs text-ink-muted tabular-nums">
               {data.mistakeSummary.remediationRate ?? 0}% resolved
             </span>
           </div>
@@ -430,14 +430,14 @@ export const IntelligenceView: React.FC<IntelligenceViewProps> = ({
         <div className="space-y-8 animate-in fade-in duration-150">
           {/* Next Best Actions Section */}
           <div className="space-y-3">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Sparkles className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
-                <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100">
+                <Sparkles className="w-5 h-5 text-brand-text" />
+                <h2 className="text-base sm:text-lg font-bold text-ink">
                   Recommended Next Best Actions
                 </h2>
               </div>
-              <span className="text-xs text-slate-400">
+              <span className="text-xs text-ink-muted">
                 Algorithmically ranked by urgency & cognitive decay
               </span>
             </div>
@@ -476,13 +476,13 @@ export const IntelligenceView: React.FC<IntelligenceViewProps> = ({
           {/* 5 Subjects Summary Matrix Grid */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-                <Layers className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+              <h2 className="text-base sm:text-lg font-bold text-ink flex items-center gap-2">
+                <Layers className="w-5 h-5 text-brand-text" />
                 Subject Mastery & Stability Matrix
               </h2>
               <button
                 onClick={() => setActiveSubTab('topics')}
-                className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1"
+                className="text-xs font-semibold text-brand-text hover:underline flex items-center gap-1"
               >
                 <span>View Full Topic Trees</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -495,7 +495,7 @@ export const IntelligenceView: React.FC<IntelligenceViewProps> = ({
                   key={s.subjectId}
                   variant="default"
                   padding="md"
-                  className="space-y-3 hover:border-slate-300 dark:hover:border-slate-700 transition-all cursor-pointer"
+                  className="space-y-3 hover:border-line-strong transition-all cursor-pointer"
                   onClick={() => {
                     setSelectedSubject(s.subjectId);
                     setActiveSubTab('topics');
@@ -505,23 +505,23 @@ export const IntelligenceView: React.FC<IntelligenceViewProps> = ({
                     <Badge variant={s.subjectId} size="sm">
                       {s.name.toUpperCase()}
                     </Badge>
-                    <span className="text-xs font-bold text-slate-900 dark:text-slate-100">
+                    <span className="text-xs font-bold text-ink tabular-nums">
                       {s.masteryPercentage}% Mastery
                     </span>
                   </div>
 
                   <Progress value={s.masteryPercentage} color={s.subjectId as any} size="xs" />
 
-                  <div className="grid grid-cols-2 gap-2 text-caption pt-1 border-t border-slate-100 dark:border-slate-800">
+                  <div className="grid grid-cols-2 gap-2 text-caption pt-1 border-t border-line">
                     <div>
-                      <span className="text-slate-400 block">Concepts</span>
-                      <span className="font-semibold text-slate-700 dark:text-slate-300">
+                      <span className="text-ink-muted block">Concepts</span>
+                      <span className="font-semibold text-ink-soft tabular-nums">
                         {s.masteredConceptCount} / {s.totalConceptCount} Mastered
                       </span>
                     </div>
                     <div>
-                      <span className="text-slate-400 block">Accuracy</span>
-                      <span className="font-semibold text-slate-700 dark:text-slate-300">
+                      <span className="text-ink-muted block">Accuracy</span>
+                      <span className="font-semibold text-ink-soft tabular-nums">
                         {s.accuracyPercentage !== null ? `${s.accuracyPercentage}%` : 'No attempts'}
                       </span>
                     </div>
@@ -560,15 +560,15 @@ export const IntelligenceView: React.FC<IntelligenceViewProps> = ({
       {activeSubTab === 'mastery' && (
         <div className="space-y-6 animate-in fade-in duration-150">
           {/* Search & Multi-Filter Bar */}
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-surface p-4 rounded-2xl border border-line">
             <div className="flex items-center gap-2 w-full md:w-72">
-              <Search className="w-4 h-4 text-slate-400 shrink-0" />
+              <Search className="w-4 h-4 text-ink-muted shrink-0" />
               <input
                 type="text"
                 placeholder="Search concepts or subjects..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-transparent text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none"
+                className="w-full bg-transparent text-xs text-ink placeholder:text-ink-muted focus:outline-none"
               />
             </div>
 
@@ -576,10 +576,10 @@ export const IntelligenceView: React.FC<IntelligenceViewProps> = ({
               {/* Weak Only Toggle */}
               <button
                 onClick={() => setWeakOnlyFilter(!weakOnlyFilter)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors flex items-center gap-1.5 ${
+                className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
                   weakOnlyFilter
                     ? 'bg-rose-600 text-white'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900'
+                    : 'bg-subtle text-ink-soft hover:text-ink'
                 }`}
               >
                 <AlertTriangle className="w-3.5 h-3.5" />
@@ -590,7 +590,7 @@ export const IntelligenceView: React.FC<IntelligenceViewProps> = ({
               <select
                 value={masteryLabelFilter}
                 onChange={(e) => setMasteryLabelFilter(e.target.value)}
-                className="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-semibold px-3 py-1.5 rounded-xl border-none focus:outline-none"
+                className="bg-subtle text-ink-soft text-xs font-semibold px-3 py-1.5 rounded-xl border border-line focus:outline-none"
               >
                 <option value="all">All Mastery Levels</option>
                 <option value="MASTERED">Mastered (&gt;80%)</option>
@@ -606,10 +606,10 @@ export const IntelligenceView: React.FC<IntelligenceViewProps> = ({
                   <button
                     key={sub}
                     onClick={() => setMasterySubjectFilter(sub)}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-semibold uppercase tracking-wider transition-colors ${
+                    className={`px-2.5 py-1 rounded-lg text-xs font-semibold uppercase tracking-wider transition-colors whitespace-nowrap shrink-0 ${
                       masterySubjectFilter === sub
-                        ? 'bg-indigo-600 text-white'
-                        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900'
+                        ? 'bg-action text-white'
+                        : 'bg-subtle text-ink-soft hover:text-ink'
                     }`}
                   >
                     {sub}
@@ -626,7 +626,7 @@ export const IntelligenceView: React.FC<IntelligenceViewProps> = ({
                 key={m.conceptId}
                 variant="default"
                 padding="md"
-                className="space-y-3 hover:border-slate-300 dark:hover:border-slate-700 transition-all"
+                className="space-y-3 hover:border-line-strong transition-all"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
@@ -634,7 +634,7 @@ export const IntelligenceView: React.FC<IntelligenceViewProps> = ({
                       <Badge variant={m.subjectId} size="sm">
                         {m.subjectId.toUpperCase()}
                       </Badge>
-                      <span className="text-caption font-bold px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono">
+                      <span className="text-caption font-bold px-2 py-0.5 rounded bg-subtle text-ink-soft font-mono">
                         {m.masteryLabel}
                       </span>
                       {m.isWeakArea && (
@@ -643,13 +643,13 @@ export const IntelligenceView: React.FC<IntelligenceViewProps> = ({
                         </span>
                       )}
                     </div>
-                    <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                    <h3 className="text-sm font-bold text-ink">
                       {m.conceptTitle}
                     </h3>
                   </div>
 
                   <div className="text-right">
-                    <span className="text-xl font-black text-slate-900 dark:text-slate-100 font-display">
+                    <span className="text-xl font-black text-ink font-display tabular-nums">
                       {m.masteryScore}%
                     </span>
                   </div>
@@ -671,28 +671,28 @@ export const IntelligenceView: React.FC<IntelligenceViewProps> = ({
                 />
 
                 {/* 4 Factor Sub-metrics */}
-                <div className="grid grid-cols-4 gap-1 text-caption pt-1 border-t border-slate-100 dark:border-slate-800 text-center">
-                  <div className="bg-slate-50 dark:bg-canvas p-1.5 rounded-lg">
-                    <span className="text-slate-400 block">Accuracy</span>
-                    <span className="font-bold text-slate-700 dark:text-slate-200">
+                <div className="grid grid-cols-4 gap-1 text-caption pt-1 border-t border-line text-center">
+                  <div className="bg-canvas p-1.5 rounded-lg">
+                    <span className="text-ink-muted block">Accuracy</span>
+                    <span className="font-bold text-ink tabular-nums">
                       {m.accuracy}%
                     </span>
                   </div>
-                  <div className="bg-slate-50 dark:bg-canvas p-1.5 rounded-lg">
-                    <span className="text-slate-400 block">Diff. Res.</span>
-                    <span className="font-bold text-slate-700 dark:text-slate-200">
+                  <div className="bg-canvas p-1.5 rounded-lg">
+                    <span className="text-ink-muted block">Diff. Res.</span>
+                    <span className="font-bold text-ink tabular-nums">
                       {m.difficultyResilience}%
                     </span>
                   </div>
-                  <div className="bg-slate-50 dark:bg-canvas p-1.5 rounded-lg">
-                    <span className="text-slate-400 block">Retention</span>
-                    <span className="font-bold text-slate-700 dark:text-slate-200">
+                  <div className="bg-canvas p-1.5 rounded-lg">
+                    <span className="text-ink-muted block">Retention</span>
+                    <span className="font-bold text-ink tabular-nums">
                       {m.retentionStrength}%
                     </span>
                   </div>
-                  <div className="bg-slate-50 dark:bg-canvas p-1.5 rounded-lg">
-                    <span className="text-slate-400 block">Recency</span>
-                    <span className="font-bold text-slate-700 dark:text-slate-200">
+                  <div className="bg-canvas p-1.5 rounded-lg">
+                    <span className="text-ink-muted block">Recency</span>
+                    <span className="font-bold text-ink tabular-nums">
                       {m.recencyFactor}%
                     </span>
                   </div>
@@ -700,7 +700,7 @@ export const IntelligenceView: React.FC<IntelligenceViewProps> = ({
 
                 {/* Practice & Copilot actions */}
                 <div className="flex items-center justify-between pt-1">
-                  <span className="text-caption text-slate-400">
+                  <span className="text-caption text-ink-muted tabular-nums">
                     {m.correctCount}/{m.attemptsCount} solved correct
                   </span>
 
@@ -717,7 +717,7 @@ export const IntelligenceView: React.FC<IntelligenceViewProps> = ({
                           });
                         }
                       }}
-                      className="text-xs text-indigo-600 dark:text-indigo-400 py-1 px-2.5"
+                      className="text-xs text-brand-text py-1 px-2.5"
                     >
                       <span>Practice</span>
                       <ArrowRight className="w-3 h-3 ml-1" />

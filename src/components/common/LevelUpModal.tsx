@@ -73,7 +73,7 @@ export const LevelUpModal: React.FC = () => {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 right-5 z-[110] max-w-sm bg-white dark:bg-slate-900 border border-emerald-500/40 rounded-2xl p-4 shadow-xl flex items-start gap-3 animate-in slide-in-from-bottom-4 duration-200"
+          className="fixed bottom-5 right-5 z-[110] max-w-sm bg-surface border border-emerald-500/40 rounded-2xl p-4 elev-2 flex items-start gap-3 animate-in slide-in-from-bottom-4 duration-200"
         >
           <div className="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
             <Award className="w-5 h-5" />
@@ -112,7 +112,7 @@ export const LevelUpModal: React.FC = () => {
           aria-label="Level Up Celebration"
           className="fixed inset-0 z-[120] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4"
         >
-          <div className="relative w-full max-w-md bg-white dark:bg-[#14141F] border border-[var(--color-border)] rounded-3xl p-8 text-center shadow-2xl space-y-5">
+          <div className="relative w-full max-w-md bg-surface border border-line rounded-3xl p-8 text-center elev-3 space-y-5">
             <button
               onClick={() => setCelebrationLevel(null)}
               className="absolute top-4 right-4 p-2 rounded-xl text-[var(--color-text-muted)] hover:bg-[var(--color-bg-subtle)]"

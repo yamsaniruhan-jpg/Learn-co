@@ -417,28 +417,28 @@ export const Calculus3DLab: React.FC = () => {
 
         {/* 3D HUD Overlay: Live Derivative & Tangent Readout */}
         <div className="absolute bottom-4 left-4 right-4 z-10 pointer-events-none flex flex-wrap items-center justify-between gap-3">
-          <div className="px-4 py-2.5 rounded-2xl bg-surface border border-line text-white elev-1 flex flex-wrap items-center gap-4 tabular-nums">
+          <div className="px-4 py-2.5 rounded-2xl bg-surface border border-line text-ink elev-1 flex flex-wrap items-center gap-4 tabular-nums">
             <div className="space-y-0.5">
               <span className="text-caption text-ink-muted font-bold uppercase tracking-wider block">Probe Coordinates</span>
-              <span className="text-xs font-mono font-black text-amber-400">
+              <span className="text-xs font-mono font-black text-amber-600 dark:text-amber-400">
                 P({probeX.toFixed(2)}, {probeY.toFixed(2)}, {currentZ.toFixed(2)})
               </span>
             </div>
-            <div className="h-6 w-px bg-[#2A2A36]" />
+            <div className="h-6 w-px bg-line" />
             <div className="space-y-0.5">
               <span className="text-caption text-ink-muted font-bold uppercase tracking-wider block">∂z/∂x (Slope X)</span>
-              <span className="text-xs font-mono font-black text-indigo-400">
+              <span className="text-xs font-mono font-black text-brand-text">
                 {dzdx >= 0 ? `+${dzdx.toFixed(2)}` : dzdx.toFixed(2)}
               </span>
             </div>
-            <div className="h-6 w-px bg-[#2A2A36]" />
+            <div className="h-6 w-px bg-line" />
             <div className="space-y-0.5">
               <span className="text-caption text-ink-muted font-bold uppercase tracking-wider block">∂z/∂y (Slope Y)</span>
-              <span className="text-xs font-mono font-black text-indigo-400">
+              <span className="text-xs font-mono font-black text-brand-text">
                 {dzdy >= 0 ? `+${dzdy.toFixed(2)}` : dzdy.toFixed(2)}
               </span>
             </div>
-            <div className="h-6 w-px bg-[#2A2A36]" />
+            <div className="h-6 w-px bg-line" />
             <div className="space-y-0.5">
               <span className="text-caption text-ink-muted font-bold uppercase tracking-wider block">Steepest Gradient ||∇f||</span>
               <span className="text-xs font-mono font-black text-rose-400">

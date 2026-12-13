@@ -146,15 +146,15 @@ export const DocsViewer: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="p-1 rounded-lg bg-tint text-indigo-600 dark:text-indigo-400 font-bold text-xs flex items-center gap-1">
+            <span className="px-2 py-1 rounded-lg bg-tint border border-tint-strong text-brand-text font-bold text-xs flex items-center gap-1">
               <FileCode2 className="w-3.5 h-3.5" />
               <span>Architectural Specifications</span>
             </span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-slate-100 font-display">
+          <h1 className="text-2xl sm:text-3xl font-black text-ink font-display">
             Specs & System Documentation
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+          <p className="text-xs sm:text-sm text-ink-soft">
             Official Volume 1 & Volume 2 architecture, design tokens, data models, and empirical formulas.
           </p>
         </div>
@@ -169,7 +169,7 @@ export const DocsViewer: React.FC = () => {
               placeholder="Search specifications..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none"
+              className="w-full bg-surface border border-line rounded-xl px-3 py-2 text-xs text-ink placeholder:text-ink-muted focus:outline-none focus:border-brand"
             />
           </div>
 
@@ -182,16 +182,16 @@ export const DocsViewer: React.FC = () => {
                 onClick={() => setSelectedDocId(doc.id)}
                 className={`transition-all ${
                   selectedDocId === doc.id
-                    ? 'border-indigo-600 ring-1 ring-indigo-500'
+                    ? 'border-brand ring-1 ring-brand/40'
                     : ''
                 }`}
               >
                 <div className="flex items-center justify-between mb-1">
-                  <span className="text-caption uppercase font-bold text-slate-400">
+                  <span className="text-caption uppercase font-bold text-ink-muted">
                     {doc.category}
                   </span>
                 </div>
-                <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100">
+                <h3 className="text-xs sm:text-sm font-bold text-ink">
                   {doc.title}
                 </h3>
               </Card>

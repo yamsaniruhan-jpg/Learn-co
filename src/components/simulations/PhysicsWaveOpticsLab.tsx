@@ -313,85 +313,89 @@ export const PhysicsWaveOpticsLab: React.FC = () => {
         </div>
 
         {/* Visualization Stage */}
-        <div className="lg:col-span-2 rounded-2xl bg-canvas border border-line p-5 flex flex-col justify-between text-white min-h-[340px]">
+        <div className="lg:col-span-2 rounded-2xl bg-subtle border border-line p-5 flex flex-col justify-between text-ink min-h-[340px]">
           {mode === 'thin_film' ? (
             <>
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span className="font-mono text-sky-300 flex items-center gap-1.5">
+                <span className="font-mono text-sky-600 dark:text-sky-300 font-semibold flex items-center gap-1.5">
                   <Eye className="w-4 h-4" />
                   Interference Regime: {thinFilmMetrics.stateLabel}
                 </span>
-                <span className="font-mono text-slate-400">
+                <span className="font-mono text-ink-soft tabular-nums">
                   Phase Difference Δφ = {((2 * Math.PI * (2 * n2 * filmThicknessNm)) / wavelengthNm + (thinFilmMetrics.netReversal ? Math.PI : 0)).toFixed(2)} rad
                 </span>
               </div>
 
-              <svg viewBox="0 0 500 220" className="w-full h-56 my-2">
-                {/* Top medium */}
-                <rect x="20" y="10" width="460" height="58" fill="#0f172a" />
-                <text x="32" y="32" fill="#94a3b8" fontSize="11" fontFamily="monospace">
-                  Medium 1 (n₁ = {n1.toFixed(2)})
-                </text>
+              <div className="rounded-xl bg-[#0F172A] p-2 my-2">
+                <svg viewBox="0 0 500 220" className="w-full h-56">
+                  {/* Top medium */}
+                  <rect x="20" y="10" width="460" height="58" fill="#0f172a" />
+                  <text x="32" y="32" fill="#94a3b8" fontSize="11" fontFamily="monospace">
+                    Medium 1 (n₁ = {n1.toFixed(2)})
+                  </text>
 
-                {/* Thin film layer */}
-                <rect x="20" y="68" width="460" height="72" fill="#1e293b" stroke="#38bdf8" strokeWidth="1.5" />
-                <text x="32" y="108" fill="#38bdf8" fontSize="11" fontFamily="monospace">
-                  Film (n₂ = {n2.toFixed(2)}, t = {filmThicknessNm} nm)
-                </text>
+                  {/* Thin film layer */}
+                  <rect x="20" y="68" width="460" height="72" fill="#1e293b" stroke="#38bdf8" strokeWidth="1.5" />
+                  <text x="32" y="108" fill="#38bdf8" fontSize="11" fontFamily="monospace">
+                    Film (n₂ = {n2.toFixed(2)}, t = {filmThicknessNm} nm)
+                  </text>
 
-                {/* Substrate */}
-                <rect x="20" y="140" width="460" height="65" fill="#020617" />
-                <text x="32" y="175" fill="#94a3b8" fontSize="11" fontFamily="monospace">
-                  Substrate (n₃ = {n3.toFixed(2)})
-                </text>
+                  {/* Substrate */}
+                  <rect x="20" y="140" width="460" height="65" fill="#020617" />
+                  <text x="32" y="175" fill="#94a3b8" fontSize="11" fontFamily="monospace">
+                    Substrate (n₃ = {n3.toFixed(2)})
+                  </text>
 
-                {/* Incident ray */}
-                <line x1="115" y1="15" x2="210" y2="68" stroke={beamColor} strokeWidth="3" />
-                {/* Reflected ray 1 */}
-                <line x1="210" y1="68" x2="305" y2="15" stroke={beamColor} strokeWidth="2.5" strokeDasharray={thinFilmMetrics.shift1Deg > 0 ? 'none' : '4 3'} />
-                {/* Refracted + bottom reflected ray 2 */}
-                <line x1="210" y1="68" x2="265" y2="140" stroke={beamColor} strokeWidth="2.5" opacity="0.85" />
-                <line x1="265" y1="140" x2="320" y2="68" stroke={beamColor} strokeWidth="2.5" opacity="0.85" />
-                <line x1="320" y1="68" x2="415" y2="15" stroke={beamColor} strokeWidth="2.5" />
+                  {/* Incident ray */}
+                  <line x1="115" y1="15" x2="210" y2="68" stroke={beamColor} strokeWidth="3" />
+                  {/* Reflected ray 1 */}
+                  <line x1="210" y1="68" x2="305" y2="15" stroke={beamColor} strokeWidth="2.5" strokeDasharray={thinFilmMetrics.shift1Deg > 0 ? 'none' : '4 3'} />
+                  {/* Refracted + bottom reflected ray 2 */}
+                  <line x1="210" y1="68" x2="265" y2="140" stroke={beamColor} strokeWidth="2.5" opacity="0.85" />
+                  <line x1="265" y1="140" x2="320" y2="68" stroke={beamColor} strokeWidth="2.5" opacity="0.85" />
+                  <line x1="320" y1="68" x2="415" y2="15" stroke={beamColor} strokeWidth="2.5" />
 
-                {/* Phase annotations */}
-                <circle cx="210" cy="68" r="5" fill={thinFilmMetrics.shift1Deg > 0 ? '#f43f5e' : '#10b981'} />
-                <text x="155" y="60" fill={thinFilmMetrics.shift1Deg > 0 ? '#fda4af' : '#6ee7b7'} fontSize="10" fontFamily="monospace">
-                  {thinFilmMetrics.shift1Deg}° flip
-                </text>
-                <circle cx="265" cy="140" r="5" fill={thinFilmMetrics.shift2Deg > 0 ? '#f43f5e' : '#10b981'} />
-                <text x="275" y="156" fill={thinFilmMetrics.shift2Deg > 0 ? '#fda4af' : '#6ee7b7'} fontSize="10" fontFamily="monospace">
-                  {thinFilmMetrics.shift2Deg}° flip
-                </text>
-              </svg>
+                  {/* Phase annotations */}
+                  <circle cx="210" cy="68" r="5" fill={thinFilmMetrics.shift1Deg > 0 ? '#f43f5e' : '#10b981'} />
+                  <text x="155" y="60" fill={thinFilmMetrics.shift1Deg > 0 ? '#fda4af' : '#6ee7b7'} fontSize="10" fontFamily="monospace">
+                    {thinFilmMetrics.shift1Deg}° flip
+                  </text>
+                  <circle cx="265" cy="140" r="5" fill={thinFilmMetrics.shift2Deg > 0 ? '#f43f5e' : '#10b981'} />
+                  <text x="275" y="156" fill={thinFilmMetrics.shift2Deg > 0 ? '#fda4af' : '#6ee7b7'} fontSize="10" fontFamily="monospace">
+                    {thinFilmMetrics.shift2Deg}° flip
+                  </text>
+                </svg>
+              </div>
 
-              <div className="border-t border-slate-800 pt-3 flex flex-wrap items-center justify-between gap-2 text-caption text-slate-300">
+              <div className="border-t border-line pt-3 flex flex-wrap items-center justify-between gap-2 text-caption text-ink-soft">
                 <FormattedMathText text="$$2n_2 t = (m + \frac{1}{2})\lambda \text{ for net } \pi \text{ phase difference}$$" />
-                <span className="font-mono text-sky-400 font-bold">Order m = {thinFilmMetrics.orderM}</span>
+                <span className="font-mono text-sky-600 dark:text-sky-400 font-bold tabular-nums">Order m = {thinFilmMetrics.orderM}</span>
               </div>
             </>
           ) : (
             <>
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span className="font-mono text-sky-300 flex items-center gap-1.5">
+                <span className="font-mono text-sky-600 dark:text-sky-300 font-semibold flex items-center gap-1.5">
                   <Sparkles className="w-4 h-4" />
                   Intensity I(θ) = I₀ cos²(δ) · sinc²(β)
                 </span>
-                <span className="font-mono text-slate-400">Screen Span: -20 mm to +20 mm</span>
+                <span className="font-mono text-ink-soft">Screen Span: -20 mm to +20 mm</span>
               </div>
 
-              <svg viewBox="0 0 500 175" className="w-full h-56 my-2">
-                <line x1="20" y1="128" x2="480" y2="128" stroke="#334155" strokeWidth="1" />
-                <line x1="250" y1="18" x2="250" y2="145" stroke="#334155" strokeDasharray="3 3" strokeWidth="1" />
-                <polyline points={fringePath} fill="none" stroke={beamColor} strokeWidth="2.5" />
-                <text x="242" y="160" fill="#94a3b8" fontSize="10" fontFamily="monospace">0 mm</text>
-                <text x="20" y="160" fill="#94a3b8" fontSize="10" fontFamily="monospace">-20 mm</text>
-                <text x="445" y="160" fill="#94a3b8" fontSize="10" fontFamily="monospace">+20 mm</text>
-              </svg>
+              <div className="rounded-xl bg-[#0F172A] p-2 my-2">
+                <svg viewBox="0 0 500 175" className="w-full h-56">
+                  <line x1="20" y1="128" x2="480" y2="128" stroke="#334155" strokeWidth="1" />
+                  <line x1="250" y1="18" x2="250" y2="145" stroke="#334155" strokeDasharray="3 3" strokeWidth="1" />
+                  <polyline points={fringePath} fill="none" stroke={beamColor} strokeWidth="2.5" />
+                  <text x="242" y="160" fill="#94a3b8" fontSize="10" fontFamily="monospace">0 mm</text>
+                  <text x="20" y="160" fill="#94a3b8" fontSize="10" fontFamily="monospace">-20 mm</text>
+                  <text x="445" y="160" fill="#94a3b8" fontSize="10" fontFamily="monospace">+20 mm</text>
+                </svg>
+              </div>
 
-              <div className="border-t border-slate-800 pt-3 flex items-center justify-between text-caption text-slate-400">
+              <div className="border-t border-line pt-3 flex items-center justify-between text-caption text-ink-soft">
                 <span>Broad sinc²(β) single-slit envelope modulates cos²(δ) fringes</span>
-                <span className="font-mono text-sky-400 font-bold">Δy = {fringeSpacingMm.toFixed(2)} mm</span>
+                <span className="font-mono text-sky-600 dark:text-sky-400 font-bold tabular-nums">Δy = {fringeSpacingMm.toFixed(2)} mm</span>
               </div>
             </>
           )}

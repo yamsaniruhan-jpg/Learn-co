@@ -128,18 +128,18 @@ export const OnboardingWizard: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col items-center justify-center p-4 sm:p-6 animate-in fade-in duration-300">
+    <div className="min-h-screen bg-canvas flex flex-col items-center justify-center p-4 sm:p-6 animate-in fade-in duration-200">
       <div className="w-full max-w-2xl space-y-6">
         {/* Top Logo & Stepper Bar */}
         <div className="text-center space-y-2">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-indigo-50 dark:bg-tint border border-indigo-200 dark:border-indigo-800 text-indigo-600 dark:text-indigo-400 text-xs font-semibold">
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-tint border border-tint-strong text-brand-text text-xs font-semibold">
             <Sparkles className="w-3.5 h-3.5" />
             <span>Welcome to LearnCo Initial Setup</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-slate-100 font-display">
+          <h1 className="text-2xl sm:text-3xl font-black text-ink font-display">
             Personalize Your Learning Matrix
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+          <p className="text-xs sm:text-sm text-ink-soft">
             Step {currentStep} of 4: Calibrating your curriculum and Socratic tutor settings
           </p>
 
@@ -158,7 +158,7 @@ export const OnboardingWizard: React.FC = () => {
                 key={step}
                 aria-hidden="true"
                 className={`h-1.5 flex-1 rounded-full transition-all ${
-                  step <= currentStep ? 'bg-indigo-600' : 'bg-slate-200 dark:bg-slate-800'
+                  step <= currentStep ? 'bg-action' : 'bg-progress-track'
                 }`}
               />
             ))}
@@ -171,16 +171,16 @@ export const OnboardingWizard: React.FC = () => {
           {currentStep === 1 && (
             <div className="space-y-5 animate-in fade-in">
               <div className="space-y-1">
-                <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
+                <h3 className="text-base font-bold text-ink">
                   Profile & Academic Level
                 </h3>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-ink-muted">
                   Set how you will appear in cohorts and what academic benchmark to apply.
                 </p>
               </div>
 
               <div className="space-y-1.5">
-                <label htmlFor="onboarding-display-name" className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                <label htmlFor="onboarding-display-name" className="text-xs font-semibold text-ink-soft">
                   Display Name
                 </label>
                 <input
@@ -191,12 +191,12 @@ export const OnboardingWizard: React.FC = () => {
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
                   placeholder="e.g. Alex Vance"
-                  className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-600"
+                  className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-line bg-subtle text-ink focus:outline-none focus:ring-2 focus:ring-brand focus:border-brand"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                <label className="text-xs font-semibold text-ink-soft">
                   Current Education Level
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -208,8 +208,8 @@ export const OnboardingWizard: React.FC = () => {
                       aria-pressed={educationLevel === level}
                       className={`p-3 rounded-xl border text-left text-xs font-semibold transition-all cursor-pointer ${
                         educationLevel === level
-                          ? 'border-indigo-600 bg-indigo-50 dark:bg-tint text-indigo-900 dark:text-indigo-200 ring-2 ring-indigo-500'
-                          : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:border-slate-300'
+                          ? 'border-brand bg-tint text-brand-text ring-2 ring-brand/40'
+                          : 'border-line bg-surface text-ink-soft hover:border-line-strong hover:text-ink'
                       }`}
                     >
                       {level}
@@ -224,16 +224,16 @@ export const OnboardingWizard: React.FC = () => {
           {currentStep === 2 && (
             <div className="space-y-5 animate-in fade-in">
               <div className="space-y-1">
-                <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
+                <h3 className="text-base font-bold text-ink">
                   Target Exam & Benchmark Score
                 </h3>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-ink-muted">
                   LearnCo calibrates problem difficulty against your target examination.
                 </p>
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                <label className="text-xs font-semibold text-ink-soft">
                   Target Exam Track
                 </label>
                 <div className="space-y-2">
@@ -245,19 +245,19 @@ export const OnboardingWizard: React.FC = () => {
                       aria-pressed={targetExam === exam}
                       className={`w-full p-3 rounded-xl border text-left text-xs font-semibold transition-all cursor-pointer flex items-center justify-between ${
                         targetExam === exam
-                          ? 'border-indigo-600 bg-indigo-50 dark:bg-tint text-indigo-900 dark:text-indigo-200 ring-2 ring-indigo-500'
-                          : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:border-slate-300'
+                          ? 'border-brand bg-tint text-brand-text ring-2 ring-brand/40'
+                          : 'border-line bg-surface text-ink-soft hover:border-line-strong hover:text-ink'
                       }`}
                     >
                       <span>{exam}</span>
-                      {targetExam === exam && <CheckCircle2 className="w-4 h-4 text-indigo-600" />}
+                      {targetExam === exam && <CheckCircle2 className="w-4 h-4 text-brand-text" />}
                     </button>
                   ))}
                 </div>
               </div>
 
               <div className="space-y-1.5">
-                <label htmlFor="onboarding-target-score" className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                <label htmlFor="onboarding-target-score" className="text-xs font-semibold text-ink-soft">
                   Target Mastery / Score Goal
                 </label>
                 <input
@@ -266,7 +266,7 @@ export const OnboardingWizard: React.FC = () => {
                   value={targetScore}
                   onChange={(e) => setTargetScore(e.target.value)}
                   placeholder="e.g. Top 1% Percentile / 100% Concept Mastery"
-                  className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100"
+                  className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-line bg-subtle text-ink focus:outline-none focus:ring-2 focus:ring-brand"
                 />
               </div>
             </div>
@@ -276,10 +276,10 @@ export const OnboardingWizard: React.FC = () => {
           {currentStep === 3 && (
             <div className="space-y-5 animate-in fade-in">
               <div className="space-y-1">
-                <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
+                <h3 className="text-base font-bold text-ink">
                   Select Active STEM Subjects
                 </h3>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-ink-muted">
                   Select one or more subjects to populate your initial diagnostic matrix.
                 </p>
               </div>
@@ -295,17 +295,17 @@ export const OnboardingWizard: React.FC = () => {
                       aria-pressed={isSelected}
                       className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer flex items-start gap-3 ${
                         isSelected
-                          ? 'border-indigo-600 bg-tint text-slate-900 dark:text-slate-100 ring-2 ring-indigo-500'
-                          : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300'
+                          ? 'border-brand bg-tint text-ink ring-2 ring-brand/40'
+                          : 'border-line bg-surface text-ink-soft hover:border-line-strong'
                       }`}
                     >
                       <span className="text-2xl">{sub.icon}</span>
                       <div className="flex-1 space-y-0.5">
                         <div className="flex items-center justify-between">
-                          <span className="text-xs font-bold">{sub.name}</span>
-                          {isSelected && <CheckCircle2 className="w-3.5 h-3.5 text-indigo-600" />}
+                          <span className="text-xs font-bold text-ink">{sub.name}</span>
+                          {isSelected && <CheckCircle2 className="w-3.5 h-3.5 text-brand-text" />}
                         </div>
-                        <p className="text-caption text-slate-400">{sub.desc}</p>
+                        <p className="text-caption text-ink-muted">{sub.desc}</p>
                       </div>
                     </button>
                   );
@@ -318,21 +318,21 @@ export const OnboardingWizard: React.FC = () => {
           {currentStep === 4 && (
             <div className="space-y-5 animate-in fade-in">
               <div className="space-y-1">
-                <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
+                <h3 className="text-base font-bold text-ink">
                   Pace & Socratic Guidance
                 </h3>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-ink-muted">
                   Configure your daily pacing and how aggressively Copilot challenges your reasoning.
                 </p>
               </div>
 
               {/* Study Time Slider */}
-              <div className="space-y-2 p-3.5 rounded-xl bg-slate-50 dark:bg-subtle border border-slate-200 dark:border-slate-700">
+              <div className="space-y-2 p-3.5 rounded-xl bg-subtle border border-line">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-semibold text-slate-700 dark:text-slate-300">
+                  <span className="font-semibold text-ink-soft">
                     Daily Targeted Study Session
                   </span>
-                  <span className="font-bold text-indigo-600 dark:text-indigo-400">
+                  <span className="font-bold text-brand-text tabular-nums">
                     {preferredStudyTime} mins / day
                   </span>
                 </div>
@@ -344,13 +344,13 @@ export const OnboardingWizard: React.FC = () => {
                   step={15}
                   value={preferredStudyTime}
                   onChange={(e) => setPreferredStudyTime(Number(e.target.value))}
-                  className="w-full accent-indigo-600 cursor-pointer"
+                  className="w-full cursor-pointer"
                 />
               </div>
 
               {/* Socratic Guidance Level */}
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                <label className="text-xs font-semibold text-ink-soft">
                   Copilot Socratic Inquiry Depth
                 </label>
                 <div className="grid grid-cols-3 gap-2">
@@ -362,8 +362,8 @@ export const OnboardingWizard: React.FC = () => {
                       aria-pressed={socraticLevel === lvl}
                       className={`p-2.5 rounded-xl border text-center text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
                         socraticLevel === lvl
-                          ? 'border-indigo-600 bg-indigo-50 dark:bg-tint text-indigo-900 dark:text-indigo-200 ring-2 ring-indigo-500'
-                          : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400'
+                          ? 'border-brand bg-tint text-brand-text ring-2 ring-brand/40'
+                          : 'border-line bg-surface text-ink-muted hover:text-ink'
                       }`}
                     >
                       {lvl === 'high' ? 'First Principles' : lvl === 'medium' ? 'Balanced' : 'Direct'}
@@ -374,7 +374,7 @@ export const OnboardingWizard: React.FC = () => {
 
               {/* Learning Goals List */}
               <div className="space-y-2">
-                <label htmlFor="onboarding-goal" className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                <label htmlFor="onboarding-goal" className="text-xs font-semibold text-ink-soft">
                   Custom Learning Goals
                 </label>
                 <div className="flex gap-2">
@@ -384,7 +384,7 @@ export const OnboardingWizard: React.FC = () => {
                     value={goalInput}
                     onChange={(e) => setGoalInput(e.target.value)}
                     placeholder="e.g. Master Linear Operators & Hilbert Spaces"
-                    className="flex-1 px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100"
+                    className="flex-1 px-3 py-2 text-xs rounded-xl border border-line bg-subtle text-ink focus:outline-none focus:ring-2 focus:ring-brand"
                     onKeyDown={(e) => {
                       if (e.key === 'Enter') {
                         e.preventDefault();
@@ -401,14 +401,14 @@ export const OnboardingWizard: React.FC = () => {
                   {learningGoals.map((goal, idx) => (
                     <div
                       key={idx}
-                      className="text-xs p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center justify-between"
+                      className="text-xs p-2.5 rounded-lg bg-subtle border border-line text-ink flex items-center justify-between"
                     >
                       <span>{goal}</span>
                       <button
                         type="button"
                         onClick={() => handleRemoveGoal(idx)}
                         aria-label={`Remove goal: ${goal}`}
-                        className="min-h-[36px] min-w-[36px] text-slate-400 hover:text-rose-500 ml-2 cursor-pointer"
+                        className="min-h-[36px] min-w-[36px] text-ink-muted hover:text-danger ml-2 cursor-pointer"
                       >
                         ×
                       </button>
@@ -420,13 +420,13 @@ export const OnboardingWizard: React.FC = () => {
           )}
 
           {saveError && (
-            <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm font-semibold text-rose-800 dark:border-rose-800 dark:bg-[#361116] dark:text-rose-200">
+            <p role="alert" className="rounded-xl border border-rose-500/40 bg-rose-500/12 p-3 text-sm font-semibold text-rose-700 dark:text-rose-200">
               {saveError}
             </p>
           )}
 
           {/* Navigation Controls */}
-          <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+          <div className="pt-4 border-t border-line flex items-center justify-between">
             {currentStep > 1 ? (
               <Button
                 variant="ghost"

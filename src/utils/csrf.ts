@@ -21,6 +21,7 @@ export function getCsrfToken(): string | null {
 export async function ensureCsrfToken(): Promise<string | null> {
   const existing = getCsrfToken();
   if (existing) return existing;
+  if (typeof document === 'undefined') return null;
   try {
     const res = await fetch('/api/auth/csrf', { credentials: 'include' });
     if (res.ok) {
@@ -58,11 +59,19 @@ export async function apiFetch(input: RequestInfo | URL, init: RequestInit = {})
     await ensureCsrfToken();
   }
   const hasBody = init.body !== undefined && !(init.body instanceof FormData);
-  const baseHeaders = buildApiHeaders(undefined, hasBody);
-  const mergedHeaders = new Headers(baseHeaders);
+  const mergedHeaders: Record<string, string> = buildApiHeaders(undefined, hasBody);
   if (init.headers) {
-    const incoming = new Headers(init.headers);
-    incoming.forEach((value, key) => mergedHeaders.set(key, value));
+    if (typeof Headers !== 'undefined' && init.headers instanceof Headers) {
+      init.headers.forEach((value, key) => {
+        mergedHeaders[key] = value;
+      });
+    } else if (Array.isArray(init.headers)) {
+      for (const [key, value] of init.headers) {
+        mergedHeaders[key] = value;
+      }
+    } else {
+      Object.assign(mergedHeaders, init.headers);
+    }
   }
   return fetch(input, {
     credentials: 'include',

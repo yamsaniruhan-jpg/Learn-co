@@ -42,7 +42,7 @@ export const Avatar: React.FC<AvatarProps> = ({
           src={safeSrc}
           alt={name}
           onError={() => setFailedSrc(safeSrc)}
-          className={`${sizeStyles[size]} rounded-full object-cover border border-[#FFFFFF] dark:border-[#141419]`}
+          className={`${sizeStyles[size]} rounded-full object-cover border border-surface`}
         />
       ) : (
         <div
@@ -53,12 +53,12 @@ export const Avatar: React.FC<AvatarProps> = ({
       )}
       {status && (
         <span
-          className={`absolute bottom-0 right-0 block h-2.5 w-2.5 rounded-full border border-[#FFFFFF] dark:border-[#141419] ${
+          className={`absolute bottom-0 right-0 block h-2.5 w-2.5 rounded-full border border-surface ${
             status === 'online'
               ? 'bg-emerald-500'
               : status === 'busy'
               ? 'bg-amber-500'
-              : 'bg-slate-400'
+              : 'bg-ink-muted'
           }`}
         />
       )}

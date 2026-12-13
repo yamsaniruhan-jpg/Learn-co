@@ -505,7 +505,7 @@ async function writeDbSnapshotAsync(): Promise<void> {
   isDirty = false;
   const dir = path.dirname(DB_FILE_PATH);
   await fs.promises.mkdir(dir, { recursive: true });
-  const payload = JSON.stringify(memoryDb, null, 2);
+  const payload = JSON.stringify(memoryDb);
   const tempPath = `${DB_FILE_PATH}.tmp`;
   try {
     await fs.promises.writeFile(tempPath, payload, 'utf-8');
@@ -533,7 +533,7 @@ export function flushDbSync(): void {
       fs.mkdirSync(dir, { recursive: true });
     }
     const tempPath = `${DB_FILE_PATH}.tmp`;
-    fs.writeFileSync(tempPath, JSON.stringify(memoryDb, null, 2), 'utf-8');
+    fs.writeFileSync(tempPath, JSON.stringify(memoryDb), 'utf-8');
     fs.renameSync(tempPath, DB_FILE_PATH);
   } catch (err) {
     console.error('Failed to flush db_store.json to disk:', err);
@@ -583,6 +583,78 @@ export function getDaysBetweenDateKeys(dateStr1: string, dateStr2: string): numb
 
 seedDatabase();
 loadDbFromDisk();
+
+interface UserBucketIndex<T> {
+  sourceRef: T[] | null;
+  len: number;
+  headRef: T | undefined;
+  tailRef: T | undefined;
+  byUser: Map<string, T[]>;
+}
+
+const mistakesIndex: UserBucketIndex<MistakeRecord> = {
+  sourceRef: null,
+  len: -1,
+  headRef: undefined,
+  tailRef: undefined,
+  byUser: new Map(),
+};
+
+const attemptsIndex: UserBucketIndex<QuestionAttemptRecord> = {
+  sourceRef: null,
+  len: -1,
+  headRef: undefined,
+  tailRef: undefined,
+  byUser: new Map(),
+};
+
+const xpTxIndex: UserBucketIndex<XPTransaction> = {
+  sourceRef: null,
+  len: -1,
+  headRef: undefined,
+  tailRef: undefined,
+  byUser: new Map(),
+};
+
+function getIndexedByUser<T extends { userId: string }>(
+  arr: T[],
+  cache: UserBucketIndex<T>,
+  getTimeMs: (item: T) => number
+): Map<string, T[]> {
+  const len = arr.length;
+  const head = len > 0 ? arr[0] : undefined;
+  const tail = len > 0 ? arr[len - 1] : undefined;
+  if (
+    cache.sourceRef === arr &&
+    cache.len === len &&
+    cache.headRef === head &&
+    cache.tailRef === tail
+  ) {
+    return cache.byUser;
+  }
+
+  const nextMap = new Map<string, T[]>();
+  for (const item of arr) {
+    if (!item || !item.userId) continue;
+    let bucket = nextMap.get(item.userId);
+    if (!bucket) {
+      bucket = [];
+      nextMap.set(item.userId, bucket);
+    }
+    bucket.push(item);
+  }
+  for (const bucket of nextMap.values()) {
+    if (bucket.length > 1) {
+      bucket.sort((a, b) => getTimeMs(b) - getTimeMs(a));
+    }
+  }
+  cache.sourceRef = arr;
+  cache.len = len;
+  cache.headRef = head;
+  cache.tailRef = tail;
+  cache.byUser = nextMap;
+  return nextMap;
+}
 
 export class Database {
   static getDb(): DatabaseState {
@@ -1194,25 +1266,38 @@ export class Database {
   }
 
   static getMistakes(userId: string, subjectFilter?: string): MistakeRecord[] {
-    return memoryDb.mistakes
-      .filter((m) => m.userId === userId && (!subjectFilter || subjectFilter === 'all' || m.subjectId === subjectFilter))
-      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    const byUser = getIndexedByUser(
+      memoryDb.mistakes,
+      mistakesIndex,
+      (m) => new Date(m.createdAt).getTime() || 0
+    );
+    const list = byUser.get(userId) || [];
+    if (!subjectFilter || subjectFilter === 'all') {
+      return [...list];
+    }
+    return list.filter((m) => m.subjectId === subjectFilter);
   }
 
   static getUserAttempts(userId: string): QuestionAttemptRecord[] {
-    return memoryDb.questionAttempts
-      .filter((a) => a.userId === userId)
-      .sort((a, b) => new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime());
+    const byUser = getIndexedByUser(
+      memoryDb.questionAttempts,
+      attemptsIndex,
+      (a) => new Date(a.submittedAt).getTime() || 0
+    );
+    return [...(byUser.get(userId) || [])];
   }
 
   static getUserXpTransactions(userId: string): XPTransaction[] {
-    return memoryDb.xpTransactions
-      .filter((t) => t.userId === userId)
-      .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
+    const byUser = getIndexedByUser(
+      memoryDb.xpTransactions,
+      xpTxIndex,
+      (t) => new Date(t.timestamp).getTime() || 0
+    );
+    return [...(byUser.get(userId) || [])];
   }
 
-  static getUserStatistics(userId: string): UserStatistics {
-    const attempts = memoryDb.questionAttempts.filter((a) => a.userId === userId);
+  static getUserStatistics(userId: string, preloadedAttempts?: QuestionAttemptRecord[]): UserStatistics {
+    const attempts = preloadedAttempts ?? this.getUserAttempts(userId);
     const gam = memoryDb.gamification[userId] || {
       xp: 0,
       currentStreak: 0,
@@ -1358,10 +1443,24 @@ export class Database {
       }
     }
 
+    const xpByUser = getIndexedByUser(
+      memoryDb.xpTransactions,
+      xpTxIndex,
+      (t) => new Date(t.timestamp).getTime() || 0
+    );
+    const attemptsByUser = getIndexedByUser(
+      memoryDb.questionAttempts,
+      attemptsIndex,
+      (a) => new Date(a.submittedAt).getTime() || 0
+    );
+    const sevenDaysAgoMs = sevenDaysAgo.getTime();
+    const thirtyDaysAgoMs = thirtyDaysAgo.getTime();
+
     for (const [userId, gam] of Object.entries(memoryDb.gamification)) {
       const profile = memoryDb.profiles[userId];
       if (!profile) continue;
 
+      const userXpTxs = xpByUser.get(userId) || [];
       let calculatedXp = gam.xp;
 
       if (gam.xp === 0) {
@@ -1369,25 +1468,25 @@ export class Database {
         calculatedXp = 0;
       } else if (timeframe === 'daily') {
         // Calculate daily XP from today's transactions + today's questions solved
-        const todayTxs = memoryDb.xpTransactions.filter(
-          (t) => t.userId === userId && t.timestamp.startsWith(todayStr)
-        );
-        const txXp = todayTxs.reduce((sum, t) => sum + t.amount, 0);
+        let txXp = 0;
+        for (const t of userXpTxs) {
+          if (t.timestamp.startsWith(todayStr)) txXp += t.amount;
+        }
         calculatedXp = Math.max(txXp, (gam.dailyQuestionsSolvedToday || 0) * 5);
       } else if (timeframe === 'weekly') {
         // Calculate weekly XP (last 7 days)
-        const weeklyTxs = memoryDb.xpTransactions.filter(
-          (t) => t.userId === userId && new Date(t.timestamp) >= sevenDaysAgo
-        );
-        const txXp = weeklyTxs.reduce((sum, t) => sum + t.amount, 0);
+        let txXp = 0;
+        for (const t of userXpTxs) {
+          if (new Date(t.timestamp).getTime() >= sevenDaysAgoMs) txXp += t.amount;
+        }
         const baseWeekly = Math.round(gam.xp * 0.35);
         calculatedXp = Math.max(txXp, baseWeekly, (gam.dailyQuestionsSolvedToday || 0) * 5);
       } else if (timeframe === 'monthly') {
         // Calculate monthly XP (last 30 days)
-        const monthlyTxs = memoryDb.xpTransactions.filter(
-          (t) => t.userId === userId && new Date(t.timestamp) >= thirtyDaysAgo
-        );
-        const txXp = monthlyTxs.reduce((sum, t) => sum + t.amount, 0);
+        let txXp = 0;
+        for (const t of userXpTxs) {
+          if (new Date(t.timestamp).getTime() >= thirtyDaysAgoMs) txXp += t.amount;
+        }
         const baseMonthly = Math.round(gam.xp * 0.75);
         calculatedXp = Math.max(txXp, baseMonthly);
       } else {
@@ -1397,11 +1496,16 @@ export class Database {
 
       // Filter by subject if specified
       if (subject && subject !== 'all') {
-        const subjectAttempts = memoryDb.questionAttempts.filter(
-          (a) => a.userId === userId && a.subjectId === subject
-        );
-        if (subjectAttempts.length > 0) {
-          const subXp = subjectAttempts.reduce((sum, a) => sum + (a.xpAwarded || 0), 0);
+        const userAttempts = attemptsByUser.get(userId) || [];
+        let subjectAttemptCount = 0;
+        let subXp = 0;
+        for (const a of userAttempts) {
+          if (a.subjectId === subject) {
+            subjectAttemptCount++;
+            subXp += a.xpAwarded || 0;
+          }
+        }
+        if (subjectAttemptCount > 0) {
           calculatedXp = Math.min(calculatedXp, Math.max(0, subXp));
         } else if (userId !== currentUserId && gam.xp > 0) {
           calculatedXp = Math.max(10, Math.round(calculatedXp * 0.25));
@@ -2707,14 +2811,13 @@ export class Database {
     if (!rel) return null;
 
     const isLearner = rel.learnerId === userId;
-    const mentorProfile = this.getMentorByUserId(userId);
-    const isMentor = mentorProfile && rel.mentorId === mentorProfile.id;
-    const userProfile = memoryDb.profiles[userId];
+    const callerMentorProfile = isLearner ? null : this.getMentorByUserId(userId);
+    const relMentorProfile = memoryDb.mentorProfiles[rel.mentorId];
 
     const senderRole: 'learner' | 'mentor' = isLearner ? 'learner' : 'mentor';
-    const senderName = isLearner ? rel.learnerName : (mentorProfile?.name || rel.mentorName);
-    const senderAvatar = isLearner ? rel.learnerAvatar : (mentorProfile?.avatarUrl || rel.mentorAvatar);
-    const recipientId = isLearner ? (mentorProfile?.userId || rel.mentorId) : rel.learnerId;
+    const senderName = isLearner ? rel.learnerName : (callerMentorProfile?.name || rel.mentorName);
+    const senderAvatar = isLearner ? rel.learnerAvatar : (callerMentorProfile?.avatarUrl || rel.mentorAvatar);
+    const recipientId = isLearner ? (relMentorProfile?.userId || rel.mentorId) : rel.learnerId;
 
     const now = new Date().toISOString();
     const msgId = `msg-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`;
@@ -4396,6 +4499,7 @@ export class Database {
 
       if (!memoryDb.studyTasks) memoryDb.studyTasks = {};
       memoryDb.studyTasks[taskId] = newTask;
+      void persistDomainRecordToSql('study_task', taskId, userId, newTask as unknown as Record<string, any>);
       tasksCreated++;
 
       // Create high-priority notification
@@ -4424,6 +4528,10 @@ export class Database {
         { taskId, topic, scheduledDate: tomorrowStr }
       );
     });
+
+    if (tasksCreated > 0 || notificationsCreated > 0) {
+      saveDbToDisk();
+    }
 
     return { tasksCreated, notificationsCreated, remediatedTopics };
   }

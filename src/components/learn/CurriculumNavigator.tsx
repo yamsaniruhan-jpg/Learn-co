@@ -114,27 +114,27 @@ export const CurriculumNavigator: React.FC<CurriculumNavigatorProps> = ({
               onClick={() => onSelectSubject(subject.id)}
               className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between min-h-[44px] ${
                 isSelected
-                  ? 'bg-indigo-600 text-white border-indigo-600 elev-1'
-                  : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:border-slate-300 dark:hover:border-slate-700'
+                  ? 'bg-action text-white border-action elev-brand-soft'
+                  : 'bg-surface border-line text-ink hover:border-line-strong hover:bg-subtle'
               }`}
             >
               <div className="flex items-center justify-between mb-2">
                 <div
                   className={`p-2 rounded-lg ${
-                    isSelected ? 'bg-[#4737C9] text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                    isSelected ? 'bg-white/15 text-white' : 'bg-subtle text-ink-soft'
                   }`}
                 >
                   {getSubjectIcon(subject.iconName)}
                 </div>
-                <span className={`text-caption font-semibold px-2 py-0.5 rounded-full ${
-                  isSelected ? 'bg-[#4737C9] text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'
+                <span className={`text-caption font-semibold px-2 py-0.5 rounded-lg tabular-nums ${
+                  isSelected ? 'bg-white/15 text-white' : 'bg-subtle text-ink-muted'
                 }`}>
                   {chapterCount} Ch
                 </span>
               </div>
               <div>
                 <div className="text-xs font-bold truncate">{subject.name}</div>
-                <div className={`text-caption truncate ${isSelected ? 'text-indigo-100' : 'text-slate-400'}`}>
+                <div className={`text-caption truncate ${isSelected ? 'text-white/80' : 'text-ink-muted'}`}>
                   {subject.tagline.split(',')[0]}
                 </div>
               </div>
@@ -144,16 +144,16 @@ export const CurriculumNavigator: React.FC<CurriculumNavigatorProps> = ({
       </div>
 
       {/* Control Bar: Track Filter & Search */}
-      <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
+      <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between bg-surface p-4 rounded-xl border border-line elev-1">
         {/* Track Selector */}
         <div className="flex items-center gap-2">
-          <span className="text-xs font-medium text-slate-500 dark:text-slate-400 whitespace-nowrap">
+          <span className="text-xs font-medium text-ink-soft whitespace-nowrap">
             Exam Track:
           </span>
           <select
             value={selectedTrack}
             onChange={(e) => onSelectTrack(e.target.value as ExamTrackId)}
-            className="text-xs bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer"
+            className="text-xs bg-subtle border border-line rounded-lg px-3 py-1.5 text-ink focus:outline-none focus:ring-2 focus:ring-brand cursor-pointer"
           >
             {tracks.map((t) => (
               <option key={t.id} value={t.id}>
@@ -165,13 +165,13 @@ export const CurriculumNavigator: React.FC<CurriculumNavigatorProps> = ({
 
         {/* Search */}
         <div className="relative flex-1 max-w-sm">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 transform -translate-y-1/2" />
+          <Search className="w-4 h-4 text-ink-muted absolute left-3 top-1/2 transform -translate-y-1/2" />
           <input
             type="text"
             placeholder="Search topics, concepts, theorems..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full text-xs pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg text-slate-800 dark:text-slate-200 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="w-full text-xs pl-9 pr-3 py-2 bg-subtle border border-line rounded-lg text-ink placeholder:text-ink-muted focus:outline-none focus:ring-2 focus:ring-brand"
           />
         </div>
       </div>
@@ -187,35 +187,35 @@ export const CurriculumNavigator: React.FC<CurriculumNavigatorProps> = ({
             return (
               <div
                 key={chapter.id}
-                className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden"
+                className="bg-surface rounded-xl border border-line elev-1 overflow-hidden"
               >
                 {/* Chapter Header Accordion */}
                 <button
                   onClick={() => toggleChapter(chapter.id)}
-                  className="w-full p-4 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-subtle transition-colors cursor-pointer border-b border-slate-100 dark:border-line"
+                  className="w-full p-4 flex items-center justify-between text-left hover:bg-subtle transition-colors cursor-pointer border-b border-line"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="w-7 h-7 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-xs font-bold font-mono">
+                    <div className="w-7 h-7 rounded-lg bg-tint text-brand-text flex items-center justify-center text-xs font-bold font-mono tabular-nums">
                       {cIdx + 1}
                     </div>
                     <div>
-                      <div className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                      <div className="text-sm font-bold text-ink">
                         <FormattedMathText text={chapter.title} inline />
                       </div>
-                      <div className="text-xs text-slate-500 dark:text-slate-400">
+                      <div className="text-xs text-ink-soft">
                         <FormattedMathText text={chapter.description} inline />
                       </div>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <span className="text-caption text-slate-400 font-medium px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800">
+                    <span className="text-caption text-ink-muted font-medium px-2 py-0.5 rounded bg-subtle tabular-nums whitespace-nowrap">
                       {chapter.topics.reduce((acc, t) => acc + t.conceptCount, 0)} Concepts
                     </span>
                     {isExpanded ? (
-                      <ChevronDown className="w-4 h-4 text-slate-400" />
+                      <ChevronDown className="w-4 h-4 text-ink-muted" />
                     ) : (
-                      <ChevronRight className="w-4 h-4 text-slate-400" />
+                      <ChevronRight className="w-4 h-4 text-ink-muted" />
                     )}
                   </div>
                 </button>
@@ -226,22 +226,22 @@ export const CurriculumNavigator: React.FC<CurriculumNavigatorProps> = ({
                     {chapter.topics.map((topic) => (
                       <div
                         key={topic.id}
-                        className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3"
+                        className="p-4 rounded-xl bg-surface border border-line space-y-3"
                       >
-                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-line pb-2.5">
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-2.5">
                           <div>
-                            <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
-                              <BookOpen className="w-3.5 h-3.5 text-indigo-500" />
+                            <h3 className="text-xs sm:text-sm font-bold text-ink flex items-center gap-1.5">
+                              <BookOpen className="w-3.5 h-3.5 text-brand-text" />
                               <FormattedMathText text={topic.title} inline />
                             </h3>
-                            <div className="text-caption text-slate-500 dark:text-slate-400">
+                            <div className="text-caption text-ink-soft">
                               <FormattedMathText text={topic.description} inline />
                             </div>
                           </div>
 
                           <button
                             onClick={() => onStartTopicPractice(activeSubjectData.id, topic.id, topic.title)}
-                            className="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 dark:bg-tint dark:hover:bg-tint text-indigo-600 dark:text-indigo-300 border border-indigo-200 dark:border-tint-strong rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                            className="px-3 py-1.5 bg-tint hover:bg-tint-strong/40 text-brand-text border border-tint-strong rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
                           >
                             <Zap className="w-3 h-3 fill-current text-amber-500" />
                             <span>Practice Topic</span>
@@ -253,7 +253,7 @@ export const CurriculumNavigator: React.FC<CurriculumNavigatorProps> = ({
                           {topic.subtopics.map((subtopic) => (
                             <div key={subtopic.id} className="space-y-2">
                               <div className="flex flex-wrap items-center justify-between gap-2">
-                                <div className="text-caption font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1">
+                                <div className="text-caption font-semibold uppercase tracking-wider text-ink-muted flex items-center gap-1">
                                   <Layers className="w-3 h-3" />
                                   <FormattedMathText text={subtopic.title} inline />
                                 </div>
@@ -268,7 +268,7 @@ export const CurriculumNavigator: React.FC<CurriculumNavigatorProps> = ({
                                         subtopic.title
                                       )
                                     }
-                                    className="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 dark:bg-[#0D2E23] dark:hover:bg-[#0D2E23] text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-[#1E6F54] text-caption font-bold flex items-center gap-1 transition-colors cursor-pointer"
+                                    className="px-2.5 py-1 rounded-lg bg-emerald-500/12 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/35 text-caption font-bold flex items-center gap-1 transition-colors cursor-pointer"
                                   >
                                     <Sparkles className="w-3 h-3" />
                                     <span>Create Sub-Questions</span>
@@ -280,24 +280,24 @@ export const CurriculumNavigator: React.FC<CurriculumNavigatorProps> = ({
                                 {subtopic.concepts.map((concept) => (
                                   <div
                                     key={concept.id}
-                                    className="p-3 rounded-lg bg-slate-50 dark:bg-slate-950 border border-line hover:border-indigo-400 dark:hover:border-indigo-500 transition-all flex flex-col justify-between"
+                                    className="p-3 rounded-lg bg-subtle border border-line hover:border-brand transition-all flex flex-col justify-between"
                                   >
                                     <div className="mb-2">
                                       <div className="flex items-center justify-between gap-1 mb-1">
-                                        <span className="text-xs font-bold text-slate-900 dark:text-slate-100 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
+                                        <span className="text-xs font-bold text-ink hover:text-brand-text transition-colors">
                                           <FormattedMathText text={concept.title} inline />
                                         </span>
-                                        <span className="text-caption px-1.5 py-0.5 rounded font-mono font-medium bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 capitalize">
+                                        <span className="text-caption px-1.5 py-0.5 rounded font-mono font-medium bg-surface border border-line text-ink-soft capitalize">
                                           {concept.difficulty}
                                         </span>
                                       </div>
-                                      <div className="text-caption text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed">
+                                      <div className="text-caption text-ink-soft line-clamp-2 leading-relaxed">
                                         <FormattedMathText text={concept.summary} inline />
                                       </div>
                                     </div>
 
                                     <div className="flex items-center justify-between pt-2 border-t border-line text-caption">
-                                      <div className="flex items-center gap-1.5 text-slate-400">
+                                      <div className="flex items-center gap-1.5 text-ink-muted tabular-nums">
                                         <Clock className="w-3 h-3" />
                                         <span>{concept.estimatedMinutes}m</span>
                                         <span>•</span>
@@ -306,7 +306,7 @@ export const CurriculumNavigator: React.FC<CurriculumNavigatorProps> = ({
 
                                       <button
                                         onClick={() => onSelectConcept(concept.id)}
-                                        className="text-xs text-indigo-600 dark:text-indigo-400 font-semibold hover:underline flex items-center gap-0.5 cursor-pointer"
+                                        className="text-xs text-brand-text font-semibold hover:underline flex items-center gap-0.5 cursor-pointer"
                                       >
                                         <span>Study Concept</span>
                                         <ChevronRight className="w-3 h-3" />
@@ -326,7 +326,7 @@ export const CurriculumNavigator: React.FC<CurriculumNavigatorProps> = ({
             );
           })
         ) : (
-          <div className="p-8 text-center bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-500 text-xs">
+          <div className="p-8 text-center bg-surface rounded-xl border border-line text-ink-soft text-xs">
             No concepts matched your search query. Try broadening your terms.
           </div>
         )}

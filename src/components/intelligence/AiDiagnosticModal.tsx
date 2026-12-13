@@ -61,10 +61,10 @@ export const AiDiagnosticModal: React.FC<AiDiagnosticModalProps> = ({
     <Dialog isOpen={isOpen} onClose={onClose} title="Socratic Cognitive Diagnostic Synthesis" maxWidth="lg">
       <div className="space-y-6">
         {/* Header explanation */}
-        <div className="flex items-start gap-3 p-3.5 rounded-xl bg-tint border border-indigo-100 dark:border-tint-strong">
-          <Brain className="w-5 h-5 text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5" />
-          <div className="text-xs text-slate-600 dark:text-slate-300">
-            <span className="font-bold text-slate-900 dark:text-slate-100">
+        <div className="flex items-start gap-3 p-3.5 rounded-xl bg-tint border border-tint-strong">
+          <Brain className="w-5 h-5 text-brand-text shrink-0 mt-0.5" />
+          <div className="text-xs text-ink-soft">
+            <span className="font-bold text-ink">
               AI Cognitive Diagnostic Profiler:
             </span>{' '}
             Synthesizes your multi-factor empirical metrics, repeated error traces, and retention decay rates into actionable pedagogical prescriptions.
@@ -74,7 +74,7 @@ export const AiDiagnosticModal: React.FC<AiDiagnosticModalProps> = ({
         {/* Focus selector & Trigger */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-semibold text-slate-500">Diagnostic Focus:</span>
+            <span className="text-xs font-semibold text-ink-muted">Diagnostic Focus:</span>
             {[
               { id: 'overall', label: 'Holistic STEM' },
               { id: 'math', label: 'Mathematics & Calculus' },
@@ -84,10 +84,10 @@ export const AiDiagnosticModal: React.FC<AiDiagnosticModalProps> = ({
               <button
                 key={f.id}
                 onClick={() => setFocus(f.id)}
-                className={`px-3 py-1 text-xs font-semibold rounded-lg transition-colors ${
+                className={`px-3 py-1 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 ${
                   focus === f.id
-                    ? 'bg-indigo-600 text-white shadow-xs'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900'
+                    ? 'bg-action text-white shadow-xs'
+                    : 'bg-subtle text-ink-soft hover:text-ink'
                 }`}
               >
                 {f.label}
@@ -118,18 +118,18 @@ export const AiDiagnosticModal: React.FC<AiDiagnosticModalProps> = ({
 
         {/* Results Container */}
         {diagnostic && (
-          <div className="space-y-4 pt-2 border-t border-slate-100 dark:border-slate-800 animate-in fade-in duration-200">
+          <div className="space-y-4 pt-2 border-t border-line animate-in fade-in duration-200">
             {/* Headline */}
-            <div className="p-3.5 rounded-xl bg-slate-900 text-white dark:bg-slate-800 border border-line">
-              <span className="text-caption font-bold text-indigo-400 uppercase tracking-wider block mb-1">
+            <div className="p-3.5 rounded-xl bg-tint border border-tint-strong">
+              <span className="text-caption font-bold text-brand-text uppercase tracking-wider block mb-1">
                 Cognitive State Headline
               </span>
-              <h3 className="text-base font-bold font-display">{diagnostic.headline}</h3>
+              <h3 className="text-base font-bold font-display text-ink">{diagnostic.headline}</h3>
             </div>
 
             {/* Cognitive Profile */}
-            <div className="p-3 rounded-xl bg-slate-50 dark:bg-canvas border border-slate-100 dark:border-slate-800 text-xs leading-relaxed text-slate-700 dark:text-slate-300">
-              <span className="font-semibold text-slate-900 dark:text-slate-100 block mb-1">
+            <div className="p-3 rounded-xl bg-subtle border border-line text-xs leading-relaxed text-ink-soft">
+              <span className="font-semibold text-ink block mb-1">
                 Empirical Cognitive Profile:
               </span>
               {diagnostic.cognitiveProfile}
@@ -143,7 +143,7 @@ export const AiDiagnosticModal: React.FC<AiDiagnosticModalProps> = ({
                   <AlertTriangle className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
                   Diagnostic Insights & Traps
                 </div>
-                <ul className="space-y-1.5 text-xs text-slate-700 dark:text-slate-300">
+                <ul className="space-y-1.5 text-xs text-ink-soft">
                   {diagnostic.diagnosticInsights.map((insight, idx) => (
                     <li key={idx} className="flex items-start gap-1.5">
                       <span className="text-amber-500 font-bold">•</span>
@@ -159,7 +159,7 @@ export const AiDiagnosticModal: React.FC<AiDiagnosticModalProps> = ({
                   <Lightbulb className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                   Pedagogical Prescriptions
                 </div>
-                <ul className="space-y-1.5 text-xs text-slate-700 dark:text-slate-300">
+                <ul className="space-y-1.5 text-xs text-ink-soft">
                   {diagnostic.prescriptions.map((p, idx) => (
                     <li key={idx} className="flex items-start gap-1.5">
                       <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />

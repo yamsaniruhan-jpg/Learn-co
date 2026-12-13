@@ -354,8 +354,8 @@ export default function OmniCopilot() {
               )}
 
               {msg.role === 'assistant' ? (
-                <div className="whitespace-pre-wrap leading-relaxed">
-                  <FormattedMathText text={String(msg.content || '')} preferNormalText />
+                <div className="leading-relaxed">
+                  <FormattedMathText text={String(msg.content || '')} />
                 </div>
               ) : (
                 <div className="whitespace-pre-wrap">{msg.content}</div>
@@ -405,7 +405,7 @@ export default function OmniCopilot() {
                       key={q.id}
                       className="p-2 rounded-lg bg-surface border border-line text-caption"
                     >
-                      <FormattedMathText text={q.questionText} preferNormalText />
+                      <FormattedMathText text={q.questionText} inline />
                     </div>
                   ))}
                 </div>
@@ -467,7 +467,7 @@ export default function OmniCopilot() {
             aria-label="Upload photo of a question"
           >
             <ImagePlus className="w-4 h-4" />
-            <span className="absolute -top-1.5 -right-1.5 bg-action text-white border border-[#FFFFFF] dark:border-[#141419] text-caption font-extrabold px-1.5 rounded-lg tabular-nums">
+            <span className="absolute -top-1.5 -right-1.5 bg-action text-white border border-surface text-caption font-extrabold px-1.5 rounded-lg tabular-nums">
               {photoRemaining}
             </span>
           </button>

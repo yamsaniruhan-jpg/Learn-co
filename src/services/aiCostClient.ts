@@ -1,4 +1,4 @@
-import { buildApiHeaders } from '../utils/csrf';
+import { apiFetch } from '../utils/csrf';
 import type {
   AdminAiCostDashboard,
   AiCostConfigState,
@@ -14,9 +14,7 @@ export interface UserCreditsResponse {
 
 export const AiCostClient = {
   async getMyAiCredits(): Promise<UserCreditsResponse> {
-    const res = await fetch('/api/ai/credits', {
-      credentials: 'include',
-    });
+    const res = await apiFetch('/api/ai/credits');
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
       throw new Error(data?.error || 'Failed to load AI credits');
@@ -25,9 +23,7 @@ export const AiCostClient = {
   },
 
   async getAdminAiCosts(days = 30): Promise<AdminAiCostDashboard> {
-    const res = await fetch(`/api/admin/ai/costs?days=${encodeURIComponent(days)}`, {
-      credentials: 'include',
-    });
+    const res = await apiFetch(`/api/admin/ai/costs?days=${encodeURIComponent(days)}`);
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
       throw new Error(data?.error || 'Failed to load AI cost dashboard');
@@ -36,10 +32,8 @@ export const AiCostClient = {
   },
 
   async updateAdminAiConfig(patch: Partial<AiCostConfigState>): Promise<AiCostConfigState> {
-    const res = await fetch('/api/admin/ai/config', {
+    const res = await apiFetch('/api/admin/ai/config', {
       method: 'PUT',
-      headers: buildApiHeaders(),
-      credentials: 'include',
       body: JSON.stringify(patch),
     });
     const data = await res.json().catch(() => ({}));
@@ -55,10 +49,8 @@ export const AiCostClient = {
     reason?: string;
     idempotencyKey?: string;
   }): Promise<{ account: any; transaction: any }> {
-    const res = await fetch('/api/admin/ai/credits/adjust', {
+    const res = await apiFetch('/api/admin/ai/credits/adjust', {
       method: 'POST',
-      headers: buildApiHeaders(),
-      credentials: 'include',
       body: JSON.stringify(params),
     });
     const data = await res.json().catch(() => ({}));
@@ -69,10 +61,8 @@ export const AiCostClient = {
   },
 
   async clearAdminAiCache(): Promise<{ clearedPersistent: number; clearedCopilot: number }> {
-    const res = await fetch('/api/admin/ai/cache/clear', {
+    const res = await apiFetch('/api/admin/ai/cache/clear', {
       method: 'POST',
-      headers: buildApiHeaders(),
-      credentials: 'include',
       body: JSON.stringify({}),
     });
     const data = await res.json().catch(() => ({}));
@@ -90,10 +80,8 @@ export const AiCostClient = {
     questionType: 'multiple_choice' | 'true_false' | 'fill_in_blank' | 'match';
     count: number;
   }): Promise<{ storedCount: number; bankStats: { curatedCount: number; generatedCount: number; totalCount: number } }> {
-    const res = await fetch('/api/admin/ai/question-bank/batch', {
+    const res = await apiFetch('/api/admin/ai/question-bank/batch', {
       method: 'POST',
-      headers: buildApiHeaders(),
-      credentials: 'include',
       body: JSON.stringify(params),
     });
     const data = await res.json().catch(() => ({}));

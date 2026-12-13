@@ -64,7 +64,7 @@ import { AnalyticsClient } from '../../services/analyticsClient';
 import { GamificationClient, GamificationSummaryResponse } from '../../services/gamificationClient';
 import type { LearnerAnalyticsDashboardData } from '../../types/analytics';
 import { buildGuestPlannerOverview } from '../../utils/guestMode';
-import { StudyTask } from '../../types/planner';
+import { StudyTask, StudyGoal } from '../../types/planner';
 import {
   getDueReviewQueue,
   recordSM2Review,
@@ -77,6 +77,7 @@ import { Badge } from '../ui/Badge';
 import { Progress } from '../ui/Progress';
 import { EmptyState } from '../ui/EmptyState';
 import { CardSkeleton } from '../ui/Skeleton';
+import { notify } from '../ui/Toast';
 import { DASHBOARD_FIGURE_PLATES, STUDIO_FIGURES } from '../../assets/figures';
 
 interface DashboardViewProps {
@@ -158,6 +159,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const { isInstalled } = usePWAInstall();
 
   const [upcomingTasks, setUpcomingTasks] = useState<StudyTask[]>([]);
+  const [activeGoals, setActiveGoals] = useState<StudyGoal[]>([]);
+  const [completingTaskId, setCompletingTaskId] = useState<string | null>(null);
   const [isOverviewLoading, setIsOverviewLoading] = useState<boolean>(true);
   const [overviewError, setOverviewError] = useState<string | null>(null);
   const [sm2Tick, setSm2Tick] = useState(0);
@@ -210,8 +213,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       const guestOverview = buildGuestPlannerOverview();
       const pending = guestOverview.tasks
         .filter((t) => t.status !== 'COMPLETED' && t.status !== 'SKIPPED')
-        .slice(0, 3);
+        .slice(0, 4);
       setUpcomingTasks(pending);
+      setActiveGoals((guestOverview.goals || []).filter((g) => g.status === 'ACTIVE').slice(0, 2));
       setIsOverviewLoading(false);
       return;
     }
@@ -219,15 +223,34 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       const res = await PlannerClient.getOverview();
       const pending = (res.tasks || [])
         .filter((t) => t.status !== 'COMPLETED' && t.status !== 'SKIPPED')
-        .slice(0, 3);
+        .slice(0, 4);
       setUpcomingTasks(pending);
+      setActiveGoals((res.goals || []).filter((g) => g.status === 'ACTIVE').slice(0, 2));
     } catch (err: any) {
       setOverviewError(err?.message || 'Could not load today’s schedule.');
       setUpcomingTasks([]);
+      setActiveGoals([]);
     } finally {
       setIsOverviewLoading(false);
     }
   }, []);
+
+  const handleCompleteTask = async (task: StudyTask, e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (completingTaskId) return;
+    setCompletingTaskId(task.id);
+    try {
+      if (AuthClient.hasSession()) {
+        await PlannerClient.updateTaskStatus(task.id, 'COMPLETED');
+      }
+      setUpcomingTasks((prev) => prev.filter((t) => t.id !== task.id));
+      notify(`Completed "${task.title}"`, 'success');
+    } catch {
+      notify('Could not update task status right now.', 'error');
+    } finally {
+      setCompletingTaskId(null);
+    }
+  };
 
   useEffect(() => {
     void loadPlannerOverview();
@@ -504,12 +527,88 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             action: () => onNavigate('learn'),
           };
   const dailyGoalComplete = solvedToday >= dailyGoalTarget;
+  const primarySubject = (user.subjects && user.subjects[0]) || 'math';
+
+  const formatTaskScheduleLabel = (dateStr?: string, timeStr?: string) => {
+    if (!dateStr) return timeStr || 'Flexible';
+    const todayIso = new Date().toISOString().slice(0, 10);
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    const tomorrowIso = tomorrow.toISOString().slice(0, 10);
+    const dayTag = dateStr === todayIso ? 'Today' : dateStr === tomorrowIso ? 'Tomorrow' : new Date(`${dateStr}T00:00:00`).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+    return timeStr ? `${dayTag} · ${timeStr}` : dayTag;
+  };
+
+  const formatDeadlineDays = (deadline?: string) => {
+    if (!deadline) return null;
+    const ms = new Date(`${deadline}T23:59:59`).getTime() - Date.now();
+    const days = Math.ceil(ms / 86_400_000);
+    if (days < 0) return 'Overdue';
+    if (days === 0) return 'Due today';
+    if (days === 1) return 'Due tomorrow';
+    return `${days}d left`;
+  };
+
+  const recommendedContent = [
+    weakTopicCards[0]
+      ? {
+          id: 'rec-weak',
+          tag: subjectLabels[weakTopicCards[0].subjectId] || weakTopicCards[0].subjectId,
+          title: `Master ${weakTopicCards[0].conceptTitle}`,
+          meta: `${Math.round(weakTopicCards[0].masteryScore)}% mastery · Targeted drill`,
+          cta: 'Drill now',
+          icon: Target,
+          onClick: () => onNavigate('practice', { subjectId: weakTopicCards[0].subjectId, conceptId: weakTopicCards[0].conceptId }),
+        }
+      : {
+          id: 'rec-tree',
+          tag: subjectLabels[primarySubject] || 'STEM',
+          title: `${subjectLabels[primarySubject] || 'Core'} Skill Tree`,
+          meta: 'Unlock structured concept nodes',
+          cta: 'Open tree',
+          icon: GitBranch,
+          onClick: () => onNavigate('knowledge-tree'),
+        },
+    dueCards[0]
+      ? {
+          id: 'rec-srs',
+          tag: 'Active recall',
+          title: dueCards[0].conceptTitle,
+          meta: `${totalDueCount} due review${totalDueCount === 1 ? '' : 's'} queued`,
+          cta: 'Review',
+          icon: RefreshCw,
+          onClick: () => onNavigate('practice', { subjectId: dueCards[0].subjectId, conceptId: dueCards[0].conceptId }),
+        }
+      : {
+          id: 'rec-create',
+          tag: 'AI Studio',
+          title: 'Generate Flashcards & Notes',
+          meta: 'Turn PDFs or topics into study packs',
+          cta: 'Open studio',
+          icon: Sparkles,
+          onClick: () => onNavigate('create'),
+        },
+    {
+      id: 'rec-lab',
+      tag: 'Interactive',
+      title: 'STEM Lab & Simulations',
+      meta: 'Explore physics, calculus & circuits visually',
+      cta: 'Launch lab',
+      icon: FlaskConical,
+      onClick: () => onNavigate('simulations'),
+    },
+  ];
 
   return (
     <div className="dash">
       <header className="dash-head">
         <div className="dash-head-copy">
-          <span className="dash-date">{todayLabel}{user.targetExam ? ` · ${user.targetExam}` : ''}</span>
+          <div className="dash-eyebrow">
+            <span className="dash-date">{todayLabel}{user.targetExam ? ` · ${user.targetExam}` : ''}</span>
+            <span className="dash-level-pill" title={`${xpProgress.progressPercent}% to Level ${xpProgress.level + 1}`}>
+              Lv {xpProgress.level} · {xpProgress.progressPercent}%
+            </span>
+          </div>
           <h1>{greeting}, {firstName}.</h1>
           <p>
             {isAuthenticated
@@ -656,15 +755,45 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <section className="panel today-card" aria-labelledby="today-plan-title">
           <div className="section-head">
             <div>
-              <h2 id="today-plan-title">Today’s plan</h2>
-              <p>Your next scheduled sessions and reviews.</p>
+              <h2 id="today-plan-title">Upcoming tasks &amp; deadlines</h2>
+              <p>Your next scheduled sessions, priorities, and target milestones.</p>
             </div>
             <button type="button" className="text-link" onClick={() => onNavigate('planner')}>
               Open planner <ArrowRight size={14} />
             </button>
           </div>
+
+          {activeGoals.length > 0 && (
+            <div className="goal-deadlines">
+              {activeGoals.map((goal) => {
+                const daysTag = formatDeadlineDays(goal.deadline);
+                return (
+                  <button
+                    key={goal.id}
+                    type="button"
+                    className="goal-deadline-chip"
+                    onClick={() => onNavigate('planner')}
+                  >
+                    <div className="goal-deadline-top">
+                      <strong><Target size={13} /> {goal.title}</strong>
+                      {daysTag && (
+                        <Badge variant={daysTag === 'Overdue' || daysTag === 'Due today' ? 'warning' : 'primary'} size="sm">
+                          {daysTag}
+                        </Badge>
+                      )}
+                    </div>
+                    <div className="goal-deadline-meta">
+                      <Progress value={goal.progressPercent} size="xs" aria-label={`${goal.title} progress`} />
+                      <span className="tabular-nums">{Math.round(goal.progressPercent)}%</span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
           {isOverviewLoading ? (
-            <CardSkeleton lines={3} className="border-0 shadow-none p-0" />
+            <CardSkeleton lines={3} className="border-0 shadow-none p-0 mt-3" />
           ) : overviewError ? (
             <EmptyState
               variant="error"
@@ -677,8 +806,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           ) : upcomingTasks.length === 0 ? (
             <EmptyState
               icon={<Calendar className="w-5 h-5" />}
-              title="Nothing scheduled"
-              description="Your day is clear. Set a focus block or pick a concept to study."
+              title="Nothing due right now"
+              description="Your schedule is clear. Set a focus block or generate a new study plan."
               actionLabel="Plan a session"
               onAction={() => onNavigate('planner')}
               className="py-6"
@@ -686,15 +815,24 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           ) : (
             <ul className="task-list">
               {upcomingTasks.map((task) => (
-                <li key={task.id}>
-                  <button type="button" onClick={() => onNavigate('planner')}>
+                <li key={task.id} className="task-row">
+                  <button
+                    type="button"
+                    className="task-check-btn"
+                    onClick={(e) => void handleCompleteTask(task, e)}
+                    disabled={completingTaskId === task.id}
+                    aria-label={`Mark ${task.title} complete`}
+                    title="Mark task completed"
+                  >
                     <span className="task-check" aria-hidden="true" />
+                  </button>
+                  <button type="button" className="task-open-btn" onClick={() => onNavigate('planner')}>
                     <span className="task-copy">
                       <strong>{task.title}</strong>
-                      <em>{subjectLabels[task.subjectId] || task.subjectId} · {task.scheduledStartTime || 'Flexible'} · {task.estimatedDurationMinutes} min</em>
+                      <em>{subjectLabels[task.subjectId] || task.subjectId} · {formatTaskScheduleLabel(task.scheduledDate, task.scheduledStartTime)} · {task.estimatedDurationMinutes} min</em>
                     </span>
                     <Badge variant={task.priority === 'CRITICAL' || task.priority === 'HIGH' ? 'warning' : 'default'} size="sm">
-                      {task.taskType?.replace(/_/g, ' ').toLowerCase() || 'study'}
+                      {task.priority === 'CRITICAL' ? 'Due priority' : task.taskType?.replace(/_/g, ' ').toLowerCase() || 'study'}
                     </Badge>
                   </button>
                 </li>
@@ -738,6 +876,31 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </button>
         </section>
       </div>
+
+      <section className="panel recommended-strip" aria-labelledby="recommended-title">
+        <div className="section-head">
+          <div>
+            <h2 id="recommended-title"><Sparkles size={17} /> Recommended for you</h2>
+            <p>Tailored next modules and study modes based on your mastery profile.</p>
+          </div>
+        </div>
+        <div className="recommended-grid">
+          {recommendedContent.map((item) => {
+            const RecIcon = item.icon;
+            return (
+              <button key={item.id} type="button" className="recommended-item" onClick={item.onClick}>
+                <span className="soft-icon"><RecIcon className="w-4 h-4" /></span>
+                <span className="recommended-copy">
+                  <em>{item.tag}</em>
+                  <strong>{item.title}</strong>
+                  <span>{item.meta}</span>
+                </span>
+                <span className="recommended-cta">{item.cta} <ArrowRight size={13} /></span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
 
       <section className="panel performance-card" aria-labelledby="performance-title">
         <div className="section-head">

@@ -24,7 +24,7 @@ export const MindMapViewer: React.FC<MindMapViewerProps> = ({ mindmap, title }) 
 
   if (!mindmap || !mindmap.nodes || mindmap.nodes.length === 0) {
     return (
-      <div className="p-8 text-center text-slate-400 text-sm">
+      <div className="p-8 text-center text-ink-muted text-sm">
         No mind map nodes found.
       </div>
     );
@@ -62,8 +62,8 @@ export const MindMapViewer: React.FC<MindMapViewerProps> = ({ mindmap, title }) 
           onClick={() => setSelectedNodeId(node.id)}
           className={`group flex items-center justify-between p-3 rounded-xl border transition-all cursor-pointer ${
             isSelected
-              ? 'bg-indigo-50 dark:bg-tint border-indigo-500 text-indigo-950 dark:text-indigo-200 shadow-xs'
-              : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-indigo-300 dark:hover:border-indigo-700'
+              ? 'bg-tint border-brand text-ink shadow-xs'
+              : 'bg-surface border-line hover:border-brand/60'
           }`}
           style={{ marginLeft: `${depth * 20}px` }}
         >
@@ -71,7 +71,7 @@ export const MindMapViewer: React.FC<MindMapViewerProps> = ({ mindmap, title }) 
             {hasChildren ? (
               <button
                 onClick={(e) => toggleCollapse(node.id, e)}
-                className="p-1 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400"
+                className="p-1 rounded-md hover:bg-subtle text-ink-muted"
               >
                 {isCollapsed ? (
                   <ChevronRight className="w-3.5 h-3.5" />
@@ -81,16 +81,16 @@ export const MindMapViewer: React.FC<MindMapViewerProps> = ({ mindmap, title }) 
               </button>
             ) : (
               <span className="w-5 h-5 flex items-center justify-center">
-                <span className="w-1.5 h-1.5 rounded-full bg-indigo-400" />
+                <span className="w-1.5 h-1.5 rounded-full bg-brand" />
               </span>
             )}
 
             <div className="truncate">
-              <span className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200">
+              <span className="text-xs sm:text-sm font-bold text-ink">
                 {latexToPlainText(node.label)}
               </span>
               {node.formula && (
-                <span className="ml-2 text-caption font-semibold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-tint px-2 py-0.5 rounded-full border border-indigo-100 dark:border-indigo-900">
+                <span className="ml-2 text-caption font-semibold text-brand-text bg-tint px-2 py-0.5 rounded-full border border-tint-strong">
                   {latexToPlainText(node.formula)}
                 </span>
               )}
@@ -107,7 +107,7 @@ export const MindMapViewer: React.FC<MindMapViewerProps> = ({ mindmap, title }) 
         </div>
 
         {hasChildren && !isCollapsed && (
-          <div className="space-y-2 border-l-2 border-slate-100 dark:border-slate-800 ml-4 pl-1">
+          <div className="space-y-2 border-l-2 border-line ml-4 pl-1">
             {children.map((child) => renderTreeBranch(child, depth + 1))}
           </div>
         )}
@@ -119,10 +119,10 @@ export const MindMapViewer: React.FC<MindMapViewerProps> = ({ mindmap, title }) 
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
       {/* Knowledge Tree Column */}
       <div className="lg:col-span-2 space-y-4">
-        <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+        <div className="flex items-center justify-between border-b border-line pb-3">
           <div className="flex items-center gap-2">
-            <FolderTree className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
-            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+            <FolderTree className="w-4 h-4 text-brand-text" />
+            <h4 className="text-xs font-bold uppercase tracking-wider text-ink-soft">
               Hierarchical Invariant Map ({mindmap.nodes.length} Nodes)
             </h4>
           </div>
@@ -143,53 +143,53 @@ export const MindMapViewer: React.FC<MindMapViewerProps> = ({ mindmap, title }) 
 
       {/* Selected Node Detail Inspector */}
       <div className="space-y-4">
-        <div className="border-b border-slate-100 dark:border-slate-800 pb-3">
-          <h4 className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+        <div className="border-b border-line pb-3">
+          <h4 className="text-xs font-bold uppercase tracking-wider text-ink-soft">
             Node Diagnostic Inspector
           </h4>
         </div>
 
         {selectedNode ? (
-          <div className="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-4 shadow-xs">
+          <div className="p-5 rounded-2xl border border-line bg-surface space-y-4 elev-1">
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <span className="text-caption font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                <span className="text-caption font-bold uppercase tracking-wider text-brand-text">
                   {selectedNode.category || 'Core Pillar'}
                 </span>
                 <Badge variant="primary" size="sm">
                   Active Focus
                 </Badge>
               </div>
-              <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
+              <h3 className="text-base font-bold text-ink">
                 {latexToPlainText(selectedNode.label)}
               </h3>
             </div>
 
             {selectedNode.description && (
-              <div className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed bg-slate-50 dark:bg-subtle p-3 rounded-2xl border border-slate-100 dark:border-slate-800">
+              <div className="text-xs text-ink-soft leading-relaxed bg-subtle p-3 rounded-2xl border border-line">
                 {latexToPlainText(selectedNode.description)}
               </div>
             )}
 
             {selectedNode.formula && (
-              <div className="p-3.5 rounded-2xl bg-indigo-50 dark:bg-tint border border-indigo-200 dark:border-indigo-800 space-y-1">
-                <span className="text-caption font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider">
+              <div className="p-3.5 rounded-2xl bg-tint border border-tint-strong space-y-1">
+                <span className="text-caption font-bold text-brand-text uppercase tracking-wider">
                   Mathematical Invariant
                 </span>
-                <p className="text-xs sm:text-sm font-bold text-indigo-950 dark:text-indigo-200">
+                <p className="text-xs sm:text-sm font-bold text-ink">
                   {latexToPlainText(selectedNode.formula)}
                 </p>
               </div>
             )}
 
-            <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
-              <span className="text-caption text-slate-400">
+            <div className="pt-2 border-t border-line">
+              <span className="text-caption text-ink-muted tabular-nums">
                 {childrenMap[selectedNode.id]?.length || 0} direct dependent concepts
               </span>
             </div>
           </div>
         ) : (
-          <div className="p-6 text-center text-xs text-slate-400 border border-dashed rounded-xl">
+          <div className="p-6 text-center text-xs text-ink-muted border border-dashed border-line rounded-xl">
             Select any node on the left to inspect its invariants and derivations.
           </div>
         )}

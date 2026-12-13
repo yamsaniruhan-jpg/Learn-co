@@ -897,7 +897,7 @@ export const MentorView: React.FC<MentorViewProps> = ({
               {/* Recommended Mentors Carousel */}
               {recommendations.length > 0 && (
                 <div className="space-y-3">
-                  <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                  <h3 className="text-sm font-bold text-ink">
                     Recommended Mentors for Your Curriculum Focus
                   </h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -915,14 +915,14 @@ export const MentorView: React.FC<MentorViewProps> = ({
                             className="w-12 h-12 rounded-xl object-cover"
                           />
                           <div>
-                            <h4 className="font-bold text-sm text-slate-900 dark:text-slate-100">
+                            <h4 className="font-bold text-sm text-ink">
                               {rec.mentor.name}
                             </h4>
-                            <p className="text-xs text-slate-500">{rec.mentor.headline}</p>
+                            <p className="text-xs text-ink-soft">{rec.mentor.headline}</p>
                           </div>
                         </div>
-                        <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800">
-                          <span className="text-xs font-bold text-emerald-600">
+                        <div className="flex items-center justify-between pt-2 border-t border-line">
+                          <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
                             {rec.matchScore}% Match Score
                           </span>
                           <Button
@@ -948,15 +948,15 @@ export const MentorView: React.FC<MentorViewProps> = ({
               {/* Relationship Switcher if multiple */}
               {relationships.length > 1 && (
                 <div className="flex items-center gap-2 overflow-x-auto pb-1">
-                  <span className="text-xs font-bold text-slate-400 shrink-0">Your Mentors:</span>
+                  <span className="text-xs font-bold text-ink-muted shrink-0">Your Mentors:</span>
                   {relationships.map((rel) => (
                     <button
                       key={rel.id}
                       onClick={() => setSelectedRelationship(rel)}
-                      className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all shrink-0 ${
+                      className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all shrink-0 cursor-pointer ${
                         selectedRelationship?.id === rel.id
                           ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
-                          : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-slate-300'
+                          : 'bg-surface text-ink-soft border-line hover:border-line-strong'
                       }`}
                     >
                       <img src={rel.mentorAvatar} alt={rel.mentorName} className="w-4 h-4 rounded-full object-cover" />
@@ -1025,10 +1025,10 @@ export const MentorView: React.FC<MentorViewProps> = ({
         <div className="space-y-6">
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100">
+              <h3 className="text-lg font-bold text-ink">
                 1-on-1 Study Sessions & Meeting History
               </h3>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-ink-soft">
                 Scheduled consultations, interactive problem-solving rooms, and shared notes
               </p>
             </div>
@@ -1058,10 +1058,10 @@ export const MentorView: React.FC<MentorViewProps> = ({
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="space-y-1">
-                      <h4 className="font-bold text-sm text-slate-900 dark:text-slate-100">
+                      <h4 className="font-bold text-sm text-ink">
                         {sess.title}
                       </h4>
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-ink-soft tabular-nums">
                         {sess.scheduledDate} at {sess.startTime} UTC • {sess.durationMinutes} mins
                       </p>
                     </div>
@@ -1071,12 +1071,12 @@ export const MentorView: React.FC<MentorViewProps> = ({
                   </div>
 
                   {sess.sharedNotes && (
-                    <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-subtle font-mono text-caption text-slate-600 dark:text-slate-400 line-clamp-2">
+                    <div className="p-2.5 rounded-lg bg-subtle border border-line font-mono text-caption text-ink-soft line-clamp-2">
                       {sess.sharedNotes}
                     </div>
                   )}
 
-                  <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                  <div className="pt-2 border-t border-line flex items-center justify-between">
                     <Button
                       variant="outline"
                       size="sm"
@@ -1134,10 +1134,10 @@ export const MentorView: React.FC<MentorViewProps> = ({
               <Lock className="w-7 h-7" />
             </div>
             <div className="space-y-1.5">
-              <h3 className="text-lg font-extrabold text-slate-900 dark:text-slate-100">
+              <h3 className="text-lg font-extrabold text-ink">
                 Owner Approval Required to Join as Mentor
               </h3>
-              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+              <p className="text-xs sm:text-sm text-ink-soft leading-relaxed">
                 Submit a Formal Mentor Application first. Your application is saved in Firestore and reviewed by the platform owner (<strong>yamsaniruhan@gmail.com</strong>). Once approved, your Educator Portal and mentor listing unlock automatically.
               </p>
             </div>

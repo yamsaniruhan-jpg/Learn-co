@@ -133,7 +133,7 @@ export const AIUsageIndicator: React.FC<AIUsageIndicatorProps> = ({
         <button
           type="button"
           onClick={onUpgradeClick}
-          className="ml-1 inline-flex items-center gap-0.5 px-2 py-1 rounded-lg bg-white text-[#B71C1C] border border-[#B71C1C]/30 hover:bg-tint text-xs font-black cursor-pointer min-h-[36px]"
+          className="ml-1 inline-flex items-center gap-0.5 px-2 py-1 rounded-lg bg-surface text-rose-600 dark:text-rose-400 border border-rose-500/30 hover:bg-tint text-xs font-black cursor-pointer min-h-[36px]"
         >
           <span>Upgrade</span>
           <ArrowUpRight className="w-3 h-3" />

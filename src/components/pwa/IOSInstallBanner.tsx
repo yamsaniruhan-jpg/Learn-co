@@ -67,7 +67,7 @@ export const IOSInstallBanner: React.FC = () => {
             />
             <div className="min-w-0">
               <div className="text-xs font-bold truncate">Add LearnCo to Home Screen</div>
-              <div className="text-caption text-slate-300 truncate flex items-center gap-1">
+              <div className="text-caption text-white/80 truncate flex items-center gap-1">
                 {isIOS ? (
                   <>
                     <span>Tap</span>
@@ -97,7 +97,7 @@ export const IOSInstallBanner: React.FC = () => {
               type="button"
               onClick={handleDismiss}
               aria-label="Dismiss Home Screen install hint"
-              className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-slate-300 hover:text-white hover:bg-[#362E69] cursor-pointer"
+              className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-white/80 hover:text-white hover:bg-white/10 cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -130,7 +130,7 @@ export const IOSInstallBanner: React.FC = () => {
                 type="button"
                 onClick={() => setShowStepsModal(false)}
                 aria-label="Close instructions"
-                className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-ink-muted hover:bg-hover cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -182,7 +182,7 @@ export const IOSInstallBanner: React.FC = () => {
               <button
                 type="button"
                 onClick={handleDismiss}
-                className="flex-1 min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer"
+                className="flex-1 min-h-[44px] rounded-xl border border-line text-xs font-semibold text-ink-soft hover:bg-hover cursor-pointer"
               >
                 Don&apos;t Show Again
               </button>

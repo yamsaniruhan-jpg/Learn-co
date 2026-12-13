@@ -123,6 +123,7 @@ analyticsRouter.post('/mistakes/:mistakeId/resolve', async (req: Request, res: R
         throw new Error('Mistake not found.');
       }
       target.resolved = resolved !== undefined ? !!resolved : !target.resolved;
+      Database.saveToDisk();
       invalidateUserAnalyticsCache(userId);
       return target;
     });
@@ -263,8 +264,52 @@ analyticsRouter.get('/webhook-config', requireRole('admin'), (_req: Authenticate
  */
 analyticsRouter.post('/webhook-config', requireRole('admin'), (req: AuthenticatedRequest, res: Response) => {
   try {
-    const { enabled, webhookUrl, minSeverity, channelName } = req.body;
-    const updated = Database.setAlertWebhookConfig({ enabled, webhookUrl, minSeverity, channelName });
+    const { enabled, webhookUrl, minSeverity, channelName } = req.body || {};
+    let sanitizedWebhookUrl = webhookUrl;
+    if (webhookUrl !== undefined) {
+      if (typeof webhookUrl !== 'string') {
+        return res.status(400).json({ success: false, error: 'Webhook URL must be a string.' });
+      }
+      const trimmedUrl = webhookUrl.trim();
+      if (trimmedUrl) {
+        let parsed: URL;
+        try {
+          parsed = new URL(trimmedUrl);
+        } catch {
+          return res.status(400).json({ success: false, error: 'Invalid webhook URL.' });
+        }
+        if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+          return res.status(400).json({ success: false, error: 'Webhook URL must use http or https.' });
+        }
+        if (parsed.username || parsed.password) {
+          return res.status(400).json({ success: false, error: 'Webhook URL must not include embedded credentials.' });
+        }
+        const host = parsed.hostname.toLowerCase().replace(/^\[|\]$/g, '');
+        const isPrivateOrLocal =
+          host === 'localhost' ||
+          host === '0.0.0.0' ||
+          host === '::1' ||
+          host === 'metadata.google.internal' ||
+          host.startsWith('127.') ||
+          host.startsWith('10.') ||
+          host.startsWith('192.168.') ||
+          host.startsWith('169.254.') ||
+          /^172\.(1[6-9]|2\d|3[0-1])\./.test(host) ||
+          host.startsWith('fc') ||
+          host.startsWith('fd') ||
+          host.startsWith('fe80:');
+        if (isPrivateOrLocal) {
+          return res.status(400).json({ success: false, error: 'Webhook URL cannot target local or private network addresses.' });
+        }
+      }
+      sanitizedWebhookUrl = trimmedUrl;
+    }
+    const updated = Database.setAlertWebhookConfig({
+      enabled,
+      webhookUrl: sanitizedWebhookUrl,
+      minSeverity,
+      channelName,
+    });
     res.json({ success: true, config: updated });
   } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });

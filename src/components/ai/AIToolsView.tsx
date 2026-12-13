@@ -223,7 +223,7 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
   // Handlers
   const runTeacher = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!teacherTopic.trim()) return;
+    if (teacherLoading || !teacherTopic.trim()) return;
     setTeacherLoading(true);
     setTeacherError(null);
     setShowCheckAnswer(false);
@@ -245,7 +245,7 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
 
   const runDoubtSolver = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!doubtPrompt.trim()) return;
+    if (doubtLoading || !doubtPrompt.trim()) return;
     setDoubtLoading(true);
     setDoubtError(null);
     try {
@@ -266,7 +266,7 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
   const runQuizGen = async (e: React.FormEvent) => {
     e.preventDefault();
     const effectiveTopic = quizTopic.trim() || quizChapter.trim();
-    if (!effectiveTopic) return;
+    if (quizLoading || !effectiveTopic) return;
     setQuizLoading(true);
     setQuizError(null);
     setQuizSubmitted(false);
@@ -291,7 +291,7 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
 
   const runNotesMaker = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!notesMaterial.trim()) return;
+    if (notesLoading || !notesMaterial.trim()) return;
     setNotesLoading(true);
     setNotesError(null);
     try {
@@ -312,6 +312,7 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
 
   const runRevisionAssistant = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (revLoading) return;
     setRevLoading(true);
     setRevError(null);
     const manualList = revTopicsText
@@ -338,7 +339,7 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
 
   const runEvaluator = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!evalPrompt.trim() || !evalAnswer.trim()) return;
+    if (evalLoading || !evalPrompt.trim() || !evalAnswer.trim()) return;
     setEvalLoading(true);
     setEvalError(null);
     try {
@@ -403,6 +404,7 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
                 <button
                   key={opt.id}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => setDifficulty(opt.id)}
                   className={`min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                     active
@@ -416,7 +418,7 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
             })}
           </div>
           {lastCostSummary && (
-            <div className="text-caption font-semibold text-emerald-700 dark:text-emerald-300 tabular-nums">
+            <div aria-live="polite" className="text-caption font-semibold text-emerald-700 dark:text-emerald-300 tabular-nums">
               {lastCostSummary}
             </div>
           )}
@@ -444,7 +446,11 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
       )}
 
       {/* 6 Tool Tabs */}
-      <div className="flex gap-1.5 overflow-x-auto pb-1 border-b border-[var(--color-border)]">
+      <div
+        role="tablist"
+        aria-label="AI Learning Tools"
+        className="flex gap-1.5 overflow-x-auto pb-1 border-b border-[var(--color-border)]"
+      >
         {[
           { id: 'teacher' as const, label: 'AI Teacher', icon: GraduationCap },
           { id: 'doubt' as const, label: 'AI Doubt Solver', icon: HelpCircle },
@@ -459,6 +465,8 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
             <button
               key={tab.id}
               type="button"
+              role="tab"
+              aria-selected={isActive}
               onClick={() => setActiveTool(tab.id)}
               className={`min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 whitespace-nowrap cursor-pointer transition-colors ${
                 isActive
@@ -486,8 +494,9 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
             </h2>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-[var(--color-text-secondary)]">Subject</label>
+              <label htmlFor="ai-teacher-subject" className="text-xs font-bold text-[var(--color-text-secondary)]">Subject</label>
               <select
+                id="ai-teacher-subject"
                 value={teacherSubject}
                 onChange={(e) => setTeacherSubject(e.target.value as SubjectId)}
                 className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] text-sm text-[var(--color-text-primary)]"
@@ -501,8 +510,9 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-[var(--color-text-secondary)]">Concept or Topic</label>
+              <label htmlFor="ai-teacher-topic" className="text-xs font-bold text-[var(--color-text-secondary)]">Concept or Topic</label>
               <input
+                id="ai-teacher-topic"
                 type="text"
                 required
                 value={teacherTopic}
@@ -525,8 +535,9 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-[var(--color-text-secondary)]">Focus Goal (optional)</label>
+              <label htmlFor="ai-teacher-goal" className="text-xs font-bold text-[var(--color-text-secondary)]">Focus Goal (optional)</label>
               <input
+                id="ai-teacher-goal"
                 type="text"
                 value={teacherGoal}
                 onChange={(e) => setTeacherGoal(e.target.value)}
@@ -536,7 +547,7 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
             </div>
 
             {teacherError && (
-              <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs font-semibold text-rose-600 dark:text-rose-300">
+              <div role="alert" className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs font-semibold text-rose-600 dark:text-rose-300">
                 {teacherError}
               </div>
             )}
@@ -617,7 +628,7 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
                   </ul>
                 </div>
 
-                <div className="p-4 rounded-xl bg-indigo-500/5 border border-[var(--color-border)] space-y-2">
+                <div className="p-4 rounded-xl bg-tint border border-tint-strong space-y-2">
                   <div className="text-xs font-bold uppercase tracking-wider text-[var(--color-text-muted)]">Worked Example</div>
                   <p className="text-sm font-semibold text-[var(--color-text-primary)]">
                     <FormattedMathText text={teacherLesson.workedExample.problem} inline />
@@ -682,8 +693,9 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
             </h2>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-[var(--color-text-secondary)]">Guidance Style</label>
+              <label htmlFor="ai-doubt-mode" className="text-xs font-bold text-[var(--color-text-secondary)]">Guidance Style</label>
               <select
+                id="ai-doubt-mode"
                 value={doubtMode}
                 onChange={(e) => setDoubtMode(e.target.value as any)}
                 className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] text-sm text-[var(--color-text-primary)]"
@@ -695,8 +707,9 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-[var(--color-text-secondary)]">Your Question or Problem</label>
+              <label htmlFor="ai-doubt-prompt" className="text-xs font-bold text-[var(--color-text-secondary)]">Your Question or Problem</label>
               <textarea
+                id="ai-doubt-prompt"
                 rows={5}
                 required
                 value={doubtPrompt}
@@ -707,7 +720,7 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
             </div>
 
             {doubtError && (
-              <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs font-semibold text-rose-600 dark:text-rose-300">
+              <div role="alert" className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs font-semibold text-rose-600 dark:text-rose-300">
                 {doubtError}
               </div>
             )}
@@ -767,8 +780,9 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
             className="rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end"
           >
             <div className="space-y-1">
-              <label className="text-xs font-bold text-[var(--color-text-secondary)]">Subject</label>
+              <label htmlFor="ai-quiz-subject" className="text-xs font-bold text-[var(--color-text-secondary)]">Subject</label>
               <select
+                id="ai-quiz-subject"
                 value={quizSubject}
                 onChange={(e) => {
                   setQuizSubject(e.target.value as SubjectId);
@@ -785,8 +799,9 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
             </div>
 
             <div className="space-y-1">
-              <label className="text-xs font-bold text-[var(--color-text-secondary)]">Chapter (optional)</label>
+              <label htmlFor="ai-quiz-chapter" className="text-xs font-bold text-[var(--color-text-secondary)]">Chapter (optional)</label>
               <select
+                id="ai-quiz-chapter"
                 value={quizChapter}
                 onChange={(e) => setQuizChapter(e.target.value)}
                 className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] text-xs font-bold"
@@ -801,8 +816,9 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
             </div>
 
             <div className="space-y-1">
-              <label className="text-xs font-bold text-[var(--color-text-secondary)]">Question Type</label>
+              <label htmlFor="ai-quiz-type" className="text-xs font-bold text-[var(--color-text-secondary)]">Question Type</label>
               <select
+                id="ai-quiz-type"
                 aria-label="Question Type"
                 value={quizType}
                 onChange={(e) => setQuizType(e.target.value as any)}
@@ -817,8 +833,9 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
             </div>
 
             <div className="space-y-1 lg:col-span-2">
-              <label className="text-xs font-bold text-[var(--color-text-secondary)]">Specific Topic</label>
+              <label htmlFor="ai-quiz-topic" className="text-xs font-bold text-[var(--color-text-secondary)]">Specific Topic</label>
               <input
+                id="ai-quiz-topic"
                 type="text"
                 value={quizTopic}
                 onChange={(e) => setQuizTopic(e.target.value)}
@@ -851,7 +868,7 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
           </form>
 
           {quizError && (
-            <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs font-semibold text-rose-600 dark:text-rose-300">
+            <div role="alert" className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs font-semibold text-rose-600 dark:text-rose-300">
               {quizError}
             </div>
           )}
@@ -1014,8 +1031,9 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
             </h2>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-[var(--color-text-secondary)]">Subject</label>
+              <label htmlFor="ai-notes-subject" className="text-xs font-bold text-[var(--color-text-secondary)]">Subject</label>
               <select
+                id="ai-notes-subject"
                 value={notesSubject}
                 onChange={(e) => setNotesSubject(e.target.value as SubjectId)}
                 className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] text-sm"
@@ -1027,8 +1045,9 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-[var(--color-text-secondary)]">Note Title (optional)</label>
+              <label htmlFor="ai-notes-title" className="text-xs font-bold text-[var(--color-text-secondary)]">Note Title (optional)</label>
               <input
+                id="ai-notes-title"
                 type="text"
                 value={notesTitle}
                 onChange={(e) => setNotesTitle(e.target.value)}
@@ -1038,8 +1057,9 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-[var(--color-text-secondary)]">Lecture Notes, Paragraph, or Topic List</label>
+              <label htmlFor="ai-notes-material" className="text-xs font-bold text-[var(--color-text-secondary)]">Lecture Notes, Paragraph, or Topic List</label>
               <textarea
+                id="ai-notes-material"
                 rows={6}
                 required
                 value={notesMaterial}
@@ -1050,7 +1070,7 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
             </div>
 
             {notesError && (
-              <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs font-semibold text-rose-600 dark:text-rose-300">
+              <div role="alert" className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs font-semibold text-rose-600 dark:text-rose-300">
                 {notesError}
               </div>
             )}
@@ -1126,8 +1146,9 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
-                <label className="text-xs font-bold text-[var(--color-text-secondary)]">Focus Subject</label>
+                <label htmlFor="ai-rev-subject" className="text-xs font-bold text-[var(--color-text-secondary)]">Focus Subject</label>
                 <select
+                  id="ai-rev-subject"
                   value={revSubject}
                   onChange={(e) => setRevSubject(e.target.value as SubjectId)}
                   className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] text-xs font-bold"
@@ -1138,8 +1159,9 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
                 </select>
               </div>
               <div className="space-y-1">
-                <label className="text-xs font-bold text-[var(--color-text-secondary)]">Days Available</label>
+                <label htmlFor="ai-rev-days" className="text-xs font-bold text-[var(--color-text-secondary)]">Days Available</label>
                 <input
+                  id="ai-rev-days"
                   type="number"
                   min={1}
                   max={30}
@@ -1151,8 +1173,9 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
             </div>
 
             <div className="space-y-1">
-              <label className="text-xs font-bold text-[var(--color-text-secondary)]">Target Exam (optional)</label>
+              <label htmlFor="ai-rev-exam" className="text-xs font-bold text-[var(--color-text-secondary)]">Target Exam (optional)</label>
               <input
+                id="ai-rev-exam"
                 type="text"
                 value={revExamTarget}
                 onChange={(e) => setRevExamTarget(e.target.value)}
@@ -1162,10 +1185,11 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
             </div>
 
             <div className="space-y-1">
-              <label className="text-xs font-bold text-[var(--color-text-secondary)]">
+              <label htmlFor="ai-rev-topics" className="text-xs font-bold text-[var(--color-text-secondary)]">
                 Topics to Prioritize (comma-separated, auto-fills weak topics if empty)
               </label>
               <input
+                id="ai-rev-topics"
                 type="text"
                 value={revTopicsText}
                 onChange={(e) => setRevTopicsText(e.target.value)}
@@ -1180,7 +1204,7 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
             </div>
 
             {revError && (
-              <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs font-semibold text-rose-600 dark:text-rose-300">
+              <div role="alert" className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs font-semibold text-rose-600 dark:text-rose-300">
                 {revError}
               </div>
             )}
@@ -1271,8 +1295,9 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
             </h2>
 
             <div className="space-y-1">
-              <label className="text-xs font-bold text-[var(--color-text-secondary)]">Subject</label>
+              <label htmlFor="ai-eval-subject" className="text-xs font-bold text-[var(--color-text-secondary)]">Subject</label>
               <select
+                id="ai-eval-subject"
                 value={evalSubject}
                 onChange={(e) => setEvalSubject(e.target.value as SubjectId)}
                 className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] text-sm"
@@ -1284,8 +1309,9 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
             </div>
 
             <div className="space-y-1">
-              <label className="text-xs font-bold text-[var(--color-text-secondary)]">Question Prompt</label>
+              <label htmlFor="ai-eval-prompt" className="text-xs font-bold text-[var(--color-text-secondary)]">Question Prompt</label>
               <textarea
+                id="ai-eval-prompt"
                 rows={3}
                 required
                 value={evalPrompt}
@@ -1296,8 +1322,9 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
             </div>
 
             <div className="space-y-1">
-              <label className="text-xs font-bold text-[var(--color-text-secondary)]">Expected Key / Rubric (optional)</label>
+              <label htmlFor="ai-eval-rubric" className="text-xs font-bold text-[var(--color-text-secondary)]">Expected Key / Rubric (optional)</label>
               <input
+                id="ai-eval-rubric"
                 type="text"
                 value={evalRubric}
                 onChange={(e) => setEvalRubric(e.target.value)}
@@ -1307,8 +1334,9 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
             </div>
 
             <div className="space-y-1">
-              <label className="text-xs font-bold text-[var(--color-text-secondary)]">Student Answer</label>
+              <label htmlFor="ai-eval-answer" className="text-xs font-bold text-[var(--color-text-secondary)]">Student Answer</label>
               <textarea
+                id="ai-eval-answer"
                 rows={5}
                 required
                 value={evalAnswer}
@@ -1319,7 +1347,7 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
             </div>
 
             {evalError && (
-              <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs font-semibold text-rose-600 dark:text-rose-300">
+              <div role="alert" className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs font-semibold text-rose-600 dark:text-rose-300">
                 {evalError}
               </div>
             )}
