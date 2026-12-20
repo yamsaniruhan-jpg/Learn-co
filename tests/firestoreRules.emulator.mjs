@@ -31,7 +31,9 @@ before(async () => {
   await env.withSecurityRulesDisabled(async (context) => {
     const db = context.firestore();
     await setDoc(doc(db, 'leaderboard', 'alice'), { userId: 'alice', displayName: 'Alice', xp: 1, level: 1 });
-    await setDoc(doc(db, 'resources', 'sample'), { creatorId: 'alice', title: 'Synthetic sample' });
+    await setDoc(doc(db, 'resources', 'sample-public'), { creatorId: 'alice', title: 'Synthetic public sample', isPublic: true });
+    await setDoc(doc(db, 'resources', 'sample-private'), { creatorId: 'alice', title: 'Synthetic private sample', isPublic: false });
+    await setDoc(doc(db, 'resources', 'sample-legacy'), { creatorId: 'alice', title: 'Legacy sample without visibility' });
   });
 });
 after(async () => { if (env) await env.cleanup(); });
@@ -59,11 +61,18 @@ test('unknown collections are denied by default', async () => {
   await assertFails(setDoc(doc(alice, 'unknown_collection', 'record'), { value: 1 }));
 });
 
-// Characterization tests document risks in the CURRENT repository policy. A
-// passing result here is NOT privacy approval or a production launch gate.
-test('known policy risk: resources are publicly readable', async () => {
-  const snapshot = await assertSucceeds(getDoc(doc(anonymous, 'resources', 'sample')));
-  assert.equal(snapshot.exists(), true);
+test('creator resources are private by default and public only when explicitly published', async () => {
+  await assertSucceeds(getDoc(doc(anonymous, 'resources', 'sample-public')));
+  await assertFails(getDoc(doc(anonymous, 'resources', 'sample-private')));
+  await assertFails(getDoc(doc(anonymous, 'resources', 'sample-legacy')));
+  await assertSucceeds(getDoc(doc(alice, 'resources', 'sample-private')));
+  await assertFails(getDoc(doc(bob, 'resources', 'sample-private')));
+  await assertFails(getDoc(doc(anonymous, 'resources', 'sample-private')));
+});
+
+test('creator resource ownership cannot be reassigned by an update', async () => {
+  await assertFails(updateDoc(doc(alice, 'resources', 'sample-private'), { creatorId: 'bob' }));
+  await assertFails(updateDoc(doc(bob, 'resources', 'sample-private'), { isPublic: true }));
 });
 
 test('public profiles reject private fields and remain publicly readable without PII', async () => {
