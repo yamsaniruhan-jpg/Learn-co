@@ -350,6 +350,14 @@ class StudyRoomHubService {
           break;
         }
       }
+
+      // The previous cleanup was best-effort and still created a room when
+      // every slot was occupied. Enforce the advertised capacity as a hard cap.
+      if (this.rooms.size >= MAX_ROOMS) {
+        const error = new Error('Study room capacity is full. Try again later.');
+        (error as any).statusCode = 429;
+        throw error;
+      }
     }
 
     const hostPeerId = sanitizeText(options?.hostPeerId, 64) || `host-${Date.now()}`;
