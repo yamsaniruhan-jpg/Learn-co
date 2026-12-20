@@ -200,7 +200,7 @@ export class AuthClient {
         throw error;
       }
       if (!data?.user?.id) throw new Error('Invalid session response.');
-      this.setCurrentUser(data.user);
+      // The caller commits user metadata after checking that no newer auth operation won the race.
       return data;
     } finally {
       if (timeoutId) clearTimeout(timeoutId);

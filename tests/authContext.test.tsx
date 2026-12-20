@@ -34,6 +34,7 @@ beforeEach(() => {
   localStorage.clear();
   sessionStorage.clear();
   mocks.getSessionId.mockReset(); mocks.getMe.mockReset(); mocks.clearSession.mockReset(); mocks.signIn.mockReset();
+  mocks.getMe.mockRejectedValue(Object.assign(new Error('no active session'), { status: 401 }));
   mocks.google.mockReset();
   mocks.setCurrentUser.mockReset();
   mocks.onAuthStateChanged.mockReset();
@@ -142,6 +143,21 @@ describe('in-flight account updates', () => {
 });
 
 describe('session refresh failures', () => {
+  it('restores a valid cookie session when local user metadata is missing', async () => {
+    mocks.getSessionId.mockReturnValue(null);
+    mocks.getMe.mockResolvedValue({
+      user: { id: 'restored-user', email: 'restored@example.test' },
+      profile: { userId: 'restored-user' },
+      settings: {},
+      gamification: { userId: 'restored-user', xp: 0, level: 1 },
+    });
+    await act(async () => { root.render(<AuthProvider><Probe /></AuthProvider>); });
+    expect(mocks.getMe).toHaveBeenCalledOnce();
+    expect(mocks.setCurrentUser).toHaveBeenCalledWith({ id: 'restored-user', email: 'restored@example.test' });
+    expect(snapshot.isAuthenticated).toBe(true);
+    expect(snapshot.user?.id).toBe('restored-user');
+  });
+
   it('retains the verified account’s device activity when refreshing server XP', async () => {
     localStorage.setItem('learnco_user', JSON.stringify({id: 'old-account'}));
     localStorage.setItem('learnco_xp_v2:account:alice:activity', '40');
