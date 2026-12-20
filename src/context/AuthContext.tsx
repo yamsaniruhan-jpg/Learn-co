@@ -97,13 +97,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   // Initialize session on mount
   const refreshUserData = useCallback(async () => {
+    const operation = authOperation.current;
     const sessionId = AuthClient.getSessionId();
     try {
       // Always ask the server to restore the HttpOnly-cookie session.
       // localStorage contains display metadata only and may be empty after a browser cleanup.
       const res = await AuthClient.getMe();
       // An in-flight refresh must not overwrite a newer sign-in/sign-out.
-      if (AuthClient.getSessionId() !== sessionId) return;
+      if (authOperation.current !== operation || AuthClient.getSessionId() !== sessionId) return;
       setAuthError(null);
       setUser(res.user);
       setProfile(res.profile);
@@ -120,7 +121,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setSettings(res.settings);
       syncClientToFirestore(res.user, res.profile, res.gamification).catch(() => {});
     } catch (err: any) {
-      if (AuthClient.getSessionId() !== sessionId) return;
+      if (authOperation.current !== operation || AuthClient.getSessionId() !== sessionId) return;
       // A temporary network/server failure is not proof that the session is
       // invalid. Keep the session marker so the user can retry when service returns.
       if (err?.status !== 401 && err?.status !== 403) {
