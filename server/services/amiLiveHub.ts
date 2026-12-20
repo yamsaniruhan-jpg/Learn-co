@@ -8,6 +8,12 @@ import { AMI_MODELS, createMemoryRecord, getAmiLiveGeminiClient } from './amiSer
 import { getAiCostConfig } from './aiCostConfig';
 import { AiCostControlService, CreditReservation } from './aiCostControlService';
 import type { AmiAgentMode, AmiVoiceName } from '../../src/types/ami';
+import {
+  STUDY_ONLY_ERROR_CODE,
+  STUDY_ONLY_REFUSAL_MESSAGE,
+  STUDY_ONLY_SYSTEM_POLICY,
+  evaluateStudyRelevance,
+} from './studyGuardrail';
 
 const VALID_VOICES = new Set<AmiVoiceName>(['Zephyr', 'Puck', 'Charon', 'Kore', 'Fenrir']);
 const VALID_TABS = new Set([
@@ -187,6 +193,16 @@ class AmiLiveHubService {
           return;
         }
 
+        const focusCheck = evaluateStudyRelevance(opts?.systemPromptAddon || '');
+        if (!focusCheck.allowed) {
+          sendJson({
+            type: 'error',
+            code: STUDY_ONLY_ERROR_CODE,
+            error: focusCheck.message || STUDY_ONLY_REFUSAL_MESSAGE,
+          });
+          return;
+        }
+
         const cfg = getAiCostConfig();
         activeModel = cfg.models.live || AMI_MODELS.live;
         try {
@@ -218,10 +234,12 @@ class AmiLiveHubService {
           .map((m) => `- ${m.title}: ${m.content.slice(0, 120)}`)
           .join('\n');
 
-        const systemInstruction = `AMI Live Voice in Learn.co. Natural, concise spoken responses.
-${opts?.systemPromptAddon ? `Focus: ${String(opts.systemPromptAddon).slice(0, 220)}` : ''}
-${memories ? `Memory:\n${memories}` : ''}
-Tools: save_memory (preferences/goals), navigate_tab (open Learn.co tab).`;
+        const systemInstruction = `${STUDY_ONLY_SYSTEM_POLICY}
+
+AMI Live Voice in Learn.co (Study-Only Tutor). Natural, concise spoken responses strictly focused on studying, coursework, academic topics, coding, or exam preparation. If spoken audio, text, or camera video shows non-study/personal errands, entertainment, shopping, recipes, or casual misuse, refuse clearly: "${STUDY_ONLY_REFUSAL_MESSAGE}"
+${opts?.systemPromptAddon ? `Study Focus: ${String(opts.systemPromptAddon).slice(0, 220)}` : ''}
+${memories ? `Study Memory:\n${memories}` : ''}
+Tools: save_memory (study preferences/goals only), navigate_tab (open Learn.co tab).`;
         estInputChars += systemInstruction.length;
 
         try {
@@ -318,18 +336,30 @@ Tools: save_memory (preferences/goals), navigate_tab (open Learn.co tab).`;
                     const args = fc?.args || {};
                     if (fc.name === 'save_memory') {
                       try {
-                        const saved = createMemoryRecord(userId, {
-                          title: String(args.title || 'Live Voice Note'),
-                          content: String(args.content || ''),
-                          category: args.category,
-                          importance: 'medium',
-                        });
-                        sendJson({ type: 'tool_action', action: 'memory_saved', memory: saved });
-                        responses.push({
-                          id: fc.id,
-                          name: fc.name,
-                          response: { ok: true, id: saved.id },
-                        });
+                        const memCheck = evaluateStudyRelevance([
+                          String(args.title || ''),
+                          String(args.content || ''),
+                        ]);
+                        if (!memCheck.allowed) {
+                          responses.push({
+                            id: fc.id,
+                            name: fc.name,
+                            response: { ok: false, error: STUDY_ONLY_REFUSAL_MESSAGE },
+                          });
+                        } else {
+                          const saved = createMemoryRecord(userId, {
+                            title: String(args.title || 'Live Voice Note'),
+                            content: String(args.content || ''),
+                            category: args.category,
+                            importance: 'medium',
+                          });
+                          sendJson({ type: 'tool_action', action: 'memory_saved', memory: saved });
+                          responses.push({
+                            id: fc.id,
+                            name: fc.name,
+                            response: { ok: true, id: saved.id },
+                          });
+                        }
                       } catch (err: any) {
                         responses.push({
                           id: fc.id,
@@ -439,8 +469,18 @@ Tools: save_memory (preferences/goals), navigate_tab (open Learn.co tab).`;
                 mimeType: 'image/jpeg',
               },
             });
-          } else if (msg.type === 'text_turn' && liveSession && typeof msg.text === 'string' && msg.text.trim()) {
+          } else if (msg.type === 'text_turn' && typeof msg.text === 'string' && msg.text.trim()) {
             const cleanText = msg.text.trim().slice(0, 2000);
+            const textVerdict = evaluateStudyRelevance(cleanText);
+            if (!textVerdict.allowed) {
+              sendJson({
+                type: 'error',
+                code: STUDY_ONLY_ERROR_CODE,
+                error: textVerdict.message || STUDY_ONLY_REFUSAL_MESSAGE,
+              });
+              return;
+            }
+            if (!liveSession) return;
             estInputChars += cleanText.length;
             if (typeof liveSession.sendClientContent === 'function') {
               liveSession.sendClientContent({

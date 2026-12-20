@@ -70,6 +70,11 @@ import {
   GUEST_LIMITS,
   GUEST_QUOTA_UPDATED_EVENT,
 } from '../../utils/guestMode';
+import {
+  evaluateStudyRelevance,
+  isStudyRestrictionErrorMessage,
+  STUDY_ONLY_REFUSAL_MESSAGE,
+} from '../../utils/studyGuardrail';
 
 interface CopilotViewProps {
   user: UserProfile;
@@ -525,6 +530,26 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
 
     // Retry-to-continue Guest Preview execution (up to 3 ephemeral doubts per session)
     if (overrides?.guestRetry) {
+      const relevance = evaluateStudyRelevance(textToSend);
+      if (!relevance.allowed) {
+        const refusalMsg = relevance.message || STUDY_ONLY_REFUSAL_MESSAGE;
+        setFailedRetryPayload(null);
+        setStatusNotice({ type: 'error', message: refusalMsg });
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: nextLocalCopilotId('guardrail'),
+            conversationId: currentConvId!,
+            userId: user.id || 'guest',
+            role: 'assistant',
+            content: refusalMsg,
+            mode: activeMode,
+            modelUsed: 'study-guardrail',
+            timestamp: new Date().toISOString(),
+          },
+        ]);
+        return;
+      }
       if (!canConsumeGuestQuota('doubts', 1)) {
         setStatusNotice({
           type: 'error',
@@ -634,6 +659,26 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
           onError: (errMsg) => {
             setIsReconnecting(false);
             setIsStreaming(false);
+            const isPolicyRestricted = isStudyRestrictionErrorMessage(errMsg);
+            if (isPolicyRestricted) {
+              const refusalMsg = errMsg || STUDY_ONLY_REFUSAL_MESSAGE;
+              setFailedRetryPayload(null);
+              setStatusNotice({ type: 'error', message: refusalMsg });
+              setMessages((prev) => [
+                ...prev,
+                {
+                  id: nextLocalCopilotId('guardrail'),
+                  conversationId: currentConvId!,
+                  userId: user.id || 'guest',
+                  role: 'assistant',
+                  content: refusalMsg,
+                  mode: activeMode,
+                  modelUsed: 'study-guardrail',
+                  timestamp: new Date().toISOString(),
+                },
+              ]);
+              return;
+            }
             const isAuthErr = /401|auth|sign in/i.test(errMsg || '') || !AuthClient.hasSession();
             const left = getGuestQuotaRemaining().doubtsRemaining;
             const retryMsg = isAuthErr
@@ -672,15 +717,35 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
       );
     } catch (err: any) {
       if (err.name !== 'AbortError') {
-        const isAuthErr = !AuthClient.hasSession();
-        setFailedRetryPayload({
-          prompt: textToSend,
-          hintFirst: useHintFirst,
-          revealFullSolution,
-          hadImage,
-          isAuthError: isAuthErr,
-        });
-        setStatusNotice({ type: 'error', message: 'The response could not be completed. Retry or check your connection.' });
+        const isPolicyRestricted = isStudyRestrictionErrorMessage(err?.message);
+        if (isPolicyRestricted) {
+          const refusalMsg = err?.message || STUDY_ONLY_REFUSAL_MESSAGE;
+          setFailedRetryPayload(null);
+          setStatusNotice({ type: 'error', message: refusalMsg });
+          setMessages((prev) => [
+            ...prev,
+            {
+              id: nextLocalCopilotId('guardrail'),
+              conversationId: currentConvId!,
+              userId: user.id || 'guest',
+              role: 'assistant',
+              content: refusalMsg,
+              mode: activeMode,
+              modelUsed: 'study-guardrail',
+              timestamp: new Date().toISOString(),
+            },
+          ]);
+        } else {
+          const isAuthErr = !AuthClient.hasSession();
+          setFailedRetryPayload({
+            prompt: textToSend,
+            hintFirst: useHintFirst,
+            revealFullSolution,
+            hadImage,
+            isAuthError: isAuthErr,
+          });
+          setStatusNotice({ type: 'error', message: 'The response could not be completed. Retry or check your connection.' });
+        }
       }
       setIsStreaming(false);
       setIsReconnecting(false);
@@ -701,6 +766,7 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
   };
 
   const handleRetryFromMessage = (failedMsg: CopilotMessage) => {
+    if (isStudyRestrictionErrorMessage(failedMsg.content)) return;
     const idx = messages.findIndex((m) => m.id === failedMsg.id);
     const precedingUser = idx > 0
       ? messages.slice(0, idx).reverse().find((m) => m.role === 'user')

@@ -219,8 +219,11 @@ export class PlannerClient {
       body: JSON.stringify(input),
     });
 
-    if (!res.ok) throw new Error('Failed to identify top topics and subtopics.');
-    return res.json();
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(data?.error || 'Failed to identify top topics and subtopics.');
+    }
+    return data;
   }
 
   /**
@@ -233,8 +236,11 @@ export class PlannerClient {
       body: JSON.stringify(input),
     });
 
-    if (!res.ok) throw new Error('Failed to generate AI plan.');
-    return res.json();
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(data?.error || 'Failed to generate AI plan.');
+    }
+    return data;
   }
 
   /**

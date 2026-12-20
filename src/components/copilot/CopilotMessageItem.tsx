@@ -21,6 +21,7 @@ import confetti from 'canvas-confetti';
 import { CopilotMessage, CopilotFallbackQuestion } from '../../types/copilot';
 import { CopilotClient } from '../../services/copilotClient';
 import { FormattedMathText } from '../common/FormattedMathText';
+import { isStudyRestrictionErrorMessage } from '../../utils/studyGuardrail';
 
 interface CopilotMessageItemProps {
   message: CopilotMessage;
@@ -140,8 +141,9 @@ export const CopilotMessageItem: React.FC<CopilotMessageItemProps> = ({
   const [feedbackMsg, setFeedbackMsg] = useState<string>('');
 
   const isUser = message.role === 'user';
-  const isUnavailable = message.modelUsed === 'unavailable' || Boolean(message.unavailableReason);
-  const parsed = !isUser && !isUnavailable ? parseStructuredCopilotReply(message.content) : null;
+  const isStudyRestricted = !isUser && isStudyRestrictionErrorMessage(message.content);
+  const isUnavailable = !isStudyRestricted && (message.modelUsed === 'unavailable' || Boolean(message.unavailableReason));
+  const parsed = !isUser && !isUnavailable && !isStudyRestricted ? parseStructuredCopilotReply(message.content) : null;
 
   const handleCopy = () => {
     navigator.clipboard.writeText(message.content);
@@ -246,6 +248,14 @@ export const CopilotMessageItem: React.FC<CopilotMessageItemProps> = ({
                 />
               )}
               <p className="whitespace-pre-wrap">{message.content}</p>
+            </div>
+          ) : isStudyRestricted ? (
+            <div className="flex items-start gap-2.5 text-rose-900 dark:text-rose-200">
+              <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
+              <div className="space-y-1">
+                <p className="font-bold text-xs sm:text-sm">Study-Only Focus Policy</p>
+                <p className="text-xs sm:text-sm">{message.content}</p>
+              </div>
             </div>
           ) : isUnavailable ? (
             <div className="space-y-3">

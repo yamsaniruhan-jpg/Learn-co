@@ -14,6 +14,12 @@ import {
 } from './aiTokenOptimizer';
 import { getAiCostConfig } from './aiCostConfig';
 import {
+  AiStudyPolicyError,
+  assertStudyModelTextAllowed,
+  assertStudyQueryAllowed,
+  containsStudyRestrictionMarker,
+} from './studyGuardrail';
+import {
   CopilotMode,
   LearnerLevel,
   CopilotContextPayload,
@@ -210,6 +216,8 @@ export class CopilotGateway {
     const effectiveHintFirst = Boolean(hintFirst && !revealFullSolution);
     const validImage = sanitizeImageAttachment(imageAttachment);
     const effectivePrompt = prompt.trim() || (validImage ? 'Solve and explain the question shown in this image.' : '');
+
+    assertStudyQueryAllowed([prompt, context?.studyContextNote]);
 
     const { chunks, citations } = RagEngine.retrieveContext(userId, effectivePrompt, context, 4);
     const ragContextFormatted = RagEngine.formatChunksForPrompt(chunks);
@@ -612,9 +620,11 @@ Explanation: "${context.activeQuestion.explanation || ''}"\n\n`;
             );
 
             if (response.text && response.text.trim()) {
+              const trimmed = response.text.trim();
+              assertStudyModelTextAllowed(trimmed);
               return await this.finalizeSuccess({
                 prepared,
-                rawReply: response.text.trim(),
+                rawReply: trimmed,
                 model,
                 usageMeta: response.usageMetadata,
                 started,
@@ -622,6 +632,25 @@ Explanation: "${context.activeQuestion.explanation || ''}"\n\n`;
               });
             }
           } catch (err: any) {
+            if (err instanceof AiStudyPolicyError) {
+              if (reservation) {
+                await AiCostControlService.recordUsageOutcome({
+                  reservation,
+                  userId: prepared.userId,
+                  feature: 'copilot_chat',
+                  model: 'policy-blocked',
+                  tier: prepared.routeDecision.tier,
+                  inputTokens: 0,
+                  outputTokens: 0,
+                  cacheHit: false,
+                  cacheLayer: 'none',
+                  latencyMs: Date.now() - started,
+                  success: false,
+                  errorCode: err.code,
+                }).catch(() => {});
+              }
+              throw err;
+            }
             const msg = String(err?.message || err || '');
             if (/timed out/i.test(msg)) {
               sawTimeout = true;
@@ -737,6 +766,9 @@ Explanation: "${context.activeQuestion.explanation || ''}"\n\n`;
 
             let rawReply = '';
             let usageMeta: any = {};
+            let prefixHoldBuffer = '';
+            let prefixCleared = false;
+            const GUARD_PREFIX_WINDOW = 64;
 
             if (typeof (ai.models as any).generateContentStream === 'function') {
               const stream = await withTimeout(
@@ -753,13 +785,31 @@ Explanation: "${context.activeQuestion.explanation || ''}"\n\n`;
                 const piece = typeof chunk?.text === 'string' ? chunk.text : '';
                 if (piece) {
                   rawReply += piece;
-                  callbacks.onToken(piece);
+                  if (!prefixCleared) {
+                    prefixHoldBuffer += piece;
+                    if (containsStudyRestrictionMarker(prefixHoldBuffer)) {
+                      throw new AiStudyPolicyError();
+                    }
+                    if (prefixHoldBuffer.length >= GUARD_PREFIX_WINDOW) {
+                      prefixCleared = true;
+                      callbacks.onToken(prefixHoldBuffer);
+                      prefixHoldBuffer = '';
+                    }
+                  } else {
+                    callbacks.onToken(piece);
+                  }
                 }
                 if (chunk?.usageMetadata) {
                   usageMeta = chunk.usageMetadata;
                 }
               }
               rawReply = rawReply.trim();
+              assertStudyModelTextAllowed(rawReply);
+              if (!prefixCleared && prefixHoldBuffer && !callbacks.signal?.aborted) {
+                prefixCleared = true;
+                callbacks.onToken(prefixHoldBuffer);
+                prefixHoldBuffer = '';
+              }
             } else {
               const response = await withTimeout(
                 ai.models.generateContent({
@@ -772,6 +822,7 @@ Explanation: "${context.activeQuestion.explanation || ''}"\n\n`;
               );
               rawReply = String(response?.text || '').trim();
               usageMeta = response?.usageMetadata || {};
+              assertStudyModelTextAllowed(rawReply);
               if (rawReply && !callbacks.signal?.aborted) {
                 callbacks.onToken(rawReply);
               }
@@ -797,6 +848,25 @@ Explanation: "${context.activeQuestion.explanation || ''}"\n\n`;
               });
             }
           } catch (err: any) {
+            if (err instanceof AiStudyPolicyError) {
+              if (reservation) {
+                await AiCostControlService.recordUsageOutcome({
+                  reservation,
+                  userId: prepared.userId,
+                  feature: 'copilot_chat',
+                  model: 'policy-blocked',
+                  tier: prepared.routeDecision.tier,
+                  inputTokens: 0,
+                  outputTokens: 0,
+                  cacheHit: false,
+                  cacheLayer: 'none',
+                  latencyMs: Date.now() - started,
+                  success: false,
+                  errorCode: err.code,
+                }).catch(() => {});
+              }
+              throw err;
+            }
             if (callbacks.signal?.aborted) break;
             const msg = String(err?.message || err || '');
             if (/timed out/i.test(msg)) {

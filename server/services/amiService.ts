@@ -3,6 +3,10 @@ import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
 import { Database } from '../db';
 import { getAiCostConfig } from './aiCostConfig';
 import { AiGateway } from './aiGateway';
+import {
+  assertStudyPayloadAllowed,
+  assertStudyQueryAllowed,
+} from './studyGuardrail';
 import type {
   AmiAgentMode,
   AmiAttachment,
@@ -182,17 +186,17 @@ function formatMemoriesForPrompt(memories: AmiMemoryItem[]): string {
 export const AGENT_METADATA: Record<AmiAgentMode, { label: string; systemRole: string; preferSearch?: boolean }> = {
   auto: {
     label: 'Auto Orchestrator',
-    systemRole: 'Adaptive chief-of-staff orchestrator that routes reasoning between STEM rigor, planning, synthesis, and practical execution.',
+    systemRole: 'Adaptive academic orchestrator routing reasoning between STEM rigor, study planning, research synthesis, and coursework execution.',
     preferSearch: true,
   },
   research: {
     label: 'Research Agent',
-    systemRole: 'Evidence-first web and literature synthesis specialist. Always cite retrieved sources cleanly and distinguish established consensus from open questions.',
+    systemRole: 'Evidence-first academic and literature synthesis specialist. Always cite retrieved sources cleanly and distinguish established consensus from open questions.',
     preferSearch: true,
   },
   coding: {
     label: 'Coding Agent',
-    systemRole: 'Principal software engineer specializing in clean, typed TypeScript/Python/algorithms, complexity proofs, debugging, and security.',
+    systemRole: 'Computer science and software engineering tutor specializing in clean, typed TypeScript/Python/algorithms, complexity proofs, debugging, and security.',
   },
   education: {
     label: 'Education Agent',
@@ -200,11 +204,11 @@ export const AGENT_METADATA: Record<AmiAgentMode, { label: string; systemRole: s
   },
   productivity: {
     label: 'Productivity Agent',
-    systemRole: 'Deep-work, study cadence, and Pomodoro execution strategist turning vague intentions into crisp daily priorities.',
+    systemRole: 'Deep-work, study cadence, and Pomodoro execution strategist turning study intentions into crisp academic priorities.',
   },
   assistant: {
-    label: 'Personal Assistant',
-    systemRole: 'Proactive executive assistant summarizing commitments, answering everyday questions cleanly, and recalling Personal Memory Vault preferences.',
+    label: 'Study Assistant',
+    systemRole: 'Academic study assistant summarizing study commitments, organizing coursework, answering study questions cleanly, and recalling Memory Vault study notes.',
     preferSearch: true,
   },
   document: {
@@ -317,9 +321,15 @@ export async function runAmiChat(params: {
     throw new Error('Please enter a message or attach a file.');
   }
 
+  const focusUrls = sanitizeFocusUrls(params.focusUrls, 6);
+  const recentHistoryText = (params.history || [])
+    .filter((m) => m.role === 'user')
+    .slice(-3)
+    .map((m) => String(m.content || ''));
+  assertStudyQueryAllowed([prompt, ...recentHistoryText, ...focusUrls]);
+
   const effectiveAgent = resolveAgentMode(params.agentMode || 'auto', prompt, attachment);
   const agentInfo = AGENT_METADATA[effectiveAgent] || AGENT_METADATA.auto;
-  const focusUrls = sanitizeFocusUrls(params.focusUrls, 6);
   const memories = Database.listAmiMemories(params.userId);
   const needsSearch = Boolean(agentInfo.preferSearch || focusUrls.length > 0);
   const { model, thinkingLevel } = selectGeminiModel(params.modelMode || 'auto', needsSearch, Boolean(attachment));
@@ -395,6 +405,7 @@ export async function runAmiResearch(params: {
 
   const mode: AmiResearchMode = RESEARCH_MODE_INSTRUCTIONS[params.mode] ? params.mode : 'deep';
   const focusUrls = sanitizeFocusUrls(params.focusUrls, 8);
+  assertStudyQueryAllowed([query, ...focusUrls]);
   const memories = Database.listAmiMemories(params.userId);
   const tools: any[] = [{ googleSearch: {} }];
   if (focusUrls.length > 0) tools.push({ urlContext: {} });
@@ -469,7 +480,8 @@ export async function runAmiVisionFile(params: {
     stem: 'Solve/diagnose STEM problem, equation, circuit, code, or diagram step-by-step.',
   };
 
-  const userGoal = String(params.prompt || '').trim() || 'Analyze this input thoroughly.';
+  const userGoal = String(params.prompt || '').trim() || 'Analyze this study input thoroughly.';
+  assertStudyQueryAllowed([params.prompt]);
 
   const cfg = getAiCostConfig();
   const aiRes = await AiGateway.generateText({
@@ -483,6 +495,7 @@ export async function runAmiVisionFile(params: {
     responseSchema: {
       type: Type.OBJECT,
       properties: {
+        studyRestricted: { type: Type.BOOLEAN },
         title: { type: Type.STRING },
         summary: { type: Type.STRING },
         insights: {
@@ -508,6 +521,7 @@ export async function runAmiVisionFile(params: {
   });
 
   const parsed = parseAmiJson<any>(aiRes.text || '{}', 'vision analysis');
+  assertStudyPayloadAllowed(parsed);
   return {
     title: String(parsed.title || att.name),
     mode: params.mode,
@@ -536,6 +550,11 @@ export async function runAmiSimulation(params: {
   const started = Date.now();
   const scenario = String(params.scenario || '').trim();
   if (!scenario) throw new Error('Scenario description is required.');
+  assertStudyQueryAllowed([
+    scenario,
+    params.context,
+    ...(params.variables || []).map((v) => `${v.name || ''} ${v.value || ''}`),
+  ]);
 
   const memories = Database.listAmiMemories(params.userId);
   const varsText = (params.variables || [])
@@ -560,6 +579,7 @@ Return 3 outcome branches (Best, Base, Downside) summing ~100% probability with 
     responseSchema: {
       type: Type.OBJECT,
       properties: {
+        studyRestricted: { type: Type.BOOLEAN },
         title: { type: Type.STRING },
         executiveSummary: { type: Type.STRING },
         scenarios: {
@@ -590,6 +610,7 @@ Return 3 outcome branches (Best, Base, Downside) summing ~100% probability with 
   });
 
   const parsed = parseAmiJson<any>(aiRes.text || '{}', 'scenario simulation');
+  assertStudyPayloadAllowed(parsed);
   return {
     title: String(parsed.title || scenario.slice(0, 80)),
     domain: params.domain,
@@ -618,6 +639,7 @@ export async function runAmiWorkflowPlan(params: {
 }): Promise<AmiWorkflowPlan> {
   const goal = String(params.goal || '').trim();
   if (!goal) throw new Error('Workflow goal is required.');
+  assertStudyQueryAllowed([goal]);
 
   const memories = Database.listAmiMemories(params.userId);
   const prompt = `Break this objective into 4-6 workflow steps:
@@ -636,6 +658,7 @@ actionType in: research | note | task | focus_timer | simulate | navigate (tabId
     responseSchema: {
       type: Type.OBJECT,
       properties: {
+        studyRestricted: { type: Type.BOOLEAN },
         title: { type: Type.STRING },
         steps: {
           type: Type.ARRAY,
@@ -664,6 +687,7 @@ actionType in: research | note | task | focus_timer | simulate | navigate (tabId
   });
 
   const parsed = parseAmiJson<any>(aiRes.text || '{}', 'workflow planner');
+  assertStudyPayloadAllowed(parsed);
   const validActions = new Set(['research', 'note', 'task', 'focus_timer', 'simulate', 'navigate', 'open_website']);
   const now = new Date().toISOString();
 
@@ -709,6 +733,7 @@ export async function runAmiBrief(params: {
   mode: AmiBriefMode;
   topic?: string;
 }): Promise<AmiBriefResult> {
+  assertStudyQueryAllowed([params.topic]);
   const memories = Database.listAmiMemories(params.userId);
   const mistakes = Database.getMistakes(params.userId).filter((m) => !m.resolved).slice(0, 5);
   const gam = Database.getGamification(params.userId);
@@ -727,6 +752,7 @@ ${formatMemoriesForPrompt(memories)}`;
     responseSchema: {
       type: Type.OBJECT,
       properties: {
+        studyRestricted: { type: Type.BOOLEAN },
         title: { type: Type.STRING },
         summary: { type: Type.STRING },
         priorities: { type: Type.ARRAY, items: { type: Type.STRING } },
@@ -738,6 +764,7 @@ ${formatMemoriesForPrompt(memories)}`;
   });
 
   const parsed = parseAmiJson<any>(aiRes.text || '{}', 'brief generator');
+  assertStudyPayloadAllowed(parsed);
   return {
     mode: params.mode,
     title: String(parsed.title || briefTypeLabel),
@@ -932,6 +959,7 @@ export async function runAmiTranscribe(params: {
   }
 
   const hint = String(params.promptHint || '').trim().slice(0, 200);
+  assertStudyQueryAllowed([hint]);
   const instruction = hint
     ? `Transcribe spoken audio accurately into plain text only. Context: ${hint}`
     : 'Transcribe spoken audio accurately into plain text only.';
@@ -953,6 +981,7 @@ export async function runAmiTranscribe(params: {
   });
 
   const transcript = String(aiRes.text || '').trim();
+  assertStudyQueryAllowed([transcript]);
   return {
     transcript,
     modelUsed: aiRes.modelUsed,

@@ -366,19 +366,79 @@ export async function createApp() {
   return app;
 }
 
+function resolveCliPort(): number | null {
+  const eqArg = process.argv.find((arg) => arg.startsWith("--port="));
+  if (eqArg) {
+    const parsed = parseInt(eqArg.slice("--port=".length), 10);
+    if (Number.isFinite(parsed) && parsed > 0) return parsed;
+  }
+  const portArgIndex = process.argv.indexOf("--port");
+  if (portArgIndex !== -1 && process.argv[portArgIndex + 1]) {
+    const parsed = parseInt(process.argv[portArgIndex + 1], 10);
+    if (Number.isFinite(parsed) && parsed > 0) return parsed;
+  }
+  return null;
+}
+
+function isNginxProxyToDefaultPort(defaultPort: number): boolean {
+  if (!process.env.APP_DIR) return false;
+  try {
+    const nginxConf = fs.readFileSync("/etc/nginx/nginx.conf", "utf8");
+    return (
+      nginxConf.includes(`http://localhost:${defaultPort}`) ||
+      nginxConf.includes(`http://127.0.0.1:${defaultPort}`)
+    );
+  } catch {
+    return false;
+  }
+}
+
 export async function startServer() {
   const app = await createApp();
 
-  const portArgIndex = process.argv.indexOf("--port");
-  const cliPort =
-    portArgIndex !== -1 && process.argv[portArgIndex + 1]
-      ? parseInt(process.argv[portArgIndex + 1], 10)
-      : null;
-  const PORT = cliPort || parseInt(process.env.PORT || "3000", 10);
+  const cliPort = resolveCliPort();
+  const defaultPort = parseInt(process.env.DEFAULT_APP_PORT || "3000", 10) || 3000;
+  const envPortRaw = process.env.PORT ? parseInt(process.env.PORT, 10) : NaN;
+  const envPort = Number.isFinite(envPortRaw) && envPortRaw > 0 ? envPortRaw : null;
 
-  const server = app.listen(PORT, "0.0.0.0", () => {
-    console.log(`Learn.co Server running on http://0.0.0.0:${PORT}`);
-  });
+  // In AI Studio / Cloud Run containers, nginx often binds PORT=8080 and proxies
+  // to localhost:3000. When launched without `--port 3000` (e.g. `npm start`),
+  // target port 3000 directly when nginx owns 8080, and also fall back on EADDRINUSE.
+  const initialPort = cliPort
+    ? cliPort
+    : envPort && envPort !== defaultPort && isNginxProxyToDefaultPort(defaultPort)
+      ? defaultPort
+      : envPort || defaultPort;
+
+  const listenOnPort = (targetPort: number) =>
+    new Promise<ReturnType<typeof app.listen>>((resolve, reject) => {
+      const candidate = app.listen(targetPort, "0.0.0.0", () => {
+        resolve(candidate);
+      });
+      candidate.once("error", (err: any) => {
+        candidate.close(() => {});
+        reject(err);
+      });
+    });
+
+  let boundPort = initialPort;
+  let server: ReturnType<typeof app.listen>;
+  try {
+    server = await listenOnPort(initialPort);
+  } catch (err: any) {
+    if (!cliPort && err?.code === "EADDRINUSE" && initialPort !== defaultPort) {
+      console.warn(
+        `[Server] Port ${initialPort} already in use; falling back to port ${defaultPort}.`
+      );
+      boundPort = defaultPort;
+      server = await listenOnPort(defaultPort);
+    } else {
+      console.error(`[Server] Error on port ${initialPort}:`, err);
+      process.exit(1);
+    }
+  }
+
+  console.log(`Learn.co Server running on http://0.0.0.0:${boundPort}`);
   studyRoomHub.attachWebSocketServer(server);
   amiLiveHub.attachWebSocketServer(server);
   server.on("upgrade", (request, socket) => {
@@ -389,7 +449,7 @@ export async function startServer() {
   });
 
   server.on("error", (err: any) => {
-    console.error(`[Server] Error on port ${PORT}:`, err);
+    console.error(`[Server] Error on port ${boundPort}:`, err);
     process.exit(1);
   });
 
@@ -411,6 +471,7 @@ export async function startServer() {
 
   process.on("SIGTERM", shutdown);
   process.on("SIGINT", shutdown);
+  return server;
 }
 
 // Only boot when executed directly (not when imported by tests).

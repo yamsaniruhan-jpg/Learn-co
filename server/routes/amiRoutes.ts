@@ -20,7 +20,7 @@ const router = Router();
 
 function sendAmiError(res: Response, err: any, fallbackMessage: string) {
   const status =
-    err?.statusCode === 429 || err?.statusCode === 402 || err?.statusCode === 503
+    err?.statusCode === 403 || err?.statusCode === 429 || err?.statusCode === 402 || err?.statusCode === 503
       ? err.statusCode
       : 400;
   res.status(status).json({

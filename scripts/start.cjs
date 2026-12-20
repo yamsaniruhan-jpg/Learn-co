@@ -7,6 +7,9 @@ const { execSync } = require('child_process');
 process.env.NODE_ENV ||= 'production';
 
 const rootDir = path.resolve(__dirname, '..');
+if (process.cwd() !== rootDir) {
+  process.chdir(rootDir);
+}
 const serverBundlePath = path.join(rootDir, 'dist-server', 'server.cjs');
 const clientIndexPath = path.join(rootDir, 'dist', 'index.html');
 

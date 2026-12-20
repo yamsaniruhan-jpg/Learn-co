@@ -12,6 +12,12 @@ import {
   type ChatTurn,
 } from './aiTokenOptimizer';
 import { ModelRouter } from './modelRouter';
+import {
+  AiStudyPolicyError,
+  assertStudyModelTextAllowed,
+  assertStudyQueryAllowed,
+  injectStudyPolicySystemPrompt,
+} from './studyGuardrail';
 
 export class AiUnavailableError extends Error {
   statusCode: number;
@@ -229,6 +235,15 @@ export class AiGateway {
 
   static async generateText(params: AiGatewayGenerateParams): Promise<AiGatewayGenerateResult> {
     const startedAt = Date.now();
+    const recentUserHistory = (params.history || [])
+      .filter((h) => h.role === 'user')
+      .slice(-3)
+      .map((h) => h.content);
+    assertStudyQueryAllowed(
+      [params.prompt, params.semanticQueryText, params.cacheScope?.topic, ...recentUserHistory],
+      { allowLongAcademicDoc: params.feature === 'creator_generate' }
+    );
+
     const budget = getFeatureTokenBudget(params.feature);
     const mergedParts = params.extraParts || params.inlineParts;
     const cacheAllowed =
@@ -350,10 +365,13 @@ export class AiGateway {
           idempotencyKey: params.idempotencyKey,
         });
       // Priority 3: Token optimization (history compaction + relevant context chunking + prompt budget)
-      const optimizedSystem = optimizeSystemPrompt(
+      const optimizedBaseSystem = optimizeSystemPrompt(
         params.systemInstruction,
         Math.max(120, Math.floor(budget.maxInputTokens * 0.35))
       );
+      const optimizedSystem = injectStudyPolicySystemPrompt(optimizedBaseSystem, {
+        jsonMode: params.responseMimeType === 'application/json' || Boolean(params.responseSchema),
+      });
 
       const promptParts: string[] = [];
       let tokensSavedByCompaction = 0;
@@ -503,6 +521,7 @@ export class AiGateway {
           if (!rawText && !hasToolCalls) {
             throw new Error(`Model ${model} returned an empty response.`);
           }
+          assertStudyModelTextAllowed(rawText);
 
           const citations = extractGroundingCitations(response);
           const usageMeta = (response as any)?.usageMetadata;
@@ -560,6 +579,11 @@ export class AiGateway {
             rawResponse: response,
           };
         } catch (err: any) {
+          if (err instanceof AiStudyPolicyError) {
+            primaryErr = err;
+            lastErr = err;
+            break;
+          }
           if (!primaryErr) primaryErr = err;
           lastErr = err;
           const classified = classifyGeminiError(err);
@@ -572,6 +596,25 @@ export class AiGateway {
 
       throw primaryErr || lastErr || new Error('All AI fallback models failed to generate a response.');
     } catch (err: any) {
+      if (err instanceof AiStudyPolicyError) {
+        if (reservation) {
+          await AiCostControlService.recordUsageOutcome({
+            reservation,
+            userId: params.userId,
+            feature: params.feature,
+            model: 'policy-blocked',
+            tier: inferFeatureTier(params.feature, params.complexity),
+            inputTokens: 0,
+            outputTokens: 0,
+            cacheHit: false,
+            cacheLayer: 'none',
+            latencyMs: Date.now() - startedAt,
+            success: false,
+            errorCode: err.code,
+          }).catch(() => {});
+        }
+        throw err;
+      }
       if (err instanceof AiLimitError || err instanceof AiCreditError) {
         throw err;
       }

@@ -3,6 +3,7 @@ import { Database, withUserLock } from '../db';
 import { requireAuth, AuthenticatedRequest } from '../middleware/authMiddleware';
 import { PlannerEngine } from '../services/plannerEngine';
 import { PlanGenerationInput, StudyPlan, StudyTask, StudyGoal } from '../../src/types/planner';
+import { AiStudyPolicyError, assertStudyQueryAllowed } from '../services/studyGuardrail';
 
 const router = Router();
 
@@ -104,7 +105,8 @@ router.post('/identify-topics', async (req: Request, res: Response) => {
     const result = await PlannerEngine.identifyTopTopics(subjects, targetExamTrack, customFocus);
     res.json(result);
   } catch (err: any) {
-    res.status(400).json({ error: err.message || 'Failed to identify topics.' });
+    const status = err instanceof AiStudyPolicyError || err?.statusCode === 403 ? 403 : 400;
+    res.status(status).json({ error: err.message || 'Failed to identify topics.', ...(err?.code ? { code: err.code } : {}) });
   }
 });
 
@@ -112,14 +114,21 @@ router.post('/identify-topics', async (req: Request, res: Response) => {
 router.post('/generate-ai', async (req: Request, res: Response) => {
   try {
     const userId = resolveUserId(req);
-    Database.checkAndIncrementAiPlanQuota(userId);
+    const input: PlanGenerationInput = req.body || ({} as PlanGenerationInput);
+    assertStudyQueryAllowed([
+      input.goalTitle,
+      input.targetExamTrack,
+      input.customPrompt,
+      ...(Array.isArray(input.subjects) ? input.subjects.map(String) : []),
+      ...(Array.isArray(input.priorityTopics) ? input.priorityTopics.map(String) : []),
+    ]);
 
-    const input: PlanGenerationInput = req.body;
+    Database.checkAndIncrementAiPlanQuota(userId);
 
     const preview = await PlannerEngine.generateAiPlan(userId, input);
     res.json(preview);
   } catch (err: any) {
-    const status = err?.statusCode === 429 || err?.statusCode === 402 ? err.statusCode : 400;
+    const status = err instanceof AiStudyPolicyError || err?.statusCode === 403 ? 403 : err?.statusCode === 429 || err?.statusCode === 402 ? err.statusCode : 400;
     res.status(status).json({ error: err.message || 'Failed to generate AI plan.', ...(err?.code ? { code: err.code } : {}) });
   }
 });

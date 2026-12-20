@@ -1,5 +1,6 @@
 import { AuthClient } from './authClient';
 import { buildApiHeaders, ensureCsrfToken } from '../utils/csrf';
+import { evaluateStudyRelevance, STUDY_ONLY_REFUSAL_MESSAGE } from '../utils/studyGuardrail';
 import type {
   AmiAgentMode,
   AmiAttachment,
@@ -93,6 +94,10 @@ export class AmiClient {
     attachment?: AmiAttachment | null;
   }): Promise<AmiChatResponse> {
     if (!AuthClient.hasSession()) {
+      const verdict = evaluateStudyRelevance([params.prompt, ...(params.focusUrls || [])]);
+      if (!verdict.allowed) {
+        throw new Error(verdict.message || STUDY_ONLY_REFUSAL_MESSAGE);
+      }
       const memCount = readGuestStore<AmiMemoryItem[]>(GUEST_AMI_MEM_KEY, []).length;
       const modeLabel = params.agentMode === 'auto' ? 'Auto Orchestrator' : `${params.agentMode.toUpperCase()} Agent`;
       return {
@@ -123,6 +128,10 @@ export class AmiClient {
     focusUrls?: string[];
   }): Promise<AmiResearchReport> {
     if (!AuthClient.hasSession()) {
+      const verdict = evaluateStudyRelevance([params.query, ...(params.focusUrls || [])]);
+      if (!verdict.allowed) {
+        throw new Error(verdict.message || STUDY_ONLY_REFUSAL_MESSAGE);
+      }
       const now = new Date().toISOString();
       const report: AmiResearchReport = {
         id: `guest-res-${Date.now()}`,
@@ -177,6 +186,10 @@ export class AmiClient {
     attachment: AmiAttachment;
   }): Promise<AmiVisionResult> {
     if (!AuthClient.hasSession()) {
+      const verdict = evaluateStudyRelevance([params.prompt, params.attachment?.name]);
+      if (!verdict.allowed) {
+        throw new Error(verdict.message || STUDY_ONLY_REFUSAL_MESSAGE);
+      }
       return {
         title: `Guest File Preview: ${params.attachment.name}`,
         mode: params.mode,
@@ -216,6 +229,10 @@ export class AmiClient {
     context?: string;
   }): Promise<AmiSimulationResult> {
     if (!AuthClient.hasSession()) {
+      const verdict = evaluateStudyRelevance([params.scenario, params.context]);
+      if (!verdict.allowed) {
+        throw new Error(verdict.message || STUDY_ONLY_REFUSAL_MESSAGE);
+      }
       return {
         title: `Guest Simulation: ${params.scenario.slice(0, 60)}`,
         domain: params.domain,
@@ -257,6 +274,10 @@ export class AmiClient {
 
   static async generateWorkflow(goal: string): Promise<AmiWorkflowPlan> {
     if (!AuthClient.hasSession()) {
+      const verdict = evaluateStudyRelevance(goal);
+      if (!verdict.allowed) {
+        throw new Error(verdict.message || STUDY_ONLY_REFUSAL_MESSAGE);
+      }
       const now = new Date().toISOString();
       const wf: AmiWorkflowPlan = {
         id: `guest-wf-${Date.now()}`,
@@ -344,6 +365,10 @@ export class AmiClient {
 
   static async generateBrief(mode: AmiBriefMode, topic?: string): Promise<AmiBriefResult> {
     if (!AuthClient.hasSession()) {
+      const verdict = evaluateStudyRelevance(topic);
+      if (!verdict.allowed) {
+        throw new Error(verdict.message || STUDY_ONLY_REFUSAL_MESSAGE);
+      }
       return {
         mode,
         title: mode === 'meeting_prep' ? 'Guest Study & Session Prep Brief' : 'Guest Daily Focus Brief',

@@ -8,6 +8,11 @@ import { ReusableQuestionBank } from '../services/reusableQuestionBank';
 import { compactDifficultyDirective } from '../services/aiTokenOptimizer';
 import { chatValidation, handleValidation, sanitizeInput } from '../middleware/validate';
 import type { AiFeatureKey, ReusableQuestionType } from '../../src/types/aiCost';
+import {
+  AiStudyPolicyError,
+  assertStudyPayloadAllowed,
+  assertStudyQueryAllowed,
+} from '../services/studyGuardrail';
 
 const router = Router();
 
@@ -115,7 +120,7 @@ function normalizeQuestionType(raw: unknown): ReusableQuestionType | 'mixed' {
 }
 
 function handlePolicyError(err: any, res: Response): boolean {
-  if (err instanceof AiLimitError || err instanceof AiCreditError) {
+  if (err instanceof AiStudyPolicyError || err instanceof AiLimitError || err instanceof AiCreditError) {
     res.status(err.statusCode).json({ error: err.message, code: err.code });
     return true;
   }
@@ -133,6 +138,12 @@ router.post('/chat', chatValidation, handleValidation, async (req: Request, res:
       res.status(400).json({ error: 'Prompt is required.' });
       return;
     }
+
+    assertStudyQueryAllowed([
+      String(prompt),
+      context ? String(context) : '',
+      ...(Array.isArray(history) ? history.filter((h: any) => h?.role === 'user').slice(-3).map((h: any) => String(h?.content || '')) : []),
+    ]);
 
     const diffTier = normalizeDifficulty(difficulty);
     const roleRule =
@@ -194,6 +205,7 @@ router.post('/chat', chatValidation, handleValidation, async (req: Request, res:
       difficulty: diffTier,
     });
   } catch (err: any) {
+    if (handlePolicyError(err, res)) return;
     res.status(500).json({ error: err.message || 'AI request failed.' });
   }
 });
@@ -221,6 +233,8 @@ router.post('/voice-exam-eval', (req: Request, res: Response) => {
       res.status(400).json({ error: 'Please speak or provide an oral response before grading.' });
       return;
     }
+
+    assertStudyQueryAllowed([String(rubric || ''), cleanThesis, cleanDerivation, cleanConstraints, cleanTranscript]);
 
     const combinedText = `${cleanThesis} ${cleanDerivation} ${cleanConstraints} ${cleanTranscript}`.toLowerCase();
     const rubricWords = String(rubric || '')
@@ -254,6 +268,7 @@ router.post('/voice-exam-eval', (req: Request, res: Response) => {
       rubricBreakdown: { thesisScore, derivationScore, boundaryScore },
     });
   } catch (err: any) {
+    if (handlePolicyError(err, res)) return;
     res.status(500).json({ error: err.message || 'Evaluation failed.' });
   }
 });
@@ -262,8 +277,11 @@ router.post('/voice-exam-eval', (req: Request, res: Response) => {
 router.post('/generate-content', async (req: Request, res: Response) => {
   try {
     const userId = getAuthenticatedUserId(req);
-    const { topic, subject = 'STEM', difficulty } = req.body;
+    const { topic, prompt: bodyPrompt, message: bodyMessage, subject = 'STEM', difficulty } = req.body || {};
+    const effectiveTopic = topic || bodyPrompt || bodyMessage;
     const diffTier = normalizeDifficulty(difficulty);
+    assertStudyQueryAllowed([String(effectiveTopic || '')]);
+    assertStudyQueryAllowed([String(subject || '')]);
 
     try {
       const prompt = `Write crisp study notes on "${topic || 'Core STEM Concept'}" (${subject}). Include definitions, core equations/invariants, and 3 takeaway checks.`;
@@ -310,6 +328,7 @@ router.post('/generate-content', async (req: Request, res: Response) => {
       generatedAt: new Date().toISOString(),
     });
   } catch (err: any) {
+    if (handlePolicyError(err, res)) return;
     res.status(500).json({ error: err.message || 'Content generation failed.' });
   }
 });
@@ -325,6 +344,8 @@ router.post('/copilot/chat', chatValidation, handleValidation, async (req: Reque
       return;
     }
 
+    assertStudyQueryAllowed([String(prompt), context ? String(context) : '']);
+    assertStudyQueryAllowed([String(subject)]);
     const diffTier = normalizeDifficulty(difficulty);
     try {
       const result = await AiGateway.generateText({
@@ -366,6 +387,7 @@ router.post('/copilot/chat', chatValidation, handleValidation, async (req: Reque
       difficulty: diffTier,
     });
   } catch (err: any) {
+    if (handlePolicyError(err, res)) return;
     res.status(500).json({ error: err.message || 'Copilot chat failed.' });
   }
 });
@@ -383,6 +405,8 @@ router.post('/quiz/generate', async (req: Request, res: Response) => {
       count = 4,
       questionType = 'multiple_choice',
     } = req.body || {};
+    assertStudyQueryAllowed([String(chapter || ''), String(topic)]);
+    assertStudyQueryAllowed([String(subject)]);
     const diffTier = normalizeDifficulty(difficulty);
     const qType = normalizeQuestionType(questionType);
     const safeCount = Math.min(8, Math.max(1, Number(count) || 4));
@@ -540,6 +564,7 @@ Return STRICT JSON array of objects with keys: id, questionType, questionText, o
       return;
     }
   } catch (err: any) {
+    if (handlePolicyError(err, res)) return;
     res.status(500).json({ error: err.message || 'Quiz generation failed.' });
   }
 });
@@ -560,6 +585,8 @@ router.post('/teacher', async (req: Request, res: Response) => {
       res.status(400).json({ error: 'Please provide a concept or topic to teach.' });
       return;
     }
+    assertStudyQueryAllowed([topic, goal]);
+    assertStudyQueryAllowed([subject]);
 
     const userId = getAuthenticatedUserId(req);
     const prompt = `Teach "${topic}" in "${subject}". ${goal ? `Goal: "${goal}".` : ''}
@@ -593,6 +620,7 @@ Return STRICT JSON: {"title":"...","overview":"2 sentences","simpleExplanation":
     }
 
     const lesson = JSON.parse(jsonMatch[0]);
+    assertStudyPayloadAllowed(lesson);
     recordAiUsage(userId);
     res.json({
       success: true,
@@ -631,6 +659,8 @@ router.post('/notes-maker', async (req: Request, res: Response) => {
       res.status(400).json({ error: 'Study material exceeds the 15,000 character limit.' });
       return;
     }
+    assertStudyQueryAllowed([titleInput, material], { allowLongAcademicDoc: true });
+    assertStudyQueryAllowed([subject]);
 
     const userId = getAuthenticatedUserId(req);
     const prompt = `Convert into exam-ready notes (${subject}). Title: ${titleInput || 'Auto'}.
@@ -667,6 +697,7 @@ Return STRICT JSON: {"title":"...","summary":"2 sentences","keyTerms":["..."],"m
     }
 
     const note = JSON.parse(jsonMatch[0]);
+    assertStudyPayloadAllowed(note);
     recordAiUsage(userId);
     res.json({
       success: true,
@@ -697,6 +728,8 @@ router.post('/revision-assistant', async (req: Request, res: Response) => {
     const safeDays = Math.min(30, Math.max(1, Number(daysAvailable) || 7));
 
     const weakList = Array.isArray(weakTopics) ? weakTopics.slice(0, 8).map(String) : [];
+    assertStudyQueryAllowed([String(examTarget), ...weakList]);
+    assertStudyQueryAllowed([String(focusSubject)]);
     const prompt = `Create a ${safeDays}-day revision plan + cheat sheet.
 Subject: ${focusSubject} | Exam: ${examTarget || 'General mastery'} | Weak Topics: ${weakList.join(', ') || 'Cumulative review'}
 Return STRICT JSON: {"headline":"...","priorityTopics":["..."],"dailySchedule":[{"day":"Day 1","focus":"...","tasks":["..."],"minutes":30}],"cheatSheetMarkdown":"High-yield formulas and memory hooks"}`;
@@ -727,6 +760,7 @@ Return STRICT JSON: {"headline":"...","priorityTopics":["..."],"dailySchedule":[
     }
 
     const plan = JSON.parse(jsonMatch[0]);
+    assertStudyPayloadAllowed(plan);
     recordAiUsage(userId);
     res.json({
       success: true,
@@ -764,6 +798,8 @@ router.post('/evaluate-test', async (req: Request, res: Response) => {
       res.status(400).json({ error: 'Student answer exceeds the 10,000 character limit.' });
       return;
     }
+    assertStudyQueryAllowed([questionPrompt, studentAnswer, rubric]);
+    assertStudyQueryAllowed([subject]);
 
     const userId = getAuthenticatedUserId(req);
     const prompt = `Grade honestly (${subject}).
@@ -796,6 +832,7 @@ Return STRICT JSON: {"score":82,"gradeBand":"Strong","strengths":["..."],"gaps":
     }
 
     const rawEval = JSON.parse(jsonMatch[0]);
+    assertStudyPayloadAllowed(rawEval);
     const numericScore = Math.max(0, Math.min(100, Math.round(Number(rawEval.score) || 0)));
     recordAiUsage(userId);
     res.json({
@@ -836,6 +873,8 @@ Return STRICT JSON: {"score":82,"gradeBand":"Strong","strengths":["..."],"gaps":
 router.post('/recommendations', async (req: Request, res: Response) => {
   try {
     const { currentSubject = 'math', weaknesses = [] } = req.body;
+    assertStudyQueryAllowed(Array.isArray(weaknesses) ? weaknesses.map(String) : []);
+    assertStudyQueryAllowed([String(currentSubject || '')]);
     res.json({
       success: true,
       recommendations: [
@@ -857,6 +896,7 @@ router.post('/recommendations', async (req: Request, res: Response) => {
       ],
     });
   } catch (err: any) {
+    if (handlePolicyError(err, res)) return;
     res.status(500).json({ error: err.message || 'Recommendation engine failed.' });
   }
 });

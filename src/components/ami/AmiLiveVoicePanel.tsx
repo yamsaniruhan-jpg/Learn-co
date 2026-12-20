@@ -22,6 +22,12 @@ import {
   resampleFloat32,
 } from '../../utils/amiAudio';
 import { useAmiVoiceInput } from '../../hooks/useAmiVoiceInput';
+import {
+  evaluateStudyRelevance,
+  isStudyRestrictionErrorMessage,
+  STUDY_ONLY_ERROR_CODE,
+  STUDY_ONLY_REFUSAL_MESSAGE,
+} from '../../utils/studyGuardrail';
 import type { AmiVoiceName } from '../../types/ami';
 
 interface AmiLiveVoicePanelProps {
@@ -194,6 +200,15 @@ export const AmiLiveVoicePanel: React.FC<AmiLiveVoicePanelProps> = ({
     async (spokenText: string) => {
       const clean = spokenText.trim();
       if (!clean) return;
+
+      const relevance = evaluateStudyRelevance(clean);
+      if (!relevance.allowed) {
+        const refusal = relevance.message || STUDY_ONLY_REFUSAL_MESSAGE;
+        appendLine('you', clean);
+        appendLine('system', refusal);
+        setErrorMsg(refusal);
+        return;
+      }
 
       // If full-duplex Live WS is open & ready, inject directly into Live session
       if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN && sessionReadyRef.current) {
@@ -520,10 +535,17 @@ export const AmiLiveVoicePanel: React.FC<AmiLiveVoicePanelProps> = ({
               onNavigateToTab?.(msg.tabId);
             }
           } else if (msg.type === 'error') {
-            serverErrored = true;
-            setErrorMsg(msg.error || 'Live session error.');
-            cleanupLiveHardware();
-            setStatus('error');
+            const errText = msg.error || 'Live session error.';
+            const isPolicyErr =
+              msg.code === STUDY_ONLY_ERROR_CODE || isStudyRestrictionErrorMessage(errText);
+            setErrorMsg(errText);
+            if (isPolicyErr && sessionReadyRef.current) {
+              appendLine('system', errText);
+            } else {
+              serverErrored = true;
+              cleanupLiveHardware();
+              setStatus('error');
+            }
           } else if (msg.type === 'closed') {
             cleanupLiveHardware();
             if (!serverErrored) {

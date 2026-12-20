@@ -18,6 +18,11 @@ import {
 } from '../services/documentExtraction';
 import { AiGateway, AiUnavailableError } from '../services/aiGateway';
 import { AiCreditError, AiLimitError } from '../services/aiCostControlService';
+import {
+  AiStudyPolicyError,
+  assertStudyPayloadAllowed,
+  assertStudyQueryAllowed,
+} from '../services/studyGuardrail';
 
 const router = Router();
 
@@ -365,6 +370,7 @@ async function generateJsonWithAiGateway(params: {
   } catch {
     throw new AiUnavailableError('AI synthesis returned malformed JSON. Please retry.', 'AI_PARSE_ERROR', 503);
   }
+  assertStudyPayloadAllowed(parsed);
   return {
     parsed,
     cacheHit: result.cacheHit,
@@ -398,6 +404,8 @@ router.post('/generate', requireAuth, async (req: AuthenticatedRequest, res: Res
       res.status(400).json({ error: 'Cannot attach more than 5 sources per artifact generation.' });
       return;
     }
+
+    assertStudyQueryAllowed([title, sourceText, sourceUrl], { allowLongAcademicDoc: true });
 
     // Enforce daily artifact quota (DAILY_ARTIFACTS_LIMIT per day)
     try {
@@ -462,6 +470,8 @@ router.post('/generate', requireAuth, async (req: AuthenticatedRequest, res: Res
       return;
     }
 
+    assertStudyQueryAllowed([title, rawContent], { allowLongAcademicDoc: true });
+
     let generatedContent: CreatorResourceContent = {};
     let resourceTitle = title || `Synthesized ${resourceType.replace(/_/g, ' ').toUpperCase()}`;
     let creditsMeta: { creditsCharged?: number; creditsRemaining?: number; cacheHit?: boolean } = {};
@@ -501,7 +511,7 @@ router.post('/generate', requireAuth, async (req: AuthenticatedRequest, res: Res
         creditsRemaining: aiRes.creditsRemaining,
       };
     } catch (aiErr: any) {
-      if (aiErr instanceof AiLimitError || aiErr instanceof AiCreditError || aiErr instanceof AiUnavailableError) {
+      if (aiErr instanceof AiStudyPolicyError || aiErr instanceof AiLimitError || aiErr instanceof AiCreditError || aiErr instanceof AiUnavailableError) {
         res.status(aiErr.statusCode).json({ error: aiErr.message, code: aiErr.code });
         return;
       }
@@ -539,6 +549,10 @@ router.post('/generate', requireAuth, async (req: AuthenticatedRequest, res: Res
       ...creditsMeta,
     });
   } catch (err: any) {
+    if (err instanceof AiStudyPolicyError) {
+      res.status(403).json({ error: err.message, code: err.code });
+      return;
+    }
     if (err instanceof ExtractionError) {
       res.status(err.status).json({ error: err.message, code: err.code });
       return;

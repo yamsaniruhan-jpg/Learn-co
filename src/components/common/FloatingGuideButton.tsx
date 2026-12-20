@@ -18,6 +18,8 @@ import {
 
 interface FloatingGuideButtonProps {
   activeTab: string;
+  isOpen?: boolean;
+  onOpen?: () => void;
   onNavigate: (tabId: string, context?: any) => void;
   onClose: () => void;
   onTakeTour: () => void;
@@ -136,10 +138,13 @@ function getGuideForTab(tab: string): ContextualGuide {
 
 export const FloatingGuideButton: React.FC<FloatingGuideButtonProps> = ({
   activeTab,
+  isOpen = true,
+  onOpen,
   onNavigate,
-  onClose, onTakeTour,
+  onClose,
+  onTakeTour,
 }) => {
-  const popoverRef = useDialogA11y(true, onClose);
+  const popoverRef = useDialogA11y(isOpen, onClose);
   const guide = getGuideForTab(activeTab);
   const PrimaryIcon = guide.primaryAction.icon;
 
@@ -152,12 +157,32 @@ export const FloatingGuideButton: React.FC<FloatingGuideButtonProps> = ({
     { id: 'marketplace', label: 'Courses', icon: ShoppingBag, tint: 'bg-emerald-50 text-emerald-600 dark:bg-[#0D2E23] dark:text-emerald-300' },
   ];
 
+  if (!isOpen) {
+    return (
+      <button
+        type="button"
+        onClick={onOpen}
+        aria-label="Open study guide"
+        aria-haspopup="dialog"
+        aria-expanded={false}
+        aria-controls="next-step-guide"
+        title="Study guide & quick navigation"
+        className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] md:bottom-5 right-4 md:right-6 z-40 min-h-[44px] px-4 py-2 rounded-xl bg-surface/95 backdrop-blur-md text-ink border border-line-strong hover:border-brand elev-2 flex items-center gap-2.5 text-sm font-bold transition cursor-pointer"
+      >
+        <span className="w-6 h-6 rounded-lg bg-tint text-brand-text flex items-center justify-center shrink-0">
+          <Compass className="w-4 h-4" />
+        </span>
+        <span>Guide</span>
+      </button>
+    );
+  }
+
   return (
     <div className="overlay" onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
         <div
           id="next-step-guide"
           ref={popoverRef}
-          className="fixed bottom-4 left-4 md:left-6 w-[calc(100vw-2rem)] sm:w-[420px] max-h-[90dvh] overflow-y-auto overscroll-contain rounded-2xl bg-surface border border-line elev-3 z-50 animate-in fade-in slide-in-from-bottom-3 duration-150"
+          className="fixed bottom-4 right-4 md:right-6 w-[calc(100vw-2rem)] sm:w-[420px] max-h-[90dvh] overflow-y-auto overscroll-contain rounded-2xl bg-surface border border-line elev-3 z-50 animate-in fade-in slide-in-from-bottom-3 duration-150"
           role="dialog" aria-modal="true"
           aria-label="What to Do Next Guide"
         >

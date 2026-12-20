@@ -43,7 +43,7 @@ const router = Router();
 
 function sendAchieversError(res: Response, err: any, fallbackMessage: string) {
   const status =
-    err?.statusCode === 429 || err?.statusCode === 402 || err?.statusCode === 503
+    err?.statusCode === 403 || err?.statusCode === 429 || err?.statusCode === 402 || err?.statusCode === 503
       ? err.statusCode
       : 400;
   res.status(status).json({
@@ -251,7 +251,7 @@ router.post('/weekly/propose', requireAuth, async (req: AuthenticatedRequest, re
     const result = await proposeWeeklyTopic(req.userId!, String(req.body?.title || ''));
     res.json({ success: true, ...result });
   } catch (err: any) {
-    res.status(400).json({ success: false, error: err?.message || 'Topic proposal failed.' });
+    sendAchieversError(res, err, 'Topic proposal failed.');
   }
 });
 

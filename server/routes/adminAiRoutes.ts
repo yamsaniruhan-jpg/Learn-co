@@ -7,6 +7,7 @@ import { CopilotCacheEngine } from '../services/copilotCacheEngine';
 import { AiResponseCache } from '../services/aiResponseCache';
 import { ReusableQuestionBank } from '../services/reusableQuestionBank';
 import { AiGateway } from '../services/aiGateway';
+import { AiStudyPolicyError, assertStudyPayloadAllowed, assertStudyQueryAllowed } from '../services/studyGuardrail';
 import { QuestionBankItem } from '../../src/types/curriculum';
 import { randomUUID } from 'node:crypto';
 
@@ -165,6 +166,8 @@ router.post('/question-bank/batch', async (req: AuthenticatedRequest, res: Respo
       res.status(400).json({ success: false, error: 'topic (or prebuilt questions array) is required.' });
       return;
     }
+    assertStudyQueryAllowed([String(chapter || ''), cleanTopic]);
+    assertStudyQueryAllowed([String(subject)]);
 
     const num = Math.max(1, Math.min(15, Number(count) || 5));
     const aiRes = await AiGateway.generateText({
@@ -179,6 +182,7 @@ Return ONLY JSON: { "questions": [{ "id": string, "questionText": string, "optio
     });
 
     const parsed = JSON.parse(String(aiRes.text || '{}').replace(/^```json\s*/i, '').replace(/\s*```$/i, '').trim() || '{}');
+    assertStudyPayloadAllowed(parsed);
     const generated = Array.isArray(parsed.questions) ? parsed.questions : [];
     const normalized = generated
       .filter((q: any) => q && typeof q.questionText === 'string' && typeof q.correctAnswer === 'string')
@@ -220,7 +224,7 @@ Return ONLY JSON: { "questions": [{ "id": string, "questionText": string, "optio
       bankStats: ReusableQuestionBank.getStats(),
     });
   } catch (err: any) {
-    const status = err?.statusCode === 503 ? 503 : 400;
+    const status = err instanceof AiStudyPolicyError || err?.statusCode === 403 ? 403 : err?.statusCode === 503 ? 503 : 400;
     res.status(status).json({
       success: false,
       error: err?.message || 'Failed to populate question bank batch.',

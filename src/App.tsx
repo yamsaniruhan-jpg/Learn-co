@@ -931,7 +931,7 @@ export default function App() {
         <StreakModal isOpen onClose={() => setStreakOpen(false)} />
       </Suspense>}
       {arrivalReminder?.accountId === practiceAccountId && !isWalkthroughOpen && (
-        <div role="status" className="panel elev-3 fixed bottom-24 md:bottom-5 right-4 z-40 max-w-[calc(100vw-32px)] w-80 p-4 text-sm flex gap-2 items-start animate-in">
+        <div role="status" className="panel elev-3 fixed bottom-[calc(8.5rem+env(safe-area-inset-bottom))] md:bottom-20 right-4 md:right-6 z-40 max-w-[calc(100vw-32px)] w-80 p-4 text-sm flex gap-2 items-start animate-in">
           <button className="text-left" onClick={() => { setActiveTab(arrivalReminder.actionUrl); setArrivalReminder(null); }}>
             <strong>{arrivalReminder.title}</strong><p className="text-ink-soft text-xs my-1">{arrivalReminder.message}</p>
             <span className="text-link">{arrivalReminder.actionLabel}</span>
@@ -1044,12 +1044,14 @@ export default function App() {
         </Suspense>
       )}
 
-      {/* Contextual guide opens from Help or the account menu. */}
-      {!isZenMode && guideOpen && (
+      {/* Floating contextual Guide tab (also opens from Help or the account menu). */}
+      {!isZenMode && (
         <ErrorBoundary fallback={null}>
           <Suspense fallback={null}>
             <FloatingGuideButton
               activeTab={activeTab}
+              isOpen={guideOpen}
+              onOpen={() => setGuideOpen(true)}
               onNavigate={handleNavigateWithContext}
               onClose={() => setGuideOpen(false)}
               onTakeTour={openTour}

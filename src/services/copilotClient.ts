@@ -303,6 +303,10 @@ export class CopilotClient {
           explicitServerError = errData?.error || 'Authentication required (401). Please sign in or press Retry to continue in Guest Mode.';
           throw new Error(explicitServerError);
         }
+        if (response.status >= 400 && response.status < 500) {
+          explicitServerError = errData?.error || `Request blocked with status ${response.status}`;
+          throw new Error(explicitServerError);
+        }
         throw new Error(errData?.error || `Streaming failed with status ${response.status}`);
       }
 

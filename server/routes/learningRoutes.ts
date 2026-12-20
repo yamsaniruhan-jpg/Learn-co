@@ -19,6 +19,7 @@ import { gradeQuestionAnswer, isValidSubmittedAnswer } from '../../src/utils/gra
 import { invalidateUserAnalyticsCache } from '../services/adaptiveAnalyticsEngine';
 import { AiGateway, AiUnavailableError } from '../services/aiGateway';
 import { AiCreditError, AiLimitError } from '../services/aiCostControlService';
+import { AiStudyPolicyError, assertStudyQueryAllowed } from '../services/studyGuardrail';
 
 const router = Router();
 const userImportedQuestions = new Map<string, QuestionBankItem[]>();
@@ -448,9 +449,10 @@ router.post('/socratic-hint', requireAuth, async (req: AuthenticatedRequest, res
   const { questionText, topic, currentHintCount = 0 } = req.body || {};
   const userId = req.userId!;
   const fallbackHint = `Recall the fundamental theorem governing ${topic || 'this topic'}: check your boundary conditions and sign changes. (Hint #${currentHintCount + 1})`;
+  const cleanQ = String(questionText || '').trim().slice(0, 600);
+  const cleanTopic = String(topic || 'STEM').trim().slice(0, 120);
   try {
-    const cleanQ = String(questionText || '').trim().slice(0, 600);
-    const cleanTopic = String(topic || 'STEM').trim().slice(0, 120);
+    assertStudyQueryAllowed([cleanQ, cleanTopic]);
     const result = await AiGateway.generateText({
       userId,
       feature: 'socratic_hint',
@@ -469,7 +471,7 @@ router.post('/socratic-hint', requireAuth, async (req: AuthenticatedRequest, res
       creditsCharged: result.creditsCharged,
     });
   } catch (err: any) {
-    if (err instanceof AiLimitError || err instanceof AiCreditError) {
+    if (err instanceof AiStudyPolicyError || err instanceof AiLimitError || err instanceof AiCreditError) {
       res.status(err.statusCode).json({ error: err.message, code: err.code });
       return;
     }

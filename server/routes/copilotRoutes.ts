@@ -13,6 +13,7 @@ import {
   CopilotPromptOptions,
 } from '../../src/types/copilot';
 import { adminDb } from '../services/firebaseAdmin';
+import { AiStudyPolicyError, assertStudyQueryAllowed } from '../services/studyGuardrail';
 
 const router = Router();
 
@@ -237,6 +238,16 @@ router.post('/chat', requireAuth, async (req: AuthenticatedRequest, res: Respons
       return;
     }
 
+    try {
+      assertStudyQueryAllowed([rawPrompt, context?.studyContextNote]);
+    } catch (policyErr: any) {
+      if (policyErr instanceof AiStudyPolicyError) {
+        res.status(403).json({ error: policyErr.message, code: policyErr.code });
+        return;
+      }
+      throw policyErr;
+    }
+
     let quotaInfo;
     try {
       quotaInfo = Database.checkAndIncrementDoubtQuota(userId);
@@ -285,7 +296,7 @@ router.post('/chat', requireAuth, async (req: AuthenticatedRequest, res: Respons
         idempotencyKey: typeof (req.body as any)?.idempotencyKey === 'string' ? (req.body as any).idempotencyKey : req.get('x-idempotency-key'),
       });
     } catch (policyErr: any) {
-      if (policyErr instanceof AiLimitError || policyErr instanceof AiCreditError) {
+      if (policyErr instanceof AiStudyPolicyError || policyErr instanceof AiLimitError || policyErr instanceof AiCreditError) {
         refundUnavailableDoubt(userId, reservationDate);
         res.status(policyErr.statusCode).json({ error: policyErr.message, code: policyErr.code });
         return;
@@ -370,6 +381,16 @@ router.post('/stream', requireAuth, async (req: AuthenticatedRequest, res: Respo
     }
 
     try {
+      assertStudyQueryAllowed([cleanPrompt, context?.studyContextNote]);
+    } catch (policyErr: any) {
+      if (policyErr instanceof AiStudyPolicyError) {
+        res.status(403).json({ error: policyErr.message, code: policyErr.code });
+        return;
+      }
+      throw policyErr;
+    }
+
+    try {
       Database.checkAndIncrementDoubtQuota(userId);
     } catch (quotaErr: any) {
       res.status(429).json({
@@ -446,7 +467,7 @@ router.post('/stream', requireAuth, async (req: AuthenticatedRequest, res: Respo
         }
       );
     } catch (policyErr: any) {
-      if (policyErr instanceof AiLimitError || policyErr instanceof AiCreditError) {
+      if (policyErr instanceof AiStudyPolicyError || policyErr instanceof AiLimitError || policyErr instanceof AiCreditError) {
         refundUnavailableDoubt(userId, reservationDate);
         if (!sseStarted && !res.headersSent) {
           res.status(policyErr.statusCode).json({ error: policyErr.message, code: policyErr.code });
@@ -538,16 +559,25 @@ router.post('/stream', requireAuth, async (req: AuthenticatedRequest, res: Respo
 router.post('/tools/execute', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const userId = req.userId!;
-    const { toolName, toolInput } = req.body;
+    const { toolName, toolInput, args } = req.body || {};
 
     if (!toolName) {
       res.status(400).json({ error: 'toolName is required.' });
       return;
     }
 
-    const result = await CopilotToolRegistry.executeTool(userId, toolName, toolInput);
+    assertStudyQueryAllowed([String(toolName)]);
+    const result = await CopilotToolRegistry.executeTool(userId, toolName, toolInput ?? args);
+    if (result?.code === 'STUDY_ONLY_RESTRICTION') {
+      res.status(403).json({ error: result.error, code: result.code });
+      return;
+    }
     res.json(result);
   } catch (err: any) {
+    if (err instanceof AiStudyPolicyError) {
+      res.status(403).json({ error: err.message, code: err.code });
+      return;
+    }
     res.status(500).json({ error: err.message || 'Tool execution failed.' });
   }
 });

@@ -5,6 +5,7 @@ import { RagEngine } from './ragEngine';
 import { AdaptiveAnalyticsEngine } from './adaptiveAnalyticsEngine';
 import { CopilotToolCall, CopilotArtifact } from '../../src/types/copilot';
 import { SubjectId } from '../../src/types/curriculum';
+import { AiStudyPolicyError, assertStudyQueryAllowed } from './studyGuardrail';
 
 export interface ToolDefinition {
   name: string;
@@ -297,8 +298,15 @@ export class CopilotToolRegistry {
     userId: string,
     toolName: string,
     toolInput: any
-  ): Promise<{ result: any; artifact?: CopilotArtifact; error?: string }> {
+  ): Promise<{ result: any; artifact?: CopilotArtifact; error?: string; code?: string }> {
     try {
+      if (toolInput && typeof toolInput === 'object') {
+        const stringInputs = Object.values(toolInput)
+          .flatMap((v) => (Array.isArray(v) ? v : [v]))
+          .map((v) => (typeof v === 'string' ? v : ''))
+          .filter(Boolean);
+        assertStudyQueryAllowed(stringInputs);
+      }
       const db = Database.getDb();
 
       switch (toolName) {
@@ -1005,6 +1013,9 @@ ${
           return { result: null, error: `Tool ${toolName} is not recognized or authorized.` };
       }
     } catch (err: any) {
+      if (err instanceof AiStudyPolicyError) {
+        return { result: null, error: err.message, code: err.code };
+      }
       console.error(`Error executing tool ${toolName}:`, err);
       return { result: null, error: err.message || 'Tool execution failed.' };
     }

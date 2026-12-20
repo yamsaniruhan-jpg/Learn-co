@@ -29,6 +29,11 @@ import {
   GUEST_LIMITS,
   GUEST_QUOTA_UPDATED_EVENT,
 } from '../utils/guestMode';
+import {
+  evaluateStudyRelevance,
+  isStudyRestrictionErrorMessage,
+  STUDY_ONLY_REFUSAL_MESSAGE,
+} from '../utils/studyGuardrail';
 
 const MODES = [
   { id: 'general', Icon: Bot, label: 'General' },
@@ -148,6 +153,19 @@ export default function OmniCopilot() {
     }
 
     if (overrides.guestRetry) {
+      const relevance = evaluateStudyRelevance(textToSend);
+      if (!relevance.allowed) {
+        setMessages((prev) => [
+          ...prev,
+          {
+            role: 'error',
+            isPolicyRestricted: true,
+            content: relevance.message || STUDY_ONLY_REFUSAL_MESSAGE,
+            timestamp: Date.now(),
+          },
+        ]);
+        return;
+      }
       if (!canConsumeGuestQuota('doubts', 1)) {
         setMessages((prev) => [
           ...prev,
@@ -215,31 +233,39 @@ export default function OmniCopilot() {
           },
         ]);
       } else {
-        const isAuthError = res.status === 401;
+        const isPolicyRestricted = res.status === 403 || isStudyRestrictionErrorMessage(data.error);
+        const isAuthError = !isPolicyRestricted && res.status === 401;
         const left = getGuestQuotaRemaining().doubtsRemaining;
         setMessages((prev) => [
           ...prev,
           {
             role: 'error',
             isAuthError,
+            isPolicyRestricted,
             hadImage: Boolean(pendingImg),
-            content: isAuthError
+            content: isPolicyRestricted
+              ? data.error || STUDY_ONLY_REFUSAL_MESSAGE
+              : isAuthError
               ? `Authentication required for cloud history and full AI models. Press Retry to answer in Guest Mode (${left}/${GUEST_LIMITS.doubts} free doubts left, nothing saved).`
               : data.error || 'Something went wrong. Please try again.',
-            originalQuestion: textToSend,
+            originalQuestion: isPolicyRestricted ? undefined : textToSend,
             timestamp: Date.now(),
           },
         ]);
       }
-    } catch {
+    } catch (err) {
+      const isPolicyRestricted = isStudyRestrictionErrorMessage(err?.message);
       setMessages((prev) => [
         ...prev,
         {
           role: 'error',
-          isAuthError: true,
+          isAuthError: !isPolicyRestricted,
+          isPolicyRestricted,
           hadImage: Boolean(pendingImg),
-          content: 'Connection or authentication issue. Tap Retry to continue with Guest Preview or try again.',
-          originalQuestion: textToSend,
+          content: isPolicyRestricted
+            ? err?.message || STUDY_ONLY_REFUSAL_MESSAGE
+            : 'Connection or authentication issue. Tap Retry to continue with Guest Preview or try again.',
+          originalQuestion: isPolicyRestricted ? undefined : textToSend,
           timestamp: Date.now(),
         },
       ]);

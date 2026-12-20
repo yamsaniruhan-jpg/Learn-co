@@ -231,7 +231,7 @@
 @layer components {
   .brand-lockup { display: inline-flex; align-items: center; gap: .48rem; color: var(--color-text-primary); font-weight: 800; letter-spacing: -.058em; line-height: 1; user-select: none; }
   .brand-sm { font-size: 1.35rem; } .brand-md { font-size: 1.6rem; } .brand-lg { font-size: 1.8rem; } .brand-xl { font-size: 2rem; }
-  .brand-lockup img { width: 1.35em; height: 1.35em; }
+  .brand-lockup img { width: 1.35em; height: 1.35em; object-fit: contain; border-radius: .32em; }
   .panel { border: 1px solid var(--color-border); border-radius: var(--radius-2xl); background: var(--color-bg-surface); box-shadow: var(--elev-1); min-width: 0; }
   .panel-glass {
     border: 1px solid color-mix(in srgb, var(--color-border) 82%, transparent);

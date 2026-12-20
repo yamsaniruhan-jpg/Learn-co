@@ -2,6 +2,7 @@ import { Database, getDateInTimezone, withUserLock } from '../db';
 import { getAiCostConfig } from './aiCostConfig';
 import { AiGateway } from './aiGateway';
 import { ReusableQuestionBank } from './reusableQuestionBank';
+import { assertStudyPayloadAllowed, assertStudyQueryAllowed } from './studyGuardrail';
 import type { QuestionBankItem } from '../../src/types/curriculum';
 import {
   createInitialAchieversGlobalState,
@@ -939,6 +940,7 @@ export async function proposeWeeklyTopic(userId: string, title: string) {
   if (cleanTitle.length < 3 || cleanTitle.length > 160) {
     throw new Error('Topic title must be between 3 and 160 characters.');
   }
+  assertStudyQueryAllowed([cleanTitle]);
   return withUserLock('achievers:global', async () => {
     const globalState = ensureAchieversGlobal();
     const profile = ensureAchieversProfile(userId);
@@ -1011,6 +1013,7 @@ export async function generateWeeklyExam(userId: string, customTopic?: string) {
   }
   const sortedTopics = [...globalState.weeklyTopics].sort((a, b) => b.votes - a.votes);
   const winningTopic = customTopic?.trim() || sortedTopics[0]?.title || 'Multivariable Calculus & Physics Dynamics';
+  assertStudyQueryAllowed([winningTopic]);
 
   const aiRes = await AiGateway.generateText({
     userId,
@@ -1023,6 +1026,7 @@ export async function generateWeeklyExam(userId: string, customTopic?: string) {
   });
 
   const parsed = parseJsonResponse<{ questions: AchieversWeeklyQuestion[] }>(aiRes.text || '{}');
+  assertStudyPayloadAllowed(parsed);
   if (!Array.isArray(parsed.questions) || parsed.questions.length === 0) {
     throw new Error('Failed to generate weekly test questions.');
   }
@@ -1138,6 +1142,10 @@ export async function runNamedMentorChat(params: {
   message: string;
   history?: Array<{ role: 'user' | 'assistant'; content: string }>;
 }) {
+  assertStudyQueryAllowed([
+    params.message,
+    ...(params.history || []).filter((h) => h.role === 'user').slice(-3).map((h) => h.content),
+  ]);
   const mentor = NAMED_MENTORS.find((m) => m.id === params.mentorId);
   if (!mentor) throw new Error('Named mentor not found.');
   const profile = ensureAchieversProfile(params.userId);
@@ -1168,10 +1176,11 @@ export async function generateWorkoutPlan(params: {
   sorenessNote?: string;
   goalFocus?: string;
 }) {
+  assertStudyQueryAllowed([params.sorenessNote, params.goalFocus]);
   const aiRes = await AiGateway.generateText({
     userId: params.userId,
     feature: 'achievers_ai',
-    prompt: `Daily and 7-day student-athlete workout plan for energy="${params.energyLevel}", soreness="${params.sorenessNote || 'none'}", focus="${params.goalFocus || 'strength and stamina'}".
+    prompt: `Daily and 7-day student-athlete physical conditioning plan for energy="${params.energyLevel}", soreness="${params.sorenessNote || 'none'}", focus="${params.goalFocus || 'strength and stamina'}".
 Return ONLY JSON: { "coachNote": string, "dailyWorkout": [{ "exercise": string, "setsReps": string, "calories": number, "cue": string }], "weeklyWorkout": [{ "day": string, "focus": string, "durationMin": number, "intensity": string }] }.`,
     responseMimeType: 'application/json',
     cacheScope: {
@@ -1184,6 +1193,7 @@ Return ONLY JSON: { "coachNote": string, "dailyWorkout": [{ "exercise": string, 
     dailyWorkout: any[];
     weeklyWorkout: any[];
   }>(aiRes.text || '{}');
+  assertStudyPayloadAllowed(plan);
   return { plan };
 }
 
@@ -1192,6 +1202,7 @@ export async function checkExerciseForm(params: {
   imageBase64: string;
   exercise: string;
 }) {
+  assertStudyQueryAllowed([params.exercise]);
   const match = String(params.imageBase64 || '').match(/^data:([^;]+);base64,(.+)$/);
   const mimeType = match ? match[1] : 'image/jpeg';
   const data = match ? match[2] : params.imageBase64;
@@ -1200,7 +1211,7 @@ export async function checkExerciseForm(params: {
   const aiRes = await AiGateway.generateText({
     userId: params.userId || 'system_achievers',
     feature: 'achievers_ai',
-    prompt: `Analyze exercise form for "${params.exercise}": (1) Spine alignment, (2) Joint cues, (3) Safety adjustment. Under 140 words.`,
+    prompt: `Analyze exercise form & biomechanics for "${params.exercise}": (1) Spine alignment, (2) Joint cues, (3) Safety adjustment. Under 140 words.`,
     extraParts: [{ inlineData: { data, mimeType } }],
     requestedModel: getAiCostConfig().models.vision,
     bypassCache: true,
@@ -1213,10 +1224,11 @@ export async function generateAiGoals(params: {
   focusTopic: string;
   timeframe: AchieversGoal['timeframe'];
 }) {
+  assertStudyQueryAllowed([params.focusTopic]);
   const aiRes = await AiGateway.generateText({
     userId: params.userId,
     feature: 'achievers_ai',
-    prompt: `3 measurable ${params.timeframe} STEM & fitness goals for focus="${params.focusTopic}". Return ONLY JSON: { "goals": [{ "title": string, "category": "study"|"workout"|"general" }] }.`,
+    prompt: `3 measurable ${params.timeframe} study & academic conditioning goals for focus="${params.focusTopic}". Return ONLY JSON: { "goals": [{ "title": string, "category": "study"|"workout"|"general" }] }.`,
     responseMimeType: 'application/json',
     cacheScope: {
       mode: params.timeframe,
@@ -1226,6 +1238,7 @@ export async function generateAiGoals(params: {
   const parsed = parseJsonResponse<{ goals: Array<{ title: string; category: AchieversGoal['category'] }> }>(
     aiRes.text || '{}'
   );
+  assertStudyPayloadAllowed(parsed);
   return withUserLock(`achievers:${params.userId}`, async () => {
     const profile = ensureAchieversProfile(params.userId);
     const created: AchieversGoal[] = [];
@@ -1256,6 +1269,7 @@ export async function generateCodeSnippet(params: {
   language: string;
   prompt: string;
 }) {
+  assertStudyQueryAllowed([params.language, params.prompt]);
   const aiRes = await AiGateway.generateText({
     userId: params.userId,
     feature: 'achievers_ai',
@@ -1268,6 +1282,7 @@ export async function generateCodeSnippet(params: {
   const generated = parseJsonResponse<{ code: string; explanation: string; sampleStdin: string }>(
     aiRes.text || '{}'
   );
+  assertStudyPayloadAllowed(generated);
   await awardActivityBadge(params.userId, 'Code Architect');
   return { generated };
 }
@@ -1278,6 +1293,7 @@ export async function debugCodeSnippet(params: {
   code: string;
   stderr: string;
 }) {
+  assertStudyQueryAllowed([params.language, params.code, params.stderr]);
   const aiRes = await AiGateway.generateText({
     userId: params.userId,
     feature: 'achievers_ai',
@@ -1288,6 +1304,7 @@ export async function debugCodeSnippet(params: {
   const fix = parseJsonResponse<{ rootCause: string; fixedCode: string; explanation: string }>(
     aiRes.text || '{}'
   );
+  assertStudyPayloadAllowed(fix);
   await awardActivityBadge(params.userId, 'Bug Squasher');
   return { fix };
 }
@@ -1343,6 +1360,8 @@ export async function scanTextbookPage(params: {
   noteText?: string;
   subject?: string;
 }) {
+  assertStudyQueryAllowed([params.noteText], { allowLongAcademicDoc: true });
+  assertStudyQueryAllowed([params.subject]);
   const extraParts: any[] = [];
   if (params.imageBase64) {
     const match = String(params.imageBase64).match(/^data:([^;]+);base64,(.+)$/);
@@ -1365,6 +1384,7 @@ export async function scanTextbookPage(params: {
     keyEquations: string[];
     flashcards: Array<{ front: string; back: string }>;
   }>(aiRes.text || '{}');
+  assertStudyPayloadAllowed(parsed);
 
   const profile = await withUserLock(`achievers:${params.userId}`, async () => {
     const p = ensureAchieversProfile(params.userId);
@@ -1401,6 +1421,7 @@ export async function generateCustomTopicTest(params: {
   topic: string;
   difficulty?: string;
 }) {
+  assertStudyQueryAllowed([params.topic]);
   const aiRes = await AiGateway.generateText({
     userId: params.userId,
     feature: 'achievers_ai',
@@ -1413,6 +1434,7 @@ Return ONLY JSON: { "questions": [{ "id": string, "prompt": string, "options": [
     },
   });
   const parsed = parseJsonResponse<{ questions: AchieversWeeklyQuestion[] }>(aiRes.text || '{}');
+  assertStudyPayloadAllowed(parsed);
   const questions = (Array.isArray(parsed.questions) ? parsed.questions : [])
     .filter(
       (question) =>
@@ -1529,6 +1551,7 @@ export async function generateAiFlashcards(params: {
   userId: string;
   topic: string;
 }) {
+  assertStudyQueryAllowed([params.topic]);
   const aiRes = await AiGateway.generateText({
     userId: params.userId,
     feature: 'achievers_ai',
@@ -1539,6 +1562,7 @@ export async function generateAiFlashcards(params: {
     },
   });
   const parsed = parseJsonResponse<{ cards: Array<{ front: string; back: string }> }>(aiRes.text || '{}');
+  assertStudyPayloadAllowed(parsed);
 
   return withUserLock(`achievers:${params.userId}`, async () => {
     const profile = ensureAchieversProfile(params.userId);

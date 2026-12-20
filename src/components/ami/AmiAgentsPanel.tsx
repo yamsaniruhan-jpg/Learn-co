@@ -32,7 +32,7 @@ const SPECIALIZED_AGENTS: Array<{ id: AmiAgentMode; label: string; desc: string 
   { id: 'coding', label: 'Coding', desc: 'Code & algorithms' },
   { id: 'education', label: 'Education', desc: 'STEM tutoring' },
   { id: 'productivity', label: 'Productivity', desc: 'Focus & habits' },
-  { id: 'assistant', label: 'Assistant', desc: 'General tasks' },
+  { id: 'assistant', label: 'Study Assistant', desc: 'Study notes & recall' },
   { id: 'document', label: 'Document', desc: 'PDF & doc parsing' },
   { id: 'vision', label: 'Vision', desc: 'Images & diagrams' },
   { id: 'data', label: 'Data', desc: 'Metrics & CSV' },

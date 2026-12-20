@@ -15,6 +15,11 @@ import { SubjectId } from '../../src/types/curriculum';
 import { DAILY_PRACTICE_LIMIT } from '../../src/types/auth';
 import { AiGateway, AiUnavailableError } from './aiGateway';
 import { AiCreditError, AiLimitError } from './aiCostControlService';
+import {
+  AiStudyPolicyError,
+  assertStudyPayloadAllowed,
+  assertStudyQueryAllowed,
+} from './studyGuardrail';
 
 const DAY_NAME_MAP: Record<number, DayOfWeek> = {
   0: 'sun',
@@ -187,6 +192,8 @@ export class PlannerEngine {
   ): Promise<{ topics: TopicSubtopicGroup[]; source: 'ai' | 'curated' }> {
     const activeSubjects: SubjectId[] =
       subjects && subjects.length > 0 ? subjects : ['math', 'chemistry'];
+    assertStudyQueryAllowed([targetExamTrack, customFocus]);
+    assertStudyQueryAllowed(activeSubjects.map(String));
 
     const buildBaseline = (): TopicSubtopicGroup[] => {
       const result: TopicSubtopicGroup[] = [];
@@ -267,6 +274,9 @@ Return ONLY JSON: { "topics": [{ "subjectId": string, "topic": string, "weight":
         }
       }
     } catch (err: any) {
+      if (err instanceof AiStudyPolicyError) {
+        throw err;
+      }
       if (!(err instanceof AiUnavailableError)) {
         console.warn('[PlannerEngine.identifyTopTopics] AI fallback to curated taxonomy:', err?.message || err);
       }
@@ -585,6 +595,13 @@ Return ONLY JSON: { "topics": [{ "subjectId": string, "topic": string, "weight":
     userId: string,
     input: PlanGenerationInput
   ): Promise<{ plan: Partial<StudyPlan>; tasks: Partial<StudyTask>[]; goal: Partial<StudyGoal> }> {
+    assertStudyQueryAllowed([
+      input.goalTitle,
+      input.targetExamTrack,
+      input.customPrompt,
+      ...(input.priorityTopics || []).map(String),
+    ]);
+    assertStudyQueryAllowed((input.subjects || []).map(String));
     try {
       const userMistakes = Database.getMistakes(userId);
 
@@ -639,6 +656,7 @@ Schema: {planTitle,planDescription,goalTitle,goalDescription,tasks:[{title,descr
 
       const cleanedJson = rawJson.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/\s*```$/i, '').trim();
       const parsed = JSON.parse(cleanedJson);
+      assertStudyPayloadAllowed(parsed);
 
       // Validate and sanitize AI tasks
       const sanitizedTasks: Partial<StudyTask>[] = [];
@@ -726,7 +744,7 @@ Schema: {planTitle,planDescription,goalTitle,goalDescription,tasks:[{title,descr
 
       return { plan, tasks: sanitizedTasks, goal };
     } catch (err: any) {
-      if (err instanceof AiLimitError || err instanceof AiCreditError) {
+      if (err instanceof AiStudyPolicyError || err instanceof AiLimitError || err instanceof AiCreditError) {
         throw err;
       }
       console.error('AI plan generation failed or timed out, error:', err?.message || err);

@@ -33,6 +33,7 @@ import {
 } from '../types/mentorship';
 import { loadSubjectCurriculum } from '../data/curriculumLoader';
 import { AuthClient } from '../services/authClient';
+import { evaluateStudyRelevance, STUDY_ONLY_REFUSAL_MESSAGE } from './studyGuardrail';
 
 export const GUEST_MODE_STORAGE_KEY = 'learnco_guest_mode';
 export const GUEST_QUOTA_SESSION_KEY = 'learnco_guest_ephemeral_quota_v1';
@@ -459,6 +460,10 @@ export function generateGuestDoubtReply(
   }
 ): string {
   const cleanPrompt = prompt.trim();
+  const relevance = evaluateStudyRelevance(cleanPrompt);
+  if (!relevance.allowed) {
+    return relevance.message || STUDY_ONLY_REFUSAL_MESSAGE;
+  }
   const lower = cleanPrompt.toLowerCase();
   const hintFirst = Boolean(options?.hintFirst) && !options?.revealFullSolution;
 
@@ -573,6 +578,12 @@ function splitKeywordsAndSentences(rawText: string, title: string): string[] {
 }
 
 export function generateGuestCreatorResource(req: GenerateResourceRequest): CreatorResource {
+  const relevance = evaluateStudyRelevance([req.title, req.sourceText, req.sourceUrl], {
+    allowLongAcademicDoc: true,
+  });
+  if (!relevance.allowed) {
+    throw new Error(relevance.message || STUDY_ONLY_REFUSAL_MESSAGE);
+  }
   const now = new Date().toISOString();
   const title = (req.title || `${req.subjectId.toUpperCase()} Guest Study Pack`).trim();
   const sourceBody = req.sourceText?.trim() || (req.sourceUrl ? `Source reference: ${req.sourceUrl}` : '');
@@ -998,7 +1009,14 @@ const GUEST_TOPIC_BANK: Record<SubjectId, { topic: string; subtopics: string[] }
 export function identifyGuestTopics(input: {
   subjects: SubjectId[];
   targetExamTrack?: string;
+  customFocus?: string;
 }): { topics: TopicSubtopicGroup[]; source: 'curated' } {
+  const relevance = evaluateStudyRelevance([input.targetExamTrack, input.customFocus], {
+    contextDomain: 'planner',
+  });
+  if (!relevance.allowed) {
+    throw new Error(relevance.message || STUDY_ONLY_REFUSAL_MESSAGE);
+  }
   const topics: TopicSubtopicGroup[] = [];
   for (const subj of input.subjects) {
     const list = GUEST_TOPIC_BANK[subj] || GUEST_TOPIC_BANK.math;
@@ -1015,6 +1033,13 @@ export function identifyGuestTopics(input: {
 }
 
 export function generateGuestStudyPlan(input: PlanGenerationInput): PlanGenerationResult {
+  const relevance = evaluateStudyRelevance(
+    [input.goalTitle, input.targetExamTrack, ...(input.priorityTopics || [])],
+    { contextDomain: 'planner' }
+  );
+  if (!relevance.allowed) {
+    throw new Error(relevance.message || STUDY_ONLY_REFUSAL_MESSAGE);
+  }
   const now = new Date().toISOString();
   const todayStr = isoDateOffset(0);
   const subjects = input.subjects.length > 0 ? input.subjects : (['math'] as SubjectId[]);
