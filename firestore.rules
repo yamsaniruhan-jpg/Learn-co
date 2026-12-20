@@ -311,7 +311,18 @@ service cloud.firestore {
               exists(/databases/$(database)/documents/study_rooms/$(roomId)/members/$(request.auth.uid))
             ))
           );
-        allow list: if resource.data.visibility == 'public' || (isAuthenticated() && resource.data.senderUid == request.auth.uid);
+        // A private-room member must be able to query the room's full chat history,
+        // not just their own messages. Keep the same parent-room authorization
+        // boundary used by single-document reads.
+        allow list: if isValidId(roomId)
+          && exists(/databases/$(database)/documents/study_rooms/$(roomId))
+          && (
+            get(/databases/$(database)/documents/study_rooms/$(roomId)).data.visibility == 'public' ||
+            (isAuthenticated() && (
+              get(/databases/$(database)/documents/study_rooms/$(roomId)).data.hostUid == request.auth.uid ||
+              exists(/databases/$(database)/documents/study_rooms/$(roomId)/members/$(request.auth.uid))
+            ))
+          );
         allow create: if isAuthenticated()
           && isValidId(roomId)
           && isValidId(messageId)
