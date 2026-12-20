@@ -18,6 +18,7 @@ import {
   assertStudyModelTextAllowed,
   assertStudyQueryAllowed,
   containsStudyRestrictionMarker,
+  couldBeStudyRestrictionPrefix,
 } from './studyGuardrail';
 import {
   CopilotMode,
@@ -790,7 +791,10 @@ Explanation: "${context.activeQuestion.explanation || ''}"\n\n`;
                     if (containsStudyRestrictionMarker(prefixHoldBuffer)) {
                       throw new AiStudyPolicyError();
                     }
-                    if (prefixHoldBuffer.length >= GUARD_PREFIX_WINDOW) {
+                    if (
+                      prefixHoldBuffer.length >= GUARD_PREFIX_WINDOW ||
+                      !couldBeStudyRestrictionPrefix(prefixHoldBuffer)
+                    ) {
                       prefixCleared = true;
                       callbacks.onToken(prefixHoldBuffer);
                       prefixHoldBuffer = '';

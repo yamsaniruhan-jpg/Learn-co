@@ -98,6 +98,26 @@ export function containsStudyRestrictionMarker(text?: string | null): boolean {
   return false;
 }
 
+const STREAM_RESTRICTION_PREFIXES = [
+  STUDY_RESTRICTED_MARKER.toLowerCase(),
+  'you have to focus',
+  'cannot ask',
+  '{"studyrestricted"',
+];
+
+/**
+ * Returns true only while buffered leading stream output could still turn into
+ * a study-restriction refusal marker; normal study answers flush immediately.
+ */
+export function couldBeStudyRestrictionPrefix(text?: string | null): boolean {
+  if (!text || typeof text !== 'string') return true;
+  const head = text.trimStart().toLowerCase();
+  if (!head) return true;
+  return STREAM_RESTRICTION_PREFIXES.some(
+    (target) => target.startsWith(head) || head.startsWith(target)
+  );
+}
+
 export function extractStudyRestrictionErrorFromPayload(parsed: any): string | null {
   if (!parsed || typeof parsed !== 'object') return null;
   if (parsed.studyRestricted === true) {

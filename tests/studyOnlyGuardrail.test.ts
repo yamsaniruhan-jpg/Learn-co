@@ -6,6 +6,7 @@ import {
   STUDY_ONLY_REFUSAL_MESSAGE,
   STUDY_RESTRICTED_MARKER,
   containsStudyRestrictionMarker,
+  couldBeStudyRestrictionPrefix,
   evaluateStudyRelevance,
   extractStudyRestrictionErrorFromPayload,
   isStudyRestrictionErrorMessage,
@@ -82,6 +83,11 @@ describe('Study-Only AI Guardrail', () => {
 
       expect(isStudyRestrictionErrorMessage(STUDY_ONLY_REFUSAL_MESSAGE)).toBe(true);
       expect(isStudyRestrictionErrorMessage('Authentication required (401)')).toBe(false);
+
+      expect(couldBeStudyRestrictionPrefix('STU')).toBe(true);
+      expect(couldBeStudyRestrictionPrefix('You have ')).toBe(true);
+      expect(couldBeStudyRestrictionPrefix('First ')).toBe(false);
+      expect(couldBeStudyRestrictionPrefix('The derivative ')).toBe(false);
     });
   });
 
