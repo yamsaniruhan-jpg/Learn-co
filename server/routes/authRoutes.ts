@@ -30,8 +30,19 @@ const signinLimiter = rateLimit({
   message: { error: 'Too many sign-in attempts. Please try again later.' },
 });
 
+// Account creation is more expensive than a normal read and should not be
+// available for unlimited automated account creation from one client IP.
+const signupLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  skip: () => process.env.NODE_ENV === 'test',
+  message: { error: 'Too many account creation attempts. Please try again later.' },
+});
+
 // POST /api/auth/signup
-router.post('/signup', (req, res: Response) => {
+router.post('/signup', signupLimiter, (req, res: Response) => {
   try {
     const { email, password, fullName, timezone, idToken } = req.body;
 
