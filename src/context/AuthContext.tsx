@@ -99,37 +99,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const refreshUserData = useCallback(async () => {
     const sessionId = AuthClient.getSessionId();
     try {
-      if (!sessionId) {
-        // No active session: Start in clean guest / unauthenticated state with local gamification
-        setUser(null);
-        setProfile(null);
-        setSettings(null);
-        const currentLocalXp = getCurrentXp(0, null);
-        const lvl = calculateLevelFromXp(currentLocalXp);
-        const streakState = loadUserStreak('guest');
-        setGamification((prev) => ({
-          userId: 'guest',
-          xp: currentLocalXp,
-          level: lvl.level,
-          currentStreak: streakState.currentStreak,
-          longestStreak: streakState.longestStreak,
-          lastActiveDate: streakState.lastActiveDate,
-          dailyQuestionsSolvedToday: prev?.dailyQuestionsSolvedToday || 0,
-          dailyAllowanceLimit: prev?.dailyAllowanceLimit || DAILY_PRACTICE_LIMIT,
-          dailyDoubtsAskedToday: prev?.dailyDoubtsAskedToday || 0,
-          dailyDoubtsLimit: prev?.dailyDoubtsLimit || DAILY_DOUBTS_LIMIT,
-          dailyArtifactsCreatedToday: prev?.dailyArtifactsCreatedToday || 0,
-          dailyArtifactsLimit: prev?.dailyArtifactsLimit || DAILY_ARTIFACTS_LIMIT,
-          dailySourcesUploadedToday: prev?.dailySourcesUploadedToday || 0,
-          dailySourcesUploadLimit: prev?.dailySourcesUploadLimit || DAILY_SOURCES_UPLOAD_LIMIT,
-          dailyUrlsProcessedToday: prev?.dailyUrlsProcessedToday || 0,
-          dailyUrlsLimit: prev?.dailyUrlsLimit || DAILY_URLS_LIMIT,
-          dailyAiPlansGeneratedToday: prev?.dailyAiPlansGeneratedToday || 0,
-          dailyAiPlansLimit: prev?.dailyAiPlansLimit || DAILY_AI_PLANS_LIMIT,
-        }));
-        return;
-      }
-
+      // Always ask the server to restore the HttpOnly-cookie session.
+      // localStorage contains display metadata only and may be empty after a browser cleanup.
       const res = await AuthClient.getMe();
       // An in-flight refresh must not overwrite a newer sign-in/sign-out.
       if (AuthClient.getSessionId() !== sessionId) return;
