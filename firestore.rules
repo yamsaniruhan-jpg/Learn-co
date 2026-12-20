@@ -106,17 +106,28 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    // Creator resources
+    // Creator resources: private by default; only explicitly published
+    // resources are public. Owners retain access to their own resources.
     match /resources/{resourceId} {
-      allow read: if true;
-      allow create: if isAuthenticated() && isValidId(resourceId) && (
-        request.resource.data.creatorId == request.auth.uid ||
-        request.resource.data.userId == request.auth.uid
-      );
-      allow update, delete: if isAuthenticated() && isValidId(resourceId) && (
-        resource.data.creatorId == request.auth.uid ||
-        resource.data.userId == request.auth.uid
-      );
+      function isResourceOwner(data) {
+        return isAuthenticated() && (
+          data.creatorId == request.auth.uid ||
+          data.userId == request.auth.uid
+        );
+      }
+      function hasValidVisibility(data) {
+        return !('isPublic' in data) || data.isPublic is bool;
+      }
+      allow read: if resource.data.isPublic == true || isResourceOwner(resource.data);
+      allow create: if isValidId(resourceId)
+        && isResourceOwner(request.resource.data)
+        && hasValidVisibility(request.resource.data);
+      allow update: if isValidId(resourceId)
+        && isResourceOwner(resource.data)
+        && hasValidVisibility(request.resource.data)
+        && request.resource.data.creatorId == resource.data.creatorId
+        && request.resource.data.userId == resource.data.userId;
+      allow delete: if isValidId(resourceId) && isResourceOwner(resource.data);
     }
 
     // Mentors catalog (owner-only or platform owner writes)
