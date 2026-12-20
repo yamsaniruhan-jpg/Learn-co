@@ -96,17 +96,35 @@ describe('password reset', () => {
     }
   });
 
-  it('does not disclose recovery credentials if a mailer throws', async () => {
+  it('returns the same generic response when mail delivery fails', async () => {
     const email = uniqueEmail();
     await signUp(email);
     const error = vi.spyOn(console, 'error').mockImplementation(() => {});
     mail.send.mockRejectedValueOnce(new Error('reset_token=synthetic-sensitive-value'));
     try {
       const response = await request(app).post('/api/auth/forgot-password').send({ email });
-      expect(response.status).toBe(500);
-      expect(JSON.stringify(response.body)).not.toContain('synthetic-sensitive-value');
+      expect(response.status).toBe(200);
+      expect(response.body).toEqual({
+        success: true,
+        message: 'If an account exists for that address, a reset link will be sent if delivery is available.',
+        transport: 'email',
+        expiresInMinutes: 30,
+      });
+      await new Promise((resolve) => setTimeout(resolve, 0));
       expect(JSON.stringify(error.mock.calls)).not.toContain('synthetic-sensitive-value');
+      expect(JSON.stringify(error.mock.calls)).toContain('Password reset email delivery failed.');
     } finally { error.mockRestore(); }
+  });
+
+  it('does not wait for a slow mail provider before responding', async () => {
+    const email = uniqueEmail();
+    await signUp(email);
+    let finishDelivery!: (value: { delivered: true; provider: string }) => void;
+    mail.send.mockImplementationOnce(() => new Promise((resolve) => { finishDelivery = resolve; }));
+    const response = await request(app).post('/api/auth/forgot-password').send({ email });
+    expect(response.status).toBe(200);
+    expect(finishDelivery).toBeTypeOf('function');
+    finishDelivery({ delivered: true, provider: 'test' });
   });
 
   it('uses the configured reset origin rather than the request Origin header', async () => {
