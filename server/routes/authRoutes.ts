@@ -30,7 +30,7 @@ const signinLimiter = rateLimit({
   message: { error: 'Too many sign-in attempts. Please try again later.' },
 });
 
- // Account creation is more expensive than a normal read and should not be
+// Account creation is more expensive than a normal read and should not be
  // available for unlimited automated account creation from one client IP.
 const signupLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
