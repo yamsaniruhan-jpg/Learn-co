@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { randomBytes } from 'node:crypto';
 import { initializeTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
-import { doc, getDoc, setDoc, updateDoc } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs, query, setDoc, updateDoc } from 'firebase/firestore';
 
 const address = process.env.FIRESTORE_EMULATOR_HOST || '';
 const match = /^127\.0\.0\.1:([0-9]{1,5})$/.exec(address);
@@ -34,6 +34,21 @@ before(async () => {
     await setDoc(doc(db, 'resources', 'sample-public'), { creatorId: 'alice', title: 'Synthetic public sample', isPublic: true });
     await setDoc(doc(db, 'resources', 'sample-private'), { creatorId: 'alice', title: 'Synthetic private sample', isPublic: false });
     await setDoc(doc(db, 'resources', 'sample-legacy'), { creatorId: 'alice', title: 'Legacy sample without visibility' });
+    await setDoc(doc(db, 'study_rooms', 'private-room'), {
+      id: 'private-room', title: 'Private room', topic: 'Study', color: 'indigo',
+      visibility: 'private', roomCode: 'LC-AB1234', hostUid: 'alice', createdAt: new Date().toISOString(),
+    });
+    await setDoc(doc(db, 'study_rooms', 'private-room', 'members', 'bob'), {
+      userId: 'bob', displayName: 'Bob', joinedAt: new Date().toISOString(),
+    });
+    await setDoc(doc(db, 'study_rooms', 'private-room', 'messages', 'from-alice'), {
+      id: 'from-alice', roomId: 'private-room', senderUid: 'alice', user: 'Alice',
+      text: 'Hello from host', visibility: 'private', createdAt: new Date().toISOString(),
+    });
+    await setDoc(doc(db, 'study_rooms', 'private-room', 'messages', 'from-bob'), {
+      id: 'from-bob', roomId: 'private-room', senderUid: 'bob', user: 'Bob',
+      text: 'Hello from member', visibility: 'private', createdAt: new Date().toISOString(),
+    });
   });
 });
 after(async () => { if (env) await env.cleanup(); });
@@ -85,4 +100,16 @@ test('public profiles reject private fields and remain publicly readable without
   const snapshot = await assertSucceeds(getDoc(doc(anonymous, 'public_profiles', 'alice')));
   assert.equal(snapshot.data().displayName, 'Alice');
   assert.equal('email' in snapshot.data(), false);
+});
+
+
+test('private study-room chat history is listable by the host and members only', async () => {
+  const roomMessages = (db) => getDocs(query(collection(db, 'study_rooms', 'private-room', 'messages')));
+  const hostMessages = await assertSucceeds(roomMessages(alice));
+  assert.equal(hostMessages.size, 2);
+  const memberMessages = await assertSucceeds(roomMessages(bob));
+  assert.equal(memberMessages.size, 2);
+  await assertFails(roomMessages(anonymous));
+  const charlie = env.authenticatedContext('charlie').firestore();
+  await assertFails(roomMessages(charlie));
 });
