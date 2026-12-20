@@ -66,10 +66,14 @@ test('known policy risk: resources are publicly readable', async () => {
   assert.equal(snapshot.exists(), true);
 });
 
-test('known policy risk: public profiles permit extra fields including email', async () => {
-  await assertSucceeds(setDoc(doc(alice, 'public_profiles', 'alice'), {
+test('public profiles reject private fields and remain publicly readable without PII', async () => {
+  await assertFails(setDoc(doc(alice, 'public_profiles', 'alice'), {
     userId: 'alice', displayName: 'Alice', email: 'synthetic@example.test',
   }));
+  await assertSucceeds(setDoc(doc(alice, 'public_profiles', 'alice'), {
+    userId: 'alice', displayName: 'Alice', bio: 'Synthetic learner profile', xp: 10, level: 1,
+  }));
   const snapshot = await assertSucceeds(getDoc(doc(anonymous, 'public_profiles', 'alice')));
-  assert.equal(snapshot.data().email, 'synthetic@example.test');
+  assert.equal(snapshot.data().displayName, 'Alice');
+  assert.equal('email' in snapshot.data(), false);
 });
