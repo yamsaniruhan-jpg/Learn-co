@@ -518,12 +518,20 @@ router.post('/forgot-password', resetIpLimiter, resetEmailLimiter, async (req, r
     }
     const resetUrl = `${origin}/?reset_token=${issued.token}`;
 
-    const result = await sendMail(buildPasswordResetMessage(email, resetUrl, ttlMinutes));
-    if (result.delivered === false) {
-      // Log loudly for the operator, but still answer generically so a delivery
-      // failure cannot be used as an account-existence signal.
-      console.error('[auth] Password reset email could not be delivered:', result.reason);
-    }
+    // Do not await the mail provider: provider latency or failure would make
+    // known accounts measurably slower than unknown accounts, creating a
+    // password-reset account-enumeration timing side channel.
+    const message = buildPasswordResetMessage(email, resetUrl, ttlMinutes);
+    void sendMail(message)
+      .then((result) => {
+        if (result.delivered === false) {
+          console.error('[auth] Password reset email could not be delivered:', result.reason);
+        }
+      })
+      .catch(() => {
+        // Provider errors can contain addresses or recovery credentials.
+        console.error('[auth] Password reset email delivery failed.');
+      });
     respond();
   } catch {
     // Avoid logging provider errors that may contain recovery links or addresses.
