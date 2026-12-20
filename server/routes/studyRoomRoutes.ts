@@ -74,8 +74,16 @@ router.get('/:roomId', async (req: Request, res: Response) => {
   res.json({ success: true, room });
 });
 
+// Room creation is intentionally limited because rooms are held in process memory.
+const createRoomRateLimit = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
 // POST /api/study-rooms - create a new collaborative study room (public or private)
-router.post('/', async (req: Request, res: Response) => {
+router.post('/', createRoomRateLimit, async (req: Request, res: Response) => {
   try {
     const actor = await resolveRoomActor(req, res);
     const { title, topic, color, visibility, roomCode, password, hostName } = req.body || {};
