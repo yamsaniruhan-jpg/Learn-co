@@ -412,6 +412,11 @@ router.post('/generate', requireAuth, async (req: AuthenticatedRequest, res: Res
   let resourceCreated = false;
   let reservationDate: string | undefined;
   try {
+    if (!req.body || typeof req.body !== 'object' || Array.isArray(req.body)) {
+      res.status(400).json({ error: 'A valid generation request object is required.', code: 'INVALID_GENERATION_REQUEST' });
+      return;
+    }
+
     const {
       sourceId,
       sourceIds,
@@ -425,11 +430,40 @@ router.post('/generate', requireAuth, async (req: AuthenticatedRequest, res: Res
       options = {},
     }: GenerateResourceRequest & { sourceIds?: string[] } = req.body;
 
-    const sourcesToUse = sourceIds || (sourceId ? [sourceId] : []);
-    if (sourcesToUse.length > 5) {
-      res.status(400).json({ error: 'Cannot attach more than 5 sources per artifact generation.' });
+    if (sourceId !== undefined && (typeof sourceId !== 'string' || !sourceId.trim())) {
+      res.status(400).json({ error: 'sourceId must be a non-empty string.', code: 'INVALID_SOURCE_IDS' });
       return;
     }
+    if (sourceIds !== undefined && (
+      !Array.isArray(sourceIds) ||
+      sourceIds.length > 5 ||
+      sourceIds.some((id) => typeof id !== 'string' || !id.trim())
+    )) {
+      res.status(400).json({ error: 'sourceIds must be an array of up to 5 non-empty source IDs.', code: 'INVALID_SOURCE_IDS' });
+      return;
+    }
+    if (sourceIds !== undefined && sourceId !== undefined) {
+      res.status(400).json({ error: 'Provide sourceId or sourceIds, not both.', code: 'AMBIGUOUS_SOURCE_IDS' });
+      return;
+    }
+    if (sourceText !== undefined && typeof sourceText !== 'string') {
+      res.status(400).json({ error: 'sourceText must be a string.', code: 'INVALID_SOURCE_TEXT' });
+      return;
+    }
+    if (sourceUrl !== undefined && typeof sourceUrl !== 'string') {
+      res.status(400).json({ error: 'sourceUrl must be a string.', code: 'INVALID_SOURCE_URL' });
+      return;
+    }
+    if (title !== undefined && typeof title !== 'string') {
+      res.status(400).json({ error: 'title must be a string.', code: 'INVALID_GENERATION_REQUEST' });
+      return;
+    }
+    if (!options || typeof options !== 'object' || Array.isArray(options)) {
+      res.status(400).json({ error: 'options must be an object.', code: 'INVALID_GENERATION_REQUEST' });
+      return;
+    }
+
+    const sourcesToUse = sourceIds || (sourceId ? [sourceId] : []);
 
     assertStudyQueryAllowed([title, sourceText, sourceUrl], { allowLongAcademicDoc: true });
 

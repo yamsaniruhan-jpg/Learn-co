@@ -303,6 +303,73 @@ describe('planner mutation input validation', () => {
   });
 });
 
+describe('Creator Studio generation request validation', () => {
+  const auth = () => ({ Authorization: `Bearer ${token}` });
+
+  it('rejects a non-object generation payload before quota reservation', async () => {
+    const res = await request(app)
+      .post('/api/creator/generate')
+      .set(auth())
+      .send(['not', 'an', 'object']);
+    expect(res.status).toBe(400);
+    expect(res.body.code).toBe('INVALID_GENERATION_REQUEST');
+  });
+
+  it('rejects sourceIds when it is not an array', async () => {
+    const res = await request(app)
+      .post('/api/creator/generate')
+      .set(auth())
+      .send({ sourceIds: 'source-1' });
+    expect(res.status).toBe(400);
+    expect(res.body.code).toBe('INVALID_SOURCE_IDS');
+  });
+
+  it('rejects blank or non-string IDs in sourceIds', async () => {
+    for (const sourceIds of [['source-1', '  '], ['source-1', 42]]) {
+      const res = await request(app)
+        .post('/api/creator/generate')
+        .set(auth())
+        .send({ sourceIds });
+      expect(res.status).toBe(400);
+      expect(res.body.code).toBe('INVALID_SOURCE_IDS');
+    }
+  });
+
+  it('rejects more than five source IDs', async () => {
+    const res = await request(app)
+      .post('/api/creator/generate')
+      .set(auth())
+      .send({ sourceIds: ['1', '2', '3', '4', '5', '6'] });
+    expect(res.status).toBe(400);
+    expect(res.body.code).toBe('INVALID_SOURCE_IDS');
+  });
+
+  it('rejects ambiguous sourceId and sourceIds combinations', async () => {
+    const res = await request(app)
+      .post('/api/creator/generate')
+      .set(auth())
+      .send({ sourceId: 'source-1', sourceIds: ['source-2'] });
+    expect(res.status).toBe(400);
+    expect(res.body.code).toBe('AMBIGUOUS_SOURCE_IDS');
+  });
+
+  it('rejects non-string source text and non-object options', async () => {
+    const badText = await request(app)
+      .post('/api/creator/generate')
+      .set(auth())
+      .send({ sourceText: 123 });
+    expect(badText.status).toBe(400);
+    expect(badText.body.code).toBe('INVALID_SOURCE_TEXT');
+
+    const badOptions = await request(app)
+      .post('/api/creator/generate')
+      .set(auth())
+      .send({ options: ['invalid'] });
+    expect(badOptions.status).toBe(400);
+    expect(badOptions.body.code).toBe('INVALID_GENERATION_REQUEST');
+  });
+});
+
 describe('cookie-backed end-to-end learner workflow', () => {
   it('keeps signup, onboarding, planner data and sign-out in one authenticated session', async () => {
     const agent = request.agent(app);
