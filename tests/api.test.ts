@@ -808,6 +808,23 @@ describe('Learning question-bank import quality', () => {
     expect(imported.body.error).toMatch(/duplicates an earlier question/i);
   });
 
+  it('keeps distinct imported prompts distinct after normalization', async () => {
+    const { Database } = await import('../server/db');
+    const session = await request(app).get('/api/auth/me').set(auth());
+    const resource = Database.createResource(session.body.user.id, {
+      title: 'Distinct quiz import test',
+      resourceType: 'quiz',
+      content: { quiz: [
+        { question: 'What is energy?', options: ['Ability to do work', 'Speed'], correctIndex: 0 },
+        { question: 'What is force?', options: ['A push or pull', 'Energy'], correctIndex: 0 },
+      ] },
+    });
+    const imported = await request(app).post('/api/learning/import-creator-quiz')
+      .set(auth()).send({ resourceId: resource.id });
+    expect(imported.status).toBe(200);
+    expect(imported.body.importedCount).toBe(2);
+  });
+
   it('rejects repeated answer choices in imported quiz items', async () => {
     const { Database } = await import('../server/db');
     const session = await request(app).get('/api/auth/me').set(auth());
