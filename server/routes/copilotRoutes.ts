@@ -22,6 +22,15 @@ const COPILOT_MODES = ['socratic_hint', 'conceptual_explainer', 'exam_solver', '
 const LEARNER_LEVELS = ['beginner', 'intermediate', 'advanced', 'exam_focused'];
 const isPlainRecord = (value: unknown): value is Record<string, any> =>
   Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+const validateIdempotencyKey = (body: Record<string, any>, headerValue?: string) => {
+  const key = body.idempotencyKey ?? headerValue;
+  if (key === undefined) return { valid: true as const, key: undefined };
+  if (typeof key !== 'string' || !/^[A-Za-z0-9._:-]{1,128}$/.test(key)) {
+    return { valid: false as const, key: undefined };
+  }
+  return { valid: true as const, key };
+};
+
 const validateCopilotOptions = (body: Record<string, any>) => {
   if (body.mode !== undefined && (typeof body.mode !== 'string' || !COPILOT_MODES.includes(body.mode))) return 'mode is not supported.';
   if (body.learnerLevel !== undefined && (typeof body.learnerLevel !== 'string' || !LEARNER_LEVELS.includes(body.learnerLevel))) return 'learnerLevel is not supported.';
@@ -108,8 +117,8 @@ router.post('/conversations', requireAuth, (req: AuthenticatedRequest, res: Resp
       return;
     }
     const { title, mode, learnerLevel, subjectId } = req.body;
-    if (title !== undefined && (typeof title !== 'string' || !title.trim())) {
-      res.status(400).json({ error: 'title must be a non-empty string.', code: 'INVALID_CONVERSATION_TITLE' });
+    if (title !== undefined && (typeof title !== 'string' || !title.trim() || title.trim().length > 180)) {
+      res.status(400).json({ error: 'title must be a non-empty string of at most 180 characters.', code: 'INVALID_CONVERSATION_TITLE' });
       return;
     }
     const optionError = validateCopilotOptions({ mode, learnerLevel });
@@ -119,7 +128,7 @@ router.post('/conversations', requireAuth, (req: AuthenticatedRequest, res: Resp
     }
 
     const conversation = Database.createCopilotConversation(userId, {
-      title: typeof title === 'string' ? title.trim().slice(0, 180) : undefined,
+      title: typeof title === 'string' ? title.trim() : undefined,
       mode: mode || 'socratic_hint',
       learnerLevel: learnerLevel || 'intermediate',
       subjectId,
@@ -159,8 +168,12 @@ router.patch('/conversations/:id', requireAuth, (req: AuthenticatedRequest, res:
       return;
     }
     const { title, mode, learnerLevel, subjectId, pinned } = req.body;
-    if (title !== undefined && (typeof title !== 'string' || !title.trim())) {
-      res.status(400).json({ error: 'title must be a non-empty string.', code: 'INVALID_CONVERSATION_TITLE' });
+    if (title !== undefined && (typeof title !== 'string' || !title.trim() || title.trim().length > 180)) {
+      res.status(400).json({ error: 'title must be a non-empty string of at most 180 characters.', code: 'INVALID_CONVERSATION_TITLE' });
+      return;
+    }
+    if (!['title', 'mode', 'learnerLevel', 'subjectId', 'pinned'].some((key) => Object.prototype.hasOwnProperty.call(req.body, key))) {
+      res.status(400).json({ error: 'At least one supported conversation field must be provided.', code: 'EMPTY_CONVERSATION_UPDATE' });
       return;
     }
     if (pinned !== undefined && typeof pinned !== 'boolean') {
@@ -174,7 +187,7 @@ router.patch('/conversations/:id', requireAuth, (req: AuthenticatedRequest, res:
     }
 
     const updated = Database.updateCopilotConversation(userId, convId, {
-      title: typeof title === 'string' ? title.trim().slice(0, 180) : undefined,
+      title: typeof title === 'string' ? title.trim() : undefined,
       mode,
       learnerLevel,
       subjectId,
@@ -262,7 +275,12 @@ router.post('/chat', requireAuth, async (req: AuthenticatedRequest, res: Respons
       res.status(400).json({ error: 'A chat request object is required.', code: 'INVALID_COPILOT_REQUEST' });
       return;
     }
-    const body = req.body as CopilotPromptOptions & { message?: string };
+    const body = req.body as CopilotPromptOptions & { message?: string; idempotencyKey?: string };
+    const idempotency = validateIdempotencyKey(body as Record<string, any>, req.get('x-idempotency-key'));
+    if (!idempotency.valid) {
+      res.status(400).json({ error: 'idempotencyKey must contain 1–128 safe characters.', code: 'INVALID_IDEMPOTENCY_KEY' });
+      return;
+    }
     if (body.prompt !== undefined && typeof body.prompt !== 'string') {
       res.status(400).json({ error: 'prompt must be a string.', code: 'INVALID_COPILOT_PROMPT' });
       return;
@@ -370,11 +388,11 @@ router.post('/chat', requireAuth, async (req: AuthenticatedRequest, res: Respons
         hintFirst: Boolean(hintFirst),
         revealFullSolution: Boolean(revealFullSolution),
         imageAttachment: validImage,
-        idempotencyKey: typeof (req.body as any)?.idempotencyKey === 'string' ? (req.body as any).idempotencyKey : req.get('x-idempotency-key'),
+        idempotencyKey: idempotency.key,
       });
     } catch (policyErr: any) {
+      refundUnavailableDoubt(userId, reservationDate);
       if (policyErr instanceof AiStudyPolicyError || policyErr instanceof AiLimitError || policyErr instanceof AiCreditError) {
-        refundUnavailableDoubt(userId, reservationDate);
         res.status(policyErr.statusCode).json({ error: policyErr.message, code: policyErr.code });
         return;
       }
@@ -429,7 +447,12 @@ router.post('/stream', requireAuth, async (req: AuthenticatedRequest, res: Respo
       res.status(400).json({ error: 'A streaming chat request object is required.', code: 'INVALID_COPILOT_REQUEST' });
       return;
     }
-    const streamBody = req.body as CopilotPromptOptions;
+    const streamBody = req.body as CopilotPromptOptions & { idempotencyKey?: string };
+    const idempotency = validateIdempotencyKey(streamBody as Record<string, any>, req.get('x-idempotency-key'));
+    if (!idempotency.valid) {
+      res.status(400).json({ error: 'idempotencyKey must contain 1–128 safe characters.', code: 'INVALID_IDEMPOTENCY_KEY' });
+      return;
+    }
     if (streamBody.prompt !== undefined && typeof streamBody.prompt !== 'string') {
       res.status(400).json({ error: 'prompt must be a string.', code: 'INVALID_COPILOT_PROMPT' });
       return;
@@ -558,7 +581,7 @@ router.post('/stream', requireAuth, async (req: AuthenticatedRequest, res: Respo
           hintFirst: Boolean(hintFirst),
           revealFullSolution: Boolean(revealFullSolution),
           imageAttachment: validImage,
-          idempotencyKey: typeof (req.body as any)?.idempotencyKey === 'string' ? (req.body as any).idempotencyKey : req.get('x-idempotency-key'),
+          idempotencyKey: idempotency.key,
         },
         {
           signal: abortController.signal,
@@ -572,8 +595,9 @@ router.post('/stream', requireAuth, async (req: AuthenticatedRequest, res: Respo
         }
       );
     } catch (policyErr: any) {
+      refundUnavailableDoubt(userId, reservationDate);
+      if (abortController.signal.aborted || res.destroyed) return;
       if (policyErr instanceof AiStudyPolicyError || policyErr instanceof AiLimitError || policyErr instanceof AiCreditError) {
-        refundUnavailableDoubt(userId, reservationDate);
         if (!sseStarted && !res.headersSent) {
           res.status(policyErr.statusCode).json({ error: policyErr.message, code: policyErr.code });
         } else if (!res.writableEnded) {
