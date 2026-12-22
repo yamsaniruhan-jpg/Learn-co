@@ -237,3 +237,17 @@ describe('unknown API routes', () => {
     expect(res.body.success).toBe(false);
   });
 });
+
+
+describe('exam readiness calibration', () => {
+  it('does not invent an accuracy baseline or pacing estimate for a new learner', async () => {
+    const res = await request(app)
+      .get('/api/analytics/exam-readiness')
+      .set('Authorization', `Bearer ${token}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.accuracyScore).toBeNull();
+    expect(res.body.data.estimatedReadinessScore).toBe(0);
+    expect(res.body.data.projectedPacingDaysRemaining).toBeNull();
+  });
+});
