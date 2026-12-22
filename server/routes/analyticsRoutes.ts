@@ -148,7 +148,7 @@ analyticsRouter.post('/mistakes/:mistakeId/schedule-task', async (req: Request, 
   const { scheduledDate, scheduledTime } = req.body || {};
 
   if (scheduledDate !== undefined) {
-    if (typeof scheduledDate !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(scheduledDate)) {
+    if (typeof scheduledDate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(scheduledDate)) {
       return res.status(400).json({ success: false, code: 'INVALID_SCHEDULE_DATE', error: 'Scheduled date must use YYYY-MM-DD format.' });
     }
     const parsedDate = new Date(`${scheduledDate}T00:00:00.000Z`);
@@ -156,7 +156,7 @@ analyticsRouter.post('/mistakes/:mistakeId/schedule-task', async (req: Request, 
       return res.status(400).json({ success: false, code: 'INVALID_SCHEDULE_DATE', error: 'Scheduled date must be a valid calendar date.' });
     }
   }
-  if (scheduledTime !== undefined && (typeof scheduledTime !== 'string' || !/^([01]\\d|2[0-3]):[0-5]\\d$/.test(scheduledTime))) {
+  if (scheduledTime !== undefined && (typeof scheduledTime !== 'string' || !/^([01]\d|2[0-3]):[0-5]\d$/.test(scheduledTime))) {
     return res.status(400).json({ success: false, code: 'INVALID_SCHEDULE_TIME', error: 'Scheduled time must use 24-hour HH:mm format.' });
   }
 
