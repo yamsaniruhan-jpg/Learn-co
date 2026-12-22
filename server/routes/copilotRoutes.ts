@@ -263,6 +263,10 @@ router.post('/chat', requireAuth, async (req: AuthenticatedRequest, res: Respons
       return;
     }
     const body = req.body as CopilotPromptOptions & { message?: string };
+    if (body.prompt !== undefined && typeof body.prompt !== 'string') {
+      res.status(400).json({ error: 'prompt must be a string.', code: 'INVALID_COPILOT_PROMPT' });
+      return;
+    }
     const optionError = validateCopilotOptions(body as Record<string, any>);
     if (optionError) {
       res.status(400).json({ error: optionError, code: 'INVALID_COPILOT_OPTIONS' });
@@ -426,6 +430,10 @@ router.post('/stream', requireAuth, async (req: AuthenticatedRequest, res: Respo
       return;
     }
     const streamBody = req.body as CopilotPromptOptions;
+    if (streamBody.prompt !== undefined && typeof streamBody.prompt !== 'string') {
+      res.status(400).json({ error: 'prompt must be a string.', code: 'INVALID_COPILOT_PROMPT' });
+      return;
+    }
     const optionError = validateCopilotOptions(streamBody as Record<string, any>);
     if (optionError) {
       res.status(400).json({ error: optionError, code: 'INVALID_COPILOT_OPTIONS' });
