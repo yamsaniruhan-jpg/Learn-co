@@ -101,11 +101,24 @@ router.get('/concept/:conceptId', (req, res: Response) => {
 router.post('/session/start', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const userId = req.userId!;
-    const rawConfig = req.body.config || {
+    const suppliedConfig = req.body?.config;
+    if (suppliedConfig !== undefined && (!suppliedConfig || typeof suppliedConfig !== 'object' || Array.isArray(suppliedConfig))) {
+      res.status(400).json({ error: 'Practice session config must be an object.', code: 'INVALID_SESSION_CONFIG' });
+      return;
+    }
+    const rawConfig = suppliedConfig || {
       questionCount: 5,
       difficultyMode: 'calibrated_ladder',
       timed: false,
     };
+    const requestedCount = Number(rawConfig.questionCount ?? 5);
+    if (!Number.isFinite(requestedCount) || requestedCount < 1) {
+      res.status(400).json({ error: 'questionCount must be a positive number.', code: 'INVALID_QUESTION_COUNT' });
+      return;
+    }
+    // Keep one authenticated request from asking the selector to generate an
+    // unbounded session and consuming excessive CPU/memory.
+    const safeQuestionCount = Math.min(50, Math.floor(requestedCount));
     const sqlSolvedIds = await getSolvedQuestionIdsFromSql(userId);
     const clientExcluded = Array.isArray(rawConfig.excludeQuestionIds)
       ? rawConfig.excludeQuestionIds
@@ -114,6 +127,7 @@ router.post('/session/start', requireAuth, async (req: AuthenticatedRequest, res
       : [];
     const config: PracticeSessionConfig = {
       ...rawConfig,
+      questionCount: safeQuestionCount,
       excludeQuestionIds: Array.from(new Set([...clientExcluded, ...sqlSolvedIds])).slice(0, 25000),
     };
 
