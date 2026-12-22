@@ -553,6 +553,48 @@ describe('Creator Studio resource edit validation', () => {
   });
 });
 
+describe('Creator Studio version history and recovery', () => {
+  const auth = () => ({ Authorization: `Bearer ${token}` });
+
+  it('rejects malformed version numbers and missing versions', async () => {
+    const malformed = await request(app).post('/api/creator/resources/missing/versions/1.5/restore').set(auth()).send({});
+    expect(malformed.status).toBe(400);
+    expect(malformed.body.code).toBe('INVALID_RESOURCE_VERSION');
+
+    const missing = await request(app).post('/api/creator/resources/missing/versions/1/restore').set(auth()).send({});
+    expect(missing.status).toBe(404);
+    expect(missing.body.code).toBe('RESOURCE_VERSION_NOT_FOUND');
+  });
+
+  it('restores historical content as a new version without rewriting history', async () => {
+    const { Database } = await import('../server/db');
+    const session = await request(app).get('/api/auth/me').set(auth());
+    const userId = session.body.user.id;
+    const created = Database.createResource(userId, {
+      title: 'Version recovery test',
+      resourceType: 'notes',
+      content: { rawText: 'original content' },
+    });
+
+    const edit = await request(app).put(`/api/creator/resources/${created.id}`).set(auth())
+      .send({ content: { rawText: 'edited content' }, changelog: 'Second version' });
+    expect(edit.status).toBe(200);
+    expect(edit.body.resource.version).toBe(2);
+
+    const restore = await request(app).post(`/api/creator/resources/${created.id}/versions/1/restore`).set(auth()).send({});
+    expect(restore.status).toBe(200);
+    expect(restore.body.resource.content.rawText).toBe('original content');
+    expect(restore.body.resource.version).toBe(3);
+    expect(restore.body.restoredFromVersion).toBe(1);
+    expect(restore.body.versions.map((item: any) => item.versionNumber)).toEqual([3, 2, 1]);
+
+    const detail = await request(app).get(`/api/creator/resources/${created.id}`).set(auth());
+    expect(detail.status).toBe(200);
+    expect(detail.body.versions).toHaveLength(3);
+    expect(detail.body.versions.find((item: any) => item.versionNumber === 2).content.rawText).toBe('edited content');
+  });
+});
+
 describe('cookie-backed end-to-end learner workflow', () => {
   it('keeps signup, onboarding, planner data and sign-out in one authenticated session', async () => {
     const agent = request.agent(app);
