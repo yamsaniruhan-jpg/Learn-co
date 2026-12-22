@@ -559,8 +559,6 @@ router.post('/generate', requireAuth, async (req: AuthenticatedRequest, res: Res
       return;
     }
 
-    const sourcesToUse = sourceIds || (sourceId ? [sourceId] : []);
-
     assertStudyQueryAllowed([title, sourceText, sourceUrl], { allowLongAcademicDoc: true });
 
     // Enforce daily artifact quota (DAILY_ARTIFACTS_LIMIT per day)
