@@ -509,10 +509,11 @@ router.post('/generate', requireAuth, async (req: AuthenticatedRequest, res: Res
     }
     if (sourceIds !== undefined && (
       !Array.isArray(sourceIds) ||
+      sourceIds.length < 1 ||
       sourceIds.length > 5 ||
       sourceIds.some((id) => typeof id !== 'string' || !id.trim())
     )) {
-      res.status(400).json({ error: 'sourceIds must be an array of up to 5 non-empty source IDs.', code: 'INVALID_SOURCE_IDS' });
+      res.status(400).json({ error: 'sourceIds must be an array of 1–5 non-empty source IDs.', code: 'INVALID_SOURCE_IDS' });
       return;
     }
     if (sourceIds !== undefined && sourceId !== undefined) {
@@ -527,12 +528,34 @@ router.post('/generate', requireAuth, async (req: AuthenticatedRequest, res: Res
       res.status(400).json({ error: 'sourceUrl must be a string.', code: 'INVALID_SOURCE_URL' });
       return;
     }
-    if (title !== undefined && typeof title !== 'string') {
-      res.status(400).json({ error: 'title must be a string.', code: 'INVALID_GENERATION_REQUEST' });
+    if ((sourceId !== undefined || sourceIds !== undefined) && (sourceText !== undefined || sourceUrl !== undefined)) {
+      res.status(400).json({ error: 'Use saved source IDs or inline source content, not both.', code: 'AMBIGUOUS_SOURCE_CONTENT' });
+      return;
+    }
+    if (title !== undefined && (typeof title !== 'string' || title.trim().length > 200)) {
+      res.status(400).json({ error: 'title must be a string of at most 200 characters.', code: 'INVALID_GENERATION_REQUEST' });
+      return;
+    }
+    if (!['summary', 'notes', 'slides', 'quiz', 'flashcards', 'worksheet', 'mindmap', 'key_concepts'].includes(resourceType)) {
+      res.status(400).json({ error: 'Unsupported Creator Studio resource type.', code: 'INVALID_RESOURCE_TYPE' });
+      return;
+    }
+    if (!['math', 'cs', 'physics', 'chemistry', 'biology', 'english', 'data_science'].includes(subjectId)) {
+      res.status(400).json({ error: 'Unsupported subject.', code: 'INVALID_SUBJECT' });
+      return;
+    }
+    if (!['easy', 'easy_medium', 'medium', 'medium_hard', 'hard'].includes(difficulty)) {
+      res.status(400).json({ error: 'Unsupported difficulty.', code: 'INVALID_DIFFICULTY' });
       return;
     }
     if (!options || typeof options !== 'object' || Array.isArray(options)) {
       res.status(400).json({ error: 'options must be an object.', code: 'INVALID_GENERATION_REQUEST' });
+      return;
+    }
+
+    const sourcesToUse = (sourceIds || (sourceId ? [sourceId] : [])).map((id) => id.trim());
+    if (new Set(sourcesToUse).size !== sourcesToUse.length) {
+      res.status(400).json({ error: 'Selected source IDs must be unique.', code: 'DUPLICATE_SOURCE_IDS' });
       return;
     }
 
@@ -563,16 +586,30 @@ router.post('/generate', requireAuth, async (req: AuthenticatedRequest, res: Res
 
     if (sourcesToUse.length > 0) {
       const collected: string[] = [];
+      const missingSourceIds: string[] = [];
       sourcesToUse.forEach((id: string, index: number) => {
         const source = Database.getSource(userId, id);
-        if (!source) return;
-        const text = source.extractedText || source.originalContent;
-        if (text && text.trim()) collected.push(text.trim());
+        if (!source) {
+          missingSourceIds.push(id);
+          return;
+        }
+        const extracted = source.extractedText || source.originalContent;
+        if (!extracted || !extracted.trim()) {
+          missingSourceIds.push(id);
+          return;
+        }
+        collected.push(extracted.trim());
         if (index === 0 || !associatedSourceId) associatedSourceId = id;
       });
-      if (collected.length > 0) {
-        rawContent = collected.join('\n\n---\n\n');
+      if (missingSourceIds.length > 0) {
+        res.status(404).json({
+          error: 'One or more selected sources could not be found or contain no readable text.',
+          code: 'CREATOR_SOURCE_NOT_FOUND',
+          sourceIds: missingSourceIds,
+        });
+        return;
       }
+      rawContent = collected.join('\\n\\n---\\n\\n');
     } else if (sourceText || sourceUrl) {
       // Auto-save a source document record when the caller did not pre-create
       // one. URLs are really fetched so synthesis works from the actual page,
