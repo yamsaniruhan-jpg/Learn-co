@@ -73,16 +73,37 @@ function normaliseWhitespace(input: string): string {
     .trim();
 }
 
-/** Decode a data URI or bare base64 payload into a Buffer. */
+/** Decode a data URI or bare base64 payload without Buffer's permissive truncation. */
 export function decodeBase64Payload(raw: string): Buffer {
   const commaIndex = raw.startsWith('data:') ? raw.indexOf(',') : -1;
-  const base64 = commaIndex >= 0 ? raw.slice(commaIndex + 1) : raw;
+  if (raw.startsWith('data:') && (commaIndex < 0 || !/;base64$/i.test(raw.slice(0, commaIndex)))) {
+    throw new ExtractionError('The uploaded file must use a valid base64 data URI.', 'INVALID_FILE_DATA');
+  }
+  const payload = commaIndex >= 0 ? raw.slice(commaIndex + 1) : raw;
+  const cleaned = payload.replace(/\s/g, '').replace(/-/g, '+').replace(/_/g, '/');
 
-  // Accept URL-safe alphabet and reject stray whitespace before decoding.
-  const cleaned = base64.replace(/\s/g, '').replace(/-/g, '+').replace(/_/g, '/');
-  const buffer = Buffer.from(cleaned, 'base64');
+  // Reject oversized encoded input before allocating the decoded buffer.
+  const maxEncodedLength = Math.ceil(MAX_PDF_BYTES / 3) * 4 + 256;
+  if (cleaned.length > maxEncodedLength) {
+    throw new ExtractionError(
+      `PDF is larger than the ${Math.round(MAX_PDF_BYTES / (1024 * 1024))} MB limit.`,
+      'FILE_TOO_LARGE',
+      413
+    );
+  }
+  if (!cleaned || !/^[A-Za-z0-9+/]*={0,2}$/.test(cleaned) ||
+      cleaned.length % 4 === 1 ||
+      (cleaned.includes('=') && cleaned.length % 4 !== 0)) {
+    throw new ExtractionError(
+      'The uploaded file could not be decoded. Please re-upload the document.',
+      'INVALID_FILE_DATA'
+    );
+  }
 
-  if (buffer.length === 0) {
+  const unpadded = cleaned.replace(/=+$/, '');
+  const normalized = unpadded + '='.repeat((4 - (unpadded.length % 4)) % 4);
+  const buffer = Buffer.from(normalized, 'base64');
+  if (!buffer.length || buffer.toString('base64').replace(/=+$/, '') !== unpadded) {
     throw new ExtractionError(
       'The uploaded file could not be decoded. Please re-upload the document.',
       'INVALID_FILE_DATA'

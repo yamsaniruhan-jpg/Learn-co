@@ -102,6 +102,24 @@ describe('PDF extraction', () => {
     const buffer = decodeBase64Payload('data:text/plain;base64,aGVsbG8td29ybGQ_');
     expect(buffer.toString('utf8')).toBe('hello-world?');
   });
+
+  it('rejects invalid base64 characters instead of silently discarding them', () => {
+    expect(() => decodeBase64Payload('aGVs!bG8=')).toThrowError(
+      expect.objectContaining({ code: 'INVALID_FILE_DATA' })
+    );
+  });
+
+  it('rejects malformed base64 padding', () => {
+    expect(() => decodeBase64Payload('aGVsbG8===')).toThrowError(
+      expect.objectContaining({ code: 'INVALID_FILE_DATA' })
+    );
+  });
+
+  it('requires data URIs to declare base64 encoding', () => {
+    expect(() => decodeBase64Payload('data:application/pdf,JVBERi0xLjQ=')).toThrowError(
+      expect.objectContaining({ code: 'INVALID_FILE_DATA' })
+    );
+  });
 });
 
 describe('HTML reduction', () => {
