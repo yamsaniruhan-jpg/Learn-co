@@ -112,20 +112,29 @@ router.post('/session/start', requireAuth, async (req: AuthenticatedRequest, res
       difficultyMode: 'calibrated_ladder',
       timed: false,
     };
-    const requestedCount = Number(rawConfig.questionCount ?? 5);
-    if (!Number.isFinite(requestedCount) || requestedCount < 1) {
-      res.status(400).json({ error: 'questionCount must be a positive number.', code: 'INVALID_QUESTION_COUNT' });
+    const rawQuestionCount = rawConfig.questionCount ?? 5;
+    const requestedCount = typeof rawQuestionCount === 'number' ? rawQuestionCount : Number.NaN;
+    if (!Number.isFinite(requestedCount) || !Number.isInteger(requestedCount) || requestedCount < 1) {
+      res.status(400).json({ error: 'questionCount must be a positive integer.', code: 'INVALID_QUESTION_COUNT' });
+      return;
+    }
+    if (rawConfig.timed !== undefined && typeof rawConfig.timed !== 'boolean') {
+      res.status(400).json({ error: 'timed must be a boolean.', code: 'INVALID_SESSION_CONFIG' });
+      return;
+    }
+    if (rawConfig.excludeQuestionIds !== undefined && (
+      !Array.isArray(rawConfig.excludeQuestionIds) ||
+      rawConfig.excludeQuestionIds.length > 2000 ||
+      rawConfig.excludeQuestionIds.some((id: unknown) => typeof id !== 'string' || !id.trim() || id.length > 128)
+    )) {
+      res.status(400).json({ error: 'excludeQuestionIds must contain at most 2000 non-empty string IDs.', code: 'INVALID_EXCLUDED_QUESTION_IDS' });
       return;
     }
     // Keep one authenticated request from asking the selector to generate an
     // unbounded session and consuming excessive CPU/memory.
-    const safeQuestionCount = Math.min(50, Math.floor(requestedCount));
+    const safeQuestionCount = Math.min(50, requestedCount);
     const sqlSolvedIds = await getSolvedQuestionIdsFromSql(userId);
-    const clientExcluded = Array.isArray(rawConfig.excludeQuestionIds)
-      ? rawConfig.excludeQuestionIds
-          .filter((id: unknown): id is string => typeof id === 'string')
-          .slice(0, 20000)
-      : [];
+    const clientExcluded = (rawConfig.excludeQuestionIds || []) as string[];
     const config: PracticeSessionConfig = {
       ...rawConfig,
       questionCount: safeQuestionCount,
@@ -197,20 +206,39 @@ router.post('/contest/start', requireAuth, async (req: AuthenticatedRequest, res
   try {
     const userId = req.userId!;
     pruneExpiredContests();
-    const rawTrack = String(req.body?.track || 'mixed').toLowerCase() as OlympiadDiscipline;
-    const track: OlympiadDiscipline = ['ipho', 'icho', 'ibho', 'ijso', 'ict', 'mixed'].includes(rawTrack)
-      ? rawTrack
-      : 'mixed';
-    const rawCount = Number(req.body?.questionCount || 10);
-    const questionCount = Math.min(25, Math.max(5, Number.isFinite(rawCount) ? Math.round(rawCount) : 10));
-    const rawDurationMin = Number(req.body?.durationMinutes || 30);
-    const safeDurationMin = Number.isFinite(rawDurationMin) ? rawDurationMin : 30;
-    const durationSeconds = Math.min(180 * 60, Math.max(10 * 60, Math.round(safeDurationMin * 60)));
+    if (!req.body || typeof req.body !== 'object' || Array.isArray(req.body)) {
+      res.status(400).json({ error: 'A valid contest request object is required.', code: 'INVALID_CONTEST_REQUEST' });
+      return;
+    }
+    const rawTrack = req.body.track ?? 'mixed';
+    if (typeof rawTrack !== 'string' || !['ipho', 'icho', 'ibho', 'ijso', 'ict', 'mixed'].includes(rawTrack.toLowerCase())) {
+      res.status(400).json({ error: 'track must be a supported Olympiad discipline.', code: 'INVALID_CONTEST_TRACK' });
+      return;
+    }
+    const track = rawTrack.toLowerCase() as OlympiadDiscipline;
+    const rawCount = req.body.questionCount ?? 10;
+    if (typeof rawCount !== 'number' || !Number.isInteger(rawCount) || rawCount < 5 || rawCount > 25) {
+      res.status(400).json({ error: 'questionCount must be an integer from 5 to 25.', code: 'INVALID_CONTEST_QUESTION_COUNT' });
+      return;
+    }
+    const questionCount = rawCount;
+    const rawDurationMin = req.body.durationMinutes ?? 30;
+    if (typeof rawDurationMin !== 'number' || !Number.isFinite(rawDurationMin) || rawDurationMin < 10 || rawDurationMin > 180) {
+      res.status(400).json({ error: 'durationMinutes must be between 10 and 180.', code: 'INVALID_CONTEST_DURATION' });
+      return;
+    }
+    const durationSeconds = Math.round(rawDurationMin * 60);
+    if (req.body.excludeQuestionIds !== undefined && (
+      !Array.isArray(req.body.excludeQuestionIds) ||
+      req.body.excludeQuestionIds.length > 2000 ||
+      req.body.excludeQuestionIds.some((id: unknown) => typeof id !== 'string' || !id.trim() || id.length > 128)
+    )) {
+      res.status(400).json({ error: 'excludeQuestionIds must contain at most 2000 non-empty string IDs.', code: 'INVALID_EXCLUDED_QUESTION_IDS' });
+      return;
+    }
 
     const sqlSolvedIds = await getSolvedQuestionIdsFromSql(userId);
-    const clientExcluded = Array.isArray(req.body?.excludeQuestionIds)
-      ? req.body.excludeQuestionIds.filter((id: unknown): id is string => typeof id === 'string')
-      : [];
+    const clientExcluded = (req.body.excludeQuestionIds || []) as string[];
 
     const selected = QuestionSelectionEngine.selectOlympiadContest(
       userId,
@@ -257,7 +285,19 @@ router.post('/contest/start', requireAuth, async (req: AuthenticatedRequest, res
 router.post('/contest/submit', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const userId = req.userId!;
-    const { contestId, answers = {}, timeSpentSeconds = 0 } = req.body || {};
+    if (!req.body || typeof req.body !== 'object' || Array.isArray(req.body)) {
+      res.status(400).json({ error: 'A valid contest submission object is required.', code: 'INVALID_CONTEST_SUBMISSION' });
+      return;
+    }
+    const { contestId, answers = {}, timeSpentSeconds = 0 } = req.body;
+    if (!answers || typeof answers !== 'object' || Array.isArray(answers) || Object.keys(answers).length > 25) {
+      res.status(400).json({ error: 'answers must be an object with at most 25 entries.', code: 'INVALID_CONTEST_ANSWERS' });
+      return;
+    }
+    if (typeof timeSpentSeconds !== 'number' || !Number.isFinite(timeSpentSeconds) || timeSpentSeconds < 0 || timeSpentSeconds > 10800) {
+      res.status(400).json({ error: 'timeSpentSeconds must be a number from 0 to 10800.', code: 'INVALID_CONTEST_TIME' });
+      return;
+    }
     const record = typeof contestId === 'string' ? activeContests.get(contestId) : undefined;
     if (!record) {
       res.status(404).json({ error: 'Contest not found or already submitted.', code: 'CONTEST_NOT_FOUND' });
@@ -278,9 +318,7 @@ router.post('/contest/submit', requireAuth, async (req: AuthenticatedRequest, re
     let correctCount = 0;
     let totalXpEarned = 0;
     const perQuestionReviews: any[] = [];
-    const parsedTime = Number(timeSpentSeconds);
-    const clampedTime = Number.isFinite(parsedTime) ? Math.min(86400, Math.max(0, parsedTime)) : 0;
-    const safeTotalTime = Math.max(orderedIds.length, clampedTime);
+    const safeTotalTime = Math.max(orderedIds.length, timeSpentSeconds);
     const avgTime = Math.max(5, Math.round(safeTotalTime / Math.max(1, orderedIds.length)));
 
     for (let idx = 0; idx < orderedIds.length; idx++) {
@@ -393,9 +431,24 @@ router.get('/questions', optionalAuth, (req: AuthenticatedRequest, res: Response
       );
     }
 
+    if (typeof search === 'string' && search.length > 200) {
+      res.status(400).json({ error: 'search must be 200 characters or fewer.', code: 'INVALID_QUESTION_SEARCH' });
+      return;
+    }
+    const parseQueryInteger = (value: unknown, fallback: number): number | null => {
+      if (value === undefined) return fallback;
+      if (typeof value !== 'string' || !/^\\d+$/.test(value)) return null;
+      const parsed = Number(value);
+      return Number.isSafeInteger(parsed) ? parsed : null;
+    };
+    const pageNum = parseQueryInteger(page, 1);
+    const requestedLimit = parseQueryInteger(limit, 20);
+    if (pageNum === null || pageNum < 1 || pageNum > 100000 || requestedLimit === null || requestedLimit < 1 || requestedLimit > 50) {
+      res.status(400).json({ error: 'page must be 1–100000 and limit must be 1–50.', code: 'INVALID_QUESTION_PAGINATION' });
+      return;
+    }
     const total = pool.length;
-    const pageNum = Math.max(1, parseInt(page as string) || 1);
-    const limitNum = Math.min(50, Math.max(1, parseInt(limit as string) || 20));
+    const limitNum = requestedLimit;
     const offset = (pageNum - 1) * limitNum;
     const paginated = pool.slice(offset, offset + limitNum);
 
