@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll } from 'vitest';
+import { describe, it, expect, beforeAll, vi } from 'vitest';
 import request from 'supertest';
 import type { Express } from 'express';
 
@@ -663,6 +663,50 @@ describe('cookie-backed end-to-end learner workflow', () => {
     expect((await agent.get('/api/auth/me')).status).toBe(401);
     expect((await agent.get('/api/planner/overview')).status).toBe(401);
   }, 30_000);
+});
+
+describe('Olympiad contest timing and submission integrity', () => {
+  const auth = () => ({ Authorization: `Bearer ${token}` });
+
+  it('rejects submissions after the server-enforced contest duration', async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-12-22T10:00:00.000Z'));
+    try {
+      const start = await request(app).post('/api/learning/contest/start').set(auth())
+        .send({ track: 'mixed', questionCount: 5, durationMinutes: 10 });
+      expect(start.status).toBe(200);
+
+      vi.setSystemTime(new Date('2026-12-22T10:10:01.000Z'));
+      const submit = await request(app).post('/api/learning/contest/submit').set(auth())
+        .send({ contestId: start.body.contestId, answers: {}, timeSpentSeconds: 1 });
+      expect(submit.status).toBe(410);
+      expect(submit.body.code).toBe('CONTEST_EXPIRED');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('rejects answers for questions that were not issued in the contest', async () => {
+    const start = await request(app).post('/api/learning/contest/start').set(auth())
+      .send({ track: 'mixed', questionCount: 5, durationMinutes: 30 });
+    expect(start.status).toBe(200);
+
+    const submit = await request(app).post('/api/learning/contest/submit').set(auth())
+      .send({
+        contestId: start.body.contestId,
+        answers: { 'not-issued-question-id': 'A' },
+        timeSpentSeconds: 1,
+      });
+    expect(submit.status).toBe(400);
+    expect(submit.body.code).toBe('INVALID_CONTEST_ANSWERS');
+  });
+
+  it('requires a bounded contest identifier before lookup', async () => {
+    const submit = await request(app).post('/api/learning/contest/submit').set(auth())
+      .send({ contestId: 'x'.repeat(129), answers: {}, timeSpentSeconds: 0 });
+    expect(submit.status).toBe(400);
+    expect(submit.body.code).toBe('INVALID_CONTEST_ID');
+  });
 });
 
 describe('unknown API routes', () => {
