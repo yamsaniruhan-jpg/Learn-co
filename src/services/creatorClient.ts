@@ -110,6 +110,20 @@ export class CreatorClient {
     };
   }
 
+  static async restoreResourceVersion(id: string, versionNumber: number): Promise<{
+    resource: CreatorResource;
+    versions: CreatorResourceVersion[];
+  }> {
+    const res = await apiFetch(`/api/creator/resources/${encodeURIComponent(id)}/versions/${versionNumber}/restore`, {
+      method: 'POST',
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(data.error || 'Failed to restore resource version.');
+    }
+    return { resource: data.resource, versions: data.versions || [] };
+  }
+
   static async generateResource(params: GenerateResourceRequest): Promise<CreatorResource> {
     const res = await apiFetch('/api/creator/generate', {
       method: 'POST',

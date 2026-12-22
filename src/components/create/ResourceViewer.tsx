@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   CreatorResource,
   CreatorResourceVersion,
@@ -293,11 +293,11 @@ export const ResourceViewer: React.FC<ResourceViewerProps> = ({
               <div className="flex items-center gap-1.5">
                 <Clock className="w-3.5 h-3.5 text-ink-muted" />
                 <select
-                  value={resource.version}
+                  value={selectedVersionNumber}
                   onChange={(e) => {
                     const verNum = Number(e.target.value);
                     const match = versions.find((v) => v.versionNumber === verNum);
-                    if (match && onSelectVersion) onSelectVersion(match);
+                    setSelectedVersionNumber(verNum);\n                    if (match && onSelectVersion) onSelectVersion(match);
                   }}
                   className="bg-subtle border border-line text-xs rounded-md px-2 py-1 text-ink font-semibold"
                 >
