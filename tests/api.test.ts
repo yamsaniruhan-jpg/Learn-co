@@ -303,6 +303,70 @@ describe('planner mutation input validation', () => {
   });
 });
 
+describe('cookie-backed end-to-end learner workflow', () => {
+  it('keeps signup, onboarding, planner data and sign-out in one authenticated session', async () => {
+    const agent = request.agent(app);
+    const email = `journey_${Date.now()}@learn.co`;
+
+    const signup = await agent.post('/api/auth/signup').send({
+      email,
+      password: PASSWORD,
+      fullName: 'Journey Learner',
+    });
+    expect(signup.status).toBe(201);
+    expect(signup.headers['set-cookie']).toBeTruthy();
+    expect(signup.body.token).toBeTruthy();
+
+    // The browser session is carried by the HttpOnly cookie, not a manually
+    // copied bearer token, across the following module boundaries.
+    const session = await agent.get('/api/auth/me');
+    expect(session.status).toBe(200);
+    expect(session.body.user.email).toBe(email);
+
+    const onboarding = await agent.post('/api/auth/onboarding').send({
+      displayName: 'Journey Learner',
+      educationLevel: 'secondary',
+      subjects: ['math', 'physics'],
+      learningGoals: ['Build a consistent study routine'],
+      preferredStudyTimeMinutes: 60,
+    });
+    expect(onboarding.status).toBe(200);
+    expect(onboarding.body.profile.onboardingStatus).toBe('COMPLETED');
+
+    const goal = await agent.post('/api/planner/goals').send({
+      title: 'Complete mechanics revision',
+      startDate: '2026-12-22',
+      deadline: '2027-01-05',
+      subjects: ['physics'],
+      topics: ['kinematics', 'laws of motion'],
+    });
+    expect(goal.status).toBe(201);
+    expect(goal.body.goal.id).toBeTruthy();
+
+    const task = await agent.post('/api/planner/tasks').send({
+      title: 'Revise kinematics',
+      scheduledDate: '2026-12-23',
+      estimatedDurationMinutes: 45,
+      goalId: goal.body.goal.id,
+      subjectId: 'physics',
+    });
+    expect(task.status).toBe(201);
+    expect(task.body.task.id).toBeTruthy();
+
+    const overview = await agent.get('/api/planner/overview');
+    expect(overview.status).toBe(200);
+    expect(overview.body.goals.some((item: any) => item.id === goal.body.goal.id)).toBe(true);
+    expect(overview.body.tasks.some((item: any) => item.id === task.body.task.id)).toBe(true);
+
+    const signout = await agent.post('/api/auth/signout');
+    expect(signout.status).toBe(200);
+    expect(signout.body.success).toBe(true);
+
+    expect((await agent.get('/api/auth/me')).status).toBe(401);
+    expect((await agent.get('/api/planner/overview')).status).toBe(401);
+  }, 30_000);
+});
+
 describe('unknown API routes', () => {
   it('returns a JSON 404 rather than the SPA shell', async () => {
     const res = await request(app).get('/api/does-not-exist');
