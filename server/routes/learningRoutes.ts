@@ -328,6 +328,20 @@ router.post('/contest/submit', requireAuth, async (req: AuthenticatedRequest, re
       res.status(400).json({ error: 'Answers may only reference questions issued for this contest.', code: 'INVALID_CONTEST_ANSWERS' });
       return;
     }
+    // Resolve the full issued question set before claiming the contest or
+    // recording any attempt. Never return a partial score if a bank item is
+    // temporarily unavailable.
+    const resolvedQuestions = record.questionIds.map((questionId) =>
+      findMasterQuestionById(questionId) || resolveParameterizedQuestionById(questionId)
+    );
+    if (resolvedQuestions.some((question) => !question)) {
+      res.status(409).json({
+        error: 'One or more contest questions are temporarily unavailable. Your contest has not been submitted; please retry.',
+        code: 'CONTEST_QUESTION_UNAVAILABLE',
+      });
+      return;
+    }
+
     // Use server-measured elapsed time; client timing is validated for compatibility
     // but cannot inflate or reduce the persisted attempt-time metadata.
     const authoritativeTimeSpentSeconds = Math.min(
@@ -350,10 +364,7 @@ router.post('/contest/submit', requireAuth, async (req: AuthenticatedRequest, re
 
     for (let idx = 0; idx < orderedIds.length; idx++) {
       const qId = orderedIds[idx];
-      const bankQ =
-        findMasterQuestionById(qId) ||
-        resolveParameterizedQuestionById(qId);
-      if (!bankQ) continue;
+      const bankQ = resolvedQuestions[idx]!;
 
       const rawUserAnswer = answers && typeof answers === 'object' ? (answers as Record<string, any>)[qId] : undefined;
       const hasAnswer = isValidSubmittedAnswer(rawUserAnswer);
