@@ -290,6 +290,10 @@ router.post('/contest/submit', requireAuth, async (req: AuthenticatedRequest, re
       return;
     }
     const { contestId, answers = {}, timeSpentSeconds = 0 } = req.body;
+    if (typeof contestId !== 'string' || !contestId.trim() || contestId.length > 128) {
+      res.status(400).json({ error: 'contestId must be a non-empty string of at most 128 characters.', code: 'INVALID_CONTEST_ID' });
+      return;
+    }
     if (!answers || typeof answers !== 'object' || Array.isArray(answers) || Object.keys(answers).length > 25) {
       res.status(400).json({ error: 'answers must be an object with at most 25 entries.', code: 'INVALID_CONTEST_ANSWERS' });
       return;
@@ -298,7 +302,7 @@ router.post('/contest/submit', requireAuth, async (req: AuthenticatedRequest, re
       res.status(400).json({ error: 'timeSpentSeconds must be a number from 0 to 10800.', code: 'INVALID_CONTEST_TIME' });
       return;
     }
-    const record = typeof contestId === 'string' ? activeContests.get(contestId) : undefined;
+    const record = activeContests.get(contestId);
     if (!record) {
       res.status(404).json({ error: 'Contest not found or already submitted.', code: 'CONTEST_NOT_FOUND' });
       return;
@@ -307,6 +311,29 @@ router.post('/contest/submit', requireAuth, async (req: AuthenticatedRequest, re
       res.status(403).json({ error: 'Contest belongs to a different account.' });
       return;
     }
+    const startedAtMs = Date.parse(record.startedAt);
+    const elapsedMs = Date.now() - startedAtMs;
+    if (!Number.isFinite(startedAtMs) || elapsedMs < 0) {
+      activeContests.delete(record.contestId);
+      res.status(410).json({ error: 'Contest timing data is no longer valid. Start a new contest.', code: 'CONTEST_TIMING_INVALID' });
+      return;
+    }
+    if (elapsedMs > record.durationSeconds * 1000) {
+      activeContests.delete(record.contestId);
+      res.status(410).json({ error: 'The contest time limit has expired. Start a new contest.', code: 'CONTEST_EXPIRED' });
+      return;
+    }
+    const issuedQuestionIds = new Set(record.questionIds);
+    if (Object.keys(answers).some((questionId) => !issuedQuestionIds.has(questionId))) {
+      res.status(400).json({ error: 'Answers may only reference questions issued for this contest.', code: 'INVALID_CONTEST_ANSWERS' });
+      return;
+    }
+    // Use server-measured elapsed time; client timing is validated for compatibility
+    // but cannot inflate or reduce the persisted attempt-time metadata.
+    const authoritativeTimeSpentSeconds = Math.min(
+      record.durationSeconds,
+      Math.max(0, Math.floor(elapsedMs / 1000))
+    );
     // Atomically claim and remove the active contest before awaiting async grading
     // so concurrent POST /contest/submit calls cannot race and double-grade.
     activeContests.delete(record.contestId);
@@ -318,7 +345,7 @@ router.post('/contest/submit', requireAuth, async (req: AuthenticatedRequest, re
     let correctCount = 0;
     let totalXpEarned = 0;
     const perQuestionReviews: any[] = [];
-    const safeTotalTime = Math.max(orderedIds.length, timeSpentSeconds);
+    const safeTotalTime = Math.max(orderedIds.length, authoritativeTimeSpentSeconds);
     const avgTime = Math.max(5, Math.round(safeTotalTime / Math.max(1, orderedIds.length)));
 
     for (let idx = 0; idx < orderedIds.length; idx++) {
