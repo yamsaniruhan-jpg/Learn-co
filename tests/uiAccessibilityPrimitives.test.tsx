@@ -59,6 +59,27 @@ describe('accessible UI primitives', () => {
     expect(description?.textContent).toBe('Adjust daily goals');
   });
 
+  it('keeps title-less dialogs dismissible with an accessible close control', async () => {
+    const onClose = vi.fn();
+    await act(async () =>
+      root.render(
+        <Dialog isOpen onClose={onClose}>
+          <p>Dialog content</p>
+        </Dialog>
+      )
+    );
+
+    const dialog = container.querySelector('[role="dialog"]')!;
+    expect(dialog.getAttribute('aria-label')).toBe('Dialog');
+    expect(container.querySelector('button[aria-label="Close dialog"]')).toBeTruthy();
+    expect(container.querySelector('button.bg-scrim')).toBeTruthy();
+
+    await act(async () => {
+      (container.querySelector('button[aria-label="Close dialog"]') as HTMLButtonElement).click();
+    });
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
   it('closes on Escape and restores focus to the trigger', async () => {
     const onClose = vi.fn();
     function Example() {
