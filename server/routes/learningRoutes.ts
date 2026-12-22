@@ -469,7 +469,7 @@ router.get('/questions', optionalAuth, (req: AuthenticatedRequest, res: Response
     const userCustom = req.userId ? (userImportedQuestions.get(req.userId) || []) : [];
     // Imported quizzes can repeat editorial-bank questions. Collapse equivalent
     // prompts per subject and prefer the trusted bank record over an import.
-    const pool: QuestionBankItem[] = [];
+    let pool: QuestionBankItem[] = [];
     const questionIndexes = new Map<string, number>();
     const qualityRank = (item: QuestionBankItem) =>
       item.verificationStatus === 'verified' ? 3 :
