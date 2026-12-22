@@ -665,6 +665,22 @@ describe('cookie-backed end-to-end learner workflow', () => {
   }, 30_000);
 });
 
+describe('Learning question-bank filter validation', () => {
+  it('rejects unsupported and repeated filter parameters', async () => {
+    const unsupported = await request(app).get('/api/learning/questions?difficulty=impossible');
+    expect(unsupported.status).toBe(400);
+    expect(unsupported.body.code).toBe('INVALID_QUESTION_FILTER');
+
+    const repeated = await request(app).get('/api/learning/questions?subjectId=math&subjectId=physics');
+    expect(repeated.status).toBe(400);
+    expect(repeated.body.code).toBe('INVALID_QUESTION_FILTER');
+
+    const invalidSearch = await request(app).get('/api/learning/questions?search=a&search=b');
+    expect(invalidSearch.status).toBe(400);
+    expect(invalidSearch.body.code).toBe('INVALID_QUESTION_SEARCH');
+  });
+});
+
 describe('Olympiad contest timing and submission integrity', () => {
   const auth = () => ({ Authorization: `Bearer ${token}` });
 
