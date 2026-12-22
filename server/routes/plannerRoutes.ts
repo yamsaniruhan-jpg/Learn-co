@@ -18,6 +18,47 @@ function resolveUserId(req: Request): string {
   return authReq.userId;
 }
 
+function isRecord(value: unknown): value is Record<string, any> {
+  return !!value && typeof value === 'object' && !Array.isArray(value);
+}
+function isValidPlannerDate(value: unknown): value is string {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const parsed = new Date(`${value}T00:00:00.000Z`);
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+}
+function isValidPlannerTime(value: unknown): value is string {
+  return typeof value === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
+}
+function validateGoalPayload(value: unknown, partial = false): string | null {
+  if (!isRecord(value)) return 'Goal payload must be an object.';
+  if (value.title !== undefined && (typeof value.title !== 'string' || !value.title.trim() || value.title.length > 160)) return 'Goal title must be a non-empty string of at most 160 characters.';
+  if (!partial && value.title === undefined) return 'Goal title is required.';
+  for (const key of ['startDate', 'deadline']) {
+    if (value[key] !== undefined && !isValidPlannerDate(value[key])) return `Goal ${key} must be a valid YYYY-MM-DD date.`;
+    if (!partial && value[key] === undefined) return `Goal ${key} is required.`;
+  }
+  if (value.subjects !== undefined && (!Array.isArray(value.subjects) || value.subjects.length > 20 || value.subjects.some((item: unknown) => typeof item !== 'string' || !item.trim()))) return 'Goal subjects must be an array of at most 20 non-empty subject IDs.';
+  if (!partial && value.subjects === undefined) return 'Goal subjects are required.';
+  if (value.topics !== undefined && (!Array.isArray(value.topics) || value.topics.length > 200 || value.topics.some((item: unknown) => typeof item !== 'string' || item.length > 160))) return 'Goal topics must be an array of at most 200 short strings.';
+  if (value.description !== undefined && (typeof value.description !== 'string' || value.description.length > 4000)) return 'Goal description must be a string of at most 4000 characters.';
+  if (value.progressPercent !== undefined && (typeof value.progressPercent !== 'number' || !Number.isFinite(value.progressPercent) || value.progressPercent < 0 || value.progressPercent > 100)) return 'Goal progress must be between 0 and 100.';
+  return null;
+}
+function validateTaskPayload(value: unknown, partial = false): string | null {
+  if (!isRecord(value)) return 'Task payload must be an object.';
+  if (value.title !== undefined && (typeof value.title !== 'string' || !value.title.trim() || value.title.length > 200)) return 'Task title must be a non-empty string of at most 200 characters.';
+  if (!partial && value.title === undefined) return 'Task title is required.';
+  if (value.description !== undefined && (typeof value.description !== 'string' || value.description.length > 4000)) return 'Task description must be a string of at most 4000 characters.';
+  if (value.scheduledDate !== undefined && !isValidPlannerDate(value.scheduledDate)) return 'Task scheduledDate must be a valid YYYY-MM-DD date.';
+  if (!partial && value.scheduledDate === undefined) return 'Task scheduledDate is required.';
+  for (const key of ['scheduledStartTime', 'scheduledEndTime']) if (value[key] !== undefined && !isValidPlannerTime(value[key])) return `Task ${key} must use 24-hour HH:mm format.`;
+  if (value.estimatedDurationMinutes !== undefined && (typeof value.estimatedDurationMinutes !== 'number' || !Number.isInteger(value.estimatedDurationMinutes) || value.estimatedDurationMinutes < 1 || value.estimatedDurationMinutes > 1440)) return 'Task duration must be an integer between 1 and 1440 minutes.';
+  if (!partial && value.estimatedDurationMinutes === undefined) return 'Task estimatedDurationMinutes is required.';
+  if (value.practiceQuestionCount !== undefined && (typeof value.practiceQuestionCount !== 'number' || !Number.isInteger(value.practiceQuestionCount) || value.practiceQuestionCount < 0 || value.practiceQuestionCount > 50)) return 'Task practiceQuestionCount must be an integer between 0 and 50.';
+  if (value.manualProgress !== undefined && (typeof value.manualProgress !== 'number' || !Number.isFinite(value.manualProgress) || value.manualProgress < 0 || value.manualProgress > 100)) return 'Task manualProgress must be between 0 and 100.';
+  return null;
+}
+
 // -------------------------------------------------------------
 // 1. OVERVIEW & COMPLETE PLANNER STATE
 // -------------------------------------------------------------
@@ -218,6 +259,8 @@ router.post('/goals', async (req: Request, res: Response) => {
   try {
     const userId = resolveUserId(req);
     const goalData = req.body;
+    const validationError = validateGoalPayload(goalData);
+    if (validationError) return res.status(400).json({ error: validationError, code: 'INVALID_GOAL' });
 
     const goal = await withUserLock(userId, async () => {
       return Database.createGoal(userId, goalData);
@@ -235,6 +278,8 @@ router.patch('/goals/:id', async (req: Request, res: Response) => {
     const userId = resolveUserId(req);
     const { id } = req.params;
     const updates = req.body;
+    const validationError = validateGoalPayload(updates, true);
+    if (validationError) return res.status(400).json({ error: validationError, code: 'INVALID_GOAL' });
 
     const goal = await withUserLock(userId, async () => {
       return Database.updateGoal(userId, id, updates);
@@ -304,6 +349,8 @@ router.post('/tasks', async (req: Request, res: Response) => {
   try {
     const userId = resolveUserId(req);
     const taskData = req.body;
+    const validationError = validateTaskPayload(taskData);
+    if (validationError) return res.status(400).json({ error: validationError, code: 'INVALID_TASK' });
 
     const task = await withUserLock(userId, async () => {
       return Database.createTask(userId, taskData);
@@ -322,6 +369,8 @@ router.patch('/tasks/:id', async (req: Request, res: Response) => {
     const userId = resolveUserId(req);
     const { id } = req.params;
     const updates = req.body;
+    const validationError = validateTaskPayload(updates, true);
+    if (validationError) return res.status(400).json({ error: validationError, code: 'INVALID_TASK' });
 
     const task = await withUserLock(userId, async () => {
       return Database.updateTask(userId, id, updates);
@@ -364,7 +413,11 @@ router.post('/tasks/:id/reschedule', async (req: Request, res: Response) => {
   try {
     const userId = resolveUserId(req);
     const { id } = req.params;
-    const { newDate, newStartTime, newEndTime } = req.body;
+    const { newDate, newStartTime, newEndTime } = req.body || {};
+    if (!isValidPlannerDate(newDate) || (newStartTime !== undefined && !isValidPlannerTime(newStartTime)) || (newEndTime !== undefined && !isValidPlannerTime(newEndTime)) || (newStartTime && newEndTime && newEndTime <= newStartTime)) {
+      res.status(400).json({ error: 'Provide a valid date and optional 24-hour start/end times with end after start.', code: 'INVALID_TASK_SCHEDULE' });
+      return;
+    }
 
     if (!newDate) {
       res.status(400).json({ error: 'newDate is required.' });
