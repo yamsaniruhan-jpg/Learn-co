@@ -29,8 +29,14 @@ export function useWorkspaceRoute() {
       if (location.hash === '#main-content') return;
       setRoute(readRoute());
     };
+    // navigate() uses pushState, which emits popstate (not hashchange).
+    // Listen to both so browser Back/Forward and external hash changes stay in sync.
     window.addEventListener('hashchange', sync);
-    return () => window.removeEventListener('hashchange', sync);
+    window.addEventListener('popstate', sync);
+    return () => {
+      window.removeEventListener('hashchange', sync);
+      window.removeEventListener('popstate', sync);
+    };
   }, []);
   const navigate = useCallback((tab: string, lesson?: { subjectId?: SubjectId; conceptId?: string }) => {
     const hash = `#${tab}${tab === 'learn' && lesson?.subjectId ? `/${lesson.subjectId}${lesson.conceptId ? `/${lesson.conceptId}` : ''}` : ''}`;
