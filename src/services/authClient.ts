@@ -43,6 +43,7 @@ export class AuthClient {
 
   static clearSession(): void {
     purgeLegacyTokenStorage();
+    if (typeof localStorage === 'undefined') return;
     try {
       localStorage.removeItem(USER_STORAGE_KEY);
     } catch (e) {
