@@ -314,7 +314,7 @@ describe('URL import DNS pinning', () => {
     vi.restoreAllMocks();
   });
 
-  function resolveHost(hostname: string, addresses: Array<{ address: string; family: number }>) {
+  function resolveHost(hostname: string) {
     return new Promise<{ address: string; family: number }>((resolve, reject) => {
       lookupPublicImportHost(hostname, {} as dns.LookupOptions, (error, address, family) => {
         if (error) return reject(error);
@@ -331,10 +331,7 @@ describe('URL import DNS pinning', () => {
       ]);
     }) as any);
 
-    await expect(resolveHost('mixed.example', [
-      { address: '93.184.216.34', family: 4 },
-      { address: '10.0.0.8', family: 4 },
-    ])).rejects.toMatchObject({ code: 'URL_BLOCKED' });
+    await expect(resolveHost('mixed.example')).rejects.toMatchObject({ code: 'URL_BLOCKED' });
   });
 
   it('rejects an empty DNS answer set', async () => {
@@ -342,7 +339,7 @@ describe('URL import DNS pinning', () => {
       callback(null, []);
     }) as any);
 
-    await expect(resolveHost('empty.example', [])).rejects.toMatchObject({ code: 'URL_BLOCKED' });
+    await expect(resolveHost('empty.example')).rejects.toMatchObject({ code: 'URL_BLOCKED' });
   });
 
   it('returns a validated public address directly for the connection lookup', async () => {
@@ -350,9 +347,7 @@ describe('URL import DNS pinning', () => {
       callback(null, [{ address: '93.184.216.34', family: 4 }]);
     }) as any);
 
-    await expect(resolveHost('public.example', [
-      { address: '93.184.216.34', family: 4 },
-    ])).resolves.toEqual({ address: '93.184.216.34', family: 4 });
+    await expect(resolveHost('public.example')).resolves.toEqual({ address: '93.184.216.34', family: 4 });
   });
 
   it('rejects reserved IPv4 and non-global IPv6 address classes', async () => {
