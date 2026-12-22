@@ -29,6 +29,46 @@ beforeAll(async () => {
   token = res.body.token;
 }, 60_000);
 
+describe('Creator Studio source intake validation', () => {
+  const auth = () => ({ Authorization: `Bearer ${token}` });
+
+  it('rejects non-object source request bodies', async () => {
+    const res = await request(app)
+      .post('/api/creator/sources')
+      .set(auth())
+      .send(['invalid']);
+    expect(res.status).toBe(400);
+    expect(res.body.code).toBe('INVALID_SOURCE_REQUEST');
+  });
+
+  it('rejects non-string file payloads before quota reservation', async () => {
+    const res = await request(app)
+      .post('/api/creator/sources')
+      .set(auth())
+      .send({ sourceType: 'text', content: 42 });
+    expect(res.status).toBe(400);
+    expect(res.body.error).toContain('content must be a string');
+  });
+
+  it('rejects unsafe file size metadata', async () => {
+    const res = await request(app)
+      .post('/api/creator/sources')
+      .set(auth())
+      .send({ sourceType: 'text', content: 'Valid source text', fileSize: 1.5 });
+    expect(res.status).toBe(400);
+    expect(res.body.error).toContain('safe integer');
+  });
+
+  it('rejects non-string fileBase64 payloads', async () => {
+    const res = await request(app)
+      .post('/api/creator/sources')
+      .set(auth())
+      .send({ sourceType: 'pdf', fileBase64: { data: 'not-a-string' } });
+    expect(res.status).toBe(400);
+    expect(res.body.error).toContain('fileBase64 must be a string');
+  });
+});
+
 describe('health & static', () => {
   it('reports healthy', async () => {
     const res = await request(app).get('/api/health');
