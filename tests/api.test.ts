@@ -147,6 +147,25 @@ describe('authorized workflows', () => {
     expect(Array.isArray(res.body.questions)).toBe(true);
     expect(res.body.questions.length).toBeGreaterThan(0);
   });
+
+  it('caps oversized practice sessions to 50 questions', async () => {
+    const res = await request(app)
+      .post('/api/learning/session/start')
+      .set(auth())
+      .send({ config: { subjectId: 'math', questionCount: 100000, timed: false } });
+    expect(res.status).toBe(200);
+    expect(res.body.config.questionCount).toBe(50);
+    expect(res.body.questions.length).toBeLessThanOrEqual(50);
+  });
+
+  it('rejects invalid practice session question counts', async () => {
+    const res = await request(app)
+      .post('/api/learning/session/start')
+      .set(auth())
+      .send({ config: { questionCount: -4, timed: false } });
+    expect(res.status).toBe(400);
+    expect(res.body.code).toBe('INVALID_QUESTION_COUNT');
+  });
 });
 
 describe('input validation', () => {
