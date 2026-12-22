@@ -659,7 +659,8 @@ export class AdaptiveAnalyticsEngine {
 
     // Composite readiness estimate
     // Readiness = 0.30 * Coverage + 0.30 * Mastery + 0.20 * Accuracy + 0.10 * Volume + 0.10 * Consistency
-    const accWeight = accuracyScore ?? 50;
+    // No attempts means no evidence of accuracy; do not substitute a neutral 50% score.
+    const accWeight = accuracyScore ?? 0;
     const rawReadiness =
       0.30 * syllabusCoveragePercent +
       0.30 * conceptMasteryPercent +
@@ -667,7 +668,7 @@ export class AdaptiveAnalyticsEngine {
       0.10 * practiceVolumeScore +
       0.10 * revisionConsistencyScore;
 
-    const estimatedReadinessScore = Math.min(100, Math.max(5, Math.round(rawReadiness)));
+    const estimatedReadinessScore = Math.min(100, Math.max(0, Math.round(rawReadiness)));
 
     // Readiness Band
     let readinessBand: 'FOUNDATIONAL' | 'DEVELOPING' | 'COMPETITIVE' | 'HIGH_CONFIDENCE' | 'BENCHMARK_READY' = 'FOUNDATIONAL';
@@ -709,7 +710,8 @@ export class AdaptiveAnalyticsEngine {
       revisionConsistencyScore,
       keyStrengthAreas,
       criticalGaps,
-      projectedPacingDaysRemaining: 45,
+      // A pacing estimate requires a measured completion rate; do not publish a fixed guess.
+      projectedPacingDaysRemaining: null,
       summaryNarrative: narrative,
     };
   }
