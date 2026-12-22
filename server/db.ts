@@ -1928,17 +1928,16 @@ export class Database {
     const now = new Date().toISOString();
     let newVersion = resource.version;
 
-    if (updates.content) {
-      newVersion += 1;
-      resource.content = updates.content;
-      if (!memoryDb.creatorResourceVersions[resourceId]) {
-        memoryDb.creatorResourceVersions[resourceId] = [];
-      }
-      memoryDb.creatorResourceVersions[resourceId].push({
+    if (updates.content !== undefined) {
+      const history = memoryDb.creatorResourceVersions[resourceId] || [];
+      newVersion = Math.max(resource.version, ...history.map((entry) => entry.versionNumber)) + 1;
+      const snapshot = JSON.parse(JSON.stringify(updates.content));
+      resource.content = snapshot;
+      memoryDb.creatorResourceVersions[resourceId] = history.concat({
         id: `ver-${resourceId}-${newVersion}`,
         resourceId,
         versionNumber: newVersion,
-        content: updates.content,
+        content: JSON.parse(JSON.stringify(snapshot)),
         changelog: updates.changelog || `Updated to version ${newVersion}`,
         createdAt: now,
       });
@@ -1979,9 +1978,36 @@ export class Database {
     if (!resource || resource.userId !== userId) {
       return [];
     }
-    return (memoryDb.creatorResourceVersions[resourceId] || []).sort(
-      (a, b) => b.versionNumber - a.versionNumber
-    );
+    return [...(memoryDb.creatorResourceVersions[resourceId] || [])]
+      .sort((a, b) => b.versionNumber - a.versionNumber);
+  }
+
+  static restoreResourceVersion(userId: string, resourceId: string, versionNumber: number): CreatorResource | null {
+    const resource = memoryDb.creatorResources[resourceId];
+    if (!resource || resource.userId !== userId) return null;
+
+    const versions = memoryDb.creatorResourceVersions[resourceId] || [];
+    const selected = versions.find((entry) => entry.versionNumber === versionNumber);
+    if (!selected) return null;
+
+    const now = new Date().toISOString();
+    const nextVersion = Math.max(resource.version, ...versions.map((entry) => entry.versionNumber)) + 1;
+    const restoredContent = JSON.parse(JSON.stringify(selected.content));
+
+    memoryDb.creatorResourceVersions[resourceId] = versions.concat({
+      id: `ver-${resourceId}-${nextVersion}`,
+      resourceId,
+      versionNumber: nextVersion,
+      content: JSON.parse(JSON.stringify(restoredContent)),
+      changelog: `Restored from version ${versionNumber}`,
+      createdAt: now,
+    });
+    resource.content = restoredContent;
+    resource.version = nextVersion;
+    resource.updatedAt = now;
+    saveDbToDisk();
+    void persistDomainRecordToSql('creator_resource', resourceId, userId, resource as unknown as Record<string, any>);
+    return resource;
   }
 
   static createJob(
