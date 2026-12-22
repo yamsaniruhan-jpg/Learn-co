@@ -229,6 +229,38 @@ describe('input validation', () => {
   });
 });
 
+
+describe('analytics task input validation', () => {
+  const auth = () => ({ Authorization: `Bearer ${token}` });
+
+  it('rejects non-boolean mistake resolution values', async () => {
+    const res = await request(app)
+      .post('/api/analytics/mistakes/nonexistent/resolve')
+      .set(auth())
+      .send({ resolved: 'false' });
+    expect(res.status).toBe(400);
+    expect(res.body.code).toBe('INVALID_RESOLVED_STATUS');
+  });
+
+  it('rejects impossible calendar dates when scheduling mistake reviews', async () => {
+    const res = await request(app)
+      .post('/api/analytics/mistakes/nonexistent/schedule-task')
+      .set(auth())
+      .send({ scheduledDate: '2026-02-30' });
+    expect(res.status).toBe(400);
+    expect(res.body.code).toBe('INVALID_SCHEDULE_DATE');
+  });
+
+  it('rejects invalid 24-hour schedule times', async () => {
+    const res = await request(app)
+      .post('/api/analytics/mistakes/nonexistent/schedule-task')
+      .set(auth())
+      .send({ scheduledTime: '25:90' });
+    expect(res.status).toBe(400);
+    expect(res.body.code).toBe('INVALID_SCHEDULE_TIME');
+  });
+});
+
 describe('unknown API routes', () => {
   it('returns a JSON 404 rather than the SPA shell', async () => {
     const res = await request(app).get('/api/does-not-exist');

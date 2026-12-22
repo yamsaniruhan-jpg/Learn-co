@@ -113,7 +113,11 @@ analyticsRouter.get('/mistakes', (req: Request, res: Response) => {
 analyticsRouter.post('/mistakes/:mistakeId/resolve', async (req: Request, res: Response) => {
   const userId = (req as any).userId;
   const mistakeId = req.params.mistakeId;
-  const { resolved } = req.body;
+  const { resolved } = req.body || {};
+
+  if (resolved !== undefined && typeof resolved !== 'boolean') {
+    return res.status(400).json({ success: false, code: 'INVALID_RESOLVED_STATUS', error: 'Resolved must be a boolean.' });
+  }
 
   try {
     const result = await withUserLock(userId, async () => {
@@ -141,7 +145,20 @@ analyticsRouter.post('/mistakes/:mistakeId/resolve', async (req: Request, res: R
 analyticsRouter.post('/mistakes/:mistakeId/schedule-task', async (req: Request, res: Response) => {
   const userId = (req as any).userId;
   const mistakeId = req.params.mistakeId;
-  const { scheduledDate, scheduledTime } = req.body;
+  const { scheduledDate, scheduledTime } = req.body || {};
+
+  if (scheduledDate !== undefined) {
+    if (typeof scheduledDate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(scheduledDate)) {
+      return res.status(400).json({ success: false, code: 'INVALID_SCHEDULE_DATE', error: 'Scheduled date must use YYYY-MM-DD format.' });
+    }
+    const parsedDate = new Date(`${scheduledDate}T00:00:00.000Z`);
+    if (Number.isNaN(parsedDate.getTime()) || parsedDate.toISOString().slice(0, 10) !== scheduledDate) {
+      return res.status(400).json({ success: false, code: 'INVALID_SCHEDULE_DATE', error: 'Scheduled date must be a valid calendar date.' });
+    }
+  }
+  if (scheduledTime !== undefined && (typeof scheduledTime !== 'string' || !/^([01]\d|2[0-3]):[0-5]\d$/.test(scheduledTime))) {
+    return res.status(400).json({ success: false, code: 'INVALID_SCHEDULE_TIME', error: 'Scheduled time must use 24-hour HH:mm format.' });
+  }
 
   try {
     const result = await withUserLock(userId, async () => {
