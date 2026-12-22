@@ -261,6 +261,48 @@ describe('analytics task input validation', () => {
   });
 });
 
+
+describe('planner mutation input validation', () => {
+  const auth = () => ({ Authorization: `Bearer ${token}` });
+
+  it('rejects impossible goal dates before persistence', async () => {
+    const res = await request(app).post('/api/planner/goals').set(auth()).send({
+      title: 'Study plan goal',
+      startDate: '2026-02-30',
+      deadline: '2027-01-01',
+      subjects: ['math'],
+    });
+    expect(res.status).toBe(400);
+    expect(res.body.code).toBe('INVALID_GOAL');
+  });
+
+  it('rejects non-object goal payloads', async () => {
+    const res = await request(app).post('/api/planner/goals').set(auth()).send(['not', 'a', 'goal']);
+    expect(res.status).toBe(400);
+    expect(res.body.code).toBe('INVALID_GOAL');
+  });
+
+  it('rejects invalid task dates and excessive durations', async () => {
+    const res = await request(app).post('/api/planner/tasks').set(auth()).send({
+      title: 'Review algebra',
+      scheduledDate: '2026-02-30',
+      estimatedDurationMinutes: 2000,
+    });
+    expect(res.status).toBe(400);
+    expect(res.body.code).toBe('INVALID_TASK');
+  });
+
+  it('rejects invalid task time ranges when rescheduling', async () => {
+    const res = await request(app).post('/api/planner/tasks/nonexistent/reschedule').set(auth()).send({
+      newDate: '2026-12-23',
+      newStartTime: '18:30',
+      newEndTime: '17:30',
+    });
+    expect(res.status).toBe(400);
+    expect(res.body.code).toBe('INVALID_TASK_SCHEDULE');
+  });
+});
+
 describe('unknown API routes', () => {
   it('returns a JSON 404 rather than the SPA shell', async () => {
     const res = await request(app).get('/api/does-not-exist');
