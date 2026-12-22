@@ -415,6 +415,19 @@ export const CreatorStudioView: React.FC<CreatorStudioViewProps> = ({
     }
   };
 
+  const handleRestoreResourceVersion = async (version: CreatorResourceVersion) => {
+    if (!activeResource || !AuthClient.hasSession()) return;
+    try {
+      const restored = await CreatorClient.restoreResourceVersion(activeResource.id, version.versionNumber);
+      setActiveResource(restored.resource);
+      setActiveVersions(restored.versions);
+      setResources((prev) => prev.map((item) => item.id === restored.resource.id ? restored.resource : item));
+      showToast(`Restored version ${version.versionNumber} as version ${restored.resource.version}.`);
+    } catch (err: any) {
+      showToast(err.message || 'Failed to restore this version.', 'error');
+    }
+  };
+
   // Add resource to Practice Arena
   const handleAddToPractice = async (res: CreatorResource) => {
     try {
