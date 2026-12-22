@@ -59,6 +59,27 @@ describe('accessible UI primitives', () => {
     expect(description?.textContent).toBe('Adjust daily goals');
   });
 
+  it('keeps title-less dialogs dismissible with an accessible close control', async () => {
+    const onClose = vi.fn();
+    await act(async () =>
+      root.render(
+        <Dialog isOpen onClose={onClose}>
+          <p>Dialog content</p>
+        </Dialog>
+      )
+    );
+
+    const dialog = container.querySelector('[role="dialog"]')!;
+    expect(dialog.getAttribute('aria-label')).toBe('Dialog');
+    expect(container.querySelector('button[aria-label="Close dialog"]')).toBeTruthy();
+    expect(container.querySelector('button.bg-scrim')).toBeTruthy();
+
+    await act(async () => {
+      (container.querySelector('button[aria-label="Close dialog"]') as HTMLButtonElement).click();
+    });
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
   it('closes on Escape and restores focus to the trigger', async () => {
     const onClose = vi.fn();
     function Example() {
@@ -115,6 +136,24 @@ describe('accessible UI primitives', () => {
       window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true }));
     });
     expect(document.activeElement).toBe(last);
+  });
+
+  it('skips controls inside hidden or inert dialog sections', async () => {
+    await act(async () =>
+      root.render(
+        <Harness open onClose={() => {}}>
+          <div hidden>
+            <button type="button">Hidden action</button>
+          </div>
+          <button type="button">Visible action</button>
+        </Harness>
+      )
+    );
+
+    await act(async () => {
+      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+    });
+    expect(document.activeElement?.textContent).toBe('Visible action');
   });
 
   it('provides tablist semantics and arrow-key tab selection', async () => {

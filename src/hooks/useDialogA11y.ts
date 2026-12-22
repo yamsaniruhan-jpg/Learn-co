@@ -16,7 +16,11 @@ let openModalCount = 0;
 let bodyOverflowBeforeLock = '';
 
 function isVisible(element: HTMLElement): boolean {
-  return !element.hasAttribute('hidden') && element.getAttribute('aria-hidden') !== 'true';
+  // A focusable descendant is not usable when any ancestor is hidden, inert,
+  // or removed from the accessibility tree.
+  if (element.closest('[hidden], [inert], [aria-hidden="true"]')) return false;
+  const style = window.getComputedStyle(element);
+  return style.display !== 'none' && style.visibility !== 'hidden' && style.visibility !== 'collapse';
 }
 
 function focusableWithin(container: HTMLElement): HTMLElement[] {
