@@ -22,12 +22,12 @@ function isRecord(value: unknown): value is Record<string, any> {
   return !!value && typeof value === 'object' && !Array.isArray(value);
 }
 function isValidPlannerDate(value: unknown): value is string {
-  if (typeof value !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const parsed = new Date(`${value}T00:00:00.000Z`);
   return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
 }
 function isValidPlannerTime(value: unknown): value is string {
-  return typeof value === 'string' && /^([01]\\d|2[0-3]):[0-5]\\d$/.test(value);
+  return typeof value === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
 }
 function validateGoalPayload(value: unknown, partial = false): string | null {
   if (!isRecord(value)) return 'Goal payload must be an object.';
