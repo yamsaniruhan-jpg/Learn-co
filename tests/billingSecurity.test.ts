@@ -69,7 +69,7 @@ describe('production billing safeguards', () => {
       import Stripe from 'stripe';
       import request from 'supertest';
       const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
-      const payload = JSON.stringify({id:'evt_local', type:'checkout.session.completed', data:{object:{client_reference_id:'student', metadata:{tier:'pro'}}}});
+      const payload = JSON.stringify({id:'evt_local', type:'checkout.session.completed', data:{object:{mode:'subscription', payment_status:'paid', client_reference_id:'student', customer:'cus_local', subscription:'sub_local', metadata:{tier:'pro'}}}});
       const sig = stripe.webhooks.generateTestHeaderString({payload, secret:process.env.STRIPE_WEBHOOK_SECRET});
       const app = await createApp();
       const response = await request(app).post('/api/subscription/webhook').set('Content-Type','application/json').set('stripe-signature',sig).send(payload);
