@@ -297,7 +297,7 @@ router.get('/resources/:id', requireAuth, (req: AuthenticatedRequest, res: Respo
 router.post('/resources/:id/versions/:versionNumber/restore', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const versionNumber = Number(req.params.versionNumber);
-    if (!/^\\d+$/.test(req.params.versionNumber) || !Number.isSafeInteger(versionNumber) || versionNumber < 1) {
+    if (!/^\d+$/.test(req.params.versionNumber) || !Number.isSafeInteger(versionNumber) || versionNumber < 1) {
       res.status(400).json({ error: 'A positive integer version number is required.', code: 'INVALID_RESOURCE_VERSION' });
       return;
     }
