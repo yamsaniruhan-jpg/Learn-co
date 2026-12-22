@@ -138,6 +138,24 @@ describe('accessible UI primitives', () => {
     expect(document.activeElement).toBe(last);
   });
 
+  it('skips controls inside hidden or inert dialog sections', async () => {
+    await act(async () =>
+      root.render(
+        <Harness open onClose={() => {}}>
+          <div hidden>
+            <button type="button">Hidden action</button>
+          </div>
+          <button type="button">Visible action</button>
+        </Harness>
+      )
+    );
+
+    await act(async () => {
+      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+    });
+    expect(document.activeElement?.textContent).toBe('Visible action');
+  });
+
   it('provides tablist semantics and arrow-key tab selection', async () => {
     const onChange = vi.fn();
     await act(async () =>
