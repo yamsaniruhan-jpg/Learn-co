@@ -208,6 +208,56 @@ describe('authorized workflows', () => {
   });
 });
 
+describe('Learning Studio session and assessment validation', () => {
+  const auth = () => ({ Authorization: `Bearer ${token}` });
+
+  it('rejects fractional or string practice question counts', async () => {
+    for (const questionCount of [2.5, '5']) {
+      const res = await request(app).post('/api/learning/session/start').set(auth()).send({ config: { questionCount } });
+      expect(res.status).toBe(400);
+      expect(res.body.code).toBe('INVALID_QUESTION_COUNT');
+    }
+  });
+
+  it('rejects malformed excluded question IDs in practice sessions', async () => {
+    const res = await request(app).post('/api/learning/session/start').set(auth())
+      .send({ config: { questionCount: 5, excludeQuestionIds: ['q-1', 2] } });
+    expect(res.status).toBe(400);
+    expect(res.body.code).toBe('INVALID_EXCLUDED_QUESTION_IDS');
+  });
+
+  it('rejects unsupported Olympiad contest tracks and invalid durations', async () => {
+    const badTrack = await request(app).post('/api/learning/contest/start').set(auth())
+      .send({ track: 'unknown', questionCount: 10, durationMinutes: 30 });
+    expect(badTrack.status).toBe(400);
+    expect(badTrack.body.code).toBe('INVALID_CONTEST_TRACK');
+
+    const badDuration = await request(app).post('/api/learning/contest/start').set(auth())
+      .send({ track: 'mixed', questionCount: 10, durationMinutes: 500 });
+    expect(badDuration.status).toBe(400);
+    expect(badDuration.body.code).toBe('INVALID_CONTEST_DURATION');
+  });
+
+  it('rejects malformed contest submission metadata', async () => {
+    const res = await request(app).post('/api/learning/contest/submit').set(auth())
+      .send({ contestId: 'not-a-contest', answers: [], timeSpentSeconds: '12' });
+    expect(res.status).toBe(400);
+    expect(res.body.code).toBe('INVALID_CONTEST_ANSWERS');
+  });
+
+  it('rejects malformed question-bank pagination instead of silently coercing it', async () => {
+    const res = await request(app).get('/api/learning/questions?page=2abc&limit=20').set(auth());
+    expect(res.status).toBe(400);
+    expect(res.body.code).toBe('INVALID_QUESTION_PAGINATION');
+  });
+
+  it('rejects oversized question-bank search terms', async () => {
+    const res = await request(app).get(`/api/learning/questions?search=${'x'.repeat(201)}`).set(auth());
+    expect(res.status).toBe(400);
+    expect(res.body.code).toBe('INVALID_QUESTION_SEARCH');
+  });
+});
+
 describe('input validation', () => {
   const auth = () => ({ Authorization: `Bearer ${token}` });
 
