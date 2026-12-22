@@ -207,7 +207,7 @@ export const IntelligenceView: React.FC<IntelligenceViewProps> = ({
       revisionConsistencyScore: 0,
       keyStrengthAreas: [],
       criticalGaps: [],
-      projectedPacingDaysRemaining: 0,
+      projectedPacingDaysRemaining: null,
       summaryNarrative: 'Complete a calibrated practice ladder to generate empirical exam readiness metrics.',
     },
     masteryList: [],

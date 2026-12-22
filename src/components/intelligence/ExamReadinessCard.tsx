@@ -151,7 +151,7 @@ export const ExamReadinessCard: React.FC<ExamReadinessCardProps> = ({
             <div className="flex justify-between text-xs font-semibold mb-1">
               <span className="text-ink-soft flex items-center gap-1.5">
                 <BookOpen className="w-3.5 h-3.5 text-brand" />
-                Syllabus Coverage (Weight: 35%)
+                Syllabus Coverage (Weight: 30%)
               </span>
               <span className="font-bold text-ink tabular-nums">
                 {readiness.syllabusCoveragePercent}%
@@ -165,7 +165,7 @@ export const ExamReadinessCard: React.FC<ExamReadinessCardProps> = ({
             <div className="flex justify-between text-xs font-semibold mb-1">
               <span className="text-ink-soft flex items-center gap-1.5">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
-                Empirical Concept Mastery (Weight: 35%)
+                Empirical Concept Mastery (Weight: 30%)
               </span>
               <span className="font-bold text-ink tabular-nums">
                 {readiness.conceptMasteryPercent}%
@@ -200,6 +200,20 @@ export const ExamReadinessCard: React.FC<ExamReadinessCardProps> = ({
               </span>
             </div>
             <Progress value={readiness.practiceVolumeScore} color="blue" size="sm" />
+          </div>
+
+          {/* Revision consistency */}
+          <div>
+            <div className="flex justify-between text-xs font-semibold mb-1">
+              <span className="text-ink-soft flex items-center gap-1.5">
+                <TrendingUp className="w-3.5 h-3.5 text-brand-text" />
+                Revision Consistency (Weight: 10%)
+              </span>
+              <span className="font-bold text-ink tabular-nums">
+                {readiness.revisionConsistencyScore}%
+              </span>
+            </div>
+            <Progress value={readiness.revisionConsistencyScore} color="indigo" size="sm" />
           </div>
         </div>
       </div>
