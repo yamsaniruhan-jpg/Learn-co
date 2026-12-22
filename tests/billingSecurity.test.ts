@@ -94,3 +94,54 @@ describe('production billing safeguards', () => {
     expect(JSON.parse(output.trim().split('\n').at(-1)!)).toEqual({ valid: 200, invalid: 400 });
   });
 });
+
+
+  it('rejects signed checkout events that do not prove a paid subscription', () => {
+    const output = run(`
+      import { createRequire } from 'node:module';
+      const require = createRequire(import.meta.url);
+      const express = require('express');
+      const request = require('supertest');
+      const Stripe = require('stripe');
+      const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
+      const { setSessionResolver } = require('./middleware/auth.js');
+      setSessionResolver(() => ({ id: 'student', email: 'student@example.org', subscription: 'free' }));
+      const app = express(); app.use(express.json());
+      app.use('/api/subscription', require('./routes/subscription.js'));
+      const payload = JSON.stringify({id:'evt_unpaid', type:'checkout.session.completed', data:{object:{
+        mode:'subscription', payment_status:'unpaid', client_reference_id:'student',
+        customer:'cus_test', subscription:'sub_test', metadata:{tier:'pro'}
+      }}});
+      const sig = stripe.webhooks.generateTestHeaderString({payload, secret:process.env.STRIPE_WEBHOOK_SECRET});
+      const response = await request(app).post('/api/subscription/webhook')
+        .set('Content-Type','application/json').set('stripe-signature',sig).send(payload);
+      console.log(JSON.stringify({status:response.status, body:response.body}));
+    `);
+    const result = JSON.parse(output.trim().split('\\n').at(-1)!);
+    expect(result.status).toBe(400);
+    expect(result.body.error).toContain('Invalid subscription checkout event');
+  });
+
+  it('rejects unknown tier values in signed checkout events', () => {
+    const output = run(`
+      import { createRequire } from 'node:module';
+      const require = createRequire(import.meta.url);
+      const express = require('express');
+      const request = require('supertest');
+      const Stripe = require('stripe');
+      const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
+      const app = express(); app.use(express.json());
+      app.use('/api/subscription', require('./routes/subscription.js'));
+      const payload = JSON.stringify({id:'evt_bad_tier', type:'checkout.session.completed', data:{object:{
+        mode:'subscription', payment_status:'paid', client_reference_id:'student',
+        customer:'cus_test', subscription:'sub_test', metadata:{tier:'admin'}
+      }}});
+      const sig = stripe.webhooks.generateTestHeaderString({payload, secret:process.env.STRIPE_WEBHOOK_SECRET});
+      const response = await request(app).post('/api/subscription/webhook')
+        .set('Content-Type','application/json').set('stripe-signature',sig).send(payload);
+      console.log(JSON.stringify({status:response.status, body:response.body}));
+    `);
+    const result = JSON.parse(output.trim().split('\\n').at(-1)!);
+    expect(result.status).toBe(400);
+    expect(result.body.error).toContain('Invalid subscription checkout event');
+  });
