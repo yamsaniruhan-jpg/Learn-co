@@ -71,9 +71,21 @@ router.post('/sources', requireAuth, async (req: AuthenticatedRequest, res: Resp
   let sourceCreated = false;
 
   try {
+    if (!req.body || typeof req.body !== 'object' || Array.isArray(req.body)) {
+      res.status(400).json({ error: 'A valid source request object is required.', code: 'INVALID_SOURCE_REQUEST' });
+      return;
+    }
     const { title, sourceType, fileName, fileSize, url } = req.body;
     // `fileBase64` is the preferred transport for uploads; `content` is kept for
     // backwards compatibility with existing clients and pasted text.
+    if (req.body.fileBase64 !== undefined && typeof req.body.fileBase64 !== 'string') {
+      res.status(400).json({ error: 'fileBase64 must be a string.' });
+      return;
+    }
+    if (req.body.content !== undefined && typeof req.body.content !== 'string') {
+      res.status(400).json({ error: 'content must be a string.' });
+      return;
+    }
     const content: string | undefined = req.body.fileBase64 || req.body.content;
 
     if (!sourceType || !['text', 'pdf', 'url'].includes(sourceType)) {
@@ -97,8 +109,8 @@ router.post('/sources', requireAuth, async (req: AuthenticatedRequest, res: Resp
       res.status(400).json({ error: 'fileName must be a string.' });
       return;
     }
-    if (fileSize !== undefined && (typeof fileSize !== 'number' || !Number.isFinite(fileSize) || fileSize < 0)) {
-      res.status(400).json({ error: 'fileSize must be a non-negative finite number.' });
+    if (fileSize !== undefined && (typeof fileSize !== 'number' || !Number.isSafeInteger(fileSize) || fileSize < 0)) {
+      res.status(400).json({ error: 'fileSize must be a non-negative safe integer.' });
       return;
     }
 
