@@ -37,10 +37,12 @@ export const Dialog: React.FC<DialogProps> = ({
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
       {/* Translucent backdrop for depth (no blur) */}
-      <div
-        className="fixed inset-0 bg-scrim"
+      <button
+        type="button"
+        className="fixed inset-0 bg-scrim cursor-default"
         onClick={onClose}
-        aria-hidden="true"
+        aria-label="Close dialog"
+        tabIndex={-1}
       />
 
       {/* Modal Container */}
@@ -54,11 +56,10 @@ export const Dialog: React.FC<DialogProps> = ({
         aria-label={title ? undefined : 'Dialog'}
         tabIndex={-1}
       >
-        {/* Header */}
-        {(title || description) && (
-          <div className="flex items-start justify-between p-6 pb-4 border-b border-line">
-            <div>
-              {title && (
+        {/* Keep a visible close control even for dialogs without a heading. */}
+        <div className="flex items-start justify-between gap-4 p-5 sm:p-6 pb-4 border-b border-line">
+          <div className="min-w-0">
+            {title && (
                 <h3
                   id={titleId}
                   className="text-lg font-black text-ink tracking-tight font-display"
@@ -70,17 +71,18 @@ export const Dialog: React.FC<DialogProps> = ({
                 <p id={descriptionId} className="text-xs text-ink-soft mt-1 font-semibold">
                   {description}
                 </p>
-              )}
-            </div>
-            <button
-              onClick={onClose}
-              className="p-2 rounded-xl border border-transparent hover:border-line text-ink-soft hover:text-ink dark:hover:text-ink hover:bg-subtle transition-colors cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center"
-              aria-label="Close dialog"
-            >
-              <X className="w-5 h-5" />
-            </button>
+            )}
+            {!title && !description && <span className="sr-only">Dialog</span>}
           </div>
-        )}
+          <button
+            type="button"
+            onClick={onClose}
+            className="p-2 -mt-1 -mr-1 rounded-xl border border-transparent hover:border-line text-ink-soft hover:text-ink hover:bg-subtle transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center shrink-0"
+            aria-label="Close dialog"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
 
         {/* Content Body */}
         <div className="p-5 sm:p-6 min-h-0 overflow-y-auto">{children}</div>
