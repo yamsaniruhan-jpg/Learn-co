@@ -93,8 +93,6 @@ describe('production billing safeguards', () => {
     `);
     expect(JSON.parse(output.trim().split('\n').at(-1)!)).toEqual({ valid: 200, invalid: 400 });
   });
-});
-
 
   it('rejects signed checkout events that do not prove a paid subscription', () => {
     const output = run(`
@@ -117,7 +115,7 @@ describe('production billing safeguards', () => {
         .set('Content-Type','application/json').set('stripe-signature',sig).send(payload);
       console.log(JSON.stringify({status:response.status, body:response.body}));
     `);
-    const result = JSON.parse(output.trim().split('\\n').at(-1)!);
+    const result = JSON.parse(output.trim().split('\n').at(-1)!);
     expect(result.status).toBe(400);
     expect(result.body.error).toContain('Invalid subscription checkout event');
   });
@@ -145,3 +143,4 @@ describe('production billing safeguards', () => {
     expect(result.status).toBe(400);
     expect(result.body.error).toContain('Invalid subscription checkout event');
   });
+});
