@@ -292,6 +292,34 @@ router.get('/resources/:id', requireAuth, (req: AuthenticatedRequest, res: Respo
   }
 });
 
+// POST /api/creator/resources/:id/versions/:versionNumber/restore
+// Restoring creates a new version; it never rewrites or removes existing history.
+router.post('/resources/:id/versions/:versionNumber/restore', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const versionNumber = Number(req.params.versionNumber);
+    if (!/^\\d+$/.test(req.params.versionNumber) || !Number.isSafeInteger(versionNumber) || versionNumber < 1) {
+      res.status(400).json({ error: 'A positive integer version number is required.', code: 'INVALID_RESOURCE_VERSION' });
+      return;
+    }
+
+    const restored = Database.restoreResourceVersion(req.userId!, req.params.id, versionNumber);
+    if (!restored) {
+      res.status(404).json({ error: 'Resource or requested version not found.', code: 'RESOURCE_VERSION_NOT_FOUND' });
+      return;
+    }
+
+    await flushCurrentState();
+    res.json({
+      success: true,
+      resource: restored,
+      versions: Database.getResourceVersions(req.userId!, req.params.id),
+      restoredFromVersion: versionNumber,
+    });
+  } catch (err: any) {
+    res.status(500).json({ error: 'Could not confirm the restored resource was saved. Reload the resource before retrying.' });
+  }
+});
+
 // PUT /api/creator/resources/:id
 router.put('/resources/:id', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
   try {
