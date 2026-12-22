@@ -514,6 +514,45 @@ describe('Creator Studio generation request validation', () => {
   });
 });
 
+describe('Creator Studio resource edit validation', () => {
+  const auth = () => ({ Authorization: `Bearer ${token}` });
+
+  it('rejects non-object and empty resource update payloads', async () => {
+    const malformed = await request(app).put('/api/creator/resources/missing').set(auth()).send(['invalid']);
+    expect(malformed.status).toBe(400);
+    expect(malformed.body.code).toBe('INVALID_RESOURCE_UPDATE');
+
+    const empty = await request(app).put('/api/creator/resources/missing').set(auth()).send({});
+    expect(empty.status).toBe(400);
+    expect(empty.body.code).toBe('EMPTY_RESOURCE_UPDATE');
+  });
+
+  it('rejects invalid content shapes and oversized resource content', async () => {
+    const badShape = await request(app).put('/api/creator/resources/missing').set(auth()).send({ content: ['not', 'an', 'object'] });
+    expect(badShape.status).toBe(400);
+    expect(badShape.body.code).toBe('INVALID_RESOURCE_CONTENT');
+
+    const tooLarge = await request(app).put('/api/creator/resources/missing').set(auth())
+      .send({ content: { rawText: 'x'.repeat(1024 * 1024 + 1) } });
+    expect(tooLarge.status).toBe(413);
+    expect(tooLarge.body.code).toBe('RESOURCE_CONTENT_TOO_LARGE');
+  });
+
+  it('validates resource metadata and changelog before looking up the resource', async () => {
+    const badDifficulty = await request(app).put('/api/creator/resources/missing').set(auth()).send({ difficulty: 'expert' });
+    expect(badDifficulty.status).toBe(400);
+    expect(badDifficulty.body.code).toBe('INVALID_RESOURCE_DIFFICULTY');
+
+    const badTags = await request(app).put('/api/creator/resources/missing').set(auth()).send({ tags: [''] });
+    expect(badTags.status).toBe(400);
+    expect(badTags.body.code).toBe('INVALID_RESOURCE_TAGS');
+
+    const badChangelog = await request(app).put('/api/creator/resources/missing').set(auth()).send({ changelog: 42 });
+    expect(badChangelog.status).toBe(400);
+    expect(badChangelog.body.code).toBe('INVALID_RESOURCE_CHANGELOG');
+  });
+});
+
 describe('cookie-backed end-to-end learner workflow', () => {
   it('keeps signup, onboarding, planner data and sign-out in one authenticated session', async () => {
     const agent = request.agent(app);
