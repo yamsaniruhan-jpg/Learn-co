@@ -196,6 +196,24 @@ describe('input validation', () => {
     expect(res.body.success).toBe(true);
   });
 
+  it('rejects non-finite or excessive solving time metadata', async () => {
+    const res = await request(app)
+      .post('/api/practice/submit-attempt')
+      .set(auth())
+      .send({ questionId: 'q-1', subjectId: 'math', isCorrect: true, selectedAnswer: 'A', solvingTimeSeconds: 999999 });
+    expect(res.status).toBe(400);
+    expect(res.body.code).toBe('INVALID_ATTEMPT_METADATA');
+  });
+
+  it('rejects invalid hint counts', async () => {
+    const res = await request(app)
+      .post('/api/practice/submit-attempt')
+      .set(auth())
+      .send({ questionId: 'q-1', subjectId: 'math', isCorrect: true, selectedAnswer: 'A', hintsRevealedCount: -1 });
+    expect(res.status).toBe(400);
+    expect(res.body.code).toBe('INVALID_ATTEMPT_METADATA');
+  });
+
   it('returns JSON (not an HTML stack trace) for malformed JSON bodies', async () => {
     const res = await request(app)
       .post('/api/practice/submit-attempt')
