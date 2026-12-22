@@ -17,14 +17,14 @@ export function convertCreatorQuiz(resource: CreatorResource): QuestionBankItem[
     if (typeof q?.question !== 'string' || !q.question.trim() || q.question.length > 2000 ||
         options.length < 2 || options.length > 8 ||
         options.some((option: unknown) => typeof option !== 'string' || !option.trim() || option.length > 500) ||
-        new Set(options.map((option: string) => option.normalize('NFKC').toLowerCase().replace(/[^\\p{L}\\p{N}]+/gu, ' ').trim())).size !== options.length ||
+        new Set(options.map((option: string) => option.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim())).size !== options.length ||
         typeof answer !== 'string' || !answer.trim() || !options.includes(answer) ||
         (index !== undefined && indexedAnswer === undefined) ||
         (explicitAnswer !== undefined && indexedAnswer !== undefined && explicitAnswer !== indexedAnswer)) {
       throw new Error(`Quiz item ${idx + 1} needs a question, 2–8 distinct valid choices and a matching answer before transfer.`);
     }
     const normalizedPrompt = q.question.normalize('NFKC').toLowerCase()
-      .replace(/[^\\p{L}\\p{N}]+/gu, ' ').trim();
+      .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
     if (seenPrompts.has(normalizedPrompt)) {
       throw new Error(`Quiz item ${idx + 1} duplicates an earlier question in this quiz.`);
     }
