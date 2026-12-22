@@ -18,6 +18,22 @@ import { persistGamificationToSql } from '../../src/db/persistence';
 
 const router = Router();
 
+const COPILOT_MODES = ['socratic_hint', 'conceptual_explainer', 'exam_solver', 'code_tutor', 'mistake_doctor', 'practice_generator'];
+const LEARNER_LEVELS = ['beginner', 'intermediate', 'advanced', 'exam_focused'];
+const isPlainRecord = (value: unknown): value is Record<string, any> =>
+  Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+const validateCopilotOptions = (body: Record<string, any>) => {
+  if (body.mode !== undefined && (typeof body.mode !== 'string' || !COPILOT_MODES.includes(body.mode))) return 'mode is not supported.';
+  if (body.learnerLevel !== undefined && (typeof body.learnerLevel !== 'string' || !LEARNER_LEVELS.includes(body.learnerLevel))) return 'learnerLevel is not supported.';
+  if (body.context !== undefined && !isPlainRecord(body.context)) return 'context must be an object.';
+  if (body.selectedModel !== undefined && (typeof body.selectedModel !== 'string' || body.selectedModel.length > 120)) return 'selectedModel must be a string of at most 120 characters.';
+  if (body.hintFirst !== undefined && typeof body.hintFirst !== 'boolean') return 'hintFirst must be a boolean.';
+  if (body.revealFullSolution !== undefined && typeof body.revealFullSolution !== 'boolean') return 'revealFullSolution must be a boolean.';
+  if (body.context?.studyContextNote !== undefined && (typeof body.context.studyContextNote !== 'string' || body.context.studyContextNote.length > 12000)) return 'context.studyContextNote must be a string of at most 12000 characters.';
+  return null;
+};
+
+
 // Reservations are in-memory and not transactional across processes. Avoid
 // subtracting yesterday's reservation from a new day's quota after a slow call.
 function refundUnavailableDoubt(userId: string, reservationDate: string | undefined) {
@@ -72,7 +88,11 @@ router.get('/conversations', requireAuth, (req: AuthenticatedRequest, res: Respo
   try {
     const userId = req.userId!;
     const { search } = req.query;
-    const conversations = Database.listCopilotConversations(userId, search as string);
+    if (search !== undefined && (typeof search !== 'string' || search.length > 200)) {
+      res.status(400).json({ error: 'search must be a string of at most 200 characters.', code: 'INVALID_CONVERSATION_SEARCH' });
+      return;
+    }
+    const conversations = Database.listCopilotConversations(userId, search as string | undefined);
     res.json({ conversations });
   } catch (err: any) {
     res.status(500).json({ error: err.message || 'Failed to list conversations.' });
@@ -83,9 +103,18 @@ router.get('/conversations', requireAuth, (req: AuthenticatedRequest, res: Respo
 router.post('/conversations', requireAuth, (req: AuthenticatedRequest, res: Response) => {
   try {
     const userId = req.userId!;
-    const { title, mode, learnerLevel, subjectId } = req.body || {};
-    if (title !== undefined && typeof title !== 'string') {
-      res.status(400).json({ error: 'title must be a string.' });
+    if (!isPlainRecord(req.body)) {
+      res.status(400).json({ error: 'A conversation request object is required.', code: 'INVALID_CONVERSATION_REQUEST' });
+      return;
+    }
+    const { title, mode, learnerLevel, subjectId } = req.body;
+    if (title !== undefined && (typeof title !== 'string' || !title.trim())) {
+      res.status(400).json({ error: 'title must be a non-empty string.', code: 'INVALID_CONVERSATION_TITLE' });
+      return;
+    }
+    const optionError = validateCopilotOptions({ mode, learnerLevel });
+    if (optionError || (subjectId !== undefined && (typeof subjectId !== 'string' || subjectId.length > 80))) {
+      res.status(400).json({ error: optionError || 'subjectId must be a string of at most 80 characters.', code: 'INVALID_CONVERSATION_OPTIONS' });
       return;
     }
 
@@ -125,13 +154,22 @@ router.patch('/conversations/:id', requireAuth, (req: AuthenticatedRequest, res:
   try {
     const userId = req.userId!;
     const convId = req.params.id;
-    const { title, mode, learnerLevel, subjectId, pinned } = req.body || {};
-    if (title !== undefined && typeof title !== 'string') {
-      res.status(400).json({ error: 'title must be a string.' });
+    if (!isPlainRecord(req.body)) {
+      res.status(400).json({ error: 'A conversation update object is required.', code: 'INVALID_CONVERSATION_REQUEST' });
+      return;
+    }
+    const { title, mode, learnerLevel, subjectId, pinned } = req.body;
+    if (title !== undefined && (typeof title !== 'string' || !title.trim())) {
+      res.status(400).json({ error: 'title must be a non-empty string.', code: 'INVALID_CONVERSATION_TITLE' });
       return;
     }
     if (pinned !== undefined && typeof pinned !== 'boolean') {
-      res.status(400).json({ error: 'pinned must be a boolean.' });
+      res.status(400).json({ error: 'pinned must be a boolean.', code: 'INVALID_CONVERSATION_OPTIONS' });
+      return;
+    }
+    const optionError = validateCopilotOptions({ mode, learnerLevel });
+    if (optionError || (subjectId !== undefined && (typeof subjectId !== 'string' || subjectId.length > 80))) {
+      res.status(400).json({ error: optionError || 'subjectId must be a string of at most 80 characters.', code: 'INVALID_CONVERSATION_OPTIONS' });
       return;
     }
 
@@ -220,7 +258,16 @@ router.get('/history/export', requireAuth, (req: AuthenticatedRequest, res: Resp
 router.post('/chat', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const userId = req.userId!;
+    if (!isPlainRecord(req.body)) {
+      res.status(400).json({ error: 'A chat request object is required.', code: 'INVALID_COPILOT_REQUEST' });
+      return;
+    }
     const body = req.body as CopilotPromptOptions & { message?: string };
+    const optionError = validateCopilotOptions(body as Record<string, any>);
+    if (optionError) {
+      res.status(400).json({ error: optionError, code: 'INVALID_COPILOT_OPTIONS' });
+      return;
+    }
     const {
       conversationId,
       mode = 'socratic_hint',
@@ -243,6 +290,18 @@ router.post('/chat', requireAuth, async (req: AuthenticatedRequest, res: Respons
 
     if (!rawPrompt.trim() && !validImage) {
       res.status(400).json({ error: 'Prompt or question image is required.' });
+      return;
+    }
+    if (rawPrompt.length > 12000) {
+      res.status(400).json({ error: 'prompt must be 12000 characters or fewer.', code: 'INVALID_COPILOT_PROMPT' });
+      return;
+    }
+    if (body.message !== undefined && typeof body.message !== 'string') {
+      res.status(400).json({ error: 'message must be a string.', code: 'INVALID_COPILOT_PROMPT' });
+      return;
+    }
+    if (conversationId !== undefined && (typeof conversationId !== 'string' || conversationId.length > 128)) {
+      res.status(400).json({ error: 'conversationId is invalid.', code: 'INVALID_COPILOT_CONVERSATION_ID' });
       return;
     }
 
@@ -362,6 +421,16 @@ router.post('/chat', requireAuth, async (req: AuthenticatedRequest, res: Respons
 router.post('/stream', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const userId = req.userId!;
+    if (!isPlainRecord(req.body)) {
+      res.status(400).json({ error: 'A streaming chat request object is required.', code: 'INVALID_COPILOT_REQUEST' });
+      return;
+    }
+    const streamBody = req.body as CopilotPromptOptions;
+    const optionError = validateCopilotOptions(streamBody as Record<string, any>);
+    if (optionError) {
+      res.status(400).json({ error: optionError, code: 'INVALID_COPILOT_OPTIONS' });
+      return;
+    }
     const {
       conversationId,
       prompt: rawPrompt,
@@ -385,6 +454,18 @@ router.post('/stream', requireAuth, async (req: AuthenticatedRequest, res: Respo
     const cleanPrompt = typeof rawPrompt === 'string' ? rawPrompt.trim() : '';
     if (!cleanPrompt && !validImage) {
       res.status(400).json({ error: 'Prompt or question image is required.' });
+      return;
+    }
+    if (typeof rawPrompt !== 'string' && rawPrompt !== undefined) {
+      res.status(400).json({ error: 'prompt must be a string.', code: 'INVALID_COPILOT_PROMPT' });
+      return;
+    }
+    if (cleanPrompt.length > 12000) {
+      res.status(400).json({ error: 'prompt must be 12000 characters or fewer.', code: 'INVALID_COPILOT_PROMPT' });
+      return;
+    }
+    if (conversationId !== undefined && (typeof conversationId !== 'string' || conversationId.length > 128)) {
+      res.status(400).json({ error: 'conversationId is invalid.', code: 'INVALID_COPILOT_CONVERSATION_ID' });
       return;
     }
     const prompt = cleanPrompt || 'Solve and explain the question shown in this image.';
@@ -575,7 +656,20 @@ router.post('/stream', requireAuth, async (req: AuthenticatedRequest, res: Respo
 router.post('/tools/execute', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const userId = req.userId!;
-    const { toolName, toolInput, args } = req.body || {};
+    if (!isPlainRecord(req.body)) {
+      res.status(400).json({ error: 'A tool execution request object is required.', code: 'INVALID_COPILOT_TOOL_REQUEST' });
+      return;
+    }
+    const { toolName, toolInput, args } = req.body;
+    const effectiveInput = toolInput ?? args;
+    if (effectiveInput !== undefined && !isPlainRecord(effectiveInput)) {
+      res.status(400).json({ error: 'toolInput must be an object.', code: 'INVALID_COPILOT_TOOL_INPUT' });
+      return;
+    }
+    if (effectiveInput && JSON.stringify(effectiveInput).length > 20000) {
+      res.status(400).json({ error: 'toolInput exceeds the 20000-character limit.', code: 'INVALID_COPILOT_TOOL_INPUT' });
+      return;
+    }
 
     if (typeof toolName !== 'string' || !toolName.trim() || toolName.length > 100) {
       res.status(400).json({ error: 'A valid toolName string is required.' });
@@ -584,7 +678,7 @@ router.post('/tools/execute', requireAuth, async (req: AuthenticatedRequest, res
 
     const cleanToolName = toolName.trim();
     assertStudyQueryAllowed([cleanToolName]);
-    const result = await CopilotToolRegistry.executeTool(userId, cleanToolName, toolInput ?? args);
+    const result = await CopilotToolRegistry.executeTool(userId, cleanToolName, effectiveInput);
     if (result?.code === 'STUDY_ONLY_RESTRICTION') {
       res.status(403).json({ error: result.error, code: result.code });
       return;
@@ -603,6 +697,10 @@ router.post('/tools/execute', requireAuth, async (req: AuthenticatedRequest, res
 router.post('/practice/submit', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const userId = req.userId!;
+    if (!isPlainRecord(req.body)) {
+      res.status(400).json({ error: 'A practice submission object is required.', code: 'INVALID_COPILOT_PRACTICE_REQUEST' });
+      return;
+    }
     const {
       questionId = `q-gen-${Date.now()}`,
       subjectId = 'math',
@@ -613,9 +711,17 @@ router.post('/practice/submit', requireAuth, async (req: AuthenticatedRequest, r
       timeSpentSeconds = 30,
     } = req.body || {};
 
-    const safeTimeSpent = Number.isFinite(Number(timeSpentSeconds))
-      ? Math.min(86400, Math.max(0, Math.round(Number(timeSpentSeconds))))
-      : 30;
+    if (typeof questionId !== 'string' || !questionId.trim() || questionId.length > 128 ||
+        typeof subjectId !== 'string' || !subjectId.trim() || subjectId.length > 80 ||
+        typeof topic !== 'string' || !topic.trim() || topic.length > 200) {
+      res.status(400).json({ error: 'questionId, subjectId, and topic must be valid bounded strings.', code: 'INVALID_COPILOT_PRACTICE_METADATA' });
+      return;
+    }
+    if (typeof timeSpentSeconds !== 'number' || !Number.isInteger(timeSpentSeconds) || timeSpentSeconds < 0 || timeSpentSeconds > 86400) {
+      res.status(400).json({ error: 'timeSpentSeconds must be an integer from 0 to 86400.', code: 'INVALID_COPILOT_PRACTICE_TIME' });
+      return;
+    }
+    const safeTimeSpent = timeSpentSeconds;
 
     let resolvedCorrectAnswer = providedCorrectAnswer;
     const bankQuestion = findMasterQuestionById(questionId);
