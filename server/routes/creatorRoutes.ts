@@ -607,7 +607,7 @@ router.post('/generate', requireAuth, async (req: AuthenticatedRequest, res: Res
         });
         return;
       }
-      rawContent = collected.join('\\n\\n---\\n\\n');
+      rawContent = collected.join('\n\n---\n\n');
     } else if (sourceText || sourceUrl) {
       // Auto-save a source document record when the caller did not pre-create
       // one. URLs are really fetched so synthesis works from the actual page,
