@@ -476,7 +476,7 @@ router.get('/questions', optionalAuth, (req: AuthenticatedRequest, res: Response
       item.verificationStatus === 'creator_imported' ? 2 : 1;
     for (const item of [...userCustom, ...MASTER_QUESTION_BANK]) {
       const normalizedPrompt = item.questionText.normalize('NFKC').toLowerCase()
-        .replace(/[^\\p{L}\\p{N}]+/gu, ' ').trim();
+        .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
       const key = `${item.subjectId}:${item.questionType}:${normalizedPrompt}`;
       const existingIndex = questionIndexes.get(key);
       if (existingIndex === undefined) {
