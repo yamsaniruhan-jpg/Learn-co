@@ -467,7 +467,25 @@ router.get('/questions', optionalAuth, (req: AuthenticatedRequest, res: Response
       return;
     }
     const userCustom = req.userId ? (userImportedQuestions.get(req.userId) || []) : [];
-    let pool = [...userCustom, ...MASTER_QUESTION_BANK];
+    // Imported quizzes can repeat editorial-bank questions. Collapse equivalent
+    // prompts per subject and prefer the trusted bank record over an import.
+    let pool: QuestionBankItem[] = [];
+    const questionIndexes = new Map<string, number>();
+    const qualityRank = (item: QuestionBankItem) =>
+      item.verificationStatus === 'verified' ? 3 :
+      item.verificationStatus === 'creator_imported' ? 2 : 1;
+    for (const item of [...userCustom, ...MASTER_QUESTION_BANK]) {
+      const normalizedPrompt = item.questionText.normalize('NFKC').toLowerCase()
+        .replace(/[^\\p{L}\\p{N}]+/gu, ' ').trim();
+      const key = `${item.subjectId}:${item.questionType}:${normalizedPrompt}`;
+      const existingIndex = questionIndexes.get(key);
+      if (existingIndex === undefined) {
+        questionIndexes.set(key, pool.length);
+        pool.push(item);
+      } else if (qualityRank(item) > qualityRank(pool[existingIndex])) {
+        pool[existingIndex] = item;
+      }
+    }
 
     if (subjectId && subjectId !== 'all') {
       pool = pool.filter((q) => q.subjectId === subjectId);

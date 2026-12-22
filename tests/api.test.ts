@@ -788,6 +788,43 @@ describe('cookie-backed end-to-end learner workflow', () => {
   }, 30_000);
 });
 
+describe('Learning question-bank import quality', () => {
+  const auth = () => ({ Authorization: `Bearer ${token}` });
+
+  it('rejects duplicate prompts in one Creator Studio quiz before importing', async () => {
+    const { Database } = await import('../server/db');
+    const session = await request(app).get('/api/auth/me').set(auth());
+    const resource = Database.createResource(session.body.user.id, {
+      title: 'Duplicate quiz import test',
+      resourceType: 'quiz',
+      content: { quiz: [
+        { question: 'What is energy?', options: ['Ability to do work', 'Speed'], correctIndex: 0 },
+        { question: '  WHAT is energy?! ', options: ['Ability to do work', 'Speed'], correctIndex: 0 },
+      ] },
+    });
+    const imported = await request(app).post('/api/learning/import-creator-quiz')
+      .set(auth()).send({ resourceId: resource.id });
+    expect(imported.status).toBe(422);
+    expect(imported.body.error).toMatch(/duplicates an earlier question/i);
+  });
+
+  it('rejects repeated answer choices in imported quiz items', async () => {
+    const { Database } = await import('../server/db');
+    const session = await request(app).get('/api/auth/me').set(auth());
+    const resource = Database.createResource(session.body.user.id, {
+      title: 'Duplicate options import test',
+      resourceType: 'quiz',
+      content: { quiz: [
+        { question: 'Which is a prime number?', options: ['7', ' 7 '], correctIndex: 0 },
+      ] },
+    });
+    const imported = await request(app).post('/api/learning/import-creator-quiz')
+      .set(auth()).send({ resourceId: resource.id });
+    expect(imported.status).toBe(422);
+    expect(imported.body.error).toMatch(/distinct valid choices/i);
+  });
+});
+
 describe('Learning question-bank filter validation', () => {
   it('rejects unsupported and repeated filter parameters', async () => {
     const unsupported = await request(app).get('/api/learning/questions?difficulty=impossible');
