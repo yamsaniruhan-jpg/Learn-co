@@ -37,6 +37,7 @@ import securityHeaders, { cspNonceMiddleware, injectNonceIntoHtml } from "./serv
 import { createCsrfProtection, ensureCsrfCookie } from "./server/middleware/csrf";
 import { requireAuth } from "./server/middleware/authMiddleware";
 import aiRateLimiter from "./server/middleware/aiRateLimit";
+import { getAllowedOrigins } from "./server/middleware/originPolicy";
 
 /** Serve built public files without turning unknown URLs into soft 404s, injecting per-request CSP nonces into HTML. */
 export function mountProductionStatic(app: express.Express, distPath: string) {
@@ -118,25 +119,7 @@ export async function createApp() {
 
   // Same-origin requests need no CORS permission. Cross-origin browser clients
   // must be listed explicitly; do not trust entire shared hosting domains.
-  const runtimeOrigins: string[] = [];
-  for (const rawUrl of [process.env.APP_URL, process.env.APP_ORIGIN]) {
-    if (rawUrl) {
-      try {
-        const parsed = new URL(rawUrl);
-        if (parsed.protocol === "http:" || parsed.protocol === "https:") {
-          runtimeOrigins.push(parsed.origin);
-        }
-      } catch {
-        // Ignore invalid APP_URL/APP_ORIGIN placeholder
-      }
-    }
-  }
-  const allowedOrigins = new Set([
-    "https://learn-co.ai.studio",
-    ...runtimeOrigins,
-    ...(process.env.CORS_ALLOWED_ORIGINS || "").split(",").map(value => value.trim()).filter(Boolean),
-    ...(process.env.NODE_ENV !== "production" ? ["http://localhost:3000", "http://127.0.0.1:3000"] : []),
-  ]);
+  const allowedOrigins = getAllowedOrigins();
   app.use(
     cors({
       origin: (origin, callback) => {

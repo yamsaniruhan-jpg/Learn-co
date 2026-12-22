@@ -2,6 +2,7 @@ import crypto from 'crypto';
 import type http from 'http';
 import { WebSocketServer, WebSocket } from 'ws';
 import { resolveWebSocketActor, type RoomActor } from './studyRoomIdentity';
+import { getAllowedOrigins, isWebSocketOriginAllowed } from '../middleware/originPolicy';
 
 export type PomodoroMode = 'focus' | 'short_break' | 'long_break';
 export type RoomVisibility = 'public' | 'private';
@@ -752,7 +753,10 @@ class StudyRoomHubService {
     }
   }
 
-  attachWebSocketServer(server: http.Server): WebSocketServer {
+  attachWebSocketServer(
+    server: http.Server,
+    allowedOrigins: ReadonlySet<string> = getAllowedOrigins()
+  ): WebSocketServer {
     if (this.wss) {
       return this.wss;
     }
@@ -763,6 +767,11 @@ class StudyRoomHubService {
     server.on('upgrade', (request, socket, head) => {
       const urlPath = (request.url || '').split('?')[0];
       if (urlPath !== '/ws/study-rooms') {
+        return;
+      }
+      if (!isWebSocketOriginAllowed(request, allowedOrigins)) {
+        socket.write('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');
+        socket.destroy();
         return;
       }
 

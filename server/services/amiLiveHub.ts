@@ -4,6 +4,7 @@ import { WebSocketServer, WebSocket } from 'ws';
 import { Database } from '../db';
 import { resolveSessionFromSql } from '../../src/db/persistence';
 import { AUTH_COOKIE_NAME } from '../middleware/csrf';
+import { getAllowedOrigins, isWebSocketOriginAllowed } from '../middleware/originPolicy';
 import { AMI_MODELS, createMemoryRecord, getAmiLiveGeminiClient } from './amiService';
 import { getAiCostConfig } from './aiCostConfig';
 import { AiCostControlService, CreditReservation } from './aiCostControlService';
@@ -80,7 +81,10 @@ export async function authenticateUpgradeRequest(request: http.IncomingMessage):
 class AmiLiveHubService {
   private wss: WebSocketServer | null = null;
 
-  attachWebSocketServer(server: http.Server): WebSocketServer {
+  attachWebSocketServer(
+    server: http.Server,
+    allowedOrigins: ReadonlySet<string> = getAllowedOrigins()
+  ): WebSocketServer {
     if (this.wss) return this.wss;
 
     const wss = new WebSocketServer({ noServer: true });
@@ -89,6 +93,11 @@ class AmiLiveHubService {
     server.on('upgrade', (request, socket, head) => {
       const urlPath = (request.url || '').split('?')[0];
       if (urlPath !== '/ws/ami-live') {
+        return;
+      }
+      if (!isWebSocketOriginAllowed(request, allowedOrigins)) {
+        socket.write('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');
+        socket.destroy();
         return;
       }
 

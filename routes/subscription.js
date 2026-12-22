@@ -35,6 +35,12 @@ function getDb() {
   return admin.firestore();
 }
 
+function isSandboxBillingEnabled() {
+  // Never infer permission to change entitlements from a missing production
+  // environment flag or from absent Stripe credentials.
+  return process.env.NODE_ENV !== 'production' && process.env.ALLOW_SANDBOX_SUBSCRIPTIONS === 'true';
+}
+
 const TIERS = {
   free: {
     id: 'free',
@@ -139,7 +145,9 @@ router.post('/checkout', verifyFirebaseAuth, async (req, res) => {
       });
     }
 
-    // If Stripe is configured with credentials, initiate Stripe Checkout
+    // If Stripe is configured with credentials, initiate Stripe Checkout. A
+    // failed or absent Stripe integration never implicitly enables a free
+    // entitlement upgrade.
     if (stripe && process.env.STRIPE_SECRET_KEY) {
       try {
         const session = await stripe.checkout.sessions.create({
@@ -164,25 +172,19 @@ router.post('/checkout', verifyFirebaseAuth, async (req, res) => {
         return res.json({ url: session.url, sessionId: session.id });
       } catch (stripeErr) {
         console.warn('Stripe checkout session error:', stripeErr.message);
-        if (process.env.NODE_ENV === 'production') {
-          return res.status(503).json({
-            error: 'Payment checkout is temporarily unavailable.',
-            code: 'BILLING_UNAVAILABLE',
-          });
-        }
-        console.warn('Activating sandbox instant upgrade in a non-production environment.');
       }
     }
 
-    if (process.env.NODE_ENV === 'production' && (!stripe || !process.env.STRIPE_SECRET_KEY)) {
+    if (!isSandboxBillingEnabled()) {
       return res.status(503).json({
-        error: 'Payment checkout is not configured in this environment.',
+        error: 'Payment checkout is unavailable. No payment or subscription change was started.',
         code: 'BILLING_UNAVAILABLE',
       });
     }
 
-    // Sandbox / Instant upgrade mode for development and testing
+    // Explicit sandbox / instant upgrade mode for local development and tests.
     const db = getDb();
+    let persisted = false;
     const expiresDate = new Date();
     expiresDate.setMonth(expiresDate.getMonth() + 1);
 
@@ -193,14 +195,21 @@ router.post('/checkout', verifyFirebaseAuth, async (req, res) => {
           subscriptionExpiresAt: admin.firestore.Timestamp.fromDate(expiresDate),
           updatedAt: admin.firestore.FieldValue.serverTimestamp(),
         }, { merge: true });
+        persisted = true;
       } catch (dbErr) {
         console.warn('Firestore sandbox subscription upgrade error:', dbErr.message);
       }
     }
 
     const localDb = getAppDatabase();
-    if (localDb) {
-      localDb.updateSubscription(uid, tier, expiresDate.toISOString());
+    if (localDb && localDb.updateSubscription(uid, tier, expiresDate.toISOString())) {
+      persisted = true;
+    }
+    if (!persisted) {
+      return res.status(503).json({
+        error: 'The subscription change could not be saved. No upgrade was confirmed.',
+        code: 'BILLING_STORAGE_UNAVAILABLE',
+      });
     }
 
     res.json({
@@ -222,7 +231,7 @@ router.post('/cancel', verifyFirebaseAuth, async (req, res) => {
     // This endpoint has no verified Stripe subscription ID or cancellation
     // integration. Do not report cancellation or downgrade locally while an
     // actual paid subscription may continue billing the customer.
-    if (process.env.NODE_ENV === 'production') {
+    if (!isSandboxBillingEnabled()) {
       return res.status(503).json({
         error: 'Automatic cancellation is unavailable. Your subscription has not been cancelled; contact billing support.',
         code: 'CANCELLATION_UNAVAILABLE',
@@ -230,6 +239,7 @@ router.post('/cancel', verifyFirebaseAuth, async (req, res) => {
     }
     const uid = req.user.uid;
     const db = getDb();
+    let persisted = false;
 
     if (db) {
       try {
@@ -237,14 +247,21 @@ router.post('/cancel', verifyFirebaseAuth, async (req, res) => {
           subscription: 'free',
           cancelledAt: admin.firestore.FieldValue.serverTimestamp(),
         }, { merge: true });
+        persisted = true;
       } catch (err) {
         console.warn('Firestore subscription cancel error:', err.message);
       }
     }
 
     const localDb = getAppDatabase();
-    if (localDb) {
-      localDb.updateSubscription(uid, 'free');
+    if (localDb && localDb.updateSubscription(uid, 'free')) {
+      persisted = true;
+    }
+    if (!persisted) {
+      return res.status(503).json({
+        error: 'The subscription change could not be saved. Your subscription has not been cancelled.',
+        code: 'BILLING_STORAGE_UNAVAILABLE',
+      });
     }
 
     res.json({ success: true, message: 'Subscription downgraded to Free Tier.' });
@@ -259,30 +276,19 @@ router.post('/cancel', verifyFirebaseAuth, async (req, res) => {
 router.post('/webhook', async (req, res) => {
   const sig = req.headers['stripe-signature'];
   const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
-  const isProd = process.env.NODE_ENV === 'production';
 
-  let event = req.body;
-
-  if (isProd && (!stripe || !webhookSecret || !sig)) {
+  // Webhooks are server-to-server requests, not browser API calls. Never accept
+  // an unsigned entitlement event merely because NODE_ENV is not production.
+  if (!stripe || !webhookSecret || !sig) {
     return res.status(400).json({ error: 'Stripe webhook verification is required.' });
   }
 
-  if (stripe && webhookSecret) {
-    if (!sig) {
-      return res.status(400).send('Webhook Error: Missing stripe-signature header.');
-    }
-    try {
-      event = stripe.webhooks.constructEvent(req.body, sig, webhookSecret);
-    } catch (err) {
-      console.error('Webhook signature verification failed:', err.message);
-      return res.status(400).send('Webhook Error: Invalid signature.');
-    }
-  } else if (Buffer.isBuffer(event)) {
-    try {
-      event = JSON.parse(event.toString('utf8'));
-    } catch {
-      return res.status(400).json({ error: 'Invalid webhook payload.' });
-    }
+  let event;
+  try {
+    event = stripe.webhooks.constructEvent(req.body, sig, webhookSecret);
+  } catch (err) {
+    console.error('Webhook signature verification failed:', err.message);
+    return res.status(400).send('Webhook Error: Invalid signature.');
   }
 
   const db = getDb();
