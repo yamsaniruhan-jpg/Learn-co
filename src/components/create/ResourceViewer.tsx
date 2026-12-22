@@ -22,6 +22,7 @@ import {
   Clock,
   Code2,
   CheckCircle2,
+  RotateCcw,
   Eye,
   FunctionSquare,
 } from 'lucide-react';
@@ -44,6 +45,8 @@ interface ResourceViewerProps {
   onExport?: (resource: CreatorResource) => void;
   onAddToPractice?: (resource: CreatorResource) => void;
   onSelectVersion?: (version: CreatorResourceVersion) => void;
+  onRestoreVersion?: (version: CreatorResourceVersion) => void;
+  isRestoringVersion?: boolean;
 }
 
 export const ResourceViewer: React.FC<ResourceViewerProps> = ({
@@ -54,7 +57,13 @@ export const ResourceViewer: React.FC<ResourceViewerProps> = ({
   onExport,
   onAddToPractice,
   onSelectVersion,
+  onRestoreVersion,
+  isRestoringVersion = false,
 }) => {
+  const [selectedVersionNumber, setSelectedVersionNumber] = useState(resource.version);
+  useEffect(() => setSelectedVersionNumber(resource.version), [resource.id, resource.version]);
+  const latestVersionNumber = versions.reduce((latest, version) => Math.max(latest, version.versionNumber), resource.version);
+  const selectedVersion = versions.find((version) => version.versionNumber === selectedVersionNumber);
   const [showRawJson, setShowRawJson] = useState<boolean>(false);
   const [copiedLink, setCopiedLink] = useState<boolean>(false);
   const [copyError, setCopyError] = useState<string>('');
@@ -293,11 +302,13 @@ export const ResourceViewer: React.FC<ResourceViewerProps> = ({
               <div className="flex items-center gap-1.5">
                 <Clock className="w-3.5 h-3.5 text-ink-muted" />
                 <select
+                  aria-label="Preview resource version"
                   value={selectedVersionNumber}
                   onChange={(e) => {
                     const verNum = Number(e.target.value);
                     const match = versions.find((v) => v.versionNumber === verNum);
-                    setSelectedVersionNumber(verNum);\n                    if (match && onSelectVersion) onSelectVersion(match);
+                    setSelectedVersionNumber(verNum);
+                    if (match && onSelectVersion) onSelectVersion(match);
                   }}
                   className="bg-subtle border border-line text-xs rounded-md px-2 py-1 text-ink font-semibold"
                 >
@@ -307,6 +318,19 @@ export const ResourceViewer: React.FC<ResourceViewerProps> = ({
                     </option>
                   ))}
                 </select>
+                {onRestoreVersion && selectedVersion && selectedVersionNumber !== latestVersionNumber && (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    disabled={isRestoringVersion}
+                    onClick={() => onRestoreVersion(selectedVersion)}
+                    leftIcon={<RotateCcw className="w-3.5 h-3.5" />}
+                    className="text-xs"
+                  >
+                    {isRestoringVersion ? 'Restoring…' : 'Restore this version'}
+                  </Button>
+                )}
               </div>
             )}
 
