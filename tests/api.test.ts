@@ -69,6 +69,41 @@ describe('Creator Studio source intake validation', () => {
   });
 });
 
+describe('Omni Copilot conversation and request lifecycle', () => {
+  const auth = () => ({ Authorization: `Bearer ${token}` });
+
+  it('rejects overlong conversation titles instead of silently truncating them', async () => {
+    const res = await request(app).post('/api/copilot/conversations').set(auth())
+      .send({ title: 'x'.repeat(181) });
+    expect(res.status).toBe(400);
+    expect(res.body.code).toBe('INVALID_CONVERSATION_TITLE');
+  });
+
+  it('rejects empty conversation updates', async () => {
+    const created = await request(app).post('/api/copilot/conversations').set(auth())
+      .send({ title: 'Lifecycle test conversation' });
+    expect(created.status).toBe(201);
+
+    const updated = await request(app).patch(`/api/copilot/conversations/${created.body.conversation.id}`)
+      .set(auth()).send({});
+    expect(updated.status).toBe(400);
+    expect(updated.body.code).toBe('EMPTY_CONVERSATION_UPDATE');
+  });
+
+  it('rejects malformed idempotency keys before generation', async () => {
+    const bodyKey = await request(app).post('/api/copilot/chat').set(auth())
+      .send({ prompt: 'Explain photosynthesis', idempotencyKey: 'bad key' });
+    expect(bodyKey.status).toBe(400);
+    expect(bodyKey.body.code).toBe('INVALID_IDEMPOTENCY_KEY');
+
+    const headerKey = await request(app).post('/api/copilot/stream').set(auth())
+      .set('x-idempotency-key', 'x'.repeat(129))
+      .send({ prompt: 'Explain photosynthesis' });
+    expect(headerKey.status).toBe(400);
+    expect(headerKey.body.code).toBe('INVALID_IDEMPOTENCY_KEY');
+  });
+});
+
 describe('Omni Copilot reliability validation', () => {
   const auth = () => ({ Authorization: `Bearer ${token}` });
 
