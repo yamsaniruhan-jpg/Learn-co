@@ -1,3 +1,4 @@
+import dns from 'node:dns';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import {
   extractPdfText,
@@ -5,6 +6,7 @@ import {
   htmlToText,
   decodeBase64Payload,
   ExtractionError,
+  lookupPublicImportHost,
 } from '../server/services/documentExtraction';
 
 /** Build a minimal but genuinely valid single-page PDF containing `lines`. */
@@ -303,5 +305,62 @@ describe('URL extraction', () => {
     it('rejects malformed URLs', async () => {
       await expect(extractUrlText('not a url')).rejects.toMatchObject({ code: 'INVALID_URL' });
     });
+  });
+});
+
+
+describe('URL import DNS pinning', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  function resolveHost(hostname: string, addresses: Array<{ address: string; family: number }>) {
+    return new Promise<{ address: string; family: number }>((resolve, reject) => {
+      lookupPublicImportHost(hostname, {} as dns.LookupOptions, (error, address, family) => {
+        if (error) return reject(error);
+        resolve({ address: String(address), family: Number(family) });
+      });
+    });
+  }
+
+  it('rejects a hostname when any DNS answer is private, even if another answer is public', async () => {
+    vi.spyOn(dns, 'lookup').mockImplementation(((hostname: string, _options: unknown, callback: Function) => {
+      callback(null, [
+        { address: '93.184.216.34', family: 4 },
+        { address: '10.0.0.8', family: 4 },
+      ]);
+    }) as any);
+
+    await expect(resolveHost('mixed.example', [
+      { address: '93.184.216.34', family: 4 },
+      { address: '10.0.0.8', family: 4 },
+    ])).rejects.toMatchObject({ code: 'URL_BLOCKED' });
+  });
+
+  it('rejects an empty DNS answer set', async () => {
+    vi.spyOn(dns, 'lookup').mockImplementation(((hostname: string, _options: unknown, callback: Function) => {
+      callback(null, []);
+    }) as any);
+
+    await expect(resolveHost('empty.example', [])).rejects.toMatchObject({ code: 'URL_BLOCKED' });
+  });
+
+  it('returns a validated public address directly for the connection lookup', async () => {
+    vi.spyOn(dns, 'lookup').mockImplementation(((hostname: string, _options: unknown, callback: Function) => {
+      callback(null, [{ address: '93.184.216.34', family: 4 }]);
+    }) as any);
+
+    await expect(resolveHost('public.example', [
+      { address: '93.184.216.34', family: 4 },
+    ])).resolves.toEqual({ address: '93.184.216.34', family: 4 });
+  });
+
+  it('rejects reserved IPv4 and non-global IPv6 address classes', async () => {
+    const { isPublicImportAddress } = await import('../server/services/documentExtraction');
+    expect(isPublicImportAddress('127.0.0.1')).toBe(false);
+    expect(isPublicImportAddress('169.254.169.254')).toBe(false);
+    expect(isPublicImportAddress('192.0.2.10')).toBe(false);
+    expect(isPublicImportAddress('fc00::1')).toBe(false);
+    expect(isPublicImportAddress('2001:4860:4860::8888')).toBe(true);
   });
 });
