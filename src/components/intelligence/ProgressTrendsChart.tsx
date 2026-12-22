@@ -2,11 +2,7 @@ import React, { useState } from 'react';
 import {
   TrendingUp,
   BarChart3,
-  Calendar,
-  Zap,
-  Target,
   Clock,
-  Sparkles,
 } from 'lucide-react';
 import { ProgressTrendPoint } from '../../types/analytics';
 import { Card } from '../ui/Card';
@@ -37,7 +33,7 @@ export const ProgressTrendsChart: React.FC<ProgressTrendsChartProps> = ({
           </span>
           <h3 className="text-base font-bold text-ink flex items-center gap-2">
             <TrendingUp className="w-4 h-4 text-brand-text" />
-            Accuracy & Retention Velocity Trajectory
+            Practice Accuracy & Volume
           </h3>
         </div>
 
@@ -62,16 +58,12 @@ export const ProgressTrendsChart: React.FC<ProgressTrendsChartProps> = ({
       <Card variant="default" padding="lg" className="space-y-6">
         <div className="flex items-center justify-between">
           <span className="text-xs font-bold text-ink-muted uppercase tracking-wider">
-            Accuracy (%) & Solved Volume ({granularity})
+            Accuracy (%) & Questions Solved ({granularity})
           </span>
           <div className="flex items-center gap-4 text-xs">
             <span className="flex items-center gap-1.5 text-ink-soft">
               <span className="w-2.5 h-2.5 rounded-full bg-brand" />
               Accuracy %
-            </span>
-            <span className="flex items-center gap-1.5 text-ink-soft">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
-              Mastery Velocity
             </span>
           </div>
         </div>
@@ -92,7 +84,6 @@ export const ProgressTrendsChart: React.FC<ProgressTrendsChartProps> = ({
                   <div className="font-bold">{point.label || point.date}</div>
                   <div>Accuracy: {point.accuracy !== null ? `${point.accuracy}%` : 'N/A'}</div>
                   <div>Solved: {point.questionsSolved} questions</div>
-                  <div>Avg Mastery: {point.avgMasteryScore}%</div>
                 </div>
 
                 {/* Accuracy percentage indicator badge above bar */}
