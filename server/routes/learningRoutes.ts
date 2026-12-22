@@ -436,6 +436,25 @@ router.get('/questions', optionalAuth, (req: AuthenticatedRequest, res: Response
   try {
     const { subjectId, difficulty, questionType, search, limit = 20, page = 1 } = req.query;
 
+    const validSubjects = new Set(['math', 'cs', 'physics', 'chemistry', 'biology', 'english', 'data_science', 'all']);
+    const validDifficulties = new Set(['easy', 'easy_medium', 'medium', 'medium_hard', 'hard', 'all']);
+    const validQuestionTypes = new Set(['single_choice', 'multiple_choice', 'numerical', 'true_false', 'assertion_reason', 'code_output', 'fill_in_blank', 'match_following', 'drag_drop', 'all']);
+    if (subjectId !== undefined && (typeof subjectId !== 'string' || !validSubjects.has(subjectId))) {
+      res.status(400).json({ error: 'subjectId is not a supported subject filter.', code: 'INVALID_QUESTION_FILTER' });
+      return;
+    }
+    if (difficulty !== undefined && (typeof difficulty !== 'string' || !validDifficulties.has(difficulty))) {
+      res.status(400).json({ error: 'difficulty is not a supported difficulty filter.', code: 'INVALID_QUESTION_FILTER' });
+      return;
+    }
+    if (questionType !== undefined && (typeof questionType !== 'string' || !validQuestionTypes.has(questionType))) {
+      res.status(400).json({ error: 'questionType is not a supported question type filter.', code: 'INVALID_QUESTION_FILTER' });
+      return;
+    }
+    if (search !== undefined && typeof search !== 'string') {
+      res.status(400).json({ error: 'search must be a string.', code: 'INVALID_QUESTION_SEARCH' });
+      return;
+    }
     const userCustom = req.userId ? (userImportedQuestions.get(req.userId) || []) : [];
     let pool = [...userCustom, ...MASTER_QUESTION_BANK];
 
