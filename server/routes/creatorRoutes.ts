@@ -893,34 +893,65 @@ function buildSynthesisPrompt(
 }
 
 // Helper: Sanitize & validate AI output
-function sanitizeAndValidateOutput(type: CreatorResourceType, parsed: any): CreatorResourceContent {
+export function sanitizeAndValidateOutput(type: CreatorResourceType, parsed: any): CreatorResourceContent {
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    throw new AiUnavailableError('AI returned an invalid structured response. Please retry.', 'AI_PARSE_ERROR', 503);
+  }
+
   const content: CreatorResourceContent = {};
+  const requireText = (value: unknown, field: string): string => {
+    if (typeof value !== 'string' || !value.trim()) {
+      throw new AiUnavailableError(`AI returned an incomplete ${type} artifact (${field}). Please retry.`, 'AI_PARSE_ERROR', 503);
+    }
+    return value.trim();
+  };
 
   if (type === 'flashcards') {
-    content.flashcards = Array.isArray(parsed.flashcards)
-      ? parsed.flashcards.map((fc: any, i: number) => ({
-          id: fc.id || `fc-${i + 1}`,
-          front: fc.front || fc.question || 'Concept Question',
-          back: fc.back || fc.answer || 'Analytical Answer',
-          formula: fc.formula || undefined,
-          hint: fc.hint || undefined,
-          tags: Array.isArray(fc.tags) ? fc.tags : ['concept'],
-          mastered: false,
-        }))
-      : [];
+    if (!Array.isArray(parsed.flashcards) || parsed.flashcards.length === 0) {
+      throw new AiUnavailableError('AI returned no flashcards. Please retry.', 'AI_PARSE_ERROR', 503);
+    }
+    content.flashcards = parsed.flashcards.map((fc: any, i: number) => {
+      if (!fc || typeof fc !== 'object' || Array.isArray(fc)) {
+        throw new AiUnavailableError('AI returned a malformed flashcard. Please retry.', 'AI_PARSE_ERROR', 503);
+      }
+      return {
+        id: typeof fc.id === 'string' && fc.id.trim() ? fc.id.trim() : `fc-${i + 1}`,
+        front: requireText(fc.front ?? fc.question, 'flashcard front'),
+        back: requireText(fc.back ?? fc.answer, 'flashcard back'),
+        formula: typeof fc.formula === 'string' && fc.formula.trim() ? fc.formula.trim() : undefined,
+        hint: typeof fc.hint === 'string' && fc.hint.trim() ? fc.hint.trim() : undefined,
+        tags: Array.isArray(fc.tags) ? fc.tags.filter((tag: unknown): tag is string => typeof tag === 'string' && !!tag.trim()) : ['concept'],
+        mastered: false,
+      };
+    });
   } else if (type === 'quiz') {
-    content.quiz = Array.isArray(parsed.quiz)
-      ? parsed.quiz.map((q: any, i: number) => ({
-          id: q.id || `qz-${i + 1}`,
-          question: q.question || 'Diagnostic Question',
-          options: Array.isArray(q.options) && q.options.length >= 2 ? q.options : ['Option A', 'Option B', 'Option C', 'Option D'],
-          correctIndex: typeof q.correctIndex === 'number' ? q.correctIndex : 0,
-          explanation: q.explanation || 'First-principles explanation.',
-          bloomLevel: q.bloomLevel || 'Understand',
-          difficulty: q.difficulty || 'medium',
-          hints: Array.isArray(q.hints) ? q.hints : [],
-        }))
-      : [];
+    if (!Array.isArray(parsed.quiz) || parsed.quiz.length === 0) {
+      throw new AiUnavailableError('AI returned no quiz questions. Please retry.', 'AI_PARSE_ERROR', 503);
+    }
+    content.quiz = parsed.quiz.map((q: any, i: number) => {
+      if (!q || typeof q !== 'object' || Array.isArray(q)) {
+        throw new AiUnavailableError('AI returned a malformed quiz question. Please retry.', 'AI_PARSE_ERROR', 503);
+      }
+      const question = requireText(q.question, 'quiz question');
+      const explanation = requireText(q.explanation, 'quiz explanation');
+      if (!Array.isArray(q.options) || q.options.length !== 4 ||
+          q.options.some((option: unknown) => typeof option !== 'string' || !option.trim())) {
+        throw new AiUnavailableError('AI returned a quiz question without four valid answer options. Please retry.', 'AI_PARSE_ERROR', 503);
+      }
+      if (!Number.isInteger(q.correctIndex) || q.correctIndex < 0 || q.correctIndex >= q.options.length) {
+        throw new AiUnavailableError('AI returned a quiz question with an invalid answer key. Please retry.', 'AI_PARSE_ERROR', 503);
+      }
+      return {
+        id: typeof q.id === 'string' && q.id.trim() ? q.id.trim() : `qz-${i + 1}`,
+        question,
+        options: q.options.map((option: string) => option.trim()),
+        correctIndex: q.correctIndex,
+        explanation,
+        bloomLevel: typeof q.bloomLevel === 'string' && q.bloomLevel.trim() ? q.bloomLevel.trim() : 'Understand',
+        difficulty: typeof q.difficulty === 'string' && q.difficulty.trim() ? q.difficulty.trim() : 'medium',
+        hints: Array.isArray(q.hints) ? q.hints.filter((hint: unknown): hint is string => typeof hint === 'string' && !!hint.trim()) : [],
+      };
+    });
   } else if (type === 'summary') {
     content.summary = parsed.summary || {
       executiveSummary: typeof parsed === 'string' ? parsed : 'Executive conceptual synthesis.',
