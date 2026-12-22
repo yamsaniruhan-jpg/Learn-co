@@ -91,6 +91,7 @@ export const CreatorStudioView: React.FC<CreatorStudioViewProps> = ({
   } | null>(null);
 
   const [isDeletingTarget, setIsDeletingTarget] = useState<boolean>(false);
+  const [isRestoringVersion, setIsRestoringVersion] = useState(false);
 
   // Alert/Toast feedback
   const [toastMessage, setToastMessage] = useState<{
@@ -416,15 +417,24 @@ export const CreatorStudioView: React.FC<CreatorStudioViewProps> = ({
   };
 
   const handleRestoreResourceVersion = async (version: CreatorResourceVersion) => {
-    if (!activeResource || !AuthClient.hasSession()) return;
+    const accountId = AuthClient.getCurrentUser()?.id;
+    const sessionId = AuthClient.getSessionId();
+    if (!activeResource || !accountId || !sessionId || isRestoringVersion) return;
+
+    setIsRestoringVersion(true);
     try {
       const restored = await CreatorClient.restoreResourceVersion(activeResource.id, version.versionNumber);
+      if (AuthClient.getCurrentUser()?.id !== accountId || AuthClient.getSessionId() !== sessionId) {
+        throw new Error('Your session changed before restoration completed. Please reopen the resource and try again.');
+      }
       setActiveResource(restored.resource);
       setActiveVersions(restored.versions);
       setResources((prev) => prev.map((item) => item.id === restored.resource.id ? restored.resource : item));
       showToast(`Restored version ${version.versionNumber} as version ${restored.resource.version}.`);
     } catch (err: any) {
       showToast(err.message || 'Failed to restore this version.', 'error');
+    } finally {
+      setIsRestoringVersion(false);
     }
   };
 
@@ -723,6 +733,8 @@ export const CreatorStudioView: React.FC<CreatorStudioViewProps> = ({
                     onDelete={handleDeleteResource}
                     onExport={(res) => setExportingResource(res)}
                     onAddToPractice={handleAddToPractice}
+                    onRestoreVersion={handleRestoreResourceVersion}
+                    isRestoringVersion={isRestoringVersion}
                     onSelectVersion={(ver) => {
                       setActiveResource((prev) =>
                         prev
