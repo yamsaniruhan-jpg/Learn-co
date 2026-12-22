@@ -840,6 +840,19 @@ describe('Olympiad contest timing and submission integrity', () => {
     expect(submit.body.code).toBe('INVALID_CONTEST_ANSWERS');
   });
 
+  it('returns a review for every issued contest question when unanswered', async () => {
+    const start = await request(app).post('/api/learning/contest/start').set(auth())
+      .send({ track: 'mixed', questionCount: 5, durationMinutes: 30 });
+    expect(start.status).toBe(200);
+
+    const submit = await request(app).post('/api/learning/contest/submit').set(auth())
+      .send({ contestId: start.body.contestId, answers: {}, timeSpentSeconds: 1 });
+    expect(submit.status).toBe(200);
+    expect(submit.body.totalQuestions).toBe(5);
+    expect(submit.body.reviews).toHaveLength(5);
+    expect(submit.body.correctCount).toBe(0);
+  });
+
   it('requires a bounded contest identifier before lookup', async () => {
     const submit = await request(app).post('/api/learning/contest/submit').set(auth())
       .send({ contestId: 'x'.repeat(129), answers: {}, timeSpentSeconds: 0 });
