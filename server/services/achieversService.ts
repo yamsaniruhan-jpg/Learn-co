@@ -203,6 +203,9 @@ export async function changeRpgClass(userId: string, rpgClass: RpgClassId) {
 }
 
 export async function allocateStat(userId: string, stat: 'intelligence' | 'strength') {
+  if (stat !== 'intelligence' && stat !== 'strength') {
+    throw new Error('Invalid stat. Must be intelligence or strength.');
+  }
   return withUserLock(`achievers:${userId}`, async () => {
     const profile = ensureAchieversProfile(userId);
     const cost = 45;
@@ -353,6 +356,9 @@ export async function buyShopItem(userId: string, itemId: string) {
 }
 
 export async function useConsumable(userId: string, consumableId: 'phoenix-feather' | 'health-potion' | 'freeze-shield') {
+  if (!['phoenix-feather', 'health-potion', 'freeze-shield'].includes(consumableId)) {
+    throw new Error('Invalid consumable item.');
+  }
   return withUserLock(`achievers:${userId}`, async () => {
     const profile = ensureAchieversProfile(userId);
     if (consumableId === 'health-potion') {
@@ -385,6 +391,9 @@ export async function mutateGoal(
     category?: AchieversGoal['category'];
   }
 ) {
+  if (!['add', 'toggle', 'sacrifice', 'delete'].includes(action)) {
+    throw new Error('Invalid goal action.');
+  }
   return withUserLock(`achievers:${userId}`, async () => {
     const profile = ensureAchieversProfile(userId);
     if (action === 'add') {
@@ -467,22 +476,29 @@ export async function mutateSchedule(
   action: 'add' | 'delete',
   payload: Partial<AchieversScheduleItem>
 ) {
+  if (action !== 'add' && action !== 'delete') {
+    throw new Error('Invalid schedule action.');
+  }
   return withUserLock(`achievers:${userId}`, async () => {
     const profile = ensureAchieversProfile(userId);
     if (action === 'add') {
       const title = String(payload.title || '').trim();
       if (!title) throw new Error('Schedule session title is required.');
+      const rawDuration = Number(payload.durationMin ?? 45);
       const item: AchieversScheduleItem = {
         id: `sch-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         day: (payload.day || 'Mon') as AchieversScheduleItem['day'],
         time: String(payload.time || '09:00'),
         title,
         category: (payload.category || 'study') as AchieversScheduleItem['category'],
-        durationMin: Math.max(10, Math.min(240, Number(payload.durationMin || 45))),
+        durationMin: Math.max(10, Math.min(240, Number.isFinite(rawDuration) ? rawDuration : 45)),
       };
       profile.schedule.push(item);
-    } else if (action === 'delete' && payload.id) {
+    } else if (action === 'delete') {
+      if (!payload.id) throw new Error('Schedule item id is required.');
+      const before = profile.schedule.length;
       profile.schedule = profile.schedule.filter((s) => s.id !== payload.id);
+      if (profile.schedule.length === before) throw new Error('Schedule item not found.');
     }
     profile.updatedAt = new Date().toISOString();
     Database.saveAchieversProfile(profile);
@@ -495,6 +511,9 @@ export async function mutateFlashcard(
   action: 'add' | 'review' | 'delete',
   payload: { id?: string; front?: string; back?: string; subject?: string; quality?: number }
 ) {
+  if (!['add', 'review', 'delete'].includes(action)) {
+    throw new Error('Invalid flashcard action.');
+  }
   return withUserLock(`achievers:${userId}`, async () => {
     const profile = ensureAchieversProfile(userId);
     if (action === 'add') {
@@ -513,14 +532,19 @@ export async function mutateFlashcard(
         source: 'manual',
       };
       profile.flashcards.unshift(card);
-    } else if (action === 'review' && payload.id) {
+    } else if (action === 'review') {
+      if (!payload.id) throw new Error('Flashcard id is required.');
       const card = profile.flashcards.find((f) => f.id === payload.id);
       if (!card) throw new Error('Flashcard not found.');
       const dueAt = new Date(card.nextReviewAt).getTime();
       if (Number.isFinite(dueAt) && dueAt > Date.now()) {
         throw new Error('Flashcard is not due for review yet.');
       }
-      const q = Math.max(0, Math.min(5, Number(payload.quality ?? 4)));
+      const rawQ = payload.quality === undefined ? 4 : Number(payload.quality);
+      if (!Number.isFinite(rawQ) || rawQ < 0 || rawQ > 5) {
+        throw new Error('Flashcard quality rating must be between 0 and 5.');
+      }
+      const q = Math.round(rawQ);
       if (q < 3) {
         card.reps = 0;
         card.intervalDays = 1;
@@ -543,8 +567,11 @@ export async function mutateFlashcard(
         profile.gold += 8;
         applyBossDamage(profile, 35, 'review');
       }
-    } else if (action === 'delete' && payload.id) {
+    } else if (action === 'delete') {
+      if (!payload.id) throw new Error('Flashcard id is required.');
+      const before = profile.flashcards.length;
       profile.flashcards = profile.flashcards.filter((f) => f.id !== payload.id);
+      if (profile.flashcards.length === before) throw new Error('Flashcard not found.');
     }
     recalculateLevel(profile);
     syncAutomaticBadges(profile);
@@ -837,6 +864,9 @@ export async function mutateGlobalBounty(
     damage?: number;
   }
 ) {
+  if (!['create', 'claim', 'strike'].includes(action)) {
+    throw new Error('Invalid bounty action.');
+  }
   return withUserLock('achievers:global', async () => {
     const globalState = ensureAchieversGlobal();
     const profile = ensureAchieversProfile(userId);

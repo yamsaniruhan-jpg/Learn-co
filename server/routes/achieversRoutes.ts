@@ -136,6 +136,10 @@ router.post('/schedule', requireAuth, async (req: AuthenticatedRequest, res: Res
 
 router.post('/flashcards', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
   try {
+    if (req.body?.quality !== undefined && typeof req.body.quality !== 'number') {
+      res.status(400).json({ success: false, error: 'Flashcard quality rating must be a number between 0 and 5.' });
+      return;
+    }
     const profile = await mutateFlashcard(req.userId!, req.body?.action, req.body || {});
     res.json({ success: true, profile });
   } catch (err: any) {
@@ -266,7 +270,12 @@ router.post('/weekly/generate-exam', requireAuth, aiRateLimiter, async (req: Aut
 
 router.post('/weekly/submit-exam', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
   try {
-    const result = await submitWeeklyExam(req.userId!, req.body?.answers || {});
+    const answers = req.body?.answers;
+    if (answers !== undefined && (!answers || typeof answers !== 'object' || Array.isArray(answers))) {
+      res.status(400).json({ success: false, error: 'Exam answers must be a key-value map.' });
+      return;
+    }
+    const result = await submitWeeklyExam(req.userId!, answers || {});
     res.json({ success: true, ...result });
   } catch (err: any) {
     res.status(400).json({ success: false, error: err?.message || 'Exam grading failed.' });
@@ -402,10 +411,15 @@ router.post('/custom-test', requireAuth, aiRateLimiter, async (req: Authenticate
 
 router.post('/custom-test/submit', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
   try {
+    const answers = req.body?.answers;
+    if (answers !== undefined && (!answers || typeof answers !== 'object' || Array.isArray(answers))) {
+      res.status(400).json({ success: false, error: 'Test answers must be a key-value map.' });
+      return;
+    }
     const result = await submitCustomTopicTest(
       req.userId!,
       String(req.body?.testId || ''),
-      req.body?.answers || {}
+      answers || {}
     );
     res.json({ success: true, ...result });
   } catch (err: any) {

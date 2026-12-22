@@ -224,11 +224,32 @@ export function lookupPublicImportHost(
 
 const importAgent = new Agent({ connect: { lookup: lookupPublicImportHost as typeof dns.lookup } });
 
+/** Check whether a hostname resolves/refers to a public host (not localhost, internal domain, or private/reserved IP literal). */
+export function isPublicHostname(hostname: string): boolean {
+  const host = String(hostname || '')
+    .toLowerCase()
+    .replace(/^\[|\]$/g, '')
+    .replace(/\.$/, '')
+    .split('%')[0];
+  if (!host) return false;
+  if (
+    host === 'localhost' ||
+    host === 'metadata.google.internal' ||
+    host.endsWith('.localhost') ||
+    host.endsWith('.internal') ||
+    host.endsWith('.local')
+  ) {
+    return false;
+  }
+  if (net.isIP(host)) {
+    return isPublicImportAddress(host);
+  }
+  return true;
+}
+
 /** Reject local names and unsafe IP literals before opening a request. */
 function assertPublicHost(hostname: string): void {
-  const host = hostname.toLowerCase().replace(/^\[|\]$/g, '').replace(/\.$/, '');
-  if (host === 'localhost' || host.endsWith('.localhost') || host.endsWith('.internal') || host.endsWith('.local') ||
-      (net.isIP(host) && !isPublicImportAddress(host))) {
+  if (!isPublicHostname(hostname)) {
     throw new ExtractionError('That URL points to a private or reserved address.', 'URL_BLOCKED');
   }
 }

@@ -74,16 +74,32 @@ router.post('/sync', requireAuth, (req: AuthenticatedRequest, res: Response) => 
     const profile = Database.getProfile(targetUserId);
     const { displayName, avatarUrl } = req.body || {};
 
-    if (profile && (typeof displayName === 'string' || typeof avatarUrl === 'string')) {
+    let sanitizedAvatar: string | undefined;
+    if (typeof avatarUrl === 'string' && avatarUrl.trim()) {
+      const candidate = avatarUrl.trim();
+      const verified = safeAvatarUrl(candidate);
+      const isAllowedScheme =
+        (candidate.startsWith('/') && !candidate.startsWith('//')) ||
+        /^https?:\/\//i.test(candidate);
+      if (!verified || !isAllowedScheme) {
+        res.status(400).json({ error: 'Invalid or unsafe avatar URL.' });
+        return;
+      }
+      sanitizedAvatar = verified;
+    }
+
+    if (profile && (typeof displayName === 'string' || sanitizedAvatar)) {
       Database.updateProfile(targetUserId, {
-        ...(typeof displayName === 'string' && displayName.trim() ? { displayName: displayName.trim() } : {}),
-        ...(typeof avatarUrl === 'string' && avatarUrl.trim() ? { avatarUrl: avatarUrl.trim() } : {}),
+        ...(typeof displayName === 'string' && displayName.trim()
+          ? { displayName: displayName.trim().slice(0, 80) }
+          : {}),
+        ...(sanitizedAvatar ? { avatarUrl: sanitizedAvatar } : {}),
       });
     }
 
     res.json({ success: true, message: 'User synchronized with leaderboard dataset.' });
   } catch (err: any) {
-    res.status(500).json({ error: err.message || 'Failed to sync leaderboard.' });
+    res.status(400).json({ error: err.message || 'Failed to sync leaderboard.' });
   }
 });
 

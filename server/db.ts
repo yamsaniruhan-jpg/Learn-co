@@ -858,6 +858,8 @@ export class Database {
       throw new Error('Your daily limit has been reached for today.');
     }
     gam.dailyUrlsProcessedToday = current + 1;
+    saveDbToDisk();
+    void persistGamificationToSql(gam);
     return {
       used: gam.dailyUrlsProcessedToday,
       remaining: Math.max(0, limit - gam.dailyUrlsProcessedToday),
@@ -869,6 +871,8 @@ export class Database {
     if (!gam) return;
     if (kind === 'source') gam.dailySourcesUploadedToday = Math.max(0, (gam.dailySourcesUploadedToday || 0) - 1);
     else gam.dailyUrlsProcessedToday = Math.max(0, (gam.dailyUrlsProcessedToday || 0) - 1);
+    saveDbToDisk();
+    void persistGamificationToSql(gam);
   }
 
   static checkAndIncrementDoubtQuota(userId: string): { remaining: number; used: number } {
@@ -882,6 +886,8 @@ export class Database {
       throw new Error('Your daily limit has been reached for today.');
     }
     gam.dailyDoubtsAskedToday = current + 1;
+    saveDbToDisk();
+    void persistGamificationToSql(gam);
     return {
       used: gam.dailyDoubtsAskedToday,
       remaining: Math.max(0, limit - gam.dailyDoubtsAskedToday),
@@ -899,6 +905,8 @@ export class Database {
       throw new Error('Your daily limit has been reached for today.');
     }
     gam.dailySourcesUploadedToday = current + 1;
+    saveDbToDisk();
+    void persistGamificationToSql(gam);
     return {
       used: gam.dailySourcesUploadedToday,
       remaining: Math.max(0, limit - gam.dailySourcesUploadedToday),
@@ -922,6 +930,8 @@ export class Database {
       throw new Error('Your daily limit has been reached for today.');
     }
     gam.dailyArtifactsCreatedToday = current + 1;
+    saveDbToDisk();
+    void persistGamificationToSql(gam);
     return {
       used: gam.dailyArtifactsCreatedToday,
       remaining: Math.max(0, limit - gam.dailyArtifactsCreatedToday),
@@ -940,6 +950,7 @@ export class Database {
     }
     gam.dailyAiPlansGeneratedToday = current + 1;
     this.saveToDisk();
+    void persistGamificationToSql(gam);
     return {
       used: gam.dailyAiPlansGeneratedToday,
       remaining: Math.max(0, limit - gam.dailyAiPlansGeneratedToday),
@@ -1202,25 +1213,75 @@ export class Database {
     if (!profile) {
       throw new Error('Profile not found.');
     }
+    if (!updates || typeof updates !== 'object' || Array.isArray(updates)) {
+      throw new Error('Invalid profile update payload.');
+    }
+
+    const readStr = (val: unknown, field: string, maxLen: number, trim = true): string => {
+      if (typeof val !== 'string') {
+        throw new Error(`Invalid ${field}: expected a string.`);
+      }
+      const next = trim ? val.trim() : val;
+      return next.slice(0, maxLen);
+    };
 
     // Explicit protection against client tampering with protected fields
     const safeUpdates: Partial<UserProfile> = {};
-    if (updates.fullName !== undefined) safeUpdates.fullName = updates.fullName.trim();
-    if (updates.displayName !== undefined) safeUpdates.displayName = updates.displayName.trim();
-    if (updates.avatarUrl !== undefined) safeUpdates.avatarUrl = updates.avatarUrl;
-    if (updates.educationLevel !== undefined) safeUpdates.educationLevel = updates.educationLevel;
-    if (updates.targetExam !== undefined) safeUpdates.targetExam = updates.targetExam;
-    if (updates.targetScore !== undefined) safeUpdates.targetScore = updates.targetScore;
-    if (updates.examDate !== undefined) safeUpdates.examDate = updates.examDate;
-    if (updates.subjects !== undefined) safeUpdates.subjects = updates.subjects;
-    if (updates.learningGoals !== undefined) safeUpdates.learningGoals = updates.learningGoals;
-    if (updates.preferredStudyTimeMinutes !== undefined) safeUpdates.preferredStudyTimeMinutes = updates.preferredStudyTimeMinutes;
-    if (updates.timezone !== undefined) safeUpdates.timezone = updates.timezone;
-    if (updates.bio !== undefined) safeUpdates.bio = updates.bio;
-    if (updates.institution !== undefined) safeUpdates.institution = updates.institution;
-    if (updates.onboardingStatus !== undefined) safeUpdates.onboardingStatus = updates.onboardingStatus;
-    if (updates.selectedAvatarId !== undefined) safeUpdates.selectedAvatarId = updates.selectedAvatarId;
-    if (updates.selectedThemeId !== undefined) safeUpdates.selectedThemeId = updates.selectedThemeId;
+    if (updates.fullName !== undefined) safeUpdates.fullName = readStr(updates.fullName, 'fullName', 120);
+    if (updates.displayName !== undefined) safeUpdates.displayName = readStr(updates.displayName, 'displayName', 120);
+    if (updates.avatarUrl !== undefined) {
+      if (typeof updates.avatarUrl !== 'string') {
+        throw new Error('Invalid avatarUrl: expected a string.');
+      }
+      const trimmedAvatar = updates.avatarUrl.trim();
+      if (trimmedAvatar.length > 0) {
+        const isSafeDataImage = /^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/.test(trimmedAvatar);
+        const isSafePathOrHttp =
+          (trimmedAvatar.startsWith('/') && !trimmedAvatar.startsWith('//')) ||
+          /^https?:\/\//i.test(trimmedAvatar);
+        if (!isSafeDataImage && !isSafePathOrHttp) {
+          throw new Error('Invalid avatarUrl format.');
+        }
+        if (trimmedAvatar.length > 4 * 1024 * 1024) {
+          throw new Error('Avatar payload is too large.');
+        }
+      }
+      safeUpdates.avatarUrl = trimmedAvatar;
+    }
+    if (updates.educationLevel !== undefined) safeUpdates.educationLevel = readStr(updates.educationLevel, 'educationLevel', 120);
+    if (updates.targetExam !== undefined) safeUpdates.targetExam = readStr(updates.targetExam, 'targetExam', 160);
+    if (updates.targetScore !== undefined) safeUpdates.targetScore = readStr(updates.targetScore, 'targetScore', 80);
+    if (updates.examDate !== undefined) safeUpdates.examDate = readStr(updates.examDate, 'examDate', 40);
+    if (updates.subjects !== undefined) {
+      if (!Array.isArray(updates.subjects) || updates.subjects.some((s) => typeof s !== 'string')) {
+        throw new Error('Invalid subjects: expected an array of strings.');
+      }
+      safeUpdates.subjects = updates.subjects.map((s) => s.trim()).filter(Boolean).slice(0, 20) as any;
+    }
+    if (updates.learningGoals !== undefined) {
+      if (!Array.isArray(updates.learningGoals) || updates.learningGoals.some((g) => typeof g !== 'string')) {
+        throw new Error('Invalid learningGoals: expected an array of strings.');
+      }
+      safeUpdates.learningGoals = updates.learningGoals.map((g) => g.trim().slice(0, 200)).filter(Boolean).slice(0, 25);
+    }
+    if (updates.preferredStudyTimeMinutes !== undefined) {
+      const mins = Number(updates.preferredStudyTimeMinutes);
+      if (!Number.isFinite(mins)) {
+        throw new Error('Invalid preferredStudyTimeMinutes: expected a number.');
+      }
+      safeUpdates.preferredStudyTimeMinutes = Math.min(1440, Math.max(5, Math.round(mins)));
+    }
+    if (updates.timezone !== undefined) safeUpdates.timezone = readStr(updates.timezone, 'timezone', 80) || 'UTC';
+    if (updates.bio !== undefined) safeUpdates.bio = readStr(updates.bio, 'bio', 1000);
+    if (updates.institution !== undefined) safeUpdates.institution = readStr(updates.institution, 'institution', 160);
+    if (updates.onboardingStatus !== undefined) {
+      if (!['NOT_STARTED', 'IN_PROGRESS', 'COMPLETED'].includes(updates.onboardingStatus as string)) {
+        throw new Error('Invalid onboardingStatus.');
+      }
+      safeUpdates.onboardingStatus = updates.onboardingStatus;
+    }
+    if (updates.selectedAvatarId !== undefined) safeUpdates.selectedAvatarId = readStr(updates.selectedAvatarId, 'selectedAvatarId', 80);
+    if (updates.selectedThemeId !== undefined) safeUpdates.selectedThemeId = readStr(updates.selectedThemeId, 'selectedThemeId', 80);
 
     Object.assign(profile, safeUpdates);
     saveDbToDisk();
@@ -1254,11 +1315,70 @@ export class Database {
     if (!current) {
       throw new Error('Settings not found.');
     }
+    if (!updates || typeof updates !== 'object' || Array.isArray(updates)) {
+      throw new Error('Invalid settings update payload.');
+    }
 
-    if (updates.theme) current.theme = updates.theme;
-    if (updates.notifications) Object.assign(current.notifications, updates.notifications);
-    if (updates.privacy) Object.assign(current.privacy, updates.privacy);
-    if (updates.learningPreferences) Object.assign(current.learningPreferences, updates.learningPreferences);
+    if (updates.theme !== undefined) {
+      if (updates.theme !== 'light' && updates.theme !== 'dark' && updates.theme !== 'system') {
+        throw new Error('Invalid theme preference.');
+      }
+      current.theme = updates.theme;
+    }
+    if (updates.notifications !== undefined) {
+      if (!updates.notifications || typeof updates.notifications !== 'object' || Array.isArray(updates.notifications)) {
+        throw new Error('Invalid notifications settings.');
+      }
+      const n = updates.notifications as Record<string, unknown>;
+      for (const key of ['studyReminders', 'streakAlerts', 'achievementAlerts', 'mentorAlerts', 'copilotAlerts'] as const) {
+        if (n[key] !== undefined) {
+          if (typeof n[key] !== 'boolean') throw new Error(`Invalid notification flag: ${key}.`);
+          current.notifications[key] = n[key] as boolean;
+        }
+      }
+    }
+    if (updates.privacy !== undefined) {
+      if (!updates.privacy || typeof updates.privacy !== 'object' || Array.isArray(updates.privacy)) {
+        throw new Error('Invalid privacy settings.');
+      }
+      const p = updates.privacy as Record<string, unknown>;
+      if (p.profileVisibility !== undefined) {
+        if (p.profileVisibility !== 'public' && p.profileVisibility !== 'cohort' && p.profileVisibility !== 'private') {
+          throw new Error('Invalid profileVisibility value.');
+        }
+        current.privacy.profileVisibility = p.profileVisibility;
+      }
+      for (const key of ['leaderboardVisibility', 'analyticsSharing'] as const) {
+        if (p[key] !== undefined) {
+          if (typeof p[key] !== 'boolean') throw new Error(`Invalid privacy flag: ${key}.`);
+          current.privacy[key] = p[key] as boolean;
+        }
+      }
+    }
+    if (updates.learningPreferences !== undefined) {
+      if (!updates.learningPreferences || typeof updates.learningPreferences !== 'object' || Array.isArray(updates.learningPreferences)) {
+        throw new Error('Invalid learningPreferences settings.');
+      }
+      const lp = updates.learningPreferences as Record<string, unknown>;
+      if (lp.socraticGuidanceLevel !== undefined) {
+        if (lp.socraticGuidanceLevel !== 'high' && lp.socraticGuidanceLevel !== 'medium' && lp.socraticGuidanceLevel !== 'low') {
+          throw new Error('Invalid socraticGuidanceLevel.');
+        }
+        current.learningPreferences.socraticGuidanceLevel = lp.socraticGuidanceLevel;
+      }
+      for (const key of ['showDetailedDerivations', 'timerVisible', 'soundEffects'] as const) {
+        if (lp[key] !== undefined) {
+          if (typeof lp[key] !== 'boolean') throw new Error(`Invalid learningPreferences flag: ${key}.`);
+          current.learningPreferences[key] = lp[key] as boolean;
+        }
+      }
+      if (lp.preferredDifficulty !== undefined) {
+        if (lp.preferredDifficulty !== 'beginner' && lp.preferredDifficulty !== 'intermediate' && lp.preferredDifficulty !== 'advanced') {
+          throw new Error('Invalid preferredDifficulty.');
+        }
+        current.learningPreferences.preferredDifficulty = lp.preferredDifficulty;
+      }
+    }
 
     saveDbToDisk();
     void persistSettingsToSql(current);
@@ -1395,53 +1515,12 @@ export class Database {
     const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
     const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
 
-    // Ensure all registered users across users, profiles, and gamification are enrolled and initialized
+    // Read-only traversal across registered accounts, profiles, and gamification records
     const allUserIds = new Set([
       ...Object.keys(memoryDb.users),
       ...Object.keys(memoryDb.profiles),
       ...Object.keys(memoryDb.gamification),
     ]);
-
-    for (const userId of allUserIds) {
-      if (!memoryDb.gamification[userId]) {
-        this.getGamification(userId);
-      }
-      if (!memoryDb.profiles[userId]) {
-        const u = memoryDb.users[userId];
-        const email = u?.email || `${userId}@learn.co`;
-        memoryDb.profiles[userId] = {
-          id: `prof-${userId}`,
-          userId,
-          email,
-          fullName: email.split('@')[0],
-          displayName: email.split('@')[0],
-          avatarUrl: `https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(email)}`,
-          educationLevel: '',
-          targetExam: '',
-          targetScore: '',
-          examDate: '',
-          subjects: ['math'],
-          learningGoals: [],
-          preferredStudyTimeMinutes: 30,
-          studyTimeMinutesThisWeek: 0,
-          role: 'student',
-          onboardingStatus: 'COMPLETED',
-          timezone: 'UTC',
-          joinedDate: new Date().toISOString().split('T')[0],
-        };
-      }
-      if (!memoryDb.users[userId]) {
-        const p = memoryDb.profiles[userId];
-        memoryDb.users[userId] = {
-          id: userId,
-          email: p?.email || `${userId}@learn.co`,
-          authProvider: 'email',
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
-          lastLoginAt: new Date().toISOString(),
-        };
-      }
-    }
 
     const xpByUser = getIndexedByUser(
       memoryDb.xpTransactions,
@@ -1456,9 +1535,20 @@ export class Database {
     const sevenDaysAgoMs = sevenDaysAgo.getTime();
     const thirtyDaysAgoMs = thirtyDaysAgo.getTime();
 
-    for (const [userId, gam] of Object.entries(memoryDb.gamification)) {
+    for (const userId of allUserIds) {
       const profile = memoryDb.profiles[userId];
-      if (!profile) continue;
+      const userAcc = memoryDb.users[userId];
+      if (!profile && !userAcc) continue;
+      const gam = memoryDb.gamification[userId] || {
+        userId,
+        xp: 0,
+        level: 1,
+        currentStreak: 0,
+        longestStreak: 0,
+        lastActiveDate: '',
+        dailyQuestionsSolvedToday: 0,
+        dailyAllowanceLimit: DAILY_PRACTICE_LIMIT,
+      };
 
       const userXpTxs = xpByUser.get(userId) || [];
       let calculatedXp = gam.xp;
@@ -1515,16 +1605,18 @@ export class Database {
       }
 
       // Always preserve the scholar's registered name / display name / email name
-      const userAcc = memoryDb.users[userId];
-      const safeDisplayName = profile.displayName || profile.fullName || (userAcc?.email ? userAcc.email.split('@')[0] : 'Scholar');
+      const safeDisplayName =
+        profile?.displayName ||
+        profile?.fullName ||
+        (userAcc?.email ? userAcc.email.split('@')[0] : 'Scholar');
 
-      const userEmail = userAcc?.email || profile.email || '';
+      const userEmail = userAcc?.email || profile?.email || '';
 
       list.push({
         userId,
         email: userEmail,
         displayName: safeDisplayName,
-        avatarUrl: profile.avatarUrl,
+        avatarUrl: profile?.avatarUrl || '',
         xp: calculatedXp,
         level: calculateLevelFromXp(gam.xp).level,
         streak: gam.currentStreak,
@@ -1675,6 +1767,7 @@ export class Database {
 
     memoryDb.creatorSources[id] = source;
     saveDbToDisk();
+    void persistDomainRecordToSql('creator_source', id, userId, source as unknown as Record<string, any>);
     return source;
   }
 
@@ -1712,6 +1805,8 @@ export class Database {
       return false;
     }
     delete memoryDb.creatorSources[sourceId];
+    saveDbToDisk();
+    void deleteDomainRecordFromSql('creator_source', sourceId);
     return true;
   }
 
@@ -1759,6 +1854,8 @@ export class Database {
         createdAt: now,
       },
     ];
+    saveDbToDisk();
+    void persistDomainRecordToSql('creator_resource', id, userId, resource as unknown as Record<string, any>);
 
     return resource;
   }
@@ -1856,6 +1953,8 @@ export class Database {
 
     resource.version = newVersion;
     resource.updatedAt = now;
+    saveDbToDisk();
+    void persistDomainRecordToSql('creator_resource', resourceId, userId, resource as unknown as Record<string, any>);
 
     return resource;
   }
@@ -1867,6 +1966,8 @@ export class Database {
     }
     delete memoryDb.creatorResources[resourceId];
     delete memoryDb.creatorResourceVersions[resourceId];
+    saveDbToDisk();
+    void deleteDomainRecordFromSql('creator_resource', resourceId);
     return true;
   }
 
@@ -2002,6 +2103,9 @@ export class Database {
 
     memoryDb.copilotConversations[id] = conversation;
     memoryDb.copilotMessages[id] = [];
+    saveDbToDisk();
+    void persistDomainRecordToSql('copilot_conv', id, userId, conversation as unknown as Record<string, any>);
+    void persistDomainRecordToSql('copilot_msgs', id, userId, { messages: [] });
     return conversation;
   }
 
@@ -2022,6 +2126,8 @@ export class Database {
     if (updates.pinned !== undefined) conv.pinned = updates.pinned;
     conv.updatedAt = new Date().toISOString();
 
+    saveDbToDisk();
+    void persistDomainRecordToSql('copilot_conv', conversationId, userId, conv as unknown as Record<string, any>);
     return conv;
   }
 
@@ -2033,6 +2139,9 @@ export class Database {
 
     delete memoryDb.copilotConversations[conversationId];
     delete memoryDb.copilotMessages[conversationId];
+    saveDbToDisk();
+    void deleteDomainRecordFromSql('copilot_conv', conversationId);
+    void deleteDomainRecordFromSql('copilot_msgs', conversationId);
     return true;
   }
 
@@ -2103,6 +2212,9 @@ export class Database {
       }
     }
 
+    saveDbToDisk();
+    void persistDomainRecordToSql('copilot_conv', conv.id, userId, conv as unknown as Record<string, any>);
+    void persistDomainRecordToSql('copilot_msgs', conv.id, userId, { messages: memoryDb.copilotMessages[conv.id] });
     return newMsg;
   }
 
@@ -2116,16 +2228,28 @@ export class Database {
     conv.messageCount = 0;
     conv.lastMessageSnippet = undefined;
     conv.updatedAt = new Date().toISOString();
+    saveDbToDisk();
+    void persistDomainRecordToSql('copilot_conv', conversationId, userId, conv as unknown as Record<string, any>);
+    void persistDomainRecordToSql('copilot_msgs', conversationId, userId, { messages: [] });
     return true;
   }
 
   static deleteAllCopilotConversations(userId: string): number {
     let count = 0;
+    const deletedIds: string[] = [];
     for (const [convId, conv] of Object.entries(memoryDb.copilotConversations)) {
       if (conv.userId === userId) {
         delete memoryDb.copilotConversations[convId];
         delete memoryDb.copilotMessages[convId];
+        deletedIds.push(convId);
         count++;
+      }
+    }
+    if (count > 0) {
+      saveDbToDisk();
+      for (const convId of deletedIds) {
+        void deleteDomainRecordFromSql('copilot_conv', convId);
+        void deleteDomainRecordFromSql('copilot_msgs', convId);
       }
     }
     return count;
@@ -3344,6 +3468,8 @@ export class Database {
       userId,
     };
     memoryDb.studyScheduleSettings[userId] = updated;
+    saveDbToDisk();
+    void persistDomainRecordToSql('study_settings', userId, userId, updated as unknown as Record<string, any>);
     return { ...updated };
   }
 
@@ -3389,6 +3515,8 @@ export class Database {
     };
 
     memoryDb.studyGoals[id] = newGoal;
+    saveDbToDisk();
+    void persistDomainRecordToSql('study_goal', id, userId, newGoal as unknown as Record<string, any>);
     return { ...newGoal };
   }
 
@@ -3411,6 +3539,8 @@ export class Database {
     };
 
     memoryDb.studyGoals[goalId] = updated;
+    saveDbToDisk();
+    void persistDomainRecordToSql('study_goal', goalId, userId, updated as unknown as Record<string, any>);
     return { ...updated };
   }
 
@@ -3422,6 +3552,8 @@ export class Database {
     if (!goal || goal.userId !== userId) return false;
 
     delete memoryDb.studyGoals[goalId];
+    saveDbToDisk();
+    void deleteDomainRecordFromSql('study_goal', goalId);
     return true;
   }
 
@@ -3534,6 +3666,11 @@ export class Database {
 
     memoryDb.studyTasks[id] = newTask;
     this.recalculatePlanStats(userId, newTask.planId);
+    saveDbToDisk();
+    void persistDomainRecordToSql('study_task', id, userId, newTask as unknown as Record<string, any>);
+    if (memoryDb.studyPlans[newTask.planId]?.userId === userId) {
+      void persistDomainRecordToSql('study_plan', newTask.planId, userId, memoryDb.studyPlans[newTask.planId] as unknown as Record<string, any>);
+    }
     return { ...newTask };
   }
 
@@ -3547,6 +3684,9 @@ export class Database {
   ): StudyTask | null {
     const task = memoryDb.studyTasks[taskId];
     if (!task || task.userId !== userId) return null;
+
+    const oldPlanId = task.planId;
+    const oldGoalId = task.goalId;
 
     // Ownership and identity are server-owned; clients may only edit content.
     const { id: _id, userId: _userId, createdAt: _createdAt, ...safeUpdates } = updates;
@@ -3579,12 +3719,22 @@ export class Database {
     }
 
     memoryDb.studyTasks[taskId] = updated;
-    if (task.planId) {
-      this.recalculatePlanStats(userId, task.planId);
+    const planIdsToRecalc = new Set([oldPlanId, updated.planId].filter(Boolean) as string[]);
+    for (const pId of planIdsToRecalc) {
+      this.recalculatePlanStats(userId, pId);
+      if (memoryDb.studyPlans[pId]?.userId === userId) {
+        void persistDomainRecordToSql('study_plan', pId, userId, memoryDb.studyPlans[pId] as unknown as Record<string, any>);
+      }
     }
-    if (task.goalId) {
-      this.recalculateGoalProgress(userId, task.goalId);
+    const goalIdsToRecalc = new Set([oldGoalId, updated.goalId].filter(Boolean) as string[]);
+    for (const gId of goalIdsToRecalc) {
+      this.recalculateGoalProgress(userId, gId);
+      if (memoryDb.studyGoals[gId]?.userId === userId) {
+        void persistDomainRecordToSql('study_goal', gId, userId, memoryDb.studyGoals[gId] as unknown as Record<string, any>);
+      }
     }
+    saveDbToDisk();
+    void persistDomainRecordToSql('study_task', taskId, userId, updated as unknown as Record<string, any>);
     return { ...updated };
   }
 
@@ -3599,8 +3749,20 @@ export class Database {
     const goalId = task.goalId;
     delete memoryDb.studyTasks[taskId];
 
-    if (planId) this.recalculatePlanStats(userId, planId);
-    if (goalId) this.recalculateGoalProgress(userId, goalId);
+    if (planId) {
+      this.recalculatePlanStats(userId, planId);
+      if (memoryDb.studyPlans[planId]?.userId === userId) {
+        void persistDomainRecordToSql('study_plan', planId, userId, memoryDb.studyPlans[planId] as unknown as Record<string, any>);
+      }
+    }
+    if (goalId) {
+      this.recalculateGoalProgress(userId, goalId);
+      if (memoryDb.studyGoals[goalId]?.userId === userId) {
+        void persistDomainRecordToSql('study_goal', goalId, userId, memoryDb.studyGoals[goalId] as unknown as Record<string, any>);
+      }
+    }
+    saveDbToDisk();
+    void deleteDomainRecordFromSql('study_task', taskId);
     return true;
   }
 
@@ -3639,6 +3801,8 @@ export class Database {
     };
 
     memoryDb.studyTasks[taskId] = updated;
+    saveDbToDisk();
+    void persistDomainRecordToSql('study_task', taskId, userId, updated as unknown as Record<string, any>);
     return { ...updated };
   }
 
@@ -3680,7 +3844,12 @@ export class Database {
       };
       memoryDb.studyTasks[t.id] = updated;
       rescheduledTasks.push(updated);
+      void persistDomainRecordToSql('study_task', t.id, userId, updated as unknown as Record<string, any>);
     });
+
+    if (rescheduledTasks.length > 0) {
+      saveDbToDisk();
+    }
 
     return {
       rescheduledCount: rescheduledTasks.length,
@@ -3758,6 +3927,7 @@ export class Database {
       .forEach((p) => {
         p.status = 'PAUSED';
         p.updatedAt = now;
+        void persistDomainRecordToSql('study_plan', p.id, userId, p as unknown as Record<string, any>);
       });
 
     memoryDb.studyPlans[planId] = newPlan;
@@ -3802,6 +3972,7 @@ export class Database {
         };
         memoryDb.studyTasks[taskId] = task;
         createdTasks.push(task);
+        void persistDomainRecordToSql('study_task', taskId, userId, task as unknown as Record<string, any>);
       });
     }
 
@@ -3817,6 +3988,7 @@ export class Database {
     );
 
     saveDbToDisk();
+    void persistDomainRecordToSql('study_plan', planId, userId, memoryDb.studyPlans[planId] as unknown as Record<string, any>);
 
     return {
       plan: { ...memoryDb.studyPlans[planId] },
@@ -3870,6 +4042,7 @@ export class Database {
       plan.updatedAt = new Date().toISOString();
     }
 
+    saveDbToDisk();
     return newVersion;
   }
 
@@ -3900,9 +4073,11 @@ export class Database {
     const { plan: snapshotPlan, tasks: snapshotTasks, scheduleSettings } = targetVersion.snapshot;
 
     // Delete existing tasks for this plan
+    const deletedTaskIds: string[] = [];
     Object.keys(memoryDb.studyTasks).forEach((tId) => {
       if (memoryDb.studyTasks[tId].planId === planId) {
         delete memoryDb.studyTasks[tId];
+        deletedTaskIds.push(tId);
       }
     });
 
@@ -3915,12 +4090,14 @@ export class Database {
     // Restore tasks
     const restoredTasks: StudyTask[] = [];
     snapshotTasks.forEach((t) => {
-      memoryDb.studyTasks[t.id] = { ...t, updatedAt: new Date().toISOString() };
-      restoredTasks.push(memoryDb.studyTasks[t.id]);
+      const restoredTask = { ...t, userId, updatedAt: new Date().toISOString() };
+      memoryDb.studyTasks[t.id] = restoredTask;
+      restoredTasks.push(restoredTask);
     });
 
     if (scheduleSettings) {
-      memoryDb.studyScheduleSettings[userId] = { ...scheduleSettings };
+      memoryDb.studyScheduleSettings[userId] = { ...scheduleSettings, userId };
+      void persistDomainRecordToSql('study_settings', userId, userId, memoryDb.studyScheduleSettings[userId] as unknown as Record<string, any>);
     }
 
     // Save a new rollback version
@@ -3931,6 +4108,17 @@ export class Database {
       `Restored state from version ${targetVersion.version} (${targetVersion.title}).`,
       'USER'
     );
+
+    saveDbToDisk();
+    for (const deletedId of deletedTaskIds) {
+      if (!memoryDb.studyTasks[deletedId]) {
+        void deleteDomainRecordFromSql('study_task', deletedId);
+      }
+    }
+    for (const t of restoredTasks) {
+      void persistDomainRecordToSql('study_task', t.id, userId, t as unknown as Record<string, any>);
+    }
+    void persistDomainRecordToSql('study_plan', planId, userId, memoryDb.studyPlans[planId] as unknown as Record<string, any>);
 
     return {
       plan: { ...memoryDb.studyPlans[planId] },
@@ -4225,11 +4413,25 @@ export class Database {
     userId: string,
     sessionData: { taskId?: string; title: string; subjectId: string; topicTitle?: string }
   ): StudyActiveSession {
-    const id = `session-active-${Date.now()}`;
+    let ownedTaskId: string | undefined;
+    if (sessionData.taskId) {
+      const task = memoryDb.studyTasks[sessionData.taskId];
+      if (!task || task.userId !== userId) {
+        throw new Error('Study task not found or access denied.');
+      }
+      ownedTaskId = task.id;
+      if (task.status === 'NOT_STARTED') {
+        task.status = 'IN_PROGRESS';
+        task.updatedAt = new Date().toISOString();
+        void persistDomainRecordToSql('study_task', task.id, userId, task as unknown as Record<string, any>);
+      }
+    }
+
+    const id = `session-active-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
     const newSession: StudyActiveSession = {
       id,
       userId,
-      taskId: sessionData.taskId,
+      taskId: ownedTaskId,
       title: sessionData.title,
       subjectId: sessionData.subjectId as any,
       topicTitle: sessionData.topicTitle,
@@ -4239,14 +4441,7 @@ export class Database {
     };
 
     memoryDb.studyActiveSessions[id] = newSession;
-
-    if (sessionData.taskId) {
-      const task = memoryDb.studyTasks[sessionData.taskId];
-      if (task && task.status === 'NOT_STARTED') {
-        task.status = 'IN_PROGRESS';
-        task.updatedAt = new Date().toISOString();
-      }
-    }
+    saveDbToDisk();
 
     return { ...newSession };
   }
@@ -4263,33 +4458,69 @@ export class Database {
   ): StudyActiveSession | null {
     const session = memoryDb.studyActiveSessions[sessionId];
     if (!session || session.userId !== userId) return null;
+    if (session.endTime) {
+      return { ...session };
+    }
+
+    const safeSeconds = Number.isFinite(durationSeconds)
+      ? Math.min(86400, Math.max(0, Math.round(durationSeconds)))
+      : 0;
 
     session.endTime = new Date().toISOString();
-    session.durationSeconds = durationSeconds;
+    session.durationSeconds = safeSeconds;
     session.completed = completed;
-    session.notes = notes;
+    session.notes = typeof notes === 'string' ? notes.slice(0, 5000) : undefined;
 
     if (session.taskId && completed) {
       const task = memoryDb.studyTasks[session.taskId];
-      if (task) {
+      if (task && task.userId === userId) {
         task.status = 'COMPLETED';
-        task.actualDurationMinutes = Math.round(durationSeconds / 60);
+        task.actualDurationMinutes = Math.round(safeSeconds / 60);
         task.completedAt = new Date().toISOString();
         task.manualProgress = 100;
         task.measuredProgress = 100;
         task.updatedAt = new Date().toISOString();
-        if (task.planId) this.recalculatePlanStats(userId, task.planId);
-        if (task.goalId) this.recalculateGoalProgress(userId, task.goalId);
+        void persistDomainRecordToSql('study_task', task.id, userId, task as unknown as Record<string, any>);
+        if (task.planId) {
+          this.recalculatePlanStats(userId, task.planId);
+          if (memoryDb.studyPlans[task.planId]?.userId === userId) {
+            void persistDomainRecordToSql('study_plan', task.planId, userId, memoryDb.studyPlans[task.planId] as unknown as Record<string, any>);
+          }
+        }
+        if (task.goalId) {
+          this.recalculateGoalProgress(userId, task.goalId);
+          if (memoryDb.studyGoals[task.goalId]?.userId === userId) {
+            void persistDomainRecordToSql('study_goal', task.goalId, userId, memoryDb.studyGoals[task.goalId] as unknown as Record<string, any>);
+          }
+        }
       }
     }
 
     // Award study XP
-    const minutes = Math.floor(durationSeconds / 60);
-    if (minutes > 0) {
+    const minutes = Math.floor(safeSeconds / 60);
+    let awardedTx: XPTransaction | null = null;
+    const gam = memoryDb.gamification[userId];
+    if (minutes > 0 && gam) {
       const xpEarned = Math.min(50, Math.floor(minutes * 1.5));
-      if (memoryDb.gamification[userId]) {
-        memoryDb.gamification[userId].xp += xpEarned;
+      if (xpEarned > 0) {
+        gam.xp = (gam.xp || 0) + xpEarned;
+        gam.level = calculateLevelFromXp(gam.xp).level;
+        gam.lastActiveDate = new Date().toISOString().split('T')[0];
+        awardedTx = {
+          id: `xp-session-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          userId,
+          amount: xpEarned,
+          reason: 'STUDY_SESSION',
+          metadata: { sessionId: session.id, subjectId: session.subjectId, durationMinutes: minutes },
+          timestamp: new Date().toISOString(),
+        };
+        memoryDb.xpTransactions.unshift(awardedTx);
       }
+    }
+
+    saveDbToDisk();
+    if (gam && awardedTx) {
+      void persistXpUpdateAtomicToSql(gam, awardedTx);
     }
 
     return { ...session };
@@ -4677,6 +4908,9 @@ export class Database {
   }
 
   static reviewFlashcard(userId: string, cardId: string, quality: number): SavedFlashcard | null {
+    if (!Number.isFinite(quality) || quality < 0 || quality > 5) {
+      throw new Error('Quality rating must be a finite number between 0 and 5.');
+    }
     const existing = memoryDb.savedFlashcards?.[cardId];
     if (!existing || existing.userId !== userId) return null;
 

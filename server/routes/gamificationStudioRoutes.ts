@@ -334,7 +334,23 @@ function buildGamificationState(userId: string) {
 }
 
 // Active mystery/survival challenges tracked server-side per user session
-const activeMysteryChallenges = new Map<string, { userId: string; dateStr: string; questionIds: string[] }>();
+const activeMysteryChallenges = new Map<string, { userId: string; dateStr: string; questionIds: string[]; createdAtMs: number }>();
+const MAX_MYSTERY_CHALLENGES = 500;
+const MYSTERY_TTL_MS = 2 * 60 * 60 * 1000;
+
+function pruneMysteryChallenges() {
+  const cutoff = Date.now() - MYSTERY_TTL_MS;
+  for (const [id, entry] of activeMysteryChallenges.entries()) {
+    if (entry.createdAtMs < cutoff) {
+      activeMysteryChallenges.delete(id);
+    }
+  }
+  while (activeMysteryChallenges.size >= MAX_MYSTERY_CHALLENGES) {
+    const oldest = activeMysteryChallenges.keys().next().value;
+    if (!oldest) break;
+    activeMysteryChallenges.delete(oldest);
+  }
+}
 
 // GET /api/gamification/summary
 router.get('/summary', requireAuth, (req: AuthenticatedRequest, res: Response) => {
@@ -483,11 +499,13 @@ router.post('/mystery-challenge/start', requireAuth, (req: AuthenticatedRequest,
       timeLimitSeconds: 180,
     });
 
+    pruneMysteryChallenges();
     const challengeId = `mys-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
     activeMysteryChallenges.set(challengeId, {
       userId,
       dateStr: todayStr,
       questionIds: questions.map((q) => q.id),
+      createdAtMs: Date.now(),
     });
 
     const sanitized = questions.map(({ correctAnswer: _ca, explanation: _ex, stepByStepSolution: _st, ...rest }) => rest);
@@ -508,16 +526,20 @@ router.post('/mystery-challenge/submit', requireAuth, async (req: AuthenticatedR
   try {
     const userId = req.userId!;
     const challengeId = String(req.body?.challengeId || '').trim();
-    const answers = (req.body?.answers || {}) as Record<string, any>;
-    const record = activeMysteryChallenges.get(challengeId);
+    const answers = (req.body?.answers && typeof req.body.answers === 'object' ? req.body.answers : {}) as Record<string, any>;
 
-    if (!record || record.userId !== userId) {
-      res.status(404).json({ error: 'Mystery Challenge session not found or expired.' });
+    if (!challengeId) {
+      res.status(400).json({ error: 'challengeId is required.' });
       return;
     }
 
     const result = await withUserLock(userId, async () => {
+      const record = activeMysteryChallenges.get(challengeId);
+      if (!record || record.userId !== userId) {
+        return { status: 404, body: { error: 'Mystery Challenge session not found or expired.' } };
+      }
       activeMysteryChallenges.delete(challengeId);
+
       let correctCount = 0;
       const reviews: any[] = [];
 
@@ -561,18 +583,21 @@ router.post('/mystery-challenge/submit', requireAuth, async (req: AuthenticatedR
 
       invalidateUserAnalyticsCache(userId);
       return {
-        success: true,
-        passed,
-        correctCount,
-        totalQuestions: record.questionIds.length,
-        xpAwarded: award.awarded,
-        xp: award.xp,
-        level: award.level,
-        reviews,
+        status: 200,
+        body: {
+          success: true,
+          passed,
+          correctCount,
+          totalQuestions: record.questionIds.length,
+          xpAwarded: award.awarded,
+          xp: award.xp,
+          level: award.level,
+          reviews,
+        },
       };
     });
 
-    res.json(result);
+    res.status(result.status).json(result.body);
   } catch (err: any) {
     res.status(500).json({ error: err.message || 'Failed to grade Mystery Challenge.' });
   }
@@ -616,11 +641,12 @@ router.post('/survival/complete', requireAuth, async (req: AuthenticatedRequest,
       // Server-verify every question answered in the survival run
       let verifiedStreak = 0;
       for (const item of submittedAnswers.slice(0, 50)) {
-        const qId = String(item?.questionId || '');
+        if (!item || typeof item !== 'object' || typeof item.questionId !== 'string') break;
+        const qId = item.questionId;
         const bankQ =
           findMasterQuestionById(qId) ||
           resolveParameterizedQuestionById(qId);
-        if (!bankQ || !isValidSubmittedAnswer(item?.selectedAnswer)) break;
+        if (!bankQ || !isValidSubmittedAnswer(item.selectedAnswer)) break;
         if (!gradeQuestionAnswer(bankQ, item.selectedAnswer)) break;
         verifiedStreak += 1;
       }

@@ -3,6 +3,7 @@ import { Router, Response } from 'express';
 import { ThinkingLevel } from '@google/genai';
 import { Database } from '../db';
 import { flushCurrentState } from '../services/flushCurrentState';
+import { persistGamificationToSql } from '../../src/db/persistence';
 import { requireAuth, AuthenticatedRequest } from '../middleware/authMiddleware';
 import {
   CreatorResourceType,
@@ -90,6 +91,14 @@ router.post('/sources', requireAuth, async (req: AuthenticatedRequest, res: Resp
     }
     if (title !== undefined && typeof title !== 'string') {
       res.status(400).json({ error: 'Title must be a string.' });
+      return;
+    }
+    if (fileName !== undefined && typeof fileName !== 'string') {
+      res.status(400).json({ error: 'fileName must be a string.' });
+      return;
+    }
+    if (fileSize !== undefined && (typeof fileSize !== 'number' || !Number.isFinite(fileSize) || fileSize < 0)) {
+      res.status(400).json({ error: 'fileSize must be a non-negative finite number.' });
       return;
     }
 
@@ -275,17 +284,34 @@ router.get('/resources/:id', requireAuth, (req: AuthenticatedRequest, res: Respo
 router.put('/resources/:id', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const userId = req.userId!;
-    const { title, content, tags, difficulty, subjectId, status, isPublic, changelog } = req.body;
+    const { title, content, tags, difficulty, subjectId, status, isPublic, changelog } = req.body || {};
+
+    if (title !== undefined && (typeof title !== 'string' || !title.trim())) {
+      res.status(400).json({ error: 'Resource title must be a non-empty string.' });
+      return;
+    }
+    if (status !== undefined && !['ready', 'draft', 'archived'].includes(status)) {
+      res.status(400).json({ error: 'Invalid resource status.' });
+      return;
+    }
+    if (isPublic !== undefined && typeof isPublic !== 'boolean') {
+      res.status(400).json({ error: 'isPublic must be a boolean.' });
+      return;
+    }
+    if (tags !== undefined && (!Array.isArray(tags) || tags.some((t) => typeof t !== 'string') || tags.length > 20)) {
+      res.status(400).json({ error: 'tags must be an array of at most 20 strings.' });
+      return;
+    }
 
     const updated = Database.updateResource(userId, req.params.id, {
-      title,
+      title: typeof title === 'string' ? title.trim().slice(0, 200) : undefined,
       content,
       tags,
       difficulty,
       subjectId,
       status,
       isPublic,
-      changelog,
+      changelog: typeof changelog === 'string' ? changelog.trim().slice(0, 300) : undefined,
     });
 
     if (!updated) {
@@ -566,6 +592,7 @@ router.post('/generate', requireAuth, async (req: AuthenticatedRequest, res: Res
         gam.dailyArtifactsCreatedToday = Math.max(0, (gam.dailyArtifactsCreatedToday || 0) - 1);
         // Persist the refund, including when a source save captured the earlier reservation.
         Database.saveToDisk();
+        void persistGamificationToSql(gam);
       }
     }
   }
@@ -855,7 +882,11 @@ router.post('/resources/:id/add-to-practice', requireAuth, (req: AuthenticatedRe
 router.post('/resources/:id/export', requireAuth, (req: AuthenticatedRequest, res: Response) => {
   try {
     const userId = req.userId!;
-    const { format = 'markdown' } = req.body;
+    const { format = 'markdown' } = req.body || {};
+    if (format !== 'json' && format !== 'markdown') {
+      res.status(400).json({ error: 'Export format must be "json" or "markdown".' });
+      return;
+    }
     const resource = Database.getResource(userId, req.params.id);
 
     if (!resource) {

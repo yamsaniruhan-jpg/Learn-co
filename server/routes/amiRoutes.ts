@@ -40,12 +40,25 @@ router.get('/models/verify', optionalAuth, (_req: Request, res: Response) => {
 router.get('/weather', optionalAuth, async (req: Request, res: Response) => {
   try {
     const city = typeof req.query.city === 'string' ? req.query.city.trim().slice(0, 80) : undefined;
-    const latRaw = typeof req.query.lat === 'string' ? Number(req.query.lat) : undefined;
-    const lonRaw = typeof req.query.lon === 'string' ? Number(req.query.lon) : undefined;
+    const hasLat = req.query.lat !== undefined;
+    const hasLon = req.query.lon !== undefined;
+    let lat: number | undefined;
+    let lon: number | undefined;
+    if (hasLat || hasLon) {
+      lat = Number(req.query.lat);
+      lon = Number(req.query.lon);
+      if (!Number.isFinite(lat) || !Number.isFinite(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) {
+        res.status(400).json({
+          success: false,
+          error: 'Latitude must be between -90 and 90, and longitude must be between -180 and 180.',
+        });
+        return;
+      }
+    }
     const weather = await fetchLiveWeather({
       city,
-      lat: latRaw !== undefined && Number.isFinite(latRaw) ? latRaw : undefined,
-      lon: lonRaw !== undefined && Number.isFinite(lonRaw) ? lonRaw : undefined,
+      lat,
+      lon,
     });
     res.json({ success: true, weather });
   } catch (err: any) {
@@ -170,6 +183,10 @@ router.get('/workflows', requireAuth, (req: AuthenticatedRequest, res: Response)
 
 router.put('/workflows/:id', requireAuth, (req: AuthenticatedRequest, res: Response) => {
   const userId = req.userId!;
+  if (!Array.isArray(req.body?.steps)) {
+    res.status(400).json({ success: false, error: 'Workflow steps must be an array.' });
+    return;
+  }
   const existing = Database.listAmiWorkflows(userId).find((w) => w.id === req.params.id);
   if (!existing) {
     res.status(404).json({ success: false, error: 'Workflow not found.' });
@@ -177,7 +194,7 @@ router.put('/workflows/:id', requireAuth, (req: AuthenticatedRequest, res: Respo
   }
   const updated = Database.saveAmiWorkflow({
     ...existing,
-    steps: Array.isArray(req.body?.steps) ? req.body.steps : existing.steps,
+    steps: req.body.steps,
     updatedAt: new Date().toISOString(),
   });
   res.json({ success: true, workflow: updated });

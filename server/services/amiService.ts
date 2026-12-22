@@ -7,6 +7,7 @@ import {
   assertStudyPayloadAllowed,
   assertStudyQueryAllowed,
 } from './studyGuardrail';
+import { isPublicHostname } from './documentExtraction';
 import type {
   AmiAgentMode,
   AmiAttachment,
@@ -90,27 +91,12 @@ export function getAmiCapabilities(): AmiModelCapabilities {
   };
 }
 
-const PRIVATE_HOST_PATTERNS = [
-  /^localhost$/i,
-  /^127\./,
-  /^10\./,
-  /^192\.168\./,
-  /^169\.254\./,
-  /^172\.(1[6-9]|2\d|3[01])\./,
-  /^0\./,
-  /^\[?::1\]?$/i,
-  /^\[?fe80:/i,
-  /^\[?fc00:/i,
-  /^\[?fd/i,
-  /\.local$/i,
-  /\.internal$/i,
-];
-
 export function sanitizePublicUrl(rawUrl: string): string | null {
   try {
     const parsed = new URL(String(rawUrl || '').trim());
     if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null;
-    if (PRIVATE_HOST_PATTERNS.some((re) => re.test(parsed.hostname))) return null;
+    if (parsed.username || parsed.password) return null;
+    if (!isPublicHostname(parsed.hostname)) return null;
     return parsed.toString();
   } catch {
     return null;
@@ -866,15 +852,24 @@ export async function fetchLiveWeather(params: {
   lat?: number;
   lon?: number;
 }): Promise<AmiWeatherData> {
-  let latitude = typeof params.lat === 'number' && Number.isFinite(params.lat) ? params.lat : undefined;
-  let longitude = typeof params.lon === 'number' && Number.isFinite(params.lon) ? params.lon : undefined;
+  let latitude =
+    typeof params.lat === 'number' && Number.isFinite(params.lat) && params.lat >= -90 && params.lat <= 90
+      ? params.lat
+      : undefined;
+  let longitude =
+    typeof params.lon === 'number' && Number.isFinite(params.lon) && params.lon >= -180 && params.lon <= 180
+      ? params.lon
+      : undefined;
+  if ((params.lat !== undefined && latitude === undefined) || (params.lon !== undefined && longitude === undefined)) {
+    throw new Error('Coordinates must be valid latitude (-90..90) and longitude (-180..180).');
+  }
   let locationName = params.city?.trim() || 'San Francisco';
   let country: string | undefined;
 
   if (latitude === undefined || longitude === undefined) {
     const geoRes = await fetch(
       `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(locationName)}&count=1&language=en&format=json`,
-      { headers: { 'User-Agent': 'LearnCo-AMI/1.0' } }
+      { headers: { 'User-Agent': 'LearnCo-AMI/1.0' }, signal: AbortSignal.timeout(8000) }
     );
     if (!geoRes.ok) {
       throw new Error(`Weather location lookup failed (${geoRes.status}).`);
@@ -893,7 +888,10 @@ export async function fetchLiveWeather(params: {
   }
 
   const forecastUrl = `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(latitude)}&longitude=${encodeURIComponent(longitude)}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,is_day&timezone=auto`;
-  const wxRes = await fetch(forecastUrl, { headers: { 'User-Agent': 'LearnCo-AMI/1.0' } });
+  const wxRes = await fetch(forecastUrl, {
+    headers: { 'User-Agent': 'LearnCo-AMI/1.0' },
+    signal: AbortSignal.timeout(8000),
+  });
   if (!wxRes.ok) {
     throw new Error(`Weather forecast unavailable (${wxRes.status}).`);
   }

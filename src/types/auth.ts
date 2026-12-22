@@ -176,7 +176,8 @@ export interface XPTransaction {
     | 'MYSTERY_CHALLENGE'
     | 'SURVIVAL_BONUS'
     | 'BOSS_DEFEAT'
-    | 'BADGE_UNLOCK';
+    | 'BADGE_UNLOCK'
+    | 'STUDY_SESSION';
   relatedAttemptId?: string;
   relatedConceptId?: string;
   metadata?: Record<string, any>;

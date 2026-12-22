@@ -23,6 +23,7 @@ import { AiStudyPolicyError, assertStudyQueryAllowed } from '../services/studyGu
 
 const router = Router();
 const userImportedQuestions = new Map<string, QuestionBankItem[]>();
+const MAX_IMPORTED_QUESTION_USERS = 500;
 
 // GET /api/learning/curriculum
 router.get('/curriculum', (req, res: Response) => {
@@ -179,10 +180,23 @@ const CONTEST_TITLES: Record<OlympiadDiscipline, string> = {
   mixed: 'All-Olympiad Multi-Discipline Mock Contest',
 };
 
+const CONTEST_TTL_MS = 2 * 60 * 60 * 1000;
+
+function pruneExpiredContests() {
+  const cutoff = Date.now() - CONTEST_TTL_MS;
+  for (const [id, item] of activeContests.entries()) {
+    const startedMs = Date.parse(item.startedAt);
+    if (!Number.isFinite(startedMs) || startedMs < cutoff) {
+      activeContests.delete(id);
+    }
+  }
+}
+
 // POST /api/learning/contest/start
 router.post('/contest/start', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const userId = req.userId!;
+    pruneExpiredContests();
     const rawTrack = String(req.body?.track || 'mixed').toLowerCase() as OlympiadDiscipline;
     const track: OlympiadDiscipline = ['ipho', 'icho', 'ibho', 'ijso', 'ict', 'mixed'].includes(rawTrack)
       ? rawTrack
@@ -190,7 +204,8 @@ router.post('/contest/start', requireAuth, async (req: AuthenticatedRequest, res
     const rawCount = Number(req.body?.questionCount || 10);
     const questionCount = Math.min(25, Math.max(5, Number.isFinite(rawCount) ? Math.round(rawCount) : 10));
     const rawDurationMin = Number(req.body?.durationMinutes || 30);
-    const durationSeconds = Math.min(180 * 60, Math.max(10 * 60, Math.round(rawDurationMin * 60)));
+    const safeDurationMin = Number.isFinite(rawDurationMin) ? rawDurationMin : 30;
+    const durationSeconds = Math.min(180 * 60, Math.max(10 * 60, Math.round(safeDurationMin * 60)));
 
     const sqlSolvedIds = await getSolvedQuestionIdsFromSql(userId);
     const clientExcluded = Array.isArray(req.body?.excludeQuestionIds)
@@ -252,6 +267,9 @@ router.post('/contest/submit', requireAuth, async (req: AuthenticatedRequest, re
       res.status(403).json({ error: 'Contest belongs to a different account.' });
       return;
     }
+    // Atomically claim and remove the active contest before awaiting async grading
+    // so concurrent POST /contest/submit calls cannot race and double-grade.
+    activeContests.delete(record.contestId);
 
     // Only grade the exact set issued by /contest/start. Client-provided
     // questionIds must never select arbitrary bank items for XP.
@@ -260,8 +278,10 @@ router.post('/contest/submit', requireAuth, async (req: AuthenticatedRequest, re
     let correctCount = 0;
     let totalXpEarned = 0;
     const perQuestionReviews: any[] = [];
-    const safeTotalTime = Math.max(orderedIds.length, Number(timeSpentSeconds) || 0);
-    const avgTime = Math.max(5, Math.round(safeTotalTime / orderedIds.length));
+    const parsedTime = Number(timeSpentSeconds);
+    const clampedTime = Number.isFinite(parsedTime) ? Math.min(86400, Math.max(0, parsedTime)) : 0;
+    const safeTotalTime = Math.max(orderedIds.length, clampedTime);
+    const avgTime = Math.max(5, Math.round(safeTotalTime / Math.max(1, orderedIds.length)));
 
     for (let idx = 0; idx < orderedIds.length; idx++) {
       const qId = orderedIds[idx];
@@ -443,9 +463,13 @@ router.post('/import-creator-quiz', requireAuth, (req: AuthenticatedRequest, res
 
     // Store imported quiz questions scoped to the authenticated user
     // Replace the previous snapshot for this resource, including removed items.
+    if (userImportedQuestions.size >= MAX_IMPORTED_QUESTION_USERS && !userImportedQuestions.has(userId)) {
+      const oldestUser = userImportedQuestions.keys().next().value;
+      if (oldestUser) userImportedQuestions.delete(oldestUser);
+    }
     const prefix = `creator-${resource.id}-`;
     const existing = (userImportedQuestions.get(userId) || []).filter(item => !item.id.startsWith(prefix));
-    userImportedQuestions.set(userId, [...existing, ...convertedQuestions]);
+    userImportedQuestions.set(userId, [...existing, ...convertedQuestions].slice(-200));
 
     res.json({
       success: true,
@@ -460,8 +484,11 @@ router.post('/import-creator-quiz', requireAuth, (req: AuthenticatedRequest, res
 
 // POST /api/learning/socratic-hint
 router.post('/socratic-hint', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
-  const { questionText, topic, currentHintCount = 0 } = req.body || {};
+  const { questionText, topic, currentHintCount: rawHintCount = 0 } = req.body || {};
   const userId = req.userId!;
+  const currentHintCount = Number.isFinite(Number(rawHintCount))
+    ? Math.min(20, Math.max(0, Math.round(Number(rawHintCount))))
+    : 0;
   const fallbackHint = `Recall the fundamental theorem governing ${topic || 'this topic'}: check your boundary conditions and sign changes. (Hint #${currentHintCount + 1})`;
   const cleanQ = String(questionText || '').trim().slice(0, 600);
   const cleanTopic = String(topic || 'STEM').trim().slice(0, 120);
@@ -475,7 +502,7 @@ router.post('/socratic-hint', requireAuth, async (req: AuthenticatedRequest, res
       maxOutputTokens: 700,
       cacheScope: {
         topic: cleanTopic,
-        mode: `hint_${Math.min(3, Number(currentHintCount) || 0)}`,
+        mode: `hint_${Math.min(3, currentHintCount)}`,
       },
     });
     res.json({

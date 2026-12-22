@@ -14,6 +14,7 @@ import {
 } from '../../src/types/copilot';
 import { adminDb } from '../services/firebaseAdmin';
 import { AiStudyPolicyError, assertStudyQueryAllowed } from '../services/studyGuardrail';
+import { persistGamificationToSql } from '../../src/db/persistence';
 
 const router = Router();
 
@@ -24,6 +25,7 @@ function refundUnavailableDoubt(userId: string, reservationDate: string | undefi
   if (gam && reservationDate && (gam as any).lastQuotaResetDate === reservationDate) {
     gam.dailyDoubtsAskedToday = Math.max(0, (gam.dailyDoubtsAskedToday || 0) - 1);
     Database.saveToDisk();
+    void persistGamificationToSql(gam);
   }
   const { used, remaining } = Database.getUserDailyQuotas(userId).doubts;
   return { used, remaining };
@@ -81,10 +83,14 @@ router.get('/conversations', requireAuth, (req: AuthenticatedRequest, res: Respo
 router.post('/conversations', requireAuth, (req: AuthenticatedRequest, res: Response) => {
   try {
     const userId = req.userId!;
-    const { title, mode, learnerLevel, subjectId } = req.body;
+    const { title, mode, learnerLevel, subjectId } = req.body || {};
+    if (title !== undefined && typeof title !== 'string') {
+      res.status(400).json({ error: 'title must be a string.' });
+      return;
+    }
 
     const conversation = Database.createCopilotConversation(userId, {
-      title,
+      title: typeof title === 'string' ? title.trim().slice(0, 180) : undefined,
       mode: mode || 'socratic_hint',
       learnerLevel: learnerLevel || 'intermediate',
       subjectId,
@@ -119,10 +125,18 @@ router.patch('/conversations/:id', requireAuth, (req: AuthenticatedRequest, res:
   try {
     const userId = req.userId!;
     const convId = req.params.id;
-    const { title, mode, learnerLevel, subjectId, pinned } = req.body;
+    const { title, mode, learnerLevel, subjectId, pinned } = req.body || {};
+    if (title !== undefined && typeof title !== 'string') {
+      res.status(400).json({ error: 'title must be a string.' });
+      return;
+    }
+    if (pinned !== undefined && typeof pinned !== 'boolean') {
+      res.status(400).json({ error: 'pinned must be a boolean.' });
+      return;
+    }
 
     const updated = Database.updateCopilotConversation(userId, convId, {
-      title,
+      title: typeof title === 'string' ? title.trim().slice(0, 180) : undefined,
       mode,
       learnerLevel,
       subjectId,
@@ -422,11 +436,13 @@ router.post('/stream', requireAuth, async (req: AuthenticatedRequest, res: Respo
     });
 
     const abortController = new AbortController();
-    req.on('close', () => {
+    const handleDisconnect = () => {
       if (!res.writableEnded) {
         abortController.abort();
       }
-    });
+    };
+    res.on('close', handleDisconnect);
+    req.on('aborted', handleDisconnect);
 
     let sseStarted = false;
     const ensureSseHeaders = () => {
@@ -561,13 +577,14 @@ router.post('/tools/execute', requireAuth, async (req: AuthenticatedRequest, res
     const userId = req.userId!;
     const { toolName, toolInput, args } = req.body || {};
 
-    if (!toolName) {
-      res.status(400).json({ error: 'toolName is required.' });
+    if (typeof toolName !== 'string' || !toolName.trim() || toolName.length > 100) {
+      res.status(400).json({ error: 'A valid toolName string is required.' });
       return;
     }
 
-    assertStudyQueryAllowed([String(toolName)]);
-    const result = await CopilotToolRegistry.executeTool(userId, toolName, toolInput ?? args);
+    const cleanToolName = toolName.trim();
+    assertStudyQueryAllowed([cleanToolName]);
+    const result = await CopilotToolRegistry.executeTool(userId, cleanToolName, toolInput ?? args);
     if (result?.code === 'STUDY_ONLY_RESTRICTION') {
       res.status(403).json({ error: result.error, code: result.code });
       return;
@@ -594,7 +611,11 @@ router.post('/practice/submit', requireAuth, async (req: AuthenticatedRequest, r
       correctAnswer: providedCorrectAnswer,
       isCorrect: providedIsCorrect,
       timeSpentSeconds = 30,
-    } = req.body;
+    } = req.body || {};
+
+    const safeTimeSpent = Number.isFinite(Number(timeSpentSeconds))
+      ? Math.min(86400, Math.max(0, Math.round(Number(timeSpentSeconds))))
+      : 30;
 
     let resolvedCorrectAnswer = providedCorrectAnswer;
     const bankQuestion = findMasterQuestionById(questionId);
@@ -625,7 +646,7 @@ router.post('/practice/submit', requireAuth, async (req: AuthenticatedRequest, r
       correctAnswer: resolvedCorrectAnswer,
       unverifiedCorrect,
       explanation: bankQuestion ? bankQuestion.explanation : 'Answer key supplied by the practice artifact; correctness has not been verified by the server.',
-      solvingTimeSeconds: timeSpentSeconds,
+      solvingTimeSeconds: safeTimeSpent,
       hintsRevealedCount: 0,
     });
 
@@ -649,20 +670,36 @@ router.post('/practice/submit', requireAuth, async (req: AuthenticatedRequest, r
 router.post('/feedback', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const userId = req.userId!;
-    const { interactionId, messageId, rating } = req.body;
+    const { interactionId, messageId, rating } = req.body || {};
+
+    const rawDocId = interactionId ?? messageId ?? 'feedback';
+    if (typeof rawDocId !== 'string' || !/^[A-Za-z0-9_-]{1,128}$/.test(rawDocId.trim())) {
+      res.status(400).json({ error: 'Invalid interactionId or messageId.' });
+      return;
+    }
+
+    const allowedStringRatings = new Set(['up', 'down', 'helpful', 'unhelpful', 'positive', 'negative']);
+    const isValidRating =
+      (typeof rating === 'string' && allowedStringRatings.has(rating.trim().toLowerCase())) ||
+      (typeof rating === 'number' && Number.isInteger(rating) && rating >= 1 && rating <= 5);
+    if (!isValidRating) {
+      res.status(400).json({ error: 'rating must be "up"/"down" or an integer between 1 and 5.' });
+      return;
+    }
+    const normalizedRating = typeof rating === 'string' ? rating.trim().toLowerCase() : rating;
 
     if (adminDb) {
       try {
         await adminDb
           .collection('users').doc(userId)
-          .collection('copilotHistory').doc(interactionId || messageId || 'feedback')
-          .set({ feedback: rating, updatedAt: new Date().toISOString() }, { merge: true });
+          .collection('copilotHistory').doc(rawDocId.trim())
+          .set({ feedback: normalizedRating, updatedAt: new Date().toISOString() }, { merge: true });
       } catch (err: any) {
         console.warn('Firestore feedback write skipped:', err?.message);
       }
     }
 
-    res.json({ success: true, feedback: rating });
+    res.json({ success: true, feedback: normalizedRating });
   } catch (err: any) {
     res.status(500).json({ error: err.message || 'Failed to save feedback.' });
   }

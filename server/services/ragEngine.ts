@@ -18,17 +18,22 @@ export class RagEngine {
    * Split text into overlapping chunks
    */
   static chunkText(text: string, chunkSize: number = 400, overlap: number = 80): string[] {
-    if (!text || text.length <= chunkSize) return [text.trim()];
+    if (!text) return [];
+    const safeChunkSize = Math.max(1, Math.floor(chunkSize) || 400);
+    if (text.length <= safeChunkSize) return [text.trim()];
+    const safeOverlap = Math.max(0, Math.min(Math.floor(overlap) || 0, safeChunkSize - 1));
+    const step = Math.max(1, safeChunkSize - safeOverlap);
     const chunks: string[] = [];
     let start = 0;
 
     while (start < text.length) {
-      const end = Math.min(start + chunkSize, text.length);
+      const end = Math.min(start + safeChunkSize, text.length);
       const chunk = text.slice(start, end).trim();
       if (chunk.length > 20) {
         chunks.push(chunk);
       }
-      start += chunkSize - overlap;
+      if (end >= text.length) break;
+      start += step;
     }
     return chunks;
   }

@@ -51,7 +51,7 @@ export function extractAuthToken(req: Request): string | null {
 
 async function resolveAuthenticatedUser(req: AuthenticatedRequest): Promise<AuthIdentity | null> {
   const token = extractAuthToken(req);
-  if (!token) {
+  if (!token || token.length < 8 || token.length > 4096 || /\s/.test(token)) {
     return null;
   }
 

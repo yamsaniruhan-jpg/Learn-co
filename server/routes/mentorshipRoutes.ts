@@ -82,14 +82,18 @@ function renderEmailActionHtml(params: {
 mentorshipRouter.get('/mentors', (req: Request, res: Response) => {
   try {
     const { search, subjectId, track, format, sortBy, page, limit } = req.query;
+    const rawPage = page ? parseInt(page as string, 10) : 1;
+    const rawLimit = limit ? parseInt(limit as string, 10) : 12;
+    const safePage = Number.isFinite(rawPage) && rawPage >= 1 ? rawPage : 1;
+    const safeLimit = Number.isFinite(rawLimit) ? Math.min(50, Math.max(1, rawLimit)) : 12;
     const result = Database.listMentors({
-      search: search as string,
+      search: typeof search === 'string' ? search : undefined,
       subjectId: subjectId as any,
-      track: track as string,
-      format: format as string,
+      track: typeof track === 'string' ? track : undefined,
+      format: typeof format === 'string' ? format : undefined,
       sortBy: sortBy as any,
-      page: page ? parseInt(page as string, 10) : 1,
-      limit: limit ? parseInt(limit as string, 10) : 12,
+      page: safePage,
+      limit: safeLimit,
     });
     res.json({ success: true, ...result });
   } catch (error: any) {
@@ -634,6 +638,9 @@ mentorshipRouter.post('/applications/:id/decision', async (req: AuthenticatedReq
     if (action !== 'APPROVE' && action !== 'REJECT') {
       return res.status(400).json({ success: false, error: 'Action must be APPROVE or REJECT.' });
     }
+    if (note !== undefined && note !== null && typeof note !== 'string') {
+      return res.status(400).json({ success: false, error: 'Reviewer note must be a string.' });
+    }
 
     const decision: 'APPROVED' | 'REJECTED' = action === 'APPROVE' ? 'APPROVED' : 'REJECTED';
     const reviewerEmail = (req.user?.email || PLATFORM_OWNER_EMAIL).trim().toLowerCase();
@@ -933,10 +940,13 @@ mentorshipRouter.post('/requests/:id/respond', async (req: Request, res: Respons
   try {
     const authReq = req as AuthenticatedRequest;
     const userId = authReq.userId!;
-    const { action, note } = req.body;
+    const { action, note } = req.body || {};
 
     if (action !== 'ACCEPT' && action !== 'DECLINE') {
       return res.status(400).json({ success: false, error: 'Action must be ACCEPT or DECLINE' });
+    }
+    if (note !== undefined && note !== null && typeof note !== 'string') {
+      return res.status(400).json({ success: false, error: 'Response note must be a string.' });
     }
 
     const result = Database.respondMentorshipRequest(userId, req.params.id, action, note, {
@@ -1428,10 +1438,17 @@ mentorshipRouter.post('/find-mentors', requireAuth, async (req: AuthenticatedReq
 mentorshipRouter.post('/book-session', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const uid = req.userId!;
-    const sessionId = await mentorshipService.bookSession(uid, req.body.mentorId, req.body);
+    const { mentorId, topic, date } = req.body || {};
+    if (typeof mentorId !== 'string' || !mentorId.trim()) {
+      return res.status(400).json({ error: 'mentorId is required.' });
+    }
+    if (typeof topic !== 'string' || !topic.trim() || typeof date !== 'string' || !date.trim()) {
+      return res.status(400).json({ error: 'topic and date are required.' });
+    }
+    const sessionId = await mentorshipService.bookSession(uid, mentorId.trim(), req.body);
     res.status(201).json({ sessionId, success: true });
   } catch (error: any) {
-    res.status(500).json({ error: error.message || 'Failed to book session.' });
+    res.status(400).json({ error: error.message || 'Failed to book session.' });
   }
 });
 

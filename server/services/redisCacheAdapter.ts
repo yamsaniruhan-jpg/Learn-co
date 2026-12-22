@@ -136,6 +136,9 @@ class RedisCacheAdapterService {
             if (lenLine === null) return { ok: false, value: null };
             const len = Number(lenLine);
             if (len === -1) return { ok: true, value: null };
+            if (!Number.isInteger(len) || len < 0 || len > 2 * 1024 * 1024) {
+              throw new Error('Redis response bulk string too large');
+            }
             if (offset + len + 2 > buf.length) return { ok: false, value: null };
             const str = buf.slice(offset, offset + len).toString('utf8');
             offset += len + 2;
@@ -146,6 +149,9 @@ class RedisCacheAdapterService {
             if (countLine === null) return { ok: false, value: null };
             const count = Number(countLine);
             if (count === -1) return { ok: true, value: null };
+            if (!Number.isInteger(count) || count < 0 || count > 10_000) {
+              throw new Error('Redis response array count out of bounds');
+            }
             const arr: any[] = [];
             for (let i = 0; i < count; i++) {
               const item = parseOne();
@@ -175,7 +181,12 @@ class RedisCacheAdapterService {
         socket.write(payload);
       });
 
+      const MAX_RESP_BUFFER_BYTES = 2 * 1024 * 1024;
       socket.on('data', (chunk: Buffer) => {
+        if (buffer.length + chunk.length > MAX_RESP_BUFFER_BYTES) {
+          finish(new Error('Redis response exceeded maximum 2MB buffer limit'));
+          return;
+        }
         buffer = Buffer.concat([buffer, chunk]);
         const parsed = parseResponses(buffer);
         if (parsed) {

@@ -97,11 +97,15 @@ router.put('/settings', requireAuth, (req: AuthenticatedRequest, res: Response) 
 router.post('/avatar', requireAuth, (req: AuthenticatedRequest, res: Response) => {
   try {
     const userId = req.userId!;
-    const { imageData, avatarUrl } = req.body;
+    const { imageData, avatarUrl } = req.body || {};
 
     let finalUrl = avatarUrl;
 
-    if (imageData) {
+    if (imageData !== undefined && imageData !== null && imageData !== '') {
+      if (typeof imageData !== 'string') {
+        res.status(400).json({ error: 'imageData must be a base64 image data URI string.' });
+        return;
+      }
       // Validate Data URI format: data:image/(png|jpeg|webp);base64,...
       const match = imageData.match(/^data:(image\/(png|jpeg|jpg|webp));base64,(.+)$/);
       if (!match) {
@@ -111,7 +115,6 @@ router.post('/avatar', requireAuth, (req: AuthenticatedRequest, res: Response) =
         return;
       }
 
-      const mimeType = match[1];
       const base64Data = match[3];
 
       // Validate file size (Max 2MB = ~2.7MB base64 string length)
@@ -126,9 +129,27 @@ router.post('/avatar', requireAuth, (req: AuthenticatedRequest, res: Response) =
       }
 
       finalUrl = imageData; // Persist validated base64 data URI
-    } else if (!finalUrl || typeof finalUrl !== 'string') {
+    } else if (!finalUrl || typeof finalUrl !== 'string' || !finalUrl.trim()) {
       res.status(400).json({ error: 'Please provide valid image data or URL.' });
       return;
+    } else {
+      const trimmed = finalUrl.trim();
+      const isDataImage = /^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/.test(trimmed);
+      const isSafeRelative = trimmed.startsWith('/') && !trimmed.startsWith('//');
+      let isSafeHttps = false;
+      if (!isDataImage && !isSafeRelative) {
+        try {
+          const parsed = new URL(trimmed);
+          isSafeHttps = parsed.protocol === 'https:' || parsed.protocol === 'http:';
+        } catch {
+          isSafeHttps = false;
+        }
+      }
+      if (!isDataImage && !isSafeRelative && !isSafeHttps) {
+        res.status(400).json({ error: 'Invalid avatar URL or image format.' });
+        return;
+      }
+      finalUrl = trimmed;
     }
 
     const updated = Database.updateProfile(userId, { avatarUrl: finalUrl });
@@ -191,11 +212,15 @@ router.get('/notes', requireAuth, (req: AuthenticatedRequest, res: Response) => 
 router.post('/notes', requireAuth, (req: AuthenticatedRequest, res: Response) => {
   try {
     const userId = req.userId!;
-    const title = String(req.body?.title || '').trim();
-    const markdownNotes = String(req.body?.markdownNotes || '').trim();
-    const summary = String(req.body?.summary || '').trim();
-    const subjectId = String(req.body?.subjectId || 'math').trim();
-    const topicId = req.body?.topicId ? String(req.body.topicId).trim() : undefined;
+    if (typeof req.body?.title !== 'string' || typeof req.body?.markdownNotes !== 'string') {
+      res.status(400).json({ error: 'Note title and content must be strings.' });
+      return;
+    }
+    const title = req.body.title.trim();
+    const markdownNotes = req.body.markdownNotes.trim();
+    const summary = typeof req.body?.summary === 'string' ? req.body.summary.trim() : '';
+    const subjectId = typeof req.body?.subjectId === 'string' ? req.body.subjectId.trim() || 'math' : 'math';
+    const topicId = typeof req.body?.topicId === 'string' && req.body.topicId.trim() ? req.body.topicId.trim() : undefined;
     const rawDiff = String(req.body?.difficulty || 'intermediate').toLowerCase();
     const difficulty = rawDiff === 'beginner' || rawDiff === 'advanced' ? rawDiff : 'intermediate';
     const rawSource = String(req.body?.sourceType || 'manual');
@@ -264,11 +289,15 @@ router.get('/flashcards', requireAuth, (req: AuthenticatedRequest, res: Response
 router.post('/flashcards', requireAuth, (req: AuthenticatedRequest, res: Response) => {
   try {
     const userId = req.userId!;
-    const front = String(req.body?.front || '').trim();
-    const back = String(req.body?.back || '').trim();
-    const subjectId = String(req.body?.subjectId || 'math').trim();
-    const topicTitle = req.body?.topicTitle ? String(req.body.topicTitle).trim() : undefined;
-    const conceptId = req.body?.conceptId ? String(req.body.conceptId).trim() : undefined;
+    if (typeof req.body?.front !== 'string' || typeof req.body?.back !== 'string') {
+      res.status(400).json({ error: 'Flashcard front and back must be strings.' });
+      return;
+    }
+    const front = req.body.front.trim();
+    const back = req.body.back.trim();
+    const subjectId = typeof req.body?.subjectId === 'string' ? req.body.subjectId.trim() || 'math' : 'math';
+    const topicTitle = typeof req.body?.topicTitle === 'string' && req.body.topicTitle.trim() ? req.body.topicTitle.trim() : undefined;
+    const conceptId = typeof req.body?.conceptId === 'string' && req.body.conceptId.trim() ? req.body.conceptId.trim() : undefined;
     const rawDiff = String(req.body?.difficulty || 'intermediate').toLowerCase();
     const difficulty = rawDiff === 'beginner' || rawDiff === 'advanced' ? rawDiff : 'intermediate';
 
@@ -306,7 +335,12 @@ router.post('/flashcards', requireAuth, (req: AuthenticatedRequest, res: Respons
 
 router.post('/flashcards/:id/review', requireAuth, (req: AuthenticatedRequest, res: Response) => {
   try {
-    const quality = Number(req.body?.quality ?? 4);
+    const rawQuality = req.body?.quality;
+    const quality = rawQuality === undefined ? 4 : typeof rawQuality === 'number' ? rawQuality : Number.NaN;
+    if (!Number.isFinite(quality) || quality < 0 || quality > 5) {
+      res.status(400).json({ error: 'Quality rating must be a finite number between 0 and 5.' });
+      return;
+    }
     const updated = Database.reviewFlashcard(req.userId!, req.params.id, quality);
     if (!updated) {
       res.status(404).json({ error: 'Flashcard not found or access denied.' });

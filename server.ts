@@ -135,8 +135,9 @@ export async function createApp() {
   // Stripe verifies the signature against the original bytes, before JSON parsing.
   app.use("/api/subscription/webhook", express.raw({ type: "application/json", limit: "1mb" }));
 
-  // Creator document uploads and Copilot photo doubts accept base64 payloads up to 10mb; all other routes are capped at 100kb.
+  // Creator document uploads and Copilot photo doubts accept base64 payloads up to 10mb; avatar uploads accept 2MB images (~2.7MB base64); all other routes are capped at 100kb.
   const largeUploadJsonParser = express.json({ limit: "10mb" });
+  const avatarUploadJsonParser = express.json({ limit: "4mb" });
   const defaultJsonParser = express.json({ limit: "100kb" });
   app.post("/api/creator/sources", largeUploadJsonParser);
   app.post("/api/copilot/chat", largeUploadJsonParser);
@@ -146,6 +147,7 @@ export async function createApp() {
   app.post("/api/ami/transcribe", largeUploadJsonParser);
   app.post("/api/achievers/form-check", largeUploadJsonParser);
   app.post("/api/achievers/scan-textbook", largeUploadJsonParser);
+  app.post("/api/user/avatar", avatarUploadJsonParser);
   app.use((req, res, next) => {
     if (
       req.method === "POST" &&
@@ -156,7 +158,8 @@ export async function createApp() {
         req.path === "/api/ami/vision-file" ||
         req.path === "/api/ami/transcribe" ||
         req.path === "/api/achievers/form-check" ||
-        req.path === "/api/achievers/scan-textbook")
+        req.path === "/api/achievers/scan-textbook" ||
+        req.path === "/api/user/avatar")
     ) {
       return next();
     }
