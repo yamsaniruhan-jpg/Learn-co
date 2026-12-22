@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeAll, vi } from 'vitest';
 import request from 'supertest';
 import type { Express } from 'express';
+import { sanitizeAndValidateOutput } from '../server/routes/creatorRoutes';
 
 /**
  * HTTP-level smoke tests against the real Express app.
@@ -28,6 +29,55 @@ beforeAll(async () => {
   expect(res.status).toBe(201);
   token = res.body.token;
 }, 60_000);
+
+describe('Creator Studio AI output integrity', () => {
+  it('rejects quiz output with a missing or out-of-range answer key', () => {
+    const invalid = {
+      quiz: [{
+        question: 'Which quantity is conserved?',
+        options: ['Energy', 'Speed', 'Distance', 'Time'],
+        correctIndex: 8,
+        explanation: 'Energy is conserved in an isolated system.',
+      }],
+    };
+    expect(() => sanitizeAndValidateOutput('quiz', invalid)).toThrow(/invalid answer key/i);
+  });
+
+  it('rejects quiz output with missing options instead of inventing placeholder answers', () => {
+    const invalid = {
+      quiz: [{
+        question: 'What is acceleration?',
+        options: ['Rate of change of velocity'],
+        correctIndex: 0,
+        explanation: 'Acceleration is the rate of change of velocity.',
+      }],
+    };
+    expect(() => sanitizeAndValidateOutput('quiz', invalid)).toThrow(/four valid answer options/i);
+  });
+
+  it('rejects incomplete flashcards instead of filling in generic placeholder content', () => {
+    expect(() => sanitizeAndValidateOutput('flashcards', {
+      flashcards: [{ front: 'Define inertia.', back: '   ' }],
+    })).toThrow(/flashcard back/i);
+  });
+
+  it('accepts a structurally valid quiz and preserves its answer key', () => {
+    const result = sanitizeAndValidateOutput('quiz', {
+      quiz: [{
+        question: 'What is the SI unit of force?',
+        options: ['Joule', 'Newton', 'Watt', 'Pascal'],
+        correctIndex: 1,
+        explanation: 'The SI unit of force is the newton.',
+      }],
+    });
+    expect(result.quiz?.[0].correctIndex).toBe(1);
+    expect(result.quiz?.[0].options).toHaveLength(4);
+  });
+
+  it('rejects non-object AI responses with a typed parse error', () => {
+    expect(() => sanitizeAndValidateOutput('quiz', null)).toThrow(/invalid structured response/i);
+  });
+});
 
 describe('Creator Studio source intake validation', () => {
   const auth = () => ({ Authorization: `Bearer ${token}` });
