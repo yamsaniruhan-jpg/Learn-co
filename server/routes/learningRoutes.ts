@@ -290,6 +290,10 @@ router.post('/contest/submit', requireAuth, async (req: AuthenticatedRequest, re
       return;
     }
     const { contestId, answers = {}, timeSpentSeconds = 0 } = req.body;
+    if (typeof contestId !== 'string' || !contestId.trim() || contestId.length > 128) {
+      res.status(400).json({ error: 'contestId must be a non-empty string of at most 128 characters.', code: 'INVALID_CONTEST_ID' });
+      return;
+    }
     if (!answers || typeof answers !== 'object' || Array.isArray(answers) || Object.keys(answers).length > 25) {
       res.status(400).json({ error: 'answers must be an object with at most 25 entries.', code: 'INVALID_CONTEST_ANSWERS' });
       return;
@@ -298,7 +302,7 @@ router.post('/contest/submit', requireAuth, async (req: AuthenticatedRequest, re
       res.status(400).json({ error: 'timeSpentSeconds must be a number from 0 to 10800.', code: 'INVALID_CONTEST_TIME' });
       return;
     }
-    const record = typeof contestId === 'string' ? activeContests.get(contestId) : undefined;
+    const record = activeContests.get(contestId);
     if (!record) {
       res.status(404).json({ error: 'Contest not found or already submitted.', code: 'CONTEST_NOT_FOUND' });
       return;
@@ -307,6 +311,29 @@ router.post('/contest/submit', requireAuth, async (req: AuthenticatedRequest, re
       res.status(403).json({ error: 'Contest belongs to a different account.' });
       return;
     }
+    const startedAtMs = Date.parse(record.startedAt);
+    const elapsedMs = Date.now() - startedAtMs;
+    if (!Number.isFinite(startedAtMs) || elapsedMs < 0) {
+      activeContests.delete(record.contestId);
+      res.status(410).json({ error: 'Contest timing data is no longer valid. Start a new contest.', code: 'CONTEST_TIMING_INVALID' });
+      return;
+    }
+    if (elapsedMs > record.durationSeconds * 1000) {
+      activeContests.delete(record.contestId);
+      res.status(410).json({ error: 'The contest time limit has expired. Start a new contest.', code: 'CONTEST_EXPIRED' });
+      return;
+    }
+    const issuedQuestionIds = new Set(record.questionIds);
+    if (Object.keys(answers).some((questionId) => !issuedQuestionIds.has(questionId))) {
+      res.status(400).json({ error: 'Answers may only reference questions issued for this contest.', code: 'INVALID_CONTEST_ANSWERS' });
+      return;
+    }
+    // Use server-measured elapsed time; client timing is validated for compatibility
+    // but cannot inflate or reduce the persisted attempt-time metadata.
+    const authoritativeTimeSpentSeconds = Math.min(
+      record.durationSeconds,
+      Math.max(0, Math.floor(elapsedMs / 1000))
+    );
     // Atomically claim and remove the active contest before awaiting async grading
     // so concurrent POST /contest/submit calls cannot race and double-grade.
     activeContests.delete(record.contestId);
@@ -318,7 +345,7 @@ router.post('/contest/submit', requireAuth, async (req: AuthenticatedRequest, re
     let correctCount = 0;
     let totalXpEarned = 0;
     const perQuestionReviews: any[] = [];
-    const safeTotalTime = Math.max(orderedIds.length, timeSpentSeconds);
+    const safeTotalTime = Math.max(orderedIds.length, authoritativeTimeSpentSeconds);
     const avgTime = Math.max(5, Math.round(safeTotalTime / Math.max(1, orderedIds.length)));
 
     for (let idx = 0; idx < orderedIds.length; idx++) {
@@ -409,6 +436,25 @@ router.get('/questions', optionalAuth, (req: AuthenticatedRequest, res: Response
   try {
     const { subjectId, difficulty, questionType, search, limit = 20, page = 1 } = req.query;
 
+    const validSubjects = new Set(['math', 'cs', 'physics', 'chemistry', 'biology', 'english', 'data_science', 'all']);
+    const validDifficulties = new Set(['easy', 'easy_medium', 'medium', 'medium_hard', 'hard', 'all']);
+    const validQuestionTypes = new Set(['single_choice', 'multiple_choice', 'numerical', 'true_false', 'assertion_reason', 'code_output', 'fill_in_blank', 'match_following', 'drag_drop', 'all']);
+    if (subjectId !== undefined && (typeof subjectId !== 'string' || !validSubjects.has(subjectId))) {
+      res.status(400).json({ error: 'subjectId is not a supported subject filter.', code: 'INVALID_QUESTION_FILTER' });
+      return;
+    }
+    if (difficulty !== undefined && (typeof difficulty !== 'string' || !validDifficulties.has(difficulty))) {
+      res.status(400).json({ error: 'difficulty is not a supported difficulty filter.', code: 'INVALID_QUESTION_FILTER' });
+      return;
+    }
+    if (questionType !== undefined && (typeof questionType !== 'string' || !validQuestionTypes.has(questionType))) {
+      res.status(400).json({ error: 'questionType is not a supported question type filter.', code: 'INVALID_QUESTION_FILTER' });
+      return;
+    }
+    if (search !== undefined && typeof search !== 'string') {
+      res.status(400).json({ error: 'search must be a string.', code: 'INVALID_QUESTION_SEARCH' });
+      return;
+    }
     const userCustom = req.userId ? (userImportedQuestions.get(req.userId) || []) : [];
     let pool = [...userCustom, ...MASTER_QUESTION_BANK];
 
