@@ -41,7 +41,7 @@ describe('P1 planner ownership isolation', () => {
     const createdGoal = await request(app)
       .post('/api/planner/goals')
       .set(auth(attackerToken))
-      .send({ title: 'Attacker goal', deadline: '2027-01-01' });
+      .send({ title: 'Attacker goal', startDate: '2026-12-22', deadline: '2027-01-01', subjects: ['math'] });
     expect(createdGoal.status).toBe(201);
     const goalId = createdGoal.body.goal.id;
     expect(createdGoal.body.goal.userId).toBe(attackerId);
@@ -62,7 +62,7 @@ describe('P1 planner ownership isolation', () => {
     const createdTask = await request(app)
       .post('/api/planner/tasks')
       .set(auth(attackerToken))
-      .send({ title: 'Attacker task', scheduledDate: '2027-01-01' });
+      .send({ title: 'Attacker task', scheduledDate: '2027-01-01', estimatedDurationMinutes: 30 });
     expect(createdTask.status).toBe(201);
     const taskId = createdTask.body.task.id;
 
@@ -201,14 +201,14 @@ describe('P1 study-room identity', () => {
     const victimGoal = await request(app)
       .post('/api/planner/goals')
       .set(auth(victimToken))
-      .send({ title: 'Victim goal' });
+      .send({ title: 'Victim goal', startDate: '2026-12-22', deadline: '2027-01-01', subjects: ['math'] });
     expect(victimGoal.status).toBe(201);
     const victimGoalId = victimGoal.body.goal.id;
 
     const task = await request(app)
       .post('/api/planner/tasks')
       .set(auth(attackerToken))
-      .send({ title: 'Cross refs', planId: victimPlanId, goalId: victimGoalId });
+      .send({ title: 'Cross refs', scheduledDate: '2026-12-23', estimatedDurationMinutes: 30, planId: victimPlanId, goalId: victimGoalId });
     expect(task.status).toBe(201);
     expect(task.body.task.planId).not.toBe(victimPlanId);
     expect(task.body.task.goalId).toBeUndefined();
