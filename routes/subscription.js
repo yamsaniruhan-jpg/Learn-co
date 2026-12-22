@@ -298,16 +298,33 @@ router.post('/webhook', async (req, res) => {
       case 'checkout.session.completed': {
         const session = event.data?.object;
         const uid = session?.client_reference_id || session?.metadata?.userId;
-        const tier = session?.metadata?.tier || 'pro';
-        if (uid && db) {
-          const expiresDate = new Date();
-          expiresDate.setMonth(expiresDate.getMonth() + 1);
-          await db.collection('users').doc(uid).set({
-            subscription: tier,
-            stripeCustomerId: session.customer,
-            subscriptionExpiresAt: admin.firestore.Timestamp.fromDate(expiresDate),
-          }, { merge: true });
+        const tier = session?.metadata?.tier;
+        const customerId = typeof session?.customer === 'string' ? session.customer : null;
+        const subscriptionId = typeof session?.subscription === 'string' ? session.subscription : null;
+
+        // A signed event is authentic, but its payload must still satisfy the
+        // application's subscription contract before it can grant an entitlement.
+        if (
+          session?.mode !== 'subscription' ||
+          !['paid', 'no_payment_required'].includes(session?.payment_status) ||
+          typeof uid !== 'string' || !uid.trim() ||
+          !['pro', 'super'].includes(tier) ||
+          !customerId || !subscriptionId
+        ) {
+          return res.status(400).json({ error: 'Invalid subscription checkout event.' });
         }
+        if (!db) {
+          return res.status(503).json({ error: 'Subscription storage is unavailable; retry this webhook.', code: 'BILLING_STORAGE_UNAVAILABLE' });
+        }
+
+        const expiresDate = new Date();
+        expiresDate.setMonth(expiresDate.getMonth() + 1);
+        await db.collection('users').doc(uid).set({
+          subscription: tier,
+          stripeCustomerId: customerId,
+          stripeSubscriptionId: subscriptionId,
+          subscriptionExpiresAt: admin.firestore.Timestamp.fromDate(expiresDate),
+        }, { merge: true });
         break;
       }
       case 'customer.subscription.deleted': {
