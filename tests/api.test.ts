@@ -549,6 +549,44 @@ describe('Creator Studio generation request validation', () => {
   });
 });
 
+describe('Creator Studio generation source integrity', () => {
+  const auth = () => ({ Authorization: `Bearer ${token}` });
+
+  it('rejects duplicate selected source IDs before generation', async () => {
+    const res = await request(app).post('/api/creator/generate').set(auth())
+      .send({ sourceIds: ['source-a', ' source-a '] });
+    expect(res.status).toBe(400);
+    expect(res.body.code).toBe('DUPLICATE_SOURCE_IDS');
+  });
+
+  it('rejects mixing saved source IDs with inline source content', async () => {
+    const res = await request(app).post('/api/creator/generate').set(auth())
+      .send({ sourceId: 'source-a', sourceText: 'A separate text source.' });
+    expect(res.status).toBe(400);
+    expect(res.body.code).toBe('AMBIGUOUS_SOURCE_CONTENT');
+  });
+
+  it('rejects unsupported resource types and difficulty values', async () => {
+    const resourceType = await request(app).post('/api/creator/generate').set(auth())
+      .send({ resourceType: 'video', sourceText: 'Source material.' });
+    expect(resourceType.status).toBe(400);
+    expect(resourceType.body.code).toBe('INVALID_RESOURCE_TYPE');
+
+    const difficulty = await request(app).post('/api/creator/generate').set(auth())
+      .send({ difficulty: 'impossible', sourceText: 'Source material.' });
+    expect(difficulty.status).toBe(400);
+    expect(difficulty.body.code).toBe('INVALID_DIFFICULTY');
+  });
+
+  it('does not silently generate from only the subset of selected sources that exist', async () => {
+    const res = await request(app).post('/api/creator/generate').set(auth())
+      .send({ sourceIds: ['missing-source-a', 'missing-source-b'] });
+    expect(res.status).toBe(404);
+    expect(res.body.code).toBe('CREATOR_SOURCE_NOT_FOUND');
+    expect(res.body.sourceIds).toEqual(['missing-source-a', 'missing-source-b']);
+  });
+});
+
 describe('Creator Studio resource edit validation', () => {
   const auth = () => ({ Authorization: `Bearer ${token}` });
 
