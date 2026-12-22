@@ -323,7 +323,13 @@ describe('cookie-backed end-to-end learner workflow', () => {
     expect(session.status).toBe(200);
     expect(session.body.user.email).toBe(email);
 
-    const onboarding = await agent.post('/api/auth/onboarding').send({
+    // Browser mutations must send the double-submit token paired with the
+    // CSRF cookie established by signup/session bootstrap.
+    const csrfBootstrap = await agent.get('/api/auth/csrf');
+    expect(csrfBootstrap.status).toBe(200);
+    const csrfHeaders = { 'x-csrf-token': csrfBootstrap.body.csrfToken };
+
+    const onboarding = await agent.post('/api/auth/onboarding').set(csrfHeaders).send({
       displayName: 'Journey Learner',
       educationLevel: 'secondary',
       subjects: ['math', 'physics'],
@@ -333,7 +339,7 @@ describe('cookie-backed end-to-end learner workflow', () => {
     expect(onboarding.status).toBe(200);
     expect(onboarding.body.profile.onboardingStatus).toBe('COMPLETED');
 
-    const goal = await agent.post('/api/planner/goals').send({
+    const goal = await agent.post('/api/planner/goals').set(csrfHeaders).send({
       title: 'Complete mechanics revision',
       startDate: '2026-12-22',
       deadline: '2027-01-05',
@@ -343,7 +349,7 @@ describe('cookie-backed end-to-end learner workflow', () => {
     expect(goal.status).toBe(201);
     expect(goal.body.goal.id).toBeTruthy();
 
-    const task = await agent.post('/api/planner/tasks').send({
+    const task = await agent.post('/api/planner/tasks').set(csrfHeaders).send({
       title: 'Revise kinematics',
       scheduledDate: '2026-12-23',
       estimatedDurationMinutes: 45,
@@ -358,7 +364,7 @@ describe('cookie-backed end-to-end learner workflow', () => {
     expect(overview.body.goals.some((item: any) => item.id === goal.body.goal.id)).toBe(true);
     expect(overview.body.tasks.some((item: any) => item.id === task.body.task.id)).toBe(true);
 
-    const signout = await agent.post('/api/auth/signout');
+    const signout = await agent.post('/api/auth/signout').set(csrfHeaders);
     expect(signout.status).toBe(200);
     expect(signout.body.success).toBe(true);
 
@@ -379,9 +385,16 @@ describe('unknown API routes', () => {
 
 describe('exam readiness calibration', () => {
   it('does not invent an accuracy baseline or pacing estimate for a new learner', async () => {
+    const signup = await request(app).post('/api/auth/signup').send({
+      email: `coldstart_${Date.now()}@learn.co`,
+      password: PASSWORD,
+      fullName: 'Cold Start Learner',
+    });
+    expect(signup.status).toBe(201);
+
     const res = await request(app)
       .get('/api/analytics/exam-readiness')
-      .set('Authorization', `Bearer ${token}`);
+      .set('Authorization', `Bearer ${signup.body.token}`);
 
     expect(res.status).toBe(200);
     expect(res.body.data.accuracyScore).toBeNull();
