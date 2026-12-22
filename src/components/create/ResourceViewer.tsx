@@ -297,7 +297,7 @@ export const ResourceViewer: React.FC<ResourceViewerProps> = ({
                   onChange={(e) => {
                     const verNum = Number(e.target.value);
                     const match = versions.find((v) => v.versionNumber === verNum);
-                    if (match && onSelectVersion) onSelectVersion(match);
+                    setSelectedVersionNumber(verNum);\n                    if (match && onSelectVersion) onSelectVersion(match);
                   }}
                   className="bg-subtle border border-line text-xs rounded-md px-2 py-1 text-ink font-semibold"
                 >
