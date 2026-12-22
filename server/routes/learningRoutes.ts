@@ -421,6 +421,10 @@ router.get('/questions', optionalAuth, (req: AuthenticatedRequest, res: Response
     if (questionType && questionType !== 'all') {
       pool = pool.filter((q) => q.questionType === questionType);
     }
+    if (typeof search === 'string' && search.length > 200) {
+      res.status(400).json({ error: 'search must be 200 characters or fewer.', code: 'INVALID_QUESTION_SEARCH' });
+      return;
+    }
     if (search && typeof search === 'string' && search.trim()) {
       const q = search.toLowerCase().trim();
       pool = pool.filter(
@@ -431,10 +435,6 @@ router.get('/questions', optionalAuth, (req: AuthenticatedRequest, res: Response
       );
     }
 
-    if (typeof search === 'string' && search.length > 200) {
-      res.status(400).json({ error: 'search must be 200 characters or fewer.', code: 'INVALID_QUESTION_SEARCH' });
-      return;
-    }
     const parseQueryInteger = (value: unknown, fallback: number): number | null => {
       if (value === undefined) return fallback;
       if (typeof value !== 'string' || !/^\\d+$/.test(value)) return null;
