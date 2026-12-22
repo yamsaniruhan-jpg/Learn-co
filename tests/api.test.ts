@@ -69,6 +69,60 @@ describe('Creator Studio source intake validation', () => {
   });
 });
 
+describe('Omni Copilot reliability validation', () => {
+  const auth = () => ({ Authorization: `Bearer ${token}` });
+
+  it('rejects unsupported conversation modes and malformed conversation bodies', async () => {
+    const invalidMode = await request(app).post('/api/copilot/conversations').set(auth())
+      .send({ title: 'Study chat', mode: 'unrecognized_mode' });
+    expect(invalidMode.status).toBe(400);
+    expect(invalidMode.body.code).toBe('INVALID_CONVERSATION_OPTIONS');
+
+    const invalidBody = await request(app).post('/api/copilot/conversations').set(auth()).send(['not', 'an', 'object']);
+    expect(invalidBody.status).toBe(400);
+    expect(invalidBody.body.code).toBe('INVALID_CONVERSATION_REQUEST');
+  });
+
+  it('rejects oversized conversation search input', async () => {
+    const res = await request(app).get(`/api/copilot/conversations?search=${'x'.repeat(201)}`).set(auth());
+    expect(res.status).toBe(400);
+    expect(res.body.code).toBe('INVALID_CONVERSATION_SEARCH');
+  });
+
+  it('rejects malformed Copilot chat and stream options before generation', async () => {
+    const chat = await request(app).post('/api/copilot/chat').set(auth())
+      .send({ prompt: 'Explain vectors', mode: 'invalid_mode' });
+    expect(chat.status).toBe(400);
+    expect(chat.body.code).toBe('INVALID_COPILOT_OPTIONS');
+
+    const stream = await request(app).post('/api/copilot/stream').set(auth())
+      .send({ prompt: 'Explain vectors', context: [] });
+    expect(stream.status).toBe(400);
+    expect(stream.body.code).toBe('INVALID_COPILOT_OPTIONS');
+  });
+
+  it('rejects overlong Copilot prompts before quota reservation', async () => {
+    const res = await request(app).post('/api/copilot/chat').set(auth())
+      .send({ prompt: 'x'.repeat(12001) });
+    expect(res.status).toBe(400);
+    expect(res.body.code).toBe('INVALID_COPILOT_PROMPT');
+  });
+
+  it('rejects non-object tool inputs', async () => {
+    const res = await request(app).post('/api/copilot/tools/execute').set(auth())
+      .send({ toolName: 'get_user_progress', toolInput: ['unexpected'] });
+    expect(res.status).toBe(400);
+    expect(res.body.code).toBe('INVALID_COPILOT_TOOL_INPUT');
+  });
+
+  it('rejects malformed Copilot practice timing and metadata', async () => {
+    const res = await request(app).post('/api/copilot/practice/submit').set(auth())
+      .send({ questionId: 'q-test', subjectId: 'math', topic: 'Algebra', userAnswer: 'A', correctAnswer: 'A', timeSpentSeconds: '30' });
+    expect(res.status).toBe(400);
+    expect(res.body.code).toBe('INVALID_COPILOT_PRACTICE_TIME');
+  });
+});
+
 describe('health & static', () => {
   it('reports healthy', async () => {
     const res = await request(app).get('/api/health');
