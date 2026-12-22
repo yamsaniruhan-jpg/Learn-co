@@ -296,34 +296,67 @@ router.get('/resources/:id', requireAuth, (req: AuthenticatedRequest, res: Respo
 router.put('/resources/:id', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const userId = req.userId!;
-    const { title, content, tags, difficulty, subjectId, status, isPublic, changelog } = req.body || {};
-
-    if (title !== undefined && (typeof title !== 'string' || !title.trim())) {
-      res.status(400).json({ error: 'Resource title must be a non-empty string.' });
+    if (!req.body || typeof req.body !== 'object' || Array.isArray(req.body)) {
+      res.status(400).json({ error: 'A valid resource update object is required.', code: 'INVALID_RESOURCE_UPDATE' });
       return;
     }
+    const { title, content, tags, difficulty, subjectId, status, isPublic, changelog } = req.body;
+
+    if (title !== undefined && (typeof title !== 'string' || !title.trim() || title.trim().length > 200)) {
+      res.status(400).json({ error: 'Resource title must be a non-empty string of at most 200 characters.', code: 'INVALID_RESOURCE_TITLE' });
+      return;
+    }
+    if (content !== undefined) {
+      if (!content || typeof content !== 'object' || Array.isArray(content)) {
+        res.status(400).json({ error: 'Resource content must be a JSON object.', code: 'INVALID_RESOURCE_CONTENT' });
+        return;
+      }
+      if (Buffer.byteLength(JSON.stringify(content), 'utf8') > 1024 * 1024) {
+        res.status(413).json({ error: 'Resource content must not exceed 1 MB.', code: 'RESOURCE_CONTENT_TOO_LARGE' });
+        return;
+      }
+    }
     if (status !== undefined && !['ready', 'draft', 'archived'].includes(status)) {
-      res.status(400).json({ error: 'Invalid resource status.' });
+      res.status(400).json({ error: 'Invalid resource status.', code: 'INVALID_RESOURCE_STATUS' });
       return;
     }
     if (isPublic !== undefined && typeof isPublic !== 'boolean') {
-      res.status(400).json({ error: 'isPublic must be a boolean.' });
+      res.status(400).json({ error: 'isPublic must be a boolean.', code: 'INVALID_RESOURCE_VISIBILITY' });
       return;
     }
-    if (tags !== undefined && (!Array.isArray(tags) || tags.some((t) => typeof t !== 'string') || tags.length > 20)) {
-      res.status(400).json({ error: 'tags must be an array of at most 20 strings.' });
+    if (tags !== undefined && (
+      !Array.isArray(tags) || tags.length > 20 ||
+      tags.some((tag: unknown) => typeof tag !== 'string' || !tag.trim() || tag.trim().length > 50)
+    )) {
+      res.status(400).json({ error: 'tags must contain at most 20 non-empty strings of at most 50 characters.', code: 'INVALID_RESOURCE_TAGS' });
+      return;
+    }
+    if (difficulty !== undefined && !['easy', 'easy_medium', 'medium', 'medium_hard', 'hard'].includes(difficulty)) {
+      res.status(400).json({ error: 'Invalid resource difficulty.', code: 'INVALID_RESOURCE_DIFFICULTY' });
+      return;
+    }
+    if (subjectId !== undefined && !['math', 'cs', 'physics', 'chemistry', 'biology', 'english', 'data_science'].includes(subjectId)) {
+      res.status(400).json({ error: 'Invalid resource subject.', code: 'INVALID_RESOURCE_SUBJECT' });
+      return;
+    }
+    if (changelog !== undefined && (typeof changelog !== 'string' || changelog.trim().length > 300)) {
+      res.status(400).json({ error: 'changelog must be a string of at most 300 characters.', code: 'INVALID_RESOURCE_CHANGELOG' });
+      return;
+    }
+    if (![title, content, tags, difficulty, subjectId, status, isPublic, changelog].some((value) => value !== undefined)) {
+      res.status(400).json({ error: 'At least one resource field must be provided.', code: 'EMPTY_RESOURCE_UPDATE' });
       return;
     }
 
     const updated = Database.updateResource(userId, req.params.id, {
-      title: typeof title === 'string' ? title.trim().slice(0, 200) : undefined,
+      title: typeof title === 'string' ? title.trim() : undefined,
       content,
-      tags,
+      tags: Array.isArray(tags) ? tags.map((tag: string) => tag.trim()) : undefined,
       difficulty,
       subjectId,
       status,
       isPublic,
-      changelog: typeof changelog === 'string' ? changelog.trim().slice(0, 300) : undefined,
+      changelog: typeof changelog === 'string' ? changelog.trim() : undefined,
     });
 
     if (!updated) {
