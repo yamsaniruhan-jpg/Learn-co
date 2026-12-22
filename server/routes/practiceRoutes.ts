@@ -64,6 +64,20 @@ router.post('/submit-attempt', requireAuth, async (req: AuthenticatedRequest, re
       return;
     }
 
+    // Keep client-reported metadata finite and bounded before it reaches XP,
+    // streak, and analytics records. Bank question correctness is still
+    // calculated independently by the server-side question bank.
+    const submittedTime = solvingTimeSeconds ?? timeSpentSeconds ?? 0;
+    const submittedHints = hintsRevealedCount ?? hintsUsedCount ?? 0;
+    if (typeof submittedTime !== 'number' || !Number.isFinite(submittedTime) || submittedTime < 0 || submittedTime > 7200) {
+      res.status(400).json({ success: false, error: 'solvingTimeSeconds must be a number between 0 and 7200.', code: 'INVALID_ATTEMPT_METADATA' });
+      return;
+    }
+    if (typeof submittedHints !== 'number' || !Number.isInteger(submittedHints) || submittedHints < 0 || submittedHints > 20) {
+      res.status(400).json({ success: false, error: 'hintsRevealedCount must be an integer between 0 and 20.', code: 'INVALID_ATTEMPT_METADATA' });
+      return;
+    }
+
     if (attemptId !== undefined && (typeof attemptId !== 'string' || !/^[a-zA-Z0-9_-]{1,128}$/.test(attemptId) || ['__proto__', 'constructor', 'prototype'].includes(attemptId))) {
       res.status(400).json({ error: 'Invalid attempt ID.', code: 'INVALID_ATTEMPT_ID' });
       return;
@@ -110,8 +124,8 @@ router.post('/submit-attempt', requireAuth, async (req: AuthenticatedRequest, re
       unverifiedCorrect,
       explanation: explanation || '',
       stepByStepSolution,
-      solvingTimeSeconds: solvingTimeSeconds || timeSpentSeconds || 0,
-      hintsRevealedCount: hintsRevealedCount || hintsUsedCount || 0,
+      solvingTimeSeconds: submittedTime,
+      hintsRevealedCount: submittedHints,
     });
 
     invalidateUserAnalyticsCache(userId);
