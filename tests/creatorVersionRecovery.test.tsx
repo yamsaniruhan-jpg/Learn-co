@@ -106,7 +106,15 @@ describe('Creator Studio version recovery UI', () => {
         />
       );
     });
-    expect(Array.from(container.querySelectorAll('button')).some((button) => button.textContent?.includes('Restore this version'))).toBe(false);
+    const selector = container.querySelector('select[aria-label="Preview resource version"]') as HTMLSelectElement;
+    await act(async () => {
+      selector.value = '1';
+      selector.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    const restoreButton = Array.from(container.querySelectorAll('button'))
+      .find((button) => button.textContent?.includes('Restoring'));
+    expect(restoreButton).toBeTruthy();
+    expect((restoreButton as HTMLButtonElement).disabled).toBe(true);
   });
 
   it('does not expose a restore action when no restore handler is provided', async () => {
