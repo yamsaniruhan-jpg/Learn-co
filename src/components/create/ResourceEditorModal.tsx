@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { CreatorResource } from '../../types/creator';
 import { SubjectId, DifficultyLevel } from '../../types';
-import { X, Save, AlertCircle } from 'lucide-react';
+import { X, Save, AlertCircle, Lock, Globe } from 'lucide-react';
 import { Button } from '../ui/Button';
 
 interface ResourceEditorModalProps {
@@ -13,6 +13,7 @@ interface ResourceEditorModalProps {
     tags: string[];
     subjectId: SubjectId;
     difficulty: DifficultyLevel;
+    isPublic: boolean;
     content: any;
     changelog: string;
   }) => Promise<void>;
@@ -30,6 +31,7 @@ export const ResourceEditorModal: React.FC<ResourceEditorModalProps> = ({
   );
   const [subjectId, setSubjectId] = useState<SubjectId>(resource.subjectId);
   const [difficulty, setDifficulty] = useState<DifficultyLevel>(resource.difficulty);
+  const [isPublic, setIsPublic] = useState<boolean>(Boolean(resource.isPublic));
   const [rawJson, setRawJson] = useState<string>(
     JSON.stringify(resource.content, null, 2)
   );
@@ -37,11 +39,26 @@ export const ResourceEditorModal: React.FC<ResourceEditorModalProps> = ({
   const [jsonError, setJsonError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState<boolean>(false);
 
+  useEffect(() => {
+    setTitle(resource.title);
+    setTagsString(resource.tags ? resource.tags.join(', ') : '');
+    setSubjectId(resource.subjectId);
+    setDifficulty(resource.difficulty);
+    setIsPublic(Boolean(resource.isPublic));
+    setRawJson(JSON.stringify(resource.content, null, 2));
+    setJsonError(null);
+  }, [resource.id, resource.version]);
+
   if (!isOpen) return null;
 
   const handleSave = async () => {
+    if (isSaving) return;
     try {
       const parsedContent = JSON.parse(rawJson);
+      if (!parsedContent || typeof parsedContent !== 'object' || Array.isArray(parsedContent)) {
+        setJsonError('Resource content must be a JSON object.');
+        return;
+      }
       setJsonError(null);
       setIsSaving(true);
 
@@ -55,6 +72,7 @@ export const ResourceEditorModal: React.FC<ResourceEditorModalProps> = ({
         tags: parsedTags,
         subjectId,
         difficulty,
+        isPublic,
         content: parsedContent,
         changelog: changelog.trim() || `Updated to version ${resource.version + 1}`,
       });
@@ -131,6 +149,8 @@ export const ResourceEditorModal: React.FC<ResourceEditorModalProps> = ({
                 <option value="cs">Computer Science</option>
                 <option value="chemistry">Chemistry</option>
                 <option value="biology">Biology</option>
+                <option value="english">English</option>
+                <option value="data_science">Data Science</option>
               </select>
             </div>
 
@@ -144,10 +164,46 @@ export const ResourceEditorModal: React.FC<ResourceEditorModalProps> = ({
                 className="w-full p-2.5 rounded-xl border border-line bg-subtle text-ink dark:text-white font-semibold focus:border-brand outline-none"
               >
                 <option value="easy">Easy</option>
+                <option value="easy_medium">Easy–Medium</option>
                 <option value="medium">Medium</option>
+                <option value="medium_hard">Medium–Hard</option>
                 <option value="hard">Hard</option>
               </select>
             </div>
+          </div>
+
+          <div className="p-3 rounded-xl border border-line bg-subtle flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              {isPublic ? (
+                <Globe className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+              ) : (
+                <Lock className="w-4 h-4 text-ink-soft shrink-0" />
+              )}
+              <div>
+                <p className="font-bold text-ink dark:text-white">
+                  {isPublic ? 'Public Study Artifact' : 'Private to Your Library'}
+                </p>
+                <p className="text-caption text-ink-soft">
+                  {isPublic
+                    ? 'Marked shareable in public study showcases.'
+                    : 'Only visible to your signed-in account.'}
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={isPublic}
+              aria-label="Resource visibility"
+              onClick={() => setIsPublic((prev) => !prev)}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors cursor-pointer ${
+                isPublic
+                  ? 'bg-emerald-600 text-white border-emerald-600'
+                  : 'bg-surface text-ink border-line hover:border-brand'
+              }`}
+            >
+              {isPublic ? 'Public' : 'Private'}
+            </button>
           </div>
 
           {/* JSON Content Editor */}

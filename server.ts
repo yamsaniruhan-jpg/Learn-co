@@ -135,11 +135,16 @@ export async function createApp() {
   // Stripe verifies the signature against the original bytes, before JSON parsing.
   app.use("/api/subscription/webhook", express.raw({ type: "application/json", limit: "1mb" }));
 
-  // Creator document uploads and Copilot photo doubts accept base64 payloads up to 10mb; avatar uploads accept 2MB images (~2.7MB base64); all other routes are capped at 100kb.
+  // Creator document uploads and Copilot photo doubts accept base64 payloads up to 10mb;
+  // Creator generation & resource edits accept up to 3mb so route-level limits (2MB sourceText, 1MB content) return structured error codes;
+  // avatar uploads accept 2MB images (~2.7MB base64); all other routes are capped at 100kb.
   const largeUploadJsonParser = express.json({ limit: "10mb" });
+  const creatorContentJsonParser = express.json({ limit: "3mb" });
   const avatarUploadJsonParser = express.json({ limit: "4mb" });
   const defaultJsonParser = express.json({ limit: "100kb" });
   app.post("/api/creator/sources", largeUploadJsonParser);
+  app.post("/api/creator/generate", creatorContentJsonParser);
+  app.put("/api/creator/resources/:id", creatorContentJsonParser);
   app.post("/api/copilot/chat", largeUploadJsonParser);
   app.post("/api/copilot/stream", largeUploadJsonParser);
   app.post("/api/ami/chat", largeUploadJsonParser);
@@ -150,16 +155,18 @@ export async function createApp() {
   app.post("/api/user/avatar", avatarUploadJsonParser);
   app.use((req, res, next) => {
     if (
-      req.method === "POST" &&
-      (req.path === "/api/creator/sources" ||
-        req.path === "/api/copilot/chat" ||
-        req.path === "/api/copilot/stream" ||
-        req.path === "/api/ami/chat" ||
-        req.path === "/api/ami/vision-file" ||
-        req.path === "/api/ami/transcribe" ||
-        req.path === "/api/achievers/form-check" ||
-        req.path === "/api/achievers/scan-textbook" ||
-        req.path === "/api/user/avatar")
+      (req.method === "POST" &&
+        (req.path === "/api/creator/sources" ||
+          req.path === "/api/creator/generate" ||
+          req.path === "/api/copilot/chat" ||
+          req.path === "/api/copilot/stream" ||
+          req.path === "/api/ami/chat" ||
+          req.path === "/api/ami/vision-file" ||
+          req.path === "/api/ami/transcribe" ||
+          req.path === "/api/achievers/form-check" ||
+          req.path === "/api/achievers/scan-textbook" ||
+          req.path === "/api/user/avatar")) ||
+      (req.method === "PUT" && /^\/api\/creator\/resources\/[^/]+$/.test(req.path))
     ) {
       return next();
     }
@@ -299,10 +306,16 @@ export async function createApp() {
       : "An unexpected server error occurred.";
 
     if (res.headersSent) return;
+    const resolvedCode =
+      err?.code && isClientError
+        ? err.code
+        : status === 413 || err?.type === 'entity.too.large'
+        ? 'PAYLOAD_TOO_LARGE'
+        : undefined;
     res.status(status).json({
       success: false,
       error: message,
-      ...(err?.code && isClientError ? { code: err.code } : {}),
+      ...(resolvedCode ? { code: resolvedCode } : {}),
     });
   });
 

@@ -23,6 +23,10 @@ import {
 import confetti from 'canvas-confetti';
 import { FormattedMathText } from '../common/FormattedMathText';
 import {
+  formatCurriculumTopicTitle,
+  formatPrimaryAcceptedAnswer,
+} from '../../utils/curriculumTitles';
+import {
   Clock,
   Sparkles,
   Award,
@@ -56,6 +60,7 @@ interface PracticeArenaProps {
       question: QuestionBankItem;
       userAnswer: any;
       isCorrect: boolean;
+      xpAwarded?: number;
       timeSpent: number;
       hintsUsed: number;
     }>;
@@ -92,6 +97,15 @@ export const PracticeArena: React.FC<PracticeArenaProps> = ({
   const [isTimerPaused, setIsTimerPaused] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [totalXpAwarded, setTotalXpAwarded] = useState<number>(0);
+  const [hasAutoFinishedTimed, setHasAutoFinishedTimed] = useState<boolean>(false);
+
+  const isTimedMode = Boolean(config.timed);
+  const effectiveTimeLimitSeconds = isTimedMode
+    ? Math.max(30, config.timeLimitSeconds || questions.length * 90)
+    : undefined;
+  const remainingSeconds = effectiveTimeLimitSeconds !== undefined
+    ? Math.max(0, effectiveTimeLimitSeconds - totalTimerSeconds)
+    : undefined;
 
   const currentQuestion = questions[currentIndex];
   const questionId = currentQuestion?.id || `q-${currentIndex}`;
@@ -193,7 +207,17 @@ export const PracticeArena: React.FC<PracticeArenaProps> = ({
   const handleNumericalChange = (val: string) => {
     if (isSubmitted[questionId]) return;
     setNumericalInput(val);
-    setSelectedAnswers((prev) => ({ ...prev, [questionId]: parseFloat(val) || val }));
+    const trimmed = val.trim();
+    if (!trimmed) {
+      setSelectedAnswers((prev) => ({ ...prev, [questionId]: '' }));
+      return;
+    }
+    const parsed = Number(trimmed);
+    const isExactNumber = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(trimmed);
+    setSelectedAnswers((prev) => ({
+      ...prev,
+      [questionId]: isExactNumber && Number.isFinite(parsed) ? parsed : trimmed,
+    }));
   };
 
   const handleBlankChange = (blankIndex: number, value: string) => {
@@ -540,62 +564,75 @@ export const PracticeArena: React.FC<PracticeArenaProps> = ({
     }
   };
 
+  const finalizeSessionResults = () => {
+    const questionReviews = questions.map((q) => ({
+      question: q,
+      userAnswer: selectedAnswers[q.id],
+      isCorrect: submissionFeedback[q.id]?.isCorrect || false,
+      xpAwarded: submissionFeedback[q.id]?.xpEarned ?? 0,
+      timeSpent: timeSpentPerQuestion[q.id] || 0,
+      hintsUsed: hintsRevealed[q.id] || 0,
+    }));
+
+    const correctCount = questionReviews.filter((r) => r.isCorrect).length;
+
+    if (correctCount === questions.length && questions.length > 0) {
+      sounds.playLevelUp();
+      confetti({
+        particleCount: 100,
+        spread: 90,
+        origin: { y: 0.5 },
+      });
+    } else if (correctCount > 0) {
+      sounds.playSuccess();
+    }
+
+    if (config.mode === 'boss_battle' && config.chapterId && AuthClient.hasSession()) {
+      const subs = questions.map((q) => ({
+        questionId: q.id,
+        selectedAnswer: selectedAnswers[q.id],
+      }));
+      GamificationClient.completeChapterBoss(config.chapterId, subs)
+        .then((res) => {
+          if (res.defeated) {
+            emitRewardToast({
+              title: 'Chapter Boss Defeated!',
+              xpAmount: res.xpAwarded,
+              subtitle: `${res.correct}/${res.total} correct (${res.accuracy}%). Next tier unlocked!`,
+            });
+          } else {
+            emitRewardToast({
+              title: 'Chapter Boss Attempt Logged',
+              subtitle: `Scored ${res.accuracy}% — reach 70% to claim the Boss Victory bonus.`,
+            });
+          }
+        })
+        .catch(() => {});
+    }
+
+    onFinishSession({
+      totalQuestions: questions.length,
+      correctCount,
+      totalXpEarned: totalXpAwarded,
+      timeSpentSeconds: totalTimerSeconds,
+      questionReviews,
+    });
+  };
+
+  // Auto-finish timed drill when countdown reaches 0:00
+  useEffect(() => {
+    if (!isTimedMode || remainingSeconds === undefined || hasAutoFinishedTimed) return;
+    if (remainingSeconds <= 0) {
+      setHasAutoFinishedTimed(true);
+      finalizeSessionResults();
+    }
+  }, [isTimedMode, remainingSeconds, hasAutoFinishedTimed]);
+
   const handleNextOrFinish = () => {
     if (currentIndex < questions.length - 1) {
       setCurrentIndex(currentIndex + 1);
     } else {
-      // Finish Session
-      const questionReviews = questions.map((q) => ({
-        question: q,
-        userAnswer: selectedAnswers[q.id],
-        isCorrect: submissionFeedback[q.id]?.isCorrect || false,
-        timeSpent: timeSpentPerQuestion[q.id] || 10,
-        hintsUsed: hintsRevealed[q.id] || 0,
-      }));
-
-      const correctCount = questionReviews.filter((r) => r.isCorrect).length;
-
-      if (correctCount === questions.length) {
-        sounds.playLevelUp();
-        confetti({
-          particleCount: 100,
-          spread: 90,
-          origin: { y: 0.5 },
-        });
-      } else if (correctCount > 0) {
-        sounds.playSuccess();
-      }
-
-      if (config.mode === 'boss_battle' && config.chapterId && AuthClient.hasSession()) {
-        const subs = questions.map((q) => ({
-          questionId: q.id,
-          selectedAnswer: selectedAnswers[q.id],
-        }));
-        GamificationClient.completeChapterBoss(config.chapterId, subs)
-          .then((res) => {
-            if (res.defeated) {
-              emitRewardToast({
-                title: 'Chapter Boss Defeated!',
-                xpAmount: res.xpAwarded,
-                subtitle: `${res.correct}/${res.total} correct (${res.accuracy}%). Next tier unlocked!`,
-              });
-            } else {
-              emitRewardToast({
-                title: 'Chapter Boss Attempt Logged',
-                subtitle: `Scored ${res.accuracy}% — reach 60% to claim the Boss Victory bonus.`,
-              });
-            }
-          })
-          .catch(() => {});
-      }
-
-      onFinishSession({
-        totalQuestions: questions.length,
-        correctCount,
-        totalXpEarned: totalXpAwarded,
-        timeSpentSeconds: totalTimerSeconds,
-        questionReviews,
-      });
+      finalizeSessionResults();
     }
   };
 
@@ -636,9 +673,20 @@ export const PracticeArena: React.FC<PracticeArenaProps> = ({
 
         {/* Live Timer & Controls */}
         <div className="flex items-center gap-3 text-xs font-mono">
-          <div className="flex items-center gap-1.5 text-ink dark:text-[#E2E0F0] font-bold bg-subtle border border-line px-3 py-1.5 rounded-xl tabular-nums">
+          <div
+            className={`flex items-center gap-1.5 font-bold border px-3 py-1.5 rounded-xl tabular-nums ${
+              isTimedMode && remainingSeconds !== undefined && remainingSeconds <= 30
+                ? 'bg-[#FFE0E2] dark:bg-[#361116] border-rose-500 text-rose-700 dark:text-rose-300 animate-pulse'
+                : 'text-ink dark:text-[#E2E0F0] bg-subtle border-line'
+            }`}
+            title={isTimedMode ? 'Timed Exam Countdown' : 'Elapsed Session Time'}
+          >
             <Clock className="w-3.5 h-3.5 text-brand-text" />
-            <span>{formatTime(totalTimerSeconds)}</span>
+            <span>
+              {isTimedMode && remainingSeconds !== undefined
+                ? `${formatTime(remainingSeconds)} left`
+                : formatTime(totalTimerSeconds)}
+            </span>
           </div>
 
           <button
@@ -700,7 +748,7 @@ export const PracticeArena: React.FC<PracticeArenaProps> = ({
         {/* Question Type & Topic Info */}
         <div className="flex items-center justify-between text-xs text-ink-soft dark:text-ink-muted border-b border-line pb-3">
           <span className="font-bold text-ink dark:text-[#E2E0F0]">
-            {currentQuestion.topicId}
+            {formatCurriculumTopicTitle(currentQuestion.topicId)}
           </span>
           <span className="capitalize font-mono text-caption font-bold px-2.5 py-0.5 rounded-lg bg-subtle border border-line">
             {currentQuestion.questionType.replace('_', ' ')}
@@ -842,9 +890,8 @@ export const PracticeArena: React.FC<PracticeArenaProps> = ({
             <div className="flex items-center gap-3 max-w-xs">
               <input
                 id={`numerical-${questionId}`}
-                type="number"
+                type="text"
                 inputMode="decimal"
-                step="any"
                 placeholder="e.g. 6 or 1.92"
                 disabled={isCurrentSubmitted}
                 value={numericalInput}
@@ -924,9 +971,7 @@ export const PracticeArena: React.FC<PracticeArenaProps> = ({
               <div className="text-xs text-ink-soft dark:text-ink-muted">
                 Accepted Answer:{' '}
                 <span className="text-emerald-600 dark:text-emerald-400 font-bold">
-                  {Array.isArray(currentQuestion.correctAnswer)
-                    ? currentQuestion.correctAnswer.join(', ')
-                    : String(currentQuestion.correctAnswer)}
+                  {formatPrimaryAcceptedAnswer(currentQuestion.correctAnswer)}
                 </span>
               </div>
             )}

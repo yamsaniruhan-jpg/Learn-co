@@ -13,6 +13,7 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import { FormattedMathText } from '../common/FormattedMathText';
+import { formatCurriculumTopicTitle } from '../../utils/curriculumTitles';
 
 interface AttemptRecord {
   id: string;
@@ -23,6 +24,7 @@ interface AttemptRecord {
   selectedAnswer: any;
   correctAnswer: any;
   isCorrect: boolean;
+  xpAwarded?: number;
   solvingTimeSeconds: number;
   hintsRevealedCount: number;
   submittedAt: string;
@@ -66,7 +68,8 @@ export const PracticeHistoryView: React.FC = () => {
     if (filterStatus === 'incorrect' && a.isCorrect) return false;
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
-      const matchTopic = a.topicId?.toLowerCase().includes(q);
+      const readableTopic = formatCurriculumTopicTitle(a.topicId).toLowerCase();
+      const matchTopic = a.topicId?.toLowerCase().includes(q) || readableTopic.includes(q);
       const matchText = a.questionText?.toLowerCase().includes(q);
       return matchTopic || matchText;
     }
@@ -123,10 +126,12 @@ export const PracticeHistoryView: React.FC = () => {
           >
             <option value="all">All Subjects</option>
             <option value="math">Mathematics</option>
-            <option value="cs">Computer Science & AI</option>
+            <option value="cs">Computer Science &amp; AI</option>
             <option value="physics">Physics</option>
             <option value="chemistry">Chemistry</option>
             <option value="biology">Biology</option>
+            <option value="english">English &amp; Rhetoric</option>
+            <option value="data_science">Data Science &amp; ML</option>
           </select>
 
           <select
@@ -181,7 +186,7 @@ export const PracticeHistoryView: React.FC = () => {
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="text-xs font-bold text-ink dark:text-white">
-                          {attempt.topicId || 'Practice Problem'}
+                          {formatCurriculumTopicTitle(attempt.topicId)}
                         </span>
                         <span className="text-caption font-bold px-1.5 py-0.5 rounded-md bg-subtle border border-line uppercase text-ink-soft">
                           {attempt.subjectId}
@@ -211,7 +216,7 @@ export const PracticeHistoryView: React.FC = () => {
                         attempt.isCorrect ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-600 dark:text-rose-400'
                       }`}
                     >
-                      {attempt.isCorrect ? '+5 XP' : '0 XP'}
+                      {attempt.isCorrect ? `+${attempt.xpAwarded ?? 0} XP` : '0 XP'}
                     </span>
 
                     <button

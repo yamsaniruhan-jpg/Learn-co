@@ -97,6 +97,7 @@ import {
   revokeUserSessionsInSql,
   commitPasswordResetToSql,
   persistPracticeAttemptAtomicToSql,
+  persistMistakeToSql,
   persistXpUpdateAtomicToSql,
   persistMentorProfileToSql,
   persistMentorshipRequestToSql,
@@ -669,12 +670,25 @@ export class Database {
     await hydrateDatabaseFromSql(memoryDb);
   }
 
+  static invalidateMistakesCache(): void {
+    mistakesIndex.len = -1;
+    mistakesIndex.sourceRef = null;
+  }
+
+  static persistMistakeUpdate(mistake: MistakeRecord): void {
+    this.invalidateMistakesCache();
+    void persistMistakeToSql(mistake);
+  }
+
   static persistAttemptToSql(
     attempt: QuestionAttemptRecord,
     gamification?: UserGamification | null,
     xpTx?: XPTransaction | null,
     mistake?: MistakeRecord | null
   ): void {
+    attemptsIndex.len = -1;
+    if (xpTx) xpTxIndex.len = -1;
+    if (mistake) mistakesIndex.len = -1;
     void persistPracticeAttemptAtomicToSql(attempt, gamification, xpTx, mistake);
   }
 
@@ -866,11 +880,12 @@ export class Database {
     };
   }
 
-  static releaseQuota(userId: string, kind: 'source' | 'url'): void {
+  static releaseQuota(userId: string, kind: 'source' | 'url' | 'artifact'): void {
     const gam = this.getGamification(userId);
     if (!gam) return;
     if (kind === 'source') gam.dailySourcesUploadedToday = Math.max(0, (gam.dailySourcesUploadedToday || 0) - 1);
-    else gam.dailyUrlsProcessedToday = Math.max(0, (gam.dailyUrlsProcessedToday || 0) - 1);
+    else if (kind === 'url') gam.dailyUrlsProcessedToday = Math.max(0, (gam.dailyUrlsProcessedToday || 0) - 1);
+    else gam.dailyArtifactsCreatedToday = Math.max(0, (gam.dailyArtifactsCreatedToday || 0) - 1);
     saveDbToDisk();
     void persistGamificationToSql(gam);
   }
@@ -1814,6 +1829,7 @@ export class Database {
     userId: string,
     params: {
       sourceId?: string;
+      sourceIds?: string[];
       title: string;
       resourceType: CreatorResourceType;
       subjectId?: any;
@@ -1825,20 +1841,22 @@ export class Database {
   ): CreatorResource {
     const now = new Date().toISOString();
     const id = `res-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
+    const initialSnapshot = JSON.parse(JSON.stringify(params.content || {}));
 
     const resource: CreatorResource = {
       id,
       userId,
       sourceId: params.sourceId,
+      ...(params.sourceIds && params.sourceIds.length > 0 ? { sourceIds: [...params.sourceIds] } : {}),
       title: params.title || 'Synthesized Concept',
       resourceType: params.resourceType,
       subjectId: params.subjectId || 'math',
       difficulty: params.difficulty || 'medium',
       tags: params.tags || ['ai-synthesized'],
-      content: params.content || {},
+      content: initialSnapshot,
       version: 1,
       status: 'ready',
-      isPublic: params.isPublic !== undefined ? params.isPublic : true,
+      isPublic: params.isPublic !== undefined ? params.isPublic : false,
       createdAt: now,
       updatedAt: now,
     };
@@ -1849,13 +1867,16 @@ export class Database {
         id: `ver-${id}-1`,
         resourceId: id,
         versionNumber: 1,
-        content: params.content || {},
+        content: JSON.parse(JSON.stringify(initialSnapshot)),
         changelog: 'Initial synthesis',
         createdAt: now,
       },
     ];
     saveDbToDisk();
     void persistDomainRecordToSql('creator_resource', id, userId, resource as unknown as Record<string, any>);
+    void persistDomainRecordToSql('creator_resource_versions', id, userId, {
+      versions: memoryDb.creatorResourceVersions[id],
+    });
 
     return resource;
   }
@@ -1954,6 +1975,11 @@ export class Database {
     resource.updatedAt = now;
     saveDbToDisk();
     void persistDomainRecordToSql('creator_resource', resourceId, userId, resource as unknown as Record<string, any>);
+    if (updates.content !== undefined) {
+      void persistDomainRecordToSql('creator_resource_versions', resourceId, userId, {
+        versions: memoryDb.creatorResourceVersions[resourceId] || [],
+      });
+    }
 
     return resource;
   }
@@ -1967,6 +1993,7 @@ export class Database {
     delete memoryDb.creatorResourceVersions[resourceId];
     saveDbToDisk();
     void deleteDomainRecordFromSql('creator_resource', resourceId);
+    void deleteDomainRecordFromSql('creator_resource_versions', resourceId);
     return true;
   }
 
@@ -1978,7 +2005,20 @@ export class Database {
     if (!resource || resource.userId !== userId) {
       return [];
     }
-    return [...(memoryDb.creatorResourceVersions[resourceId] || [])]
+    const existing = memoryDb.creatorResourceVersions[resourceId];
+    if (!existing || existing.length === 0) {
+      return [
+        {
+          id: `ver-${resourceId}-${resource.version || 1}`,
+          resourceId,
+          versionNumber: resource.version || 1,
+          content: JSON.parse(JSON.stringify(resource.content || {})),
+          changelog: 'Initial synthesis',
+          createdAt: resource.createdAt,
+        },
+      ];
+    }
+    return [...existing]
       .sort((a, b) => b.versionNumber - a.versionNumber);
   }
 
@@ -2007,6 +2047,9 @@ export class Database {
     resource.updatedAt = now;
     saveDbToDisk();
     void persistDomainRecordToSql('creator_resource', resourceId, userId, resource as unknown as Record<string, any>);
+    void persistDomainRecordToSql('creator_resource_versions', resourceId, userId, {
+      versions: memoryDb.creatorResourceVersions[resourceId],
+    });
     return resource;
   }
 
@@ -3653,12 +3696,18 @@ export class Database {
     const now = new Date().toISOString();
     // Never attach a task to another user's plan or goal.
     const requestedPlan = taskData.planId ? memoryDb.studyPlans[taskData.planId] : null;
-    const safePlanId = requestedPlan && requestedPlan.userId === userId ? requestedPlan.id : undefined;
+    let safePlanId = requestedPlan && requestedPlan.userId === userId ? requestedPlan.id : undefined;
+    if (!safePlanId) {
+      const userActivePlan = Object.values(memoryDb.studyPlans).find(
+        (p) => p.userId === userId && p.status === 'ACTIVE'
+      );
+      safePlanId = userActivePlan?.id;
+    }
     const requestedGoal = taskData.goalId ? memoryDb.studyGoals[taskData.goalId] : null;
     const safeGoalId = requestedGoal && requestedGoal.userId === userId ? requestedGoal.id : undefined;
     const newTask: StudyTask = {
       id,
-      planId: safePlanId || 'plan-001',
+      planId: safePlanId || `plan-default-${userId}`,
       userId,
       goalId: safeGoalId,
       title: taskData.title || 'Study Session',
@@ -3897,7 +3946,7 @@ export class Database {
     );
 
     const activePlan = plans[0] || null;
-    const tasks = activePlan ? this.listTasks(userId, { planId: activePlan.id }) : [];
+    const tasks = activePlan ? this.listTasks(userId, { planId: activePlan.id }) : this.listTasks(userId);
     const goals = this.listGoals(userId);
     const scheduleSettings = this.getScheduleSettings(userId);
 

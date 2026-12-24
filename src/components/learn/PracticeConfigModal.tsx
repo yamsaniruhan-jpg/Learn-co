@@ -43,7 +43,7 @@ export const PracticeConfigModal: React.FC<PracticeConfigModalProps> = ({
     }
   }, [isOpen, initialTitle]);
   const [examTrack, setExamTrack] = useState<ExamTrackId>('all');
-  const [difficultyMode, setDifficultyMode] = useState<'calibrated_ladder' | 'easy' | 'medium' | 'hard'>('calibrated_ladder');
+  const [difficultyMode, setDifficultyMode] = useState<'calibrated_ladder' | 'adaptive' | 'easy' | 'medium' | 'hard'>('calibrated_ladder');
   const [questionCount, setQuestionCount] = useState<number>(5);
   const [isTimed, setIsTimed] = useState<boolean>(false);
   const [timePerQuestion, setTimePerQuestion] = useState<number>(90);
@@ -144,6 +144,7 @@ export const PracticeConfigModal: React.FC<PracticeConfigModalProps> = ({
           <label className="text-xs font-bold text-ink dark:text-white">Difficulty Archetype</label>
           <div className="grid grid-cols-2 gap-2">
             <button
+              type="button"
               onClick={() => setDifficultyMode('calibrated_ladder')}
               className={`p-3 rounded-xl border text-left transition-colors cursor-pointer ${
                 difficultyMode === 'calibrated_ladder'
@@ -156,23 +157,47 @@ export const PracticeConfigModal: React.FC<PracticeConfigModalProps> = ({
                 <span>Calibrated Ladder</span>
               </div>
               <p className="text-caption text-ink-soft">
-                Ascending difficulty: easy, then easy/medium, medium, medium/hard, then hard.
+                Ascending difficulty: easy through hard.
               </p>
             </button>
 
             <button
-              onClick={() => setDifficultyMode('medium')}
+              type="button"
+              onClick={() => setDifficultyMode('adaptive')}
               className={`p-3 rounded-xl border text-left transition-colors cursor-pointer ${
-                difficultyMode === 'medium'
+                difficultyMode === 'adaptive'
                   ? 'border-brand bg-tint dark:bg-hover text-ink dark:text-white'
                   : 'border-line bg-surface hover:border-tint-strong text-ink-soft'
               }`}
             >
-              <div className="font-bold text-xs mb-1 text-ink dark:text-white">Standard Medium</div>
+              <div className="flex items-center gap-1.5 font-bold text-xs mb-1 text-emerald-600 dark:text-emerald-400">
+                <Zap className="w-3.5 h-3.5" />
+                <span>Adaptive Mastery</span>
+              </div>
               <p className="text-caption text-ink-soft">
-                Balanced core exam-level questions.
+                Dynamically scales to your recent accuracy &amp; mastery.
               </p>
             </button>
+          </div>
+          <div className="grid grid-cols-3 gap-2">
+            {([
+              { id: 'easy', label: 'Foundation (Easy)' },
+              { id: 'medium', label: 'Core (Medium)' },
+              { id: 'hard', label: 'Advanced (Hard)' },
+            ] as const).map((tier) => (
+              <button
+                key={tier.id}
+                type="button"
+                onClick={() => setDifficultyMode(tier.id)}
+                className={`py-2 px-2.5 rounded-xl border text-center text-xs font-bold transition-colors cursor-pointer ${
+                  difficultyMode === tier.id
+                    ? 'border-brand bg-tint dark:bg-hover text-ink dark:text-white'
+                    : 'border-line bg-surface hover:border-tint-strong text-ink-soft'
+                }`}
+              >
+                {tier.label}
+              </button>
+            ))}
           </div>
         </div>
 
@@ -197,26 +222,52 @@ export const PracticeConfigModal: React.FC<PracticeConfigModalProps> = ({
         </div>
 
         {/* Timed Drill Mode */}
-        <div className="p-3.5 rounded-xl border border-line bg-subtle flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <Clock className="w-4 h-4 text-brand-text" />
-            <div>
-              <div className="text-xs font-bold text-ink dark:text-white">Timed Exam Simulation</div>
-              <div className="text-caption text-ink-muted">Live countdown with pace pacing indicators</div>
+        <div className="p-3.5 rounded-xl border border-line bg-subtle space-y-2.5">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2.5">
+              <Clock className="w-4 h-4 text-brand-text" />
+              <div>
+                <div className="text-xs font-bold text-ink dark:text-white">Timed Exam Simulation</div>
+                <div className="text-caption text-ink-muted">Live countdown with pace indicators &amp; auto-finish</div>
+              </div>
             </div>
-          </div>
-          <button
-            onClick={() => setIsTimed(!isTimed)}
-            className={`w-10 h-6 rounded-full transition-colors relative cursor-pointer ${
-              isTimed ? 'bg-action' : 'bg-[#E4E2F2] dark:bg-[#2A2A36]'
-            }`}
-          >
-            <div
-              className={`w-4 h-4 rounded-full bg-white dark:bg-canvas absolute top-1 transition-transform ${
-                isTimed ? 'left-5' : 'left-1'
+            <button
+              type="button"
+              aria-label="Toggle Timed Exam Simulation"
+              onClick={() => setIsTimed(!isTimed)}
+              className={`w-10 h-6 rounded-full transition-colors relative cursor-pointer ${
+                isTimed ? 'bg-action' : 'bg-[#E4E2F2] dark:bg-[#2A2A36]'
               }`}
-            />
-          </button>
+            >
+              <div
+                className={`w-4 h-4 rounded-full bg-white dark:bg-canvas absolute top-1 transition-transform ${
+                  isTimed ? 'left-5' : 'left-1'
+                }`}
+              />
+            </button>
+          </div>
+          {isTimed && (
+            <div className="grid grid-cols-3 gap-2 pt-1">
+              {([
+                { sec: 60, label: '60s / Q (Blitz)' },
+                { sec: 90, label: '90s / Q (Exam)' },
+                { sec: 120, label: '120s / Q (Deep)' },
+              ] as const).map((pace) => (
+                <button
+                  key={pace.sec}
+                  type="button"
+                  onClick={() => setTimePerQuestion(pace.sec)}
+                  className={`py-1.5 px-2 rounded-lg border text-caption font-semibold transition-colors cursor-pointer tabular-nums ${
+                    timePerQuestion === pace.sec
+                      ? 'border-brand bg-tint dark:bg-hover text-ink dark:text-white'
+                      : 'border-line bg-surface text-ink-soft hover:border-tint-strong'
+                  }`}
+                >
+                  {pace.label}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Question Types Included */}

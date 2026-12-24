@@ -18,8 +18,12 @@ import { QuestionBankItem } from '../../types/curriculum';
 import { LearningClient } from '../../services/learningClient';
 import { useAuth } from '../../context/AuthContext';
 import { FormattedMathText } from '../common/FormattedMathText';
+import {
+  formatCurriculumTopicTitle,
+  formatPrimaryAcceptedAnswer,
+} from '../../utils/curriculumTitles';
 
-type ContestTrack = 'ipho' | 'icho' | 'ibho' | 'ijso' | 'ict' | 'mixed';
+type ContestTrack = 'imo' | 'ipho' | 'icho' | 'ibho' | 'ijso' | 'ict' | 'mixed';
 
 interface ContestPreset {
   id: string;
@@ -35,6 +39,7 @@ const TRACK_OPTIONS: Array<{
   title: string;
   focus: string;
 }> = [
+  { id: 'imo', code: 'IMO', title: 'Mathematics Olympiad', focus: 'Number Theory, Inequalities, Combinatorics & Geometry' },
   { id: 'ipho', code: 'IPhO', title: 'Physics Olympiad', focus: 'Thermodynamics, Electrodynamics, Optics & Collisions' },
   { id: 'icho', code: 'IChO', title: 'Chemistry Olympiad', focus: 'Latimer RedOx, Kinetics, Gibbs & Equilibria' },
   { id: 'ibho', code: 'IBHO', title: 'Biology Olympiad', focus: 'Enzyme Kinetics, Bioenergetics & Population Genetics' },
@@ -178,7 +183,15 @@ export const OlympiadContestView: React.FC = () => {
       setContestId(data.contestId);
       setContestTitle(data.title);
       setQuestions(data.questions);
-      setAnswers({});
+      const initialAnswers: Record<string, any> = {};
+      for (const item of data.questions) {
+        if (item.questionType === 'drag_drop' && Array.isArray(item.dragItems) && item.dragItems.length > 0) {
+          const rotated = [...item.dragItems];
+          if (rotated.length > 1) rotated.push(rotated.shift()!);
+          initialAnswers[item.id] = rotated;
+        }
+      }
+      setAnswers(initialAnswers);
       setFlaggedIds(new Set());
       setVisitedIds(new Set([data.questions[0].id]));
       setCurrentIndex(0);
@@ -451,14 +464,12 @@ export const OlympiadContestView: React.FC = () => {
             ).map((rev, idx) => {
               const expanded = expandedReviewIds.has(rev.question.id);
               const formattedUser =
-                rev.userAnswer === undefined || rev.userAnswer === ''
+                rev.userAnswer === undefined || rev.userAnswer === '' || rev.userAnswer === null
                   ? 'Unanswered'
                   : Array.isArray(rev.userAnswer)
                   ? rev.userAnswer.join(', ')
                   : String(rev.userAnswer);
-              const formattedKey = Array.isArray(rev.question.correctAnswer)
-                ? rev.question.correctAnswer.join(', ')
-                : String(rev.question.correctAnswer);
+              const formattedKey = formatPrimaryAcceptedAnswer(rev.question.correctAnswer);
 
               return (
                 <div
@@ -485,7 +496,7 @@ export const OlympiadContestView: React.FC = () => {
                       )}
                       <div className="min-w-0">
                         <div className="text-xs font-bold text-ink truncate">
-                          Q{idx + 1}. {rev.question.topicId} &middot; {rev.question.difficulty.replace('_', ' ')}
+                          Q{idx + 1}. {formatCurriculumTopicTitle(rev.question.topicId)} &middot; {rev.question.difficulty.replace('_', ' ')}
                         </div>
                         <div className="text-caption text-ink-soft">
                           Your answer: <span className="font-mono">{formattedUser}</span> &middot; Official key:{' '}
@@ -605,7 +616,7 @@ export const OlympiadContestView: React.FC = () => {
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
             <div className="text-xs font-semibold text-ink-soft">
               <span className="font-bold text-brand-text uppercase">{q.subjectId}</span>{' '}
-              &middot; {q.topicId} &middot;{' '}
+              &middot; {formatCurriculumTopicTitle(q.topicId)} &middot;{' '}
               <span className="capitalize">{q.difficulty.replace('_', ' ')}</span>
             </div>
 
@@ -651,15 +662,44 @@ export const OlympiadContestView: React.FC = () => {
           ) : q.questionType === 'fill_in_blank' ? (
             <div className="space-y-2">
               <label className="block text-xs font-bold text-ink dark:text-[#E2E0F0]">
-                Fill in the Blank Answer
+                Fill in the Blank Answer{Array.isArray(q.blanks) && q.blanks.length > 1 ? 's' : ''}
               </label>
-              <input
-                type="text"
-                value={typeof currentAnswer === 'string' ? currentAnswer : Array.isArray(currentAnswer) ? currentAnswer.join(', ') : ''}
-                onChange={(e) => setAnswer(q.id, e.target.value)}
-                placeholder="Enter exact phrase or value..."
-                className="w-full max-w-md min-h-[44px] px-4 py-2.5 rounded-xl border border-line bg-subtle text-ink text-sm focus:outline-none focus:border-brand"
-              />
+              {Array.isArray(q.blanks) && q.blanks.length > 1 ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {q.blanks.map((_, bIdx) => {
+                    const arr = Array.isArray(currentAnswer)
+                      ? (currentAnswer as string[])
+                      : Array(q.blanks!.length).fill('');
+                    return (
+                      <input
+                        key={bIdx}
+                        type="text"
+                        value={arr[bIdx] || ''}
+                        onChange={(e) => {
+                          const next = Array.from(
+                            { length: q.blanks!.length },
+                            (__, idx) => (idx === bIdx ? e.target.value : arr[idx] || '')
+                          );
+                          setAnswer(
+                            q.id,
+                            next.some((v) => v.trim().length > 0) ? next : undefined
+                          );
+                        }}
+                        placeholder={`Blank ${bIdx + 1}...`}
+                        className="w-full min-h-[44px] px-4 py-2.5 rounded-xl border border-line bg-subtle text-ink text-sm focus:outline-none focus:border-brand"
+                      />
+                    );
+                  })}
+                </div>
+              ) : (
+                <input
+                  type="text"
+                  value={typeof currentAnswer === 'string' ? currentAnswer : Array.isArray(currentAnswer) ? currentAnswer.join(', ') : ''}
+                  onChange={(e) => setAnswer(q.id, e.target.value)}
+                  placeholder="Enter exact phrase or value..."
+                  className="w-full max-w-md min-h-[44px] px-4 py-2.5 rounded-xl border border-line bg-subtle text-ink text-sm focus:outline-none focus:border-brand"
+                />
+              )}
             </div>
           ) : q.questionType === 'match_following' && Array.isArray(q.matchPairs) ? (
             <div className="space-y-2.5">

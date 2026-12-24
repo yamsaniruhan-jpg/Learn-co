@@ -22,11 +22,12 @@ import ipaddr from 'ipaddr.js';
 import { Agent } from 'undici';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 
-const MAX_PDF_BYTES = 25 * 1024 * 1024; // 25 MB decoded
-const MAX_URL_BYTES = 5 * 1024 * 1024; // 5 MB HTML
-const MAX_EXTRACTED_CHARS = 200_000;
+export const MAX_PDF_BYTES = 25 * 1024 * 1024; // 25 MB decoded
+export const MAX_URL_BYTES = 5 * 1024 * 1024; // 5 MB HTML
+export const MAX_EXTRACTED_CHARS = 200_000;
 const URL_TIMEOUT_MS = 15_000;
 const MAX_PDF_PAGES = 300;
+export const MAX_TEXT_SOURCE_BYTES = 2 * 1024 * 1024; // 2 MB plain text/markdown/csv
 
 /**
  * pdfjs needs a directory of standard font metrics to lay out text. Without it
@@ -63,7 +64,7 @@ export class ExtractionError extends Error {
 }
 
 /** Collapse whitespace/nulls that PDF text layers emit, without losing paragraphs. */
-function normaliseWhitespace(input: string): string {
+export function normaliseWhitespace(input: string): string {
   return input
     .replace(/\r\n?/g, '\n')
     .replace(/\u0000/g, '')
@@ -311,6 +312,11 @@ export function htmlToText(html: string): string {
       return Number.isInteger(value) && value <= 0x10ffff && !(value >= 0xd800 && value <= 0xdfff)
         ? String.fromCodePoint(value) : '\ufffd';
     })
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => {
+      const value = Number.parseInt(hex, 16);
+      return Number.isInteger(value) && value <= 0x10ffff && !(value >= 0xd800 && value <= 0xdfff)
+        ? String.fromCodePoint(value) : '\ufffd';
+    })
     .replace(/&[a-z]+;/gi, ' ');
 
   return normaliseWhitespace(decoded);
@@ -318,11 +324,19 @@ export function htmlToText(html: string): string {
 
 /** Pull the most descriptive title out of a page's metadata. */
 function extractHtmlTitle(html: string): string | null {
-  const og = html.match(/<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']+)["']/i);
-  if (og?.[1]?.trim()) return og[1].trim();
+  const og =
+    html.match(/<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']+)["']/i) ||
+    html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:title["']/i);
+  if (og?.[1]?.trim()) {
+    const cleanOg = htmlToText(og[1]);
+    if (cleanOg) return cleanOg;
+  }
 
   const title = html.match(/<title[^>]*>([\s\S]{1,300}?)<\/title>/i);
-  if (title?.[1]?.trim()) return title[1].replace(/\s+/g, ' ').trim();
+  if (title?.[1]?.trim()) {
+    const cleanTitle = htmlToText(title[1]);
+    if (cleanTitle) return cleanTitle;
+  }
 
   const h1 = html.match(/<h1[^>]*>([\s\S]{1,300}?)<\/h1>/i);
   if (h1?.[1]) {

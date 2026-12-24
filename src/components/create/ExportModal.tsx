@@ -18,6 +18,129 @@ interface ExportModalProps {
   onClose: () => void;
 }
 
+export function resourceToMarkdown(resource: CreatorResource): string {
+  let md = `# ${toCleanDocumentText(resource.title)}\n\n`;
+  md += `**Subject**: ${resource.subjectId.toUpperCase()} | **Difficulty**: ${resource.difficulty} | **Version**: v${resource.version} | **Visibility**: ${resource.isPublic ? 'Public' : 'Private'}\n\n---\n\n`;
+
+  const c = resource.content || {};
+
+  if (resource.resourceType === 'slides' && Array.isArray(c.slides)) {
+    c.slides.forEach((s: any, idx: number) => {
+      md += `## Slide ${s.slideNumber || idx + 1}: ${toCleanDocumentText(s.title)}\n\n`;
+      if (s.subtitle) md += `*${toCleanDocumentText(s.subtitle)}*\n\n`;
+      if (Array.isArray(s.bullets) && s.bullets.length > 0) {
+        s.bullets.forEach((b: string) => {
+          md += `* ${toCleanDocumentText(b)}\n`;
+        });
+        md += `\n`;
+      }
+      if (s.calloutFormula) md += `> Formula: ${toCleanDocumentText(s.calloutFormula)}\n\n`;
+      if (s.speakerNotes) md += `**Speaker Notes**: ${toCleanDocumentText(s.speakerNotes)}\n\n`;
+      md += `---\n\n`;
+    });
+  } else if (resource.resourceType === 'flashcards' && Array.isArray(c.flashcards)) {
+    md += `## Flashcard Deck (${c.flashcards.length} Cards)\n\n`;
+    c.flashcards.forEach((fc: any, idx: number) => {
+      md += `### Card ${idx + 1}: ${toCleanDocumentText(fc.front)}\n\n`;
+      md += `**Answer**: ${toCleanDocumentText(fc.back)}\n\n`;
+      if (fc.formula) md += `Formula: ${toCleanDocumentText(fc.formula)}\n\n`;
+      if (fc.hint) md += `*Hint*: ${toCleanDocumentText(fc.hint)}\n\n`;
+    });
+  } else if (resource.resourceType === 'quiz' && Array.isArray(c.quiz)) {
+    md += `## Diagnostic Quiz (${c.quiz.length} Questions)\n\n`;
+    c.quiz.forEach((q: any, idx: number) => {
+      md += `### Question ${idx + 1}: ${toCleanDocumentText(q.question)}\n\n`;
+      (q.options || []).forEach((opt: string, oIdx: number) => {
+        md += `* [${oIdx === q.correctIndex ? 'x' : ' '}] ${String.fromCharCode(65 + oIdx)}. ${toCleanDocumentText(opt)}\n`;
+      });
+      md += `\n**Explanation**: ${toCleanDocumentText(q.explanation)}\n\n`;
+    });
+  } else if (resource.resourceType === 'summary' && c.summary) {
+    md += `## Executive Summary\n\n${toCleanDocumentText(c.summary.executiveSummary)}\n\n`;
+    if (Array.isArray(c.summary.theoremsAndPrinciples) && c.summary.theoremsAndPrinciples.length > 0) {
+      md += `### Key Theorems & Principles\n\n`;
+      c.summary.theoremsAndPrinciples.forEach((t: any) => {
+        md += `#### ${toCleanDocumentText(t.name)}\n\n${toCleanDocumentText(t.statement)}\n\n`;
+        if (t.formula) md += `> Formula: ${toCleanDocumentText(t.formula)}\n\n`;
+        if (t.significance) md += `*Significance*: ${toCleanDocumentText(t.significance)}\n\n`;
+      });
+    }
+    if (Array.isArray(c.summary.misconceptions) && c.summary.misconceptions.length > 0) {
+      md += `### Common Misconceptions & Corrections\n\n`;
+      c.summary.misconceptions.forEach((m: any) => {
+        md += `* **Misconception**: ${toCleanDocumentText(m.misconception || m.myth)}\n  * **Correction**: ${toCleanDocumentText(m.correction || m.truth)}\n`;
+      });
+      md += `\n`;
+    }
+    if (Array.isArray(c.summary.actionableTakeaways) && c.summary.actionableTakeaways.length > 0) {
+      md += `### Actionable Takeaways\n\n`;
+      c.summary.actionableTakeaways.forEach((step: string) => {
+        md += `* ${toCleanDocumentText(step)}\n`;
+      });
+      md += `\n`;
+    }
+  } else if (resource.resourceType === 'notes' && c.notes) {
+    if (c.notes.overview) {
+      md += `## Overview\n\n${toCleanDocumentText(c.notes.overview)}\n\n`;
+    }
+    if (Array.isArray(c.notes.sections) && c.notes.sections.length > 0) {
+      c.notes.sections.forEach((sec: any, idx: number) => {
+        md += `## ${idx + 1}. ${toCleanDocumentText(sec.heading)}\n\n${toCleanDocumentText(sec.markdownContent || sec.content || '')}\n\n`;
+        if (Array.isArray(sec.formulas) && sec.formulas.length > 0) {
+          sec.formulas.forEach((f: string) => {
+            md += `> Formula: ${toCleanDocumentText(f)}\n\n`;
+          });
+        }
+      });
+    }
+    if (Array.isArray(c.notes.keyDerivations) && c.notes.keyDerivations.length > 0) {
+      md += `## Key Derivations\n\n`;
+      c.notes.keyDerivations.forEach((d: any) => {
+        md += `### ${toCleanDocumentText(d.name)}\n\n`;
+        (d.steps || []).forEach((step: string, sIdx: number) => {
+          md += `${sIdx + 1}. ${toCleanDocumentText(step)}\n`;
+        });
+        md += `\n`;
+      });
+    }
+  } else if (resource.resourceType === 'worksheet' && c.worksheet) {
+    md += `## ${toCleanDocumentText(c.worksheet.title || resource.title)}\n\n*Instructions: ${toCleanDocumentText(c.worksheet.instructions || '')}*\n\n`;
+    (c.worksheet.problems || []).forEach((p: any, idx: number) => {
+      md += `### Problem ${p.problemNumber || idx + 1} (${p.rubricScore || 10} pts)\n\n${toCleanDocumentText(p.problemStatement || p.prompt || '')}\n\n`;
+      if (Array.isArray(p.solutionSteps) && p.solutionSteps.length > 0) {
+        md += `**Solution Steps**:\n`;
+        p.solutionSteps.forEach((s: string, sIdx: number) => {
+          md += `${sIdx + 1}. ${toCleanDocumentText(s)}\n`;
+        });
+        md += `\n`;
+      }
+      if (p.finalAnswer || p.solution) {
+        md += `**Final Answer**: ${toCleanDocumentText(p.finalAnswer || p.solution)}\n\n`;
+      }
+    });
+  } else if (resource.resourceType === 'mindmap' && c.mindmap) {
+    md += `## Mind Map: ${toCleanDocumentText(c.mindmap.rootTopic || resource.title)}\n\n`;
+    (c.mindmap.nodes || []).forEach((node: any) => {
+      md += `* **${toCleanDocumentText(node.label)}**${node.category ? ` *(${toCleanDocumentText(node.category)})*` : ''}${node.description || node.summary ? ` — ${toCleanDocumentText(node.description || node.summary)}` : ''}\n`;
+    });
+    md += `\n`;
+  } else if (resource.resourceType === 'key_concepts' && Array.isArray(c.keyConcepts)) {
+    md += `## Key Concepts & Invariants (${c.keyConcepts.length})\n\n`;
+    c.keyConcepts.forEach((kc: any, idx: number) => {
+      md += `### ${idx + 1}. ${toCleanDocumentText(kc.concept || kc.term)}\n\n`;
+      md += `* **Definition**: ${toCleanDocumentText(kc.definition)}\n`;
+      if (kc.invariant || kc.formulaOrLaw) md += `* **Invariant**: ${toCleanDocumentText(kc.invariant || kc.formulaOrLaw)}\n`;
+      if (kc.formula) md += `* **Formula**: ${toCleanDocumentText(kc.formula)}\n`;
+      if (kc.example) md += `* **Example**: ${toCleanDocumentText(kc.example)}\n`;
+      md += `\n`;
+    });
+  } else {
+    md += resourceToPlainText(resource);
+  }
+
+  return md;
+}
+
 export const ExportModal: React.FC<ExportModalProps> = ({
   resource,
   isOpen,
@@ -26,70 +149,39 @@ export const ExportModal: React.FC<ExportModalProps> = ({
   const [format, setFormat] = useState<'normal' | 'markdown' | 'json'>('normal');
   const [copied, setCopied] = useState<boolean>(false);
   const [savedLocally, setSavedLocally] = useState<boolean>(false);
+  const [statusNotice, setStatusNotice] = useState<string | null>(null);
 
   if (!isOpen) return null;
 
   const normalText = resourceToPlainText(resource);
 
-  const generateMarkdown = (): string => {
-    let md = `# ${toCleanDocumentText(resource.title)}\n\n`;
-    md += `**Subject**: ${resource.subjectId.toUpperCase()} | **Difficulty**: ${resource.difficulty} | **Version**: v${resource.version}\n\n---\n\n`;
-
-    if (resource.resourceType === 'slides' && resource.content.slides) {
-      resource.content.slides.forEach((s: any, idx: number) => {
-        md += `## Slide ${idx + 1}: ${toCleanDocumentText(s.title)}\n\n`;
-        if (s.subtitle) md += `*${toCleanDocumentText(s.subtitle)}*\n\n`;
-        if (s.bullets) {
-          s.bullets.forEach((b: string) => {
-            md += `* ${toCleanDocumentText(b)}\n`;
-          });
-          md += `\n`;
-        }
-        if (s.calloutFormula) md += `> Formula: ${toCleanDocumentText(s.calloutFormula)}\n\n`;
-        if (s.speakerNotes) md += `**Speaker Notes**: ${toCleanDocumentText(s.speakerNotes)}\n\n`;
-        md += `---\n\n`;
-      });
-    } else if (resource.resourceType === 'flashcards' && resource.content.flashcards) {
-      md += `## Flashcard Deck (${resource.content.flashcards.length} Cards)\n\n`;
-      resource.content.flashcards.forEach((fc: any, idx: number) => {
-        md += `### Card ${idx + 1}: ${toCleanDocumentText(fc.front)}\n\n`;
-        md += `**Answer**: ${toCleanDocumentText(fc.back)}\n\n`;
-        if (fc.formula) md += `Formula: ${toCleanDocumentText(fc.formula)}\n\n`;
-      });
-    } else if (resource.resourceType === 'quiz' && resource.content.quiz) {
-      md += `## Diagnostic Quiz\n\n`;
-      resource.content.quiz.forEach((q: any, idx: number) => {
-        md += `### Question ${idx + 1}: ${toCleanDocumentText(q.question)}\n\n`;
-        q.options.forEach((opt: string, oIdx: number) => {
-          md += `* [${oIdx === q.correctIndex ? 'x' : ' '}] ${String.fromCharCode(65 + oIdx)}. ${toCleanDocumentText(opt)}\n`;
-        });
-        md += `\n**Explanation**: ${toCleanDocumentText(q.explanation)}\n\n`;
-      });
-    } else if (resource.resourceType === 'summary' && resource.content.summary) {
-      md += `## Executive Summary\n\n${toCleanDocumentText(resource.content.summary.executiveSummary)}\n\n`;
-    } else {
-      md += normalText;
-    }
-
-    return md;
-  };
-
   const exportText =
     format === 'normal'
       ? normalText
       : format === 'markdown'
-      ? generateMarkdown()
+      ? resourceToMarkdown(resource)
       : JSON.stringify(resource, null, 2);
 
-  const handleCopy = () => {
-    navigator.clipboard.writeText(exportText);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2200);
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(exportText);
+      setCopied(true);
+      setStatusNotice(null);
+      setTimeout(() => setCopied(false), 2200);
+    } catch {
+      setStatusNotice('Clipboard access is unavailable in this browser context. Use Download instead.');
+    }
   };
 
   const handleDownload = () => {
     const ext = format === 'normal' ? 'txt' : format === 'markdown' ? 'md' : 'json';
-    const filename = `${resource.title.toLowerCase().replace(/[^a-z0-9]/g, '_')}.${ext}`;
+    const slug = (resource.title || 'study_resource')
+      .normalize('NFKC')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '_')
+      .replace(/^_+|_+$/g, '')
+      .slice(0, 80);
+    const filename = `${slug || 'study_resource'}.${ext}`;
     const mimeType =
       format === 'normal'
         ? 'text/plain;charset=utf-8'
@@ -105,7 +197,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    window.setTimeout(() => URL.revokeObjectURL(url), 250);
   };
 
   const handleSaveNormally = () => {
@@ -122,12 +214,20 @@ export const ExportModal: React.FC<ExportModalProps> = ({
         })
       );
       setSavedLocally(true);
+      setStatusNotice(null);
       setTimeout(() => setSavedLocally(false), 2500);
-    } catch (_) {}
+    } catch {
+      setStatusNotice('Local browser storage is full or disabled.');
+    }
   };
 
   const handlePrint = () => {
-    printCleanResourcePdf(resource);
+    const ok = printCleanResourcePdf(resource);
+    if (!ok) {
+      setStatusNotice('Could not open the PDF print dialog. Download as Markdown or Text instead.');
+    } else {
+      setStatusNotice(null);
+    }
   };
 
   return (
@@ -201,6 +301,12 @@ export const ExportModal: React.FC<ExportModalProps> = ({
             {savedLocally ? 'Saved to App' : 'Bookmark'}
           </Button>
         </div>
+
+        {statusNotice && (
+          <div className="px-5 py-2.5 bg-amber-50 dark:bg-amber-950/30 border-b border-amber-200 dark:border-amber-800 text-xs text-amber-800 dark:text-amber-300 font-medium">
+            {statusNotice}
+          </div>
+        )}
 
         {/* Clean Readable Preview Canvas */}
         <div className="flex-1 p-4 sm:p-6 overflow-y-auto bg-subtle dark:bg-canvas text-xs sm:text-sm text-ink dark:text-[#E2E0F0] leading-relaxed whitespace-pre-wrap select-text">

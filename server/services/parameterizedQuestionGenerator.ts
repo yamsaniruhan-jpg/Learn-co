@@ -5,7 +5,7 @@ import {
   DifficultyLevel,
 } from '../../src/types/curriculum';
 
-export type OlympiadDiscipline = 'ipho' | 'icho' | 'ibho' | 'ijso' | 'ict' | 'mixed';
+export type OlympiadDiscipline = 'imo' | 'ipho' | 'icho' | 'ibho' | 'ijso' | 'ict' | 'mixed';
 
 interface ParamTemplate {
   key: string;
@@ -559,15 +559,15 @@ const TEMPLATES: ParamTemplate[] = [
     },
   },
 
-  // ================= MATHEMATICS =================
+  // ================= MATHEMATICS / IMO / INMO =================
   {
     key: 'math_titu',
     subjectId: 'math',
     examTracks: ['all', 'stem_olympiad', 'jee_advanced'],
-    olympiadDisciplines: ['mixed'],
+    olympiadDisciplines: ['imo', 'mixed'],
     chapterId: 'math-ch-inmo-olympiad',
-    topicId: 'math-topic-inmo-inequalities',
-    conceptId: 'concept-math-titu-lemma',
+    topicId: 'math-topic-inmo-ineq-func',
+    conceptId: 'concept-inmo-cauchy-engels',
     difficulty: 'medium_hard',
     build: (seed) => {
       const p = 1 + (seed % 3);
@@ -579,7 +579,7 @@ const TEMPLATES: ParamTemplate[] = [
       const minVal = Number(((sum * sum) / total).toFixed(2));
       return {
         questionType: 'numerical',
-        questionText: `For positive reals $x, y, z > 0$ satisfying $x + y + z = ${total}$, find the exact minimum possible value of $\\frac{${p * p}}{x} + \\frac{${q * q}}{y} + \\frac{${r * r}}{z}$.`,
+        questionText: `[IMO / INMO] For positive reals $x, y, z > 0$ satisfying $x + y + z = ${total}$, find the exact minimum possible value of $\\frac{${p * p}}{x} + \\frac{${q * q}}{y} + \\frac{${r * r}}{z}$.`,
         correctAnswer: minVal,
         numericalTolerance: 0.02,
         explanation: `By Titu's Lemma (Cauchy-Schwarz): $\\frac{${p}^2}{x} + \\frac{${q}^2}{y} + \\frac{${r}^2}{z} \\ge \\frac{(${p}+${q}+${r})^2}{x+y+z} = \\frac{${sum * sum}}{${total}} = ${minVal}$.`,
@@ -590,7 +590,205 @@ const TEMPLATES: ParamTemplate[] = [
         hints: [
           'Apply Titu\'s Lemma: $\\sum \\frac{a_i^2}{x_i} \\ge \\frac{(\\sum a_i)^2}{\\sum x_i}$.',
         ],
-        tags: ['Olympiad Math', 'Inequalities', 'Titu Lemma'],
+        tags: ['IMO', 'INMO', 'Inequalities', 'Titu Lemma'],
+        source: 'Learn.co Parameterized Olympiad Engine',
+      };
+    },
+  },
+  {
+    key: 'imo_totient_mod',
+    subjectId: 'math',
+    examTracks: ['all', 'stem_olympiad', 'nsejs'],
+    olympiadDisciplines: ['imo', 'mixed'],
+    chapterId: 'math-ch-number-theory',
+    topicId: 'math-topic-mod-arithmetic',
+    conceptId: 'concept-euler-totient-fermat',
+    difficulty: 'medium',
+    build: (seed) => {
+      const primes1 = [3, 5, 7, 11];
+      const primes2 = [5, 7, 11, 13];
+      const p = primes1[seed % primes1.length];
+      let q = primes2[(seed >> 2) % primes2.length];
+      if (q === p) q = p === 5 ? 7 : 5;
+      const k = 1 + (seed % 3); // p^k * q
+      const pk = Math.pow(p, k);
+      const n = pk * q;
+      const phi = Math.pow(p, k - 1) * (p - 1) * (q - 1);
+      return {
+        questionType: 'numerical',
+        questionText: `[IMO / INMO] Compute Euler's totient $\\varphi(${n})$, the count of positive integers $\\le ${n}$ that are coprime to $${n} = ${p}${k > 1 ? `^{${k}}` : ''} \\times ${q}$.`,
+        correctAnswer: phi,
+        numericalTolerance: 0,
+        explanation: `Using multiplicativity of Euler's totient, $\\varphi(${p}^{${k}} \\cdot ${q}) = ${p}^{${k - 1}}(${p}-1)(${q}-1) = ${phi}$.`,
+        stepByStepSolution: [
+          `Prime factorization: $${n} = ${p}^{${k}} \\cdot ${q}$.`,
+          `Evaluate $\\varphi(${p}^{${k}}) = ${Math.pow(p, k - 1) * (p - 1)}$ and $\\varphi(${q}) = ${q - 1}$.`,
+          `Multiply: $${Math.pow(p, k - 1) * (p - 1)} \\times ${q - 1} = ${phi}$.`,
+        ],
+        hints: [
+          'For coprime prime powers, $\\varphi(p^k q) = p^{k-1}(p-1)(q-1)$.',
+        ],
+        tags: ['IMO', 'Number Theory', 'Euler Totient'],
+        source: 'Learn.co Parameterized Olympiad Engine',
+      };
+    },
+  },
+  {
+    key: 'imo_lte_valuation',
+    subjectId: 'math',
+    examTracks: ['all', 'stem_olympiad'],
+    olympiadDisciplines: ['imo', 'mixed'],
+    chapterId: 'math-ch-inmo-olympiad',
+    topicId: 'math-topic-inmo-nt-comb',
+    conceptId: 'concept-inmo-vieta-lte',
+    difficulty: 'hard',
+    build: (seed) => {
+      const pList = [3, 5, 7];
+      const p = pList[seed % pList.length];
+      const aMult = 1 + ((seed >> 1) % 3);
+      const x = 1 + p * aMult;
+      const y = 1;
+      // v_p(x^n - y^n) = v_p(x - y) + v_p(n) when p is odd and p | (x - y)
+      const expPower = 1 + (seed % 3); // n = p^expPower * mCoprime
+      const mCoprime = 2 === p ? 3 : 2;
+      const n = Math.pow(p, expPower) * mCoprime;
+      const diff = x - y;
+      let vpDiff = 0;
+      let temp = diff;
+      while (temp % p === 0) {
+        vpDiff++;
+        temp = Math.floor(temp / p);
+      }
+      const totalVal = vpDiff + expPower;
+      return {
+        questionType: 'numerical',
+        questionText: `[IMO / INMO] Using Lifting The Exponent (LTE), find the exact $${p}$-adic valuation $v_{${p}}(${x}^{${n}} - 1)$ (i.e., the largest integer $k$ such that $${p}^k$ divides $${x}^{${n}} - 1$).`,
+        correctAnswer: totalVal,
+        numericalTolerance: 0,
+        explanation: `Since $${p}$ is an odd prime dividing $${x} - 1 = ${diff}$ with $v_{${p}}(${diff}) = ${vpDiff}$ and $v_{${p}}(${n}) = ${expPower}$, LTE gives $v_{${p}}(${x}^{${n}} - 1) = ${vpDiff} + ${expPower} = ${totalVal}$.`,
+        stepByStepSolution: [
+          `Verify odd prime $p = ${p}$ divides $x - 1 = ${diff}$, with $v_{${p}}(${diff}) = ${vpDiff}$.`,
+          `Compute $v_{${p}}(n) = v_{${p}}(${n}) = ${expPower}$.`,
+          `By LTE, $v_{${p}}(${x}^{${n}} - 1) = v_{${p}}(${x}-1) + v_{${p}}(${n}) = ${totalVal}$.`,
+        ],
+        hints: [
+          `Apply LTE for odd prime $p$: if $p \\mid (x-y)$ and $p \\nmid xy$, then $v_p(x^n - y^n) = v_p(x-y) + v_p(n)$.`,
+        ],
+        tags: ['IMO', 'INMO', 'LTE', 'Number Theory'],
+        source: 'Learn.co Parameterized Olympiad Engine',
+      };
+    },
+  },
+  {
+    key: 'imo_stars_bars_lower',
+    subjectId: 'math',
+    examTracks: ['all', 'stem_olympiad', 'jee_advanced'],
+    olympiadDisciplines: ['imo', 'mixed'],
+    chapterId: 'math-ch-discrete-comb',
+    topicId: 'math-topic-counting-probability',
+    conceptId: 'concept-permutations-combinations',
+    difficulty: 'medium',
+    build: (seed) => {
+      const kVars = 3 + (seed % 2); // 3 or 4 positive integers
+      const nTotal = kVars + 4 + (seed % 6); // 7..13
+      // Positive integer solutions to x_1 + ... + x_k = n is C(n-1, k-1)
+      const nTop = nTotal - 1;
+      const rBot = kVars - 1;
+      let ways = 1;
+      for (let i = 1; i <= rBot; i++) {
+        ways = (ways * (nTop - i + 1)) / i;
+      }
+      const varList = Array.from({ length: kVars }, (_, i) => `x_${i + 1}`).join(' + ');
+      return {
+        questionType: 'numerical',
+        questionText: `[IMO / Combinatorics] How many ordered ${kVars}-tuples of strictly positive integers $(${Array.from({ length: kVars }, (_, i) => `x_${i + 1}`).join(', ')})$ satisfy $${varList} = ${nTotal}$?`,
+        correctAnswer: ways,
+        numericalTolerance: 0,
+        explanation: `By Stars and Bars for strictly positive integers ($x_i \\ge 1$), the count is $\\binom{${nTotal}-1}{${kVars}-1} = \\binom{${nTop}}{${rBot}} = ${ways}$.`,
+        stepByStepSolution: [
+          `Substitute $y_i = x_i - 1 \\ge 0$ so $\\sum y_i = ${nTotal - kVars}$.`,
+          `Evaluate $\\binom{${nTop}}{${rBot}} = ${ways}$.`,
+        ],
+        hints: [
+          `The number of positive integer solutions to $x_1 + \\dots + x_k = n$ is $\\binom{n-1}{k-1}$.`,
+        ],
+        tags: ['IMO', 'Combinatorics', 'Stars and Bars'],
+        source: 'Learn.co Parameterized Olympiad Engine',
+      };
+    },
+  },
+  {
+    key: 'imo_power_of_point',
+    subjectId: 'math',
+    examTracks: ['all', 'stem_olympiad', 'nsejs'],
+    olympiadDisciplines: ['imo', 'ijso', 'mixed'],
+    chapterId: 'math-ch-nsejs-ap-trig-prep',
+    topicId: 'math-topic-jee-trig-nsejs-geo',
+    conceptId: 'concept-nsejs-power-of-point',
+    difficulty: 'medium_hard',
+    build: (seed) => {
+      const r = 5 + (seed % 6); // circle radius 5..10
+      const d = r + 2 + ((seed >> 1) % 5); // PO > R
+      const pa = 2 + (seed % 4);
+      // Power of external point P: PA * PB = PO^2 - R^2 = PT^2
+      const power = d * d - r * r;
+      const ptSq = power;
+      const correct = `${ptSq}`;
+      const options = seededShuffle(
+        makeUniqueOptions(correct, [
+          `${d * d + r * r}`,
+          `${(d - r) * (d - r)}`,
+          `${power + 2 * r}`,
+          `${Math.max(1, power - pa)}`,
+        ]),
+        seed
+      );
+      return {
+        questionType: 'single_choice',
+        questionText: `[IMO / Geometry] Let $\\omega$ be a circle of radius $R = ${r}$ centered at $O$, and let $P$ be an external point at distance $PO = ${d}$. If $PT$ is tangent to $\\omega$ at $T$, what is the exact value of $PT^2$ (the power of $P$ with respect to $\\omega$)?`,
+        options,
+        correctAnswer: correct,
+        explanation: `Since $OT \\perp PT$ in right triangle $OTP$, $PT^2 = PO^2 - R^2 = ${d}^2 - ${r}^2 = ${ptSq}$.`,
+        stepByStepSolution: [
+          `Apply the Power of a Point / Pythagorean theorem on $\\triangle OTP$: $PT^2 = PO^2 - OT^2$.`,
+          `Compute $${d * d} - ${r * r} = ${ptSq}$.`,
+        ],
+        hints: [
+          'Radius $OT$ is perpendicular to tangent $PT$ at the point of tangency.',
+        ],
+        tags: ['IMO', 'Geometry', 'Power of a Point'],
+        source: 'Learn.co Parameterized Olympiad Engine',
+      };
+    },
+  },
+  {
+    key: 'imo_vieta_cubic',
+    subjectId: 'math',
+    examTracks: ['all', 'stem_olympiad', 'jee_advanced'],
+    olympiadDisciplines: ['imo', 'mixed'],
+    chapterId: 'math-ch-jee-algebra',
+    topicId: 'math-topic-jee-quadratics-sequences',
+    conceptId: 'concept-jee-quadratic-roots',
+    difficulty: 'medium_hard',
+    build: (seed) => {
+      const s1 = 4 + (seed % 5); // r1 + r2 + r3
+      const s2 = 3 + ((seed >> 1) % 6); // r1 r2 + r2 r3 + r3 r1
+      const s3 = 2 + (seed % 4); // r1 r2 r3
+      const sqSum = s1 * s1 - 2 * s2;
+      return {
+        questionType: 'numerical',
+        questionText: `[IMO / Algebra] Let $\\alpha, \\beta, \\gamma$ be the complex roots of $x^3 - ${s1}x^2 + ${s2}x - ${s3} = 0$. Compute the exact value of $\\alpha^2 + \\beta^2 + \\gamma^2$.`,
+        correctAnswer: sqSum,
+        numericalTolerance: 0,
+        explanation: `By Vieta's formulas, $e_1 = \\alpha+\\beta+\\gamma = ${s1}$ and $e_2 = \\alpha\\beta+\\beta\\gamma+\\gamma\\alpha = ${s2}$. Newton's identity gives $\\alpha^2+\\beta^2+\\gamma^2 = e_1^2 - 2e_2 = ${s1}^2 - 2(${s2}) = ${sqSum}$.`,
+        stepByStepSolution: [
+          `Read elementary symmetric sums from coefficients: $e_1 = ${s1}, e_2 = ${s2}$.`,
+          `Evaluate $e_1^2 - 2e_2 = ${s1 * s1} - ${2 * s2} = ${sqSum}$.`,
+        ],
+        hints: [
+          'Use $(\\alpha + \\beta + \\gamma)^2 = \\alpha^2 + \\beta^2 + \\gamma^2 + 2(\\alpha\\beta + \\beta\\gamma + \\gamma\\alpha)$.',
+        ],
+        tags: ['IMO', 'Vieta Formulas', 'Symmetric Polynomials'],
         source: 'Learn.co Parameterized Olympiad Engine',
       };
     },
@@ -600,9 +798,9 @@ const TEMPLATES: ParamTemplate[] = [
     subjectId: 'math',
     examTracks: ['all', 'jee_main', 'jee_advanced', 'ai_ml_foundations'],
     olympiadDisciplines: ['mixed'],
-    chapterId: 'math-ch-linear-algebra',
-    topicId: 'math-topic-eigenvalues',
-    conceptId: 'concept-math-eigen-det',
+    chapterId: 'math-ch-linalg',
+    topicId: 'math-topic-eigen',
+    conceptId: 'concept-eigenvalues-vectors',
     difficulty: 'easy_medium',
     build: (seed) => {
       const a = 2 + (seed % 6);

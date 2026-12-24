@@ -622,8 +622,8 @@ export function generateGuestCreatorResource(req: GenerateResourceRequest): Crea
       })),
       misconceptions: [
         {
-          myth: 'Applying formulas without verifying underlying domain assumptions',
-          truth: 'Always confirm continuity, frame of reference, or unit dimensions first.',
+          misconception: 'Applying formulas without verifying underlying domain assumptions',
+          correction: 'Always confirm continuity, frame of reference, or unit dimensions first.',
         },
       ],
       actionableTakeaways: points.slice(0, 3),
@@ -634,12 +634,12 @@ export function generateGuestCreatorResource(req: GenerateResourceRequest): Crea
       overview: `Structured Guest Mode study notes synthesized for ${title}.`,
       sections: points.map((pt, i) => ({
         heading: `Section ${i + 1}: Core Derivation & Analysis`,
-        content: pt,
-        bullets: [pt, `Verify limiting cases for Section ${i + 1}.`],
+        markdownContent: `${pt}\n\n• Verify limiting cases for Section ${i + 1}.`,
       })),
     };
   } else if (type === 'slides') {
     content.slides = points.map((pt, i) => ({
+      slideNumber: i + 1,
       title: `Slide ${i + 1}: ${title}`,
       subtitle: `${req.subjectId.toUpperCase()} · Key Takeaway #${i + 1}`,
       bullets: [pt, 'Verify assumptions & unit consistency'],
@@ -652,26 +652,40 @@ export function generateGuestCreatorResource(req: GenerateResourceRequest): Crea
       difficulty: req.difficulty,
       problems: points.slice(0, 3).map((pt, i) => ({
         id: `guest-ws-${i + 1}`,
-        prompt: `Problem ${i + 1}: Explain and verify — ${pt}`,
-        hint: 'Identify the primary invariant governing this statement.',
-        solution: pt,
+        problemNumber: i + 1,
+        problemStatement: `Problem ${i + 1}: Explain and verify — ${pt}`,
+        hints: ['Identify the primary invariant governing this statement.'],
+        solutionSteps: [pt],
+        finalAnswer: pt,
+        rubricScore: 10,
       })),
     };
   } else if (type === 'mindmap') {
     content.mindmap = {
       rootTopic: title,
-      nodes: points.map((pt, i) => ({
-        id: `node-${i + 1}`,
-        label: `Concept ${i + 1}`,
-        summary: pt,
-        children: [],
-      })),
+      nodes: [
+        {
+          id: 'node-root',
+          parentId: null,
+          label: title,
+          description: `Central topic for ${req.subjectId.toUpperCase()}`,
+          category: 'Core',
+        },
+        ...points.map((pt, i) => ({
+          id: `node-${i + 1}`,
+          parentId: 'node-root',
+          label: `Concept ${i + 1}`,
+          description: pt,
+          category: 'Principle',
+        })),
+      ],
     };
   } else {
     content.keyConcepts = points.map((pt, i) => ({
-      term: `${title} · Term ${i + 1}`,
+      concept: `${title} · Concept ${i + 1}`,
       definition: pt,
-      formulaOrLaw: '',
+      invariant: pt,
+      example: '',
     }));
   }
 

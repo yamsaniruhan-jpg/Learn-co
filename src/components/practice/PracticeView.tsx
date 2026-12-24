@@ -34,6 +34,7 @@ import { OlympiadContestView } from './OlympiadContestView';
 import { ICTCodeRunnerLab } from './ICTCodeRunnerLab';
 import { SurvivalModeView } from './SurvivalModeView';
 import { FormattedMathText } from '../common/FormattedMathText';
+import { formatCurriculumTopicTitle } from '../../utils/curriculumTitles';
 import {
   Target,
   Zap,
@@ -132,7 +133,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
       setModalTitle(
         initialPracticeContext.title ||
           (initialPracticeContext.topicId
-            ? `Targeted Drill: ${initialPracticeContext.topicId}`
+            ? `Targeted Drill: ${formatCurriculumTopicTitle(initialPracticeContext.topicId)}`
             : `${subj.toUpperCase()} Calibrated 5-Question Ladder`)
       );
       setActivePracticeSession(null);

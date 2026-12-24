@@ -10,15 +10,17 @@ export class CreatorClient {
   // --- Sources ---
 
   static async getSources(search?: string): Promise<CreatorSource[]> {
-    const query = search ? `?search=${encodeURIComponent(search)}` : '';
+    const params = new URLSearchParams();
+    if (search?.trim()) params.set('search', search.trim());
+    const query = params.toString() ? `?${params.toString()}` : '';
     const res = await apiFetch(`/api/creator/sources${query}`, {
       method: 'GET',
     });
 
+    const data = await res.json().catch(() => ({}));
     if (!res.ok) {
-      throw new Error(`Failed to fetch sources: ${res.statusText}`);
+      throw new Error(data.error || `Failed to fetch sources (${res.status}).`);
     }
-    const data = await res.json();
     return data.sources || [];
   }
 
@@ -44,7 +46,7 @@ export class CreatorClient {
   }
 
   static async getSource(id: string): Promise<CreatorSource> {
-    const res = await apiFetch(`/api/creator/sources/${id}`, {
+    const res = await apiFetch(`/api/creator/sources/${encodeURIComponent(id)}`, {
       method: 'GET',
     });
 
@@ -56,7 +58,7 @@ export class CreatorClient {
   }
 
   static async deleteSource(id: string): Promise<void> {
-    const res = await apiFetch(`/api/creator/sources/${id}`, {
+    const res = await apiFetch(`/api/creator/sources/${encodeURIComponent(id)}`, {
       method: 'DELETE',
     });
 
@@ -77,7 +79,7 @@ export class CreatorClient {
     const params = new URLSearchParams();
     if (filters?.type && filters.type !== 'all') params.set('type', filters.type);
     if (filters?.subject && filters.subject !== 'all') params.set('subject', filters.subject);
-    if (filters?.search) params.set('search', filters.search);
+    if (filters?.search?.trim()) params.set('search', filters.search.trim());
     if (filters?.status && filters.status !== 'all') params.set('status', filters.status);
 
     const queryString = params.toString() ? `?${params.toString()}` : '';
@@ -85,10 +87,10 @@ export class CreatorClient {
       method: 'GET',
     });
 
+    const data = await res.json().catch(() => ({}));
     if (!res.ok) {
-      throw new Error(`Failed to fetch resources: ${res.statusText}`);
+      throw new Error(data.error || `Failed to fetch resources (${res.status}).`);
     }
-    const data = await res.json();
     return data.resources || [];
   }
 
@@ -96,7 +98,7 @@ export class CreatorClient {
     resource: CreatorResource;
     versions: CreatorResourceVersion[];
   }> {
-    const res = await apiFetch(`/api/creator/resources/${id}`, {
+    const res = await apiFetch(`/api/creator/resources/${encodeURIComponent(id)}`, {
       method: 'GET',
     });
 
@@ -110,13 +112,27 @@ export class CreatorClient {
     };
   }
 
+  static async getResourceVersions(id: string): Promise<CreatorResourceVersion[]> {
+    const res = await apiFetch(`/api/creator/resources/${encodeURIComponent(id)}/versions`, {
+      method: 'GET',
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(data.error || 'Failed to fetch resource version history.');
+    }
+    return data.versions || [];
+  }
+
   static async restoreResourceVersion(id: string, versionNumber: number): Promise<{
     resource: CreatorResource;
     versions: CreatorResourceVersion[];
   }> {
-    const res = await apiFetch(`/api/creator/resources/${encodeURIComponent(id)}/versions/${versionNumber}/restore`, {
-      method: 'POST',
-    });
+    const res = await apiFetch(
+      `/api/creator/resources/${encodeURIComponent(id)}/versions/${encodeURIComponent(String(versionNumber))}/restore`,
+      {
+        method: 'POST',
+      }
+    );
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
       throw new Error(data.error || 'Failed to restore resource version.');
@@ -150,7 +166,7 @@ export class CreatorClient {
       changelog?: string;
     }
   ): Promise<CreatorResource> {
-    const res = await apiFetch(`/api/creator/resources/${id}`, {
+    const res = await apiFetch(`/api/creator/resources/${encodeURIComponent(id)}`, {
       method: 'PUT',
       body: JSON.stringify(updates),
     });
@@ -162,8 +178,36 @@ export class CreatorClient {
     return data.resource;
   }
 
+  static async updateResourceWithVersions(
+    id: string,
+    updates: {
+      title?: string;
+      content?: any;
+      tags?: string[];
+      difficulty?: any;
+      subjectId?: any;
+      status?: 'ready' | 'draft' | 'archived';
+      isPublic?: boolean;
+      changelog?: string;
+    }
+  ): Promise<{ resource: CreatorResource; versions: CreatorResourceVersion[] }> {
+    const res = await apiFetch(`/api/creator/resources/${encodeURIComponent(id)}`, {
+      method: 'PUT',
+      body: JSON.stringify(updates),
+    });
+
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(data.error || 'Failed to update resource.');
+    }
+    return {
+      resource: data.resource,
+      versions: data.versions || [],
+    };
+  }
+
   static async deleteResource(id: string): Promise<void> {
-    const res = await apiFetch(`/api/creator/resources/${id}`, {
+    const res = await apiFetch(`/api/creator/resources/${encodeURIComponent(id)}`, {
       method: 'DELETE',
     });
 
@@ -181,7 +225,7 @@ export class CreatorClient {
     questions?: any[];
     resourceTitle?: string;
   }> {
-    const res = await apiFetch(`/api/creator/resources/${id}/add-to-practice`, {
+    const res = await apiFetch(`/api/creator/resources/${encodeURIComponent(id)}/add-to-practice`, {
       method: 'POST',
     });
 
@@ -194,14 +238,14 @@ export class CreatorClient {
 
   static async exportResource(
     id: string,
-    format: 'markdown' | 'json' = 'markdown'
+    format: 'markdown' | 'json' | 'text' = 'markdown'
   ): Promise<{
     exportType: string;
     filename?: string;
     content?: string;
     data?: any;
   }> {
-    const res = await apiFetch(`/api/creator/resources/${id}/export`, {
+    const res = await apiFetch(`/api/creator/resources/${encodeURIComponent(id)}/export`, {
       method: 'POST',
       body: JSON.stringify({ format }),
     });
@@ -217,10 +261,10 @@ export class CreatorClient {
     const res = await apiFetch('/api/creator/quota', {
       method: 'GET',
     });
+    const data = await res.json().catch(() => ({}));
     if (!res.ok) {
-      throw new Error(`Failed to fetch quota: ${res.statusText}`);
+      throw new Error(data.error || `Failed to fetch quota (${res.status}).`);
     }
-    const data = await res.json();
     return data.quotas;
   }
 }

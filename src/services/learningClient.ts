@@ -268,7 +268,7 @@ export class LearningClient {
   }
 
   static async startOlympiadContest(params: {
-    track: 'ipho' | 'icho' | 'ibho' | 'ijso' | 'ict' | 'mixed';
+    track: 'imo' | 'ipho' | 'icho' | 'ibho' | 'ijso' | 'ict' | 'mixed';
     durationMinutes: number;
     questionCount: number;
     excludeQuestionIds?: string[];

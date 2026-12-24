@@ -776,7 +776,7 @@ router.post('/practice/submit', requireAuth, async (req: AuthenticatedRequest, r
     const attemptResult = await XpEngine.submitAttempt(userId, {
       attemptId: `att-copilot-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
       questionId,
-      subjectId,
+      subjectId: (bankQuestion?.subjectId || subjectId) as any,
       topicId: topic,
       difficulty: 'medium',
       questionText: `Practice Question: ${topic}`,

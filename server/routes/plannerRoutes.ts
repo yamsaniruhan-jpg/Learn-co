@@ -53,7 +53,6 @@ function validateTaskPayload(value: unknown, partial = false): string | null {
   if (!partial && value.scheduledDate === undefined) return 'Task scheduledDate is required.';
   for (const key of ['scheduledStartTime', 'scheduledEndTime']) if (value[key] !== undefined && !isValidPlannerTime(value[key])) return `Task ${key} must use 24-hour HH:mm format.`;
   if (value.estimatedDurationMinutes !== undefined && (typeof value.estimatedDurationMinutes !== 'number' || !Number.isInteger(value.estimatedDurationMinutes) || value.estimatedDurationMinutes < 1 || value.estimatedDurationMinutes > 1440)) return 'Task duration must be an integer between 1 and 1440 minutes.';
-  if (!partial && value.estimatedDurationMinutes === undefined) return 'Task estimatedDurationMinutes is required.';
   if (value.practiceQuestionCount !== undefined && (typeof value.practiceQuestionCount !== 'number' || !Number.isInteger(value.practiceQuestionCount) || value.practiceQuestionCount < 0 || value.practiceQuestionCount > 50)) return 'Task practiceQuestionCount must be an integer between 0 and 50.';
   if (value.manualProgress !== undefined && (typeof value.manualProgress !== 'number' || !Number.isFinite(value.manualProgress) || value.manualProgress < 0 || value.manualProgress > 100)) return 'Task manualProgress must be between 0 and 100.';
   return null;
@@ -116,7 +115,23 @@ router.get('/active', (req: Request, res: Response) => {
 router.post('/plan', async (req: Request, res: Response) => {
   try {
     const userId = resolveUserId(req);
+    if (!req.body || typeof req.body !== 'object' || Array.isArray(req.body)) {
+      res.status(400).json({ error: 'A valid plan payload is required.' });
+      return;
+    }
     const { plan, tasks, goal } = req.body;
+    if (!plan || typeof plan !== 'object' || Array.isArray(plan)) {
+      res.status(400).json({ error: 'plan object is required.' });
+      return;
+    }
+    if (tasks !== undefined && !Array.isArray(tasks)) {
+      res.status(400).json({ error: 'tasks must be an array when provided.' });
+      return;
+    }
+    if (goal !== undefined && (!goal || typeof goal !== 'object' || Array.isArray(goal))) {
+      res.status(400).json({ error: 'goal must be an object when provided.' });
+      return;
+    }
 
     const result = await withUserLock(userId, async () => {
       let createdGoal: StudyGoal | null = null;
@@ -544,6 +559,18 @@ router.post('/sessions/start', async (req: Request, res: Response) => {
   try {
     const userId = resolveUserId(req);
     const { taskId, title, subjectId, topicTitle } = req.body || {};
+
+    if (taskId !== undefined) {
+      if (typeof taskId !== 'string' || !taskId.trim()) {
+        res.status(400).json({ error: 'taskId must be a non-empty string.' });
+        return;
+      }
+      const ownedTask = Database.getTask(userId, taskId);
+      if (!ownedTask) {
+        res.status(404).json({ error: 'Task not found.' });
+        return;
+      }
+    }
 
     const result = await withUserLock(userId, async () => {
       const session = Database.startActiveStudySession(userId, {

@@ -143,6 +143,7 @@ export interface CreatorResource {
   id: string;
   userId: string;
   sourceId?: string;
+  sourceIds?: string[];
   title: string;
   resourceType: CreatorResourceType;
   subjectId: SubjectId;
@@ -180,6 +181,7 @@ export interface CreatorJob {
 
 export interface GenerateResourceRequest {
   sourceId?: string;
+  sourceIds?: string[];
   sourceText?: string;
   sourceUrl?: string;
   sourceType: SourceType;
@@ -187,6 +189,8 @@ export interface GenerateResourceRequest {
   title: string;
   subjectId?: SubjectId;
   difficulty?: DifficultyLevel;
+  isPublic?: boolean;
+  idempotencyKey?: string;
   options?: {
     cardCount?: number;
     depthLevel?: 'standard' | 'rigorous' | 'simplified';

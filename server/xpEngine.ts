@@ -57,6 +57,15 @@ export interface SubmitAttemptResult {
   xpTransaction?: XPTransaction;
 }
 
+export interface SubmitAttemptOptions {
+  /**
+   * When true (e.g. an already-started Olympiad contest submission), record the
+   * attempt and mistake/resolution state with 0 XP if the user's daily free
+   * practice quota is already exhausted, rather than rejecting with 429.
+   */
+  allowOverDailyQuotaWithZeroXp?: boolean;
+}
+
 export class XpEngine {
   /**
    * Get authoritative daily quota for user
@@ -96,7 +105,8 @@ export class XpEngine {
    */
   static async submitAttempt(
     userId: string,
-    req: SubmitAttemptRequest
+    req: SubmitAttemptRequest,
+    options?: SubmitAttemptOptions
   ): Promise<SubmitAttemptResult> {
     return withUserLock(userId, async () => {
       const db = Database.getDb();
@@ -144,8 +154,9 @@ export class XpEngine {
         gam.dailyQuestionsSolvedToday = 0;
       }
 
+      const isOverDailyQuota = gam.dailyQuestionsSolvedToday >= DAILY_PRACTICE_LIMIT;
       // 1. Enforce Server-Side Daily Practice Limit (Max 25 questions per day)
-      if (gam.dailyQuestionsSolvedToday >= DAILY_PRACTICE_LIMIT) {
+      if (isOverDailyQuota && !options?.allowOverDailyQuotaWithZeroXp) {
         const err: any = new Error(
           `Daily practice limit of ${DAILY_PRACTICE_LIMIT} questions reached for today. Take a break and return tomorrow!`
         );
@@ -173,9 +184,11 @@ export class XpEngine {
         return Number.isFinite(submittedAt.getTime()) && getDateInTimezone(userTimezone, submittedAt) === todayDateStr;
       });
       // Repeating a correct bank question remains useful practice but does not
-      // award XP repeatedly on the same local day.
-      const xpAwarded = verification === 'bank' && isCorrect && !rewardedToday
-        ? XP_PER_CORRECT_QUESTION : XP_PER_INCORRECT_QUESTION;
+      // award XP repeatedly on the same local day; over-quota contest tail items also award 0 XP.
+      const xpAwarded =
+        !isOverDailyQuota && verification === 'bank' && isCorrect && !rewardedToday
+          ? XP_PER_CORRECT_QUESTION
+          : XP_PER_INCORRECT_QUESTION;
 
       const now = new Date().toISOString();
 
@@ -229,7 +242,9 @@ export class XpEngine {
       gam.xp += xpAwarded;
       const { level } = calculateLevelFromXp(gam.xp);
       gam.level = level;
-      gam.dailyQuestionsSolvedToday += 1;
+      if (!isOverDailyQuota) {
+        gam.dailyQuestionsSolvedToday += 1;
+      }
 
       // Authoritative Streak Calculation
       if (!gam.lastActiveDate) {
@@ -256,30 +271,59 @@ export class XpEngine {
 
       gam.lastActiveDate = todayDateStr;
 
-      // 7. Mistake Tracking (If incorrect answer)
+      // 7. Mistake Tracking & Auto-Resolution
       let mistakeRecorded = false;
       let mistakeRecord: MistakeRecord | null = null;
+      const updatedExistingMistakes: MistakeRecord[] = [];
       if (!isCorrect) {
-        const mistake: MistakeRecord = {
-          id: `mistake-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
-          userId,
-          attemptId: req.attemptId,
-          questionId: req.questionId,
-          subjectId: req.subjectId,
-          topicId: req.topicId,
-          subtopicId: req.subtopicId,
-          conceptId: req.conceptId,
-          difficulty: req.difficulty,
-          questionText: req.questionText,
-          userAnswer: selectedText,
-          correctAnswer: answerKey,
-          explanation: req.explanation,
-          resolved: false,
-          createdAt: now,
-        };
-        db.mistakes.unshift(mistake);
-        mistakeRecord = mistake;
-        mistakeRecorded = true;
+        const existingUnresolved = db.mistakes.find(
+          (m) => m.userId === userId && m.questionId === req.questionId && !m.resolved
+        );
+        if (existingUnresolved) {
+          existingUnresolved.attemptId = req.attemptId;
+          existingUnresolved.userAnswer = selectedText;
+          existingUnresolved.correctAnswer = answerKey;
+          existingUnresolved.mistakeCount = (existingUnresolved.mistakeCount || 1) + 1;
+          existingUnresolved.createdAt = now;
+          mistakeRecord = existingUnresolved;
+          mistakeRecorded = true;
+          Database.invalidateMistakesCache();
+        } else {
+          const mistake: MistakeRecord = {
+            id: `mistake-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
+            userId,
+            attemptId: req.attemptId,
+            questionId: req.questionId,
+            subjectId: req.subjectId,
+            topicId: req.topicId,
+            subtopicId: req.subtopicId,
+            conceptId: req.conceptId,
+            difficulty: req.difficulty,
+            questionText: req.questionText,
+            userAnswer: selectedText,
+            correctAnswer: answerKey,
+            explanation: req.explanation,
+            mistakeCount: 1,
+            resolved: false,
+            createdAt: now,
+          };
+          db.mistakes.unshift(mistake);
+          mistakeRecord = mistake;
+          mistakeRecorded = true;
+          Database.invalidateMistakesCache();
+        }
+      } else {
+        // Learner answered this question correctly -> automatically resolve any open MistakeRecord(s) for it
+        for (const m of db.mistakes) {
+          if (m.userId === userId && m.questionId === req.questionId && !m.resolved) {
+            m.resolved = true;
+            m.resolvedAt = now;
+            updatedExistingMistakes.push(m);
+          }
+        }
+        if (updatedExistingMistakes.length > 0) {
+          Database.invalidateMistakesCache();
+        }
       }
 
       const quota = this.getDailyQuota(userId);
@@ -287,6 +331,9 @@ export class XpEngine {
       // flush before telling an offline queue that its attempt was accepted.
       await flushCurrentState();
       Database.persistAttemptToSql(attemptRecord, gam, xpTx || null, mistakeRecord);
+      for (const resolvedMistake of updatedExistingMistakes) {
+        Database.persistMistakeUpdate(resolvedMistake);
+      }
 
       return {
         attempt: attemptRecord,

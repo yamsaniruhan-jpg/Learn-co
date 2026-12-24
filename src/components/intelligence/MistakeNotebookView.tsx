@@ -22,6 +22,7 @@ import { AnalyticsClient } from '../../services/analyticsClient';
 import { FormattedMathText } from '../common/FormattedMathText';
 import { latexToPlainText } from '../../utils/textSanitizer';
 import { printCleanMistakeNotebookPdf } from '../../utils/pdfExport';
+import { formatCurriculumTopicTitle } from '../../utils/curriculumTitles';
 
 interface MistakeNotebookViewProps {
   summary: MistakeAnalyticsSummary;
@@ -178,7 +179,8 @@ export const MistakeNotebookView: React.FC<MistakeNotebookViewProps> = ({
                       onNavigateTab('practice', {
                         subjectId: item.subjectId,
                         conceptId: item.conceptId,
-                        topicId: item.conceptTitle,
+                        topicId: item.topicId,
+                        title: `Remediate: ${latexToPlainText(item.conceptTitle)}`,
                       });
                     }
                   }}
@@ -329,7 +331,7 @@ export const MistakeNotebookView: React.FC<MistakeNotebookViewProps> = ({
                       {mistake.subjectId.toUpperCase()}
                     </Badge>
                     <span className="text-xs font-bold text-ink">
-                      {latexToPlainText(mistake.topicId)}
+                      {latexToPlainText(formatCurriculumTopicTitle(mistake.topicId))}
                     </span>
                     {mistake.resolved ? (
                       <span className="px-2.5 py-0.5 rounded-lg text-caption font-bold bg-[#DDF7ED] text-emerald-800 dark:bg-[#0D2E23] dark:text-emerald-300 border border-[#34B88A] dark:border-[#1E6F54] flex items-center gap-1">

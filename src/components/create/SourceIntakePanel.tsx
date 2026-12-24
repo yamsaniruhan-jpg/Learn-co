@@ -38,8 +38,15 @@ interface SourceIntakePanelProps {
   onSourceSaved?: () => void;
   isGenerating: boolean;
   isGenerationLimitReached: boolean;
+  availableSources?: Array<{
+    id: string;
+    title: string;
+    sourceType: SourceType;
+    wordCount: number;
+  }>;
   prefillSource?: {
     sourceId?: string;
+    sourceIds?: string[];
     title?: string;
     extractedText?: string;
     sourceType?: SourceType;
@@ -53,11 +60,19 @@ export const SourceIntakePanel: React.FC<SourceIntakePanelProps> = ({
   onSourceSaved,
   isGenerating,
   isGenerationLimitReached,
+  availableSources = [],
   prefillSource,
 }) => {
   const { user } = useAuth();
   const [sourceType, setSourceType] = useState<SourceType>(
     prefillSource?.sourceType || 'text'
+  );
+  const [selectedSourceIds, setSelectedSourceIds] = useState<string[]>(
+    prefillSource?.sourceIds && prefillSource.sourceIds.length > 0
+      ? prefillSource.sourceIds.slice(0, 5)
+      : prefillSource?.sourceId
+      ? [prefillSource.sourceId]
+      : []
   );
   const [title, setTitle] = useState<string>(prefillSource?.title || '');
   const [textContent, setTextContent] = useState<string>(
@@ -91,6 +106,32 @@ export const SourceIntakePanel: React.FC<SourceIntakePanelProps> = ({
       isMountedRef.current = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (!prefillSource) return;
+    if (prefillSource.sourceType) setSourceType(prefillSource.sourceType);
+    if (prefillSource.title !== undefined) setTitle(prefillSource.title);
+    if (prefillSource.extractedText !== undefined) setTextContent(prefillSource.extractedText);
+    if (prefillSource.sourceIds && prefillSource.sourceIds.length > 0) {
+      setSelectedSourceIds(prefillSource.sourceIds.slice(0, 5));
+    } else if (prefillSource.sourceId) {
+      setSelectedSourceIds([prefillSource.sourceId]);
+    }
+  }, [prefillSource]);
+
+  const toggleSavedSourceSelection = (id: string) => {
+    setIntakeError('');
+    setSelectedSourceIds((prev) => {
+      if (prev.includes(id)) {
+        return prev.filter((item) => item !== id);
+      }
+      if (prev.length >= 5) {
+        setIntakeError('You can combine up to 5 saved sources in a single synthesis.');
+        return prev;
+      }
+      return [...prev, id];
+    });
+  };
 
   const synthesisTypes: Array<{
     type: CreatorResourceType;
@@ -175,9 +216,15 @@ export const SourceIntakePanel: React.FC<SourceIntakePanelProps> = ({
     setIntakeError('');
     onStorageStatus('');
     setSavedSourceId(null);
-    if (!isSupportedFile(file) || file.size === 0 || file.size > 7 * 1024 * 1024) {
+    const isPdf = file.name.toLowerCase().endsWith('.pdf');
+    const maxBytes = isPdf ? 7 * 1024 * 1024 : 2 * 1024 * 1024;
+    if (!isSupportedFile(file) || file.size === 0 || file.size > maxBytes) {
       setUploadedFile(null);
-      setIntakeError('Choose a non-empty PDF, TXT, MD, or CSV file up to 7 MB.');
+      setIntakeError(
+        isSupportedFile(file) && file.size > maxBytes
+          ? `${isPdf ? 'PDF' : 'Text document'} exceeds the ${isPdf ? '7 MB' : '2 MB'} upload limit.`
+          : 'Choose a non-empty PDF (up to 7 MB) or TXT, MD, or CSV file (up to 2 MB).'
+      );
       return;
     }
     setUploadedFile(file);
@@ -286,12 +333,20 @@ export const SourceIntakePanel: React.FC<SourceIntakePanelProps> = ({
 
     try {
       setIntakeError('');
-      let sourceId = prefillSource?.sourceType === sourceType ? prefillSource?.sourceId : undefined;
       let effectiveSourceType: SourceType = sourceType;
+
+      // Multi-source or saved-source mode when saved sources are explicitly selected
+      // and the user has not uploaded a fresh file or entered overriding inline URL/text.
+      const validAvailableSet = new Set(availableSources.map((s) => s.id));
+      const activeSavedIds = selectedSourceIds.filter(
+        (id) => validAvailableSet.size === 0 || validAvailableSet.has(id)
+      );
+
+      let uploadedSourceId: string | undefined;
       if (sourceType === 'pdf' && uploadedFile) {
         effectiveSourceType = uploadedFile.name.toLowerCase().endsWith('.pdf') ? 'pdf' : 'text';
         try {
-          sourceId = await uploadSelectedFile();
+          uploadedSourceId = await uploadSelectedFile();
         } catch (err: any) {
           if (isMountedRef.current) {
             setIntakeError(err?.message || 'Could not save uploaded file.');
@@ -302,15 +357,42 @@ export const SourceIntakePanel: React.FC<SourceIntakePanelProps> = ({
 
       if (!isMountedRef.current) return;
 
+      const useSavedIds = !uploadedSourceId && activeSavedIds.length > 0;
+      const singleSourceId = uploadedSourceId || (useSavedIds && activeSavedIds.length === 1 ? activeSavedIds[0] : undefined);
+      const multiSourceIds = !uploadedSourceId && useSavedIds && activeSavedIds.length > 1 ? activeSavedIds : undefined;
+      const usingAnySavedSource = Boolean(singleSourceId || multiSourceIds);
+
+      if (!usingAnySavedSource && sourceType === 'url') {
+        try {
+          const parsedUrl = new URL(urlInput.trim());
+          if (parsedUrl.protocol !== 'http:' && parsedUrl.protocol !== 'https:') {
+            setIntakeError('Enter a valid http:// or https:// web article URL.');
+            return;
+          }
+        } catch {
+          setIntakeError('Enter a valid http:// or https:// web article URL.');
+          return;
+        }
+      }
+
+      if (!usingAnySavedSource && sourceType === 'text' && new Blob([textContent]).size > 2 * 1024 * 1024) {
+        setIntakeError('Pasted text exceeds the 2 MB limit. Split into smaller sections.');
+        return;
+      }
+
+      const idempotencyKey = `gen-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+
       const payload: GenerateResourceRequest = {
-        sourceId,
+        sourceId: singleSourceId,
+        sourceIds: multiSourceIds,
         sourceType: effectiveSourceType,
-        sourceText: sourceType === 'text' ? textContent : undefined,
-        sourceUrl: sourceType === 'url' ? urlInput : undefined,
+        sourceText: !usingAnySavedSource && sourceType === 'text' ? textContent : undefined,
+        sourceUrl: !usingAnySavedSource && sourceType === 'url' ? urlInput.trim() : undefined,
         resourceType: selectedResourceType,
         title: title.trim() || `Mastery ${selectedResourceType.replace(/_/g, ' ')}`,
         subjectId,
         difficulty,
+        idempotencyKey,
         options: {
           depthLevel,
           includeFormulas,
@@ -407,6 +489,48 @@ export const SourceIntakePanel: React.FC<SourceIntakePanelProps> = ({
             </button>
           </div>
         </div>
+
+        {/* Saved Sources Multi-Select Picker */}
+        {availableSources.length > 0 && (
+          <div className="p-3.5 rounded-xl bg-subtle border border-line space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-bold text-ink dark:text-white">
+                Combine Saved Sources (up to 5) {selectedSourceIds.length > 0 ? `• ${selectedSourceIds.length} selected` : ''}
+              </span>
+              {selectedSourceIds.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setSelectedSourceIds([])}
+                  className="text-caption font-bold text-brand-text hover:underline cursor-pointer"
+                >
+                  Clear selected sources
+                </button>
+              )}
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {availableSources.map((src) => {
+                const isPicked = selectedSourceIds.includes(src.id);
+                return (
+                  <button
+                    key={src.id}
+                    type="button"
+                    aria-pressed={isPicked}
+                    onClick={() => toggleSavedSourceSelection(src.id)}
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
+                      isPicked
+                        ? 'bg-action text-white border-action'
+                        : 'bg-surface text-ink border-line hover:border-brand'
+                    }`}
+                  >
+                    {isPicked && <CheckCircle2 className="w-3 h-3 shrink-0" />}
+                    <span className="truncate max-w-[180px]">{src.title}</span>
+                    <span className="text-[10px] opacity-75">({src.sourceType.toUpperCase()})</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
 
         {/* Dynamic Input Body Based on Mode */}
         {sourceType === 'text' && (
@@ -574,6 +698,8 @@ export const SourceIntakePanel: React.FC<SourceIntakePanelProps> = ({
               <option value="cs">Computer Science & Algorithms</option>
               <option value="chemistry">Chemistry & Thermodynamics</option>
               <option value="biology">Biology & Systems</option>
+              <option value="english">English & Rhetoric</option>
+              <option value="data_science">Data Science & Statistics</option>
             </select>
           </div>
 
@@ -587,7 +713,9 @@ export const SourceIntakePanel: React.FC<SourceIntakePanelProps> = ({
               className="w-full p-2.5 rounded-lg border border-line bg-subtle text-xs text-ink dark:text-white focus:outline-none focus:ring-2 focus:ring-brand font-semibold"
             >
               <option value="easy">Introductory / Foundational</option>
+              <option value="easy_medium">Foundational–Intermediate</option>
               <option value="medium">Intermediate Undergraduate</option>
+              <option value="medium_hard">Upper-Undergraduate</option>
               <option value="hard">Advanced / Olympiad Rigorous</option>
             </select>
           </div>
@@ -725,11 +853,19 @@ export const SourceIntakePanel: React.FC<SourceIntakePanelProps> = ({
           type="submit"
           variant="primary"
           size="lg"
-          disabled={isGenerating || isUploading || isGenerationLimitReached || (sourceType === 'pdf' && !uploadedFile && !(prefillSource?.sourceType === 'pdf' && prefillSource?.sourceId)) || (sourceType === 'text' && !textContent.trim()) || (sourceType === 'url' && !urlInput.trim())}
+          disabled={
+            isGenerating ||
+            isUploading ||
+            isGenerationLimitReached ||
+            (selectedSourceIds.length === 0 &&
+              ((sourceType === 'pdf' && !uploadedFile && !(prefillSource?.sourceType === 'pdf' && prefillSource?.sourceId)) ||
+                (sourceType === 'text' && !textContent.trim()) ||
+                (sourceType === 'url' && !urlInput.trim())))
+          }
           leftIcon={(isGenerating || isUploading) ? <Loader2 className="w-4 h-4 animate-spin" /> : isGenerationLimitReached ? <X className="w-4 h-4" /> : <Sparkles className="w-4 h-4" />}
           className={isGenerationLimitReached ? "bg-red-500 text-white cursor-not-allowed" : "bg-action text-white hover:bg-action-hover font-extrabold px-6 shadow-sm"}
         >
-          {isGenerating ? 'Synthesizing...' : isGenerationLimitReached ? 'Limit Reached' : 'Synthesize Resource'}
+          {isUploading ? 'Uploading Source...' : isGenerating ? 'Synthesizing...' : isGenerationLimitReached ? 'Limit Reached' : selectedSourceIds.length > 1 ? `Synthesize from ${selectedSourceIds.length} Sources` : 'Synthesize Resource'}
         </Button>
       </div>
     </form>
