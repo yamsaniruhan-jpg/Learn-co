@@ -31,6 +31,12 @@ jobs:
       - name: Verify frozen installation
         run: bun install --frozen-lockfile
 
+      - name: Run quality checks
+        run: |
+          bun run lint
+          bun run test
+          bun run build
+
       - name: Commit regenerated lockfile
         run: |
           if git diff --quiet -- bun.lock; then
