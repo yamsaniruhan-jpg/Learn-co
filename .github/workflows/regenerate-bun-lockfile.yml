@@ -1,6 +1,7 @@
 name: Regenerate Bun lockfile
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - maintenance/regenerate-bun-lockfile
@@ -27,6 +28,11 @@ jobs:
         run: bun install --lockfile-only
       - name: Verify frozen install
         run: bun install --frozen-lockfile
+      - name: Run quality checks
+        run: |
+          bun run lint
+          bun run test
+          bun run build
       - name: Run quality checks
         run: |
           bun run lint
