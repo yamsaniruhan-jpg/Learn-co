@@ -1,0 +1,50 @@
+name: Regenerate Bun lockfile
+
+on:
+  push:
+    branches:
+      - maintenance/regenerate-bun-lockfile
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  regenerate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout maintenance branch
+        uses: actions/checkout@v4
+        with:
+          ref: maintenance/regenerate-bun-lockfile
+          fetch-depth: 0
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      - name: Regenerate lockfile
+        run: bun install --lockfile-only
+      - name: Verify frozen install
+        run: bun install --frozen-lockfile
+      - name: Run quality checks
+        run: |
+          bun run lint
+          bun run test
+          bun run build
+      - name: Commit regenerated lockfile
+        run: |
+          if git diff --quiet -- bun.lock; then
+            echo "No lockfile changes were produced."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add bun.lock
+            git commit -m "chore: regenerate Bun lockfile"
+            git push origin HEAD:maintenance/regenerate-bun-lockfile
+          fi
+      - name: Open pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh pr create --base main --head maintenance/regenerate-bun-lockfile --title "Regenerate Bun lockfile and restore CI dependency installation" --body "Regenerates bun.lock with pinned Bun 1.4.4, verifies frozen install, and runs lint, tests, and production build before proposing the lockfile-only update."
