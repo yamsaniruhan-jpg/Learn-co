@@ -178,7 +178,7 @@ export const SavedView: React.FC<SavedViewProps> = ({ onNavigate, initialSection
 
       {/* Section Tabs */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2">
+        <div role="tablist" aria-label="Saved library sections" className="flex flex-wrap items-center gap-2">
           {[
             { id: 'notes' as const, label: `Saved Notes (${notes.length})`, icon: FileText },
             { id: 'flashcards' as const, label: `Flashcard Arena (${flashcards.length})`, icon: Layers },
@@ -190,7 +190,12 @@ export const SavedView: React.FC<SavedViewProps> = ({ onNavigate, initialSection
               <button
                 key={tab.id}
                 type="button"
-                onClick={() => setActiveSection(tab.id)}
+                role="tab"
+                aria-selected={active}
+                onClick={() => {
+                  setActiveSection(tab.id);
+                  onNavigate('saved', { section: tab.id });
+                }}
                 className={`min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 border cursor-pointer ${
                   active
                     ? 'bg-action text-white border-action dark:text-white dark:border-action'

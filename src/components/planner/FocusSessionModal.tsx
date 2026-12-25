@@ -13,6 +13,7 @@ import {
   Award,
 } from 'lucide-react';
 import { StudyTask, StudyActiveSession } from '../../types/planner';
+import { useDialogA11y } from '../../hooks/useDialogA11y';
 
 interface FocusSessionModalProps {
   task: StudyTask | null;
@@ -27,6 +28,8 @@ export const FocusSessionModal: React.FC<FocusSessionModalProps> = ({
   onClose,
   onComplete,
 }) => {
+  const dialogRef = useDialogA11y(isOpen, onClose);
+  const titleId = React.useId();
   const [isActive, setIsActive] = useState(true);
   const [secondsElapsed, setSecondsElapsed] = useState(0);
   const [targetMinutes, setTargetMinutes] = useState(task?.estimatedDurationMinutes || 45);
@@ -90,8 +93,18 @@ export const FocusSessionModal: React.FC<FocusSessionModalProps> = ({
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-scrim">
+      <div
+        className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-scrim"
+        onClick={(e) => {
+          if (e.target === e.currentTarget) void handleFinish(false);
+        }}
+      >
         <motion.div
+          ref={dialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={titleId}
+          tabIndex={-1}
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.95 }}
@@ -102,7 +115,7 @@ export const FocusSessionModal: React.FC<FocusSessionModalProps> = ({
             <div className="flex items-center gap-2.5">
               <span className="flex h-3 w-3 rounded-full bg-[#00B8A9]" />
               <div>
-                <h3 className="font-bold text-ink text-lg">Focus Study Session</h3>
+                <h3 id={titleId} className="font-bold text-ink text-lg">Focus Study Session</h3>
                 <p className="text-xs text-ink-soft">Deep Work &amp; Practice Conditioning</p>
               </div>
             </div>

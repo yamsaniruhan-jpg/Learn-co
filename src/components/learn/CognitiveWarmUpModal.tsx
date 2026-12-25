@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useId } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
+import { useDialogA11y } from '../../hooks/useDialogA11y';
 import {
   Brain,
   Zap,
@@ -72,6 +73,8 @@ export const CognitiveWarmUpModal: React.FC<CognitiveWarmUpModalProps> = ({
   const [logicMultiplier, setLogicMultiplier] = useState<number>(1);
   const [secondsLeft, setSecondsLeft] = useState<number>(20);
   const [isTimerActive, setIsTimerActive] = useState<boolean>(false);
+  const titleId = useId();
+  const dialogRef = useDialogA11y(isOpen, onClose);
 
   // Derive mood state
   useEffect(() => {
@@ -219,8 +222,18 @@ export const CognitiveWarmUpModal: React.FC<CognitiveWarmUpModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-scrim animate-in fade-in">
-      <div className="relative w-full max-w-xl bg-surface rounded-2xl elev-3 border border-line overflow-hidden">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-scrim animate-in fade-in"
+      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+    >
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+        className="relative w-full max-w-xl max-h-[90dvh] overflow-y-auto bg-surface rounded-2xl elev-3 border border-line"
+      >
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-line bg-subtle">
           <div className="flex items-center gap-2.5">
@@ -228,7 +241,7 @@ export const CognitiveWarmUpModal: React.FC<CognitiveWarmUpModalProps> = ({
               <Brain className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-ink dark:text-white font-display">
+              <h3 id={titleId} className="text-base font-bold text-ink dark:text-white font-display">
                 Cognitive Intake &amp; Focus Warm-Up
               </h3>
               <p className="text-xs text-ink-soft">
@@ -237,8 +250,10 @@ export const CognitiveWarmUpModal: React.FC<CognitiveWarmUpModalProps> = ({
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-ink-muted hover:text-ink dark:hover:text-white hover:bg-tint dark:hover:bg-[#2A2A36] transition cursor-pointer"
+            aria-label="Close cognitive warm-up"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center p-1.5 rounded-lg text-ink-muted hover:text-ink dark:hover:text-white hover:bg-tint dark:hover:bg-[#2A2A36] transition cursor-pointer"
           >
             <CloseIcon className="w-5 h-5" />
           </button>

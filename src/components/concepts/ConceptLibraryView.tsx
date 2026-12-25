@@ -967,7 +967,7 @@ export const ConceptLibraryView: React.FC<ConceptLibraryViewProps> = ({
                 title="Bookmark textbook"
               >
                 <Bookmark
-                  className={`w-4 h-4 ${bookmarkedItems[selectedBook.id] ? 'fill-[var(--brand)] text-brand' : ''}`}
+                  className={`w-4 h-4 ${bookmarkedItems[selectedBook.id] ? 'fill-[var(--color-primary)] text-brand' : ''}`}
                 />
               </button>
               {onOpenCopilotWithContext && (
@@ -1235,7 +1235,7 @@ export const ConceptLibraryView: React.FC<ConceptLibraryViewProps> = ({
                 title="Bookmark document"
               >
                 <Bookmark
-                  className={`w-4 h-4 ${bookmarkedItems[selectedAIDoc.id] ? 'fill-[var(--brand)] text-brand' : ''}`}
+                  className={`w-4 h-4 ${bookmarkedItems[selectedAIDoc.id] ? 'fill-[var(--color-primary)] text-brand' : ''}`}
                 />
               </button>
               {onOpenCopilotWithContext && (

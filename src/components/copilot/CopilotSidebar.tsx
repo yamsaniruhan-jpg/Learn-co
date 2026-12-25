@@ -26,6 +26,7 @@ import {
   CopilotMode,
   LearnerLevel,
 } from '../../types/copilot';
+import { useDialogA11y } from '../../hooks/useDialogA11y';
 
 interface CopilotSidebarProps {
   conversations: CopilotConversation[];
@@ -66,6 +67,7 @@ export const CopilotSidebar: React.FC<CopilotSidebarProps> = ({
   onDeleteAllHistory,
   onExportHistory,
 }) => {
+  const mobileDialogRef = useDialogA11y(Boolean(isMobileOpen), onCloseMobile || (() => {}));
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editTitle, setEditTitle] = useState('');
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
@@ -392,7 +394,14 @@ export const CopilotSidebar: React.FC<CopilotSidebarProps> = ({
             className="fixed inset-0 bg-scrim"
             onClick={onCloseMobile}
           />
-          <div className="relative w-4/5 max-w-xs h-full z-10 animate-in slide-in-from-left duration-200 border-r border-line">
+          <div
+            ref={mobileDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Copilot conversation history"
+            tabIndex={-1}
+            className="relative w-4/5 max-w-xs h-full z-10 animate-in slide-in-from-left duration-200 border-r border-line"
+          >
             {sidebarContent}
           </div>
         </div>

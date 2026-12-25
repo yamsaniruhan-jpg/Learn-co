@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useId } from 'react';
 import { CreatorResource } from '../../types/creator';
 import { SubjectId, DifficultyLevel } from '../../types';
 import { X, Save, AlertCircle, Lock, Globe } from 'lucide-react';
 import { Button } from '../ui/Button';
+import { useDialogA11y } from '../../hooks/useDialogA11y';
 
 interface ResourceEditorModalProps {
   resource: CreatorResource;
@@ -49,6 +50,9 @@ export const ResourceEditorModal: React.FC<ResourceEditorModalProps> = ({
     setJsonError(null);
   }, [resource.id, resource.version]);
 
+  const titleId = useId();
+  const dialogRef = useDialogA11y(isOpen, onClose);
+
   if (!isOpen) return null;
 
   const handleSave = async () => {
@@ -86,22 +90,34 @@ export const ResourceEditorModal: React.FC<ResourceEditorModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-scrim animate-in fade-in duration-150">
-      <div className="w-full max-w-3xl max-h-[90vh] bg-surface rounded-2xl border border-line elev-3 flex flex-col overflow-hidden">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-scrim animate-in fade-in duration-150"
+      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+    >
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+        className="w-full max-w-3xl max-h-[90vh] bg-surface rounded-2xl border border-line elev-3 flex flex-col overflow-hidden"
+      >
         {/* Header */}
         <div className="flex items-center justify-between p-5 border-b border-line bg-subtle">
           <div>
             <span className="text-caption font-bold uppercase tracking-wider text-brand-text tabular-nums">
               Version {resource.version} Editor
             </span>
-            <h2 className="text-base font-bold text-ink dark:text-white font-display">
+            <h2 id={titleId} className="text-base font-bold text-ink dark:text-white font-display">
               Edit Artifact Content &amp; Metadata
             </h2>
           </div>
 
           <button
+            type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg hover:bg-tint dark:hover:bg-[#2A2A36] text-ink-muted cursor-pointer"
+            aria-label="Close artifact editor"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center p-1.5 rounded-lg hover:bg-tint dark:hover:bg-[#2A2A36] text-ink-muted cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>

@@ -20,7 +20,7 @@ interface SidebarProps {
 const primary = ['dashboard', 'learn', 'copilot', 'practice', 'planner', 'intelligence'];
 const tools = ['create', 'saved', 'focus', 'study-rooms'];
 
-export function Sidebar({ activeTab, setActiveTab, dailyAllowanceRemaining, onSettings, onSignIn, onOpenGuide }: SidebarProps) {
+function SidebarInner({ activeTab, setActiveTab, dailyAllowanceRemaining, onSettings, onSignIn, onOpenGuide }: SidebarProps) {
   const { isAuthenticated, user, gamification } = useAuth();
   const [collapsed, setCollapsed] = useState(() => {
     try { return localStorage.getItem('learnco:compact') === 'true'; } catch { return false; }
@@ -88,3 +88,5 @@ export function Sidebar({ activeTab, setActiveTab, dailyAllowanceRemaining, onSe
     </aside>
   );
 }
+
+export const Sidebar = React.memo(SidebarInner);

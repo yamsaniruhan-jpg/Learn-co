@@ -40,7 +40,7 @@ export const DESIGN_TOKENS = {
       dark: '#2F3347',
     },
     status: {
-      success: '#0C8866',
+      success: '#0A7E5E',
       error: '#C8324F',
       warning: '#FFB84D',
       accent: '#00B8A9',

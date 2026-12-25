@@ -35,7 +35,7 @@ interface NavbarProps {
   onOpenGuide?: () => void;
 }
 
-export function Navbar({
+function NavbarInner({
   activeTab, setActiveTab, onOpenSearch, onOpenNotifications, unreadNotificationsCount = 0,
   onToggleContextPanel, isDarkMode, onToggleTheme, onOpenProfile, onOpenAuthModal,
   onOpenFlashCheck, onToggleZenMode, isZenMode, onOpenStreak, onOpenTour, onSettings,
@@ -160,3 +160,5 @@ export function Navbar({
     </header>
   );
 }
+
+export const Navbar = React.memo(NavbarInner);

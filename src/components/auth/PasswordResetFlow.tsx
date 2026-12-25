@@ -207,13 +207,15 @@ export const PasswordResetFlow: React.FC<PasswordResetFlowProps> = ({
               onChange={(e) => setPassword(e.target.value)}
               autoComplete="new-password"
               required
-              className="w-full px-3 py-2.5 pr-10 rounded-xl bg-subtle border border-line text-sm text-ink focus:outline-none focus:ring-2 focus:ring-brand"
+              aria-invalid={Boolean(error)}
+              className="w-full min-h-[44px] px-3 py-2.5 pr-12 rounded-xl bg-subtle border border-line text-sm text-ink focus:outline-none focus:ring-2 focus:ring-brand"
             />
             <button
               type="button"
               onClick={() => setShowPassword((v) => !v)}
-              className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-ink-muted hover:text-ink cursor-pointer"
+              className="absolute right-1 top-1/2 -translate-y-1/2 min-h-[44px] min-w-[44px] flex items-center justify-center text-ink-muted hover:text-ink cursor-pointer"
               aria-label={showPassword ? 'Hide password' : 'Show password'}
+              aria-pressed={showPassword}
             >
               {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>

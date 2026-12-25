@@ -24,6 +24,7 @@ import {
 import { PlannerClient } from '../../services/plannerClient';
 import { AuthClient } from '../../services/authClient';
 import { identifyGuestTopics, generateGuestStudyPlan } from '../../utils/guestMode';
+import { useDialogA11y } from '../../hooks/useDialogA11y';
 
 interface AiPlanWizardModalProps {
   isOpen: boolean;
@@ -65,6 +66,8 @@ export const AiPlanWizardModal: React.FC<AiPlanWizardModalProps> = ({
   onClose,
   onPlanGeneratedAndApplied,
 }) => {
+  const dialogRef = useDialogA11y(isOpen, onClose);
+  const titleId = React.useId();
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
 
   // Form State
@@ -333,8 +336,18 @@ export const AiPlanWizardModal: React.FC<AiPlanWizardModalProps> = ({
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-canvas">
+      <div
+        className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-scrim"
+        onClick={(e) => {
+          if (e.target === e.currentTarget) onClose();
+        }}
+      >
         <motion.div
+          ref={dialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={titleId}
+          tabIndex={-1}
           initial={{ opacity: 0, scale: 0.96 }}
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.96 }}
@@ -347,7 +360,7 @@ export const AiPlanWizardModal: React.FC<AiPlanWizardModalProps> = ({
                 <Sparkles className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="font-black text-ink text-base sm:text-lg font-display">
+                <h3 id={titleId} className="font-black text-ink text-base sm:text-lg font-display">
                   AI Study Plan Generator
                 </h3>
                 <p className="text-xs text-ink-soft tabular-nums">

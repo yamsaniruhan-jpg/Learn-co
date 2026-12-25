@@ -20,6 +20,7 @@ import { GamificationClient } from '../../services/gamificationClient';
 import { AiToolsClient } from '../../services/aiToolsClient';
 import { FormattedMathText } from '../common/FormattedMathText';
 import { emitRewardToast } from '../common/LevelUpModal';
+import { useDialogA11y } from '../../hooks/useDialogA11y';
 
 interface KnowledgeTreeViewProps {
   onStartPractice?: (context: {
@@ -55,6 +56,9 @@ export const KnowledgeTreeView: React.FC<KnowledgeTreeViewProps> = ({
   const [defeatedBosses, setDefeatedBosses] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedNode, setSelectedNode] = useState<TreeConceptNode | null>(null);
+  const closeSelectedNode = React.useCallback(() => setSelectedNode(null), []);
+  const nodeDialogRef = useDialogA11y(Boolean(selectedNode), closeSelectedNode);
+  const nodeTitleId = React.useId();
 
   useEffect(() => {
     let active = true;
@@ -220,7 +224,7 @@ export const KnowledgeTreeView: React.FC<KnowledgeTreeViewProps> = ({
   return (
     <div className="max-w-7xl mx-auto space-y-6 pb-12">
       {/* Header */}
-      <div className="rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] p-5 sm:p-6 elev-1 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="rounded-2xl bg-[var(--color-bg-surface)] border border-[var(--color-border)] p-5 sm:p-6 elev-1 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="space-y-1.5">
           <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[var(--color-accent)]">
             <GitBranch className="w-4 h-4" />
@@ -262,7 +266,7 @@ export const KnowledgeTreeView: React.FC<KnowledgeTreeViewProps> = ({
               className={`min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap cursor-pointer border transition-colors ${
                 isActive
                   ? 'bg-[var(--color-accent)] border-[var(--color-accent)] text-white'
-                  : 'bg-[var(--color-surface)] border-[var(--color-border)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]'
+                  : 'bg-[var(--color-bg-surface)] border-[var(--color-border)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]'
               }`}
             >
               {subj.name}
@@ -282,7 +286,7 @@ export const KnowledgeTreeView: React.FC<KnowledgeTreeViewProps> = ({
           {chapterGroups.map(({ chapter, nodes, masteredCount, unlockedCount, bossDefeated }, idx) => (
             <div
               key={chapter.id}
-              className="rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] p-5 space-y-4 elev-1"
+              className="rounded-2xl bg-[var(--color-bg-surface)] border border-[var(--color-border)] p-5 space-y-4 elev-1"
             >
               {/* Chapter Tier Header */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--color-border)] pb-4">
@@ -330,8 +334,8 @@ export const KnowledgeTreeView: React.FC<KnowledgeTreeViewProps> = ({
                           : isMastered
                           ? 'bg-emerald-500/5 border-emerald-500/40 hover:border-emerald-500'
                           : isProgress
-                          ? 'bg-[var(--color-surface)] border-[var(--color-accent)]/50 hover:border-[var(--color-accent)]'
-                          : 'bg-[var(--color-surface)] border-[var(--color-border)] hover:border-[var(--color-accent)]'
+                          ? 'bg-[var(--color-bg-surface)] border-[var(--color-accent)]/50 hover:border-[var(--color-accent)]'
+                          : 'bg-[var(--color-bg-surface)] border-[var(--color-border)] hover:border-[var(--color-accent)]'
                       }`}
                     >
                       <div className="flex items-start justify-between gap-2">
@@ -399,18 +403,25 @@ export const KnowledgeTreeView: React.FC<KnowledgeTreeViewProps> = ({
       {/* Node Inspector Modal */}
       {selectedNode && (
         <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={selectedNode.concept.title}
-          className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-[100] bg-scrim flex items-center justify-center p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setSelectedNode(null);
+          }}
         >
-          <div className="w-full max-w-xl rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
+          <div
+            ref={nodeDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={nodeTitleId}
+            tabIndex={-1}
+            className="w-full max-w-xl rounded-2xl bg-[var(--color-bg-surface)] border border-[var(--color-border)] p-6 elev-3 space-y-5 max-h-[90vh] overflow-y-auto"
+          >
             <div className="flex items-start justify-between gap-3 border-b border-[var(--color-border)] pb-4">
               <div>
                 <div className="text-xs font-bold uppercase tracking-wider text-[var(--color-accent)]">
                   {selectedNode.chapterTitle} · {selectedNode.topicTitle}
                 </div>
-                <h2 className="text-xl font-black text-[var(--color-text-primary)] font-display">
+                <h2 id={nodeTitleId} className="text-xl font-black text-[var(--color-text-primary)] font-display">
                   {selectedNode.concept.title}
                 </h2>
               </div>
@@ -418,7 +429,7 @@ export const KnowledgeTreeView: React.FC<KnowledgeTreeViewProps> = ({
                 type="button"
                 onClick={() => setSelectedNode(null)}
                 aria-label="Close concept dialog"
-                className="p-2 rounded-xl text-[var(--color-text-muted)] hover:bg-[var(--color-bg-subtle)] cursor-pointer"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-[var(--color-text-muted)] hover:bg-[var(--color-bg-subtle)] cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>

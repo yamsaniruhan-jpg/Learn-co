@@ -78,7 +78,7 @@ const SIMULATION_CATALOG: Array<{
     subtitle: 'Tangent Plane & Gradient ∇f',
     tag: '3D WebGL',
     activeClass: 'bg-action text-white border-action dark:text-white dark:border-action elev-1',
-    activeSubClass: 'text-[#ECECF6] dark:text-[#23232D]',
+    activeSubClass: 'text-white/90',
   },
   {
     id: 'optics',

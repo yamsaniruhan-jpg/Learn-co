@@ -27,6 +27,7 @@ import type { QuestionBankItem } from '../../types/curriculum';
 import { Button } from '../ui/Button';
 import { useAuth } from '../../context/AuthContext';
 import { buildApiHeaders } from '../../utils/csrf';
+import { useDialogA11y } from '../../hooks/useDialogA11y';
 import {
   createFirestoreStudyRoom,
   deleteFirestoreStudyRoom,
@@ -177,6 +178,22 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
   const [deleteConfirmRoom, setDeleteConfirmRoom] = useState<Room | null>(null);
   const [deletingRoom, setDeletingRoom] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+
+  const closeCreateRoom = useCallback(() => setIsCreateModalOpen(false), []);
+  const closeJoinPrivate = useCallback(() => setIsJoinPrivateModalOpen(false), []);
+  const closePollModal = useCallback(() => setIsPollModalOpen(false), []);
+  const closeDeleteConfirm = useCallback(() => {
+    if (!deletingRoom) setDeleteConfirmRoom(null);
+  }, [deletingRoom]);
+
+  const createDialogRef = useDialogA11y(isCreateModalOpen, closeCreateRoom);
+  const joinDialogRef = useDialogA11y(isJoinPrivateModalOpen, closeJoinPrivate);
+  const pollDialogRef = useDialogA11y(isPollModalOpen, closePollModal);
+  const deleteDialogRef = useDialogA11y(Boolean(deleteConfirmRoom), closeDeleteConfirm);
+  const createTitleId = React.useId();
+  const joinTitleId = React.useId();
+  const pollTitleId = React.useId();
+  const deleteTitleId = React.useId();
 
   const [inputMsg, setInputMsg] = useState('');
   const [pollQuestion, setPollQuestion] = useState('');
@@ -1547,17 +1564,29 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
 
       {/* Create Room Modal (Public or Private with Room Code & Password) */}
       {isCreateModalOpen && (
-        <div className="fixed inset-0 z-50 bg-scrim flex items-center justify-center p-4 animate-in fade-in">
-          <div className="w-full max-w-md rounded-2xl bg-surface border border-line elev-3 p-6 sm:p-8 space-y-5 max-h-[90vh] overflow-y-auto">
+        <div
+          className="fixed inset-0 z-50 bg-scrim flex items-center justify-center p-4 animate-in fade-in"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setIsCreateModalOpen(false);
+          }}
+        >
+          <div
+            ref={createDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={createTitleId}
+            tabIndex={-1}
+            className="w-full max-w-md rounded-2xl bg-surface border border-line elev-3 p-6 sm:p-8 space-y-5 max-h-[90vh] overflow-y-auto"
+          >
             <div className="flex items-center justify-between border-b border-line pb-4">
-              <h3 className="text-base font-black text-ink flex items-center gap-2">
+              <h3 id={createTitleId} className="text-base font-black text-ink flex items-center gap-2">
                 <Users className="w-5 h-5 text-brand-text" />
                 <span>Create Collaborative Study Room</span>
               </h3>
               <button
                 type="button"
                 onClick={() => setIsCreateModalOpen(false)}
-                className="p-1.5 rounded-xl text-ink-soft hover:bg-canvas dark:hover:bg-subtle cursor-pointer"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-ink-soft hover:bg-canvas dark:hover:bg-subtle cursor-pointer"
                 aria-label="Close create room dialog"
               >
                 <X className="w-4 h-4" />
@@ -1696,17 +1725,29 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
 
       {/* Join Private Room Modal */}
       {isJoinPrivateModalOpen && (
-        <div className="fixed inset-0 z-50 bg-scrim flex items-center justify-center p-4 animate-in fade-in">
-          <div className="w-full max-w-md rounded-2xl bg-surface border border-line elev-3 p-6 space-y-5">
+        <div
+          className="fixed inset-0 z-50 bg-scrim flex items-center justify-center p-4 animate-in fade-in"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setIsJoinPrivateModalOpen(false);
+          }}
+        >
+          <div
+            ref={joinDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={joinTitleId}
+            tabIndex={-1}
+            className="w-full max-w-md rounded-2xl bg-surface border border-line elev-3 p-6 space-y-5"
+          >
             <div className="flex items-center justify-between border-b border-line pb-3">
-              <h3 className="text-base font-black text-ink flex items-center gap-2">
+              <h3 id={joinTitleId} className="text-base font-black text-ink flex items-center gap-2">
                 <KeyRound className="w-5 h-5 text-brand-text" />
                 <span>Unlock Private Study Room</span>
               </h3>
               <button
                 type="button"
                 onClick={() => setIsJoinPrivateModalOpen(false)}
-                className="p-1.5 rounded-xl text-ink-soft hover:bg-canvas dark:hover:bg-subtle cursor-pointer"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-ink-soft hover:bg-canvas dark:hover:bg-subtle cursor-pointer"
                 aria-label="Close join private room modal"
               >
                 <X className="w-4 h-4" />
@@ -1756,17 +1797,29 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
 
       {/* Launch Live Poll Modal */}
       {isPollModalOpen && (
-        <div className="fixed inset-0 z-50 bg-scrim flex items-center justify-center p-4 animate-in fade-in">
-          <div className="w-full max-w-md rounded-2xl bg-surface border border-line elev-3 p-6 space-y-5">
+        <div
+          className="fixed inset-0 z-50 bg-scrim flex items-center justify-center p-4 animate-in fade-in"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setIsPollModalOpen(false);
+          }}
+        >
+          <div
+            ref={pollDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={pollTitleId}
+            tabIndex={-1}
+            className="w-full max-w-md rounded-2xl bg-surface border border-line elev-3 p-6 space-y-5"
+          >
             <div className="flex items-center justify-between border-b border-line pb-3">
-              <h3 className="text-base font-black text-ink flex items-center gap-2">
+              <h3 id={pollTitleId} className="text-base font-black text-ink flex items-center gap-2">
                 <BarChart3 className="w-5 h-5 text-brand-text" />
                 <span>Launch Room Poll</span>
               </h3>
               <button
                 type="button"
                 onClick={() => setIsPollModalOpen(false)}
-                className="p-1.5 rounded-xl text-ink-soft hover:bg-canvas dark:hover:bg-subtle cursor-pointer"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-ink-soft hover:bg-canvas dark:hover:bg-subtle cursor-pointer"
                 aria-label="Close poll modal"
               >
                 <X className="w-4 h-4" />
@@ -1809,10 +1862,22 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
       )}
       {/* Delete Room Confirmation Modal */}
       {deleteConfirmRoom && (
-        <div className="fixed inset-0 z-50 bg-scrim flex items-center justify-center p-4 animate-in fade-in">
-          <div className="w-full max-w-md rounded-2xl bg-surface border border-line elev-3 p-6 space-y-5">
+        <div
+          className="fixed inset-0 z-50 bg-scrim flex items-center justify-center p-4 animate-in fade-in"
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !deletingRoom) setDeleteConfirmRoom(null);
+          }}
+        >
+          <div
+            ref={deleteDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={deleteTitleId}
+            tabIndex={-1}
+            className="w-full max-w-md rounded-2xl bg-surface border border-line elev-3 p-6 space-y-5"
+          >
             <div className="flex items-center justify-between border-b border-line pb-3">
-              <h3 className="text-base font-black text-ink flex items-center gap-2">
+              <h3 id={deleteTitleId} className="text-base font-black text-ink flex items-center gap-2">
                 <Trash2 className="w-5 h-5 text-rose-500" />
                 <span>Delete Study Room?</span>
               </h3>
@@ -1820,7 +1885,7 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
                 type="button"
                 onClick={() => setDeleteConfirmRoom(null)}
                 disabled={deletingRoom}
-                className="p-1.5 rounded-xl text-ink-soft hover:bg-canvas dark:hover:bg-subtle cursor-pointer"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-ink-soft hover:bg-canvas dark:hover:bg-subtle cursor-pointer"
                 aria-label="Close delete room confirmation"
               >
                 <X className="w-4 h-4" />

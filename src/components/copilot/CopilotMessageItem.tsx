@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Sparkles,
   Copy,
@@ -122,7 +122,7 @@ const FallbackQuestionCard: React.FC<{ q: CopilotFallbackQuestion; index: number
   );
 };
 
-export const CopilotMessageItem: React.FC<CopilotMessageItemProps> = ({
+export const CopilotMessageItem: React.FC<CopilotMessageItemProps> = React.memo(({
   message,
   userFullName,
   onQuickAction,
@@ -143,7 +143,10 @@ export const CopilotMessageItem: React.FC<CopilotMessageItemProps> = ({
   const isUser = message.role === 'user';
   const isStudyRestricted = !isUser && isStudyRestrictionErrorMessage(message.content);
   const isUnavailable = !isStudyRestricted && (message.modelUsed === 'unavailable' || Boolean(message.unavailableReason));
-  const parsed = !isUser && !isUnavailable && !isStudyRestricted ? parseStructuredCopilotReply(message.content) : null;
+  const parsed = useMemo(
+    () => (!isUser && !isUnavailable && !isStudyRestricted ? parseStructuredCopilotReply(message.content) : null),
+    [isUser, isUnavailable, isStudyRestricted, message.content]
+  );
 
   const handleCopy = () => {
     navigator.clipboard.writeText(message.content);
@@ -606,4 +609,6 @@ export const CopilotMessageItem: React.FC<CopilotMessageItemProps> = ({
       </div>
     </div>
   );
-};
+});
+
+CopilotMessageItem.displayName = 'CopilotMessageItem';

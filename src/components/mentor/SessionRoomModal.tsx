@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useId } from 'react';
+import { useDialogA11y } from '../../hooks/useDialogA11y';
 import {
   X,
   Play,
@@ -69,6 +70,9 @@ export const SessionRoomModal: React.FC<SessionRoomModalProps> = ({
     return () => clearInterval(interval);
   }, [isTimerRunning, secondsRemaining]);
 
+  const titleId = useId();
+  const dialogRef = useDialogA11y(Boolean(isOpen && session && relationship), onClose);
+
   if (!isOpen || !session || !relationship) return null;
 
   const formatTimer = (totalSeconds: number) => {
@@ -116,9 +120,17 @@ export const SessionRoomModal: React.FC<SessionRoomModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-scrim animate-in fade-in duration-200">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-scrim animate-in fade-in duration-200"
+      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+    >
       <div
         id="modal-session-room"
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
         className="bg-surface border border-line rounded-2xl w-full max-w-5xl h-[92vh] flex flex-col elev-3 overflow-hidden animate-in zoom-in-95"
       >
         {/* Top Room Bar */}
@@ -129,7 +141,7 @@ export const SessionRoomModal: React.FC<SessionRoomModalProps> = ({
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <h3 className="font-black text-sm sm:text-base text-ink dark:text-white font-display">
+                <h3 id={titleId} className="font-black text-sm sm:text-base text-ink dark:text-white font-display">
                   {session.title}
                 </h3>
                 <span className="text-caption bg-emerald-600 text-white font-bold px-2.5 py-0.5 rounded-lg border border-emerald-700">
@@ -176,8 +188,10 @@ export const SessionRoomModal: React.FC<SessionRoomModalProps> = ({
 
             <button
               id="btn-close-session-room"
+              type="button"
+              aria-label="Close session room"
               onClick={onClose}
-              className="p-2 rounded-xl text-ink-muted hover:text-ink dark:hover:text-white hover:bg-tint dark:hover:bg-hover"
+              className="min-h-[44px] min-w-[44px] flex items-center justify-center p-2 rounded-xl text-ink-muted hover:text-ink dark:hover:text-white hover:bg-tint dark:hover:bg-hover"
             >
               <X className="w-5 h-5" />
             </button>

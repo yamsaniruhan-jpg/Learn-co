@@ -25,13 +25,19 @@ export default function LandingSite({ authSlot, pwaInstallSlot, onOpenAuth, onEx
 
   return (
     <div className="landing-page">
+      <a
+        href="#landing-main"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-3 focus:rounded-xl focus:bg-action focus:text-white"
+      >
+        Skip to main content
+      </a>
       <SiteHeader
         onLaunchApp={handleLaunchApp}
         isDarkMode={isDarkMode}
         onToggleTheme={onToggleTheme}
         pwaInstallSlot={pwaInstallSlot}
       />
-      <main>
+      <main id="landing-main" tabIndex={-1}>
         <Hero onLaunchApp={handleLaunchApp} onExploreGuest={onExploreGuest} />
         <Features />
         <Workflow onLaunchApp={handleLaunchApp} />

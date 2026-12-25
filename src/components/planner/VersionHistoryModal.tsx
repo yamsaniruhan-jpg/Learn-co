@@ -13,6 +13,7 @@ import {
 import { StudyPlanVersion } from '../../types/planner';
 import { PlannerClient } from '../../services/plannerClient';
 import { AuthClient } from '../../services/authClient';
+import { useDialogA11y } from '../../hooks/useDialogA11y';
 
 interface VersionHistoryModalProps {
   planId: string;
@@ -27,6 +28,8 @@ export const VersionHistoryModal: React.FC<VersionHistoryModalProps> = ({
   onClose,
   onRollback,
 }) => {
+  const dialogRef = useDialogA11y(isOpen, onClose);
+  const titleId = React.useId();
   const [versions, setVersions] = useState<StudyPlanVersion[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [rollingBackId, setRollingBackId] = useState<string | null>(null);
@@ -80,8 +83,18 @@ export const VersionHistoryModal: React.FC<VersionHistoryModalProps> = ({
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-canvas">
+      <div
+        className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-scrim"
+        onClick={(e) => {
+          if (e.target === e.currentTarget) onClose();
+        }}
+      >
         <motion.div
+          ref={dialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={titleId}
+          tabIndex={-1}
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.95 }}
@@ -92,7 +105,7 @@ export const VersionHistoryModal: React.FC<VersionHistoryModalProps> = ({
             <div className="flex items-center gap-2.5">
               <History className="w-5 h-5 text-brand-text" />
               <div>
-                <h3 className="font-semibold text-ink text-base">Plan Version History</h3>
+                <h3 id={titleId} className="font-semibold text-ink text-base">Plan Version History</h3>
                 <p className="text-xs text-ink-soft dark:text-ink-muted">View timeline &amp; restore previous schedule snapshots</p>
               </div>
             </div>

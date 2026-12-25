@@ -138,7 +138,7 @@ function getGuideForTab(tab: string): ContextualGuide {
 
 export const FloatingGuideButton: React.FC<FloatingGuideButtonProps> = ({
   activeTab,
-  isOpen = true,
+  isOpen = false,
   onOpen,
   onNavigate,
   onClose,

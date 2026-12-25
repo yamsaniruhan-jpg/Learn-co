@@ -23,6 +23,7 @@ import { GamificationClient, GamificationSummaryResponse } from '../../services/
 import { emitRewardToast } from '../common/LevelUpModal';
 import type { QuestionBankItem } from '../../types/curriculum';
 import { FormattedMathText } from '../common/FormattedMathText';
+import { useDialogA11y } from '../../hooks/useDialogA11y';
 
 type MysteryQuestion = Omit<QuestionBankItem, 'correctAnswer' | 'explanation' | 'stepByStepSolution'>;
 
@@ -36,6 +37,9 @@ export const GamificationView: React.FC = () => {
 
   // Mystery Challenge Modal State
   const [mysteryModalOpen, setMysteryModalOpen] = useState(false);
+  const closeMysteryModal = useCallback(() => setMysteryModalOpen(false), []);
+  const mysteryDialogRef = useDialogA11y(mysteryModalOpen, closeMysteryModal);
+  const mysteryTitleId = React.useId();
   const [mysteryId, setMysteryId] = useState('');
   const [mysteryQuestions, setMysteryQuestions] = useState<MysteryQuestion[]>([]);
   const [mysteryAnswers, setMysteryAnswers] = useState<Record<string, any>>({});
@@ -563,25 +567,32 @@ export const GamificationView: React.FC = () => {
       {/* Mystery Challenge Modal */}
       {mysteryModalOpen && (
         <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Daily Mystery Challenge"
-          className="fixed inset-0 z-[110] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-[110] bg-scrim flex items-center justify-center p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setMysteryModalOpen(false);
+          }}
         >
-          <div className="w-full max-w-2xl rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
+          <div
+            ref={mysteryDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={mysteryTitleId}
+            tabIndex={-1}
+            className="w-full max-w-2xl rounded-2xl bg-[var(--color-bg-surface)] border border-[var(--color-border)] p-6 elev-3 space-y-5 max-h-[90vh] overflow-y-auto"
+          >
             <div className="flex items-center justify-between border-b border-[var(--color-border)] pb-3">
               <div>
                 <div className="text-xs font-bold uppercase tracking-wider text-[var(--color-accent)]">
                   Daily Surprise Sprint · 3 Questions
                 </div>
-                <h2 className="text-lg font-black text-[var(--color-text-primary)]">
+                <h2 id={mysteryTitleId} className="text-lg font-black text-[var(--color-text-primary)]">
                   Mystery Challenge
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={() => setMysteryModalOpen(false)}
-                className="p-2 rounded-xl text-[var(--color-text-muted)] hover:bg-[var(--color-bg-subtle)] cursor-pointer"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-[var(--color-text-muted)] hover:bg-[var(--color-bg-subtle)] cursor-pointer"
                 aria-label="Close Mystery Challenge"
               >
                 <X className="w-5 h-5" />
@@ -628,7 +639,7 @@ export const GamificationView: React.FC = () => {
                               className={`min-h-[40px] px-3 py-2 rounded-lg border text-left text-xs font-medium cursor-pointer ${
                                 picked
                                   ? 'border-[var(--color-accent)] bg-[var(--color-accent)]/15 font-bold'
-                                  : 'border-[var(--color-border)] bg-[var(--color-surface)]'
+                                  : 'border-[var(--color-border)] bg-[var(--color-bg-surface)]'
                               }`}
                             >
                               <FormattedMathText text={opt} inline />
@@ -642,7 +653,7 @@ export const GamificationView: React.FC = () => {
                         value={mysteryAnswers[mq.id] || ''}
                         onChange={(e) => setMysteryAnswers((prev) => ({ ...prev, [mq.id]: e.target.value }))}
                         placeholder="Enter answer..."
-                        className="w-full min-h-[40px] px-3 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-xs"
+                        className="w-full min-h-[40px] px-3 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-surface)] text-xs"
                       />
                     )}
                   </div>

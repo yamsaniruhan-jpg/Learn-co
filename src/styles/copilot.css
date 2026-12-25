@@ -148,7 +148,8 @@
   .copilot-title .soft-icon { display: none; }
   .copilot-title h1 { font-size: .9rem; }
   .copilot-title p { max-width: 15ch; font-size: 10px; }
-  .copilot-seg { display: none; }
+  .copilot-seg { padding: 2px; margin-right: 2px; }
+  .copilot-seg button { min-height: 28px; padding: 0 8px; font-size: 11px; gap: 4px; }
   .copilot-head-actions .icon-button { width: 36px; height: 36px; }
   .copilot-head-actions > button:nth-last-child(2) { display: none; }
   .copilot-thread { padding: 14px 12px 6px; }

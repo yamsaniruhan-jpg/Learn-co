@@ -15,6 +15,7 @@ import { StudyGoal } from '../../types/planner';
 import { SubjectId } from '../../types/curriculum';
 import { EmptyState } from '../ui/EmptyState';
 import { Button } from '../ui/Button';
+import { useDialogA11y } from '../../hooks/useDialogA11y';
 
 interface PlannerGoalsViewProps {
   goals: StudyGoal[];
@@ -38,6 +39,9 @@ export const PlannerGoalsView: React.FC<PlannerGoalsViewProps> = ({
   onDeleteGoal,
 }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const closeGoalModal = React.useCallback(() => setIsModalOpen(false), []);
+  const dialogRef = useDialogA11y(isModalOpen, closeGoalModal);
+  const goalTitleId = React.useId();
   const [editingGoal, setEditingGoal] = useState<StudyGoal | null>(null);
 
   const [title, setTitle] = useState('');
@@ -221,13 +225,26 @@ export const PlannerGoalsView: React.FC<PlannerGoalsViewProps> = ({
 
       {/* Goal Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-scrim">
-          <div className="relative w-full max-w-md bg-surface border border-line rounded-2xl elev-3 p-6 text-ink">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-scrim"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setIsModalOpen(false);
+          }}
+        >
+          <div
+            ref={dialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={goalTitleId}
+            tabIndex={-1}
+            className="relative w-full max-w-md max-h-[90vh] overflow-y-auto bg-surface border border-line rounded-2xl elev-3 p-6 text-ink"
+          >
             <div className="flex items-center justify-between pb-3 border-b border-line">
-              <h3 className="font-bold text-ink text-base">
+              <h3 id={goalTitleId} className="font-bold text-ink text-base">
                 {editingGoal ? 'Edit Milestone Goal' : 'Create Milestone Goal'}
               </h3>
               <button
+                type="button"
                 onClick={() => setIsModalOpen(false)}
                 aria-label="Close goal modal"
                 className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-ink-soft hover:text-ink dark:hover:text-[#F1EFFF] hover:bg-canvas dark:hover:bg-subtle cursor-pointer"

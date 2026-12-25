@@ -3,6 +3,9 @@ import os from 'node:os';
 import path from 'node:path';
 
 export default defineConfig({
+  esbuild: {
+    jsx: 'automatic',
+  },
   test: {
     environment: 'node',
     // `.tsx` is included so React components can be rendered in tests.

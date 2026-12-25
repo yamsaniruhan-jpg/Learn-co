@@ -106,7 +106,12 @@ export const IOSInstallBanner: React.FC = () => {
       </div>
 
       {showStepsModal && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-canvas p-4">
+        <div
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-scrim p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setShowStepsModal(false);
+          }}
+        >
           <div
             ref={stepsDialogRef}
             role="dialog"

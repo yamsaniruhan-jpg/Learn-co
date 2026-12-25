@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useId } from 'react';
 import { ExamTrackId, PracticeSessionConfig, QuestionTypeId, SubjectId } from '../../types/curriculum';
 import { Zap, Clock, ShieldCheck, X, CheckSquare, Sparkles } from 'lucide-react';
+import { useDialogA11y } from '../../hooks/useDialogA11y';
 
 interface PracticeConfigModalProps {
   isOpen: boolean;
@@ -59,6 +60,9 @@ export const PracticeConfigModal: React.FC<PracticeConfigModalProps> = ({
     'drag_drop',
   ]);
 
+  const titleId = useId();
+  const dialogRef = useDialogA11y(isOpen, onClose);
+
   if (!isOpen) return null;
 
   const toggleType = (t: QuestionTypeId) => {
@@ -89,8 +93,18 @@ export const PracticeConfigModal: React.FC<PracticeConfigModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim p-4 animate-in fade-in duration-150">
-      <div className="bg-surface border border-line rounded-2xl max-w-lg w-full p-6 elev-3 space-y-5">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-scrim p-4 animate-in fade-in duration-150"
+      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+    >
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+        className="bg-surface border border-line rounded-2xl max-w-lg w-full max-h-[90dvh] overflow-y-auto p-6 elev-3 space-y-5"
+      >
         {/* Header */}
         <div className="flex items-center justify-between border-b border-line pb-3">
           <div className="flex items-center gap-2">
@@ -98,13 +112,15 @@ export const PracticeConfigModal: React.FC<PracticeConfigModalProps> = ({
               <Zap className="w-5 h-5 fill-current text-amber-500" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-ink dark:text-white font-display">Configure Practice Session</h3>
+              <h3 id={titleId} className="text-base font-bold text-ink dark:text-white font-display">Configure Practice Session</h3>
               <p className="text-xs text-ink-soft">Tailor your problem ladder &amp; constraints</p>
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="p-1.5 text-ink-muted hover:text-ink dark:hover:text-white rounded-lg hover:bg-tint dark:hover:bg-[#2A2A36] cursor-pointer"
+            aria-label="Close practice session configuration"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center p-1.5 text-ink-muted hover:text-ink dark:hover:text-white rounded-lg hover:bg-tint dark:hover:bg-[#2A2A36] cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>

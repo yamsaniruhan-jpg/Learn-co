@@ -512,7 +512,7 @@ export const GenFocusTimerView: React.FC<GenFocusTimerViewProps> = ({
                   cx="150"
                   cy="150"
                   r={circleRadius}
-                  className="stroke-[var(--bg-progress-track)]"
+                  className="stroke-[var(--progress-track)]"
                   strokeWidth="12"
                   fill="none"
                 />
@@ -523,7 +523,7 @@ export const GenFocusTimerView: React.FC<GenFocusTimerViewProps> = ({
                   r={circleRadius}
                   className={`transition-all duration-1000 ease-linear ${
                     sessionType === 'focus'
-                      ? 'stroke-[var(--brand)]'
+                      ? 'stroke-[var(--color-primary)]'
                       : 'stroke-emerald-500 dark:stroke-emerald-400'
                   }`}
                   strokeWidth="12"

@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { AmiClient } from '../../services/amiClient';
 import { AmiVoiceInputButton } from './AmiVoiceInputButton';
+import { useDialogA11y } from '../../hooks/useDialogA11y';
 import type {
   AmiScenarioDomain,
   AmiSimulationResult,
@@ -37,6 +38,9 @@ export const AmiWorkflowsAndSimPanel: React.FC<AmiWorkflowsAndSimPanelProps> = (
   const [workflows, setWorkflows] = useState<AmiWorkflowPlan[]>([]);
   const [activeWf, setActiveWf] = useState<AmiWorkflowPlan | null>(null);
   const [confirmStep, setConfirmStep] = useState<AmiWorkflowStep | null>(null);
+  const closeConfirmStep = React.useCallback(() => setConfirmStep(null), []);
+  const confirmDialogRef = useDialogA11y(Boolean(confirmStep), closeConfirmStep);
+  const confirmTitleId = React.useId();
   const [isPlanning, setIsPlanning] = useState(false);
 
   // Simulator state
@@ -313,9 +317,21 @@ export const AmiWorkflowsAndSimPanel: React.FC<AmiWorkflowsAndSimPanelProps> = (
 
         {/* Step Confirmation Dialog */}
         {confirmStep && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-canvas">
-            <div className="max-w-md w-full rounded-xl p-5 bg-surface border border-brand space-y-4">
-              <div className="flex items-center gap-2 text-sm font-black text-ink">
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-scrim"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setConfirmStep(null);
+            }}
+          >
+            <div
+              ref={confirmDialogRef}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby={confirmTitleId}
+              tabIndex={-1}
+              className="max-w-md w-full rounded-xl p-5 bg-surface border border-brand elev-3 space-y-4"
+            >
+              <div id={confirmTitleId} className="flex items-center gap-2 text-sm font-black text-ink">
                 <AlertTriangle className="w-5 h-5 text-[#D97706]" />
                 Confirm Workflow Step
               </div>
@@ -329,7 +345,7 @@ export const AmiWorkflowsAndSimPanel: React.FC<AmiWorkflowsAndSimPanelProps> = (
                 <button
                   type="button"
                   onClick={() => setConfirmStep(null)}
-                  className="px-4 py-2 rounded-lg bg-canvas dark:bg-subtle border border-line text-xs font-black text-ink cursor-pointer"
+                  className="min-h-[44px] px-4 py-2 rounded-lg bg-canvas dark:bg-subtle border border-line text-xs font-black text-ink cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -340,7 +356,7 @@ export const AmiWorkflowsAndSimPanel: React.FC<AmiWorkflowsAndSimPanelProps> = (
                     setConfirmStep(null);
                     void runWorkflowStep(step);
                   }}
-                  className="px-4 py-2 rounded-lg bg-action text-white text-xs font-black cursor-pointer"
+                  className="min-h-[44px] px-4 py-2 rounded-lg bg-action text-white text-xs font-black cursor-pointer"
                 >
                   Proceed
                 </button>

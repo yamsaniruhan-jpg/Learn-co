@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { SubjectId } from '../../types/curriculum';
 import { StudyTask, StudyTaskType, StudyTaskPriority } from '../../types/planner';
+import { useDialogA11y } from '../../hooks/useDialogA11y';
 
 interface TaskModalProps {
   task: StudyTask | null;
@@ -51,6 +52,8 @@ export const TaskModal: React.FC<TaskModalProps> = ({
   onSave,
   onDelete,
 }) => {
+  const dialogRef = useDialogA11y(isOpen, onClose);
+  const titleId = React.useId();
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [taskType, setTaskType] = useState<StudyTaskType>('LEARN_CONCEPT');
@@ -124,8 +127,18 @@ export const TaskModal: React.FC<TaskModalProps> = ({
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-scrim">
+      <div
+        className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-scrim"
+        onClick={(e) => {
+          if (e.target === e.currentTarget) onClose();
+        }}
+      >
         <motion.div
+          ref={dialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={titleId}
+          tabIndex={-1}
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.95 }}
@@ -133,7 +146,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
         >
           {/* Header */}
           <div className="flex items-center justify-between pb-4 border-b border-line shrink-0">
-            <h3 className="font-black text-ink text-base font-display">
+            <h3 id={titleId} className="font-black text-ink text-base font-display">
               {task ? 'Edit Study Task' : 'Create New Study Task'}
             </h3>
             <button

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 import {
   X,
   Trophy,
@@ -19,6 +19,7 @@ import {
   getWeeklyResetCountdown,
 } from './stagesConfig';
 import { Button } from '../ui/Button';
+import { useDialogA11y } from '../../hooks/useDialogA11y';
 
 interface StagesLadderModalProps {
   isOpen: boolean;
@@ -33,14 +34,26 @@ export const StagesLadderModal: React.FC<StagesLadderModalProps> = ({
   currentUserXp,
   currentUserStreak,
 }) => {
+  const titleId = useId();
+  const dialogRef = useDialogA11y(isOpen, onClose);
   if (!isOpen) return null;
 
   const currentInfo = calculateStageFromXp(currentUserXp);
   const countdown = getWeeklyResetCountdown();
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-scrim animate-in fade-in duration-150">
-      <div className="relative w-full max-w-4xl max-h-[92vh] flex flex-col bg-surface border border-line rounded-2xl elev-3 overflow-hidden">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-scrim animate-in fade-in duration-150"
+      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+    >
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+        className="relative w-full max-w-4xl max-h-[92vh] flex flex-col bg-surface border border-line rounded-2xl elev-3 overflow-hidden"
+      >
         {/* Header Banner */}
         <div className="p-5 sm:p-6 bg-[#191536] dark:bg-surface text-white flex items-start justify-between border-b-2 border-[#4737C9] dark:border-line">
           <div className="space-y-1.5">
@@ -48,7 +61,7 @@ export const StagesLadderModal: React.FC<StagesLadderModalProps> = ({
               <Trophy className="w-3.5 h-3.5 text-[#FFB84D]" />
               <span>10 Stages &amp; 30 Substage Divisions</span>
             </div>
-            <h2 className="text-xl sm:text-2xl font-black font-display tracking-tight text-white flex items-center gap-2">
+            <h2 id={titleId} className="text-xl sm:text-2xl font-black font-display tracking-tight text-white flex items-center gap-2">
               Competitive League Hierarchy
             </h2>
             <p className="text-xs sm:text-sm text-[#E2E0F0] max-w-xl font-medium">

@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useId } from 'react';
 import { CreatorResource } from '../../types/creator';
+import { useDialogA11y } from '../../hooks/useDialogA11y';
 import {
   X,
   Download,
@@ -150,6 +151,8 @@ export const ExportModal: React.FC<ExportModalProps> = ({
   const [copied, setCopied] = useState<boolean>(false);
   const [savedLocally, setSavedLocally] = useState<boolean>(false);
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
+  const titleId = useId();
+  const dialogRef = useDialogA11y(isOpen, onClose);
 
   if (!isOpen) return null;
 
@@ -231,8 +234,18 @@ export const ExportModal: React.FC<ExportModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-scrim animate-in fade-in duration-150">
-      <div className="w-full max-w-2xl max-h-[88vh] bg-surface rounded-2xl border border-line elev-3 flex flex-col overflow-hidden">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-scrim animate-in fade-in duration-150"
+      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+    >
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+        className="w-full max-w-2xl max-h-[88vh] bg-surface rounded-2xl border border-line elev-3 flex flex-col overflow-hidden"
+      >
         {/* Header */}
         <div className="flex items-center justify-between p-5 sm:p-6 border-b border-line bg-subtle">
           <div className="flex items-center gap-3">
@@ -241,15 +254,16 @@ export const ExportModal: React.FC<ExportModalProps> = ({
               <span className="text-caption font-black uppercase tracking-wider text-brand-text">
                 Save &amp; Export Clean Study File
               </span>
-              <h2 className="text-base sm:text-lg font-black text-ink dark:text-white font-display">
+              <h2 id={titleId} className="text-base sm:text-lg font-black text-ink dark:text-white font-display">
                 {toCleanDocumentText(resource.title)}
               </h2>
             </div>
           </div>
 
           <button
+            type="button"
             onClick={onClose}
-            className="p-2 text-ink-soft hover:text-ink dark:hover:text-white hover:bg-tint dark:hover:bg-[#2A2A36] rounded-xl transition-colors cursor-pointer"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center p-2 text-ink-soft hover:text-ink dark:hover:text-white hover:bg-tint dark:hover:bg-[#2A2A36] rounded-xl transition-colors cursor-pointer"
             aria-label="Close export modal"
           >
             <X className="w-5 h-5" />

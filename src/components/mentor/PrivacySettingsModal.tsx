@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useId } from 'react';
+import { useDialogA11y } from '../../hooks/useDialogA11y';
 import {
   X,
   ShieldCheck,
@@ -32,6 +33,9 @@ export const PrivacySettingsModal: React.FC<PrivacySettingsModalProps> = ({
   const [settings, setSettings] = useState<MentorshipPrivacySettings>(currentSettings);
   const [isSaving, setIsSaving] = useState(false);
   const [savedSuccess, setSavedSuccess] = useState(false);
+
+  const titleId = useId();
+  const dialogRef = useDialogA11y(isOpen, onClose);
 
   if (!isOpen) return null;
 
@@ -104,9 +108,17 @@ export const PrivacySettingsModal: React.FC<PrivacySettingsModalProps> = ({
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-scrim animate-in fade-in duration-200">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-scrim animate-in fade-in duration-200"
+      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+    >
       <div
         id="modal-privacy-settings"
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
         className="bg-surface border border-line rounded-2xl w-full max-w-xl max-h-[85vh] flex flex-col elev-3 overflow-hidden animate-in zoom-in-95"
       >
         {/* Header */}
@@ -116,7 +128,7 @@ export const PrivacySettingsModal: React.FC<PrivacySettingsModalProps> = ({
               <ShieldCheck className="w-6 h-6" />
             </div>
             <div>
-              <h3 className="text-lg font-bold font-display text-ink">
+              <h3 id={titleId} className="text-lg font-bold font-display text-ink">
                 Mentorship Privacy Controls
               </h3>
               <p className="text-xs text-ink-soft">
@@ -180,9 +192,11 @@ export const PrivacySettingsModal: React.FC<PrivacySettingsModalProps> = ({
                   <button
                     type="button"
                     id={`toggle-${opt.key}`}
+                    role="switch"
+                    aria-checked={enabled}
                     onClick={() => handleToggle(opt.key)}
                     aria-label={`Toggle ${opt.title}`}
-                    className={`shrink-0 relative inline-flex h-6 w-11 items-center rounded-full border transition-colors focus:outline-none cursor-pointer ${
+                    className={`shrink-0 relative inline-flex h-6 w-11 items-center rounded-full border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand cursor-pointer ${
                       enabled
                         ? 'bg-emerald-600 border-emerald-700'
                         : 'bg-[#E4E2F2] dark:bg-[#2A2A36] border-tint-strong dark:border-[#3E3E4E]'

@@ -41,6 +41,7 @@ import { Button } from '../ui/Button';
 import { Badge } from '../ui/Badge';
 import { EmptyState } from '../ui/EmptyState';
 import { ScreenSkeleton } from '../ui/Skeleton';
+import { useDialogA11y } from '../../hooks/useDialogA11y';
 
 import { useAuth } from '../../context/AuthContext';
 
@@ -90,8 +91,11 @@ export const CreatorStudioView: React.FC<CreatorStudioViewProps> = ({
     type: 'resource' | 'source';
     id: string;
   } | null>(null);
-
   const [isDeletingTarget, setIsDeletingTarget] = useState<boolean>(false);
+  const closePendingDelete = React.useCallback(() => {
+    if (!isDeletingTarget) setPendingDeleteTarget(null);
+  }, [isDeletingTarget]);
+  const deleteDialogRef = useDialogA11y(Boolean(pendingDeleteTarget), closePendingDelete);
   const [isRestoringVersion, setIsRestoringVersion] = useState(false);
   const [isUpdatingPrivacy, setIsUpdatingPrivacy] = useState(false);
   const isGeneratingRef = React.useRef<boolean>(false);
@@ -903,11 +907,18 @@ export const CreatorStudioView: React.FC<CreatorStudioViewProps> = ({
       {pendingDeleteTarget && (
         <div
           className="fixed inset-0 z-50 bg-scrim flex items-center justify-center p-4 animate-in fade-in duration-150"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="creator-delete-dialog-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !isDeletingTarget) setPendingDeleteTarget(null);
+          }}
         >
-          <div className="w-full max-w-sm rounded-2xl bg-surface border border-line p-6 elev-3 space-y-4">
+          <div
+            ref={deleteDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="creator-delete-dialog-title"
+            tabIndex={-1}
+            className="w-full max-w-sm rounded-2xl bg-surface border border-line p-6 elev-3 space-y-4"
+          >
             <h3 id="creator-delete-dialog-title" className="text-base font-black text-ink dark:text-white font-display">
               {pendingDeleteTarget.type === 'resource' ? 'Delete Resource Artifact?' : 'Delete Source Document?'}
             </h3>

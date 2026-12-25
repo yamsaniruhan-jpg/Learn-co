@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { PasswordResetFlow } from './PasswordResetFlow';
 import {
   LogIn,
@@ -64,6 +64,21 @@ export const AuthView: React.FC<AuthViewProps> = ({
     initialResetToken ? 'reset' : isAuthenticated ? 'session' : initialMode === 'session' ? 'signin' : initialMode
   );
 
+  // Mode switcher synchronized with external initialMode updates
+  useEffect(() => {
+    if (initialResetToken) {
+      setActiveMode('reset');
+      return;
+    }
+    if (isAuthenticated && initialMode === 'session') {
+      setActiveMode('session');
+      return;
+    }
+    if (!isAuthenticated && (initialMode === 'signin' || initialMode === 'signup')) {
+      setActiveMode(initialMode);
+    }
+  }, [initialMode, initialResetToken, isAuthenticated]);
+
   const [email, setEmail] = useState<string>('');
   const [password, setPassword] = useState<string>('');
   const [fullName, setFullName] = useState<string>('');
@@ -102,6 +117,9 @@ export const AuthView: React.FC<AuthViewProps> = ({
     } catch (err: any) {
       const errMsg = err.message || 'Invalid email or password combination.';
       setLocalError(errMsg);
+      if (/not found|no account|does not exist|invalid email or password/i.test(errMsg)) {
+        setAccountNotFoundPrompt(true);
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -204,14 +222,17 @@ export const AuthView: React.FC<AuthViewProps> = ({
 
       {/* Mode Switcher Tabs */}
       <div className="flex justify-center">
-        <div className="inline-flex bg-canvas p-1 rounded-xl border border-line">
+        <div role="tablist" aria-label="Account actions" className="inline-flex bg-canvas p-1 rounded-xl border border-line">
           <button
+            type="button"
+            role="tab"
+            aria-selected={activeMode === 'signin'}
             onClick={() => {
               setActiveMode('signin');
               setLocalError(null);
               clearAuthError();
             }}
-            className={`px-5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center gap-2 cursor-pointer ${
+            className={`min-h-[40px] px-5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center gap-2 cursor-pointer ${
               activeMode === 'signin'
                 ? 'bg-action text-white'
                 : 'text-ink-soft dark:text-ink-muted hover:text-ink'
@@ -222,12 +243,15 @@ export const AuthView: React.FC<AuthViewProps> = ({
           </button>
 
           <button
+            type="button"
+            role="tab"
+            aria-selected={activeMode === 'signup'}
             onClick={() => {
               setActiveMode('signup');
               setLocalError(null);
               clearAuthError();
             }}
-            className={`px-5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center gap-2 cursor-pointer ${
+            className={`min-h-[40px] px-5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center gap-2 cursor-pointer ${
               activeMode === 'signup'
                 ? 'bg-action text-white'
                 : 'text-ink-soft dark:text-ink-muted hover:text-ink'
@@ -239,12 +263,15 @@ export const AuthView: React.FC<AuthViewProps> = ({
 
           {isAuthenticated && (
             <button
+              type="button"
+              role="tab"
+              aria-selected={activeMode === 'session'}
               onClick={() => {
                 setActiveMode('session');
                 setLocalError(null);
                 clearAuthError();
               }}
-              className={`px-5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center gap-2 cursor-pointer ${
+              className={`min-h-[40px] px-5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center gap-2 cursor-pointer ${
                 activeMode === 'session'
                   ? 'bg-action text-white'
                   : 'text-ink-soft dark:text-ink-muted hover:text-ink'
@@ -438,16 +465,18 @@ export const AuthView: React.FC<AuthViewProps> = ({
                   autoComplete="current-password"
                   type={showPassword ? 'text' : 'password'}
                   required
+                  aria-invalid={Boolean(localError || authError)}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full pl-9 pr-9 py-2.5 text-base sm:text-sm rounded-lg border border-line bg-canvas text-ink focus:outline-hidden focus:ring-1 focus:ring-brand"
+                  className="w-full pl-9 pr-11 py-2.5 text-base sm:text-sm rounded-lg border border-line bg-canvas text-ink focus:outline-hidden focus:ring-1 focus:ring-brand"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-soft dark:text-[#71717A] hover:text-ink cursor-pointer"
+                  aria-pressed={showPassword}
+                  className="absolute right-1 top-1/2 -translate-y-1/2 min-h-[44px] min-w-[44px] flex items-center justify-center text-ink-soft dark:text-[#71717A] hover:text-ink cursor-pointer"
                 >
                   {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                 </button>
@@ -608,16 +637,19 @@ export const AuthView: React.FC<AuthViewProps> = ({
                   autoComplete="new-password"
                   type={showPassword ? 'text' : 'password'}
                   required
+                  minLength={8}
+                  aria-invalid={Boolean(localError || authError)}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="8+ characters, a letter and a number"
-                  className="w-full pl-9 pr-9 py-2.5 text-base sm:text-sm rounded-lg border border-line bg-canvas text-ink focus:outline-hidden focus:ring-1 focus:ring-brand"
+                  className="w-full pl-9 pr-11 py-2.5 text-base sm:text-sm rounded-lg border border-line bg-canvas text-ink focus:outline-hidden focus:ring-1 focus:ring-brand"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-soft dark:text-[#71717A] hover:text-ink cursor-pointer"
+                  aria-pressed={showPassword}
+                  className="absolute right-1 top-1/2 -translate-y-1/2 min-h-[44px] min-w-[44px] flex items-center justify-center text-ink-soft dark:text-[#71717A] hover:text-ink cursor-pointer"
                 >
                   {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                 </button>

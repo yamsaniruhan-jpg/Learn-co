@@ -5,23 +5,77 @@ import type { SubjectId } from '../types';
 
 const publicAnchors = new Set(['overview', 'ecosystem', 'workflow', 'mentorship', 'auth-portal', 'about']);
 const accountViews = new Set(['signin', 'signup', 'signout', 'auth']);
+const savedSections = new Set(['notes', 'flashcards', 'bookmarks'] as const);
+const profileTabs = new Set(['analytics', 'settings', 'mistakes', 'xp_trail', 'library'] as const);
+const profileSettingsSections = new Set(['account', 'appearance', 'learning', 'notifications', 'privacy'] as const);
+
+export interface WorkspaceRouteOptions {
+  subjectId?: SubjectId;
+  conceptId?: string;
+  section?: 'notes' | 'flashcards' | 'bookmarks';
+  subtab?: 'analytics' | 'settings' | 'mistakes' | 'xp_trail' | 'library';
+  settingsSection?: 'account' | 'appearance' | 'learning' | 'notifications' | 'privacy';
+}
 
 function readRoute() {
   const raw = window.location.hash.slice(1);
   // The bare URL is the public marketing site. Workspace URLs always carry a section.
-  if (!raw) return { tab: 'dashboard', subjectId: undefined, conceptId: undefined, publicPage: true };
-  const [name, subject, concept] = raw.split('/');
+  if (!raw) {
+    return {
+      tab: 'dashboard',
+      subjectId: undefined,
+      conceptId: undefined,
+      savedSection: undefined,
+      profileTab: undefined,
+      profileSection: undefined,
+      publicPage: true,
+    };
+  }
+  const [name, second, third] = raw.split('/');
   const tab = name === 'guide' ? 'user-guide' : name;
-  const subjectId = SUBJECT_SUMMARIES.find(s => s.id === subject)?.id;
+  const subjectId = tab === 'learn' ? SUBJECT_SUMMARIES.find((s) => s.id === second)?.id : undefined;
+  const savedSection =
+    tab === 'saved' && savedSections.has(second as any)
+      ? (second as 'notes' | 'flashcards' | 'bookmarks')
+      : undefined;
+  const profileTab =
+    tab === 'profile' && profileTabs.has(second as any)
+      ? (second as 'analytics' | 'settings' | 'mistakes' | 'xp_trail' | 'library')
+      : undefined;
+  const profileSection =
+    profileTab === 'settings' && profileSettingsSections.has(third as any)
+      ? (third as 'account' | 'appearance' | 'learning' | 'notifications' | 'privacy')
+      : undefined;
+
   return {
     tab: FEATURES_BY_ID.has(tab) || accountViews.has(tab) ? tab : 'dashboard',
     subjectId,
-    conceptId: subjectId && /^[\w-]{1,128}$/.test(concept || '') ? concept : undefined,
+    conceptId: subjectId && /^[\w-]{1,128}$/.test(third || '') ? third : undefined,
+    savedSection,
+    profileTab,
+    profileSection,
     publicPage: publicAnchors.has(name),
   };
 }
 
-/** Only public curriculum IDs belong in the URL. Never put prompts, task names or account details in history. */
+function buildRouteHash(tab: string, options?: WorkspaceRouteOptions): string {
+  if (tab === 'learn' && options?.subjectId) {
+    return `#learn/${options.subjectId}${options.conceptId ? `/${options.conceptId}` : ''}`;
+  }
+  if (tab === 'saved' && options?.section && savedSections.has(options.section)) {
+    return `#saved/${options.section}`;
+  }
+  if (tab === 'profile' && options?.subtab && profileTabs.has(options.subtab)) {
+    return `#profile/${options.subtab}${
+      options.subtab === 'settings' && options.settingsSection && profileSettingsSections.has(options.settingsSection)
+        ? `/${options.settingsSection}`
+        : ''
+    }`;
+  }
+  return `#${tab}`;
+}
+
+/** Only public curriculum IDs and non-sensitive sub-tabs belong in the URL. Never put prompts, task names or account details in history. */
 export function useWorkspaceRoute() {
   const [route, setRoute] = useState(readRoute);
   useEffect(() => {
@@ -38,8 +92,8 @@ export function useWorkspaceRoute() {
       window.removeEventListener('popstate', sync);
     };
   }, []);
-  const navigate = useCallback((tab: string, lesson?: { subjectId?: SubjectId; conceptId?: string }) => {
-    const hash = `#${tab}${tab === 'learn' && lesson?.subjectId ? `/${lesson.subjectId}${lesson.conceptId ? `/${lesson.conceptId}` : ''}` : ''}`;
+  const navigate = useCallback((tab: string, options?: WorkspaceRouteOptions) => {
+    const hash = buildRouteHash(tab, options);
     if (window.location.hash !== hash) window.history.pushState(null, '', hash);
     setRoute(readRoute());
   }, []);

@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useId } from 'react';
+import { useDialogA11y } from '../../hooks/useDialogA11y';
 import {
   X,
   Star,
@@ -67,6 +68,9 @@ export const MentorProfileModal: React.FC<MentorProfileModalProps> = ({
     }
   }, [isOpen, mentor?.id, learnerEmailDefault]);
 
+  const titleId = useId();
+  const dialogRef = useDialogA11y(Boolean(isOpen && mentor), onClose);
+
   if (!isOpen || !mentor) return null;
 
   const handleSubmitRequest = async (e: React.FormEvent) => {
@@ -103,9 +107,17 @@ export const MentorProfileModal: React.FC<MentorProfileModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-scrim dark:bg-canvas animate-in fade-in duration-200 overflow-y-auto">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-scrim animate-in fade-in duration-200 overflow-y-auto"
+      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+    >
       <div
         id="modal-mentor-profile"
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
         className="bg-surface border border-line rounded-2xl w-full max-w-2xl max-h-[90vh] flex flex-col elev-3 overflow-hidden animate-in zoom-in-95 duration-200"
       >
         {/* Modal Top Header */}
@@ -129,7 +141,7 @@ export const MentorProfileModal: React.FC<MentorProfileModalProps> = ({
 
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-xl sm:text-2xl font-bold text-ink dark:text-white font-display">
+                <h2 id={titleId} className="text-xl sm:text-2xl font-bold text-ink dark:text-white font-display">
                   {mentor.name}
                 </h2>
                 <div className="flex items-center gap-1 bg-[#FFF0C7] dark:bg-[#2F2107] border border-[#E6B84D] dark:border-[#996B15] text-amber-700 dark:text-amber-300 px-2 py-0.5 rounded-lg text-xs font-bold tabular-nums">
@@ -159,8 +171,10 @@ export const MentorProfileModal: React.FC<MentorProfileModalProps> = ({
 
           <button
             id="btn-close-mentor-modal"
+            type="button"
             onClick={onClose}
-            className="p-2 rounded-xl text-ink-muted hover:text-ink dark:hover:text-white hover:bg-tint dark:hover:bg-hover transition-colors"
+            aria-label="Close mentor profile"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center p-2 rounded-xl text-ink-muted hover:text-ink dark:hover:text-white hover:bg-tint dark:hover:bg-hover transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
