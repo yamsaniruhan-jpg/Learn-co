@@ -1106,3 +1106,57 @@ export function compileSafeSolveFunction(
   }
   return solveFn;
 }
+
+export function runSafeJsScript(
+  userCode: string,
+  stdin = '',
+  maxSteps = 500_000
+): { stdout: string; stderr: string; exitCode: number } {
+  const logs: string[] = [];
+  const formatArg = (arg: unknown): string => {
+    if (typeof arg === 'string') return arg;
+    if (arg === undefined) return 'undefined';
+    if (arg === null) return 'null';
+    if (typeof arg === 'number' || typeof arg === 'boolean') return String(arg);
+    try {
+      return JSON.stringify(arg);
+    } catch {
+      return String(arg);
+    }
+  };
+
+  const sandboxConsole = {
+    log: (...args: unknown[]) => {
+      logs.push(args.map(formatArg).join(' '));
+    },
+    info: (...args: unknown[]) => {
+      logs.push(args.map(formatArg).join(' '));
+    },
+    warn: (...args: unknown[]) => {
+      logs.push(args.map(formatArg).join(' '));
+    },
+    error: (...args: unknown[]) => {
+      logs.push(args.map(formatArg).join(' '));
+    },
+  };
+
+  try {
+    const wrappedCode = `${userCode}\nfunction solve(__stdin){ return __stdin; }`;
+    const solve = compileSafeSolveFunction(wrappedCode, sandboxConsole, maxSteps);
+    if (stdin.trim()) {
+      solve(stdin);
+    }
+    return {
+      stdout: logs.join('\n'),
+      stderr: '',
+      exitCode: 0,
+    };
+  } catch (err: any) {
+    return {
+      stdout: logs.join('\n'),
+      stderr: String(err?.message || err || 'Runtime error'),
+      exitCode: 1,
+    };
+  }
+}
+

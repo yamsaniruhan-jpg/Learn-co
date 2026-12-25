@@ -1545,9 +1545,18 @@ export async function submitCustomTopicTest(userId: string, testId: string, answ
     }
 
     let correct = 0;
-    for (const question of pending.questions) {
-      if (answers?.[question.id] === question.correctIndex) correct += 1;
-    }
+    const reviewBreakdown = pending.questions.map((question) => {
+      const selectedIndex = answers?.[question.id];
+      const isCorrect = selectedIndex === question.correctIndex;
+      if (isCorrect) correct += 1;
+      return {
+        id: question.id,
+        selectedIndex: typeof selectedIndex === 'number' ? selectedIndex : null,
+        correctIndex: question.correctIndex,
+        isCorrect,
+        explanation: question.explanation || '',
+      };
+    });
 
     const boss = RPG_BOSSES.find((b) => b.id === profile.currentBossId) || RPG_BOSSES[0];
     const rawDamage = 70 + correct * 35;
@@ -1573,6 +1582,7 @@ export async function submitCustomTopicTest(userId: string, testId: string, answ
       goldGain: goldGain + goldLootBonus,
       topic: pending.topic,
       bossId: boss.id,
+      reviewBreakdown,
     };
   });
 }

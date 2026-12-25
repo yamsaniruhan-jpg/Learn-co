@@ -345,33 +345,68 @@ export class CopilotToolRegistry {
 
         case 'search_creator_resources': {
           const { query } = toolInput || {};
+          if (typeof query !== 'string' || !query.trim()) {
+            return { result: null, error: 'query is required.', code: 'INVALID_COPILOT_TOOL_INPUT' };
+          }
           const userSources = Object.values(db.creatorSources).filter((s) => s.userId === userId);
           const userResources = Object.values(db.creatorResources).filter((r) => r.userId === userId);
-          const queryTokens = RagEngine.tokenize(query || '');
+          const queryTokens = RagEngine.tokenize(query);
 
-          const hits: any[] = [];
+          const hits: Array<{ type: 'source' | 'resource'; id: string; title: string; snippet?: string; resourceType?: string; score: number }> = [];
           for (const s of userSources) {
-            const score = RagEngine.calculateRelevance(queryTokens, s.extractedText || s.originalContent || '');
+            const haystack = `${s.title || ''} ${s.extractedText || s.originalContent || ''}`;
+            const score = RagEngine.calculateRelevance(queryTokens, haystack);
             if (score > 0.05) {
               hits.push({
                 type: 'source',
                 id: s.id,
                 title: s.title,
                 snippet: (s.extractedText || s.originalContent || '').slice(0, 150) + '...',
+                score,
               });
             }
           }
 
           for (const r of userResources) {
-            hits.push({
-              type: 'resource',
-              id: r.id,
-              title: r.title,
-              resourceType: r.resourceType,
-            });
+            const contentParts: string[] = [r.title || '', ...(Array.isArray(r.tags) ? r.tags : [])];
+            const c = (r.content || {}) as Record<string, any>;
+            if (typeof c.rawText === 'string') contentParts.push(c.rawText);
+            if (typeof c.summary?.executiveSummary === 'string') contentParts.push(c.summary.executiveSummary);
+            if (Array.isArray(c.flashcards)) {
+              for (const fc of c.flashcards) {
+                contentParts.push(String(fc?.front || ''), String(fc?.back || ''), String(fc?.formula || ''));
+              }
+            }
+            if (Array.isArray(c.quiz)) {
+              for (const q of c.quiz) {
+                contentParts.push(String(q?.question || ''), String(q?.explanation || ''));
+              }
+            }
+            if (Array.isArray(c.sections)) {
+              for (const sec of c.sections) {
+                contentParts.push(String(sec?.heading || ''), ...(Array.isArray(sec?.keyPoints) ? sec.keyPoints.map(String) : []));
+              }
+            }
+            if (Array.isArray(c.notes?.sections)) {
+              for (const sec of c.notes.sections) {
+                contentParts.push(String(sec?.heading || ''), ...(Array.isArray(sec?.keyPoints) ? sec.keyPoints.map(String) : []));
+              }
+            }
+            const score = RagEngine.calculateRelevance(queryTokens, contentParts.join(' '));
+            if (score > 0.05) {
+              hits.push({
+                type: 'resource',
+                id: r.id,
+                title: r.title,
+                resourceType: r.resourceType,
+                score,
+              });
+            }
           }
 
-          return { result: { count: hits.length, hits: hits.slice(0, 5) } };
+          hits.sort((a, b) => b.score - a.score);
+          const topHits = hits.slice(0, 5).map(({ score: _score, ...rest }) => rest);
+          return { result: { count: hits.length, hits: topHits } };
         }
 
         case 'get_user_progress': {
@@ -454,11 +489,21 @@ export class CopilotToolRegistry {
 
         case 'create_summary': {
           const { title, subjectId, markdownContent } = toolInput || {};
-          const summaryText = typeof markdownContent === 'string' && markdownContent.trim()
-            ? markdownContent.trim()
-            : 'Executive conceptual synthesis.';
+          if (
+            typeof title !== 'string' ||
+            !title.trim() ||
+            typeof markdownContent !== 'string' ||
+            !markdownContent.trim()
+          ) {
+            return {
+              result: null,
+              error: 'title and markdownContent are required.',
+              code: 'INVALID_COPILOT_TOOL_INPUT',
+            };
+          }
+          const summaryText = markdownContent.trim();
           const newSource = Database.createSource(userId, {
-            title: title || 'Copilot Synthesis',
+            title: title.trim(),
             sourceType: 'text',
             originalContent: summaryText,
             extractedText: summaryText,
@@ -466,7 +511,7 @@ export class CopilotToolRegistry {
 
           const newResource = Database.createResource(userId, {
             sourceId: newSource.id,
-            title: title || 'Copilot Synthesis Note',
+            title: title.trim(),
             resourceType: 'summary',
             subjectId: (subjectId || 'math') as SubjectId,
             difficulty: 'medium',
@@ -495,10 +540,23 @@ export class CopilotToolRegistry {
 
         case 'create_flashcards': {
           const { title, subjectId, cards } = toolInput || {};
-          const formattedCards = (cards || []).map((c: any, i: number) => ({
+          if (
+            typeof title !== 'string' ||
+            !title.trim() ||
+            !Array.isArray(cards) ||
+            cards.length === 0 ||
+            cards.some((c: any) => !c || typeof c.front !== 'string' || !c.front.trim() || typeof c.back !== 'string' || !c.back.trim())
+          ) {
+            return {
+              result: null,
+              error: 'title and a non-empty cards array with front/back strings are required.',
+              code: 'INVALID_COPILOT_TOOL_INPUT',
+            };
+          }
+          const formattedCards = cards.map((c: any, i: number) => ({
             id: `fc-${i + 1}`,
-            front: String(c?.front || `Concept ${i + 1}`),
-            back: String(c?.back || ''),
+            front: String(c.front).trim(),
+            back: String(c.back).trim(),
             formula: typeof c?.formula === 'string' && c.formula.trim() ? c.formula.trim() : undefined,
             hint: typeof c?.hint === 'string' && c.hint.trim() ? c.hint.trim() : undefined,
             tags: ['copilot'],
@@ -506,7 +564,7 @@ export class CopilotToolRegistry {
           }));
 
           const newResource = Database.createResource(userId, {
-            title: title || 'Copilot Flashcard Deck',
+            title: title.trim(),
             resourceType: 'flashcards',
             subjectId: (subjectId || 'math') as SubjectId,
             difficulty: 'medium',
@@ -530,7 +588,14 @@ export class CopilotToolRegistry {
 
         case 'create_quiz': {
           const { title, subjectId, questions } = toolInput || {};
-          const formattedQuiz = (questions || []).map((q: any, i: number) => ({
+          if (typeof title !== 'string' || !title.trim() || !Array.isArray(questions) || questions.length === 0) {
+            return {
+              result: null,
+              error: 'title and a non-empty questions array are required.',
+              code: 'INVALID_COPILOT_TOOL_INPUT',
+            };
+          }
+          const formattedQuiz = questions.map((q: any, i: number) => ({
             id: `qz-${i + 1}`,
             question: String(q?.question || `Question ${i + 1}`),
             options: Array.isArray(q?.options) ? q.options.map(String) : [],
@@ -541,7 +606,7 @@ export class CopilotToolRegistry {
           }));
 
           const newResource = Database.createResource(userId, {
-            title: title || 'Copilot Diagnostic Quiz',
+            title: title.trim(),
             resourceType: 'quiz',
             subjectId: (subjectId || 'math') as SubjectId,
             difficulty: 'medium',
@@ -602,29 +667,60 @@ export class CopilotToolRegistry {
         }
 
         case 'recommend_mentors': {
-          const { subjectId } = toolInput || {};
+          const { subjectId, limit = 4 } = toolInput || {};
           const userProfile = Database.getProfile(userId);
           const allMentors = Object.values(Database.getDb().mentorProfiles);
           const mistakes = Database.getDb().mistakes.filter((m) => m.userId === userId);
 
           if (!userProfile) {
-            return { result: { recommendations: [] } };
+            return { result: { recommendations: [], mentors: [] } };
           }
 
-          const recs = allMentors.slice(0, 4).map((m) => ({
-            id: m.id,
-            name: m.name,
-            headline: m.headline,
-            subjects: m.subjects,
-            rating: m.rating,
-            areasOfExpertise: m.areasOfExpertise,
-            acceptingNewMentees: m.acceptingNewMentees,
-          }));
+          const mistakeSubjects = new Set(mistakes.map((m) => m.subjectId));
+          const preferredSubjects = new Set(userProfile.subjects || []);
+          const safeLimit =
+            typeof limit === 'number' && Number.isFinite(limit) && limit > 0
+              ? Math.min(12, Math.floor(limit))
+              : 4;
+
+          const scoredMentors = allMentors
+            .map((m) => {
+              let score = (m.rating || 0) * 10;
+              if (subjectId && Array.isArray(m.subjects) && m.subjects.includes(subjectId)) {
+                score += 100;
+              }
+              if (Array.isArray(m.subjects)) {
+                for (const subj of m.subjects) {
+                  if (mistakeSubjects.has(subj)) score += 15;
+                  if (preferredSubjects.has(subj)) score += 8;
+                }
+              }
+              if (m.acceptingNewMentees) score += 5;
+              return { mentor: m, score };
+            })
+            .filter((entry) =>
+              subjectId
+                ? Array.isArray(entry.mentor.subjects) && entry.mentor.subjects.includes(subjectId)
+                : true
+            );
+
+          const ranked = (scoredMentors.length > 0 ? scoredMentors : allMentors.map((m) => ({ mentor: m, score: m.rating || 0 })))
+            .sort((a, b) => b.score - a.score)
+            .slice(0, safeLimit)
+            .map(({ mentor: m }) => ({
+              id: m.id,
+              name: m.name,
+              headline: m.headline,
+              subjects: m.subjects,
+              rating: m.rating,
+              areasOfExpertise: m.areasOfExpertise,
+              acceptingNewMentees: m.acceptingNewMentees,
+            }));
 
           return {
             result: {
-              count: recs.length,
-              mentors: recs,
+              count: ranked.length,
+              mentors: ranked,
             },
           };
         }
@@ -946,13 +1042,25 @@ ${
 
         case 'schedule_adaptive_remediation': {
           const { conceptOrTopicTitle, subjectId, scheduledDate, durationMinutes } = toolInput || {};
+          if (
+            typeof conceptOrTopicTitle !== 'string' ||
+            !conceptOrTopicTitle.trim() ||
+            typeof subjectId !== 'string' ||
+            !subjectId.trim()
+          ) {
+            return {
+              result: null,
+              error: 'conceptOrTopicTitle and subjectId are required.',
+              code: 'INVALID_COPILOT_TOOL_INPUT',
+            };
+          }
           const dateStr = scheduledDate || new Date().toISOString().split('T')[0];
 
           const task = Database.createTask(userId, {
-            title: `Remediate: ${conceptOrTopicTitle}`,
+            title: `Remediate: ${conceptOrTopicTitle.trim()}`,
             description: `Targeted cognitive derivation review and 5-question calibrated practice ladder.`,
-            subjectId: (subjectId || 'math') as SubjectId,
-            topicId: conceptOrTopicTitle,
+            subjectId: subjectId.trim() as SubjectId,
+            topicId: conceptOrTopicTitle.trim(),
             taskType: 'REVIEW_MISTAKES',
             scheduledDate: dateStr,
             scheduledStartTime: '16:00',
@@ -969,9 +1077,9 @@ ${
             },
             artifact: {
               type: 'summary',
-              title: `Remediation Scheduled: ${conceptOrTopicTitle}`,
+              title: `Remediation Scheduled: ${conceptOrTopicTitle.trim()}`,
               data: {
-                markdown: `### Remediation Session Scheduled\n- **Topic:** ${conceptOrTopicTitle}\n- **Subject:** ${subjectId.toUpperCase()}\n- **Scheduled Date:** ${dateStr}\n- **Duration:** ${durationMinutes || 20} minutes\n\n*Task has been added to your active daily Study Planner schedule.*`,
+                markdown: `### Remediation Session Scheduled\n- **Topic:** ${conceptOrTopicTitle.trim()}\n- **Subject:** ${subjectId.trim().toUpperCase()}\n- **Scheduled Date:** ${dateStr}\n- **Duration:** ${durationMinutes || 20} minutes\n\n*Task has been added to your active daily Study Planner schedule.*`,
               },
             },
           };

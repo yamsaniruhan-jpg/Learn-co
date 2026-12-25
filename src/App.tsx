@@ -527,6 +527,18 @@ export default function App() {
       setActiveTab('profile', { subtab: context.subtab, settingsSection: context.settingsSection });
       return;
     }
+    if (tabId === 'ami' && context?.amiTab) {
+      setActiveTab('ami', { amiTab: context.amiTab });
+      return;
+    }
+    if (tabId === 'achievers' && context?.achieversTab) {
+      setActiveTab('achievers', { achieversTab: context.achieversTab });
+      return;
+    }
+    if (tabId === 'ai-tools' && context?.aiTool) {
+      setActiveTab('ai-tools', { aiTool: context.aiTool });
+      return;
+    }
     if (tabId === 'flash-check') { setIsFlashCheckOpen(true); return; }
     setActiveTab(tabId, tabId === 'learn' ? context : undefined);
   }, [setActiveTab]);
@@ -766,6 +778,9 @@ export default function App() {
 
               {activeTab === 'ai-tools' && (
                 <AIToolsView
+                  initialTool={route.aiTool}
+                  onChangeTool={(aiTool) => setActiveTab('ai-tools', { aiTool })}
+                  onNavigateToTab={handleNavigateWithContext}
                   onOpenAuthModal={() => {
                     setAuthModalMode('signin');
                     setIsAuthModalOpen(true);
@@ -832,7 +847,11 @@ export default function App() {
               )}
 
               {activeTab === 'ami' && (
-                <AmiSuiteView onNavigateToTab={(tab) => setActiveTab(tab)} />
+                <AmiSuiteView
+                  initialSubTab={route.amiTab}
+                  onChangeSubTab={(amiTab) => setActiveTab('ami', { amiTab })}
+                  onNavigateToTab={handleNavigateWithContext}
+                />
               )}
 
               {activeTab === 'simulations' && (
@@ -840,7 +859,11 @@ export default function App() {
               )}
 
               {activeTab === 'achievers' && (
-                <AchieversHubView onNavigateToTab={handleNavigateWithContext} />
+                <AchieversHubView
+                  initialSubTab={route.achieversTab}
+                  onChangeSubTab={(achieversTab) => setActiveTab('achievers', { achieversTab })}
+                  onNavigateToTab={handleNavigateWithContext}
+                />
               )}
 
               {activeTab === 'planner' && <PlannerView />}

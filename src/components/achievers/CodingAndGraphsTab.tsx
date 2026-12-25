@@ -1,7 +1,20 @@
 import React, { useMemo, useState } from 'react';
-import { Play, Download, Sparkles, Bug, CheckCircle2, LineChart, Code2, BookOpen } from 'lucide-react';
+import {
+  Play,
+  Download,
+  Sparkles,
+  Bug,
+  CheckCircle2,
+  LineChart,
+  Code2,
+  BookOpen,
+  Copy,
+  Check,
+  RotateCcw,
+} from 'lucide-react';
 import { CODING_COURSES, CODING_LANGUAGES } from '../../data/achieversData';
 import { AchieversClient } from '../../services/achieversClient';
+import { runSafeJsScript } from '../../utils/safeJsRunner';
 import type { AchieversProfileState, CodingLanguageSpec } from '../../types/achievers';
 
 interface CodingAndGraphsTabProps {
@@ -27,6 +40,7 @@ export const CodingAndGraphsTab: React.FC<CodingAndGraphsTabProps> = ({
   const [stdout, setStdout] = useState<string>('');
   const [stderr, setStderr] = useState<string>('');
   const [codingBusy, setCodingBusy] = useState(false);
+  const [copiedCode, setCopiedCode] = useState(false);
 
   // Courses
   const [selectedTrackId, setSelectedTrackId] = useState<string>(CODING_COURSES[0].id);
@@ -54,6 +68,18 @@ export const CodingAndGraphsTab: React.FC<CodingAndGraphsTabProps> = ({
       setStderr('');
       return;
     }
+    if (lang === 'JavaScript') {
+      const localRes = runSafeJsScript(code, stdin);
+      setStdout(localRes.stdout || '(No console output)');
+      setStderr(localRes.stderr || '');
+      try {
+        const refreshed = await AchieversClient.awardBadge('Code Architect');
+        onProfileUpdate(refreshed);
+      } catch {
+        // ignore badge error in guest mode
+      }
+      return;
+    }
     setCodingBusy(true);
     setStderr('');
     try {
@@ -67,6 +93,23 @@ export const CodingAndGraphsTab: React.FC<CodingAndGraphsTabProps> = ({
     } finally {
       setCodingBusy(false);
     }
+  };
+
+  const handleCopyCode = async () => {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopiedCode(true);
+      window.setTimeout(() => setCopiedCode(false), 1600);
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleResetStarter = () => {
+    setCode(CODING_LANGUAGES[lang].starter);
+    setStdin(CODING_LANGUAGES[lang].sampleStdin);
+    setStdout('');
+    setStderr('');
   };
 
   const handleDownloadCode = () => {
@@ -231,9 +274,11 @@ export const CodingAndGraphsTab: React.FC<CodingAndGraphsTabProps> = ({
   return (
     <div className="space-y-5">
       {/* Studio Toggle */}
-      <div className="flex flex-wrap gap-2">
+      <div role="tablist" aria-label="Coding and Graphs studio mode" className="flex flex-wrap gap-2">
         <button
           type="button"
+          role="tab"
+          aria-selected={studioMode === 'coding'}
           onClick={() => setStudioMode('coding')}
           className={`min-h-[44px] px-4 py-2 rounded-xl border text-xs font-black flex items-center gap-2 cursor-pointer ${
             studioMode === 'coding'
@@ -246,6 +291,8 @@ export const CodingAndGraphsTab: React.FC<CodingAndGraphsTabProps> = ({
         </button>
         <button
           type="button"
+          role="tab"
+          aria-selected={studioMode === 'graphs'}
           onClick={() => {
             setStudioMode('graphs');
             void claimGraphBadge();
@@ -319,8 +366,23 @@ export const CodingAndGraphsTab: React.FC<CodingAndGraphsTabProps> = ({
 
               <textarea
                 rows={12}
+                aria-label={`${lang} code editor`}
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Tab') {
+                    e.preventDefault();
+                    const el = e.currentTarget;
+                    const start = el.selectionStart;
+                    const end = el.selectionEnd;
+                    const nextVal = `${code.slice(0, start)}  ${code.slice(end)}`;
+                    setCode(nextVal);
+                    requestAnimationFrame(() => {
+                      el.selectionStart = start + 2;
+                      el.selectionEnd = start + 2;
+                    });
+                  }
+                }}
                 spellCheck={false}
                 className="w-full p-3.5 rounded-xl bg-canvas text-ink border border-line font-mono text-xs leading-relaxed"
               />
@@ -330,8 +392,9 @@ export const CodingAndGraphsTab: React.FC<CodingAndGraphsTabProps> = ({
                   type="text"
                   value={stdin}
                   onChange={(e) => setStdin(e.target.value)}
+                  aria-label="Standard input (STDIN)"
                   placeholder="Optional STDIN..."
-                  className="w-full min-h-[40px] px-3 py-1.5 rounded-xl bg-subtle border border-line font-mono text-xs"
+                  className="w-full min-h-[40px] px-3 py-1.5 rounded-xl bg-subtle border border-line font-mono text-xs text-ink"
                 />
               )}
 
@@ -340,10 +403,16 @@ export const CodingAndGraphsTab: React.FC<CodingAndGraphsTabProps> = ({
                   type="button"
                   disabled={codingBusy}
                   onClick={() => void handleRunCode()}
-                  className="min-h-[44px] px-4 py-2 rounded-xl bg-[#00B8A9] text-white text-xs font-black cursor-pointer flex items-center gap-1.5"
+                  className="min-h-[44px] px-4 py-2 rounded-xl bg-[#00B8A9] hover:bg-[#00998C] text-white text-xs font-black cursor-pointer flex items-center gap-1.5"
                 >
                   <Play className="w-4 h-4" />
-                  {codingBusy ? 'Running...' : lang === 'HTML' || lang === 'CSS' ? 'Render Live Frame' : `Run ${lang}`}
+                  {codingBusy
+                    ? 'Running...'
+                    : lang === 'HTML' || lang === 'CSS'
+                    ? 'Render Live Frame'
+                    : lang === 'JavaScript'
+                    ? 'Run JS (Safe Local)'
+                    : `Run ${lang}`}
                 </button>
                 <button
                   type="button"
@@ -356,8 +425,24 @@ export const CodingAndGraphsTab: React.FC<CodingAndGraphsTabProps> = ({
                 </button>
                 <button
                   type="button"
+                  onClick={() => void handleCopyCode()}
+                  className="min-h-[44px] px-3.5 py-2 rounded-xl bg-subtle border border-line text-xs font-black text-ink cursor-pointer flex items-center gap-1.5"
+                >
+                  {copiedCode ? <Check className="w-4 h-4 text-positive" /> : <Copy className="w-4 h-4" />}
+                  {copiedCode ? 'Copied' : 'Copy'}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleResetStarter}
+                  className="min-h-[44px] px-3.5 py-2 rounded-xl bg-subtle border border-line text-xs font-black text-ink cursor-pointer flex items-center gap-1.5"
+                >
+                  <RotateCcw className="w-4 h-4" />
+                  Reset
+                </button>
+                <button
+                  type="button"
                   onClick={handleDownloadCode}
-                  className="min-h-[44px] px-4 py-2 rounded-xl bg-subtle border border-line text-xs font-black cursor-pointer flex items-center gap-1.5"
+                  className="min-h-[44px] px-3.5 py-2 rounded-xl bg-subtle border border-line text-xs font-black text-ink cursor-pointer flex items-center gap-1.5"
                 >
                   <Download className="w-4 h-4" />
                   Download
@@ -519,10 +604,10 @@ export const CodingAndGraphsTab: React.FC<CodingAndGraphsTabProps> = ({
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
-            <div className="lg:col-span-8 rounded-xl bg-canvas border border-line p-3">
-              <svg viewBox="0 0 560 300" className="w-full h-auto block">
-                <line x1="0" y1="150" x2="560" y2="150" stroke="#3A3A4A" strokeWidth="1.5" />
-                <line x1="280" y1="0" x2="280" y2="300" stroke="#3A3A4A" strokeWidth="1.5" />
+            <div className="lg:col-span-8 rounded-xl bg-[#191536] border border-line p-3">
+              <svg viewBox="0 0 560 300" className="w-full h-auto block" role="img" aria-label="Interactive Calculus and Lissajous Plot">
+                <line x1="0" y1="150" x2="560" y2="150" stroke="#5A5388" strokeWidth="1.5" />
+                <line x1="280" y1="0" x2="280" y2="300" stroke="#5A5388" strokeWidth="1.5" />
                 {graphData.riemannRects.map((r, i) => (
                   <rect
                     key={i}
@@ -531,7 +616,7 @@ export const CodingAndGraphsTab: React.FC<CodingAndGraphsTabProps> = ({
                     width={r.w}
                     height={r.h}
                     fill="#00B8A9"
-                    fillOpacity={0.28}
+                    fillOpacity={0.35}
                   />
                 ))}
                 <polyline fill="none" stroke="#CCFF00" strokeWidth="3" points={graphData.polyline} />
@@ -546,7 +631,7 @@ export const CodingAndGraphsTab: React.FC<CodingAndGraphsTabProps> = ({
                       strokeWidth="2.5"
                       strokeDasharray="6 4"
                     />
-                    <circle cx={graphData.tangentLine.px} cy={graphData.tangentLine.py} r="6" fill="#FFFFFF" />
+                    <circle cx={graphData.tangentLine.px} cy={graphData.tangentLine.py} r="6" fill="#FFFFFF" stroke="#191536" strokeWidth="1.5" />
                   </>
                 )}
               </svg>

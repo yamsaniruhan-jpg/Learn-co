@@ -75,6 +75,10 @@ export const GlobalTestScannerTab: React.FC<GlobalTestScannerTabProps> = ({
   const [customTestId, setCustomTestId] = useState<string | null>(null);
   const [customAnswers, setCustomAnswers] = useState<Record<number, number>>({});
   const [customGraded, setCustomGraded] = useState<{ correct: number; total: number } | null>(null);
+  const [customReview, setCustomReview] = useState<
+    Record<string, { selectedIndex: number; correctIndex: number; isCorrect: boolean; explanation: string }>
+  >({});
+  const [mistakeFilter, setMistakeFilter] = useState<'unresolved' | 'all'>('unresolved');
 
   // Textbook Scanner
   const [scanSubject, setScanSubject] = useState('Physics');
@@ -132,6 +136,7 @@ export const GlobalTestScannerTab: React.FC<GlobalTestScannerTabProps> = ({
   const handleGenerateCustomTest = async () => {
     setAiBusy(true);
     setCustomGraded(null);
+    setCustomReview({});
     setCustomAnswers({});
     try {
       const res = await AchieversClient.generateCustomTest({ topic: customTopic, difficulty: customDiff });
@@ -155,6 +160,18 @@ export const GlobalTestScannerTab: React.FC<GlobalTestScannerTabProps> = ({
       });
       const res = await AchieversClient.submitCustomTest(customTestId, answers);
       setCustomGraded({ correct: res.score, total: res.total });
+      if (Array.isArray(res.reviewBreakdown)) {
+        const map: Record<string, { selectedIndex: number; correctIndex: number; isCorrect: boolean; explanation: string }> = {};
+        res.reviewBreakdown.forEach((item) => {
+          map[item.id] = {
+            selectedIndex: item.selectedIndex,
+            correctIndex: item.correctIndex,
+            isCorrect: item.isCorrect,
+            explanation: item.explanation,
+          };
+        });
+        setCustomReview(map);
+      }
       setCustomTestId(null);
       onProfileUpdate(res.profile);
     } catch (err: any) {
@@ -188,7 +205,7 @@ export const GlobalTestScannerTab: React.FC<GlobalTestScannerTabProps> = ({
   return (
     <div className="space-y-5">
       {/* Sub-navigation */}
-      <div className="flex flex-wrap gap-2">
+      <div role="tablist" aria-label="Weekly Ballot and Scanner tools" className="flex flex-wrap gap-2">
         {[
           { id: 'ballot' as const, label: 'Weekly Topic Ballot & 30-Q Exam', icon: Vote },
           { id: 'custom' as const, label: 'Custom 5-MCQ Topic Test', icon: FileCheck2 },
@@ -202,6 +219,8 @@ export const GlobalTestScannerTab: React.FC<GlobalTestScannerTabProps> = ({
             <button
               key={t.id}
               type="button"
+              role="tab"
+              aria-selected={active}
               onClick={() => setSubView(t.id)}
               className={`min-h-[44px] px-3.5 py-2 rounded-xl border text-xs font-extrabold flex items-center gap-2 cursor-pointer ${
                 active
@@ -398,37 +417,50 @@ export const GlobalTestScannerTab: React.FC<GlobalTestScannerTabProps> = ({
 
           {customQs.length > 0 && (
             <div className="space-y-3">
-              {customQs.map((q, idx) => (
-                <div
-                  key={idx}
-                  className="p-4 rounded-xl bg-subtle border border-line space-y-2"
-                >
-                  <div className="text-xs font-black text-ink">
-                    {idx + 1}. {q.prompt}
+              {customQs.map((q, idx) => {
+                const rev = customReview[q.id];
+                return (
+                  <div
+                    key={idx}
+                    className="p-4 rounded-xl bg-subtle border border-line space-y-2"
+                  >
+                    <div className="text-xs font-black text-ink">
+                      {idx + 1}. {q.prompt}
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      {(q.options || []).map((opt: string, oi: number) => {
+                        const selected = customAnswers[idx] === oi;
+                        let style = selected
+                          ? 'bg-action text-white border-action dark:text-white'
+                          : 'bg-surface border-line text-ink';
+                        if (customGraded && rev) {
+                          if (oi === rev.correctIndex) {
+                            style = 'bg-[#DDF7ED] dark:bg-[#113325] border-[#2FA87A] text-[#0E5E40] dark:text-[#6EE7B7]';
+                          } else if (selected && !rev.isCorrect) {
+                            style = 'bg-[#FFE0E2] dark:bg-[#361116] border-[#E53935] text-[#9E1C24] dark:text-[#FCA5A5]';
+                          }
+                        }
+                        return (
+                          <button
+                            key={oi}
+                            type="button"
+                            disabled={Boolean(customGraded)}
+                            onClick={() => setCustomAnswers((prev) => ({ ...prev, [idx]: oi }))}
+                            className={`min-h-[40px] px-3 py-1.5 rounded-lg border text-left text-xs font-bold cursor-pointer ${style}`}
+                          >
+                            {opt}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    {customGraded && (rev?.explanation || q.explanation) && (
+                      <p className="text-caption font-semibold text-ink-soft pt-1">
+                        Explanation: {rev?.explanation || q.explanation}
+                      </p>
+                    )}
                   </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {(q.options || []).map((opt: string, oi: number) => (
-                      <button
-                        key={oi}
-                        type="button"
-                        onClick={() => setCustomAnswers((prev) => ({ ...prev, [idx]: oi }))}
-                        className={`min-h-[40px] px-3 py-1.5 rounded-lg border text-left text-xs font-bold cursor-pointer ${
-                          customAnswers[idx] === oi
-                            ? 'bg-action text-white border-action dark:text-white'
-                            : 'bg-surface border-line'
-                        }`}
-                      >
-                        {opt}
-                      </button>
-                    ))}
-                  </div>
-                  {customGraded && q.explanation && (
-                    <p className="text-caption font-medium text-ink-soft pt-1">
-                      Explanation: {q.explanation}
-                    </p>
-                  )}
-                </div>
-              ))}
+                );
+              })}
 
               <button
                 type="button"
@@ -534,48 +566,71 @@ export const GlobalTestScannerTab: React.FC<GlobalTestScannerTabProps> = ({
       {/* 4. MISTAKE BANK */}
       {subView === 'mistakes' && (
         <div className="p-5 rounded-2xl bg-surface border border-line space-y-3">
-          <h3 className="text-sm font-black text-ink">Exam Mistake Bank &amp; Remediation</h3>
-          {profile.mistakes.length === 0 ? (
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-sm font-black text-ink">Exam Mistake Bank &amp; Remediation</h3>
+            {profile.mistakes.length > 0 && (
+              <div className="flex gap-1.5">
+                {(['unresolved', 'all'] as const).map((mf) => (
+                  <button
+                    key={mf}
+                    type="button"
+                    aria-pressed={mistakeFilter === mf}
+                    onClick={() => setMistakeFilter(mf)}
+                    className={`min-h-[34px] px-3 py-1 rounded-lg border text-caption font-black uppercase cursor-pointer ${
+                      mistakeFilter === mf
+                        ? 'bg-action border-action text-white'
+                        : 'bg-subtle border-line text-ink-soft'
+                    }`}
+                  >
+                    {mf === 'unresolved' ? 'Unresolved Only' : `All (${profile.mistakes.length})`}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+          {profile.mistakes.filter((m) => (mistakeFilter === 'unresolved' ? !m.resolved : true)).length === 0 ? (
             <div className="p-6 rounded-xl bg-subtle border border-line text-xs font-bold text-ink-soft text-center">
               Zero unresolved mistakes logged! Missed answers from your Weekly 30-Q Exams are automatically captured here.
             </div>
           ) : (
             <div className="space-y-2.5">
-              {profile.mistakes.map((m) => (
-                <div
-                  key={m.id}
-                  className={`p-4 rounded-xl border space-y-2 ${
-                    m.resolved
-                      ? 'bg-[#DDF7ED] dark:bg-[#113325] border-[#2FA87A]'
-                      : 'bg-[#FFF0C7] dark:bg-[#2F2107] border-[#D97706]'
-                  }`}
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <span className="text-caption font-black uppercase text-brand-text">{m.topic}</span>
-                      <div className="text-xs font-black text-ink">{m.question}</div>
+              {profile.mistakes
+                .filter((m) => (mistakeFilter === 'unresolved' ? !m.resolved : true))
+                .map((m) => (
+                  <div
+                    key={m.id}
+                    className={`p-4 rounded-xl border space-y-2 ${
+                      m.resolved
+                        ? 'bg-[#DDF7ED] dark:bg-[#113325] border-[#2FA87A]'
+                        : 'bg-[#FFF0C7] dark:bg-[#2F2107] border-[#D97706]'
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <span className="text-caption font-black uppercase text-brand-text">{m.topic}</span>
+                        <div className="text-xs font-black text-ink">{m.question}</div>
+                      </div>
+                      {!m.resolved && (
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            const updated = await AchieversClient.resolveMistake(m.id);
+                            onProfileUpdate(updated);
+                          }}
+                          className="min-h-[36px] px-3 py-1 rounded-lg bg-[#00B8A9] text-white text-xs font-black cursor-pointer shrink-0 flex items-center gap-1"
+                        >
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          Mark Mastered
+                        </button>
+                      )}
                     </div>
-                    {!m.resolved && (
-                      <button
-                        type="button"
-                        onClick={async () => {
-                          const updated = await AchieversClient.resolveMistake(m.id);
-                          onProfileUpdate(updated);
-                        }}
-                        className="min-h-[36px] px-3 py-1 rounded-lg bg-[#00B8A9] text-white text-xs font-black cursor-pointer shrink-0 flex items-center gap-1"
-                      >
-                        <CheckCircle2 className="w-3.5 h-3.5" />
-                        Mark Mastered
-                      </button>
-                    )}
+                    <div className="text-caption font-bold">
+                      Your Answer: <span className="text-rose-600 dark:text-[#FCA5A5]">{m.selectedAnswer}</span> · Correct:{' '}
+                      <span className="text-emerald-700 dark:text-[#6EE7B7]">{m.correctAnswer}</span>
+                    </div>
+                    <p className="text-caption text-ink-soft">{m.explanation}</p>
                   </div>
-                  <div className="text-caption font-bold">
-                    Your Answer: <span className="text-rose-600">{m.selectedAnswer}</span> · Correct:{' '}
-                    <span className="text-emerald-600">{m.correctAnswer}</span>
-                  </div>
-                  <p className="text-caption text-ink-soft">{m.explanation}</p>
-                </div>
-              ))}
+                ))}
             </div>
           )}
         </div>

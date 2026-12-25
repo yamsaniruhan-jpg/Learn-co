@@ -68,11 +68,13 @@ export const GoalsAndScheduleTab: React.FC<GoalsAndScheduleTabProps> = ({
               <Target className="w-4 h-4 text-brand-text" />
               Multi-Horizon RPG Goals ({completedCount}/{visibleGoals.length})
             </h3>
-            <div className="flex flex-wrap gap-1.5">
+            <div role="tablist" aria-label="Goal horizons" className="flex flex-wrap gap-1.5">
               {(['daily', 'weekly', 'monthly', 'yearly'] as const).map((tf) => (
                 <button
                   key={tf}
                   type="button"
+                  role="tab"
+                  aria-selected={timeframeFilter === tf}
                   onClick={() => setTimeframeFilter(tf)}
                   className={`min-h-[38px] px-3 py-1 rounded-lg border text-xs font-extrabold capitalize cursor-pointer ${
                     timeframeFilter === tf

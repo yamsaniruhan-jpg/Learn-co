@@ -291,7 +291,7 @@ export const MiniGamesTab: React.FC<MiniGamesTabProps> = ({ profile, busy, onCom
           </span>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+        <div role="tablist" aria-label="STEM mini games" className="grid grid-cols-2 sm:grid-cols-5 gap-2">
           {gamesList.map((g) => {
             const Icon = g.icon;
             const active = activeGame === g.id;
@@ -299,11 +299,13 @@ export const MiniGamesTab: React.FC<MiniGamesTabProps> = ({ profile, busy, onCom
               <button
                 key={g.id}
                 type="button"
+                role="tab"
+                aria-selected={active}
                 onClick={() => setActiveGame(g.id)}
                 className={`min-h-[48px] p-2.5 rounded-xl border text-left cursor-pointer transition-colors ${
                   active
                     ? 'bg-action text-white border-action dark:text-white dark:border-action'
-                    : 'bg-subtle text-ink border-line'
+                    : 'bg-subtle text-ink border-line hover:border-brand'
                 }`}
               >
                 <div className="flex items-center justify-between gap-1">

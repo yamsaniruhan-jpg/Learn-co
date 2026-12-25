@@ -8,6 +8,30 @@ const accountViews = new Set(['signin', 'signup', 'signout', 'auth']);
 const savedSections = new Set(['notes', 'flashcards', 'bookmarks'] as const);
 const profileTabs = new Set(['analytics', 'settings', 'mistakes', 'xp_trail', 'library'] as const);
 const profileSettingsSections = new Set(['account', 'appearance', 'learning', 'notifications', 'privacy'] as const);
+const amiTabs = new Set(['live', 'agents', 'research', 'vision', 'memory', 'workflows', 'simulator'] as const);
+const achieversTabs = new Set([
+  'arena',
+  'goals',
+  'workouts',
+  'mentors',
+  'games',
+  'tests',
+  'coding',
+  'flashcards',
+] as const);
+const aiToolTabs = new Set(['teacher', 'doubt', 'quiz', 'notes', 'revision', 'evaluator'] as const);
+
+export type AmiSubRoute = 'live' | 'agents' | 'research' | 'vision' | 'memory' | 'workflows' | 'simulator';
+export type AchieversSubRoute =
+  | 'arena'
+  | 'goals'
+  | 'workouts'
+  | 'mentors'
+  | 'games'
+  | 'tests'
+  | 'coding'
+  | 'flashcards';
+export type AiToolSubRoute = 'teacher' | 'doubt' | 'quiz' | 'notes' | 'revision' | 'evaluator';
 
 export interface WorkspaceRouteOptions {
   subjectId?: SubjectId;
@@ -15,6 +39,9 @@ export interface WorkspaceRouteOptions {
   section?: 'notes' | 'flashcards' | 'bookmarks';
   subtab?: 'analytics' | 'settings' | 'mistakes' | 'xp_trail' | 'library';
   settingsSection?: 'account' | 'appearance' | 'learning' | 'notifications' | 'privacy';
+  amiTab?: AmiSubRoute;
+  achieversTab?: AchieversSubRoute;
+  aiTool?: AiToolSubRoute;
 }
 
 function readRoute() {
@@ -28,6 +55,9 @@ function readRoute() {
       savedSection: undefined,
       profileTab: undefined,
       profileSection: undefined,
+      amiTab: undefined,
+      achieversTab: undefined,
+      aiTool: undefined,
       publicPage: true,
     };
   }
@@ -46,6 +76,14 @@ function readRoute() {
     profileTab === 'settings' && profileSettingsSections.has(third as any)
       ? (third as 'account' | 'appearance' | 'learning' | 'notifications' | 'privacy')
       : undefined;
+  const amiTab =
+    tab === 'ami' && amiTabs.has(second as any) ? (second as AmiSubRoute) : undefined;
+  const achieversTab =
+    tab === 'achievers' && achieversTabs.has(second as any)
+      ? (second as AchieversSubRoute)
+      : undefined;
+  const aiTool =
+    tab === 'ai-tools' && aiToolTabs.has(second as any) ? (second as AiToolSubRoute) : undefined;
 
   return {
     tab: FEATURES_BY_ID.has(tab) || accountViews.has(tab) ? tab : 'dashboard',
@@ -54,6 +92,9 @@ function readRoute() {
     savedSection,
     profileTab,
     profileSection,
+    amiTab,
+    achieversTab,
+    aiTool,
     publicPage: publicAnchors.has(name),
   };
 }
@@ -71,6 +112,15 @@ function buildRouteHash(tab: string, options?: WorkspaceRouteOptions): string {
         ? `/${options.settingsSection}`
         : ''
     }`;
+  }
+  if (tab === 'ami' && options?.amiTab && amiTabs.has(options.amiTab)) {
+    return `#ami/${options.amiTab}`;
+  }
+  if (tab === 'achievers' && options?.achieversTab && achieversTabs.has(options.achieversTab)) {
+    return `#achievers/${options.achieversTab}`;
+  }
+  if (tab === 'ai-tools' && options?.aiTool && aiToolTabs.has(options.aiTool)) {
+    return `#ai-tools/${options.aiTool}`;
   }
   return `#${tab}`;
 }

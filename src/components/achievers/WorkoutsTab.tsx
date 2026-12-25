@@ -1,5 +1,5 @@
-import React, { useRef, useState } from 'react';
-import { Dumbbell, Camera, Upload, Flame, BatteryLow, Sparkles, CheckCircle2, Utensils } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Dumbbell, Camera, Upload, Flame, BatteryLow, Sparkles } from 'lucide-react';
 import { AchieversClient } from '../../services/achieversClient';
 import type { AchieversProfileState, AchieversWeeklyWorkoutDay, AchieversWorkoutExercise } from '../../types/achievers';
 
@@ -38,10 +38,18 @@ export const WorkoutsTab: React.FC<WorkoutsTabProps> = ({ profile, onProfileUpda
 
   // Camera Form Check
   const videoRef = useRef<HTMLVideoElement>(null);
+  const camStreamRef = useRef<MediaStream | null>(null);
   const [camActive, setCamActive] = useState(false);
   const [exerciseName, setExerciseName] = useState('Squat');
   const [formFeedback, setFormFeedback] = useState<string | null>(null);
   const [checkingForm, setCheckingForm] = useState(false);
+
+  useEffect(() => {
+    return () => {
+      camStreamRef.current?.getTracks().forEach((t) => t.stop());
+      camStreamRef.current = null;
+    };
+  }, []);
 
   // Macro Log
   const [mealNote, setMealNote] = useState('Oatmeal + 2 Eggs (420 kcal)');
@@ -75,6 +83,7 @@ export const WorkoutsTab: React.FC<WorkoutsTabProps> = ({ profile, onProfileUpda
   const startCamera = async () => {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+      camStreamRef.current = stream;
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
         await videoRef.current.play();
@@ -86,8 +95,9 @@ export const WorkoutsTab: React.FC<WorkoutsTabProps> = ({ profile, onProfileUpda
   };
 
   const stopCamera = () => {
-    const stream = videoRef.current?.srcObject as MediaStream | null;
+    const stream = camStreamRef.current || (videoRef.current?.srcObject as MediaStream | null);
     stream?.getTracks().forEach((t) => t.stop());
+    camStreamRef.current = null;
     if (videoRef.current) videoRef.current.srcObject = null;
     setCamActive(false);
   };
@@ -134,11 +144,13 @@ export const WorkoutsTab: React.FC<WorkoutsTabProps> = ({ profile, onProfileUpda
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
+        <div role="tablist" aria-label="Workout schedule views" className="flex items-center gap-2">
           {(['daily', 'weekly'] as const).map((m) => (
             <button
               key={m}
               type="button"
+              role="tab"
+              aria-selected={viewMode === m}
               onClick={() => setViewMode(m)}
               className={`min-h-[44px] px-4 py-2 rounded-xl border text-xs font-black capitalize cursor-pointer ${
                 viewMode === m
@@ -151,23 +163,43 @@ export const WorkoutsTab: React.FC<WorkoutsTabProps> = ({ profile, onProfileUpda
           ))}
         </div>
 
-        <button
-          type="button"
-          onClick={async () => {
-            const nextLow = !profile.isLowEnergy;
-            setEnergy(nextLow ? 'low' : 'normal');
-            const updated = await AchieversClient.toggleLowEnergy(nextLow);
-            onProfileUpdate(updated);
-          }}
-          className={`min-h-[44px] px-4 py-2 rounded-xl border text-xs font-black flex items-center gap-2 cursor-pointer ${
-            profile.isLowEnergy
-              ? 'bg-[#FFF0C7] dark:bg-[#2F2107] border-[#D97706] text-[#78350F] dark:text-[#FCD34D]'
-              : 'bg-surface border-line text-ink'
-          }`}
-        >
-          <BatteryLow className="w-4 h-4" />
-          <span>Low-Energy Recovery: {profile.isLowEnergy ? 'ON' : 'OFF'}</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <div role="group" aria-label="Energy readiness level" className="flex items-center gap-1">
+            {(['low', 'normal', 'high'] as const).map((lvl) => (
+              <button
+                key={lvl}
+                type="button"
+                aria-pressed={energy === lvl}
+                onClick={() => setEnergy(lvl)}
+                className={`min-h-[40px] px-3 py-1.5 rounded-lg border text-caption font-black uppercase cursor-pointer ${
+                  energy === lvl
+                    ? 'bg-action border-action text-white'
+                    : 'bg-surface border-line text-ink-soft'
+                }`}
+              >
+                {lvl} Energy
+              </button>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={async () => {
+              const nextLow = !profile.isLowEnergy;
+              setEnergy(nextLow ? 'low' : 'normal');
+              const updated = await AchieversClient.toggleLowEnergy(nextLow);
+              onProfileUpdate(updated);
+            }}
+            className={`min-h-[44px] px-4 py-2 rounded-xl border text-xs font-black flex items-center gap-2 cursor-pointer ${
+              profile.isLowEnergy
+                ? 'bg-[#FFF0C7] dark:bg-[#2F2107] border-[#D97706] text-[#78350F] dark:text-[#FCD34D]'
+                : 'bg-surface border-line text-ink'
+            }`}
+          >
+            <BatteryLow className="w-4 h-4" />
+            <span>Low-Energy Recovery: {profile.isLowEnergy ? 'ON' : 'OFF'}</span>
+          </button>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">

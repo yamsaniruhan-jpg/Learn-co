@@ -56,6 +56,11 @@ function refundUnavailableDoubt(userId: string, reservationDate: string | undefi
   return { used, remaining };
 }
 
+const IDEMPOTENT_CHAT_TTL_MS = 5 * 60 * 1000;
+const inFlightCopilotChat = new Map<string, Promise<Record<string, any>>>();
+const completedCopilotChat = new Map<string, { payload: Record<string, any>; expiresAt: number }>();
+const localCopilotFeedback = new Map<string, Array<{ id: string; feedback: string | number; comment?: string; updatedAt: string }>>();
+
 // GET /api/copilot/quota
 router.get('/quota', requireAuth, (req: AuthenticatedRequest, res: Response) => {
   try {
@@ -292,9 +297,9 @@ router.post('/chat', requireAuth, async (req: AuthenticatedRequest, res: Respons
     }
     const {
       conversationId,
-      mode = 'socratic_hint',
-      learnerLevel = 'intermediate',
-      context,
+      mode: requestedMode,
+      learnerLevel: requestedLearnerLevel,
+      context: requestedContext,
       selectedModel,
       hintFirst = false,
       revealFullSolution = false,
@@ -327,11 +332,19 @@ router.post('/chat', requireAuth, async (req: AuthenticatedRequest, res: Respons
       return;
     }
 
-    const prompt = rawPrompt.trim() || 'Solve and explain the question shown in this image.';
-    if (conversationId && (typeof conversationId !== 'string' || !Database.getCopilotConversation(userId, conversationId))) {
+    const prompt = rawPrompt.trim().replace(/\s+/g, ' ') ? rawPrompt.trim() : 'Solve and explain the question shown in this image.';
+    const existingConvData = conversationId ? Database.getCopilotConversation(userId, conversationId) : null;
+    if (conversationId && (typeof conversationId !== 'string' || !existingConvData)) {
       res.status(404).json({ error: 'Conversation not found or access denied.' });
       return;
     }
+
+    const mode = requestedMode || existingConvData?.conversation.mode || 'socratic_hint';
+    const learnerLevel = requestedLearnerLevel || existingConvData?.conversation.learnerLevel || 'intermediate';
+    const inheritedSubjectId = requestedContext?.subjectId ?? existingConvData?.conversation.subjectId;
+    const context = inheritedSubjectId
+      ? { ...(requestedContext || {}), subjectId: inheritedSubjectId }
+      : requestedContext;
 
     try {
       assertStudyQueryAllowed([rawPrompt, context?.studyContextNote]);
@@ -341,6 +354,24 @@ router.post('/chat', requireAuth, async (req: AuthenticatedRequest, res: Respons
         return;
       }
       throw policyErr;
+    }
+
+    const idemCacheKey = idempotency.key ? `${userId}:${idempotency.key}` : undefined;
+    if (idemCacheKey) {
+      const completed = completedCopilotChat.get(idemCacheKey);
+      if (completed && completed.expiresAt > Date.now()) {
+        res.json({ ...completed.payload, deduplicated: true });
+        return;
+      }
+      if (completed) {
+        completedCopilotChat.delete(idemCacheKey);
+      }
+      const pending = inFlightCopilotChat.get(idemCacheKey);
+      if (pending) {
+        const sharedPayload = await pending;
+        res.json({ ...sharedPayload, deduplicated: true });
+        return;
+      }
     }
 
     let quotaInfo;
@@ -358,10 +389,24 @@ router.post('/chat', requireAuth, async (req: AuthenticatedRequest, res: Respons
 
     const reservationDate = (Database.getGamification(userId) as any)?.lastQuotaResetDate as string | undefined;
 
+    let resolveInFlight: ((val: Record<string, any>) => void) | undefined;
+    let rejectInFlight: ((err: any) => void) | undefined;
+    if (idemCacheKey) {
+      const flightPromise = new Promise<Record<string, any>>((resolve, reject) => {
+        resolveInFlight = resolve;
+        rejectInFlight = reject;
+      });
+      // Prevent unhandled rejection if no duplicate waiter attaches before failure
+      flightPromise.catch(() => {});
+      inFlightCopilotChat.set(idemCacheKey, flightPromise);
+    }
+
+    const autoCreatedConv = !conversationId;
     let targetConvId = conversationId;
     if (!targetConvId) {
+      const normalizedTitle = prompt.replace(/\s+/g, ' ').trim().slice(0, 45);
       const newConv = Database.createCopilotConversation(userId, {
-        title: prompt.slice(0, 45),
+        title: normalizedTitle,
         mode,
         learnerLevel,
         subjectId: context?.subjectId,
@@ -391,6 +436,11 @@ router.post('/chat', requireAuth, async (req: AuthenticatedRequest, res: Respons
         idempotencyKey: idempotency.key,
       });
     } catch (policyErr: any) {
+      if (idemCacheKey) {
+        inFlightCopilotChat.delete(idemCacheKey);
+        rejectInFlight?.(policyErr);
+      }
+      Database.rollbackCopilotUserMessage(userId, targetConvId, userMsg.id, autoCreatedConv);
       refundUnavailableDoubt(userId, reservationDate);
       if (policyErr instanceof AiStudyPolicyError || policyErr instanceof AiLimitError || policyErr instanceof AiCreditError) {
         res.status(policyErr.statusCode).json({ error: policyErr.message, code: policyErr.code });
@@ -401,6 +451,10 @@ router.post('/chat', requireAuth, async (req: AuthenticatedRequest, res: Respons
 
     if (genResult.modelUsed === 'unavailable') quotaInfo = refundUnavailableDoubt(userId, reservationDate);
     if (!Database.getCopilotConversation(userId, targetConvId)) {
+      if (idemCacheKey) {
+        inFlightCopilotChat.delete(idemCacheKey);
+        rejectInFlight?.(new Error('Conversation is no longer available.'));
+      }
       res.status(409).json({ error: 'Conversation is no longer available.' });
       return;
     }
@@ -418,7 +472,7 @@ router.post('/chat', requireAuth, async (req: AuthenticatedRequest, res: Respons
       artifact: genResult.artifact,
     });
 
-    res.json({
+    const responsePayload = {
       conversationId: targetConvId,
       userMessage: userMsg,
       message: assistantMsg,
@@ -432,7 +486,18 @@ router.post('/chat', requireAuth, async (req: AuthenticatedRequest, res: Respons
       doubtQuota: quotaInfo,
       creditsCharged: genResult.creditsCharged,
       creditsRemaining: genResult.creditsRemaining,
-    });
+    };
+
+    if (idemCacheKey) {
+      completedCopilotChat.set(idemCacheKey, {
+        payload: responsePayload,
+        expiresAt: Date.now() + IDEMPOTENT_CHAT_TTL_MS,
+      });
+      inFlightCopilotChat.delete(idemCacheKey);
+      resolveInFlight?.(responsePayload);
+    }
+
+    res.json(responsePayload);
   } catch (err: any) {
     console.error('Error in /api/copilot/chat:', err);
     res.status(500).json({ error: err.message || 'Copilot generation failed.' });
@@ -465,9 +530,9 @@ router.post('/stream', requireAuth, async (req: AuthenticatedRequest, res: Respo
     const {
       conversationId,
       prompt: rawPrompt,
-      mode = 'socratic_hint',
-      learnerLevel = 'intermediate',
-      context,
+      mode: requestedMode,
+      learnerLevel: requestedLearnerLevel,
+      context: requestedContext,
       selectedModel,
       hintFirst = false,
       revealFullSolution = false,
@@ -501,10 +566,18 @@ router.post('/stream', requireAuth, async (req: AuthenticatedRequest, res: Respo
     }
     const prompt = cleanPrompt || 'Solve and explain the question shown in this image.';
 
-    if (conversationId && (typeof conversationId !== 'string' || !Database.getCopilotConversation(userId, conversationId))) {
+    const existingConvData = conversationId ? Database.getCopilotConversation(userId, conversationId) : null;
+    if (conversationId && (typeof conversationId !== 'string' || !existingConvData)) {
       res.status(404).json({ error: 'Conversation not found or access denied.' });
       return;
     }
+
+    const mode = requestedMode || existingConvData?.conversation.mode || 'socratic_hint';
+    const learnerLevel = requestedLearnerLevel || existingConvData?.conversation.learnerLevel || 'intermediate';
+    const inheritedSubjectId = requestedContext?.subjectId ?? existingConvData?.conversation.subjectId;
+    const context = inheritedSubjectId
+      ? { ...(requestedContext || {}), subjectId: inheritedSubjectId }
+      : requestedContext;
 
     try {
       assertStudyQueryAllowed([cleanPrompt, context?.studyContextNote]);
@@ -530,10 +603,12 @@ router.post('/stream', requireAuth, async (req: AuthenticatedRequest, res: Respo
 
     const reservationDate = (Database.getGamification(userId) as any)?.lastQuotaResetDate as string | undefined;
 
+    const autoCreatedConv = !conversationId;
     let targetConvId = conversationId;
     if (!targetConvId) {
+      const normalizedTitle = prompt.replace(/\s+/g, ' ').trim().slice(0, 45);
       const newConv = Database.createCopilotConversation(userId, {
-        title: prompt.slice(0, 45),
+        title: normalizedTitle,
         mode,
         learnerLevel,
         subjectId: context?.subjectId,
@@ -541,7 +616,7 @@ router.post('/stream', requireAuth, async (req: AuthenticatedRequest, res: Respo
       targetConvId = newConv.id;
     }
 
-    Database.addCopilotMessage(userId, targetConvId, {
+    const streamUserMsg = Database.addCopilotMessage(userId, targetConvId, {
       role: 'user',
       content: validImage && !cleanPrompt ? '[Attached question photo]' : prompt,
       mode,
@@ -595,6 +670,7 @@ router.post('/stream', requireAuth, async (req: AuthenticatedRequest, res: Respo
         }
       );
     } catch (policyErr: any) {
+      Database.rollbackCopilotUserMessage(userId, targetConvId, streamUserMsg.id, autoCreatedConv);
       refundUnavailableDoubt(userId, reservationDate);
       if (abortController.signal.aborted || res.destroyed) return;
       if (policyErr instanceof AiStudyPolicyError || policyErr instanceof AiLimitError || policyErr instanceof AiCreditError) {
@@ -609,8 +685,9 @@ router.post('/stream', requireAuth, async (req: AuthenticatedRequest, res: Respo
       throw policyErr;
     }
 
-    if (abortController.signal.aborted || res.writableEnded) {
-      if (genResult.modelUsed === 'unavailable') refundUnavailableDoubt(userId, reservationDate);
+    if (genResult.aborted || abortController.signal.aborted || res.writableEnded) {
+      Database.rollbackCopilotUserMessage(userId, targetConvId, streamUserMsg.id, autoCreatedConv);
+      refundUnavailableDoubt(userId, reservationDate);
       if (!res.writableEnded) res.end();
       return;
     }
@@ -715,6 +792,10 @@ router.post('/tools/execute', requireAuth, async (req: AuthenticatedRequest, res
       res.status(403).json({ error: result.error, code: result.code });
       return;
     }
+    if (result?.code === 'INVALID_COPILOT_TOOL_INPUT') {
+      res.status(400).json({ error: result.error, code: result.code });
+      return;
+    }
     res.json(result);
   } catch (err: any) {
     if (err instanceof AiStudyPolicyError) {
@@ -808,7 +889,7 @@ router.post('/practice/submit', requireAuth, async (req: AuthenticatedRequest, r
 router.post('/feedback', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const userId = req.userId!;
-    const { interactionId, messageId, rating } = req.body || {};
+    const { interactionId, messageId, rating, comment } = req.body || {};
 
     const rawDocId = interactionId ?? messageId ?? 'feedback';
     if (typeof rawDocId !== 'string' || !/^[A-Za-z0-9_-]{1,128}$/.test(rawDocId.trim())) {
@@ -825,13 +906,33 @@ router.post('/feedback', requireAuth, async (req: AuthenticatedRequest, res: Res
       return;
     }
     const normalizedRating = typeof rating === 'string' ? rating.trim().toLowerCase() : rating;
+    const cleanComment = typeof comment === 'string' ? comment.trim().slice(0, 1000) : undefined;
+    const updatedAt = new Date().toISOString();
+    const docId = rawDocId.trim();
+
+    const existingList = localCopilotFeedback.get(userId) || [];
+    const filtered = existingList.filter((item) => item.id !== docId);
+    filtered.unshift({
+      id: docId,
+      feedback: normalizedRating,
+      ...(cleanComment ? { comment: cleanComment } : {}),
+      updatedAt,
+    });
+    localCopilotFeedback.set(userId, filtered.slice(0, 100));
 
     if (adminDb) {
       try {
         await adminDb
           .collection('users').doc(userId)
-          .collection('copilotHistory').doc(rawDocId.trim())
-          .set({ feedback: normalizedRating, updatedAt: new Date().toISOString() }, { merge: true });
+          .collection('copilotHistory').doc(docId)
+          .set(
+            {
+              feedback: normalizedRating,
+              ...(cleanComment ? { comment: cleanComment } : {}),
+              updatedAt,
+            },
+            { merge: true }
+          );
       } catch (err: any) {
         console.warn('Firestore feedback write skipped:', err?.message);
       }
@@ -866,13 +967,23 @@ router.get('/history', requireAuth, async (req: AuthenticatedRequest, res: Respo
 
     if (!history.length) {
       const convs = Database.listCopilotConversations(userId);
-      history = convs.map((c) => ({
-        id: c.id,
-        role: 'assistant',
-        title: c.title,
-        mode: c.mode,
-        timestamp: c.updatedAt,
-      }));
+      const localFeedback = localCopilotFeedback.get(userId) || [];
+      history = [
+        ...localFeedback.map((f) => ({
+          id: f.id,
+          role: 'assistant',
+          feedback: f.feedback,
+          ...(f.comment ? { comment: f.comment } : {}),
+          timestamp: f.updatedAt,
+        })),
+        ...convs.map((c) => ({
+          id: c.id,
+          role: 'assistant',
+          title: c.title,
+          mode: c.mode,
+          timestamp: c.updatedAt,
+        })),
+      ];
     }
 
     res.json({ history });

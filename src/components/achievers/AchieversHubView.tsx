@@ -34,6 +34,8 @@ import { FlashcardsVaultTab } from './FlashcardsVaultTab';
 
 export interface AchieversHubViewProps {
   onNavigateToTab?: (tabId: string, context?: any) => void;
+  initialSubTab?: string;
+  onChangeSubTab?: (subTab: string) => void;
 }
 
 type HubTabId =
@@ -46,13 +48,45 @@ type HubTabId =
   | 'coding'
   | 'flashcards';
 
-export const AchieversHubView: React.FC<AchieversHubViewProps> = ({ onNavigateToTab }) => {
-  const [activeSubTab, setActiveSubTab] = useState<HubTabId>('arena');
+const VALID_HUB_TABS: readonly HubTabId[] = [
+  'arena',
+  'goals',
+  'workouts',
+  'mentors',
+  'games',
+  'tests',
+  'coding',
+  'flashcards',
+];
+
+function isHubTab(v?: string): v is HubTabId {
+  return Boolean(v && (VALID_HUB_TABS as readonly string[]).includes(v));
+}
+
+export const AchieversHubView: React.FC<AchieversHubViewProps> = ({
+  onNavigateToTab,
+  initialSubTab,
+  onChangeSubTab,
+}) => {
+  const [activeSubTab, setActiveSubTab] = useState<HubTabId>(() =>
+    isHubTab(initialSubTab) ? initialSubTab : 'arena'
+  );
   const [profile, setProfile] = useState<AchieversProfileState | null>(null);
   const [globalState, setGlobalState] = useState<AchieversGlobalState | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (isHubTab(initialSubTab) && initialSubTab !== activeSubTab) {
+      setActiveSubTab(initialSubTab);
+    }
+  }, [initialSubTab]);
+
+  const selectSubTab = (tab: HubTabId) => {
+    setActiveSubTab(tab);
+    onChangeSubTab?.(tab);
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -235,7 +269,22 @@ export const AchieversHubView: React.FC<AchieversHubViewProps> = ({ onNavigateTo
       )}
 
       {/* 8 Sub-Tabs */}
-      <div className="flex flex-wrap gap-2">
+      <div
+        role="tablist"
+        aria-label="Achievers Hub modules"
+        className="flex flex-wrap gap-2"
+        onKeyDown={(e) => {
+          const idx = tabs.findIndex((t) => t.id === activeSubTab);
+          if (idx < 0) return;
+          if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            selectSubTab(tabs[(idx + 1) % tabs.length].id);
+          } else if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            selectSubTab(tabs[(idx - 1 + tabs.length) % tabs.length].id);
+          }
+        }}
+      >
         {tabs.map((tab) => {
           const Icon = tab.icon;
           const active = activeSubTab === tab.id;
@@ -243,11 +292,13 @@ export const AchieversHubView: React.FC<AchieversHubViewProps> = ({ onNavigateTo
             <button
               key={tab.id}
               type="button"
-              onClick={() => setActiveSubTab(tab.id)}
+              role="tab"
+              aria-selected={active}
+              onClick={() => selectSubTab(tab.id)}
               className={`min-h-[44px] px-3.5 py-2 rounded-xl border text-xs font-black flex items-center gap-2 cursor-pointer transition-colors ${
                 active
                   ? 'bg-action text-white border-action dark:text-white dark:border-action'
-                  : 'bg-surface text-ink-soft border-line'
+                  : 'bg-surface text-ink-soft border-line hover:border-brand'
               }`}
             >
               <Icon className="w-4 h-4" />
