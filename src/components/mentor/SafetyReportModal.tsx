@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useId } from 'react';
+import { useDialogA11y } from '../../hooks/useDialogA11y';
 import {
   X,
   AlertTriangle,
@@ -36,6 +37,9 @@ export const SafetyReportModal: React.FC<SafetyReportModalProps> = ({
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const titleId = useId();
+  const dialogRef = useDialogA11y(isOpen, onClose);
+
   if (!isOpen) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -67,9 +71,17 @@ export const SafetyReportModal: React.FC<SafetyReportModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-scrim animate-in fade-in duration-200">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-scrim animate-in fade-in duration-200"
+      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+    >
       <div
         id="modal-safety-report"
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
         className="bg-surface border border-line rounded-2xl w-full max-w-lg flex flex-col elev-3 overflow-hidden animate-in zoom-in-95"
       >
         {/* Header */}
@@ -79,7 +91,7 @@ export const SafetyReportModal: React.FC<SafetyReportModalProps> = ({
               <ShieldAlert className="w-6 h-6" />
             </div>
             <div>
-              <h3 className="text-lg font-bold font-display text-ink">
+              <h3 id={titleId} className="text-lg font-bold font-display text-ink">
                 Safety &amp; Conduct Report
               </h3>
               <p className="text-xs text-rose-900 dark:text-rose-200">

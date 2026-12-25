@@ -21,7 +21,7 @@ export interface MobileAllTabsNavProps {
 
 const primary = ['dashboard', 'learn', 'copilot', 'practice'];
 
-export function MobileAllTabsNav({activeTab, setActiveTab, dailyAllowanceRemaining, desktop = false, onDismiss}: MobileAllTabsNavProps) {
+function MobileAllTabsNavInner({activeTab, setActiveTab, dailyAllowanceRemaining, desktop = false, onDismiss}: MobileAllTabsNavProps) {
   const { user, profile } = useAuth();
   const [isOpen, setIsOpen] = useState(desktop);
   const [syncing, setSyncing] = useState(false);
@@ -77,3 +77,5 @@ export function MobileAllTabsNav({activeTab, setActiveTab, dailyAllowanceRemaini
     </>
   );
 }
+
+export const MobileAllTabsNav = React.memo(MobileAllTabsNavInner);

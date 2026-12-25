@@ -2,6 +2,8 @@ import { Router, Request, Response } from 'express';
 import { Database, withUserLock } from '../db';
 import { requireAuth, requireRole, AuthenticatedRequest } from '../middleware/authMiddleware';
 import { AdaptiveAnalyticsEngine, invalidateUserAnalyticsCache } from '../services/adaptiveAnalyticsEngine';
+import { resolveTopicTitle } from '../services/questionSelectionEngine';
+import { isPublicHostname } from '../services/documentExtraction';
 import { SubjectId, ExamTrackId } from '../../src/types/curriculum';
 
 export const analyticsRouter = Router();
@@ -127,6 +129,8 @@ analyticsRouter.post('/mistakes/:mistakeId/resolve', async (req: Request, res: R
         throw new Error('Mistake not found.');
       }
       target.resolved = resolved !== undefined ? !!resolved : !target.resolved;
+      target.resolvedAt = target.resolved ? new Date().toISOString() : undefined;
+      Database.persistMistakeUpdate(target);
       Database.saveToDisk();
       invalidateUserAnalyticsCache(userId);
       return target;
@@ -169,8 +173,9 @@ analyticsRouter.post('/mistakes/:mistakeId/schedule-task', async (req: Request, 
       }
 
       const dateStr = scheduledDate || new Date().toISOString().split('T')[0];
+      const topicTitle = resolveTopicTitle(target.topicId);
       const task = Database.createTask(userId, {
-        title: `Remediate Mistake: ${target.topicId}`,
+        title: `Remediate Mistake: ${topicTitle}`,
         description: `Review and retry question "${target.questionText.slice(0, 80)}..."`,
         subjectId: (target.subjectId || 'math') as SubjectId,
         topicId: target.topicId,
@@ -250,13 +255,23 @@ analyticsRouter.post('/logs', (req: AuthenticatedRequest, res: Response) => {
     const allowedCategories = new Set(['LEARNING', 'PRACTICE', 'PLANNER', 'SYSTEM']);
     const safeCategory = allowedCategories.has(String(category)) ? String(category) : 'SYSTEM';
     const safeStatus = status === 'ERROR' ? 'ERROR' : 'INFO';
+    if (metadata !== undefined) {
+      if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata)) {
+        res.status(400).json({ success: false, error: 'metadata must be a JSON object.' });
+        return;
+      }
+      if (Buffer.byteLength(JSON.stringify(metadata), 'utf8') > 4096) {
+        res.status(400).json({ success: false, error: 'metadata payload exceeds 4 KB limit.' });
+        return;
+      }
+    }
     const log = Database.logEvent(
       safeCategory as any,
       String(action || 'CLIENT_ACTION').slice(0, 120),
       String(details || '').slice(0, 2000),
       safeStatus,
       userId,
-      metadata && typeof metadata === 'object' && !Array.isArray(metadata) ? metadata : undefined
+      metadata
     );
     res.json({ success: true, log });
   } catch (error: any) {
@@ -301,21 +316,7 @@ analyticsRouter.post('/webhook-config', requireRole('admin'), (req: Authenticate
         if (parsed.username || parsed.password) {
           return res.status(400).json({ success: false, error: 'Webhook URL must not include embedded credentials.' });
         }
-        const host = parsed.hostname.toLowerCase().replace(/^\[|\]$/g, '');
-        const isPrivateOrLocal =
-          host === 'localhost' ||
-          host === '0.0.0.0' ||
-          host === '::1' ||
-          host === 'metadata.google.internal' ||
-          host.startsWith('127.') ||
-          host.startsWith('10.') ||
-          host.startsWith('192.168.') ||
-          host.startsWith('169.254.') ||
-          /^172\.(1[6-9]|2\d|3[0-1])\./.test(host) ||
-          host.startsWith('fc') ||
-          host.startsWith('fd') ||
-          host.startsWith('fe80:');
-        if (isPrivateOrLocal) {
+        if (!isPublicHostname(parsed.hostname)) {
           return res.status(400).json({ success: false, error: 'Webhook URL cannot target local or private network addresses.' });
         }
       }

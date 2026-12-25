@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { SubjectId } from '../../types/curriculum';
 import { StudyTask, StudyTaskType, StudyTaskPriority } from '../../types/planner';
+import { useDialogA11y } from '../../hooks/useDialogA11y';
 
 interface TaskModalProps {
   task: StudyTask | null;
@@ -40,6 +41,8 @@ const SUBJECTS: { id: SubjectId; name: string }[] = [
   { id: 'physics', name: 'Physics' },
   { id: 'chemistry', name: 'Chemistry' },
   { id: 'biology', name: 'Biology' },
+  { id: 'english', name: 'English' },
+  { id: 'data_science', name: 'Data Science' },
 ];
 
 export const TaskModal: React.FC<TaskModalProps> = ({
@@ -49,6 +52,8 @@ export const TaskModal: React.FC<TaskModalProps> = ({
   onSave,
   onDelete,
 }) => {
+  const dialogRef = useDialogA11y(isOpen, onClose);
+  const titleId = React.useId();
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [taskType, setTaskType] = useState<StudyTaskType>('LEARN_CONCEPT');
@@ -96,8 +101,10 @@ export const TaskModal: React.FC<TaskModalProps> = ({
     setIsSubmitting(true);
     try {
       const [h, m] = scheduledStartTime.split(':').map(Number);
-      const totalM = h * 60 + m + estimatedDurationMinutes;
-      const scheduledEndTime = `${String(Math.floor(totalM / 60) % 24).padStart(2, '0')}:${String(totalM % 60).padStart(2, '0')}`;
+      const startMinutes = Math.min(23 * 60 + 58, Math.max(0, (Number.isFinite(h) ? h : 17) * 60 + (Number.isFinite(m) ? m : 30)));
+      const normalizedStartTime = `${String(Math.floor(startMinutes / 60)).padStart(2, '0')}:${String(startMinutes % 60).padStart(2, '0')}`;
+      const totalM = Math.min(23 * 60 + 59, Math.max(startMinutes + 1, startMinutes + estimatedDurationMinutes));
+      const scheduledEndTime = `${String(Math.floor(totalM / 60)).padStart(2, '0')}:${String(totalM % 60).padStart(2, '0')}`;
 
       await onSave({
         title: title.trim(),
@@ -105,7 +112,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
         taskType,
         subjectId,
         scheduledDate,
-        scheduledStartTime,
+        scheduledStartTime: normalizedStartTime,
         scheduledEndTime,
         estimatedDurationMinutes,
         priority,
@@ -120,8 +127,18 @@ export const TaskModal: React.FC<TaskModalProps> = ({
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-scrim">
+      <div
+        className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-scrim"
+        onClick={(e) => {
+          if (e.target === e.currentTarget) onClose();
+        }}
+      >
         <motion.div
+          ref={dialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={titleId}
+          tabIndex={-1}
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.95 }}
@@ -129,7 +146,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
         >
           {/* Header */}
           <div className="flex items-center justify-between pb-4 border-b border-line shrink-0">
-            <h3 className="font-black text-ink text-base font-display">
+            <h3 id={titleId} className="font-black text-ink text-base font-display">
               {task ? 'Edit Study Task' : 'Create New Study Task'}
             </h3>
             <button

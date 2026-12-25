@@ -25,6 +25,8 @@ import {
   RotateCcw,
   Eye,
   FunctionSquare,
+  Lock,
+  Globe,
 } from 'lucide-react';
 import { Button } from '../ui/Button';
 import { Badge } from '../ui/Badge';
@@ -46,7 +48,9 @@ interface ResourceViewerProps {
   onAddToPractice?: (resource: CreatorResource) => void;
   onSelectVersion?: (version: CreatorResourceVersion) => void;
   onRestoreVersion?: (version: CreatorResourceVersion) => void;
+  onTogglePrivacy?: (resource: CreatorResource, nextIsPublic: boolean) => void;
   isRestoringVersion?: boolean;
+  isUpdatingPrivacy?: boolean;
 }
 
 export const ResourceViewer: React.FC<ResourceViewerProps> = ({
@@ -58,12 +62,19 @@ export const ResourceViewer: React.FC<ResourceViewerProps> = ({
   onAddToPractice,
   onSelectVersion,
   onRestoreVersion,
+  onTogglePrivacy,
   isRestoringVersion = false,
+  isUpdatingPrivacy = false,
 }) => {
   const [selectedVersionNumber, setSelectedVersionNumber] = useState(resource.version);
   useEffect(() => setSelectedVersionNumber(resource.version), [resource.id, resource.version]);
   const latestVersionNumber = versions.reduce((latest, version) => Math.max(latest, version.versionNumber), resource.version);
   const selectedVersion = versions.find((version) => version.versionNumber === selectedVersionNumber);
+  const isPreviewingHistorical = Boolean(selectedVersion && selectedVersionNumber !== latestVersionNumber);
+  const displayedContent = isPreviewingHistorical && selectedVersion ? selectedVersion.content : resource.content;
+  const displayedResource: CreatorResource = isPreviewingHistorical && selectedVersion
+    ? { ...resource, version: selectedVersion.versionNumber, content: selectedVersion.content }
+    : resource;
   const [showRawJson, setShowRawJson] = useState<boolean>(false);
   const [copiedLink, setCopiedLink] = useState<boolean>(false);
   const [copyError, setCopyError] = useState<string>('');
@@ -95,30 +106,30 @@ export const ResourceViewer: React.FC<ResourceViewerProps> = ({
     if (showRawJson) {
       return (
         <div className="p-4 rounded-xl bg-subtle text-ink border border-line text-xs font-mono overflow-x-auto max-h-[600px]">
-          <pre>{JSON.stringify(resource.content, null, 2)}</pre>
+          <pre>{JSON.stringify(displayedContent, null, 2)}</pre>
         </div>
       );
     }
 
     switch (resource.resourceType) {
       case 'flashcards':
-        return <FlashcardDeckViewer flashcards={resource.content.flashcards || []} title={resource.title} />;
+        return <FlashcardDeckViewer flashcards={displayedContent.flashcards || []} title={resource.title} />;
       case 'quiz':
-        return <QuizViewer quiz={resource.content.quiz || []} title={resource.title} />;
+        return <QuizViewer quiz={displayedContent.quiz || []} title={resource.title} />;
       case 'mindmap':
         return (
           <MindMapViewer
-            mindmap={resource.content.mindmap || { rootTopic: resource.title, nodes: [] }}
+            mindmap={displayedContent.mindmap || { rootTopic: resource.title, nodes: [] }}
             title={resource.title}
           />
         );
       case 'slides':
-        return <SlideDeckViewer slides={resource.content.slides || []} title={resource.title} />;
+        return <SlideDeckViewer slides={displayedContent.slides || []} title={resource.title} />;
       case 'summary':
         return (
           <SummaryViewer
             summary={
-              resource.content.summary || {
+              displayedContent.summary || {
                 executiveSummary: 'No summary content',
                 theoremsAndPrinciples: [],
                 misconceptions: [],
@@ -132,7 +143,7 @@ export const ResourceViewer: React.FC<ResourceViewerProps> = ({
       case 'notes':
         return (
           <NotesViewer
-            notes={resource.content.notes || { title: resource.title, overview: '', sections: [] }}
+            notes={displayedContent.notes || { title: resource.title, overview: '', sections: [] }}
             title={resource.title}
             defaultReaderMode={readerMode}
           />
@@ -141,7 +152,7 @@ export const ResourceViewer: React.FC<ResourceViewerProps> = ({
         return (
           <WorksheetViewer
             worksheet={
-              resource.content.worksheet || {
+              displayedContent.worksheet || {
                 title: resource.title,
                 instructions: '',
                 difficulty: 'medium',
@@ -153,7 +164,7 @@ export const ResourceViewer: React.FC<ResourceViewerProps> = ({
         );
       case 'key_concepts':
       default:
-        return <KeyConceptsViewer keyConcepts={resource.content.keyConcepts || []} title={resource.title} defaultReaderMode={readerMode} />;
+        return <KeyConceptsViewer keyConcepts={displayedContent.keyConcepts || []} title={resource.title} defaultReaderMode={readerMode} />;
     }
   };
 
@@ -197,7 +208,31 @@ export const ResourceViewer: React.FC<ResourceViewerProps> = ({
                 >
                   {resource.difficulty}
                 </Badge>
-                <span className="text-xs text-ink-muted tabular-nums">v{resource.version}</span>
+                <span className="text-xs text-ink-muted tabular-nums">
+                  v{displayedResource.version}
+                  {isPreviewingHistorical ? ` (previewing historical · latest v${latestVersionNumber})` : ''}
+                </span>
+                {onTogglePrivacy ? (
+                  <button
+                    type="button"
+                    disabled={isUpdatingPrivacy}
+                    onClick={() => onTogglePrivacy(resource, !resource.isPublic)}
+                    aria-label={resource.isPublic ? 'Set resource to private' : 'Set resource to public'}
+                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-caption font-bold border transition-colors cursor-pointer ${
+                      resource.isPublic
+                        ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-300 dark:border-emerald-800'
+                        : 'bg-subtle text-ink-soft border-line hover:border-brand'
+                    }`}
+                  >
+                    {resource.isPublic ? <Globe className="w-3 h-3" /> : <Lock className="w-3 h-3" />}
+                    <span>{resource.isPublic ? 'Public' : 'Private'}</span>
+                  </button>
+                ) : (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-subtle text-ink-soft text-caption font-semibold">
+                    {resource.isPublic ? <Globe className="w-3 h-3" /> : <Lock className="w-3 h-3" />}
+                    <span>{resource.isPublic ? 'Public' : 'Private'}</span>
+                  </span>
+                )}
               </div>
               <h1 className="text-xl sm:text-2xl font-black text-ink mt-1">
                 {resource.title}
@@ -211,7 +246,7 @@ export const ResourceViewer: React.FC<ResourceViewerProps> = ({
               <Button
                 variant="primary"
                 size="sm"
-                onClick={() => onAddToPractice(resource)}
+                onClick={() => onAddToPractice(displayedResource)}
                 leftIcon={<Send className="w-3.5 h-3.5" />}
                 className="text-xs"
               >
@@ -223,7 +258,7 @@ export const ResourceViewer: React.FC<ResourceViewerProps> = ({
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => onExport(resource)}
+                onClick={() => onExport(displayedResource)}
                 leftIcon={<Download className="w-3.5 h-3.5" />}
                 className="text-xs"
               >

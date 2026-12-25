@@ -348,18 +348,18 @@ export const AdminAiCostDashboardPanel: React.FC<AdminAiCostDashboardPanelProps>
           <div className="h-60 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={dashboard.dailySeries}>
-                <CartesianGrid strokeDasharray="3 3" stroke="var(--border-line)" />
-                <XAxis dataKey="date" tick={{ fontSize: 11, fill: 'var(--text-muted)' }} />
-                <YAxis tick={{ fontSize: 11, fill: 'var(--text-muted)' }} />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" />
+                <XAxis dataKey="date" tick={{ fontSize: 11, fill: 'var(--color-text-muted)' }} />
+                <YAxis tick={{ fontSize: 11, fill: 'var(--color-text-muted)' }} />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: 'var(--bg-surface)',
-                    borderColor: 'var(--border-line)',
+                    backgroundColor: 'var(--color-bg-surface)',
+                    borderColor: 'var(--color-border)',
                     borderRadius: '0.75rem',
-                    color: 'var(--text-primary)',
+                    color: 'var(--color-text-primary)',
                   }}
                 />
-                <Area type="monotone" dataKey="spendUsd" name="Actual Spend ($)" stroke="var(--brand)" fill="var(--brand)" fillOpacity={0.2} />
+                <Area type="monotone" dataKey="spendUsd" name="Actual Spend ($)" stroke="var(--color-primary)" fill="var(--color-primary)" fillOpacity={0.2} />
                 <Area type="monotone" dataKey="savedUsd" name="Est. Saved ($)" stroke="#10B981" fill="#10B981" fillOpacity={0.2} />
               </AreaChart>
             </ResponsiveContainer>
@@ -374,18 +374,18 @@ export const AdminAiCostDashboardPanel: React.FC<AdminAiCostDashboardPanelProps>
           <div className="h-60 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={dashboard.byFeature.slice(0, 8)}>
-                <CartesianGrid strokeDasharray="3 3" stroke="var(--border-line)" />
-                <XAxis dataKey="feature" tick={{ fontSize: 10, fill: 'var(--text-muted)' }} />
-                <YAxis tick={{ fontSize: 11, fill: 'var(--text-muted)' }} />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" />
+                <XAxis dataKey="feature" tick={{ fontSize: 10, fill: 'var(--color-text-muted)' }} />
+                <YAxis tick={{ fontSize: 11, fill: 'var(--color-text-muted)' }} />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: 'var(--bg-surface)',
-                    borderColor: 'var(--border-line)',
+                    backgroundColor: 'var(--color-bg-surface)',
+                    borderColor: 'var(--color-border)',
                     borderRadius: '0.75rem',
-                    color: 'var(--text-primary)',
+                    color: 'var(--color-text-primary)',
                   }}
                 />
-                <Bar dataKey="requests" name="Total Calls" fill="var(--brand)" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="requests" name="Total Calls" fill="var(--color-primary)" radius={[4, 4, 0, 0]} />
                 <Bar dataKey="cacheHits" name="Cache/Bank Hits" fill="#10B981" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
@@ -411,7 +411,7 @@ export const AdminAiCostDashboardPanel: React.FC<AdminAiCostDashboardPanelProps>
                   <th className="py-2 pl-2 text-right">Spend</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[var(--border-line)] tabular-nums">
+              <tbody className="divide-y divide-[var(--color-border)] tabular-nums">
                 {dashboard.byModel.length === 0 ? (
                   <tr>
                     <td colSpan={5} className="py-4 text-center text-ink-muted">
@@ -449,7 +449,7 @@ export const AdminAiCostDashboardPanel: React.FC<AdminAiCostDashboardPanelProps>
                   <th className="py-2 pl-2 text-right">Cost (USD)</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[var(--border-line)] tabular-nums">
+              <tbody className="divide-y divide-[var(--color-border)] tabular-nums">
                 {dashboard.mostExpensiveOperations.length === 0 ? (
                   <tr>
                     <td colSpan={4} className="py-4 text-center text-ink-muted">
@@ -500,7 +500,7 @@ export const AdminAiCostDashboardPanel: React.FC<AdminAiCostDashboardPanelProps>
                   <th className="py-2 pl-2 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[var(--border-line)] tabular-nums">
+              <tbody className="divide-y divide-[var(--color-border)] tabular-nums">
                 {dashboard.topUsers.length === 0 ? (
                   <tr>
                     <td colSpan={5} className="py-4 text-center text-ink-muted">

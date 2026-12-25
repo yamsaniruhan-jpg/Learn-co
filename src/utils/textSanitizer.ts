@@ -476,8 +476,8 @@ export function resourceToPlainText(resource: CreatorResource): string {
     if (s.misconceptions && Array.isArray(s.misconceptions) && s.misconceptions.length > 0) {
       out += `COMMON MISCONCEPTIONS & CORRECTIONS:\n`;
       s.misconceptions.forEach((m: any) => {
-        out += `• Misconception: ${toCleanDocumentText(m.misconception)}\n`;
-        out += `  Correction:    ${toCleanDocumentText(m.correction)}\n`;
+        out += `• Misconception: ${toCleanDocumentText(m.misconception || m.myth)}\n`;
+        out += `  Correction:    ${toCleanDocumentText(m.correction || m.truth)}\n`;
       });
       out += `\n`;
     }
@@ -535,7 +535,7 @@ export function resourceToPlainText(resource: CreatorResource): string {
     if (w.problems && Array.isArray(w.problems)) {
       w.problems.forEach((p: any, idx: number) => {
         out += `Problem ${p.problemNumber || idx + 1} (${p.rubricScore || 10} pts):\n`;
-        out += `${toCleanDocumentText(p.problemStatement || p.question || p.problemText)}\n`;
+        out += `${toCleanDocumentText(p.problemStatement || p.prompt || p.question || p.problemText)}\n`;
         if (p.solutionSteps && Array.isArray(p.solutionSteps)) {
           out += `Solution Steps:\n`;
           p.solutionSteps.forEach((step: string, sIdx: number) => {
@@ -559,7 +559,7 @@ export function resourceToPlainText(resource: CreatorResource): string {
     out += `CONCEPT MIND MAP: ${toCleanDocumentText(m.rootTopic || resource.title)}\n\n`;
     (m.nodes || []).forEach((node: any, idx: number) => {
       out += `${idx + 1}. ${toCleanDocumentText(node.label)}${node.category ? ` [${node.category}]` : ''}\n`;
-      if (node.description) out += `   ${toCleanDocumentText(node.description)}\n`;
+      if (node.description || node.summary) out += `   ${toCleanDocumentText(node.description || node.summary)}\n`;
       if (node.formula) out += `   Formula: ${toCleanDocumentText(node.formula)}\n`;
       out += `\n`;
     });
@@ -570,10 +570,10 @@ export function resourceToPlainText(resource: CreatorResource): string {
   if (resource.resourceType === 'key_concepts' && content.keyConcepts && Array.isArray(content.keyConcepts)) {
     out += `KEY CONCEPTS & INVARIANTS (${content.keyConcepts.length})\n\n`;
     content.keyConcepts.forEach((item: any, idx: number) => {
-      out += `${idx + 1}. ${toCleanDocumentText(item.concept)}\n`;
+      out += `${idx + 1}. ${toCleanDocumentText(item.concept || item.term)}\n`;
       out += `   Definition: ${toCleanDocumentText(item.definition)}\n`;
       if (item.formula) out += `   Formula:    ${toCleanDocumentText(item.formula)}\n`;
-      if (item.invariant) out += `   Rule:       ${toCleanDocumentText(item.invariant)}\n`;
+      if (item.invariant || item.formulaOrLaw) out += `   Rule:       ${toCleanDocumentText(item.invariant || item.formulaOrLaw)}\n`;
       if (item.example) out += `   Example:    ${toCleanDocumentText(item.example)}\n`;
       out += `\n${subDivider}\n\n`;
     });

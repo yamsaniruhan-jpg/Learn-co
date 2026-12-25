@@ -41,7 +41,8 @@ describe('launch readiness regressions', () => {
     const missing = await request(app).post('/api/creator/generate').set(auth()).send({ resourceType: 'flashcards', sourceIds: ['not-found'] });
     const blocked = await request(app).post('/api/creator/generate').set(auth()).send({ resourceType: 'flashcards', sourceUrl: 'http://127.0.0.1/private' });
     const after = await request(app).get('/api/creator/quota').set(auth());
-    expect(missing.status).toBe(400);
+    expect(missing.status).toBe(404);
+    expect(missing.body.code).toBe('CREATOR_SOURCE_NOT_FOUND');
     expect(blocked.status).toBe(400);
     expect(after.body.quotas.artifacts.used).toBe(before.body.quotas.artifacts.used);
   });

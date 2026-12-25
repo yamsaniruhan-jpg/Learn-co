@@ -71,7 +71,7 @@
     --color-primary: #6C5CE7;
     --color-secondary: #059C86;
     --color-accent: #FFB84D;
-    --color-success: #0C8866;
+    --color-success: #0A7E5E;
     --color-error: #C8324F;
     --color-text-primary: #181B2E;
     --color-text-secondary: #545B72;
@@ -92,6 +92,11 @@
     --elev-brand: 0 5px 12px rgb(103 77 232 / 20%);
     --elev-brand-soft: 0 2px 5px rgb(103 77 232 / 12%);
     --color-violet-electric: #8264FF;
+    --topbar: 56px;
+    --bottom-bar: 66px;
+    --page-pad: clamp(18px, 3vw, 54px);
+    --page-max: 1320px;
+    --rail-pad: 18px;
   }
 
   .dark {
@@ -123,13 +128,16 @@
     --elev-2: 0 5px 20px rgb(0 0 0 / 18%);
     --elev-3: 0 20px 60px rgb(0 0 0 / 38%);
   }
-  /* Unlockable Study Themes (light & dark compatible) */
+  /* Unlockable Study Themes (light & dark WCAG AA >= 4.5:1 calibrated) */
   html.theme-aurora {
     --color-primary: #2563EB;
     --color-secondary: #06B6D4;
     --color-violet-electric: #3B82F6;
     --color-bg-canvas: #F3F7FD;
     --color-border-strong: #93C5FD;
+    --brand-text: #1D4ED8;
+    --action: #1E40AF;
+    --action-hover: #1E3A8A;
   }
   html.dark.theme-aurora {
     --color-primary: #60A5FA;
@@ -138,6 +146,9 @@
     --color-bg-canvas: #080E1A;
     --color-bg-surface: #0F172A;
     --color-border-strong: #334155;
+    --brand-text: #60A5FA;
+    --action: #2563EB;
+    --action-hover: #1D4ED8;
   }
 
   html.theme-emerald {
@@ -146,6 +157,9 @@
     --color-violet-electric: #10B981;
     --color-bg-canvas: #F2FAF6;
     --color-border-strong: #6EE7B7;
+    --brand-text: #047857;
+    --action: #047857;
+    --action-hover: #065F46;
   }
   html.dark.theme-emerald {
     --color-primary: #34D399;
@@ -154,6 +168,9 @@
     --color-bg-canvas: #071310;
     --color-bg-surface: #0D1F1A;
     --color-border-strong: #1E3A32;
+    --brand-text: #34D399;
+    --action: #047857;
+    --action-hover: #065F46;
   }
 
   html.theme-solar {
@@ -162,6 +179,9 @@
     --color-violet-electric: #F59E0B;
     --color-bg-canvas: #FDF8F2;
     --color-border-strong: #FCD34D;
+    --brand-text: #B45309;
+    --action: #B45309;
+    --action-hover: #92400E;
   }
   html.dark.theme-solar {
     --color-primary: #FBBF24;
@@ -170,14 +190,14 @@
     --color-bg-canvas: #120E09;
     --color-bg-surface: #1C1610;
     --color-border-strong: #443726;
+    --brand-text: #FBBF24;
+    --action: #B45309;
+    --action-hover: #92400E;
   }
 
   html:is(.theme-aurora, .theme-emerald, .theme-solar) {
-    --brand-text: var(--color-primary);
     --brand-tint: color-mix(in srgb, var(--color-primary) 12%, var(--color-bg-surface));
     --brand-tint-strong: color-mix(in srgb, var(--color-primary) 28%, var(--color-bg-surface));
-    --action: color-mix(in srgb, var(--color-primary) 74%, black);
-    --action-hover: color-mix(in srgb, var(--color-primary) 62%, black);
   }
   html { scroll-behavior: smooth; scroll-padding-top: 90px; font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
   body { background: var(--color-bg-canvas); color: var(--color-text-primary); min-height: 100dvh; letter-spacing: -0.012em; }

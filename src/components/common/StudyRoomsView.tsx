@@ -18,6 +18,8 @@ import {
   Check,
   Trash2,
   Swords,
+  UserX,
+  AlertCircle,
 } from 'lucide-react';
 import { LearningClient } from '../../services/learningClient';
 import { gradeQuestionAnswer } from '../../utils/gradeAnswer';
@@ -25,6 +27,7 @@ import type { QuestionBankItem } from '../../types/curriculum';
 import { Button } from '../ui/Button';
 import { useAuth } from '../../context/AuthContext';
 import { buildApiHeaders } from '../../utils/csrf';
+import { useDialogA11y } from '../../hooks/useDialogA11y';
 import {
   createFirestoreStudyRoom,
   deleteFirestoreStudyRoom,
@@ -57,6 +60,7 @@ interface RoomMessage {
   user: string;
   text: string;
   time: string;
+  createdAt?: number;
 }
 
 interface RoomTimerState {
@@ -85,6 +89,8 @@ interface Room {
   visibility?: RoomVisibility;
   roomCode?: string | null;
   hostName?: string;
+  maxParticipants?: number;
+  isFull?: boolean;
   isHost?: boolean;
   isLocked?: boolean;
   peers: RoomPeer[];
@@ -92,6 +98,24 @@ interface Room {
   messages: RoomMessage[];
   timer: RoomTimerState;
   activePoll: RoomPoll | null;
+}
+
+function mergeRoomMessages(existing: RoomMessage[], incoming: RoomMessage[]): RoomMessage[] {
+  const byId = new Map<string, RoomMessage>();
+  for (const m of existing) {
+    if (m?.id) byId.set(m.id, m);
+  }
+  for (const m of incoming) {
+    if (m?.id) byId.set(m.id, m);
+  }
+  const list = Array.from(byId.values());
+  list.sort((a, b) => {
+    const ta = typeof a.createdAt === 'number' ? a.createdAt : 0;
+    const tb = typeof b.createdAt === 'number' ? b.createdAt : 0;
+    if (ta && tb && ta !== tb) return ta - tb;
+    return 0;
+  });
+  return list.slice(-100);
 }
 
 // Identity is assigned by the server (authenticated user or a signed guest
@@ -138,7 +162,9 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
   const [newVisibility, setNewVisibility] = useState<RoomVisibility>('public');
   const [newRoomCode, setNewRoomCode] = useState(() => generateRoomCode());
   const [newPassword, setNewPassword] = useState('');
+  const [newMaxParticipants, setNewMaxParticipants] = useState<number>(12);
   const [createError, setCreateError] = useState<string | null>(null);
+  const [roomBannerNotice, setRoomBannerNotice] = useState<string | null>(null);
 
   // Join private room modal state
   const [joinCode, setJoinCode] = useState('');
@@ -152,6 +178,22 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
   const [deleteConfirmRoom, setDeleteConfirmRoom] = useState<Room | null>(null);
   const [deletingRoom, setDeletingRoom] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+
+  const closeCreateRoom = useCallback(() => setIsCreateModalOpen(false), []);
+  const closeJoinPrivate = useCallback(() => setIsJoinPrivateModalOpen(false), []);
+  const closePollModal = useCallback(() => setIsPollModalOpen(false), []);
+  const closeDeleteConfirm = useCallback(() => {
+    if (!deletingRoom) setDeleteConfirmRoom(null);
+  }, [deletingRoom]);
+
+  const createDialogRef = useDialogA11y(isCreateModalOpen, closeCreateRoom);
+  const joinDialogRef = useDialogA11y(isJoinPrivateModalOpen, closeJoinPrivate);
+  const pollDialogRef = useDialogA11y(isPollModalOpen, closePollModal);
+  const deleteDialogRef = useDialogA11y(Boolean(deleteConfirmRoom), closeDeleteConfirm);
+  const createTitleId = React.useId();
+  const joinTitleId = React.useId();
+  const pollTitleId = React.useId();
+  const deleteTitleId = React.useId();
 
   const [inputMsg, setInputMsg] = useState('');
   const [pollQuestion, setPollQuestion] = useState('');
@@ -168,6 +210,7 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
   const wsRef = useRef<WebSocket | null>(null);
   const activeRoomIdRef = useRef<string>(activeRoomId);
   const accessTicketsRef = useRef<Record<string, string>>({});
+  const displayNameRef = useRef<string>(displayName);
   const reconnectTimerRef = useRef<number | null>(null);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
 
@@ -178,6 +221,13 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
   useEffect(() => {
     accessTicketsRef.current = accessTickets;
   }, [accessTickets]);
+
+  useEffect(() => {
+    displayNameRef.current = displayName;
+    if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+      wsRef.current.send(JSON.stringify({ type: 'peer:update_name', displayName }));
+    }
+  }, [displayName]);
 
   useEffect(() => {
     if (user?.id) {
@@ -291,7 +341,7 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
       // id is never used as proof of identity.
       const openSocket = () => {
         if (unmounted) return;
-        const url = `${protocol}//${window.location.host}/ws/study-rooms?name=${encodeURIComponent(displayName)}`;
+        const url = `${protocol}//${window.location.host}/ws/study-rooms?name=${encodeURIComponent(displayNameRef.current)}`;
         setConnectionState(attempt === 0 ? 'connecting' : 'reconnecting');
         const ws = new WebSocket(url);
         wsRef.current = ws;
@@ -326,7 +376,7 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
           JSON.stringify({
             type: 'room:join',
             roomId: activeRoomIdRef.current,
-            displayName,
+            displayName: displayNameRef.current,
             accessTicket: accessTicketsRef.current[activeRoomIdRef.current],
           })
         );
@@ -355,7 +405,14 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
           }
           case 'room:state': {
             if (msg.room && msg.room.id === activeRoomIdRef.current) {
-              setActiveRoomState(msg.room);
+              setRoomBannerNotice(null);
+              setActiveRoomState((prev) => {
+                if (!prev || prev.id !== msg.room.id) return msg.room;
+                return {
+                  ...msg.room,
+                  messages: mergeRoomMessages(prev.messages || [], msg.room.messages || []),
+                };
+              });
             }
             break;
           }
@@ -364,6 +421,22 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
               setJoinTargetRoomId(msg.roomId);
               setJoinError(msg.error || 'Enter room code and password to unlock.');
               setIsJoinPrivateModalOpen(true);
+            } else if (msg.code === 'ROOM_FULL' || msg.code === 'ROOM_KICKED' || msg.code === 'KICK_DENIED') {
+              setRoomBannerNotice(msg.error || 'Unable to access this study room.');
+            }
+            break;
+          }
+          case 'room:kicked': {
+            if (msg.roomId && msg.roomId === activeRoomIdRef.current) {
+              setRoomBannerNotice(msg.error || 'You have been removed from this study room by the host.');
+              setRooms((prev) => {
+                const fallback = prev.find((r) => r.id !== msg.roomId && !r.isLocked) || prev[0] || null;
+                if (fallback) {
+                  setActiveRoomId(fallback.id);
+                  setActiveRoomState(fallback);
+                }
+                return prev;
+              });
             }
             break;
           }
@@ -439,7 +512,33 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
         wsRef.current = null;
       }
     };
-  }, [displayName]);
+  }, []);
+
+  // Poll room snapshot over HTTP while WebSocket is connecting or reconnecting
+  useEffect(() => {
+    if (connectionState === 'connected' || !activeRoomId) return;
+    const ticket = accessTickets[activeRoomId];
+    const pollId = window.setInterval(() => {
+      fetch(`/api/study-rooms/${encodeURIComponent(activeRoomId)}`, {
+        credentials: 'include',
+        headers: ticket ? { 'x-room-ticket': ticket } : {},
+      })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          if (d?.room && d.room.id === activeRoomIdRef.current) {
+            setActiveRoomState((prev) => {
+              if (!prev || prev.id !== d.room.id) return d.room;
+              return {
+                ...d.room,
+                messages: mergeRoomMessages(prev.messages || [], d.room.messages || []),
+              };
+            });
+          }
+        })
+        .catch(() => {});
+    }, 3500);
+    return () => window.clearInterval(pollId);
+  }, [connectionState, activeRoomId, accessTickets]);
 
   const handleSelectRoom = (roomId: string, ticketOverride?: string) => {
     const candidate = rooms.find((r) => r.id === roomId);
@@ -609,6 +708,7 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
           password: newVisibility === 'private' ? newPassword.trim() : undefined,
           peerId: peerIdRef.current,
           hostName: displayName,
+          maxParticipants: newMaxParticipants,
         }),
       });
       const data = await res.json();
@@ -861,6 +961,38 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
     }
   };
 
+  const handleKickPeer = async (targetPeerId: string) => {
+    if (!activeRoomId || !targetPeerId) return;
+    const sent = sendWsEvent({
+      type: 'peer:kick',
+      roomId: activeRoomId,
+      targetPeerId,
+    });
+    if (sent) return;
+
+    try {
+      const res = await fetch(`/api/study-rooms/${encodeURIComponent(activeRoomId)}/kick`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: buildApiHeaders(),
+        body: JSON.stringify({ targetPeerId }),
+      });
+      if (res.ok) {
+        setActiveRoomState((prev) =>
+          prev && prev.id === activeRoomId
+            ? {
+                ...prev,
+                peers: prev.peers.filter((p) => p.peerId !== targetPeerId),
+                peerCount: Math.max(0, prev.peerCount - 1),
+              }
+            : prev
+        );
+      }
+    } catch {
+      // Ignore transient HTTP fallback error
+    }
+  };
+
   const handleLaunchRoomSprint = async () => {
     setSprintLoading(true);
     setSprintScore(null);
@@ -978,6 +1110,23 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
         </div>
       </div>
 
+      {roomBannerNotice && (
+        <div className="p-3.5 rounded-2xl bg-danger-soft border border-line flex items-center justify-between gap-3 text-xs text-danger font-semibold">
+          <div className="flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 shrink-0" />
+            <span>{roomBannerNotice}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setRoomBannerNotice(null)}
+            aria-label="Dismiss room notice"
+            className="p-1 rounded-lg hover:bg-hover cursor-pointer"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
+
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Rooms Sidebar */}
         <div className="space-y-3">
@@ -1050,7 +1199,11 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
                           : 'bg-canvas dark:bg-subtle text-ink-soft'
                       }`}
                     >
-                      {isLocked ? 'Locked' : `${room.peerCount} Online`}
+                      {isLocked
+                        ? 'Locked'
+                        : room.maxParticipants
+                        ? `${room.peerCount}/${room.maxParticipants} Online`
+                        : `${room.peerCount} Online`}
                     </div>
                   </button>
                   {room.isHost && (
@@ -1227,6 +1380,17 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
                         >
                           <span className="w-2 h-2 rounded-full" style={{ backgroundColor: p.color }} />
                           <span>{p.displayName}</span>
+                          {activeRoom?.isHost && p.peerId !== peerIdRef.current && (
+                            <button
+                              type="button"
+                              onClick={() => void handleKickPeer(p.peerId)}
+                              title={`Remove ${p.displayName} from room`}
+                              aria-label={`Remove ${p.displayName} from room`}
+                              className="ml-0.5 text-ink-soft hover:text-rose-600 cursor-pointer"
+                            >
+                              <UserX className="w-3 h-3" />
+                            </button>
+                          )}
                         </span>
                       ))
                     )}
@@ -1400,17 +1564,29 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
 
       {/* Create Room Modal (Public or Private with Room Code & Password) */}
       {isCreateModalOpen && (
-        <div className="fixed inset-0 z-50 bg-scrim flex items-center justify-center p-4 animate-in fade-in">
-          <div className="w-full max-w-md rounded-2xl bg-surface border border-line elev-3 p-6 sm:p-8 space-y-5 max-h-[90vh] overflow-y-auto">
+        <div
+          className="fixed inset-0 z-50 bg-scrim flex items-center justify-center p-4 animate-in fade-in"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setIsCreateModalOpen(false);
+          }}
+        >
+          <div
+            ref={createDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={createTitleId}
+            tabIndex={-1}
+            className="w-full max-w-md rounded-2xl bg-surface border border-line elev-3 p-6 sm:p-8 space-y-5 max-h-[90vh] overflow-y-auto"
+          >
             <div className="flex items-center justify-between border-b border-line pb-4">
-              <h3 className="text-base font-black text-ink flex items-center gap-2">
+              <h3 id={createTitleId} className="text-base font-black text-ink flex items-center gap-2">
                 <Users className="w-5 h-5 text-brand-text" />
                 <span>Create Collaborative Study Room</span>
               </h3>
               <button
                 type="button"
                 onClick={() => setIsCreateModalOpen(false)}
-                className="p-1.5 rounded-xl text-ink-soft hover:bg-canvas dark:hover:bg-subtle cursor-pointer"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-ink-soft hover:bg-canvas dark:hover:bg-subtle cursor-pointer"
                 aria-label="Close create room dialog"
               >
                 <X className="w-4 h-4" />
@@ -1486,6 +1662,21 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
                 />
               </div>
 
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-ink">Max Participants</label>
+                <select
+                  value={newMaxParticipants}
+                  onChange={(e) => setNewMaxParticipants(Number(e.target.value))}
+                  aria-label="Max room participants"
+                  className="w-full px-4 py-2.5 rounded-xl border border-line bg-[#FAF9FF] dark:bg-subtle text-xs text-ink font-medium"
+                >
+                  <option value={4}>4 Scholars (Focused Pod)</option>
+                  <option value={8}>8 Scholars (Study Group)</option>
+                  <option value={12}>12 Scholars (Standard Cohort)</option>
+                  <option value={25}>25 Scholars (Seminar Room)</option>
+                </select>
+              </div>
+
               {newVisibility === 'private' && (
                 <div className="p-4 rounded-2xl bg-canvas dark:bg-subtle border border-line space-y-3">
                   <div>
@@ -1534,17 +1725,29 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
 
       {/* Join Private Room Modal */}
       {isJoinPrivateModalOpen && (
-        <div className="fixed inset-0 z-50 bg-scrim flex items-center justify-center p-4 animate-in fade-in">
-          <div className="w-full max-w-md rounded-2xl bg-surface border border-line elev-3 p-6 space-y-5">
+        <div
+          className="fixed inset-0 z-50 bg-scrim flex items-center justify-center p-4 animate-in fade-in"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setIsJoinPrivateModalOpen(false);
+          }}
+        >
+          <div
+            ref={joinDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={joinTitleId}
+            tabIndex={-1}
+            className="w-full max-w-md rounded-2xl bg-surface border border-line elev-3 p-6 space-y-5"
+          >
             <div className="flex items-center justify-between border-b border-line pb-3">
-              <h3 className="text-base font-black text-ink flex items-center gap-2">
+              <h3 id={joinTitleId} className="text-base font-black text-ink flex items-center gap-2">
                 <KeyRound className="w-5 h-5 text-brand-text" />
                 <span>Unlock Private Study Room</span>
               </h3>
               <button
                 type="button"
                 onClick={() => setIsJoinPrivateModalOpen(false)}
-                className="p-1.5 rounded-xl text-ink-soft hover:bg-canvas dark:hover:bg-subtle cursor-pointer"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-ink-soft hover:bg-canvas dark:hover:bg-subtle cursor-pointer"
                 aria-label="Close join private room modal"
               >
                 <X className="w-4 h-4" />
@@ -1594,17 +1797,29 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
 
       {/* Launch Live Poll Modal */}
       {isPollModalOpen && (
-        <div className="fixed inset-0 z-50 bg-scrim flex items-center justify-center p-4 animate-in fade-in">
-          <div className="w-full max-w-md rounded-2xl bg-surface border border-line elev-3 p-6 space-y-5">
+        <div
+          className="fixed inset-0 z-50 bg-scrim flex items-center justify-center p-4 animate-in fade-in"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setIsPollModalOpen(false);
+          }}
+        >
+          <div
+            ref={pollDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={pollTitleId}
+            tabIndex={-1}
+            className="w-full max-w-md rounded-2xl bg-surface border border-line elev-3 p-6 space-y-5"
+          >
             <div className="flex items-center justify-between border-b border-line pb-3">
-              <h3 className="text-base font-black text-ink flex items-center gap-2">
+              <h3 id={pollTitleId} className="text-base font-black text-ink flex items-center gap-2">
                 <BarChart3 className="w-5 h-5 text-brand-text" />
                 <span>Launch Room Poll</span>
               </h3>
               <button
                 type="button"
                 onClick={() => setIsPollModalOpen(false)}
-                className="p-1.5 rounded-xl text-ink-soft hover:bg-canvas dark:hover:bg-subtle cursor-pointer"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-ink-soft hover:bg-canvas dark:hover:bg-subtle cursor-pointer"
                 aria-label="Close poll modal"
               >
                 <X className="w-4 h-4" />
@@ -1647,10 +1862,22 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
       )}
       {/* Delete Room Confirmation Modal */}
       {deleteConfirmRoom && (
-        <div className="fixed inset-0 z-50 bg-scrim flex items-center justify-center p-4 animate-in fade-in">
-          <div className="w-full max-w-md rounded-2xl bg-surface border border-line elev-3 p-6 space-y-5">
+        <div
+          className="fixed inset-0 z-50 bg-scrim flex items-center justify-center p-4 animate-in fade-in"
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !deletingRoom) setDeleteConfirmRoom(null);
+          }}
+        >
+          <div
+            ref={deleteDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={deleteTitleId}
+            tabIndex={-1}
+            className="w-full max-w-md rounded-2xl bg-surface border border-line elev-3 p-6 space-y-5"
+          >
             <div className="flex items-center justify-between border-b border-line pb-3">
-              <h3 className="text-base font-black text-ink flex items-center gap-2">
+              <h3 id={deleteTitleId} className="text-base font-black text-ink flex items-center gap-2">
                 <Trash2 className="w-5 h-5 text-rose-500" />
                 <span>Delete Study Room?</span>
               </h3>
@@ -1658,7 +1885,7 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
                 type="button"
                 onClick={() => setDeleteConfirmRoom(null)}
                 disabled={deletingRoom}
-                className="p-1.5 rounded-xl text-ink-soft hover:bg-canvas dark:hover:bg-subtle cursor-pointer"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-ink-soft hover:bg-canvas dark:hover:bg-subtle cursor-pointer"
                 aria-label="Close delete room confirmation"
               >
                 <X className="w-4 h-4" />

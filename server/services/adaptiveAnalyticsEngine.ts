@@ -1,5 +1,6 @@
 import { Database } from '../db';
 import { CURRICULUM_DATA, EXAM_TRACKS } from '../../src/data/curriculumData';
+import { resolveConceptTitle, resolveTopicTitle } from './questionSelectionEngine';
 import { MistakeRecord, QuestionAttemptRecord, UserGamification, UserProfile, XPTransaction } from '../../src/types/auth';
 import { StudyTask } from '../../src/types/planner';
 import {
@@ -428,7 +429,7 @@ export class AdaptiveAnalyticsEngine {
     for (const chapter of subject.chapters) {
       for (const topic of chapter.topics) {
         const topicMasteries = masteries.filter(
-          (m) => m.subjectId === subjectId && (m.topicId === topic.id || m.chapterId === chapter.id)
+          (m) => m.subjectId === subjectId && m.topicId === topic.id
         );
         const topicAttempts = attempts.filter(
           (a) => a.subjectId === subjectId && (a.topicId === topic.id || a.topicId === topic.title)
@@ -539,19 +540,23 @@ export class AdaptiveAnalyticsEngine {
         difficultyDistribution[m.difficulty as DifficultyLevel] += 1;
       }
 
-      // Group repeated mistake concepts
+      // Group repeated mistake concepts with human-readable concept/topic titles
       const cKey = m.conceptId || m.topicId || 'general';
       if (!conceptMistakeCounts[cKey]) {
+        const readableTitle =
+          resolveConceptTitle(m.conceptId) ||
+          resolveTopicTitle(m.topicId) ||
+          'General Concept';
         conceptMistakeCounts[cKey] = {
           conceptId: m.conceptId || cKey,
-          conceptTitle: m.topicId || 'Unknown Concept',
+          conceptTitle: readableTitle,
           subjectId: (m.subjectId || 'math') as SubjectId,
           topicId: m.topicId,
           count: 0,
           lastOccurredAt: m.createdAt,
         };
       }
-      conceptMistakeCounts[cKey].count += 1;
+      conceptMistakeCounts[cKey].count += Math.max(1, m.mistakeCount || 1);
       if (new Date(m.createdAt) > new Date(conceptMistakeCounts[cKey].lastOccurredAt)) {
         conceptMistakeCounts[cKey].lastOccurredAt = m.createdAt;
       }
@@ -1070,7 +1075,15 @@ export class AdaptiveAnalyticsEngine {
 
     const isColdStart = userStats.totalAttempts === 0;
     const overallAccuracy = userStats.completedAttempts > 0 ? userStats.accuracyPercentage : null;
-    const topicDetails = this.calculateTopicDetails(userId, 'math', masteries, attempts, mistakes);
+    const activeSubjectIds = Array.from(
+      new Set<SubjectId>([
+        'math',
+        ...subjectSummaries.filter((s) => s.totalAttempts > 0).map((s) => s.subjectId),
+      ])
+    );
+    const topicDetails = activeSubjectIds.flatMap((subjId) =>
+      this.calculateTopicDetails(userId, subjId, masteries, attempts, mistakes)
+    );
 
     const dashboard: LearnerAnalyticsDashboardData = {
       userStatistics: userStats,

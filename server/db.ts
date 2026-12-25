@@ -68,6 +68,7 @@ import {
   SEED_MENTORSHIP_FEEDBACK,
 } from './data/mentorshipSeedData';
 import {
+  DayOfWeek,
   StudyGoal,
   StudyPlan,
   StudyTask,
@@ -97,6 +98,7 @@ import {
   revokeUserSessionsInSql,
   commitPasswordResetToSql,
   persistPracticeAttemptAtomicToSql,
+  persistMistakeToSql,
   persistXpUpdateAtomicToSql,
   persistMentorProfileToSql,
   persistMentorshipRequestToSql,
@@ -669,12 +671,25 @@ export class Database {
     await hydrateDatabaseFromSql(memoryDb);
   }
 
+  static invalidateMistakesCache(): void {
+    mistakesIndex.len = -1;
+    mistakesIndex.sourceRef = null;
+  }
+
+  static persistMistakeUpdate(mistake: MistakeRecord): void {
+    this.invalidateMistakesCache();
+    void persistMistakeToSql(mistake);
+  }
+
   static persistAttemptToSql(
     attempt: QuestionAttemptRecord,
     gamification?: UserGamification | null,
     xpTx?: XPTransaction | null,
     mistake?: MistakeRecord | null
   ): void {
+    attemptsIndex.len = -1;
+    if (xpTx) xpTxIndex.len = -1;
+    if (mistake) mistakesIndex.len = -1;
     void persistPracticeAttemptAtomicToSql(attempt, gamification, xpTx, mistake);
   }
 
@@ -866,11 +881,12 @@ export class Database {
     };
   }
 
-  static releaseQuota(userId: string, kind: 'source' | 'url'): void {
+  static releaseQuota(userId: string, kind: 'source' | 'url' | 'artifact'): void {
     const gam = this.getGamification(userId);
     if (!gam) return;
     if (kind === 'source') gam.dailySourcesUploadedToday = Math.max(0, (gam.dailySourcesUploadedToday || 0) - 1);
-    else gam.dailyUrlsProcessedToday = Math.max(0, (gam.dailyUrlsProcessedToday || 0) - 1);
+    else if (kind === 'url') gam.dailyUrlsProcessedToday = Math.max(0, (gam.dailyUrlsProcessedToday || 0) - 1);
+    else gam.dailyArtifactsCreatedToday = Math.max(0, (gam.dailyArtifactsCreatedToday || 0) - 1);
     saveDbToDisk();
     void persistGamificationToSql(gam);
   }
@@ -1814,6 +1830,7 @@ export class Database {
     userId: string,
     params: {
       sourceId?: string;
+      sourceIds?: string[];
       title: string;
       resourceType: CreatorResourceType;
       subjectId?: any;
@@ -1825,20 +1842,22 @@ export class Database {
   ): CreatorResource {
     const now = new Date().toISOString();
     const id = `res-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
+    const initialSnapshot = JSON.parse(JSON.stringify(params.content || {}));
 
     const resource: CreatorResource = {
       id,
       userId,
       sourceId: params.sourceId,
+      ...(params.sourceIds && params.sourceIds.length > 0 ? { sourceIds: [...params.sourceIds] } : {}),
       title: params.title || 'Synthesized Concept',
       resourceType: params.resourceType,
       subjectId: params.subjectId || 'math',
       difficulty: params.difficulty || 'medium',
       tags: params.tags || ['ai-synthesized'],
-      content: params.content || {},
+      content: initialSnapshot,
       version: 1,
       status: 'ready',
-      isPublic: params.isPublic !== undefined ? params.isPublic : true,
+      isPublic: params.isPublic !== undefined ? params.isPublic : false,
       createdAt: now,
       updatedAt: now,
     };
@@ -1849,13 +1868,16 @@ export class Database {
         id: `ver-${id}-1`,
         resourceId: id,
         versionNumber: 1,
-        content: params.content || {},
+        content: JSON.parse(JSON.stringify(initialSnapshot)),
         changelog: 'Initial synthesis',
         createdAt: now,
       },
     ];
     saveDbToDisk();
     void persistDomainRecordToSql('creator_resource', id, userId, resource as unknown as Record<string, any>);
+    void persistDomainRecordToSql('creator_resource_versions', id, userId, {
+      versions: memoryDb.creatorResourceVersions[id],
+    });
 
     return resource;
   }
@@ -1954,6 +1976,11 @@ export class Database {
     resource.updatedAt = now;
     saveDbToDisk();
     void persistDomainRecordToSql('creator_resource', resourceId, userId, resource as unknown as Record<string, any>);
+    if (updates.content !== undefined) {
+      void persistDomainRecordToSql('creator_resource_versions', resourceId, userId, {
+        versions: memoryDb.creatorResourceVersions[resourceId] || [],
+      });
+    }
 
     return resource;
   }
@@ -1967,6 +1994,7 @@ export class Database {
     delete memoryDb.creatorResourceVersions[resourceId];
     saveDbToDisk();
     void deleteDomainRecordFromSql('creator_resource', resourceId);
+    void deleteDomainRecordFromSql('creator_resource_versions', resourceId);
     return true;
   }
 
@@ -1978,7 +2006,20 @@ export class Database {
     if (!resource || resource.userId !== userId) {
       return [];
     }
-    return [...(memoryDb.creatorResourceVersions[resourceId] || [])]
+    const existing = memoryDb.creatorResourceVersions[resourceId];
+    if (!existing || existing.length === 0) {
+      return [
+        {
+          id: `ver-${resourceId}-${resource.version || 1}`,
+          resourceId,
+          versionNumber: resource.version || 1,
+          content: JSON.parse(JSON.stringify(resource.content || {})),
+          changelog: 'Initial synthesis',
+          createdAt: resource.createdAt,
+        },
+      ];
+    }
+    return [...existing]
       .sort((a, b) => b.versionNumber - a.versionNumber);
   }
 
@@ -2007,6 +2048,9 @@ export class Database {
     resource.updatedAt = now;
     saveDbToDisk();
     void persistDomainRecordToSql('creator_resource', resourceId, userId, resource as unknown as Record<string, any>);
+    void persistDomainRecordToSql('creator_resource_versions', resourceId, userId, {
+      versions: memoryDb.creatorResourceVersions[resourceId],
+    });
     return resource;
   }
 
@@ -2511,17 +2555,37 @@ export class Database {
       return { request: null as any, error: 'This mentor has not yet been approved by the platform owner.' };
     }
 
+    // Prevent requesting self
+    if (mentor.userId === learnerId) {
+      return { request: null as any, error: 'Cannot request mentorship from yourself.' };
+    }
+
+    if (mentor.acceptingNewMentees === false) {
+      return { request: null as any, error: 'This mentor is not currently accepting new mentees.' };
+    }
+
+    if (
+      typeof mentor.maxMentees === 'number' &&
+      mentor.maxMentees > 0 &&
+      mentor.activeMenteesCount >= mentor.maxMentees
+    ) {
+      return { request: null as any, error: 'This mentor is currently at full mentee capacity.' };
+    }
+
+    // Prevent duplicate active mentorship relationship with same mentor
+    const existingActiveRel = Object.values(memoryDb.mentorshipRelationships).find(
+      (r) => r.learnerId === learnerId && r.mentorId === data.mentorId && r.status === 'ACTIVE'
+    );
+    if (existingActiveRel) {
+      return { request: null as any, error: 'You already have an active mentorship with this mentor.' };
+    }
+
     // Prevent duplicate active pending requests to same mentor
     const existingPending = Object.values(memoryDb.mentorshipRequests).find(
       (r) => r.learnerId === learnerId && r.mentorId === data.mentorId && r.status === 'PENDING'
     );
     if (existingPending) {
       return { request: existingPending, error: 'You already have a pending request with this mentor.' };
-    }
-
-    // Prevent requesting self
-    if (mentor.userId === learnerId) {
-      return { request: null as any, error: 'Cannot request mentorship from yourself.' };
     }
 
     const learnerEmail = (data.learnerEmail || learnerUser?.email || learnerProfile?.email || '').trim().toLowerCase() || undefined;
@@ -2614,6 +2678,29 @@ export class Database {
       return { request, relationship: null };
     }
 
+    if (
+      mentor &&
+      typeof mentor.maxMentees === 'number' &&
+      mentor.maxMentees > 0 &&
+      mentor.activeMenteesCount >= mentor.maxMentees
+    ) {
+      return {
+        request,
+        relationship: null,
+        error: 'Mentor capacity reached: cannot accept additional active mentees.',
+      };
+    }
+
+    const existingActiveRel = Object.values(memoryDb.mentorshipRelationships).find(
+      (r) => r.learnerId === request.learnerId && r.mentorId === request.mentorId && r.status === 'ACTIVE'
+    );
+    if (existingActiveRel) {
+      request.status = 'ACCEPTED';
+      saveDbToDisk();
+      void persistMentorshipDecisionAtomicToSql({ request });
+      return { request, relationship: existingActiveRel };
+    }
+
     request.status = 'ACCEPTED';
 
     // Create permanent MentorshipRelationship
@@ -2680,7 +2767,7 @@ export class Database {
     const welcomeMsg: MentorshipMessage = {
       id: `msg-${Date.now()}-welcome`,
       mentorshipId: relId,
-      senderId: mentor?.id || 'mentor',
+      senderId: mentor?.userId || mentor?.id || 'mentor',
       senderRole: 'mentor',
       senderName: request.mentorName,
       senderAvatar: request.mentorAvatar,
@@ -2770,7 +2857,7 @@ export class Database {
     requestId: string
   ): boolean {
     const request = memoryDb.mentorshipRequests[requestId];
-    if (!request || request.learnerId !== userId) {
+    if (!request || request.learnerId !== userId || request.status !== 'PENDING') {
       return false;
     }
     request.status = 'CANCELLED';
@@ -2826,8 +2913,21 @@ export class Database {
     const rel = this.getMentorshipRelationship(userId, relationshipId);
     if (!rel) return null;
 
+    const prevStatus = rel.status;
     rel.status = status;
     rel.updatedAt = new Date().toISOString();
+
+    const mentor = memoryDb.mentorProfiles[rel.mentorId];
+    if (mentor && prevStatus !== status) {
+      if (prevStatus === 'ACTIVE' && status !== 'ACTIVE') {
+        mentor.activeMenteesCount = Math.max(0, (mentor.activeMenteesCount || 0) - 1);
+        void persistMentorProfileToSql(mentor);
+      } else if (prevStatus !== 'ACTIVE' && status === 'ACTIVE') {
+        mentor.activeMenteesCount = (mentor.activeMenteesCount || 0) + 1;
+        void persistMentorProfileToSql(mentor);
+      }
+    }
+
     saveDbToDisk();
     void persistMentorshipRelationshipToSql(rel);
     return rel;
@@ -3151,6 +3251,20 @@ export class Database {
     };
 
     memoryDb.mentorshipTasks[id] = task;
+
+    // Automatically mirror mentor-assigned tasks into the learner's Study Planner
+    this.createTask(rel.learnerId, {
+      title: `Mentor Action: ${task.title}`,
+      description: task.description || `Assigned in mentorship with ${rel.mentorName}`,
+      taskType: 'MENTORSHIP_TASK',
+      subjectId: task.subjectId || rel.subjectId || 'math',
+      mentorshipTaskId: task.id,
+      scheduledDate: /^\d{4}-\d{2}-\d{2}$/.test(task.dueDate)
+        ? task.dueDate
+        : new Date().toISOString().split('T')[0],
+      priority: 'HIGH',
+    });
+
     saveDbToDisk();
     void persistMentorshipItemToSql('task', task.id, task.mentorshipId, task);
     return task;
@@ -3171,6 +3285,17 @@ export class Database {
       task.status = updates.status;
       if (updates.status === 'COMPLETED') {
         task.completedAt = new Date().toISOString();
+      } else {
+        task.completedAt = undefined;
+      }
+      // Keep linked Study Planner task in sync
+      const linkedPlannerTask = Object.values(memoryDb.studyTasks).find(
+        (pt) => pt.userId === task.learnerId && pt.mentorshipTaskId === task.id
+      );
+      if (linkedPlannerTask) {
+        this.updateTask(task.learnerId, linkedPlannerTask.id, {
+          status: updates.status === 'COMPLETED' ? 'COMPLETED' : 'NOT_STARTED',
+        });
       }
     }
     if (updates.title) task.title = updates.title;
@@ -3214,6 +3339,34 @@ export class Database {
       .filter((session): session is MentorshipSession => session !== null);
   }
 
+  static hasOverlappingMentorshipSession(params: {
+    mentorId: string;
+    learnerId: string;
+    scheduledDate: string;
+    startTime: string;
+    durationMinutes: number;
+    excludeSessionId?: string;
+  }): boolean {
+    const [sh, sm] = params.startTime.split(':').map(Number);
+    if (!Number.isFinite(sh) || !Number.isFinite(sm)) return false;
+    const reqStart = sh * 60 + sm;
+    const reqEnd = reqStart + (params.durationMinutes || 45);
+
+    return Object.values(memoryDb.mentorshipSessions).some((existing) => {
+      if (params.excludeSessionId && existing.id === params.excludeSessionId) return false;
+      if (existing.status !== 'SCHEDULED') return false;
+      if (existing.scheduledDate !== params.scheduledDate) return false;
+      if (existing.mentorId !== params.mentorId && existing.learnerId !== params.learnerId) {
+        return false;
+      }
+      const [eh, em] = existing.startTime.split(':').map(Number);
+      if (!Number.isFinite(eh) || !Number.isFinite(em)) return false;
+      const exStart = eh * 60 + em;
+      const exEnd = exStart + (existing.durationMinutes || 45);
+      return reqStart < exEnd && reqEnd > exStart;
+    });
+  }
+
   static createMentorshipSession(
     userId: string,
     data: {
@@ -3230,6 +3383,24 @@ export class Database {
     const rel = this.getMentorshipRelationship(userId, data.mentorshipId);
     if (!rel) return null;
 
+    const duration = data.durationMinutes || 45;
+    if (
+      this.hasOverlappingMentorshipSession({
+        mentorId: rel.mentorId,
+        learnerId: rel.learnerId,
+        scheduledDate: data.scheduledDate,
+        startTime: data.startTime,
+        durationMinutes: duration,
+      })
+    ) {
+      const conflictErr = new Error(
+        'Scheduling conflict: mentor or scholar already has an overlapping mentorship session at that time.'
+      );
+      (conflictErr as any).statusCode = 409;
+      (conflictErr as any).code = 'SESSION_CONFLICT';
+      throw conflictErr;
+    }
+
     const now = new Date().toISOString();
     const id = `sess-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`;
     const meetingId = `learnco-room-${data.mentorshipId.slice(-6)}-${Date.now().toString(36)}`;
@@ -3242,7 +3413,7 @@ export class Database {
       title: data.title,
       scheduledDate: data.scheduledDate,
       startTime: data.startTime,
-      durationMinutes: data.durationMinutes || 45,
+      durationMinutes: duration,
       status: 'SCHEDULED',
       topicsCovered: data.topicsCovered || ['STEM Mastery Session'],
       inPlatformMeetingId: meetingId,
@@ -3258,6 +3429,7 @@ export class Database {
 
     memoryDb.mentorshipSessions[id] = session;
     rel.sessionsCount += 1;
+    rel.lastInteractionDate = now;
     rel.updatedAt = now;
     saveDbToDisk();
     void persistMentorshipItemToSql('session', session.id, session.mentorshipId, session);
@@ -3277,6 +3449,35 @@ export class Database {
     if (!rel) return null;
 
     const isMentor = this.getMentorshipParticipantRole(userId, rel) === 'mentor';
+    const prevStatus = session.status;
+
+    const nextDate = updates.scheduledDate || session.scheduledDate;
+    const nextStart = updates.startTime || session.startTime;
+    const nextDuration = updates.durationMinutes || session.durationMinutes || 45;
+    const nextStatus = updates.status || session.status;
+
+    if (
+      nextStatus === 'SCHEDULED' &&
+      (updates.scheduledDate !== undefined || updates.startTime !== undefined || updates.durationMinutes !== undefined || updates.status === 'SCHEDULED')
+    ) {
+      if (
+        this.hasOverlappingMentorshipSession({
+          mentorId: rel.mentorId,
+          learnerId: rel.learnerId,
+          scheduledDate: nextDate,
+          startTime: nextStart,
+          durationMinutes: nextDuration,
+          excludeSessionId: session.id,
+        })
+      ) {
+        const conflictErr = new Error(
+          'Scheduling conflict: mentor or scholar already has an overlapping mentorship session at that time.'
+        );
+        (conflictErr as any).statusCode = 409;
+        (conflictErr as any).code = 'SESSION_CONFLICT';
+        throw conflictErr;
+      }
+    }
 
     if (updates.title) session.title = updates.title;
     if (updates.scheduledDate) session.scheduledDate = updates.scheduledDate;
@@ -3290,7 +3491,20 @@ export class Database {
       session.privateMentorNotes = updates.privateMentorNotes;
     }
 
-    session.updatedAt = new Date().toISOString();
+    const now = new Date().toISOString();
+    session.updatedAt = now;
+
+    if (prevStatus !== 'COMPLETED' && session.status === 'COMPLETED') {
+      rel.lastInteractionDate = now;
+      rel.updatedAt = now;
+      void persistMentorshipRelationshipToSql(rel);
+      const mentor = memoryDb.mentorProfiles[rel.mentorId];
+      if (mentor) {
+        mentor.sessionsCompleted = (mentor.sessionsCompleted || 0) + 1;
+        void persistMentorProfileToSql(mentor);
+      }
+    }
+
     saveDbToDisk();
     void persistMentorshipItemToSql('session', session.id, session.mentorshipId, session);
     return this.sanitizeMentorshipSessionForViewer(session, isMentor ? 'mentor' : 'learner');
@@ -3333,13 +3547,34 @@ export class Database {
     const expectedReceiverId = isLearner ? rel.mentorId : rel.learnerId;
     const mentorProfile = this.getMentorByUserId(userId);
     const isAssignedMentor = Boolean(mentorProfile && rel.mentorId === mentorProfile.id);
-    const validReceiverIds = new Set<string>([
-      rel.learnerId,
-      rel.mentorId,
-      memoryDb.mentorProfiles[rel.mentorId]?.userId,
-    ].filter((value): value is string => typeof value === 'string' && value.length > 0));
     if (!isLearner && !isAssignedMentor) return null;
+
+    // Validate receiver matches the opposite participant in the mentorship
+    const validReceiverIds = isLearner
+      ? new Set<string>(
+          [rel.mentorId, memoryDb.mentorProfiles[rel.mentorId]?.userId].filter(
+            (value): value is string => typeof value === 'string' && value.length > 0
+          )
+        )
+      : new Set<string>([rel.learnerId]);
     if (!validReceiverIds.has(String(data.receiverId))) return null;
+
+    // Validate sessionId belongs to this mentorship when provided, and prevent duplicate feedback per session+giver
+    if (data.sessionId) {
+      const targetSession = memoryDb.mentorshipSessions[data.sessionId];
+      if (!targetSession || targetSession.mentorshipId !== rel.id) {
+        return null;
+      }
+      const duplicate = memoryDb.mentorshipFeedback.find(
+        (existing) => existing.sessionId === data.sessionId && existing.giverId === userId
+      );
+      if (duplicate) {
+        const dupErr = new Error('Feedback has already been submitted for this session.');
+        (dupErr as any).statusCode = 409;
+        (dupErr as any).code = 'DUPLICATE_FEEDBACK';
+        throw dupErr;
+      }
+    }
 
     const fb: MentorshipFeedback = {
       id: `fb-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
@@ -3361,17 +3596,20 @@ export class Database {
 
     memoryDb.mentorshipFeedback.push(fb);
 
-    // Update mentor rating aggregates only when the feedback targets the mentor.
-    const mentor = memoryDb.mentorProfiles[expectedReceiverId] || memoryDb.mentorProfiles[rel.mentorId];
-    if (mentor) {
-      const allRatings = memoryDb.mentorshipFeedback.filter((f) => {
-        const receiver = memoryDb.mentorProfiles[f.receiverId]?.userId || f.receiverId;
-        return f.receiverId === mentor.id || receiver === mentor.userId;
-      });
-      const avg = allRatings.reduce((sum, f) => sum + f.overallRating, 0) / Math.max(1, allRatings.length);
-      mentor.rating = Math.round(avg * 100) / 100;
-      mentor.reviewCount = allRatings.length;
-      void persistMentorProfileToSql(mentor);
+    // Update mentor rating aggregates ONLY when the feedback targets the mentor (given by learner)
+    if (isLearner) {
+      const mentor = memoryDb.mentorProfiles[rel.mentorId];
+      if (mentor) {
+        const allRatings = memoryDb.mentorshipFeedback.filter((f) => {
+          if (f.giverRole && f.giverRole !== 'learner') return false;
+          const receiver = memoryDb.mentorProfiles[f.receiverId]?.userId || f.receiverId;
+          return f.receiverId === mentor.id || receiver === mentor.userId;
+        });
+        const avg = allRatings.reduce((sum, f) => sum + f.overallRating, 0) / Math.max(1, allRatings.length);
+        mentor.rating = Math.round(avg * 100) / 100;
+        mentor.reviewCount = allRatings.length;
+        void persistMentorProfileToSql(mentor);
+      }
     }
 
     saveDbToDisk();
@@ -3653,12 +3891,34 @@ export class Database {
     const now = new Date().toISOString();
     // Never attach a task to another user's plan or goal.
     const requestedPlan = taskData.planId ? memoryDb.studyPlans[taskData.planId] : null;
-    const safePlanId = requestedPlan && requestedPlan.userId === userId ? requestedPlan.id : undefined;
+    let safePlanId = requestedPlan && requestedPlan.userId === userId ? requestedPlan.id : undefined;
+    if (!safePlanId) {
+      const userActivePlan = Object.values(memoryDb.studyPlans).find(
+        (p) => p.userId === userId && p.status === 'ACTIVE'
+      );
+      safePlanId = userActivePlan?.id;
+    }
     const requestedGoal = taskData.goalId ? memoryDb.studyGoals[taskData.goalId] : null;
-    const safeGoalId = requestedGoal && requestedGoal.userId === userId ? requestedGoal.id : undefined;
+    let safeGoalId = requestedGoal && requestedGoal.userId === userId ? requestedGoal.id : undefined;
+    if (!taskData.goalId && !safeGoalId) {
+      const activePlanObj = safePlanId ? memoryDb.studyPlans[safePlanId] : undefined;
+      if (activePlanObj?.goalIds && activePlanObj.goalIds.length === 1) {
+        const planGoal = memoryDb.studyGoals[activePlanObj.goalIds[0]];
+        if (planGoal && planGoal.userId === userId && planGoal.status === 'ACTIVE') {
+          safeGoalId = planGoal.id;
+        }
+      } else {
+        const userActiveGoals = Object.values(memoryDb.studyGoals).filter(
+          (g) => g.userId === userId && g.status === 'ACTIVE'
+        );
+        if (userActiveGoals.length === 1) {
+          safeGoalId = userActiveGoals[0].id;
+        }
+      }
+    }
     const newTask: StudyTask = {
       id,
-      planId: safePlanId || 'plan-001',
+      planId: safePlanId || `plan-default-${userId}`,
       userId,
       goalId: safeGoalId,
       title: taskData.title || 'Study Session',
@@ -3674,7 +3934,13 @@ export class Database {
       mentorshipTaskId: taskData.mentorshipTaskId,
       scheduledDate: taskData.scheduledDate || new Date().toISOString().split('T')[0],
       scheduledStartTime: taskData.scheduledStartTime || '17:30',
-      scheduledEndTime: taskData.scheduledEndTime || '18:15',
+      scheduledEndTime:
+        taskData.scheduledEndTime ||
+        (() => {
+          const [sh, sm] = (taskData.scheduledStartTime || '17:30').split(':').map(Number);
+          const endM = Math.min(23 * 60 + 59, sh * 60 + sm + (taskData.estimatedDurationMinutes || 45));
+          return `${String(Math.floor(endM / 60)).padStart(2, '0')}:${String(endM % 60).padStart(2, '0')}`;
+        })(),
       estimatedDurationMinutes: taskData.estimatedDurationMinutes || 45,
       actualDurationMinutes: taskData.actualDurationMinutes,
       priority: taskData.priority || 'NORMAL',
@@ -3692,6 +3958,12 @@ export class Database {
 
     memoryDb.studyTasks[id] = newTask;
     this.recalculatePlanStats(userId, newTask.planId);
+    if (safeGoalId) {
+      this.recalculateGoalProgress(userId, safeGoalId);
+      if (memoryDb.studyGoals[safeGoalId]?.userId === userId) {
+        void persistDomainRecordToSql('study_goal', safeGoalId, userId, memoryDb.studyGoals[safeGoalId] as unknown as Record<string, any>);
+      }
+    }
     saveDbToDisk();
     void persistDomainRecordToSql('study_task', id, userId, newTask as unknown as Record<string, any>);
     if (memoryDb.studyPlans[newTask.planId]?.userId === userId) {
@@ -3741,6 +4013,12 @@ export class Database {
     } else if (updates.status === 'NOT_STARTED' || updates.status === 'IN_PROGRESS') {
       if (task.status === 'COMPLETED') {
         updated.completedAt = undefined;
+        if (updates.manualProgress === undefined && updated.manualProgress === 100) {
+          updated.manualProgress = 0;
+        }
+        if (updates.measuredProgress === undefined && updated.measuredProgress === 100) {
+          updated.measuredProgress = 0;
+        }
       }
     }
 
@@ -3811,8 +4089,8 @@ export class Database {
 
     if (!endTime && startTime) {
       const [h, m] = startTime.split(':').map(Number);
-      const totalMinutes = h * 60 + m + duration;
-      const endH = Math.floor(totalMinutes / 60) % 24;
+      const totalMinutes = Math.min(23 * 60 + 59, h * 60 + m + duration);
+      const endH = Math.floor(totalMinutes / 60);
       const endM = totalMinutes % 60;
       endTime = `${String(endH).padStart(2, '0')}:${String(endM).padStart(2, '0')}`;
     }
@@ -3840,6 +4118,7 @@ export class Database {
     targetDate?: string
   ): { rescheduledCount: number; tasks: StudyTask[] } {
     const today = new Date().toISOString().split('T')[0];
+    const settings = this.getScheduleSettings(userId);
     const destinationDate =
       targetDate || new Date(Date.now() + 86400000).toISOString().split('T')[0];
 
@@ -3851,18 +4130,31 @@ export class Database {
         t.status !== 'SKIPPED'
     );
 
+    const [prefH, prefM] = (settings.preferredStartTime || '17:30').split(':').map(Number);
+    const startCursorBase = (Number.isFinite(prefH) ? prefH : 17) * 60 + (Number.isFinite(prefM) ? prefM : 30);
+    const breakMins = Math.max(0, settings.breakDurationMinutes ?? 10);
+    let currentCursor = startCursorBase;
+
     const rescheduledTasks: StudyTask[] = [];
 
-    tasks.forEach((t, idx) => {
-      const baseHour = 17 + Math.floor((idx * 45) / 60);
-      const baseMinute = (idx * 45) % 60;
-      const startTime = `${String(baseHour).padStart(2, '0')}:${String(baseMinute).padStart(2, '0')}`;
-      const endTotal = baseHour * 60 + baseMinute + (t.estimatedDurationMinutes || 45);
-      const endTime = `${String(Math.floor(endTotal / 60) % 24).padStart(2, '0')}:${String(endTotal % 60).padStart(2, '0')}`;
+    tasks.forEach((t) => {
+      const dur = t.estimatedDurationMinutes || settings.preferredSessionLength || 45;
+      // Keep within 23:59; if day overflows, wrap back to preferredStartTime on the next available day
+      let assignedDate = destinationDate;
+      if (currentCursor + dur > 23 * 60 + 59) {
+        currentCursor = startCursorBase;
+        assignedDate = new Date(new Date(`${destinationDate}T00:00:00.000Z`).getTime() + 86400000)
+          .toISOString()
+          .slice(0, 10);
+      }
+      const startTime = `${String(Math.floor(currentCursor / 60)).padStart(2, '0')}:${String(currentCursor % 60).padStart(2, '0')}`;
+      const endTotal = Math.min(23 * 60 + 59, currentCursor + dur);
+      const endTime = `${String(Math.floor(endTotal / 60)).padStart(2, '0')}:${String(endTotal % 60).padStart(2, '0')}`;
+      currentCursor = endTotal + breakMins;
 
       const updated = {
         ...t,
-        scheduledDate: destinationDate,
+        scheduledDate: assignedDate,
         scheduledStartTime: startTime,
         scheduledEndTime: endTime,
         status: 'RESCHEDULED' as const,
@@ -3897,7 +4189,7 @@ export class Database {
     );
 
     const activePlan = plans[0] || null;
-    const tasks = activePlan ? this.listTasks(userId, { planId: activePlan.id }) : [];
+    const tasks = activePlan ? this.listTasks(userId, { planId: activePlan.id }) : this.listTasks(userId);
     const goals = this.listGoals(userId);
     const scheduleSettings = this.getScheduleSettings(userId);
 
@@ -4183,7 +4475,14 @@ export class Database {
     if (!goal || goal.userId !== userId) return;
 
     const tasks = Object.values(memoryDb.studyTasks).filter((t) => t.goalId === goalId);
-    if (tasks.length === 0) return;
+    if (tasks.length === 0) {
+      goal.progressPercent = 0;
+      if (goal.status === 'COMPLETED') {
+        goal.status = 'ACTIVE';
+      }
+      goal.updatedAt = new Date().toISOString();
+      return;
+    }
 
     const totalWeight = tasks.length * 100;
     const completedWeight = tasks.reduce((sum, t) => {
@@ -4194,26 +4493,73 @@ export class Database {
     goal.progressPercent = Math.min(100, Math.round((completedWeight / totalWeight) * 100));
     if (goal.progressPercent === 100 && goal.status === 'ACTIVE') {
       goal.status = 'COMPLETED';
+    } else if (goal.progressPercent < 100 && goal.status === 'COMPLETED') {
+      goal.status = 'ACTIVE';
     }
     goal.updatedAt = new Date().toISOString();
   }
 
   /**
-   * Detect scheduling conflicts (overlaps, exceeding daily available time, exceeding 25 daily question quota)
+   * Detect scheduling conflicts (overlaps, exceeding daily available time, exceeding 25 daily question quota, unavailable days, impossible deadlines)
    */
   static detectScheduleConflicts(userId: string): ScheduleConflict[] {
     const conflicts: ScheduleConflict[] = [];
     const settings = this.getScheduleSettings(userId);
-    const tasks = this.listTasks(userId);
+    const allTasks = this.listTasks(userId);
+    const activeTasks = allTasks.filter((t) => t.status !== 'COMPLETED' && t.status !== 'SKIPPED');
+    const goals = this.listGoals(userId);
 
-    // Group tasks by scheduled date
+    const dayIndexMap: Record<number, DayOfWeek> = {
+      0: 'sun',
+      1: 'mon',
+      2: 'tue',
+      3: 'wed',
+      4: 'thu',
+      5: 'fri',
+      6: 'sat',
+    };
+    const availableDaysSet = new Set<DayOfWeek>(settings.availableDays || []);
+
+    // Group active tasks by scheduled date
     const tasksByDate: Record<string, StudyTask[]> = {};
-    tasks.forEach((t) => {
+    activeTasks.forEach((t) => {
       if (!tasksByDate[t.scheduledDate]) tasksByDate[t.scheduledDate] = [];
       tasksByDate[t.scheduledDate].push(t);
     });
 
     for (const [date, dateTasks] of Object.entries(tasksByDate)) {
+      // Check 0: Unavailable weekday or blackout period
+      const parsedDate = new Date(`${date}T00:00:00.000Z`);
+      if (!Number.isNaN(parsedDate.getTime())) {
+        const dayCode = dayIndexMap[parsedDate.getUTCDay()];
+        if (availableDaysSet.size > 0 && !availableDaysSet.has(dayCode)) {
+          conflicts.push({
+            id: `conflict-unavail-day-${date}`,
+            conflictType: 'UNAVAILABLE_DAY',
+            date,
+            severity: 'WARNING',
+            description: `Tasks scheduled on ${date} (${dayCode.toUpperCase()}) fall outside your configured available study days.`,
+            conflictingTaskIds: dateTasks.map((t) => t.id),
+            suggestedResolution: 'Reschedule these sessions to an active study day.',
+          });
+        }
+      }
+
+      const blackout = (settings.unavailablePeriods || []).find(
+        (p) => date >= p.startDate && date <= p.endDate
+      );
+      if (blackout) {
+        conflicts.push({
+          id: `conflict-blackout-${date}`,
+          conflictType: 'UNAVAILABLE_DAY',
+          date,
+          severity: 'WARNING',
+          description: `Tasks on ${date} overlap with an unavailable period${blackout.reason ? ` (${blackout.reason})` : ''}.`,
+          conflictingTaskIds: dateTasks.map((t) => t.id),
+          suggestedResolution: `Move sessions outside ${blackout.startDate}–${blackout.endDate}.`,
+        });
+      }
+
       // Check 1: Exceeds daily available minutes
       const totalDailyMinutes = dateTasks.reduce(
         (sum, t) => sum + (t.estimatedDurationMinutes || 0),
@@ -4272,6 +4618,25 @@ export class Database {
       }
     }
 
+    // Check 4: Tasks scheduled past their associated goal deadline
+    for (const goal of goals) {
+      if (goal.status !== 'ACTIVE' || !goal.deadline) continue;
+      const lateTasks = activeTasks.filter(
+        (t) => t.goalId === goal.id && t.scheduledDate > goal.deadline
+      );
+      if (lateTasks.length > 0) {
+        conflicts.push({
+          id: `conflict-deadline-${goal.id}`,
+          conflictType: 'DEADLINE_IMPOSSIBLE',
+          date: goal.deadline,
+          severity: 'ERROR',
+          description: `${lateTasks.length} pending task(s) for "${goal.title}" are scheduled after its deadline (${goal.deadline}).`,
+          conflictingTaskIds: lateTasks.map((t) => t.id),
+          suggestedResolution: `Move these tasks earlier or extend the deadline for "${goal.title}".`,
+        });
+      }
+    }
+
     return conflicts;
   }
 
@@ -4297,6 +4662,8 @@ export class Database {
       physics: { plannedMinutes: 0, completedMinutes: 0, tasksCount: 0 },
       chemistry: { plannedMinutes: 0, completedMinutes: 0, tasksCount: 0 },
       biology: { plannedMinutes: 0, completedMinutes: 0, tasksCount: 0 },
+      english: { plannedMinutes: 0, completedMinutes: 0, tasksCount: 0 },
+      data_science: { plannedMinutes: 0, completedMinutes: 0, tasksCount: 0 },
     };
 
     const tasksByDate: Record<string, { totalMinutes: number; tasksCount: number }> = {};

@@ -6,13 +6,12 @@ import {
   Globe,
   Trash2,
   Sparkles,
-  ExternalLink,
   Search,
   Plus,
-  File,
   Bookmark,
-  Copy,
   Check,
+  CheckSquare,
+  Square,
 } from 'lucide-react';
 import { Button } from '../ui/Button';
 import { Badge } from '../ui/Badge';
@@ -21,6 +20,7 @@ import { generateBibTeX, CitationItem } from '../../utils/citationUtils';
 interface SourcesHubProps {
   sources: CreatorSource[];
   onSynthesizeFromSource: (source: CreatorSource) => void;
+  onSynthesizeFromMultipleSources?: (sources: CreatorSource[]) => void;
   onDeleteSource: (sourceId: string) => void;
   onCreateNewSource: () => void;
 }
@@ -28,11 +28,13 @@ interface SourcesHubProps {
 export const SourcesHub: React.FC<SourcesHubProps> = ({
   sources,
   onSynthesizeFromSource,
+  onSynthesizeFromMultipleSources,
   onDeleteSource,
   onCreateNewSource,
 }) => {
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
   const filteredSources = sources.filter((s) => {
     if (!searchQuery.trim()) return true;
@@ -40,9 +42,20 @@ export const SourcesHub: React.FC<SourcesHubProps> = ({
     return (
       s.title.toLowerCase().includes(q) ||
       s.extractedText.toLowerCase().includes(q) ||
-      (s.fileName && s.fileName.toLowerCase().includes(q))
+      (s.fileName && s.fileName.toLowerCase().includes(q)) ||
+      (s.url && s.url.toLowerCase().includes(q))
     );
   });
+
+  const toggleSelect = (id: string) => {
+    setSelectedIds((prev) => {
+      if (prev.includes(id)) return prev.filter((item) => item !== id);
+      if (prev.length >= 5) return prev;
+      return [...prev, id];
+    });
+  };
+
+  const selectedSources = sources.filter((s) => selectedIds.includes(s.id));
 
   const getSourceIcon = (type: string) => {
     switch (type) {
@@ -56,7 +69,7 @@ export const SourcesHub: React.FC<SourcesHubProps> = ({
     }
   };
 
-  const handleCopyBibtex = (source: CreatorSource) => {
+  const handleCopyBibtex = async (source: CreatorSource) => {
     const item: CitationItem = {
       id: source.id,
       itemType: source.sourceType === 'url' ? 'report' : 'bookSection',
@@ -67,9 +80,13 @@ export const SourcesHub: React.FC<SourcesHubProps> = ({
       tags: ['CreatorSource', source.sourceType],
     };
     const bib = generateBibTeX(item);
-    navigator.clipboard.writeText(bib);
-    setCopiedId(source.id);
-    setTimeout(() => setCopiedId(null), 2500);
+    try {
+      await navigator.clipboard.writeText(bib);
+      setCopiedId(source.id);
+      setTimeout(() => setCopiedId(null), 2500);
+    } catch {
+      // Ignore clipboard failures in restricted environments
+    }
   };
 
   return (
@@ -87,15 +104,28 @@ export const SourcesHub: React.FC<SourcesHubProps> = ({
           />
         </div>
 
-        <Button
-          variant="primary"
-          size="sm"
-          onClick={onCreateNewSource}
-          leftIcon={<Plus className="w-3.5 h-3.5" />}
-          className="text-xs"
-        >
-          Ingest New Document
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          {selectedSources.length >= 2 && onSynthesizeFromMultipleSources && (
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => onSynthesizeFromMultipleSources(selectedSources)}
+              leftIcon={<Sparkles className="w-3.5 h-3.5" />}
+              className="text-xs font-bold"
+            >
+              Synthesize {selectedSources.length} Selected
+            </Button>
+          )}
+          <Button
+            variant="primary"
+            size="sm"
+            onClick={onCreateNewSource}
+            leftIcon={<Plus className="w-3.5 h-3.5" />}
+            className="text-xs"
+          >
+            Ingest New Document
+          </Button>
+        </div>
       </div>
 
       {/* Grid of Sources */}
@@ -120,71 +150,91 @@ export const SourcesHub: React.FC<SourcesHubProps> = ({
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {filteredSources.map((source) => (
-            <div
-              key={source.id}
-              className="p-5 rounded-2xl border border-line bg-surface hover:border-brand transition-all flex flex-col justify-between space-y-4 elev-1"
-            >
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <span className="p-2 rounded-xl bg-subtle">
-                      {getSourceIcon(source.sourceType)}
-                    </span>
-                    <span className="text-caption font-bold uppercase tracking-wider text-ink-muted">
-                      {source.sourceType.toUpperCase()} SOURCE
-                    </span>
+          {filteredSources.map((source) => {
+            const isSelected = selectedIds.includes(source.id);
+            return (
+              <div
+                key={source.id}
+                className={`p-5 rounded-2xl border bg-surface hover:border-brand transition-all flex flex-col justify-between space-y-4 elev-1 ${
+                  isSelected ? 'border-brand ring-1 ring-brand' : 'border-line'
+                }`}
+              >
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      {onSynthesizeFromMultipleSources && (
+                        <button
+                          type="button"
+                          onClick={() => toggleSelect(source.id)}
+                          aria-label={`Select ${source.title} for multi-source synthesis`}
+                          aria-pressed={isSelected}
+                          className="text-ink-muted hover:text-brand-text cursor-pointer"
+                        >
+                          {isSelected ? (
+                            <CheckSquare className="w-4 h-4 text-brand-text" />
+                          ) : (
+                            <Square className="w-4 h-4" />
+                          )}
+                        </button>
+                      )}
+                      <span className="p-2 rounded-xl bg-subtle">
+                        {getSourceIcon(source.sourceType)}
+                      </span>
+                      <span className="text-caption font-bold uppercase tracking-wider text-ink-muted">
+                        {source.sourceType.toUpperCase()} SOURCE
+                      </span>
+                    </div>
+                    <Badge variant="default" size="sm">
+                      {source.wordCount} words
+                    </Badge>
                   </div>
-                  <Badge variant="default" size="sm">
-                    {source.wordCount} words
-                  </Badge>
+
+                  <h3 className="text-sm sm:text-base font-bold text-ink line-clamp-2">
+                    {source.title}
+                  </h3>
+
+                  <p className="text-xs text-ink-soft line-clamp-3 bg-subtle p-2.5 rounded-lg font-mono text-caption">
+                    {source.extractedText}
+                  </p>
                 </div>
 
-                <h3 className="text-sm sm:text-base font-bold text-ink line-clamp-2">
-                  {source.title}
-                </h3>
-
-                <p className="text-xs text-ink-soft line-clamp-3 bg-subtle p-2.5 rounded-lg font-mono text-caption">
-                  {source.extractedText}
-                </p>
-              </div>
-
-              {/* Source Footer Actions */}
-              <div className="flex items-center justify-between pt-2 border-t border-line gap-2">
-                <Button
-                  variant="primary"
-                  size="sm"
-                  onClick={() => onSynthesizeFromSource(source)}
-                  leftIcon={<Sparkles className="w-3.5 h-3.5" />}
-                  className="text-xs"
-                >
-                  Synthesize
-                </Button>
-
-                <div className="flex items-center gap-1.5">
-                  <button
-                    onClick={() => handleCopyBibtex(source)}
-                    className="p-1.5 rounded-md hover:bg-tint text-ink-muted hover:text-brand-text transition-colors"
-                    title="Copy BibTeX Citation"
+                {/* Source Footer Actions */}
+                <div className="flex items-center justify-between pt-2 border-t border-line gap-2">
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    onClick={() => onSynthesizeFromSource(source)}
+                    leftIcon={<Sparkles className="w-3.5 h-3.5" />}
+                    className="text-xs"
                   >
-                    {copiedId === source.id ? (
-                      <Check className="w-3.5 h-3.5 text-emerald-500" />
-                    ) : (
-                      <Bookmark className="w-3.5 h-3.5" />
-                    )}
-                  </button>
+                    Synthesize
+                  </Button>
 
-                  <button
-                    onClick={() => onDeleteSource(source.id)}
-                    className="p-1.5 rounded-md hover:bg-rose-50 dark:hover:bg-rose-950 text-ink-muted hover:text-rose-500 transition-colors"
-                    title="Remove Source"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      onClick={() => handleCopyBibtex(source)}
+                      className="p-1.5 rounded-md hover:bg-tint text-ink-muted hover:text-brand-text transition-colors"
+                      title="Copy BibTeX Citation"
+                    >
+                      {copiedId === source.id ? (
+                        <Check className="w-3.5 h-3.5 text-emerald-500" />
+                      ) : (
+                        <Bookmark className="w-3.5 h-3.5" />
+                      )}
+                    </button>
+
+                    <button
+                      onClick={() => onDeleteSource(source.id)}
+                      className="p-1.5 rounded-md hover:bg-rose-50 dark:hover:bg-rose-950 text-ink-muted hover:text-rose-500 transition-colors"
+                      title="Remove Source"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>

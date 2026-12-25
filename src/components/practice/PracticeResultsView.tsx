@@ -2,6 +2,10 @@ import React, { useState } from 'react';
 import { QuestionBankItem } from '../../types/curriculum';
 import { FormattedMathText } from '../common/FormattedMathText';
 import {
+  formatCurriculumTopicTitle,
+  formatPrimaryAcceptedAnswer,
+} from '../../utils/curriculumTitles';
+import {
   Award,
   Zap,
   Clock,
@@ -21,6 +25,7 @@ interface QuestionReviewItem {
   question: QuestionBankItem;
   userAnswer: any;
   isCorrect: boolean;
+  xpAwarded?: number;
   timeSpent: number;
   hintsUsed: number;
 }
@@ -212,7 +217,7 @@ export const PracticeResultsView: React.FC<PracticeResultsViewProps> = ({
                   </div>
                   <div>
                     <span className="text-xs font-bold text-ink">
-                      {review.question.topicId}
+                      {formatCurriculumTopicTitle(review.question.topicId)}
                     </span>
                     <div className="flex items-center gap-2 text-caption text-ink-muted tabular-nums">
                       <span className="capitalize">{review.question.difficulty.replace('_', ' ')}</span>
@@ -238,7 +243,7 @@ export const PracticeResultsView: React.FC<PracticeResultsViewProps> = ({
                   >
                     {review.isCorrect ? (
                       <>
-                        <CheckCircle2 className="w-3.5 h-3.5" /> Correct (+5 XP)
+                        <CheckCircle2 className="w-3.5 h-3.5" /> Correct (+{review.xpAwarded ?? 0} XP)
                       </>
                     ) : (
                       <>
@@ -287,11 +292,7 @@ export const PracticeResultsView: React.FC<PracticeResultsViewProps> = ({
                   </span>
                   <div className="font-semibold text-emerald-700 dark:text-emerald-400">
                     <FormattedMathText
-                      text={
-                        Array.isArray(review.question.correctAnswer)
-                          ? review.question.correctAnswer.join(', ')
-                          : review.question.correctAnswer.toString()
-                      }
+                      text={formatPrimaryAcceptedAnswer(review.question.correctAnswer)}
                       inline
                     />
                   </div>

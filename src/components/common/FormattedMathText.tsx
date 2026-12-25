@@ -200,7 +200,7 @@ const FormatPlainSubSuperscripts: React.FC<{ content: string; protectSnakeCase?:
  * syntax-highlighted code blocks, superscript/subscript notation, chemical formulas,
  * and LaTeX equations ($...$, $$...$$, \(...\), \[...\]) into crisp rendered typography.
  */
-export const FormattedMathText: React.FC<FormattedMathTextProps> = ({
+export const FormattedMathText: React.FC<FormattedMathTextProps> = React.memo(({
   text,
   className = '',
   inline = false,
@@ -343,4 +343,6 @@ export const FormattedMathText: React.FC<FormattedMathTextProps> = ({
       </ReactMarkdown>
     </div>
   );
-};
+});
+
+FormattedMathText.displayName = 'FormattedMathText';

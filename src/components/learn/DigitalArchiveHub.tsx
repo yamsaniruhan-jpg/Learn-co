@@ -26,6 +26,7 @@ import {
 import { awardXp } from '../../utils/xpManager';
 import { FormattedMathText } from '../common/FormattedMathText';
 import { ZoteroCitationModal } from './ZoteroCitationModal';
+import { useDialogA11y } from '../../hooks/useDialogA11y';
 
 interface DigitalArchiveHubProps {
   selectedSubject?: SubjectId;
@@ -48,6 +49,9 @@ export const DigitalArchiveHub: React.FC<DigitalArchiveHubProps> = ({
   // Citation & Zotero Modal State
   const [citationResource, setCitationResource] = useState<ChapterArchiveResource | null>(null);
   const [isCitationOpen, setIsCitationOpen] = useState(false);
+  const closeSelectedBook = React.useCallback(() => setSelectedBook(null), []);
+  const bookDialogRef = useDialogA11y(Boolean(selectedBook) && !isCitationOpen, closeSelectedBook);
+  const bookTitleId = React.useId();
 
   // Question solving state: map question id to chosen answer index
   const [answers, setAnswers] = useState<Record<string, number>>({});
@@ -285,8 +289,20 @@ export const DigitalArchiveHub: React.FC<DigitalArchiveHubProps> = ({
 
       {/* Interactive In-Chapter Modal & Practice Solver */}
       {selectedBook && (
-        <div className="fixed inset-0 z-50 bg-scrim flex items-center justify-center p-4 animate-in fade-in duration-200">
-          <div className="bg-surface rounded-2xl border border-line w-full max-w-3xl max-h-[90vh] overflow-y-auto elev-3 p-6 space-y-6">
+        <div
+          className="fixed inset-0 z-50 bg-scrim flex items-center justify-center p-4 animate-in fade-in duration-200"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setSelectedBook(null);
+          }}
+        >
+          <div
+            ref={bookDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={bookTitleId}
+            tabIndex={-1}
+            className="bg-surface rounded-2xl border border-line w-full max-w-3xl max-h-[90vh] overflow-y-auto elev-3 p-6 space-y-6"
+          >
             {/* Modal Header */}
             <div className="flex items-start justify-between gap-4 border-b border-line pb-4">
               <div>
@@ -298,7 +314,7 @@ export const DigitalArchiveHub: React.FC<DigitalArchiveHubProps> = ({
                     {selectedBook.bookTitle}
                   </span>
                 </div>
-                <h2 className="text-lg font-bold text-ink mt-1">
+                <h2 id={bookTitleId} className="text-lg font-bold text-ink mt-1">
                   {selectedBook.chapterTitle}
                 </h2>
                 <p className="text-xs text-ink-soft">
@@ -308,15 +324,17 @@ export const DigitalArchiveHub: React.FC<DigitalArchiveHubProps> = ({
 
               <div className="flex items-center gap-2">
                 <button
+                  type="button"
                   onClick={() => handleOpenCitation(selectedBook)}
-                  className="flex items-center gap-1.5 px-3 py-1.5 bg-tint text-brand-text border border-tint-strong hover:bg-hover rounded-lg text-xs font-semibold transition-colors cursor-pointer"
+                  className="min-h-[40px] flex items-center gap-1.5 px-3 py-1.5 bg-tint text-brand-text border border-tint-strong hover:bg-hover rounded-lg text-xs font-semibold transition-colors cursor-pointer"
                 >
                   <Bookmark className="w-3.5 h-3.5" />
                   <span>Cite / Zotero</span>
                 </button>
                 <button
+                  type="button"
                   onClick={() => setSelectedBook(null)}
-                  className="px-3 py-1.5 bg-subtle hover:bg-hover border border-line text-ink-soft rounded-lg text-xs font-semibold transition-colors cursor-pointer"
+                  className="min-h-[40px] px-3 py-1.5 bg-subtle hover:bg-hover border border-line text-ink-soft rounded-lg text-xs font-semibold transition-colors cursor-pointer"
                 >
                   Close
                 </button>

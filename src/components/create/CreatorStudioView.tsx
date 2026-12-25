@@ -41,6 +41,7 @@ import { Button } from '../ui/Button';
 import { Badge } from '../ui/Badge';
 import { EmptyState } from '../ui/EmptyState';
 import { ScreenSkeleton } from '../ui/Skeleton';
+import { useDialogA11y } from '../../hooks/useDialogA11y';
 
 import { useAuth } from '../../context/AuthContext';
 
@@ -66,6 +67,7 @@ export const CreatorStudioView: React.FC<CreatorStudioViewProps> = ({
   const [sources, setSources] = useState<CreatorSource[]>([]);
   const [prefillSource, setPrefillSource] = useState<{
     sourceId?: string;
+    sourceIds?: string[];
     title?: string;
     extractedText?: string;
     sourceType?: any;
@@ -89,9 +91,14 @@ export const CreatorStudioView: React.FC<CreatorStudioViewProps> = ({
     type: 'resource' | 'source';
     id: string;
   } | null>(null);
-
   const [isDeletingTarget, setIsDeletingTarget] = useState<boolean>(false);
+  const closePendingDelete = React.useCallback(() => {
+    if (!isDeletingTarget) setPendingDeleteTarget(null);
+  }, [isDeletingTarget]);
+  const deleteDialogRef = useDialogA11y(Boolean(pendingDeleteTarget), closePendingDelete);
   const [isRestoringVersion, setIsRestoringVersion] = useState(false);
+  const [isUpdatingPrivacy, setIsUpdatingPrivacy] = useState(false);
+  const isGeneratingRef = React.useRef<boolean>(false);
 
   // Alert/Toast feedback
   const [toastMessage, setToastMessage] = useState<{
@@ -199,7 +206,14 @@ export const CreatorStudioView: React.FC<CreatorStudioViewProps> = ({
       setIsGenerationLimitReached(q.artifacts.isLimitReached);
 
       if (!activeResource && resList.length > 0) {
-        setActiveResource(resList[0]);
+        const first = resList[0];
+        try {
+          const detail = await CreatorClient.getResource(first.id);
+          setActiveResource(detail.resource);
+          setActiveVersions(detail.versions);
+        } catch {
+          setActiveResource(first);
+        }
       }
     } catch {
       applySampleGuestWorkspace();
@@ -299,6 +313,7 @@ export const CreatorStudioView: React.FC<CreatorStudioViewProps> = ({
 
   // Handle generation pipeline
   const handleGenerate = async (params: GenerateResourceRequest) => {
+    if (isGeneratingRef.current) return;
     setCreationAuthError(null);
     setGenerationError(null);
     setPendingRetryRequest(null);
@@ -311,10 +326,14 @@ export const CreatorStudioView: React.FC<CreatorStudioViewProps> = ({
       return;
     }
 
+    isGeneratingRef.current = true;
     setIsGenerating(true);
     try {
       const newResource = await CreatorClient.generateResource(params);
-      setResources((prev) => [newResource, ...prev]);
+      setResources((prev) => {
+        const filtered = prev.filter((item) => item.id !== newResource.id);
+        return [newResource, ...filtered];
+      });
       setActiveResource(newResource);
       setActiveVersions([
         {
@@ -329,7 +348,7 @@ export const CreatorStudioView: React.FC<CreatorStudioViewProps> = ({
       setActiveTab('synthesizer');
       showToast(`Successfully synthesized "${newResource.title}"!`);
 
-      CreatorClient.getSources().then(setSources).catch(() => {});
+      refreshSourcesAndQuota();
     } catch (err: any) {
       const msg = err?.message || 'Generation failed.';
       if (/401|auth|sign in|unauthorized/i.test(msg)) {
@@ -345,7 +364,9 @@ export const CreatorStudioView: React.FC<CreatorStudioViewProps> = ({
         setGenerationError(msg);
         showToast(msg, 'error');
       }
+      refreshSourcesAndQuota();
     } finally {
+      isGeneratingRef.current = false;
       setIsGenerating(false);
     }
   };
@@ -390,9 +411,22 @@ export const CreatorStudioView: React.FC<CreatorStudioViewProps> = ({
   const handleSynthesizeFromSource = (source: CreatorSource) => {
     setPrefillSource({
       sourceId: source.id,
+      sourceIds: [source.id],
       title: source.title,
       extractedText: source.extractedText,
       sourceType: source.sourceType,
+    });
+    setActiveResource(null);
+    setActiveTab('synthesizer');
+  };
+
+  // Handle multi-source synthesis from SourcesHub
+  const handleSynthesizeFromMultipleSources = (pickedSources: CreatorSource[]) => {
+    if (pickedSources.length === 0) return;
+    setPrefillSource({
+      sourceIds: pickedSources.map((s) => s.id),
+      title: `${pickedSources[0].title} + ${pickedSources.length - 1} more`,
+      sourceType: pickedSources[0].sourceType,
     });
     setActiveResource(null);
     setActiveTab('synthesizer');
@@ -402,17 +436,76 @@ export const CreatorStudioView: React.FC<CreatorStudioViewProps> = ({
   const handleSaveResourceEdit = async (updates: any) => {
     if (!editingResource) return;
     try {
-      const updated = await CreatorClient.updateResource(editingResource.id, updates);
+      if (!AuthClient.hasSession() || editingResource.id.startsWith('res-guest-') || editingResource.id.startsWith('res-sample-')) {
+        const nextVersionNumber = editingResource.version + 1;
+        const now = new Date().toISOString();
+        const updatedLocal: CreatorResource = {
+          ...editingResource,
+          ...updates,
+          version: nextVersionNumber,
+          updatedAt: now,
+        };
+        setResources((prev) => prev.map((r) => (r.id === updatedLocal.id ? updatedLocal : r)));
+        if (activeResource?.id === updatedLocal.id) {
+          setActiveResource(updatedLocal);
+          setActiveVersions((prev) => [
+            {
+              id: `ver-${updatedLocal.id}-${nextVersionNumber}`,
+              resourceId: updatedLocal.id,
+              versionNumber: nextVersionNumber,
+              content: updatedLocal.content,
+              changelog: updates.changelog || `Updated to version ${nextVersionNumber}`,
+              createdAt: now,
+            },
+            ...prev,
+          ]);
+        }
+        showToast(`Updated "${updatedLocal.title}" to version ${updatedLocal.version}`);
+        return;
+      }
+
+      const result = await CreatorClient.updateResourceWithVersions(editingResource.id, updates);
+      const updated = result.resource;
       setResources((prev) =>
         prev.map((r) => (r.id === updated.id ? updated : r))
       );
       if (activeResource?.id === updated.id) {
         setActiveResource(updated);
+        if (result.versions.length > 0) {
+          setActiveVersions(result.versions);
+        }
       }
       showToast(`Updated "${updated.title}" to version ${updated.version}`);
     } catch (err: any) {
       showToast(err.message || 'Failed to save edits.', 'error');
       throw err;
+    }
+  };
+
+  const handleTogglePrivacy = async (res: CreatorResource, nextIsPublic: boolean) => {
+    if (isUpdatingPrivacy) return;
+    if (!AuthClient.hasSession() || res.id.startsWith('res-guest-') || res.id.startsWith('res-sample-')) {
+      const updated = { ...res, isPublic: nextIsPublic };
+      setResources((prev) => prev.map((r) => (r.id === updated.id ? updated : r)));
+      if (activeResource?.id === updated.id) setActiveResource(updated);
+      showToast(`Visibility set to ${nextIsPublic ? 'Public' : 'Private'}.`);
+      return;
+    }
+    setIsUpdatingPrivacy(true);
+    try {
+      const result = await CreatorClient.updateResourceWithVersions(res.id, { isPublic: nextIsPublic });
+      setResources((prev) => prev.map((r) => (r.id === result.resource.id ? result.resource : r)));
+      if (activeResource?.id === result.resource.id) {
+        setActiveResource(result.resource);
+        if (result.versions.length > 0) {
+          setActiveVersions(result.versions);
+        }
+      }
+      showToast(`Resource visibility set to ${nextIsPublic ? 'Public' : 'Private'}.`);
+    } catch (err: any) {
+      showToast(err.message || 'Failed to update resource privacy.', 'error');
+    } finally {
+      setIsUpdatingPrivacy(false);
     }
   };
 
@@ -487,6 +580,9 @@ export const CreatorStudioView: React.FC<CreatorStudioViewProps> = ({
           });
         } else if (Array.isArray(res.content?.worksheet?.problems) && res.content.worksheet.problems.length > 0) {
           res.content.worksheet.problems.slice(0, 5).forEach((prob: any, idx: number) => {
+            const promptText = prob.problemStatement || prob.prompt;
+            const answerText = prob.finalAnswer || prob.solution;
+            if (!promptText || !answerText) return;
             guestQuestions.push({
               id: prob.id || `guest-xfer-ws-${idx + 1}`,
               subjectId: res.subjectId,
@@ -494,16 +590,18 @@ export const CreatorStudioView: React.FC<CreatorStudioViewProps> = ({
               questionType: 'single_choice',
               difficulty: res.difficulty || 'medium',
               bloomLevel: 'Apply',
-              questionText: prob.prompt,
+              questionText: promptText,
               options: [
-                prob.solution,
+                answerText,
                 'Only holds when all terms equal zero.',
                 'Requires negating every governing coefficient.',
                 'Undefined outside discrete intervals.',
               ],
-              correctAnswer: prob.solution,
-              explanation: prob.solution,
-              hints: prob.hint ? [prob.hint] : undefined,
+              correctAnswer: answerText,
+              explanation: Array.isArray(prob.solutionSteps) && prob.solutionSteps.length > 0
+                ? prob.solutionSteps.join(' ')
+                : answerText,
+              hints: Array.isArray(prob.hints) && prob.hints.length > 0 ? prob.hints : prob.hint ? [prob.hint] : undefined,
               examTracks: ['all'],
             });
           });
@@ -734,18 +832,9 @@ export const CreatorStudioView: React.FC<CreatorStudioViewProps> = ({
                     onExport={(res) => setExportingResource(res)}
                     onAddToPractice={handleAddToPractice}
                     onRestoreVersion={handleRestoreResourceVersion}
+                    onTogglePrivacy={handleTogglePrivacy}
                     isRestoringVersion={isRestoringVersion}
-                    onSelectVersion={(ver) => {
-                      setActiveResource((prev) =>
-                        prev
-                          ? {
-                              ...prev,
-                              version: ver.versionNumber,
-                              content: ver.content,
-                            }
-                          : null
-                      );
-                    }}
+                    isUpdatingPrivacy={isUpdatingPrivacy}
                   />
                 </div>
               ) : (
@@ -756,6 +845,7 @@ export const CreatorStudioView: React.FC<CreatorStudioViewProps> = ({
                   onSourceSaved={refreshSourcesAndQuota}
                   isGenerating={isGenerating}
                   isGenerationLimitReached={isGenerationLimitReached}
+                  availableSources={sources.filter((s) => !s.id.startsWith('src-sample-'))}
                   prefillSource={prefillSource}
                 />
               )}
@@ -784,6 +874,7 @@ export const CreatorStudioView: React.FC<CreatorStudioViewProps> = ({
             <SourcesHub
               sources={sources}
               onSynthesizeFromSource={handleSynthesizeFromSource}
+              onSynthesizeFromMultipleSources={handleSynthesizeFromMultipleSources}
               onDeleteSource={handleDeleteSource}
               onCreateNewSource={() => {
                 setActiveResource(null);
@@ -816,11 +907,18 @@ export const CreatorStudioView: React.FC<CreatorStudioViewProps> = ({
       {pendingDeleteTarget && (
         <div
           className="fixed inset-0 z-50 bg-scrim flex items-center justify-center p-4 animate-in fade-in duration-150"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="creator-delete-dialog-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !isDeletingTarget) setPendingDeleteTarget(null);
+          }}
         >
-          <div className="w-full max-w-sm rounded-2xl bg-surface border border-line p-6 elev-3 space-y-4">
+          <div
+            ref={deleteDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="creator-delete-dialog-title"
+            tabIndex={-1}
+            className="w-full max-w-sm rounded-2xl bg-surface border border-line p-6 elev-3 space-y-4"
+          >
             <h3 id="creator-delete-dialog-title" className="text-base font-black text-ink dark:text-white font-display">
               {pendingDeleteTarget.type === 'resource' ? 'Delete Resource Artifact?' : 'Delete Source Document?'}
             </h3>

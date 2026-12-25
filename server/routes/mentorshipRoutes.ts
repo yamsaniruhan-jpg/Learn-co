@@ -783,8 +783,21 @@ mentorshipRouter.get('/recommendations', (req: Request, res: Response) => {
   try {
     const userId = (req as AuthenticatedRequest).userId!;
     const userProfile = Database.getProfile(userId);
-    const allMentors = Object.values(Database.getDb().mentorProfiles);
+    const allMentors = Object.values(Database.getDb().mentorProfiles).filter(
+      (m) =>
+        m.isVerified !== false &&
+        m.acceptingNewMentees !== false &&
+        m.userId !== userId &&
+        !(typeof m.maxMentees === 'number' && m.maxMentees > 0 && m.activeMenteesCount >= m.maxMentees)
+    );
     const mistakes = Database.getDb().mistakes.filter((m) => m.userId === userId);
+    let masteries: any[] = [];
+    try {
+      const dash = AdaptiveAnalyticsEngine.getDashboard(userId);
+      masteries = dash?.masteryList || [];
+    } catch {
+      masteries = [];
+    }
 
     if (!userProfile) {
       return res.json({ success: true, recommendations: [] });
@@ -794,6 +807,7 @@ mentorshipRouter.get('/recommendations', (req: Request, res: Response) => {
     const recommendations = MentorMatchEngine.computeRecommendations({
       learnerProfile: userProfile,
       mistakes,
+      masteries,
       allMentors,
       subjectFilter,
     });
@@ -1047,7 +1061,13 @@ mentorshipRouter.get('/relationships/:id', (req: Request, res: Response) => {
 mentorshipRouter.patch('/relationships/:id/status', (req: Request, res: Response) => {
   try {
     const userId = (req as AuthenticatedRequest).userId!;
-    const { status } = req.body;
+    const { status } = req.body || {};
+    if (!['ACTIVE', 'PAUSED', 'COMPLETED', 'SUSPENDED'].includes(status)) {
+      return res.status(400).json({
+        success: false,
+        error: 'Status must be ACTIVE, PAUSED, COMPLETED, or SUSPENDED.',
+      });
+    }
     const rel = Database.updateMentorshipStatus(userId, req.params.id, status);
     if (!rel) {
       return res.status(404).json({ success: false, error: 'Relationship not found or unauthorized' });
@@ -1236,6 +1256,16 @@ mentorshipRouter.patch('/tasks/:id', (req: Request, res: Response) => {
   }
 });
 
+function isValidMentorshipDate(value: unknown): value is string {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const parsed = new Date(`${value}T00:00:00.000Z`);
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+}
+
+function isValidMentorshipTime(value: unknown): value is string {
+  return typeof value === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
+}
+
 // 19. Sessions endpoints
 mentorshipRouter.get('/sessions', (req: Request, res: Response) => {
   try {
@@ -1251,7 +1281,7 @@ mentorshipRouter.get('/sessions', (req: Request, res: Response) => {
 mentorshipRouter.post('/sessions', (req: Request, res: Response) => {
   try {
     const userId = (req as AuthenticatedRequest).userId!;
-    const { mentorshipId, title, scheduledDate, startTime, durationMinutes, topicsCovered, sharedNotes } = req.body;
+    const { mentorshipId, title, scheduledDate, startTime, durationMinutes, topicsCovered, sharedNotes } = req.body || {};
 
     if (!mentorshipId || !title || !scheduledDate || !startTime) {
       return res.status(400).json({
@@ -1259,10 +1289,25 @@ mentorshipRouter.post('/sessions', (req: Request, res: Response) => {
         error: 'Missing required fields: mentorshipId, title, scheduledDate, startTime',
       });
     }
+    if (typeof title !== 'string' || !title.trim() || title.length > 200) {
+      return res.status(400).json({ success: false, error: 'Session title must be 1–200 characters.' });
+    }
+    if (!isValidMentorshipDate(scheduledDate)) {
+      return res.status(400).json({ success: false, error: 'scheduledDate must be a valid YYYY-MM-DD date.' });
+    }
+    if (!isValidMentorshipTime(startTime)) {
+      return res.status(400).json({ success: false, error: 'startTime must use 24-hour HH:mm format.' });
+    }
+    if (
+      durationMinutes !== undefined &&
+      (typeof durationMinutes !== 'number' || !Number.isInteger(durationMinutes) || durationMinutes < 15 || durationMinutes > 180)
+    ) {
+      return res.status(400).json({ success: false, error: 'durationMinutes must be an integer between 15 and 180.' });
+    }
 
     const session = Database.createMentorshipSession(userId, {
       mentorshipId,
-      title,
+      title: title.trim(),
       scheduledDate,
       startTime,
       durationMinutes,
@@ -1280,20 +1325,50 @@ mentorshipRouter.post('/sessions', (req: Request, res: Response) => {
       session: Database.sanitizeMentorshipSessionForViewer(session, role || 'learner'),
     });
   } catch (error: any) {
-    res.status(500).json({ success: false, error: error.message });
+    const status = error?.statusCode === 409 ? 409 : 500;
+    res.status(status).json({
+      success: false,
+      ...(error?.code ? { code: error.code } : {}),
+      error: error.message,
+    });
   }
 });
 
 mentorshipRouter.patch('/sessions/:id', (req: Request, res: Response) => {
   try {
     const userId = (req as AuthenticatedRequest).userId!;
-    const session = Database.updateMentorshipSession(userId, req.params.id, req.body);
+    const body = req.body || {};
+    if (body.scheduledDate !== undefined && !isValidMentorshipDate(body.scheduledDate)) {
+      return res.status(400).json({ success: false, error: 'scheduledDate must be a valid YYYY-MM-DD date.' });
+    }
+    if (body.startTime !== undefined && !isValidMentorshipTime(body.startTime)) {
+      return res.status(400).json({ success: false, error: 'startTime must use 24-hour HH:mm format.' });
+    }
+    if (
+      body.durationMinutes !== undefined &&
+      (typeof body.durationMinutes !== 'number' || !Number.isInteger(body.durationMinutes) || body.durationMinutes < 15 || body.durationMinutes > 180)
+    ) {
+      return res.status(400).json({ success: false, error: 'durationMinutes must be an integer between 15 and 180.' });
+    }
+    if (
+      body.status !== undefined &&
+      !['SCHEDULED', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED', 'NO_SHOW'].includes(body.status)
+    ) {
+      return res.status(400).json({ success: false, error: 'Invalid session status.' });
+    }
+
+    const session = Database.updateMentorshipSession(userId, req.params.id, body);
     if (!session) {
       return res.status(404).json({ success: false, error: 'Session not found or unauthorized' });
     }
     res.json({ success: true, session });
   } catch (error: any) {
-    res.status(500).json({ success: false, error: error.message });
+    const status = error?.statusCode === 409 ? 409 : 500;
+    res.status(status).json({
+      success: false,
+      ...(error?.code ? { code: error.code } : {}),
+      error: error.message,
+    });
   }
 });
 
@@ -1312,12 +1387,32 @@ mentorshipRouter.post('/feedback', (req: Request, res: Response) => {
       feedbackText,
       isAnonymous,
       isPublicOnProfile,
-    } = req.body;
+    } = req.body || {};
 
-    if (!mentorshipId || !receiverId || !overallRating || !feedbackText) {
+    if (!mentorshipId || !receiverId || overallRating === undefined || !feedbackText) {
       return res.status(400).json({
         success: false,
         error: 'Missing required fields: mentorshipId, receiverId, overallRating, feedbackText',
+      });
+    }
+    if (typeof overallRating !== 'number' || !Number.isFinite(overallRating) || overallRating < 1 || overallRating > 5) {
+      return res.status(400).json({
+        success: false,
+        error: 'overallRating must be a number between 1 and 5.',
+      });
+    }
+    for (const [k, v] of Object.entries({ pedagogicalClarityRating, responsivenessRating, domainMasteryRating })) {
+      if (v !== undefined && (typeof v !== 'number' || !Number.isFinite(v) || v < 1 || v > 5)) {
+        return res.status(400).json({
+          success: false,
+          error: `${k} must be a number between 1 and 5.`,
+        });
+      }
+    }
+    if (typeof feedbackText !== 'string' || !feedbackText.trim() || feedbackText.length > 4000) {
+      return res.status(400).json({
+        success: false,
+        error: 'feedbackText must be a non-empty string of at most 4000 characters.',
       });
     }
 
@@ -1329,7 +1424,7 @@ mentorshipRouter.post('/feedback', (req: Request, res: Response) => {
       pedagogicalClarityRating,
       responsivenessRating,
       domainMasteryRating,
-      feedbackText,
+      feedbackText: feedbackText.trim(),
       isAnonymous,
       isPublicOnProfile,
     });
@@ -1340,7 +1435,12 @@ mentorshipRouter.post('/feedback', (req: Request, res: Response) => {
 
     res.status(201).json({ success: true, feedback });
   } catch (error: any) {
-    res.status(500).json({ success: false, error: error.message });
+    const status = error?.statusCode === 409 ? 409 : 500;
+    res.status(status).json({
+      success: false,
+      ...(error?.code ? { code: error.code } : {}),
+      error: error.message,
+    });
   }
 });
 
@@ -1438,17 +1538,48 @@ mentorshipRouter.post('/find-mentors', requireAuth, async (req: AuthenticatedReq
 mentorshipRouter.post('/book-session', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const uid = req.userId!;
-    const { mentorId, topic, date } = req.body || {};
+    const { mentorId, topic, date, startTime, duration } = req.body || {};
     if (typeof mentorId !== 'string' || !mentorId.trim()) {
       return res.status(400).json({ error: 'mentorId is required.' });
     }
     if (typeof topic !== 'string' || !topic.trim() || typeof date !== 'string' || !date.trim()) {
       return res.status(400).json({ error: 'topic and date are required.' });
     }
-    const sessionId = await mentorshipService.bookSession(uid, mentorId.trim(), req.body);
+
+    // Check active mentorship relationship in Database so local/non-Firestore environments also work cleanly
+    const cleanMentorId = mentorId.trim();
+    const activeRel = Database.listMentorshipRelationships(uid).find(
+      (r) => r.mentorId === cleanMentorId && r.status === 'ACTIVE'
+    );
+    if (activeRel) {
+      const normalizedDate = date.includes('T') ? date.split('T')[0] : date.trim();
+      const normalizedTime =
+        typeof startTime === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(startTime)
+          ? startTime
+          : date.includes('T') && /^([01]\d|2[0-3]):[0-5]\d/.test(date.split('T')[1])
+          ? date.split('T')[1].slice(0, 5)
+          : '17:00';
+      if (!isValidMentorshipDate(normalizedDate)) {
+        return res.status(400).json({ error: 'date must be a valid YYYY-MM-DD or ISO date.' });
+      }
+      const createdSession = Database.createMentorshipSession(uid, {
+        mentorshipId: activeRel.id,
+        title: topic.trim(),
+        scheduledDate: normalizedDate,
+        startTime: normalizedTime,
+        durationMinutes: typeof duration === 'number' && duration >= 15 && duration <= 180 ? Math.round(duration) : 45,
+        topicsCovered: [topic.trim()],
+      });
+      if (createdSession) {
+        return res.status(201).json({ sessionId: createdSession.id, session: createdSession, success: true });
+      }
+    }
+
+    const sessionId = await mentorshipService.bookSession(uid, cleanMentorId, req.body);
     res.status(201).json({ sessionId, success: true });
   } catch (error: any) {
-    res.status(400).json({ error: error.message || 'Failed to book session.' });
+    const status = error?.statusCode === 409 ? 409 : 400;
+    res.status(status).json({ error: error.message || 'Failed to book session.' });
   }
 });
 

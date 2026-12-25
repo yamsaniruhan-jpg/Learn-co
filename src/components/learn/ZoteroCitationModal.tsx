@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useId } from 'react';
+import { useDialogA11y } from '../../hooks/useDialogA11y';
 import {
   ChapterArchiveResource,
   DIGITAL_ARCHIVE_RESOURCES,
@@ -98,6 +99,9 @@ export const ZoteroCitationModal: React.FC<ZoteroCitationModalProps> = ({
       loadCollections(cfg);
     }
   }, [isOpen]);
+
+  const titleId = useId();
+  const dialogRef = useDialogA11y(Boolean(isOpen && resource), onClose);
 
   if (!isOpen || !resource) return null;
 
@@ -220,8 +224,18 @@ export const ZoteroCitationModal: React.FC<ZoteroCitationModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-scrim animate-in fade-in duration-200">
-      <div className="relative w-full max-w-3xl bg-surface border border-line rounded-2xl elev-3 overflow-hidden flex flex-col max-h-[90vh]">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-scrim animate-in fade-in duration-200"
+      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+    >
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+        className="relative w-full max-w-3xl bg-surface border border-line rounded-2xl elev-3 overflow-hidden flex flex-col max-h-[90vh]"
+      >
         {/* Header */}
         <div className="p-6 border-b border-line flex items-start justify-between gap-4 bg-subtle">
           <div className="flex items-start gap-3.5">
@@ -237,7 +251,7 @@ export const ZoteroCitationModal: React.FC<ZoteroCitationModalProps> = ({
                   DOI: {doi}
                 </span>
               </div>
-              <h2 className="text-lg font-bold font-display text-ink line-clamp-1">
+              <h2 id={titleId} className="text-lg font-bold font-display text-ink line-clamp-1">
                 {resource.chapterTitle}
               </h2>
               <p className="text-xs text-ink-soft mt-0.5">

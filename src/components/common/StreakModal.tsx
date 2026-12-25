@@ -47,7 +47,7 @@ export const StreakModal: React.FC<StreakModalProps> = ({ isOpen, onClose }) => 
                 <span className="text-lg font-black font-display tabular-nums">
                   {currentCount} {currentCount === 1 ? 'Day' : 'Days'} Streak
                 </span>
-                <span className="inline-flex items-center gap-1 text-caption font-bold text-[#4CAF8E]">
+                <span className="inline-flex items-center gap-1 text-caption font-bold text-positive">
                   <CheckCircle2 className="w-3.5 h-3.5" />
                   Active Today
                 </span>

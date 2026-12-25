@@ -22,7 +22,12 @@ export function Toast() {
   if (!notice) return null;
   const Icon = { info: Info, success: CheckCircle2, error: AlertCircle }[notice.kind];
   return (
-    <div role={notice.kind === 'error' ? 'alert' : 'status'} className="panel elev-3 fixed z-[110] left-1/2 -translate-x-1/2 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] md:bottom-6 flex items-center gap-3 py-2 pr-2 pl-4 text-sm font-semibold rounded-xl w-max max-w-[90vw] animate-in">
+    <div
+      role={notice.kind === 'error' ? 'alert' : 'status'}
+      aria-live={notice.kind === 'error' ? 'assertive' : 'polite'}
+      aria-atomic="true"
+      className="panel elev-3 fixed z-[110] left-1/2 -translate-x-1/2 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] md:bottom-6 flex items-center gap-3 py-2 pr-2 pl-4 text-sm font-semibold rounded-xl w-max max-w-[90vw] animate-in"
+    >
       <Icon size={20} className={notice.kind === 'error' ? 'text-danger' : notice.kind === 'info' ? 'text-brand-text' : 'text-positive'}/>
       <span>{notice.message}</span>
       <button type="button" className="icon-button" onClick={() => setNotice(null)} aria-label="Dismiss notification"><X size={16}/></button>

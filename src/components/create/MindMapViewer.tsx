@@ -30,16 +30,20 @@ export const MindMapViewer: React.FC<MindMapViewerProps> = ({ mindmap, title }) 
     );
   }
 
-  // Find root node (parentId is null/undefined or 'root')
-  const rootNode =
-    mindmap.nodes.find((n) => !n.parentId || n.parentId === 'root') || mindmap.nodes[0];
+  // Find all root nodes (parentId is null/undefined, 'root', or references a missing parent)
+  const nodeIds = new Set(mindmap.nodes.map((n) => n.id));
+  const rootNodes = mindmap.nodes.filter(
+    (n) => !n.parentId || n.parentId === 'root' || !nodeIds.has(n.parentId)
+  );
+  const effectiveRoots = rootNodes.length > 0 ? rootNodes : [mindmap.nodes[0]];
+  const rootNode = effectiveRoots[0];
 
   const selectedNode = mindmap.nodes.find((n) => n.id === selectedNodeId) || rootNode;
 
   // Build children map
   const childrenMap: Record<string, MindMapNode[]> = {};
   mindmap.nodes.forEach((node) => {
-    if (node.parentId) {
+    if (node.parentId && node.parentId !== node.id && nodeIds.has(node.parentId)) {
       if (!childrenMap[node.parentId]) childrenMap[node.parentId] = [];
       childrenMap[node.parentId].push(node);
     }
@@ -50,8 +54,11 @@ export const MindMapViewer: React.FC<MindMapViewerProps> = ({ mindmap, title }) 
     setCollapsedNodes((prev) => ({ ...prev, [nodeId]: !prev[nodeId] }));
   };
 
-  const renderTreeBranch = (node: MindMapNode, depth = 0) => {
-    const children = childrenMap[node.id] || [];
+  const renderTreeBranch = (node: MindMapNode, depth = 0, ancestors = new Set<string>()) => {
+    if (ancestors.has(node.id) || depth > 20) return null;
+    const nextAncestors = new Set(ancestors);
+    nextAncestors.add(node.id);
+    const children = (childrenMap[node.id] || []).filter((child) => !nextAncestors.has(child.id));
     const hasChildren = children.length > 0;
     const isCollapsed = collapsedNodes[node.id];
     const isSelected = (selectedNodeId || rootNode.id) === node.id;
@@ -108,7 +115,7 @@ export const MindMapViewer: React.FC<MindMapViewerProps> = ({ mindmap, title }) 
 
         {hasChildren && !isCollapsed && (
           <div className="space-y-2 border-l-2 border-line ml-4 pl-1">
-            {children.map((child) => renderTreeBranch(child, depth + 1))}
+            {children.map((child) => renderTreeBranch(child, depth + 1, nextAncestors))}
           </div>
         )}
       </div>
@@ -137,7 +144,7 @@ export const MindMapViewer: React.FC<MindMapViewerProps> = ({ mindmap, title }) 
         </div>
 
         <div className="space-y-2 max-h-[600px] overflow-y-auto pr-1">
-          {renderTreeBranch(rootNode)}
+          {effectiveRoots.map((root) => renderTreeBranch(root))}
         </div>
       </div>
 

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Menu, X, Moon, Sun, ArrowRight, Sparkles } from "lucide-react";
 import { BrandLogo } from "../ui/BrandLogo";
 
@@ -11,6 +11,29 @@ const LINKS = [
 
 export default function SiteHeader({ onLaunchApp, isDarkMode = false, onToggleTheme, pwaInstallSlot }) {
   const [open, setOpen] = useState(false);
+  const headerRef = useRef(null);
+  const toggleRef = useRef(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+        toggleRef.current?.focus();
+      }
+    };
+    const onPointerDown = (e) => {
+      if (headerRef.current && !headerRef.current.contains(e.target)) {
+        setOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("pointerdown", onPointerDown);
+    };
+  }, [open]);
 
   const launch = (e, mode = "signin") => {
     if (typeof onLaunchApp === "function") {
@@ -23,7 +46,7 @@ export default function SiteHeader({ onLaunchApp, isDarkMode = false, onToggleTh
   };
 
   return (
-    <header className="site-header">
+    <header ref={headerRef} className="site-header">
       <div className="site-header-inner">
         <a href="#overview" className="site-brand" onClick={() => setOpen(false)} aria-label="LearnCo home">
           <BrandLogo size="md" />
@@ -48,9 +71,11 @@ export default function SiteHeader({ onLaunchApp, isDarkMode = false, onToggleTh
             <Sparkles size={16} /> Get started
           </button>
           <button
+            ref={toggleRef}
             type="button"
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
+            aria-controls="site-mobile-menu"
             onClick={() => setOpen((v) => !v)}
             className="site-menu-toggle"
           >
@@ -60,10 +85,17 @@ export default function SiteHeader({ onLaunchApp, isDarkMode = false, onToggleTh
       </div>
 
       {open && (
-        <div className="site-mobile-menu">
+        <div id="site-mobile-menu" className="site-mobile-menu">
           <nav aria-label="Mobile">
             {LINKS.map((link) => (
-              <a key={link.href} href={link.href} onClick={(e) => link.href === "#auth-portal" && launch(e, "signin")}>
+              <a
+                key={link.href}
+                href={link.href}
+                onClick={(e) => {
+                  if (link.href === "#auth-portal") launch(e, "signin");
+                  else setOpen(false);
+                }}
+              >
                 {link.label}
               </a>
             ))}

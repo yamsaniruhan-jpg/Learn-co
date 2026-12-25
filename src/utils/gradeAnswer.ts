@@ -88,39 +88,45 @@ export function gradeQuestionAnswer(question: GradingQuestion, selectedAnswer: S
 
     if (expectedList.length === 1 && !Array.isArray(selectedAnswer)) {
       const candidate = normalize(selectedAnswer);
+      if (candidate === expectedList[0]) return true;
       const synonyms = expectedList[0].split('/').map(normalize).filter(Boolean);
       return synonyms.includes(candidate);
     }
 
     if (actualList.length !== expectedList.length) return false;
     return expectedList.every((exp, idx) => {
+      if (actualList[idx] === exp) return true;
       const synonyms = exp.split('/').map(normalize).filter(Boolean);
       return synonyms.includes(actualList[idx]);
     });
   }
 
   if (question.questionType === 'match_following') {
-    const expectedPairs = Array.isArray(question.correctAnswer)
-      ? question.correctAnswer.map(normalize).filter(Boolean).sort()
-      : splitMultiAnswerInput(String(question.correctAnswer)).sort();
+    const normalizePair = (rawPair: string) =>
+      normalize(rawPair).replace(/\s*(?:->|=>)\s*/g, '=>');
+    const expectedPairs = (
+      Array.isArray(question.correctAnswer)
+        ? question.correctAnswer.map(normalizePair).filter(Boolean)
+        : splitMultiAnswerInput(String(question.correctAnswer)).map(normalizePair)
+    ).sort();
     if (expectedPairs.length === 0) return false;
 
     let actualPairs: string[] = [];
     if (Array.isArray(selectedAnswer)) {
-      actualPairs = selectedAnswer.map(normalize).filter(Boolean).sort();
+      actualPairs = selectedAnswer.map(normalizePair).filter(Boolean).sort();
     } else if (typeof selectedAnswer === 'string') {
       const trimmed = selectedAnswer.trim();
       if (trimmed.startsWith('{')) {
         try {
           const obj = JSON.parse(trimmed) as Record<string, string>;
           actualPairs = Object.entries(obj)
-            .map(([k, v]) => normalize(`${k}=>${v}`))
+            .map(([k, v]) => normalizePair(`${k}=>${v}`))
             .sort();
         } catch {
-          actualPairs = splitMultiAnswerInput(trimmed).sort();
+          actualPairs = splitMultiAnswerInput(trimmed).map(normalizePair).sort();
         }
       } else {
-        actualPairs = splitMultiAnswerInput(trimmed).sort();
+        actualPairs = splitMultiAnswerInput(trimmed).map(normalizePair).sort();
       }
     }
 

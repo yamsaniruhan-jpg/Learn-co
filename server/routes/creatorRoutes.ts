@@ -6,8 +6,10 @@ import { flushCurrentState } from '../services/flushCurrentState';
 import { persistGamificationToSql } from '../../src/db/persistence';
 import { requireAuth, AuthenticatedRequest } from '../middleware/authMiddleware';
 import {
+  CreatorResource,
   CreatorResourceType,
   CreatorResourceContent,
+  CreatorSource,
   GenerateResourceRequest,
 } from '../../src/types/creator';
 import { convertCreatorQuiz } from '../services/creatorQuizConversion';
@@ -16,6 +18,10 @@ import {
   extractPdfText,
   extractUrlText,
   ExtractionError,
+  MAX_EXTRACTED_CHARS,
+  MAX_PDF_BYTES,
+  MAX_TEXT_SOURCE_BYTES,
+  normaliseWhitespace,
 } from '../services/documentExtraction';
 import { AiGateway, AiUnavailableError } from '../services/aiGateway';
 import { AiCreditError, AiLimitError } from '../services/aiCostControlService';
@@ -24,8 +30,285 @@ import {
   assertStudyPayloadAllowed,
   assertStudyQueryAllowed,
 } from '../services/studyGuardrail';
+import { resourceToPlainText } from '../../src/utils/textSanitizer';
 
 const router = Router();
+
+const SUPPORTED_RESOURCE_TYPES: CreatorResourceType[] = [
+  'summary',
+  'notes',
+  'slides',
+  'quiz',
+  'flashcards',
+  'worksheet',
+  'mindmap',
+  'key_concepts',
+];
+const SUPPORTED_SUBJECTS = ['math', 'cs', 'physics', 'chemistry', 'biology', 'english', 'data_science'];
+const SUPPORTED_DIFFICULTIES = ['easy', 'easy_medium', 'medium', 'medium_hard', 'hard'];
+const SUPPORTED_BLOOM_LEVELS = new Set(['Remember', 'Understand', 'Apply', 'Analyze', 'Evaluate']);
+
+// In-flight and short-window idempotency / duplicate-submission guards
+const inFlightSourceKeys = new Map<string, Promise<CreatorSource>>();
+const inFlightGenerations = new Map<string, Promise<{
+  resource: CreatorResource;
+  creditsMeta: { creditsCharged?: number; creditsRemaining?: number; cacheHit?: boolean };
+}>>();
+const completedIdempotencyResults = new Map<string, {
+  resourceId: string;
+  userId: string;
+  expiresAt: number;
+  creditsMeta: { creditsCharged?: number; creditsRemaining?: number; cacheHit?: boolean };
+}>();
+const IDEMPOTENCY_TTL_MS = 10 * 60 * 1000;
+
+function pruneIdempotencyCache(): void {
+  const now = Date.now();
+  for (const [key, entry] of completedIdempotencyResults.entries()) {
+    if (entry.expiresAt <= now) {
+      completedIdempotencyResults.delete(key);
+    }
+  }
+}
+
+function hashKey(value: string): string {
+  return crypto.createHash('sha256').update(value).digest('hex').slice(0, 32);
+}
+
+function canonicalizeUrlForDedup(rawUrl: string): string {
+  try {
+    const parsed = new URL(rawUrl.trim());
+    parsed.hash = '';
+    parsed.hostname = parsed.hostname.toLowerCase();
+    if ((parsed.protocol === 'https:' && parsed.port === '443') ||
+        (parsed.protocol === 'http:' && parsed.port === '80')) {
+      parsed.port = '';
+    }
+    return parsed.toString();
+  } catch {
+    return rawUrl.trim();
+  }
+}
+
+/** Extract balanced or fenced JSON from an LLM response safely. */
+export function extractJsonFromAiText(raw: unknown): any {
+  let text = String(raw ?? '').trim();
+  if (!text) {
+    throw new AiUnavailableError('AI returned empty synthesis payload.', 'AI_PARSE_ERROR', 503);
+  }
+
+  // Strip optional markdown code fences anywhere around the JSON block
+  const fencedMatch = text.match(/```(?:json)?\s*([\s\S]*?)\s*```/i);
+  if (fencedMatch && fencedMatch[1]?.trim()) {
+    text = fencedMatch[1].trim();
+  }
+
+  const tryParseCandidate = (candidate: string): any | undefined => {
+    const cleaned = candidate.trim();
+    if (!cleaned) return undefined;
+    try {
+      return JSON.parse(cleaned);
+    } catch {
+      // Repair trailing commas before } or ] (a frequent LLM quirk) without altering string literals
+      const withoutTrailingCommas = cleaned.replace(/,\s*([}\]])/g, '$1');
+      if (withoutTrailingCommas !== cleaned) {
+        try {
+          return JSON.parse(withoutTrailingCommas);
+        } catch {
+          return undefined;
+        }
+      }
+      return undefined;
+    }
+  };
+
+  const direct = tryParseCandidate(text);
+  if (direct !== undefined) return direct;
+
+  // Scan for the first balanced {...} or [...] outside string literals
+  const startIndex = text.search(/[{[]/);
+  if (startIndex >= 0) {
+    const openChar = text[startIndex];
+    const closeChar = openChar === '{' ? '}' : ']';
+    let depth = 0;
+    let inString = false;
+    let escaped = false;
+    for (let i = startIndex; i < text.length; i += 1) {
+      const ch = text[i];
+      if (inString) {
+        if (escaped) {
+          escaped = false;
+        } else if (ch === '\\') {
+          escaped = true;
+        } else if (ch === '"') {
+          inString = false;
+        }
+        continue;
+      }
+      if (ch === '"') {
+        inString = true;
+      } else if (ch === openChar) {
+        depth += 1;
+      } else if (ch === closeChar) {
+        depth -= 1;
+        if (depth === 0) {
+          const balanced = text.slice(startIndex, i + 1);
+          const parsedBalanced = tryParseCandidate(balanced);
+          if (parsedBalanced !== undefined) return parsedBalanced;
+          break;
+        }
+      }
+    }
+  }
+
+  throw new AiUnavailableError('AI synthesis returned malformed JSON. Please retry.', 'AI_PARSE_ERROR', 503);
+}
+
+function buildSafeExportFilename(title: string, ext: string): string {
+  const slug = String(title || 'study_resource')
+    .normalize('NFKC')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '')
+    .slice(0, 80);
+  return `${slug || 'study_resource'}.${ext}`;
+}
+
+export function buildResourceMarkdownExport(resource: CreatorResource): string {
+  let markdown = `# ${resource.title}\n\n`;
+  markdown += `* **Type**: ${resource.resourceType.replace(/_/g, ' ').toUpperCase()}\n`;
+  markdown += `* **Subject**: ${resource.subjectId}\n`;
+  markdown += `* **Difficulty**: ${resource.difficulty}\n`;
+  markdown += `* **Version**: v${resource.version}\n`;
+  markdown += `* **Visibility**: ${resource.isPublic ? 'Public' : 'Private'}\n`;
+  markdown += `* **Created At**: ${new Date(resource.createdAt).toISOString()}\n\n---\n\n`;
+
+  const c = resource.content || {};
+
+  if (resource.resourceType === 'flashcards' && Array.isArray(c.flashcards)) {
+    markdown += `## Flashcard Deck (${c.flashcards.length} Cards)\n\n`;
+    c.flashcards.forEach((fc, idx) => {
+      markdown += `### Card ${idx + 1}: ${fc.front}\n\n`;
+      markdown += `**Answer**: ${fc.back}\n\n`;
+      if (fc.formula) markdown += `> **Formula**: $$${fc.formula.replace(/^\$\$|\$\$/g, '')}$$\n\n`;
+      if (fc.hint) markdown += `*Hint*: ${fc.hint}\n\n`;
+    });
+  } else if (resource.resourceType === 'quiz' && Array.isArray(c.quiz)) {
+    markdown += `## Diagnostic Quiz (${c.quiz.length} Questions)\n\n`;
+    c.quiz.forEach((q, idx) => {
+      markdown += `### Question ${idx + 1}: ${q.question}\n\n`;
+      q.options.forEach((opt, oIdx) => {
+        const isCorrect = oIdx === q.correctIndex;
+        markdown += `* [${isCorrect ? 'x' : ' '}] **Option ${String.fromCharCode(65 + oIdx)}**: ${opt}${isCorrect ? ' *(Correct)*' : ''}\n`;
+      });
+      markdown += `\n**Explanation**: ${q.explanation}\n\n`;
+      if (q.hints?.length) {
+        markdown += `*Hint*: ${q.hints[0]}\n\n`;
+      }
+    });
+  } else if (resource.resourceType === 'summary' && c.summary) {
+    markdown += `## Executive Summary\n\n${c.summary.executiveSummary}\n\n`;
+    if (c.summary.theoremsAndPrinciples?.length) {
+      markdown += `### Key Theorems & Principles\n\n`;
+      c.summary.theoremsAndPrinciples.forEach((t) => {
+        markdown += `#### ${t.name}\n\n${t.statement}\n\n`;
+        if (t.formula) markdown += `$$${t.formula.replace(/^\$\$|\$\$/g, '')}$$\n\n`;
+        if (t.significance) markdown += `*Significance*: ${t.significance}\n\n`;
+      });
+    }
+    if (c.summary.misconceptions?.length) {
+      markdown += `### Common Misconceptions & Corrections\n\n`;
+      c.summary.misconceptions.forEach((m) => {
+        markdown += `* **Misconception**: ${m.misconception}\n  * **Correction**: ${m.correction}\n`;
+      });
+      markdown += `\n`;
+    }
+    if (c.summary.actionableTakeaways?.length) {
+      markdown += `### Actionable Takeaways\n\n`;
+      c.summary.actionableTakeaways.forEach((step) => {
+        markdown += `* ${step}\n`;
+      });
+      markdown += `\n`;
+    }
+  } else if (resource.resourceType === 'notes' && c.notes) {
+    if (c.notes.overview) {
+      markdown += `## Overview\n\n${c.notes.overview}\n\n`;
+    }
+    if (c.notes.sections?.length) {
+      c.notes.sections.forEach((sec, idx) => {
+        markdown += `## ${idx + 1}. ${sec.heading}\n\n${sec.markdownContent}\n\n`;
+        if (sec.formulas?.length) {
+          sec.formulas.forEach((f) => {
+            markdown += `$$${f.replace(/^\$\$|\$\$/g, '')}$$\n\n`;
+          });
+        }
+      });
+    }
+    if (c.notes.keyDerivations?.length) {
+      markdown += `## Key Derivations\n\n`;
+      c.notes.keyDerivations.forEach((d) => {
+        markdown += `### ${d.name}\n\n`;
+        d.steps.forEach((step, sIdx) => {
+          markdown += `${sIdx + 1}. ${step}\n`;
+        });
+        markdown += `\n`;
+      });
+    }
+  } else if (resource.resourceType === 'slides' && Array.isArray(c.slides)) {
+    markdown += `## Presentation Slides (${c.slides.length} Slides)\n\n`;
+    c.slides.forEach((s, idx) => {
+      markdown += `### Slide ${s.slideNumber || idx + 1}: ${s.title}\n\n`;
+      if (s.subtitle) markdown += `*${s.subtitle}*\n\n`;
+      if (s.bullets?.length) {
+        s.bullets.forEach((b) => {
+          markdown += `* ${b}\n`;
+        });
+        markdown += `\n`;
+      }
+      if (s.calloutFormula) markdown += `> **Key Formula**: $$${s.calloutFormula.replace(/^\$\$|\$\$/g, '')}$$\n\n`;
+      if (s.speakerNotes) markdown += `**Speaker Notes**: ${s.speakerNotes}\n\n`;
+      markdown += `---\n\n`;
+    });
+  } else if (resource.resourceType === 'worksheet' && c.worksheet) {
+    markdown += `## ${c.worksheet.title}\n\n*Instructions: ${c.worksheet.instructions}*\n\n`;
+    c.worksheet.problems.forEach((p, idx) => {
+      markdown += `### Problem ${p.problemNumber || idx + 1} (${p.rubricScore} pts)\n\n${p.problemStatement}\n\n`;
+      if (p.hints?.length) {
+        markdown += `*Hints*: ${p.hints.join(' | ')}\n\n`;
+      }
+      if (p.solutionSteps?.length) {
+        markdown += `**Solution Steps**:\n`;
+        p.solutionSteps.forEach((s, sIdx) => {
+          markdown += `${sIdx + 1}. ${s}\n`;
+        });
+        markdown += `\n`;
+      }
+      markdown += `**Final Answer**: ${p.finalAnswer}\n\n`;
+    });
+  } else if (resource.resourceType === 'mindmap' && c.mindmap) {
+    markdown += `## Mind Map: ${c.mindmap.rootTopic}\n\n`;
+    c.mindmap.nodes.forEach((node) => {
+      markdown += `* **${node.label}**${node.category ? ` *(${node.category})*` : ''}${node.description ? ` — ${node.description}` : ''}`;
+      if (node.formula) markdown += ` [Formula: $${node.formula.replace(/^\$|\$$/g, '')}$]`;
+      markdown += `\n`;
+    });
+    markdown += `\n`;
+  } else if (resource.resourceType === 'key_concepts' && Array.isArray(c.keyConcepts)) {
+    markdown += `## Key Invariants & Glossary (${c.keyConcepts.length} Concepts)\n\n`;
+    c.keyConcepts.forEach((kc, idx) => {
+      markdown += `### ${idx + 1}. ${kc.concept}\n\n`;
+      markdown += `* **Definition**: ${kc.definition}\n`;
+      if (kc.invariant) markdown += `* **Invariant**: ${kc.invariant}\n`;
+      if (kc.formula) markdown += `* **Formula**: $$${kc.formula.replace(/^\$\$|\$\$/g, '')}$$\n`;
+      if (kc.example) markdown += `* **Example**: ${kc.example}\n`;
+      markdown += `\n`;
+    });
+  } else if (typeof c.rawText === 'string' && c.rawText.trim()) {
+    markdown += `${c.rawText.trim()}\n\n`;
+  }
+
+  return markdown;
+}
 
 // -------------------------------------------------------------
 // SOURCES API
@@ -54,7 +337,11 @@ router.get('/sources', requireAuth, (req: AuthenticatedRequest, res: Response) =
   try {
     const userId = req.userId!;
     const { search } = req.query;
-    const sources = Database.getSources(userId, search as string);
+    if (search !== undefined && (typeof search !== 'string' || search.length > 200)) {
+      res.status(400).json({ error: 'search must be a string of at most 200 characters.', code: 'INVALID_SOURCE_SEARCH' });
+      return;
+    }
+    const sources = Database.getSources(userId, search as string | undefined);
     res.json({ sources });
   } catch (err: any) {
     res.status(500).json({ error: err.message || 'Failed to fetch creator sources.' });
@@ -86,7 +373,8 @@ router.post('/sources', requireAuth, async (req: AuthenticatedRequest, res: Resp
       res.status(400).json({ error: 'content must be a string.' });
       return;
     }
-    const content: string | undefined = req.body.fileBase64 || req.body.content;
+    const hasFileBase64 = typeof req.body.fileBase64 === 'string' && req.body.fileBase64.length > 0;
+    const content: string | undefined = hasFileBase64 ? req.body.fileBase64 : req.body.content;
 
     if (!sourceType || !['text', 'pdf', 'url'].includes(sourceType)) {
       res.status(400).json({ error: 'Invalid or missing sourceType (must be "text", "pdf", or "url").' });
@@ -101,17 +389,94 @@ router.post('/sources', requireAuth, async (req: AuthenticatedRequest, res: Resp
       res.status(400).json({ error: 'URL must be a string.' });
       return;
     }
-    if (title !== undefined && typeof title !== 'string') {
-      res.status(400).json({ error: 'Title must be a string.' });
+    if (title !== undefined && (typeof title !== 'string' || title.trim().length > 200)) {
+      res.status(400).json({ error: 'Title must be a string of at most 200 characters.', code: 'INVALID_SOURCE_TITLE' });
       return;
     }
-    if (fileName !== undefined && typeof fileName !== 'string') {
-      res.status(400).json({ error: 'fileName must be a string.' });
+    if (fileName !== undefined && (typeof fileName !== 'string' || fileName.trim().length > 255)) {
+      res.status(400).json({ error: 'fileName must be a string of at most 255 characters.', code: 'INVALID_FILE_NAME' });
       return;
     }
     if (fileSize !== undefined && (typeof fileSize !== 'number' || !Number.isSafeInteger(fileSize) || fileSize < 0)) {
       res.status(400).json({ error: 'fileSize must be a non-negative safe integer.' });
       return;
+    }
+    if (fileSize !== undefined && sourceType === 'pdf' && fileSize > MAX_PDF_BYTES) {
+      res.status(413).json({
+        error: `PDF is larger than the ${Math.round(MAX_PDF_BYTES / (1024 * 1024))} MB limit.`,
+        code: 'FILE_TOO_LARGE',
+      });
+      return;
+    }
+    if (fileSize !== undefined && sourceType === 'text' && fileSize > MAX_TEXT_SOURCE_BYTES) {
+      res.status(413).json({
+        error: `Text document is larger than the ${Math.round(MAX_TEXT_SOURCE_BYTES / (1024 * 1024))} MB limit.`,
+        code: 'FILE_TOO_LARGE',
+      });
+      return;
+    }
+
+    // Validate empty / oversized inputs BEFORE reserving quota
+    if (sourceType === 'text') {
+      if (!content || !content.trim()) {
+        res.status(400).json({ error: 'Text content is required for text intake.', code: 'EMPTY_TEXT_SOURCE' });
+        return;
+      }
+      if (Buffer.byteLength(content, 'utf8') > MAX_TEXT_SOURCE_BYTES) {
+        res.status(413).json({
+          error: `Text content exceeds the ${Math.round(MAX_TEXT_SOURCE_BYTES / (1024 * 1024))} MB limit.`,
+          code: 'FILE_TOO_LARGE',
+        });
+        return;
+      }
+    } else if (sourceType === 'pdf') {
+      if (!content || !content.trim()) {
+        res.status(400).json({ error: 'PDF data or document text is required.', code: 'EMPTY_PDF_SOURCE' });
+        return;
+      }
+    } else if (sourceType === 'url') {
+      if (!url || !url.trim() || url.trim().length > 2048) {
+        res.status(400).json({ error: 'A valid URL (up to 2048 characters) is required for web article ingestion.', code: 'INVALID_URL' });
+        return;
+      }
+    }
+
+    // Coalesce identical concurrent source uploads per user and reuse exact duplicate sources
+    const sourcePayloadSignature =
+      sourceType === 'url'
+        ? `url:${canonicalizeUrlForDedup(url!)}`
+        : `${sourceType}:${hashKey(content!)}`;
+    const inFlightKey = `${userId}:${sourcePayloadSignature}`;
+    const existingInFlight = inFlightSourceKeys.get(inFlightKey);
+    if (existingInFlight) {
+      const coalesced = await existingInFlight;
+      res.status(200).json({ success: true, source: coalesced, deduplicated: true });
+      return;
+    }
+
+    // Check if this user already ingested an identical URL or text source
+    const userExistingSources = Database.getSources(userId);
+    if (sourceType === 'url') {
+      const canonicalTarget = canonicalizeUrlForDedup(url!);
+      const matchingUrlSource = userExistingSources.find(
+        (s) => s.sourceType === 'url' && s.url && canonicalizeUrlForDedup(s.url) === canonicalTarget && s.extractedText?.trim()
+      );
+      if (matchingUrlSource) {
+        res.status(200).json({ success: true, source: matchingUrlSource, deduplicated: true });
+        return;
+      }
+    } else if (sourceType === 'text') {
+      const normalizedIncoming = normaliseWhitespace(content!).slice(0, MAX_EXTRACTED_CHARS);
+      const matchingTextSource = userExistingSources.find(
+        (s) =>
+          s.sourceType === 'text' &&
+          s.extractedText === normalizedIncoming &&
+          (!title?.trim() || s.title === title.trim())
+      );
+      if (matchingTextSource) {
+        res.status(200).json({ success: true, source: matchingTextSource, deduplicated: true });
+        return;
+      }
     }
 
     // Enforce daily quotas based on sourceType. A slot is only consumed once
@@ -136,78 +501,116 @@ router.post('/sources', requireAuth, async (req: AuthenticatedRequest, res: Resp
     quotaReserved = true;
     reservationDate = (Database.getGamification(userId) as any)?.lastQuotaResetDate;
 
-    let extractedText = '';
-    let determinedTitle = title || '';
+    const ingestTask = (async (): Promise<CreatorSource> => {
+      let extractedText = '';
+      let determinedTitle = typeof title === 'string' ? title.trim() : '';
+      let storedOriginalContent = '';
 
-    if (sourceType === 'text') {
-      if (!content || !content.trim()) {
-        res.status(400).json({ error: 'Text content is required for text intake.' });
-        return;
-      }
-      extractedText = content.trim();
-      if (!determinedTitle) {
-        // Generate title from first non-empty line
-        const firstLine = extractedText.split('\n')[0].replace(/^[#*\-\s]+/, '').slice(0, 50);
-        determinedTitle = firstLine ? `${firstLine} Notes` : 'Lecture Notes';
-      }
-    } else if (sourceType === 'pdf') {
-      if (!content) {
-        res.status(400).json({ error: 'PDF data or document text is required.' });
-        return;
-      }
+      if (sourceType === 'text') {
+        extractedText = normaliseWhitespace(content!).slice(0, MAX_EXTRACTED_CHARS);
+        if (!extractedText) {
+          throw new ExtractionError('Text content contains no readable text.', 'EMPTY_TEXT_SOURCE', 400);
+        }
+        storedOriginalContent = extractedText;
+        if (!determinedTitle) {
+          const firstLine = extractedText.split('\n')[0].replace(/^[#*\-\s]+/, '').slice(0, 50).trim();
+          determinedTitle = firstLine ? `${firstLine} Notes` : 'Lecture Notes';
+        }
+      } else if (sourceType === 'pdf') {
+        const isBinaryUpload =
+          hasFileBase64 ||
+          content!.startsWith('data:') ||
+          content!.trimStart().startsWith('%PDF-') ||
+          /^[A-Za-z0-9+/_=\-\s]{200,}$/.test(content!);
 
-      if (content.startsWith('data:') || /^[A-Za-z0-9+/=\s]{200,}$/.test(content)) {
-        // Real extraction. Throws ExtractionError with a precise status when the
-        // file is encrypted, scanned, oversized, or not a PDF at all.
-        const extraction = await extractPdfText(content);
-        extractedText = extraction.text;
-      } else {
-        // Caller pasted the document text directly instead of uploading bytes.
-        extractedText = content.trim();
-      }
-
-      if (!determinedTitle) {
-        determinedTitle = fileName ? fileName.replace(/\.[^/.]+$/, '') : 'Uploaded PDF Resource';
-      }
-    } else if (sourceType === 'url') {
-      if (!url || !url.trim()) {
-        res.status(400).json({ error: 'URL is required for web article ingestion.' });
-        return;
-      }
-
-      // Real server-side fetch + HTML reduction (SSRF-guarded, size-capped).
-      const extraction = await extractUrlText(url);
-      extractedText = extraction.text;
-      if (!determinedTitle) {
-        if (extraction.title) {
-          determinedTitle = extraction.title.slice(0, 200);
+        if (isBinaryUpload) {
+          // Real extraction. Throws ExtractionError with a precise status when the
+          // file is encrypted, scanned, oversized, or not a PDF at all.
+          const extraction = await extractPdfText(content!);
+          extractedText = extraction.text;
+          // Do not retain multi-MB base64 blobs inside originalContent in the JSON/SQL store.
+          storedOriginalContent = `[PDF binary extracted: ${fileName || 'document.pdf'} (${extraction.pageCount} page${extraction.pageCount === 1 ? '' : 's'})]`;
         } else {
-          const parsedUrl = new URL(extraction.finalUrl);
-          const slug = parsedUrl.pathname.split('/').filter(Boolean).pop() || 'Article';
-          determinedTitle = `${slug.replace(/[-_]/g, ' ')} (${parsedUrl.hostname})`;
+          // Caller pasted the document text directly instead of uploading bytes.
+          if (Buffer.byteLength(content!, 'utf8') > MAX_TEXT_SOURCE_BYTES) {
+            throw new ExtractionError(
+              `Document text exceeds the ${Math.round(MAX_TEXT_SOURCE_BYTES / (1024 * 1024))} MB limit.`,
+              'FILE_TOO_LARGE',
+              413
+            );
+          }
+          extractedText = normaliseWhitespace(content!).slice(0, MAX_EXTRACTED_CHARS);
+          if (!extractedText) {
+            throw new ExtractionError('PDF document text is empty.', 'EMPTY_PDF_SOURCE', 400);
+          }
+          storedOriginalContent = extractedText;
+        }
+
+        // Deduplicate against an already-saved PDF source with identical extracted text & filename
+        const duplicatePdf = Database.getSources(userId).find(
+          (s) =>
+            s.sourceType === 'pdf' &&
+            s.extractedText === extractedText &&
+            (s.fileName || '') === (fileName?.trim() || '')
+        );
+        if (duplicatePdf) {
+          return duplicatePdf;
+        }
+
+        if (!determinedTitle) {
+          determinedTitle = fileName ? fileName.trim().replace(/\.[^/.]+$/, '') || 'Uploaded PDF Resource' : 'Uploaded PDF Resource';
+        }
+      } else {
+        // Real server-side fetch + HTML reduction (SSRF-guarded, size-capped).
+        const extraction = await extractUrlText(url!.trim());
+        extractedText = extraction.text;
+        storedOriginalContent = extraction.finalUrl || url!.trim();
+        if (!determinedTitle) {
+          if (extraction.title) {
+            determinedTitle = extraction.title.slice(0, 200);
+          } else {
+            const parsedUrl = new URL(extraction.finalUrl);
+            const slug = parsedUrl.pathname.split('/').filter(Boolean).pop() || 'Article';
+            determinedTitle = `${slug.replace(/[-_]/g, ' ')} (${parsedUrl.hostname})`.slice(0, 200);
+          }
         }
       }
-    }
 
-    const newSource = Database.createSource(userId, {
-      title: determinedTitle,
-      sourceType,
-      originalContent: content || url || '',
-      extractedText,
-      fileName,
-      fileSize,
-      url,
-    });
+      const newSource = Database.createSource(userId, {
+        title: determinedTitle.slice(0, 200),
+        sourceType,
+        originalContent: storedOriginalContent,
+        extractedText,
+        fileName: fileName?.trim(),
+        fileSize,
+        url: url?.trim(),
+      });
 
-    // A successful intake must reach the configured local store before responding.
+      // A successful intake must reach the configured local store before responding.
+      try {
+        await flushCurrentState();
+      } catch {
+        Database.deleteSource(userId, newSource.id);
+        throw new Error('Could not save the source to server storage. Please try again.');
+      }
+      return newSource;
+    })();
+
+    inFlightSourceKeys.set(inFlightKey, ingestTask);
+    let createdOrExisting: CreatorSource;
     try {
-      await flushCurrentState();
-    } catch {
-      Database.deleteSource(userId, newSource.id);
-      throw new Error('Could not save the source to server storage. Please try again.');
+      createdOrExisting = await ingestTask;
+    } finally {
+      inFlightSourceKeys.delete(inFlightKey);
     }
-    sourceCreated = true;
-    res.status(201).json({ success: true, source: newSource });
+
+    const wasDeduplicated = userExistingSources.some((s) => s.id === createdOrExisting.id);
+    if (!wasDeduplicated) {
+      sourceCreated = true;
+      res.status(201).json({ success: true, source: createdOrExisting });
+    } else {
+      res.status(200).json({ success: true, source: createdOrExisting, deduplicated: true });
+    }
   } catch (err: any) {
     if (err instanceof ExtractionError) {
       res.status(err.status).json({ error: err.message, code: err.code });
@@ -264,6 +667,22 @@ router.get('/resources', requireAuth, (req: AuthenticatedRequest, res: Response)
   try {
     const userId = req.userId!;
     const { type, subject, search, status } = req.query;
+    if (type !== undefined && (typeof type !== 'string' || (type !== 'all' && !SUPPORTED_RESOURCE_TYPES.includes(type as CreatorResourceType)))) {
+      res.status(400).json({ error: 'Invalid resource type filter.', code: 'INVALID_RESOURCE_FILTER' });
+      return;
+    }
+    if (subject !== undefined && (typeof subject !== 'string' || (subject !== 'all' && !SUPPORTED_SUBJECTS.includes(subject)))) {
+      res.status(400).json({ error: 'Invalid resource subject filter.', code: 'INVALID_RESOURCE_FILTER' });
+      return;
+    }
+    if (status !== undefined && (typeof status !== 'string' || !['all', 'ready', 'draft', 'archived'].includes(status))) {
+      res.status(400).json({ error: 'Invalid resource status filter.', code: 'INVALID_RESOURCE_FILTER' });
+      return;
+    }
+    if (search !== undefined && (typeof search !== 'string' || search.length > 200)) {
+      res.status(400).json({ error: 'search must be a string of at most 200 characters.', code: 'INVALID_RESOURCE_FILTER' });
+      return;
+    }
     const resources = Database.getResources(userId, {
       type: type as string,
       subject: subject as string,
@@ -289,6 +708,22 @@ router.get('/resources/:id', requireAuth, (req: AuthenticatedRequest, res: Respo
     res.json({ resource, versions });
   } catch (err: any) {
     res.status(500).json({ error: err.message || 'Failed to fetch resource detail.' });
+  }
+});
+
+// GET /api/creator/resources/:id/versions
+router.get('/resources/:id/versions', requireAuth, (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const userId = req.userId!;
+    const resource = Database.getResource(userId, req.params.id);
+    if (!resource) {
+      res.status(404).json({ error: 'Resource not found.' });
+      return;
+    }
+    const versions = Database.getResourceVersions(userId, req.params.id);
+    res.json({ resourceId: resource.id, currentVersion: resource.version, versions });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message || 'Failed to fetch resource version history.' });
   }
 });
 
@@ -359,11 +794,11 @@ router.put('/resources/:id', requireAuth, async (req: AuthenticatedRequest, res:
       res.status(400).json({ error: 'tags must contain at most 20 non-empty strings of at most 50 characters.', code: 'INVALID_RESOURCE_TAGS' });
       return;
     }
-    if (difficulty !== undefined && !['easy', 'easy_medium', 'medium', 'medium_hard', 'hard'].includes(difficulty)) {
+    if (difficulty !== undefined && !SUPPORTED_DIFFICULTIES.includes(difficulty)) {
       res.status(400).json({ error: 'Invalid resource difficulty.', code: 'INVALID_RESOURCE_DIFFICULTY' });
       return;
     }
-    if (subjectId !== undefined && !['math', 'cs', 'physics', 'chemistry', 'biology', 'english', 'data_science'].includes(subjectId)) {
+    if (subjectId !== undefined && !SUPPORTED_SUBJECTS.includes(subjectId)) {
       res.status(400).json({ error: 'Invalid resource subject.', code: 'INVALID_RESOURCE_SUBJECT' });
       return;
     }
@@ -376,10 +811,54 @@ router.put('/resources/:id', requireAuth, async (req: AuthenticatedRequest, res:
       return;
     }
 
+    const existing = Database.getResource(userId, req.params.id);
+    if (!existing) {
+      res.status(404).json({ error: 'Resource not found or unauthorized.' });
+      return;
+    }
+
+    // Validate structured artifact content when the caller edits the typed payload,
+    // while still permitting rawText/minimal snapshot objects used in lightweight notes/drafts.
+    let validatedContent = content;
+    if (content !== undefined) {
+      assertStudyPayloadAllowed(content);
+      const typeKeyMap: Record<CreatorResourceType, keyof CreatorResourceContent> = {
+        flashcards: 'flashcards',
+        quiz: 'quiz',
+        summary: 'summary',
+        notes: 'notes',
+        slides: 'slides',
+        worksheet: 'worksheet',
+        mindmap: 'mindmap',
+        key_concepts: 'keyConcepts',
+      };
+      const expectedKey = typeKeyMap[existing.resourceType];
+      const valAtKey = (content as Record<string, unknown>)[expectedKey];
+      const isEmptyExpectedArray = Array.isArray(valAtKey) && valAtKey.length === 0;
+      if (valAtKey !== undefined && !isEmptyExpectedArray) {
+        try {
+          validatedContent = sanitizeAndValidateOutput(existing.resourceType, content);
+          if (typeof (content as any).rawText === 'string') {
+            validatedContent.rawText = (content as any).rawText;
+          }
+        } catch (err: any) {
+          res.status(400).json({
+            error: err?.message || `Edited content does not match the ${existing.resourceType} schema.`,
+            code: 'INVALID_RESOURCE_CONTENT',
+          });
+          return;
+        }
+      }
+    }
+
+    const deduplicatedTags = Array.isArray(tags)
+      ? Array.from(new Set(tags.map((tag: string) => tag.trim())))
+      : undefined;
+
     const updated = Database.updateResource(userId, req.params.id, {
       title: typeof title === 'string' ? title.trim() : undefined,
-      content,
-      tags: Array.isArray(tags) ? tags.map((tag: string) => tag.trim()) : undefined,
+      content: validatedContent,
+      tags: deduplicatedTags,
       difficulty,
       subjectId,
       status,
@@ -393,8 +872,13 @@ router.put('/resources/:id', requireAuth, async (req: AuthenticatedRequest, res:
     }
 
     await flushCurrentState();
-    res.json({ success: true, resource: updated });
+    const versions = Database.getResourceVersions(userId, req.params.id);
+    res.json({ success: true, resource: updated, versions });
   } catch (err: any) {
+    if (err instanceof AiStudyPolicyError) {
+      res.status(403).json({ error: err.message, code: err.code });
+      return;
+    }
     res.status(500).json({ error: 'Could not confirm resource changes were saved. Reload the resource before retrying.' });
   }
 });
@@ -450,25 +934,7 @@ async function generateJsonWithAiGateway(params: {
     },
   });
 
-  let text = String(result.text || '').trim();
-  if (text.startsWith('```json')) {
-    text = text.replace(/^```json\s*/, '').replace(/\s*```$/, '').trim();
-  } else if (text.startsWith('```')) {
-    text = text.replace(/^```\s*/, '').replace(/\s*```$/, '').trim();
-  }
-  if (!text.startsWith('{') && !text.startsWith('[')) {
-    const objMatch = text.match(/\{[\s\S]*\}/);
-    if (objMatch) text = objMatch[0];
-  }
-  if (!text) {
-    throw new AiUnavailableError('AI returned empty synthesis payload.', 'AI_PARSE_ERROR', 503);
-  }
-  let parsed: any;
-  try {
-    parsed = JSON.parse(text);
-  } catch {
-    throw new AiUnavailableError('AI synthesis returned malformed JSON. Please retry.', 'AI_PARSE_ERROR', 503);
-  }
+  const parsed = extractJsonFromAiText(result.text);
   assertStudyPayloadAllowed(parsed);
   return {
     parsed,
@@ -484,6 +950,8 @@ router.post('/generate', requireAuth, async (req: AuthenticatedRequest, res: Res
   let quotaReserved = false;
   let resourceCreated = false;
   let reservationDate: string | undefined;
+  let autoCreatedSourceId: string | undefined;
+
   try {
     if (!req.body || typeof req.body !== 'object' || Array.isArray(req.body)) {
       res.status(400).json({ error: 'A valid generation request object is required.', code: 'INVALID_GENERATION_REQUEST' });
@@ -500,6 +968,8 @@ router.post('/generate', requireAuth, async (req: AuthenticatedRequest, res: Res
       title,
       subjectId = 'math',
       difficulty = 'medium',
+      isPublic = false,
+      idempotencyKey,
       options = {},
     }: GenerateResourceRequest & { sourceIds?: string[] } = req.body;
 
@@ -524,32 +994,67 @@ router.post('/generate', requireAuth, async (req: AuthenticatedRequest, res: Res
       res.status(400).json({ error: 'sourceText must be a string.', code: 'INVALID_SOURCE_TEXT' });
       return;
     }
-    if (sourceUrl !== undefined && typeof sourceUrl !== 'string') {
-      res.status(400).json({ error: 'sourceUrl must be a string.', code: 'INVALID_SOURCE_URL' });
+    if (typeof sourceText === 'string' && Buffer.byteLength(sourceText, 'utf8') > MAX_TEXT_SOURCE_BYTES) {
+      res.status(413).json({
+        error: `sourceText exceeds the ${Math.round(MAX_TEXT_SOURCE_BYTES / (1024 * 1024))} MB limit.`,
+        code: 'FILE_TOO_LARGE',
+      });
+      return;
+    }
+    if (sourceUrl !== undefined && (typeof sourceUrl !== 'string' || sourceUrl.trim().length > 2048)) {
+      res.status(400).json({ error: 'sourceUrl must be a string of at most 2048 characters.', code: 'INVALID_SOURCE_URL' });
       return;
     }
     if ((sourceId !== undefined || sourceIds !== undefined) && (sourceText !== undefined || sourceUrl !== undefined)) {
       res.status(400).json({ error: 'Use saved source IDs or inline source content, not both.', code: 'AMBIGUOUS_SOURCE_CONTENT' });
       return;
     }
+    if (sourceType !== undefined && !['text', 'pdf', 'url'].includes(sourceType)) {
+      res.status(400).json({ error: 'sourceType must be "text", "pdf", or "url".', code: 'INVALID_SOURCE_TYPE' });
+      return;
+    }
     if (title !== undefined && (typeof title !== 'string' || title.trim().length > 200)) {
       res.status(400).json({ error: 'title must be a string of at most 200 characters.', code: 'INVALID_GENERATION_REQUEST' });
       return;
     }
-    if (!['summary', 'notes', 'slides', 'quiz', 'flashcards', 'worksheet', 'mindmap', 'key_concepts'].includes(resourceType)) {
+    if (!SUPPORTED_RESOURCE_TYPES.includes(resourceType)) {
       res.status(400).json({ error: 'Unsupported Creator Studio resource type.', code: 'INVALID_RESOURCE_TYPE' });
       return;
     }
-    if (!['math', 'cs', 'physics', 'chemistry', 'biology', 'english', 'data_science'].includes(subjectId)) {
+    if (!SUPPORTED_SUBJECTS.includes(subjectId)) {
       res.status(400).json({ error: 'Unsupported subject.', code: 'INVALID_SUBJECT' });
       return;
     }
-    if (!['easy', 'easy_medium', 'medium', 'medium_hard', 'hard'].includes(difficulty)) {
+    if (!SUPPORTED_DIFFICULTIES.includes(difficulty)) {
       res.status(400).json({ error: 'Unsupported difficulty.', code: 'INVALID_DIFFICULTY' });
+      return;
+    }
+    if (isPublic !== undefined && typeof isPublic !== 'boolean') {
+      res.status(400).json({ error: 'isPublic must be a boolean.', code: 'INVALID_RESOURCE_VISIBILITY' });
+      return;
+    }
+    if (idempotencyKey !== undefined && (typeof idempotencyKey !== 'string' || !/^[A-Za-z0-9_:-]{4,128}$/.test(idempotencyKey.trim()))) {
+      res.status(400).json({ error: 'idempotencyKey must be 4–128 alphanumeric, underscore, colon, or hyphen characters.', code: 'INVALID_IDEMPOTENCY_KEY' });
       return;
     }
     if (!options || typeof options !== 'object' || Array.isArray(options)) {
       res.status(400).json({ error: 'options must be an object.', code: 'INVALID_GENERATION_REQUEST' });
+      return;
+    }
+    if (options.depthLevel !== undefined && !['standard', 'rigorous', 'simplified'].includes(options.depthLevel)) {
+      res.status(400).json({ error: 'options.depthLevel must be "simplified", "standard", or "rigorous".', code: 'INVALID_GENERATION_OPTIONS' });
+      return;
+    }
+    if (options.cardCount !== undefined && (typeof options.cardCount !== 'number' || !Number.isInteger(options.cardCount) || options.cardCount < 1 || options.cardCount > 30)) {
+      res.status(400).json({ error: 'options.cardCount must be an integer between 1 and 30.', code: 'INVALID_GENERATION_OPTIONS' });
+      return;
+    }
+    if (options.includeFormulas !== undefined && typeof options.includeFormulas !== 'boolean') {
+      res.status(400).json({ error: 'options.includeFormulas must be a boolean.', code: 'INVALID_GENERATION_OPTIONS' });
+      return;
+    }
+    if (options.includeBloomTaxonomy !== undefined && typeof options.includeBloomTaxonomy !== 'boolean') {
+      res.status(400).json({ error: 'options.includeBloomTaxonomy must be a boolean.', code: 'INVALID_GENERATION_OPTIONS' });
       return;
     }
 
@@ -559,7 +1064,95 @@ router.post('/generate', requireAuth, async (req: AuthenticatedRequest, res: Res
       return;
     }
 
+    // Check explicit idempotency key before reserving quota
+    pruneIdempotencyCache();
+    const scopedIdempotencyKey = idempotencyKey ? `${userId}:${idempotencyKey.trim()}` : undefined;
+    if (scopedIdempotencyKey) {
+      const cached = completedIdempotencyResults.get(scopedIdempotencyKey);
+      if (cached && cached.userId === userId) {
+        const existingResource = Database.getResource(userId, cached.resourceId);
+        if (existingResource) {
+          res.status(200).json({
+            success: true,
+            resource: existingResource,
+            deduplicated: true,
+            ...cached.creditsMeta,
+          });
+          return;
+        }
+      }
+      const inFlightByKey = inFlightGenerations.get(scopedIdempotencyKey);
+      if (inFlightByKey) {
+        const shared = await inFlightByKey;
+        res.status(200).json({
+          success: true,
+          resource: shared.resource,
+          deduplicated: true,
+          ...shared.creditsMeta,
+        });
+        return;
+      }
+    }
+
+    // Validate selected saved sources BEFORE reserving quota so missing/unreadable
+    // source selections fail cleanly without touching quota counters.
+    const resolvedSources: CreatorSource[] = [];
+    if (sourcesToUse.length > 0) {
+      const missingSourceIds: string[] = [];
+      for (const id of sourcesToUse) {
+        const source = Database.getSource(userId, id);
+        if (!source) {
+          missingSourceIds.push(id);
+          continue;
+        }
+        const extracted = source.extractedText || source.originalContent;
+        if (!extracted || !extracted.trim()) {
+          missingSourceIds.push(id);
+          continue;
+        }
+        resolvedSources.push(source);
+      }
+      if (missingSourceIds.length > 0) {
+        res.status(404).json({
+          error: 'One or more selected sources could not be found or contain no readable text.',
+          code: 'CREATOR_SOURCE_NOT_FOUND',
+          sourceIds: missingSourceIds,
+        });
+        return;
+      }
+    } else if (!sourceText?.trim() && !sourceUrl?.trim()) {
+      res.status(400).json({
+        error: 'Source text, URL, or valid source document is required for synthesis.',
+        code: 'MISSING_SOURCE_CONTENT',
+      });
+      return;
+    }
+
     assertStudyQueryAllowed([title, sourceText, sourceUrl], { allowLongAcademicDoc: true });
+
+    // Coalesce concurrent identical generation requests per user (prevents double-click duplicate artifacts)
+    const requestDedupSignature = scopedIdempotencyKey || `${userId}:gen:${hashKey(JSON.stringify({
+      sourcesToUse,
+      sourceText: sourceText?.trim() || '',
+      sourceUrl: sourceUrl?.trim() || '',
+      resourceType,
+      subjectId,
+      difficulty,
+      title: title?.trim() || '',
+      options,
+    }))}`;
+
+    const existingGenerationPromise = inFlightGenerations.get(requestDedupSignature);
+    if (existingGenerationPromise) {
+      const shared = await existingGenerationPromise;
+      res.status(200).json({
+        success: true,
+        resource: shared.resource,
+        deduplicated: true,
+        ...shared.creditsMeta,
+      });
+      return;
+    }
 
     // Enforce daily artifact quota (DAILY_ARTIFACTS_LIMIT per day)
     try {
@@ -576,149 +1169,172 @@ router.post('/generate', requireAuth, async (req: AuthenticatedRequest, res: Res
       return;
     }
 
-    // Get source content. The API accepts either a single `sourceId` or a
-    // `sourceIds` array; every selected source contributes to the synthesis,
-    // which is what the Creator Studio source picker allows.
-    let rawContent = sourceText || '';
-    let associatedSourceId = sourceId;
+    const generationWork = (async () => {
+      let rawContent = '';
+      let associatedSourceId: string | undefined = sourcesToUse[0];
 
-    if (sourcesToUse.length > 0) {
-      const collected: string[] = [];
-      const missingSourceIds: string[] = [];
-      sourcesToUse.forEach((id: string, index: number) => {
-        const source = Database.getSource(userId, id);
-        if (!source) {
-          missingSourceIds.push(id);
-          return;
-        }
-        const extracted = source.extractedText || source.originalContent;
-        if (!extracted || !extracted.trim()) {
-          missingSourceIds.push(id);
-          return;
-        }
-        collected.push(extracted.trim());
-        if (index === 0 || !associatedSourceId) associatedSourceId = id;
-      });
-      if (missingSourceIds.length > 0) {
-        res.status(404).json({
-          error: 'One or more selected sources could not be found or contain no readable text.',
-          code: 'CREATOR_SOURCE_NOT_FOUND',
-          sourceIds: missingSourceIds,
+      if (resolvedSources.length > 0) {
+        // Proportionally budget multi-source content so every selected source contributes
+        // even when one early source is very long.
+        const perSourceCharBudget = Math.max(
+          8_000,
+          Math.floor(MAX_EXTRACTED_CHARS / resolvedSources.length)
+        );
+        const labeledBlocks = resolvedSources.map((src, idx) => {
+          const body = (src.extractedText || src.originalContent || '').trim().slice(0, perSourceCharBudget);
+          return resolvedSources.length > 1
+            ? `[Source ${idx + 1} of ${resolvedSources.length}: ${src.title}]\n${body}`
+            : body;
         });
-        return;
+        rawContent = labeledBlocks.join('\n\n---\n\n');
+      } else if (sourceText?.trim() || sourceUrl?.trim()) {
+        let autoText = sourceText ? normaliseWhitespace(sourceText).slice(0, MAX_EXTRACTED_CHARS) : '';
+        let resolvedUrlTitle: string | null = null;
+        let finalSourceUrl = sourceUrl?.trim();
+
+        if (!autoText && finalSourceUrl) {
+          const extractedUrl = await extractUrlText(finalSourceUrl);
+          autoText = extractedUrl.text;
+          resolvedUrlTitle = extractedUrl.title;
+          finalSourceUrl = extractedUrl.finalUrl || finalSourceUrl;
+        }
+
+        if (!autoText.trim()) {
+          throw new ExtractionError('Source text or valid source document is required for synthesis.', 'EMPTY_TEXT_SOURCE', 400);
+        }
+
+        // Reuse an existing source if the user already ingested this exact URL or text,
+        // avoiding duplicate source clutter on repeated syntheses.
+        const existingSources = Database.getSources(userId);
+        const existingMatch = finalSourceUrl
+          ? existingSources.find(
+              (s) => s.sourceType === 'url' && s.url && canonicalizeUrlForDedup(s.url) === canonicalizeUrlForDedup(finalSourceUrl!)
+            )
+          : existingSources.find(
+              (s) => s.sourceType === 'text' && s.extractedText === autoText
+            );
+
+        if (existingMatch) {
+          associatedSourceId = existingMatch.id;
+          rawContent = existingMatch.extractedText;
+        } else {
+          const autoSource = Database.createSource(userId, {
+            title: (title?.trim() || resolvedUrlTitle || 'Source Document').slice(0, 200),
+            sourceType: finalSourceUrl ? 'url' : sourceType,
+            originalContent: finalSourceUrl || autoText,
+            extractedText: autoText,
+            url: finalSourceUrl,
+          });
+          autoCreatedSourceId = autoSource.id;
+          associatedSourceId = autoSource.id;
+          rawContent = autoSource.extractedText;
+        }
       }
-      rawContent = collected.join('\n\n---\n\n');
-    } else if (sourceText || sourceUrl) {
-      // Auto-save a source document record when the caller did not pre-create
-      // one. URLs are really fetched so synthesis works from the actual page,
-      // not the link string.
-      let autoText = sourceText || '';
-      if (!autoText && sourceUrl) {
-        autoText = (await extractUrlText(sourceUrl)).text;
+
+      if (!rawContent || !rawContent.trim()) {
+        throw new ExtractionError('Source text or valid source document is required for synthesis.', 'EMPTY_TEXT_SOURCE', 400);
       }
 
-      if (!autoText.trim()) {
-        res.status(400).json({ error: 'Source text or valid source document is required for synthesis.' });
-        return;
-      }
+      assertStudyQueryAllowed([title, rawContent], { allowLongAcademicDoc: true });
 
-      const autoSource = Database.createSource(userId, {
-        title: title || 'Source Document',
-        sourceType,
-        originalContent: sourceText || sourceUrl || '',
-        extractedText: autoText,
-        url: sourceUrl,
-      });
-      associatedSourceId = autoSource.id;
-      rawContent = autoSource.extractedText;
-    }
+      let generatedContent: CreatorResourceContent = {};
+      let resourceTitle = title?.trim() || `Synthesized ${resourceType.replace(/_/g, ' ').toUpperCase()}`;
+      let creditsMeta: { creditsCharged?: number; creditsRemaining?: number; cacheHit?: boolean } = {};
 
-    if (!rawContent || !rawContent.trim()) {
-      res.status(400).json({ error: 'Source text or valid source document is required for synthesis.' });
-      return;
-    }
+      const sourceFingerprint = crypto
+        .createHash('sha256')
+        .update(
+          JSON.stringify({
+            subjectId,
+            difficulty,
+            resourceType,
+            title: title?.trim() || '',
+            rawContent,
+            options,
+          })
+        )
+        .digest('hex')
+        .slice(0, 24);
 
-    assertStudyQueryAllowed([title, rawContent], { allowLongAcademicDoc: true });
-
-    let generatedContent: CreatorResourceContent = {};
-    let resourceTitle = title || `Synthesized ${resourceType.replace(/_/g, ' ').toUpperCase()}`;
-    let creditsMeta: { creditsCharged?: number; creditsRemaining?: number; cacheHit?: boolean } = {};
-
-    const sourceFingerprint = crypto
-      .createHash('sha256')
-      .update(
-        JSON.stringify({
-          subjectId,
-          difficulty,
-          resourceType,
-          title: title || '',
-          rawContent,
-          options,
-        })
-      )
-      .digest('hex')
-      .slice(0, 24);
-
-    try {
-      const synthesisPrompt = buildSynthesisPrompt(rawContent, resourceType, title, subjectId, difficulty, options);
+      const synthesisPrompt = buildSynthesisPrompt(rawContent, resourceType, title?.trim(), subjectId, difficulty, options);
       const aiRes = await generateJsonWithAiGateway({
         userId,
         synthesisPrompt,
         subjectId,
         difficulty,
         resourceType,
-        title,
+        title: title?.trim(),
         sourceFingerprint,
       });
       generatedContent = sanitizeAndValidateOutput(resourceType, aiRes.parsed);
       assertNonEmptyGeneratedContent(resourceType, generatedContent);
-      if (aiRes.parsed?.title) resourceTitle = String(aiRes.parsed.title).trim() || resourceTitle;
+      if (typeof aiRes.parsed?.title === 'string' && aiRes.parsed.title.trim()) {
+        resourceTitle = aiRes.parsed.title.trim().slice(0, 200);
+      }
       creditsMeta = {
         cacheHit: aiRes.cacheHit,
         creditsCharged: aiRes.creditsCharged,
         creditsRemaining: aiRes.creditsRemaining,
       };
-    } catch (aiErr: any) {
-      if (aiErr instanceof AiStudyPolicyError || aiErr instanceof AiLimitError || aiErr instanceof AiCreditError || aiErr instanceof AiUnavailableError) {
-        res.status(aiErr.statusCode).json({ error: aiErr.message, code: aiErr.code });
-        return;
-      }
-      res.status(503).json({
-        error: aiErr?.message || 'AI synthesis is temporarily unavailable. Please try again.',
-        code: aiErr?.code || 'AI_UNAVAILABLE',
+
+      // Save newly synthesized resource to Database (default private to the creator)
+      const resource = Database.createResource(userId, {
+        sourceId: associatedSourceId,
+        sourceIds: sourcesToUse.length > 0 ? sourcesToUse : associatedSourceId ? [associatedSourceId] : undefined,
+        title: resourceTitle,
+        resourceType,
+        subjectId,
+        difficulty,
+        tags: [subjectId, resourceType, 'ai-generated'],
+        content: generatedContent,
+        isPublic: Boolean(isPublic),
       });
-      return;
+
+      try {
+        await flushCurrentState();
+      } catch {
+        Database.deleteResource(userId, resource.id);
+        if (autoCreatedSourceId) {
+          Database.deleteSource(userId, autoCreatedSourceId);
+          autoCreatedSourceId = undefined;
+        }
+        throw new Error('Could not save the resource to server storage. Please try again.');
+      }
+
+      return { resource, creditsMeta };
+    })();
+
+    inFlightGenerations.set(requestDedupSignature, generationWork);
+    let result: { resource: CreatorResource; creditsMeta: { creditsCharged?: number; creditsRemaining?: number; cacheHit?: boolean } };
+    try {
+      result = await generationWork;
+    } finally {
+      inFlightGenerations.delete(requestDedupSignature);
     }
 
-    // Save newly synthesized resource to Database
-    const resource = Database.createResource(userId, {
-      sourceId: associatedSourceId,
-      title: resourceTitle,
-      resourceType,
-      subjectId,
-      difficulty,
-      tags: [subjectId, resourceType, 'ai-generated'],
-      content: generatedContent,
-      isPublic: true,
-    });
-    // A source can already have been saved before synthesis. Ensure the new
-    // resource and its version are also flushed before reporting success.
-    try {
-      await flushCurrentState();
-    } catch {
-      Database.deleteResource(userId, resource.id);
-      throw new Error('Could not save the resource to server storage. Please try again.');
-    }
     resourceCreated = true;
+    if (scopedIdempotencyKey) {
+      completedIdempotencyResults.set(scopedIdempotencyKey, {
+        resourceId: result.resource.id,
+        userId,
+        expiresAt: Date.now() + IDEMPOTENCY_TTL_MS,
+        creditsMeta: result.creditsMeta,
+      });
+    }
 
     res.status(201).json({
       success: true,
-      resource,
-      ...creditsMeta,
+      resource: result.resource,
+      ...result.creditsMeta,
     });
   } catch (err: any) {
-    if (err instanceof AiStudyPolicyError) {
-      res.status(403).json({ error: err.message, code: err.code });
+    // Clean up any auto-created source if AI synthesis failed so retries don't accumulate orphan sources
+    if (!resourceCreated && autoCreatedSourceId) {
+      Database.deleteSource(userId, autoCreatedSourceId);
+      autoCreatedSourceId = undefined;
+    }
+    if (err instanceof AiStudyPolicyError || err instanceof AiLimitError || err instanceof AiCreditError || err instanceof AiUnavailableError) {
+      res.status(err.statusCode).json({ error: err.message, code: err.code });
       return;
     }
     if (err instanceof ExtractionError) {
@@ -747,9 +1363,35 @@ function buildSynthesisPrompt(
   title?: string,
   subject?: string,
   difficulty?: string,
-  options?: any
+  options?: GenerateResourceRequest['options']
 ): string {
-  const baseHeader = `Analyze the following STEM text and generate a complete educational ${type} artifact.\n\n[Topic/Title]: ${title || 'Core Subject Material'}\n[Subject]: ${subject}\n[Difficulty]: ${difficulty}\n\n[Source Content]:\n${content}\n\n`;
+  const tuningDirectives: string[] = [];
+  if (options?.depthLevel === 'simplified') {
+    tuningDirectives.push('Use intuitive, accessible explanations with clear analogies before introducing formalism.');
+  } else if (options?.depthLevel === 'rigorous') {
+    tuningDirectives.push('Use formal first-principles derivations, explicit domain assumptions, and precise terminology.');
+  }
+  if (options?.includeFormulas === false) {
+    tuningDirectives.push('Minimize symbolic formulas and emphasize conceptual prose.');
+  } else if (options?.includeFormulas === true) {
+    tuningDirectives.push('Include accurate governing equations in LaTeX where relevant.');
+  }
+  if (options?.includeBloomTaxonomy === true && type === 'quiz') {
+    tuningDirectives.push('Tag each question with an accurate Bloom cognitive level (Remember, Understand, Apply, Analyze, or Evaluate).');
+  }
+  const tuningBlock = tuningDirectives.length > 0
+    ? `[Pedagogical Directives]: ${tuningDirectives.join(' ')}\n`
+    : '';
+
+  const baseHeader =
+    `Analyze the following STEM source material and generate a complete educational ${type} artifact grounded strictly in the provided source(s). When multiple sources are provided, synthesize across all of them.\n\n` +
+    `[Topic/Title]: ${title || 'Core Subject Material'}\n` +
+    `[Subject]: ${subject}\n` +
+    `[Difficulty]: ${difficulty}\n` +
+    tuningBlock +
+    `\n[Source Content]:\n${content}\n\n`;
+
+  const cardTarget = options?.cardCount ? `${options.cardCount}` : '5-8';
 
   switch (type) {
     case 'summary':
@@ -805,7 +1447,7 @@ function buildSynthesisPrompt(
 }`;
 
     case 'quiz':
-      return baseHeader + `Generate 4-6 diagnostic multiple-choice questions with Bloom taxonomy tags. Return JSON with schema:
+      return baseHeader + `Generate 4-6 diagnostic multiple-choice questions with 4 distinct options each and Bloom taxonomy tags. Return JSON with schema:
 {
   "title": "Diagnostic Quiz Title",
   "quiz": [
@@ -823,7 +1465,7 @@ function buildSynthesisPrompt(
 }`;
 
     case 'flashcards':
-      return baseHeader + `Generate 5-8 high-yield spaced repetition flashcards with Q&A and formula anchors. Return JSON with schema:
+      return baseHeader + `Generate ${cardTarget} high-yield spaced repetition flashcards with Q&A and formula anchors. Return JSON with schema:
 {
   "title": "Flashcard Deck Title",
   "flashcards": [
@@ -892,10 +1534,20 @@ function buildSynthesisPrompt(
   }
 }
 
-// Helper: Sanitize & validate AI output
+// Helper: Sanitize & validate AI output across all 8 Creator Studio artifact schemas
 export function sanitizeAndValidateOutput(type: CreatorResourceType, parsed: any): CreatorResourceContent {
-  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+  if (!parsed || typeof parsed !== 'object') {
     throw new AiUnavailableError('AI returned an invalid structured response. Please retry.', 'AI_PARSE_ERROR', 503);
+  }
+  // Support top-level array responses if the model omitted the outer wrapper key
+  if (Array.isArray(parsed)) {
+    if (type === 'flashcards') parsed = { flashcards: parsed };
+    else if (type === 'quiz') parsed = { quiz: parsed };
+    else if (type === 'slides') parsed = { slides: parsed };
+    else if (type === 'key_concepts') parsed = { keyConcepts: parsed };
+    else {
+      throw new AiUnavailableError('AI returned an invalid structured response. Please retry.', 'AI_PARSE_ERROR', 503);
+    }
   }
 
   const content: CreatorResourceContent = {};
@@ -905,92 +1557,308 @@ export function sanitizeAndValidateOutput(type: CreatorResourceType, parsed: any
     }
     return value.trim();
   };
+  const optionalText = (value: unknown): string | undefined =>
+    typeof value === 'string' && value.trim() ? value.trim() : undefined;
+  const cleanStringList = (value: unknown): string[] =>
+    Array.isArray(value)
+      ? value
+          .filter((item): item is string => typeof item === 'string' && !!item.trim())
+          .map((item) => item.trim())
+      : [];
 
   if (type === 'flashcards') {
-    if (!Array.isArray(parsed.flashcards) || parsed.flashcards.length === 0) {
+    const rawCards = Array.isArray(parsed.flashcards) ? parsed.flashcards : Array.isArray(parsed.cards) ? parsed.cards : null;
+    if (!rawCards || rawCards.length === 0) {
       throw new AiUnavailableError('AI returned no flashcards. Please retry.', 'AI_PARSE_ERROR', 503);
     }
-    content.flashcards = parsed.flashcards.map((fc: any, i: number) => {
+    const seenIds = new Set<string>();
+    content.flashcards = rawCards.map((fc: any, i: number) => {
       if (!fc || typeof fc !== 'object' || Array.isArray(fc)) {
         throw new AiUnavailableError('AI returned a malformed flashcard. Please retry.', 'AI_PARSE_ERROR', 503);
       }
+      const rawId = optionalText(fc.id) || `fc-${i + 1}`;
+      const id = seenIds.has(rawId) ? `fc-${i + 1}` : rawId;
+      seenIds.add(id);
+      const tags = cleanStringList(fc.tags);
       return {
-        id: typeof fc.id === 'string' && fc.id.trim() ? fc.id.trim() : `fc-${i + 1}`,
-        front: requireText(fc.front ?? fc.question, 'flashcard front'),
-        back: requireText(fc.back ?? fc.answer, 'flashcard back'),
-        formula: typeof fc.formula === 'string' && fc.formula.trim() ? fc.formula.trim() : undefined,
-        hint: typeof fc.hint === 'string' && fc.hint.trim() ? fc.hint.trim() : undefined,
-        tags: Array.isArray(fc.tags) ? fc.tags.filter((tag: unknown): tag is string => typeof tag === 'string' && !!tag.trim()) : ['concept'],
-        mastered: false,
+        id,
+        front: requireText(fc.front ?? fc.question ?? fc.prompt, 'flashcard front'),
+        back: requireText(fc.back ?? fc.answer ?? fc.definition, 'flashcard back'),
+        formula: optionalText(fc.formula),
+        hint: optionalText(fc.hint),
+        tags: tags.length > 0 ? tags : ['concept'],
+        mastered: Boolean(fc.mastered),
       };
     });
   } else if (type === 'quiz') {
-    if (!Array.isArray(parsed.quiz) || parsed.quiz.length === 0) {
+    const rawQuiz = Array.isArray(parsed.quiz) ? parsed.quiz : Array.isArray(parsed.questions) ? parsed.questions : null;
+    if (!rawQuiz || rawQuiz.length === 0) {
       throw new AiUnavailableError('AI returned no quiz questions. Please retry.', 'AI_PARSE_ERROR', 503);
     }
-    content.quiz = parsed.quiz.map((q: any, i: number) => {
+    const seenIds = new Set<string>();
+    const seenQuestions = new Set<string>();
+    content.quiz = rawQuiz.map((q: any, i: number) => {
       if (!q || typeof q !== 'object' || Array.isArray(q)) {
         throw new AiUnavailableError('AI returned a malformed quiz question. Please retry.', 'AI_PARSE_ERROR', 503);
       }
-      const question = requireText(q.question, 'quiz question');
-      const explanation = requireText(q.explanation, 'quiz explanation');
+      const question = requireText(q.question ?? q.questionText, 'quiz question');
+      const normalizedQuestion = question.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+      if (normalizedQuestion && seenQuestions.has(normalizedQuestion)) {
+        throw new AiUnavailableError('AI returned duplicate quiz questions. Please retry.', 'AI_PARSE_ERROR', 503);
+      }
+      if (normalizedQuestion) seenQuestions.add(normalizedQuestion);
+
+      const explanation = requireText(q.explanation ?? q.rationale, 'quiz explanation');
       if (!Array.isArray(q.options) || q.options.length !== 4 ||
           q.options.some((option: unknown) => typeof option !== 'string' || !option.trim())) {
         throw new AiUnavailableError('AI returned a quiz question without four valid answer options. Please retry.', 'AI_PARSE_ERROR', 503);
       }
-      if (!Number.isInteger(q.correctIndex) || q.correctIndex < 0 || q.correctIndex >= q.options.length) {
+      const options = q.options.map((option: string) => option.trim());
+      const normalizedOptions = options.map((opt: string) =>
+        opt.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim() || opt.toLowerCase()
+      );
+      if (new Set(normalizedOptions).size !== options.length) {
+        throw new AiUnavailableError('AI returned duplicate answer choices within a quiz question. Please retry.', 'AI_PARSE_ERROR', 503);
+      }
+      if (!Number.isInteger(q.correctIndex) || q.correctIndex < 0 || q.correctIndex >= options.length) {
         throw new AiUnavailableError('AI returned a quiz question with an invalid answer key. Please retry.', 'AI_PARSE_ERROR', 503);
       }
+      const rawId = optionalText(q.id) || `qz-${i + 1}`;
+      const id = seenIds.has(rawId) ? `qz-${i + 1}` : rawId;
+      seenIds.add(id);
+      const rawBloom = optionalText(q.bloomLevel);
+      const bloomLevel = (rawBloom && SUPPORTED_BLOOM_LEVELS.has(rawBloom) ? rawBloom : 'Understand') as
+        'Remember' | 'Understand' | 'Apply' | 'Analyze' | 'Evaluate';
+      const rawDiff = optionalText(q.difficulty);
+      const difficulty = (rawDiff && SUPPORTED_DIFFICULTIES.includes(rawDiff) ? rawDiff : 'medium') as any;
+
       return {
-        id: typeof q.id === 'string' && q.id.trim() ? q.id.trim() : `qz-${i + 1}`,
+        id,
         question,
-        options: q.options.map((option: string) => option.trim()),
+        options,
         correctIndex: q.correctIndex,
         explanation,
-        bloomLevel: typeof q.bloomLevel === 'string' && q.bloomLevel.trim() ? q.bloomLevel.trim() : 'Understand',
-        difficulty: typeof q.difficulty === 'string' && q.difficulty.trim() ? q.difficulty.trim() : 'medium',
-        hints: Array.isArray(q.hints) ? q.hints.filter((hint: unknown): hint is string => typeof hint === 'string' && !!hint.trim()) : [],
+        bloomLevel,
+        difficulty,
+        hints: cleanStringList(q.hints),
       };
     });
   } else if (type === 'summary') {
-    content.summary = parsed.summary || {
-      executiveSummary: typeof parsed === 'string' ? parsed : 'Executive conceptual synthesis.',
-      theoremsAndPrinciples: Array.isArray(parsed.theoremsAndPrinciples) ? parsed.theoremsAndPrinciples : [],
-      misconceptions: Array.isArray(parsed.misconceptions) ? parsed.misconceptions : [],
-      actionableTakeaways: Array.isArray(parsed.actionableTakeaways) ? parsed.actionableTakeaways : [],
+    const rawSummary = parsed.summary !== undefined ? parsed.summary : parsed;
+    if (!rawSummary || typeof rawSummary !== 'object' || Array.isArray(rawSummary)) {
+      throw new AiUnavailableError('AI returned a malformed summary structure. Please retry.', 'AI_PARSE_ERROR', 503);
+    }
+    const executiveSummary = requireText(
+      rawSummary.executiveSummary ?? rawSummary.overview ?? rawSummary.summary,
+      'executive summary'
+    );
+    const theoremsAndPrinciples = Array.isArray(rawSummary.theoremsAndPrinciples)
+      ? rawSummary.theoremsAndPrinciples
+          .filter((t: any) => t && typeof t === 'object' && !Array.isArray(t))
+          .map((t: any) => ({
+            name: optionalText(t.name ?? t.title) || 'Core Principle',
+            statement: optionalText(t.statement ?? t.description ?? t.definition) || '',
+            formula: optionalText(t.formula),
+            significance: optionalText(t.significance),
+          }))
+          .filter((t: any) => Boolean(t.statement))
+      : [];
+    const misconceptions = Array.isArray(rawSummary.misconceptions)
+      ? rawSummary.misconceptions
+          .filter((m: any) => m && typeof m === 'object' && !Array.isArray(m))
+          .map((m: any) => ({
+            misconception: optionalText(m.misconception ?? m.myth ?? m.error) || '',
+            correction: optionalText(m.correction ?? m.truth ?? m.fix) || '',
+          }))
+          .filter((m: any) => Boolean(m.misconception && m.correction))
+      : [];
+    const actionableTakeaways = cleanStringList(rawSummary.actionableTakeaways ?? rawSummary.takeaways);
+
+    content.summary = {
+      executiveSummary,
+      theoremsAndPrinciples,
+      misconceptions,
+      actionableTakeaways,
     };
   } else if (type === 'notes') {
-    content.notes = parsed.notes || {
-      title: parsed.title || 'Structured Study Notes',
-      overview: parsed.overview || 'Systematic overview of principles.',
-      sections: Array.isArray(parsed.sections) ? parsed.sections : [],
-      keyDerivations: Array.isArray(parsed.keyDerivations) ? parsed.keyDerivations : [],
+    const rawNotes = parsed.notes !== undefined ? parsed.notes : parsed;
+    if (!rawNotes || typeof rawNotes !== 'object' || Array.isArray(rawNotes)) {
+      throw new AiUnavailableError('AI returned a malformed lecture notes structure. Please retry.', 'AI_PARSE_ERROR', 503);
+    }
+    const overview = optionalText(rawNotes.overview ?? rawNotes.introduction) || '';
+    const sections = Array.isArray(rawNotes.sections)
+      ? rawNotes.sections
+          .filter((sec: any) => sec && typeof sec === 'object' && !Array.isArray(sec))
+          .map((sec: any, idx: number) => ({
+            heading: optionalText(sec.heading ?? sec.title) || `Section ${idx + 1}`,
+            markdownContent: optionalText(sec.markdownContent ?? sec.content ?? sec.body) || '',
+            formulas: cleanStringList(sec.formulas),
+          }))
+          .filter((sec: any) => Boolean(sec.markdownContent))
+      : [];
+    const keyDerivations = Array.isArray(rawNotes.keyDerivations)
+      ? rawNotes.keyDerivations
+          .filter((d: any) => d && typeof d === 'object' && !Array.isArray(d))
+          .map((d: any, idx: number) => ({
+            name: optionalText(d.name ?? d.title) || `Derivation ${idx + 1}`,
+            steps: cleanStringList(d.steps),
+          }))
+          .filter((d: any) => d.steps.length > 0)
+      : [];
+
+    if (!overview && sections.length === 0) {
+      throw new AiUnavailableError('AI returned incomplete lecture notes without sections or overview. Please retry.', 'AI_PARSE_ERROR', 503);
+    }
+
+    content.notes = {
+      title: optionalText(rawNotes.title ?? parsed.title) || 'Structured Study Notes',
+      overview,
+      sections,
+      keyDerivations,
     };
   } else if (type === 'slides') {
-    content.slides = Array.isArray(parsed.slides)
-      ? parsed.slides.map((s: any, i: number) => ({
-          slideNumber: Number(s?.slideNumber) || i + 1,
-          title: String(s?.title || `Slide ${i + 1}`),
-          subtitle: s?.subtitle ? String(s.subtitle) : undefined,
-          bullets: Array.isArray(s?.bullets) ? s.bullets.map(String).filter(Boolean) : [],
-          speakerNotes: s?.speakerNotes ? String(s.speakerNotes) : undefined,
-          calloutFormula: s?.calloutFormula ? String(s.calloutFormula) : undefined,
-        }))
-      : [];
+    if (!Array.isArray(parsed.slides) || parsed.slides.length === 0) {
+      throw new AiUnavailableError('AI returned no presentation slides. Please retry.', 'AI_PARSE_ERROR', 503);
+    }
+    content.slides = parsed.slides.map((s: any, i: number) => {
+      if (!s || typeof s !== 'object' || Array.isArray(s)) {
+        throw new AiUnavailableError('AI returned a malformed slide item. Please retry.', 'AI_PARSE_ERROR', 503);
+      }
+      const slideTitle = requireText(s.title ?? s.heading, 'slide title');
+      const bullets = cleanStringList(s.bullets ?? s.points);
+      const speakerNotes = optionalText(s.speakerNotes ?? s.notes);
+      const calloutFormula = optionalText(s.calloutFormula ?? s.formula);
+      if (bullets.length === 0 && !speakerNotes && !calloutFormula) {
+        throw new AiUnavailableError(`AI returned slide ${i + 1} without any content. Please retry.`, 'AI_PARSE_ERROR', 503);
+      }
+      return {
+        slideNumber: Number.isInteger(s.slideNumber) && s.slideNumber > 0 ? s.slideNumber : i + 1,
+        title: slideTitle,
+        subtitle: optionalText(s.subtitle),
+        bullets,
+        speakerNotes,
+        calloutFormula,
+      };
+    });
   } else if (type === 'worksheet') {
-    content.worksheet = parsed.worksheet || {
-      title: parsed.title || 'Practice Worksheet',
-      instructions: 'Solve the following calibrated problems.',
-      difficulty: 'medium',
-      problems: Array.isArray(parsed.problems) ? parsed.problems : [],
+    const rawWs = parsed.worksheet !== undefined ? parsed.worksheet : parsed;
+    if (!rawWs || typeof rawWs !== 'object' || Array.isArray(rawWs)) {
+      throw new AiUnavailableError('AI returned a malformed worksheet structure. Please retry.', 'AI_PARSE_ERROR', 503);
+    }
+    if (!Array.isArray(rawWs.problems) || rawWs.problems.length === 0) {
+      throw new AiUnavailableError('AI returned no worksheet problems. Please retry.', 'AI_PARSE_ERROR', 503);
+    }
+    const problems = rawWs.problems.map((p: any, i: number) => {
+      if (!p || typeof p !== 'object' || Array.isArray(p)) {
+        throw new AiUnavailableError('AI returned a malformed worksheet problem. Please retry.', 'AI_PARSE_ERROR', 503);
+      }
+      const problemStatement = requireText(p.problemStatement ?? p.prompt ?? p.question, 'worksheet problem statement');
+      const solutionSteps = cleanStringList(p.solutionSteps);
+      const fallbackSolution = optionalText(p.solution);
+      const finalAnswer = optionalText(p.finalAnswer) ?? fallbackSolution;
+      if (!finalAnswer && solutionSteps.length === 0) {
+        throw new AiUnavailableError('AI returned a worksheet problem without a solution or final answer. Please retry.', 'AI_PARSE_ERROR', 503);
+      }
+      return {
+        id: optionalText(p.id) || `prob-${i + 1}`,
+        problemNumber: Number.isInteger(p.problemNumber) && p.problemNumber > 0 ? p.problemNumber : i + 1,
+        problemStatement,
+        hints: cleanStringList(p.hints ?? (typeof p.hint === 'string' ? [p.hint] : [])),
+        solutionSteps: solutionSteps.length > 0 ? solutionSteps : fallbackSolution ? [fallbackSolution] : [],
+        finalAnswer: finalAnswer || solutionSteps[solutionSteps.length - 1],
+        rubricScore: typeof p.rubricScore === 'number' && Number.isFinite(p.rubricScore) && p.rubricScore > 0
+          ? Math.min(100, Math.round(p.rubricScore))
+          : 10,
+      };
+    });
+    const rawDiff = optionalText(rawWs.difficulty);
+    content.worksheet = {
+      title: optionalText(rawWs.title ?? parsed.title) || 'Practice Worksheet',
+      instructions: optionalText(rawWs.instructions) || 'Solve the following calibrated problems.',
+      difficulty: (rawDiff && SUPPORTED_DIFFICULTIES.includes(rawDiff) ? rawDiff : 'medium') as any,
+      problems,
     };
   } else if (type === 'mindmap') {
-    content.mindmap = parsed.mindmap || {
-      rootTopic: parsed.rootTopic || 'Core Concept',
-      nodes: Array.isArray(parsed.nodes) ? parsed.nodes : [],
+    const rawMap = parsed.mindmap !== undefined ? parsed.mindmap : parsed;
+    if (!rawMap || typeof rawMap !== 'object' || Array.isArray(rawMap)) {
+      throw new AiUnavailableError('AI returned a malformed mind map structure. Please retry.', 'AI_PARSE_ERROR', 503);
+    }
+    if (!Array.isArray(rawMap.nodes) || rawMap.nodes.length === 0) {
+      throw new AiUnavailableError('AI returned no mind map nodes. Please retry.', 'AI_PARSE_ERROR', 503);
+    }
+    const seenIds = new Set<string>();
+    const rawNodes = rawMap.nodes.map((n: any, i: number) => {
+      if (!n || typeof n !== 'object' || Array.isArray(n)) {
+        throw new AiUnavailableError('AI returned a malformed mind map node. Please retry.', 'AI_PARSE_ERROR', 503);
+      }
+      const label = requireText(n.label ?? n.title ?? n.name, 'mind map node label');
+      const rawId = optionalText(n.id) || `n-${i}`;
+      const id = seenIds.has(rawId) ? `n-${i}` : rawId;
+      seenIds.add(id);
+      const rawParent = optionalText(n.parentId);
+      return {
+        id,
+        parentId: rawParent && rawParent !== id && rawParent !== 'root' ? rawParent : null,
+        label,
+        description: optionalText(n.description ?? n.summary),
+        formula: optionalText(n.formula),
+        category: optionalText(n.category),
+      };
+    });
+
+    // Break parent cycles or dangling parent references so recursive tree rendering never overflows
+    const nodeMap = new Map<string, (typeof rawNodes)[number]>();
+    for (const node of rawNodes) nodeMap.set(node.id, node);
+    for (const node of rawNodes) {
+      if (node.parentId && !nodeMap.has(node.parentId)) {
+        node.parentId = null;
+      }
+    }
+    if (!rawNodes.some((n) => n.parentId === null)) {
+      rawNodes[0].parentId = null;
+    }
+    const rootId = rawNodes.find((n) => n.parentId === null)!.id;
+    for (const node of rawNodes) {
+      if (!node.parentId) continue;
+      const visited = new Set<string>([node.id]);
+      let cursor: string | null | undefined = node.parentId;
+      while (cursor) {
+        if (visited.has(cursor)) {
+          node.parentId = node.id === rootId ? null : rootId;
+          break;
+        }
+        visited.add(cursor);
+        cursor = nodeMap.get(cursor)?.parentId ?? null;
+      }
+    }
+
+    content.mindmap = {
+      rootTopic: optionalText(rawMap.rootTopic ?? parsed.title) || rawNodes[0].label,
+      nodes: rawNodes,
     };
   } else if (type === 'key_concepts') {
-    content.keyConcepts = Array.isArray(parsed.keyConcepts) ? parsed.keyConcepts : [];
+    const rawConcepts = Array.isArray(parsed.keyConcepts)
+      ? parsed.keyConcepts
+      : Array.isArray(parsed.concepts)
+      ? parsed.concepts
+      : null;
+    if (!rawConcepts || rawConcepts.length === 0) {
+      throw new AiUnavailableError('AI returned no key concepts. Please retry.', 'AI_PARSE_ERROR', 503);
+    }
+    content.keyConcepts = rawConcepts.map((kc: any) => {
+      if (!kc || typeof kc !== 'object' || Array.isArray(kc)) {
+        throw new AiUnavailableError('AI returned a malformed key concept item. Please retry.', 'AI_PARSE_ERROR', 503);
+      }
+      const concept = requireText(kc.concept ?? kc.term ?? kc.name, 'key concept name');
+      const definition = requireText(kc.definition ?? kc.statement, 'key concept definition');
+      return {
+        concept,
+        definition,
+        invariant: optionalText(kc.invariant ?? kc.formulaOrLaw) || definition,
+        formula: optionalText(kc.formula),
+        example: optionalText(kc.example) || '',
+      };
+    });
   }
 
   return content;
@@ -1056,8 +1924,8 @@ router.post('/resources/:id/export', requireAuth, (req: AuthenticatedRequest, re
   try {
     const userId = req.userId!;
     const { format = 'markdown' } = req.body || {};
-    if (format !== 'json' && format !== 'markdown') {
-      res.status(400).json({ error: 'Export format must be "json" or "markdown".' });
+    if (format !== 'json' && format !== 'markdown' && format !== 'text') {
+      res.status(400).json({ error: 'Export format must be "json", "markdown", or "text".' });
       return;
     }
     const resource = Database.getResource(userId, req.params.id);
@@ -1070,60 +1938,25 @@ router.post('/resources/:id/export', requireAuth, (req: AuthenticatedRequest, re
     if (format === 'json') {
       res.json({
         exportType: 'json',
+        filename: buildSafeExportFilename(resource.title, 'json'),
         data: resource,
       });
       return;
     }
 
-    // Markdown export generator
-    let markdown = `# ${resource.title}\n\n`;
-    markdown += `* **Type**: ${resource.resourceType.toUpperCase()}\n`;
-    markdown += `* **Subject**: ${resource.subjectId}\n`;
-    markdown += `* **Difficulty**: ${resource.difficulty}\n`;
-    markdown += `* **Created At**: ${new Date(resource.createdAt).toLocaleString()}\n\n---\n\n`;
-
-    if (resource.resourceType === 'flashcards' && resource.content.flashcards) {
-      markdown += `## Flashcard Deck (${resource.content.flashcards.length} Cards)\n\n`;
-      resource.content.flashcards.forEach((fc, idx) => {
-        markdown += `### Card ${idx + 1}: ${fc.front}\n\n`;
-        markdown += `**Answer**: ${fc.back}\n\n`;
-        if (fc.formula) markdown += `> **Formula**: $$${fc.formula}$$\n\n`;
-        if (fc.hint) markdown += `*Hint*: ${fc.hint}\n\n`;
+    if (format === 'text') {
+      res.json({
+        exportType: 'text',
+        filename: buildSafeExportFilename(resource.title, 'txt'),
+        content: resourceToPlainText(resource),
       });
-    } else if (resource.resourceType === 'quiz' && resource.content.quiz) {
-      markdown += `## Diagnostic Quiz (${resource.content.quiz.length} Questions)\n\n`;
-      resource.content.quiz.forEach((q, idx) => {
-        markdown += `### Question ${idx + 1}: ${q.question}\n\n`;
-        q.options.forEach((opt, oIdx) => {
-          const isCorrect = oIdx === q.correctIndex;
-          markdown += `* [${isCorrect ? 'x' : ' '}] **Option ${String.fromCharCode(65 + oIdx)}**: ${opt}${isCorrect ? ' *(Correct)*' : ''}\n`;
-        });
-        markdown += `\n**Explanation**: ${q.explanation}\n\n`;
-      });
-    } else if (resource.resourceType === 'summary' && resource.content.summary) {
-      markdown += `${resource.content.summary.executiveSummary}\n\n`;
-      if (resource.content.summary.theoremsAndPrinciples?.length) {
-        markdown += `### Key Theorems & Principles\n\n`;
-        resource.content.summary.theoremsAndPrinciples.forEach((t) => {
-          markdown += `#### ${t.name}\n\n${t.statement}\n\n`;
-          if (t.formula) markdown += `$$${t.formula}$$\n\n`;
-        });
-      }
-    } else if (resource.resourceType === 'worksheet' && resource.content.worksheet) {
-      markdown += `## ${resource.content.worksheet.title}\n\n*Instructions: ${resource.content.worksheet.instructions}*\n\n`;
-      resource.content.worksheet.problems.forEach((p) => {
-        markdown += `### Problem ${p.problemNumber} (${p.rubricScore} pts)\n\n${p.problemStatement}\n\n`;
-        markdown += `**Solution Steps**:\n`;
-        p.solutionSteps.forEach((s, sIdx) => {
-          markdown += `${sIdx + 1}. ${s}\n`;
-        });
-        markdown += `\n**Final Answer**: ${p.finalAnswer}\n\n`;
-      });
+      return;
     }
 
+    const markdown = buildResourceMarkdownExport(resource);
     res.json({
       exportType: 'markdown',
-      filename: `${resource.title.toLowerCase().replace(/[^a-z0-9]/g, '_')}.md`,
+      filename: buildSafeExportFilename(resource.title, 'md'),
       content: markdown,
     });
   } catch (err: any) {

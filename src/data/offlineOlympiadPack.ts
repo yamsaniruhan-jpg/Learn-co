@@ -1,12 +1,22 @@
 import { QuestionBankItem } from '../types/curriculum';
 
 export interface OlympiadStudyCheatSheet {
-  track: 'IPhO' | 'IChO' | 'IBHO' | 'IJSO' | 'ICT';
+  track: 'IMO' | 'IPhO' | 'IChO' | 'IBHO' | 'IJSO' | 'ICT';
   title: string;
   keyFormulas: Array<{ label: string; formula: string }>;
 }
 
 export const OLYMPIAD_CHEAT_SHEETS: OlympiadStudyCheatSheet[] = [
+  {
+    track: 'IMO',
+    title: 'IMO / INMO Mathematical Olympiad Invariants',
+    keyFormulas: [
+      { label: 'Titu\'s Lemma (Engel CS)', formula: '$\\sum \\frac{a_i^2}{x_i} \\ge \\frac{(\\sum a_i)^2}{\\sum x_i}$' },
+      { label: 'Lifting The Exponent (odd $p$)', formula: '$v_p(x^n - y^n) = v_p(x - y) + v_p(n)$' },
+      { label: 'Euler\'s Totient Multiplicativity', formula: '$\\varphi(n) = n \\prod_{p \\mid n}(1 - \\frac{1}{p})$' },
+      { label: 'Power of External Point', formula: '$PT^2 = PA \\cdot PB = PO^2 - R^2$' },
+    ],
+  },
   {
     track: 'IPhO',
     title: 'IPhO Physics Core Invariants',
@@ -235,6 +245,46 @@ export const BUNDLED_OLYMPIAD_PACK: QuestionBankItem[] = [
     stepByStepSolution: ['Construct counterexample: $S\\to A (2), S\\to B (5), B\\to A (-10)$. Dijkstra settles $A$ at 2 before seeing $5 - 10 = -5$.'],
     hints: ['Consider what happens if an unvisited long edge leads to a large negative edge.'],
     tags: ['ICT', 'Graphs', 'Offline Pack'],
+    source: 'Learn.co Offline Olympiad Pack',
+    verificationStatus: 'verified',
+    version: 1,
+  },
+  {
+    id: 'offline-imo-01',
+    subjectId: 'math',
+    examTracks: ['stem_olympiad', 'jee_advanced'],
+    chapterId: 'math-ch-inmo-olympiad',
+    topicId: 'math-topic-inmo-ineq-func',
+    conceptId: 'concept-inmo-cauchy-engels',
+    difficulty: 'medium_hard',
+    questionType: 'numerical',
+    questionText: '[IMO Offline Pack] For positive reals $x, y, z > 0$ satisfying $x + y + z = 9$, find the exact minimum possible value of $\\frac{1}{x} + \\frac{4}{y} + \\frac{9}{z}$.',
+    correctAnswer: 4,
+    numericalTolerance: 0.01,
+    explanation: 'By Titu\'s Lemma (Engel form of Cauchy-Schwarz), $\\frac{1^2}{x} + \\frac{2^2}{y} + \\frac{3^2}{z} \\ge \\frac{(1+2+3)^2}{x+y+z} = \\frac{36}{9} = 4$.',
+    stepByStepSolution: ['Rewrite numerators as squares $1^2, 2^2, 3^2$.', 'Apply Titu\'s Lemma: $(1+2+3)^2 / 9 = 36 / 9 = 4$.'],
+    hints: ['Apply Titu\'s Lemma with $a_1=1, a_2=2, a_3=3$.'],
+    tags: ['IMO', 'INMO', 'Inequalities', 'Offline Pack'],
+    source: 'Learn.co Offline Olympiad Pack',
+    verificationStatus: 'verified',
+    version: 1,
+  },
+  {
+    id: 'offline-imo-02',
+    subjectId: 'math',
+    examTracks: ['stem_olympiad', 'nsejs'],
+    chapterId: 'math-ch-number-theory',
+    topicId: 'math-topic-mod-arithmetic',
+    conceptId: 'concept-euler-totient-fermat',
+    difficulty: 'medium',
+    questionType: 'numerical',
+    questionText: '[IMO Offline Pack] Compute Euler\'s totient $\\varphi(105)$, the number of integers in $\\{1, 2, \\dots, 105\\}$ that are relatively prime to $105$.',
+    correctAnswer: 48,
+    numericalTolerance: 0,
+    explanation: '$105 = 3 \\times 5 \\times 7$, so $\\varphi(105) = (3-1)(5-1)(7-1) = 2 \\times 4 \\times 6 = 48$.',
+    stepByStepSolution: ['Factor $105 = 3 \\cdot 5 \\cdot 7$.', 'Compute $(3-1)(5-1)(7-1) = 48$.'],
+    hints: ['Factor $105$ into distinct primes and use multiplicativity of $\\varphi$.'],
+    tags: ['IMO', 'Number Theory', 'Offline Pack'],
     source: 'Learn.co Offline Olympiad Pack',
     verificationStatus: 'verified',
     version: 1,

@@ -32,10 +32,10 @@ export const ZenFocusCanvas: React.FC<ZenFocusCanvasProps> = ({
     return localStorage.getItem('learnco_zen_scratchpad') || '';
   });
 
-  // Listen for Escape key to exit Zen mode
+  // Listen for Escape key to exit Zen mode (only when no modal dialog is open)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isActive) {
+      if (e.key === 'Escape' && isActive && !document.querySelector('[role="dialog"]')) {
         onExit();
       }
     };
@@ -83,7 +83,10 @@ export const ZenFocusCanvas: React.FC<ZenFocusCanvasProps> = ({
 
         {/* Timer Play / Pause */}
         <button
+          type="button"
           onClick={() => setIsRunning((prev) => !prev)}
+          aria-label={isRunning ? 'Pause focus timer' : 'Start focus timer'}
+          aria-pressed={isRunning}
           title={isRunning ? 'Pause Timer' : 'Start Focus Timer'}
           className="min-h-[36px] min-w-[36px] p-1.5 rounded-xl border border-transparent hover:border-line hover:bg-subtle text-ink-soft flex items-center justify-center transition-colors cursor-pointer"
         >
@@ -92,10 +95,12 @@ export const ZenFocusCanvas: React.FC<ZenFocusCanvasProps> = ({
 
         {/* Timer Reset */}
         <button
+          type="button"
           onClick={() => {
             setIsRunning(false);
             setTimerSeconds(25 * 60);
           }}
+          aria-label="Reset focus timer to 25 minutes"
           title="Reset to 25 mins"
           className="min-h-[36px] min-w-[36px] p-1.5 rounded-xl border border-transparent hover:border-line hover:bg-subtle text-ink-soft dark:text-ink-muted hover:text-ink flex items-center justify-center transition-colors cursor-pointer"
         >
@@ -106,6 +111,8 @@ export const ZenFocusCanvas: React.FC<ZenFocusCanvasProps> = ({
 
         {/* Scratchpad Toggle */}
         <button
+          type="button"
+          aria-pressed={isScratchpadOpen}
           onClick={() => setIsScratchpadOpen((prev) => !prev)}
           className={`min-h-[36px] px-3 py-1 rounded-xl font-bold border flex items-center gap-1.5 transition-all cursor-pointer ${
             isScratchpadOpen
@@ -122,6 +129,7 @@ export const ZenFocusCanvas: React.FC<ZenFocusCanvasProps> = ({
 
         {/* Exit Zen Mode */}
         <button
+          type="button"
           onClick={onExit}
           className="min-h-[36px] px-3 py-1 rounded-xl bg-[#FFE0E2] dark:bg-[#361116] hover:bg-[#FFD0D4] dark:hover:bg-[#4A181F] border border-[#E86D72] dark:border-[#8F2833] text-rose-800 dark:text-rose-300 font-bold flex items-center gap-1 transition-colors cursor-pointer"
           title="Exit Zen Mode (or press Escape)"
@@ -148,13 +156,16 @@ export const ZenFocusCanvas: React.FC<ZenFocusCanvasProps> = ({
             </div>
             <div className="flex items-center gap-1">
               <button
+                type="button"
                 onClick={() => handleNotesChange('')}
+                aria-label="Clear scratchpad notes"
                 title="Clear notes"
                 className="p-1.5 rounded-lg text-ink-soft dark:text-ink-muted hover:text-rose-600 dark:hover:text-rose-400 hover:bg-subtle transition-colors cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5" />
               </button>
               <button
+                type="button"
                 onClick={() => setIsScratchpadOpen(false)}
                 aria-label="Close scratchpad"
                 className="p-1.5 rounded-lg text-ink-soft dark:text-ink-muted hover:text-ink hover:bg-subtle cursor-pointer"
@@ -165,6 +176,7 @@ export const ZenFocusCanvas: React.FC<ZenFocusCanvasProps> = ({
           </div>
 
           <textarea
+            aria-label="Derivation scratchpad notes"
             value={scratchNotes}
             onChange={(e) => handleNotesChange(e.target.value)}
             placeholder="Jot down rough calculations, variable substitution invariants, step-by-step limits..."

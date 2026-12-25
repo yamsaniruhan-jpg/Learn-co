@@ -281,10 +281,26 @@ export default function OmniCopilot() {
     }
   };
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleEscape = (event) => {
+      if (event.key === 'Escape') {
+        event.stopPropagation();
+        setIsOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleEscape);
+    return () => window.removeEventListener('keydown', handleEscape);
+  }, [isOpen]);
+
   if (!isOpen) return null;
 
   return (
-    <div className="fixed bottom-20 md:bottom-6 right-4 md:right-6 w-[calc(100vw-2rem)] sm:w-[26rem] h-[min(540px,76dvh)] sm:h-[min(620px,82dvh)] bg-surface rounded-2xl elev-3 flex flex-col z-50 border border-line overflow-hidden">
+    <div
+      role="dialog"
+      aria-label="Omni Copilot assistant"
+      className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] md:bottom-6 right-4 md:right-6 w-[calc(100vw-2rem)] sm:w-[26rem] h-[min(540px,76dvh)] sm:h-[min(620px,82dvh)] bg-surface rounded-2xl elev-3 flex flex-col z-50 border border-line overflow-hidden"
+    >
       {/* Header */}
       <div className="bg-action dark:bg-subtle text-white border-b-2 border-action dark:border-line p-3.5 flex justify-between items-center">
         <div className="flex items-center gap-2.5">
@@ -498,6 +514,7 @@ export default function OmniCopilot() {
             </span>
           </button>
           <textarea
+            aria-label="Ask Omni Copilot a question"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}

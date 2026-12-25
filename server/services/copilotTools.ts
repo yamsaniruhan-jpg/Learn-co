@@ -454,143 +454,111 @@ export class CopilotToolRegistry {
 
         case 'create_summary': {
           const { title, subjectId, markdownContent } = toolInput || {};
-          const now = new Date().toISOString();
-          const sourceId = `src-copilot-${Date.now()}`;
-          const resId = `res-summary-${Date.now()}`;
-
-          // Create source record in Creator Studio
-          const newSource = {
-            id: sourceId,
-            userId,
+          const summaryText = typeof markdownContent === 'string' && markdownContent.trim()
+            ? markdownContent.trim()
+            : 'Executive conceptual synthesis.';
+          const newSource = Database.createSource(userId, {
             title: title || 'Copilot Synthesis',
-            sourceType: 'text' as const,
-            originalContent: markdownContent,
-            extractedText: markdownContent,
-            wordCount: markdownContent.split(/\s+/).length,
-            status: 'ready' as const,
-            createdAt: now,
-            updatedAt: now,
-          };
-          db.creatorSources[sourceId] = newSource;
+            sourceType: 'text',
+            originalContent: summaryText,
+            extractedText: summaryText,
+          });
 
-          // Create resource record in Creator Studio
-          const newResource = {
-            id: resId,
-            userId,
-            sourceId,
+          const newResource = Database.createResource(userId, {
+            sourceId: newSource.id,
             title: title || 'Copilot Synthesis Note',
-            resourceType: 'summary' as const,
+            resourceType: 'summary',
             subjectId: (subjectId || 'math') as SubjectId,
-            difficulty: 'medium' as const,
+            difficulty: 'medium',
             tags: ['copilot-generated', 'summary'],
-            version: 1,
-            status: 'ready' as const,
             isPublic: false,
-            createdAt: now,
-            updatedAt: now,
             content: {
-              summary: markdownContent,
+              summary: {
+                executiveSummary: summaryText,
+                theoremsAndPrinciples: [],
+                misconceptions: [],
+                actionableTakeaways: [],
+              },
             },
-          };
-          db.creatorResources[resId] = newResource;
+          });
 
           return {
-            result: { success: true, resourceId: resId, title: newResource.title },
+            result: { success: true, resourceId: newResource.id, title: newResource.title },
             artifact: {
               type: 'summary',
               title: newResource.title,
-              data: { summary: markdownContent },
-              savedToCreatorId: resId,
+              data: { summary: summaryText },
+              savedToCreatorId: newResource.id,
             },
           };
         }
 
         case 'create_flashcards': {
           const { title, subjectId, cards } = toolInput || {};
-          const now = new Date().toISOString();
-          const resId = `res-flash-${Date.now()}`;
-
           const formattedCards = (cards || []).map((c: any, i: number) => ({
             id: `fc-${i + 1}`,
-            front: c.front,
-            back: c.back,
-            formula: c.formula,
-            hint: c.hint,
+            front: String(c?.front || `Concept ${i + 1}`),
+            back: String(c?.back || ''),
+            formula: typeof c?.formula === 'string' && c.formula.trim() ? c.formula.trim() : undefined,
+            hint: typeof c?.hint === 'string' && c.hint.trim() ? c.hint.trim() : undefined,
             tags: ['copilot'],
             mastered: false,
           }));
 
-          const newResource = {
-            id: resId,
-            userId,
+          const newResource = Database.createResource(userId, {
             title: title || 'Copilot Flashcard Deck',
-            resourceType: 'flashcards' as const,
+            resourceType: 'flashcards',
             subjectId: (subjectId || 'math') as SubjectId,
-            difficulty: 'medium' as const,
+            difficulty: 'medium',
             tags: ['copilot-generated', 'flashcards'],
-            version: 1,
-            status: 'ready' as const,
             isPublic: false,
-            createdAt: now,
-            updatedAt: now,
             content: {
               flashcards: formattedCards,
             },
-          };
-          db.creatorResources[resId] = newResource;
+          });
 
           return {
-            result: { success: true, resourceId: resId, count: formattedCards.length },
+            result: { success: true, resourceId: newResource.id, count: formattedCards.length },
             artifact: {
               type: 'flashcards',
               title: newResource.title,
               data: { flashcards: formattedCards },
-              savedToCreatorId: resId,
+              savedToCreatorId: newResource.id,
             },
           };
         }
 
         case 'create_quiz': {
           const { title, subjectId, questions } = toolInput || {};
-          const now = new Date().toISOString();
-          const resId = `res-quiz-${Date.now()}`;
-
           const formattedQuiz = (questions || []).map((q: any, i: number) => ({
             id: `qz-${i + 1}`,
-            question: q.question,
-            options: q.options,
-            correctIndex: q.correctIndex ?? 0,
-            explanation: q.explanation || '',
+            question: String(q?.question || `Question ${i + 1}`),
+            options: Array.isArray(q?.options) ? q.options.map(String) : [],
+            correctIndex: q?.correctIndex ?? 0,
+            explanation: String(q?.explanation || ''),
             bloomLevel: 'Apply',
             difficulty: 'medium',
           }));
 
-          const newResource = {
-            id: resId,
-            userId,
+          const newResource = Database.createResource(userId, {
             title: title || 'Copilot Diagnostic Quiz',
-            resourceType: 'quiz' as const,
+            resourceType: 'quiz',
             subjectId: (subjectId || 'math') as SubjectId,
-            difficulty: 'medium' as const,
+            difficulty: 'medium',
             tags: ['copilot-generated', 'quiz'],
-            version: 1,
-            status: 'ready' as const,
             isPublic: false,
-            createdAt: now,
-            updatedAt: now,
             content: {
               quiz: formattedQuiz,
             },
-          };
-          db.creatorResources[resId] = newResource;
+          });
 
           return {
-            result: { success: true, resourceId: resId, count: formattedQuiz.length },
+            result: { success: true, resourceId: newResource.id, count: formattedQuiz.length },
             artifact: {
               type: 'quiz',
               title: newResource.title,
               data: { quiz: formattedQuiz },
-              savedToCreatorId: resId,
+              savedToCreatorId: newResource.id,
             },
           };
         }

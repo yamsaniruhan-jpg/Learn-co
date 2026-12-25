@@ -71,6 +71,7 @@ export interface MemoryStoreShape {
   mentorshipReports: MentorshipReport[];
   creatorSources: Record<string, any>;
   creatorResources: Record<string, any>;
+  creatorResourceVersions?: Record<string, any[]>;
   copilotConversations: Record<string, any>;
   copilotMessages: Record<string, any[]>;
   studyPlans: Record<string, any>;
@@ -1219,6 +1220,10 @@ export async function hydrateDatabaseFromSql(store: MemoryStoreShape): Promise<v
       const id = idx >= 0 ? row.recordKey.slice(idx + 1) : row.recordKey;
       if (row.domain === 'creator_source') store.creatorSources[id] = payload;
       else if (row.domain === 'creator_resource') store.creatorResources[id] = payload;
+      else if (row.domain === 'creator_resource_versions' && Array.isArray(payload.versions)) {
+        if (!store.creatorResourceVersions) store.creatorResourceVersions = {};
+        store.creatorResourceVersions[id] = payload.versions;
+      }
       else if (row.domain === 'copilot_conv') store.copilotConversations[id] = payload;
       else if (row.domain === 'copilot_msgs' && Array.isArray(payload.messages)) store.copilotMessages[id] = payload.messages;
       else if (row.domain === 'study_plan') store.studyPlans[id] = payload;

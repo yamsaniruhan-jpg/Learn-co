@@ -371,7 +371,7 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
   return (
     <div className="max-w-7xl mx-auto space-y-6 pb-10">
       {/* Studio Header + Shared Difficulty Selector */}
-      <div className="rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] p-5 sm:p-6 elev-1 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="rounded-2xl bg-[var(--color-bg-surface)] border border-[var(--color-border)] p-5 sm:p-6 elev-1 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="space-y-1.5">
           <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[var(--color-accent)]">
             <Bot className="w-4 h-4" />
@@ -486,7 +486,7 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <form
             onSubmit={runTeacher}
-            className="lg:col-span-5 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] p-5 space-y-4"
+            className="lg:col-span-5 rounded-2xl bg-[var(--color-bg-surface)] border border-[var(--color-border)] p-5 space-y-4"
           >
             <h2 className="text-base font-bold text-[var(--color-text-primary)] flex items-center gap-2">
               <GraduationCap className="w-5 h-5 text-[var(--color-accent)]" />
@@ -562,7 +562,7 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
             </button>
           </form>
 
-          <div className="lg:col-span-7 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] p-5 sm:p-6 min-h-[340px]">
+          <div className="lg:col-span-7 rounded-2xl bg-[var(--color-bg-surface)] border border-[var(--color-border)] p-5 sm:p-6 min-h-[340px]">
             {!teacherLesson ? (
               <div className="h-full flex flex-col items-center justify-center text-center py-12 space-y-2">
                 <BookOpen className="w-10 h-10 text-[var(--color-text-muted)]" />
@@ -685,7 +685,7 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <form
             onSubmit={runDoubtSolver}
-            className="lg:col-span-5 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] p-5 space-y-4"
+            className="lg:col-span-5 rounded-2xl bg-[var(--color-bg-surface)] border border-[var(--color-border)] p-5 space-y-4"
           >
             <h2 className="text-base font-bold text-[var(--color-text-primary)] flex items-center gap-2">
               <HelpCircle className="w-5 h-5 text-[var(--color-accent)]" />
@@ -734,7 +734,7 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
             </button>
           </form>
 
-          <div className="lg:col-span-7 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] p-5 sm:p-6 min-h-[300px] space-y-4">
+          <div className="lg:col-span-7 rounded-2xl bg-[var(--color-bg-surface)] border border-[var(--color-border)] p-5 sm:p-6 min-h-[300px] space-y-4">
             {!doubtReply ? (
               <div className="py-12 text-center text-sm text-[var(--color-text-secondary)]">
                 Ask any math, physics, chemistry, biology, data science, or coding question to get an explanation calibrated to <strong>{difficulty}</strong> depth.
@@ -777,7 +777,7 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
         <div className="space-y-6">
           <form
             onSubmit={runQuizGen}
-            className="rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end"
+            className="rounded-2xl bg-[var(--color-bg-surface)] border border-[var(--color-border)] p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end"
           >
             <div className="space-y-1">
               <label htmlFor="ai-quiz-subject" className="text-xs font-bold text-[var(--color-text-secondary)]">Subject</label>
@@ -876,7 +876,7 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
           {quizQuestions.length > 0 && (
             <div className="space-y-4">
               {quizSubmitted && (
-                <div className="rounded-2xl bg-[var(--color-surface)] border border-[var(--color-accent)] p-4 flex flex-wrap items-center justify-between gap-3">
+                <div className="rounded-2xl bg-[var(--color-bg-surface)] border border-[var(--color-accent)] p-4 flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <div className="text-xs font-bold uppercase text-[var(--color-accent)]">Quiz Score</div>
                     <div className="text-xl font-black tabular-nums text-[var(--color-text-primary)]">
@@ -905,7 +905,7 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
                 return (
                   <div
                     key={q.id || idx}
-                    className="rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] p-5 space-y-3"
+                    className="rounded-2xl bg-[var(--color-bg-surface)] border border-[var(--color-border)] p-5 space-y-3"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="text-sm font-bold text-[var(--color-text-primary)]">
@@ -1023,7 +1023,7 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <form
             onSubmit={runNotesMaker}
-            className="lg:col-span-5 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] p-5 space-y-4"
+            className="lg:col-span-5 rounded-2xl bg-[var(--color-bg-surface)] border border-[var(--color-border)] p-5 space-y-4"
           >
             <h2 className="text-base font-bold text-[var(--color-text-primary)] flex items-center gap-2">
               <FileText className="w-5 h-5 text-[var(--color-accent)]" />
@@ -1084,7 +1084,7 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
             </button>
           </form>
 
-          <div className="lg:col-span-7 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] p-5 sm:p-6 min-h-[320px] space-y-4">
+          <div className="lg:col-span-7 rounded-2xl bg-[var(--color-bg-surface)] border border-[var(--color-border)] p-5 sm:p-6 min-h-[320px] space-y-4">
             {!generatedNote ? (
               <div className="py-12 text-center text-sm text-[var(--color-text-secondary)]">
                 Convert raw study text into scannable bullet summaries, extracted key terms, and saveable markdown notes.
@@ -1137,7 +1137,7 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <form
             onSubmit={runRevisionAssistant}
-            className="lg:col-span-5 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] p-5 space-y-4"
+            className="lg:col-span-5 rounded-2xl bg-[var(--color-bg-surface)] border border-[var(--color-border)] p-5 space-y-4"
           >
             <h2 className="text-base font-bold text-[var(--color-text-primary)] flex items-center gap-2">
               <Layers className="w-5 h-5 text-[var(--color-accent)]" />
@@ -1218,7 +1218,7 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
             </button>
           </form>
 
-          <div className="lg:col-span-7 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] p-5 sm:p-6 min-h-[320px] space-y-4">
+          <div className="lg:col-span-7 rounded-2xl bg-[var(--color-bg-surface)] border border-[var(--color-border)] p-5 sm:p-6 min-h-[320px] space-y-4">
             {!revPlan ? (
               <div className="py-12 text-center text-sm text-[var(--color-text-secondary)]">
                 Generates a day-by-day active recall plan plus a high-yield cheat sheet built from your weak topics.
@@ -1287,7 +1287,7 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <form
             onSubmit={runEvaluator}
-            className="lg:col-span-5 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] p-5 space-y-4"
+            className="lg:col-span-5 rounded-2xl bg-[var(--color-bg-surface)] border border-[var(--color-border)] p-5 space-y-4"
           >
             <h2 className="text-base font-bold text-[var(--color-text-primary)] flex items-center gap-2">
               <ClipboardCheck className="w-5 h-5 text-[var(--color-accent)]" />
@@ -1361,7 +1361,7 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
             </button>
           </form>
 
-          <div className="lg:col-span-7 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] p-5 sm:p-6 min-h-[340px] space-y-5">
+          <div className="lg:col-span-7 rounded-2xl bg-[var(--color-bg-surface)] border border-[var(--color-border)] p-5 sm:p-6 min-h-[340px] space-y-5">
             {!evalResult ? (
               <div className="py-12 text-center text-sm text-[var(--color-text-secondary)]">
                 Submit a written proof, derivation, or essay response to receive rubric scoring, detected strengths, conceptual gaps, and a model solution.

@@ -107,6 +107,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     } catch (err: any) {
       const errMsg = err.message || 'Authentication failed.';
       setLocalError(errMsg);
+      if (mode === 'signin' && /not found|no account|does not exist|invalid email or password/i.test(errMsg)) {
+        setAccountNotFoundPrompt(true);
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -121,7 +124,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
   return (
     <>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-scrim animate-in fade-in duration-150">
+      <div
+        className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-scrim animate-in fade-in duration-150"
+        onClick={(e) => {
+          if (e.target === e.currentTarget && !isGoogleDialogOpen) onClose();
+        }}
+      >
         <div
           ref={dialogRef}
           className="w-full max-w-md max-h-[calc(100vh-2rem)] overflow-y-auto overscroll-contain bg-surface rounded-2xl border border-line elev-3 animate-in zoom-in-95 duration-150"
@@ -183,16 +191,18 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           ) : (
           <div className="p-5 sm:p-6 space-y-5">
             {/* Tab switch */}
-            <div className="flex rounded-lg bg-subtle dark:bg-canvas border border-line p-1">
+            <div role="tablist" aria-label="Authentication mode" className="flex rounded-lg bg-subtle dark:bg-canvas border border-line p-1">
               <button
                 type="button"
+                role="tab"
+                aria-selected={mode === 'signin'}
                 onClick={() => {
                   setMode('signin');
                   setLocalError(null);
                   setAccountNotFoundPrompt(false);
                   clearAuthError();
                 }}
-                className={`flex-1 py-2 text-xs font-extrabold rounded-md transition-colors cursor-pointer ${
+                className={`flex-1 min-h-[38px] py-2 text-xs font-extrabold rounded-md transition-colors cursor-pointer ${
                   mode === 'signin'
                     ? 'bg-action text-white'
                     : 'text-ink-soft dark:text-ink-muted hover:text-ink'
@@ -202,13 +212,15 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               </button>
               <button
                 type="button"
+                role="tab"
+                aria-selected={mode === 'signup'}
                 onClick={() => {
                   setMode('signup');
                   setLocalError(null);
                   setAccountNotFoundPrompt(false);
                   clearAuthError();
                 }}
-                className={`flex-1 py-2 text-xs font-extrabold rounded-md transition-colors cursor-pointer ${
+                className={`flex-1 min-h-[38px] py-2 text-xs font-extrabold rounded-md transition-colors cursor-pointer ${
                   mode === 'signup'
                     ? 'bg-action text-white'
                     : 'text-ink-soft dark:text-ink-muted hover:text-ink'

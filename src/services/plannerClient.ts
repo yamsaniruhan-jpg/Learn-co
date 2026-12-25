@@ -232,6 +232,7 @@ export class PlannerClient {
   static async generateAiPlan(input: PlanGenerationInput): Promise<PlanGenerationResult> {
     const res = await fetch('/api/planner/generate-ai', {
       method: 'POST',
+      credentials: 'include',
       headers: getHeaders(),
       body: JSON.stringify(input),
     });
@@ -254,8 +255,77 @@ export class PlannerClient {
       body: JSON.stringify({ generatedPlan: result }),
     });
 
-    if (!res.ok) throw new Error('Failed to apply AI plan.');
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data?.error || 'Failed to apply AI plan.');
+    return data;
+  }
+
+  /**
+   * Fetch upcoming reminders for scheduled study tasks and mentorship sessions
+   */
+  static async getReminders(): Promise<{
+    enabled: boolean;
+    reminderMinutesBefore: number;
+    reminders: Array<{
+      id: string;
+      sourceType: 'STUDY_TASK' | 'MENTORSHIP_SESSION';
+      sourceId: string;
+      title: string;
+      subjectId: string;
+      scheduledDate: string;
+      startTime: string;
+      durationMinutes: number;
+      minutesUntilStart: number;
+      isDueSoon: boolean;
+    }>;
+  }> {
+    const res = await fetch('/api/planner/reminders', {
+      credentials: 'include',
+      headers: getHeaders(),
+    });
+    if (!res.ok) {
+      return { enabled: false, reminderMinutesBefore: 15, reminders: [] };
+    }
     return res.json();
+  }
+
+  /**
+   * Download iCalendar (.ics) schedule feed for Google / Apple / Outlook Calendar sync
+   */
+  static async exportCalendarIcs(): Promise<void> {
+    const res = await fetch('/api/planner/calendar.ics', {
+      credentials: 'include',
+      headers: getHeaders(),
+    });
+    if (!res.ok) {
+      throw new Error('Failed to export schedule calendar (.ics).');
+    }
+    const icsText = await res.text();
+    const blob = new Blob([icsText], { type: 'text/calendar;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'learnco-study-schedule.ics';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  }
+
+  /**
+   * Execute an adaptive planner recommendation on the server
+   */
+  static async applyRecommendation(recommendationId: string): Promise<any> {
+    const res = await fetch(`/api/planner/recommendations/${encodeURIComponent(recommendationId)}/apply`, {
+      method: 'POST',
+      credentials: 'include',
+      headers: getHeaders(),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(data?.error || 'Failed to apply recommendation.');
+    }
+    return data;
   }
 
   /**

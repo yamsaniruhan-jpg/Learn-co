@@ -853,7 +853,7 @@ export const AdminStudioView: React.FC = () => {
                 </p>
               </div>
             ) : (
-              <div className="divide-y divide-[var(--border-line)]">
+              <div className="divide-y divide-[var(--color-border)]">
                 {logs.map((log) => (
                   <div
                     key={log.id}

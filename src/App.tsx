@@ -244,26 +244,27 @@ export default function App() {
   // and the public site take precedence. No sample data enters an account.
   const isGuestMode = !isLoading && !isAuthenticated && !route.publicPage && !resetToken && !AuthClient.hasSession();
   const [guestRemaining, setGuestRemaining] = useState(() => getGuestQuotaRemaining());
-  const startGuestPreview = () => {
+  const startGuestPreview = useCallback(() => {
     setIsAuthModalOpen(false);
     setActiveTab('dashboard');
-  };
-  const exitGuestPreview = () => {
+  }, [setActiveTab]);
+  const exitGuestPreview = useCallback(() => {
     clearGuestSessionData();
+    try { localStorage.removeItem(GUEST_MODE_STORAGE_KEY); } catch { /* ignore */ }
     setPreviewSettingsOpen(false);
     setActiveTab('overview');
     window.scrollTo({ top: 0, behavior: 'instant' });
-  };
+  }, [setActiveTab]);
   const openSignIn = useCallback(() => {
     setPreviewSettingsOpen(false);
     setAuthModalMode('signin');
     setIsAuthModalOpen(true);
   }, []);
-  const openTour = () => {
+  const openTour = useCallback(() => {
     setPreviewSettingsOpen(false);
     setGuideOpen(false);
     setIsWalkthroughOpen(true);
-  };
+  }, []);
 
   useEffect(() => {
     if (isGuestMode) {
@@ -272,6 +273,9 @@ export default function App() {
       clearGuestSessionData();
       setPreviewSettingsOpen(false);
       if (route.publicPage) setActiveTab('dashboard');
+    } else if (route.publicPage) {
+      try { localStorage.removeItem(GUEST_MODE_STORAGE_KEY); } catch { /* ignore */ }
+      setPreviewSettingsOpen(false);
     }
   }, [isAuthenticated, isGuestMode, route.publicPage, setActiveTab]);
 
@@ -285,12 +289,24 @@ export default function App() {
       setCopilotContext('');
       setCopilotPrompt('');
     }
-    if (activeTab !== 'saved') setSavedSection('notes');
+    if (activeTab === 'saved') {
+      setSavedSection(route.savedSection || 'notes');
+    } else {
+      setSavedSection('notes');
+    }
+    if (activeTab === 'profile') {
+      if (route.profileTab && route.profileTab !== 'library') {
+        setProfileInitialTab(route.profileTab);
+      }
+      if (route.profileSection) {
+        setProfileInitialSection(route.profileSection);
+      }
+    }
     if (route.subjectId) setSelectedSubjectId(route.subjectId);
     setIsSearchOpen(false);
     setGuideOpen(false);
     setIsContextPanelOpen(false);
-  }, [activeTab, route.subjectId]);
+  }, [activeTab, route.subjectId, route.savedSection, route.profileTab, route.profileSection]);
 
   useEffect(() => {
     const syncGuestQuota = () => setGuestRemaining(getGuestQuotaRemaining());
@@ -397,19 +413,26 @@ export default function App() {
     return () => window.clearTimeout(timer);
   }, [arrivalReminder]);
 
-  const openSettings = () => {
+  const openSettings = useCallback(() => {
     if (!isAuthenticated) { setPreviewSettingsOpen(true); return; }
     setProfileInitialTab('settings');
     setProfileInitialSection('account');
-    setActiveTab('profile');
-  };
-  const openProfile = () => {
+    setActiveTab('profile', { subtab: 'settings', settingsSection: 'account' });
+  }, [isAuthenticated, setActiveTab]);
+  const openProfile = useCallback(() => {
     if (!isAuthenticated) { setPreviewSettingsOpen(true); return; }
     setProfileInitialTab('analytics');
-    setActiveTab('profile');
-  };
+    setActiveTab('profile', { subtab: 'analytics' });
+  }, [isAuthenticated, setActiveTab]);
+  const openGuide = useCallback(() => setGuideOpen(true), []);
+  const openSearch = useCallback(() => setIsSearchOpen(true), []);
+  const openNotifications = useCallback(() => setIsNotificationOpen(true), []);
+  const toggleContextPanel = useCallback(() => setIsContextPanelOpen((prev) => !prev), []);
+  const openFlashCheck = useCallback(() => setIsFlashCheckOpen(true), []);
+  const toggleZenMode = useCallback(() => setIsZenMode((prev) => !prev), []);
+  const openStreak = useCallback(() => setStreakOpen(true), []);
 
-  const handleSelectNotification = (item: NotificationItem) => {
+  const handleSelectNotification = useCallback((item: NotificationItem) => {
     setNotifications((prev) =>
       prev.map((n) => (n.id === item.id ? { ...n, isRead: true } : n))
     );
@@ -417,11 +440,11 @@ export default function App() {
       setActiveTab(item.actionUrl);
       setIsNotificationOpen(false);
     }
-  };
+  }, [setActiveTab, setNotifications]);
 
-  const handleMarkAllNotificationsAsRead = () => {
+  const handleMarkAllNotificationsAsRead = useCallback(() => {
     setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
-  };
+  }, [setNotifications]);
 
   // Global keyboard shortcut for Search (⌘K / Ctrl+K)
   useEffect(() => {
@@ -460,12 +483,12 @@ export default function App() {
     };
   }, []);
 
-  const handleOpenCopilotWithContext = (context: string) => {
+  const handleOpenCopilotWithContext = useCallback((context: string) => {
     setCopilotContext(context);
     setActiveTab('copilot');
-  };
+  }, [setActiveTab]);
 
-  const handleNavigateWithContext = (tabId: string, context?: any) => {
+  const handleNavigateWithContext = useCallback((tabId: string, context?: any) => {
     if (context?.subjectId) {
       setSelectedSubjectId(context.subjectId);
     }
@@ -493,10 +516,20 @@ export default function App() {
     if (tabId === 'copilot' && (context?.prompt || context?.initialPrompt)) {
       setCopilotPrompt(context.prompt || context.initialPrompt);
     }
-    if (tabId === 'saved' && context?.section) setSavedSection(context.section);
+    if (tabId === 'saved' && context?.section) {
+      setSavedSection(context.section);
+      setActiveTab('saved', { section: context.section });
+      return;
+    }
+    if (tabId === 'profile' && context?.subtab) {
+      setProfileInitialTab(context.subtab);
+      if (context.settingsSection) setProfileInitialSection(context.settingsSection);
+      setActiveTab('profile', { subtab: context.subtab, settingsSection: context.settingsSection });
+      return;
+    }
     if (tabId === 'flash-check') { setIsFlashCheckOpen(true); return; }
     setActiveTab(tabId, tabId === 'learn' ? context : undefined);
-  };
+  }, [setActiveTab]);
 
   const handleConsumePracticeContext = useCallback(() => {
     setPracticeLaunchContext(null);
@@ -661,28 +694,28 @@ export default function App() {
       </a>
       <Suspense fallback={<div className="study-rail" />}>
         <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} dailyAllowanceRemaining={allowanceRemaining}
-          onSettings={openSettings} onSignIn={openSignIn} onOpenGuide={() => setGuideOpen(true)} />
+          onSettings={openSettings} onSignIn={openSignIn} onOpenGuide={openGuide} />
       </Suspense>
       <div className="workspace-stage">
         <Suspense fallback={<div className="workspace-header h-[var(--topbar)]" />}>
           <Navbar
             activeTab={activeTab}
             setActiveTab={setActiveTab}
-            onOpenSearch={() => setIsSearchOpen(true)}
-            onOpenNotifications={() => setIsNotificationOpen(true)}
+            onOpenSearch={openSearch}
+            onOpenNotifications={openNotifications}
             unreadNotificationsCount={notifications.filter((n) => !n.isRead).length}
-            onToggleContextPanel={() => setIsContextPanelOpen((prev) => !prev)}
+            onToggleContextPanel={toggleContextPanel}
             isDarkMode={isDarkMode}
             onToggleTheme={toggleTheme}
             onOpenProfile={openProfile}
             onSettings={openSettings}
             onOpenAuthModal={openSignIn}
             onExitGuest={exitGuestPreview}
-            onOpenFlashCheck={() => setIsFlashCheckOpen(true)}
-            onToggleZenMode={() => setIsZenMode((prev) => !prev)}
+            onOpenFlashCheck={openFlashCheck}
+            onToggleZenMode={toggleZenMode}
             isZenMode={isZenMode}
-            onOpenStreak={() => setStreakOpen(true)}
-            onOpenGuide={() => setGuideOpen(true)}
+            onOpenStreak={openStreak}
+            onOpenGuide={openGuide}
             onOpenTour={openTour}
           />
         </Suspense>
@@ -701,7 +734,7 @@ export default function App() {
                   onNavigate={handleNavigateWithContext}
                   onSelectSubject={(subjectId) => {
                     setSelectedSubjectId(subjectId);
-                    setActiveTab('learn');
+                    setActiveTab('learn', { subjectId });
                   }}
                 />
               )}
@@ -745,7 +778,10 @@ export default function App() {
                   key={`${route.subjectId}:${route.conceptId}`}
                   initialSubjectId={route.subjectId || selectedSubjectId}
                   initialConceptId={route.conceptId}
-                  onChangeSubject={setSelectedSubjectId}
+                  onChangeSubject={(subjectId) => {
+                    setSelectedSubjectId(subjectId);
+                    setActiveTab('learn', { subjectId });
+                  }}
                   onCompleteConcept={() => {}}
                   onOpenCopilotWithContext={handleOpenCopilotWithContext}
                   onOpenKnowledgeTree={() => setActiveTab('knowledge-tree')}
@@ -817,7 +853,7 @@ export default function App() {
                     onNavigateToPrivacySettings={() => {
                       setProfileInitialTab('settings');
                       setProfileInitialSection('privacy');
-                      setActiveTab('profile');
+                      setActiveTab('profile', { subtab: 'settings', settingsSection: 'privacy' });
                     }}
                   />
                 </div>

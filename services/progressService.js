@@ -75,6 +75,44 @@ async function updateProgress(uid, courseId, lessonId, data = {}) {
 }
 
 /**
+ * Resolve total curriculum concepts/lessons for a subject or chapter courseId
+ * so completion percentage uses the true course denominator rather than only accessed lessons.
+ */
+function resolveCurriculumLessonCount(courseId) {
+  try {
+    // eslint-disable-next-line global-require
+    const { CURRICULUM_DATA } = require('../src/data/curriculumData');
+    if (!Array.isArray(CURRICULUM_DATA)) return 0;
+    for (const subj of CURRICULUM_DATA) {
+      if (subj.id === courseId) {
+        return subj.chapters.reduce(
+          (sum, ch) =>
+            sum +
+            ch.topics.reduce(
+              (tSum, top) =>
+                tSum + top.subtopics.reduce((sSum, st) => sSum + st.concepts.length, 0),
+              0
+            ),
+          0
+        );
+      }
+      for (const ch of subj.chapters) {
+        if (ch.id === courseId) {
+          return ch.topics.reduce(
+            (tSum, top) =>
+              tSum + top.subtopics.reduce((sSum, st) => sSum + st.concepts.length, 0),
+            0
+          );
+        }
+      }
+    }
+  } catch {
+    // Fallback when curriculum module is not loaded
+  }
+  return 0;
+}
+
+/**
  * Recalculate course completion percentage
  */
 async function recalculateProgress(uid, courseId) {
@@ -87,9 +125,12 @@ async function recalculateProgress(uid, courseId) {
 
   const data = doc.data() || {};
   const lessons = data.lessons || {};
-  const totalLessons = Object.keys(lessons).length;
+  const accessedCount = Object.keys(lessons).length;
+  const curriculumCount = resolveCurriculumLessonCount(courseId);
+  const configuredTotal = typeof data.expectedTotalLessons === 'number' ? data.expectedTotalLessons : 0;
+  const totalLessons = Math.max(accessedCount, curriculumCount, configuredTotal);
   const completedLessons = Object.values(lessons).filter(l => l && l.completed).length;
-  const percentage = totalLessons > 0 ? Math.round((completedLessons / totalLessons) * 100) : 0;
+  const percentage = totalLessons > 0 ? Math.min(100, Math.round((completedLessons / totalLessons) * 100)) : 0;
 
   await progressRef.update({
     totalLessons,

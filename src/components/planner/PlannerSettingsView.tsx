@@ -8,8 +8,12 @@ import {
   RotateCcw,
   CheckCircle2,
   Zap,
+  Plus,
+  Trash2,
+  Download,
 } from 'lucide-react';
-import { StudyScheduleSettings, DayOfWeek } from '../../types/planner';
+import { StudyScheduleSettings, DayOfWeek, UnavailablePeriod } from '../../types/planner';
+import { PlannerClient } from '../../services/plannerClient';
 
 interface PlannerSettingsViewProps {
   settings: StudyScheduleSettings;
@@ -46,11 +50,21 @@ export const PlannerSettingsView: React.FC<PlannerSettingsViewProps> = ({
   const [reminderNotifications, setReminderNotifications] = useState(
     settings.reminderNotifications
   );
+  const [reminderMinutesBefore, setReminderMinutesBefore] = useState(
+    settings.reminderMinutesBefore ?? 15
+  );
+  const [unavailablePeriods, setUnavailablePeriods] = useState<UnavailablePeriod[]>(
+    settings.unavailablePeriods || []
+  );
+  const [newBlackoutStart, setNewBlackoutStart] = useState('');
+  const [newBlackoutEnd, setNewBlackoutEnd] = useState('');
+  const [newBlackoutReason, setNewBlackoutReason] = useState('');
   const [targetExamTrack, setTargetExamTrack] = useState(
     settings.targetExamTrack || 'Advanced STEM Mastery'
   );
   const [isSaving, setIsSaving] = useState(false);
   const [savedSuccess, setSavedSuccess] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
 
   useEffect(() => {
     setAvailableDays(settings.availableDays);
@@ -61,6 +75,8 @@ export const PlannerSettingsView: React.FC<PlannerSettingsViewProps> = ({
     setBreakDurationMinutes(settings.breakDurationMinutes);
     setAutoRescheduleMissed(settings.autoRescheduleMissed);
     setReminderNotifications(settings.reminderNotifications);
+    setReminderMinutesBefore(settings.reminderMinutesBefore ?? 15);
+    setUnavailablePeriods(settings.unavailablePeriods || []);
     setTargetExamTrack(settings.targetExamTrack || 'Advanced STEM Mastery');
   }, [settings]);
 
@@ -74,8 +90,38 @@ export const PlannerSettingsView: React.FC<PlannerSettingsViewProps> = ({
     }
   };
 
+  const handleAddBlackoutPeriod = () => {
+    if (!newBlackoutStart || !newBlackoutEnd) return;
+    if (newBlackoutEnd < newBlackoutStart) {
+      setFormError('Blackout end date must be on or after the start date.');
+      return;
+    }
+    setFormError(null);
+    setUnavailablePeriods((prev) => [
+      ...prev,
+      {
+        id: `blackout-${Date.now()}`,
+        startDate: newBlackoutStart,
+        endDate: newBlackoutEnd,
+        reason: newBlackoutReason.trim() || undefined,
+      },
+    ]);
+    setNewBlackoutStart('');
+    setNewBlackoutEnd('');
+    setNewBlackoutReason('');
+  };
+
+  const handleRemoveBlackoutPeriod = (idx: number) => {
+    setUnavailablePeriods((prev) => prev.filter((_, i) => i !== idx));
+  };
+
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (preferredEndTime <= preferredStartTime) {
+      setFormError('Preferred end time must be after preferred start time.');
+      return;
+    }
+    setFormError(null);
     setIsSaving(true);
     try {
       await onSaveSettings({
@@ -87,10 +133,14 @@ export const PlannerSettingsView: React.FC<PlannerSettingsViewProps> = ({
         breakDurationMinutes,
         autoRescheduleMissed,
         reminderNotifications,
+        reminderMinutesBefore,
+        unavailablePeriods,
         targetExamTrack,
       });
       setSavedSuccess(true);
       setTimeout(() => setSavedSuccess(false), 2500);
+    } catch (err: any) {
+      setFormError(err?.message || 'Failed to save schedule settings.');
     } finally {
       setIsSaving(false);
     }
@@ -252,7 +302,7 @@ export const PlannerSettingsView: React.FC<PlannerSettingsViewProps> = ({
                 Study Session Reminders
               </span>
               <span className="text-caption text-ink-soft">
-                Notify before scheduled study blocks start
+                Notify before scheduled study blocks and 1:1 mentorship sessions start
               </span>
             </div>
             <input
@@ -262,7 +312,128 @@ export const PlannerSettingsView: React.FC<PlannerSettingsViewProps> = ({
               className="rounded border-line accent-brand w-5 h-5"
             />
           </label>
+
+          {reminderNotifications && (
+            <div className="flex items-center justify-between p-3.5 rounded-xl bg-subtle border border-line">
+              <div>
+                <span className="text-xs font-semibold text-ink block">Reminder Lead Time</span>
+                <span className="text-caption text-ink-soft">
+                  Minutes before a scheduled study block or mentorship session begins
+                </span>
+              </div>
+              <select
+                value={reminderMinutesBefore}
+                onChange={(e) => setReminderMinutesBefore(Number(e.target.value))}
+                aria-label="Reminder lead time in minutes"
+                className="min-h-[40px] px-3 py-1.5 bg-surface border border-line rounded-xl text-ink text-xs font-medium tabular-nums"
+              >
+                <option value={5}>5 mins before</option>
+                <option value={10}>10 mins before</option>
+                <option value={15}>15 mins before</option>
+                <option value={30}>30 mins before</option>
+                <option value={60}>60 mins before</option>
+              </select>
+            </div>
+          )}
+
+          <div className="flex items-center justify-between p-3.5 rounded-xl bg-subtle border border-line">
+            <div>
+              <span className="text-xs font-semibold text-ink block">
+                External Calendar Sync (.ics)
+              </span>
+              <span className="text-caption text-ink-soft">
+                Export scheduled study tasks and mentorship sessions to Google, Apple, or Outlook Calendar
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => void PlannerClient.exportCalendarIcs().catch((err) => setFormError(err.message))}
+              className="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-surface hover:bg-hover border border-line text-xs font-bold text-ink flex items-center gap-1.5 transition-colors cursor-pointer"
+            >
+              <Download className="w-3.5 h-3.5 text-brand-text" /> Export .ics
+            </button>
+          </div>
         </div>
+
+        {/* Unavailable / Blackout Periods */}
+        <div className="p-5 rounded-2xl bg-surface border border-line shadow-sm space-y-4">
+          <div>
+            <label className="block text-xs font-semibold text-ink uppercase tracking-wider">
+              Unavailable / Exam Blackout Dates
+            </label>
+            <p className="text-xs text-ink-soft mt-0.5">
+              Prevent AI plan generation from scheduling tasks during travel, exams, or breaks
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <input
+              type="date"
+              value={newBlackoutStart}
+              onChange={(e) => setNewBlackoutStart(e.target.value)}
+              aria-label="Blackout start date"
+              className="min-h-[40px] px-3 py-1.5 bg-subtle border border-line rounded-xl text-ink text-xs"
+            />
+            <input
+              type="date"
+              value={newBlackoutEnd}
+              onChange={(e) => setNewBlackoutEnd(e.target.value)}
+              aria-label="Blackout end date"
+              className="min-h-[40px] px-3 py-1.5 bg-subtle border border-line rounded-xl text-ink text-xs"
+            />
+            <div className="flex gap-2">
+              <input
+                type="text"
+                value={newBlackoutReason}
+                onChange={(e) => setNewBlackoutReason(e.target.value)}
+                placeholder="Reason (optional)"
+                className="flex-1 min-h-[40px] px-3 py-1.5 bg-subtle border border-line rounded-xl text-ink text-xs"
+              />
+              <button
+                type="button"
+                onClick={handleAddBlackoutPeriod}
+                disabled={!newBlackoutStart || !newBlackoutEnd}
+                className="min-h-[40px] px-3 rounded-xl bg-tint border border-line text-brand-text text-xs font-bold flex items-center gap-1 disabled:opacity-40 cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5" /> Add
+              </button>
+            </div>
+          </div>
+
+          {unavailablePeriods.length > 0 && (
+            <div className="space-y-2">
+              {unavailablePeriods.map((period, idx) => (
+                <div
+                  key={`${period.startDate}-${period.endDate}-${idx}`}
+                  className="flex items-center justify-between px-3.5 py-2 rounded-xl bg-subtle border border-line text-xs"
+                >
+                  <div>
+                    <span className="font-semibold text-ink tabular-nums">
+                      {period.startDate} &rarr; {period.endDate}
+                    </span>
+                    {period.reason && (
+                      <span className="ml-2 text-ink-soft">({period.reason})</span>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleRemoveBlackoutPeriod(idx)}
+                    aria-label="Remove blackout period"
+                    className="p-1.5 rounded-lg hover:bg-hover text-ink-soft hover:text-rose-500 transition-colors cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {formError && (
+          <div className="p-3 rounded-xl bg-danger-soft border border-line text-xs font-semibold text-danger">
+            {formError}
+          </div>
+        )}
 
         {/* Save Button */}
         <div className="flex items-center justify-end gap-3 pt-2">

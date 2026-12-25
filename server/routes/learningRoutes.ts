@@ -181,6 +181,7 @@ const activeContests = new Map<string, {
 }>();
 
 const CONTEST_TITLES: Record<OlympiadDiscipline, string> = {
+  imo: 'IMO / INMO Mathematics Olympiad Mock Contest',
   ipho: 'IPhO Physics Olympiad Mock Contest',
   icho: 'IChO Chemistry Olympiad Mock Contest',
   ibho: 'IBHO / IBO Biology Olympiad Mock Contest',
@@ -211,7 +212,7 @@ router.post('/contest/start', requireAuth, async (req: AuthenticatedRequest, res
       return;
     }
     const rawTrack = req.body.track ?? 'mixed';
-    if (typeof rawTrack !== 'string' || !['ipho', 'icho', 'ibho', 'ijso', 'ict', 'mixed'].includes(rawTrack.toLowerCase())) {
+    if (typeof rawTrack !== 'string' || !['imo', 'ipho', 'icho', 'ibho', 'ijso', 'ict', 'mixed'].includes(rawTrack.toLowerCase())) {
       res.status(400).json({ error: 'track must be a supported Olympiad discipline.', code: 'INVALID_CONTEST_TRACK' });
       return;
     }
@@ -374,28 +375,32 @@ router.post('/contest/submit', requireAuth, async (req: AuthenticatedRequest, re
       let xpAwarded = 0;
       if (hasAnswer) {
         try {
-          const attemptRes = await XpEngine.submitAttempt(userId, {
-            attemptId: `cnt-${contestId || 'ad'}-${idx}-${qId.slice(0, 20)}`,
-            questionId: bankQ.id,
-            subjectId: bankQ.subjectId,
-            topicId: bankQ.topicId,
-            subtopicId: bankQ.subtopicId,
-            conceptId: bankQ.conceptId,
-            difficulty: bankQ.difficulty,
-            questionText: bankQ.questionText,
-            selectedAnswer: rawUserAnswer,
-            correctAnswer: Array.isArray(bankQ.correctAnswer)
-              ? bankQ.correctAnswer.join(', ')
-              : bankQ.correctAnswer,
-            explanation: bankQ.explanation,
-            stepByStepSolution: bankQ.stepByStepSolution,
-            solvingTimeSeconds: avgTime,
-            hintsRevealedCount: 0,
-          });
+          const attemptRes = await XpEngine.submitAttempt(
+            userId,
+            {
+              attemptId: `cnt-${contestId || 'ad'}-${idx}-${qId.slice(0, 20)}`,
+              questionId: bankQ.id,
+              subjectId: bankQ.subjectId,
+              topicId: bankQ.topicId,
+              subtopicId: bankQ.subtopicId,
+              conceptId: bankQ.conceptId,
+              difficulty: bankQ.difficulty,
+              questionText: bankQ.questionText,
+              selectedAnswer: rawUserAnswer,
+              correctAnswer: Array.isArray(bankQ.correctAnswer)
+                ? bankQ.correctAnswer.join(', ')
+                : bankQ.correctAnswer,
+              explanation: bankQ.explanation,
+              stepByStepSolution: bankQ.stepByStepSolution,
+              solvingTimeSeconds: avgTime,
+              hintsRevealedCount: 0,
+            },
+            { allowOverDailyQuotaWithZeroXp: true }
+          );
           xpAwarded = attemptRes.xpAwarded;
           totalXpEarned += xpAwarded;
         } catch {
-          // If daily practice quota is reached mid-contest, preserve authoritative grading without losing contest results
+          // Preserve authoritative contest scoring if persistence fails unexpectedly
         }
       }
 
@@ -445,7 +450,7 @@ router.post('/contest/submit', requireAuth, async (req: AuthenticatedRequest, re
 // GET /api/learning/questions
 router.get('/questions', optionalAuth, (req: AuthenticatedRequest, res: Response) => {
   try {
-    const { subjectId, difficulty, questionType, search, limit = 20, page = 1 } = req.query;
+    const { subjectId, difficulty, questionType, search, limit, page } = req.query;
 
     const validSubjects = new Set(['math', 'cs', 'physics', 'chemistry', 'biology', 'english', 'data_science', 'all']);
     const validDifficulties = new Set(['easy', 'easy_medium', 'medium', 'medium_hard', 'hard', 'all']);
@@ -512,6 +517,9 @@ router.get('/questions', optionalAuth, (req: AuthenticatedRequest, res: Response
 
     const parseQueryInteger = (value: unknown, fallback: number): number | null => {
       if (value === undefined) return fallback;
+      if (typeof value === 'number') {
+        return Number.isSafeInteger(value) ? value : null;
+      }
       if (typeof value !== 'string' || !/^\d+$/.test(value)) return null;
       const parsed = Number(value);
       return Number.isSafeInteger(parsed) ? parsed : null;

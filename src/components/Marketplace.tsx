@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { AuthClient } from '../services/authClient';
 import { FormattedMathText } from './common/FormattedMathText';
 import { recordDailyActivity } from '../utils/streakManager';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 import {
   MarketplaceCourseProgress,
   fetchPublishedCoursesFromFirestore,
@@ -113,6 +114,15 @@ export default function Marketplace() {
 
   // Publish course modal state
   const [showPublishModal, setShowPublishModal] = useState(false);
+  const closeSelectedCourse = React.useCallback(() => setSelectedCourse(null), []);
+  const closeActivePlayer = React.useCallback(() => setActivePlayerCourse(null), []);
+  const closePublishModal = React.useCallback(() => setShowPublishModal(false), []);
+  const courseDialogRef = useDialogA11y(Boolean(selectedCourse), closeSelectedCourse);
+  const playerDialogRef = useDialogA11y(Boolean(activePlayerCourse), closeActivePlayer);
+  const publishDialogRef = useDialogA11y(showPublishModal, closePublishModal);
+  const courseTitleId = React.useId();
+  const playerTitleId = React.useId();
+  const publishTitleId = React.useId();
   const [publishingCourse, setPublishingCourse] = useState(false);
   const [pubTitle, setPubTitle] = useState('');
   const [pubSubject, setPubSubject] = useState('math');
@@ -705,8 +715,20 @@ export default function Marketplace() {
 
       {/* Course Details Modal */}
       {selectedCourse && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim p-4 animate-in fade-in">
-          <div className="w-full max-w-2xl rounded-2xl bg-surface p-6 sm:p-8 elev-3 border border-line space-y-6 max-h-[90vh] overflow-y-auto">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-scrim p-4 animate-in fade-in"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setSelectedCourse(null);
+          }}
+        >
+          <div
+            ref={courseDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={courseTitleId}
+            tabIndex={-1}
+            className="w-full max-w-2xl rounded-2xl bg-surface p-6 sm:p-8 elev-3 border border-line space-y-6 max-h-[90vh] overflow-y-auto"
+          >
             <div className="flex items-start justify-between">
               <div>
                 <div className="flex items-center gap-2 mb-2">
@@ -717,7 +739,7 @@ export default function Marketplace() {
                     {selectedCourse.difficulty || 'Beginner'}
                   </span>
                 </div>
-                <h2 className="text-xl sm:text-2xl font-black text-ink font-display">
+                <h2 id={courseTitleId} className="text-xl sm:text-2xl font-black text-ink font-display">
                   {selectedCourse.title}
                 </h2>
                 <p className="text-xs text-ink-soft mt-1">
@@ -904,15 +926,27 @@ export default function Marketplace() {
 
       {/* Interactive Course Classroom / Player Modal */}
       {activePlayerCourse && currentLesson && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim p-2 sm:p-4 animate-in fade-in">
-          <div className="w-full max-w-5xl h-[92vh] rounded-2xl bg-surface border border-line elev-3 flex flex-col overflow-hidden">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-scrim p-2 sm:p-4 animate-in fade-in"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setActivePlayerCourse(null);
+          }}
+        >
+          <div
+            ref={playerDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={playerTitleId}
+            tabIndex={-1}
+            className="w-full max-w-5xl h-[92vh] rounded-2xl bg-surface border border-line elev-3 flex flex-col overflow-hidden"
+          >
             {/* Top Bar */}
             <div className="px-4 sm:px-6 py-4 border-b border-line bg-subtle flex items-center justify-between gap-4">
               <div className="min-w-0">
                 <p className="text-caption font-black uppercase tracking-wider text-brand-text">
                   {activePlayerCourse.subject} • Course Classroom
                 </p>
-                <h2 className="text-base sm:text-lg font-black text-ink font-display truncate">
+                <h2 id={playerTitleId} className="text-base sm:text-lg font-black text-ink font-display truncate">
                   {activePlayerCourse.title}
                 </h2>
               </div>
@@ -1154,18 +1188,32 @@ export default function Marketplace() {
 
       {/* Publish New Course Modal */}
       {showPublishModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim p-4 animate-in fade-in">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-scrim p-4 animate-in fade-in"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setShowPublishModal(false);
+          }}
+        >
+          <div
+            ref={publishDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={publishTitleId}
+            tabIndex={-1}
+            className="w-full max-w-xl rounded-2xl bg-surface border border-line p-6 sm:p-7 elev-3 max-h-[90vh] overflow-y-auto"
+          >
           <form
             onSubmit={handlePublishCourse}
-            className="w-full max-w-xl rounded-2xl bg-surface border border-line p-6 sm:p-7 elev-3 space-y-4 max-h-[90vh] overflow-y-auto"
+            className="space-y-4"
           >
             <div className="flex items-center justify-between">
-              <h2 className="text-lg sm:text-xl font-black text-ink font-display">
+              <h2 id={publishTitleId} className="text-lg sm:text-xl font-black text-ink font-display">
                 Publish Live Marketplace Course
               </h2>
               <button
                 type="button"
                 onClick={() => setShowPublishModal(false)}
+                aria-label="Close publish course modal"
                 className="p-2 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-ink-soft hover:bg-subtle dark:hover:bg-hover cursor-pointer"
               >
                 <X className="w-5 h-5" />
@@ -1300,6 +1348,7 @@ export default function Marketplace() {
               </button>
             </div>
           </form>
+          </div>
         </div>
       )}
     </div>

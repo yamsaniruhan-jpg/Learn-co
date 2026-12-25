@@ -344,6 +344,8 @@ export interface MistakeRecord {
   userAnswer: string | number;
   correctAnswer: string | number;
   explanation: string;
+  mistakeType?: string;
+  mistakeCount?: number;
   resolved: boolean;
   resolvedAt?: string;
   createdAt: string;

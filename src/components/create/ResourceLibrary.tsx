@@ -19,6 +19,8 @@ import {
   Plus,
   Clock,
   Sparkles,
+  Lock,
+  Globe,
 } from 'lucide-react';
 import { Button } from '../ui/Button';
 import { Badge } from '../ui/Badge';
@@ -132,6 +134,8 @@ export const ResourceLibrary: React.FC<ResourceLibraryProps> = ({
               <option value="cs">Computer Science</option>
               <option value="chemistry">Chemistry</option>
               <option value="biology">Biology</option>
+              <option value="english">English</option>
+              <option value="data_science">Data Science</option>
             </select>
 
             <Button
@@ -237,7 +241,13 @@ export const ResourceLibrary: React.FC<ResourceLibraryProps> = ({
               <div className="space-y-2 pt-2 border-t border-line">
                 <div className="flex items-center justify-between text-xs text-ink-soft">
                   <span className="font-semibold tabular-nums">{getResourceSummaryCount(res)}</span>
-                  <span className="text-caption text-ink-muted tabular-nums">v{res.version}</span>
+                  <span className="inline-flex items-center gap-1.5 text-caption text-ink-muted tabular-nums">
+                    <span className="inline-flex items-center gap-0.5">
+                      {res.isPublic ? <Globe className="w-3 h-3 text-emerald-500" /> : <Lock className="w-3 h-3" />}
+                      <span>{res.isPublic ? 'Public' : 'Private'}</span>
+                    </span>
+                    <span>· v{res.version}</span>
+                  </span>
                 </div>
 
                 <div className="flex items-center gap-1 flex-wrap">

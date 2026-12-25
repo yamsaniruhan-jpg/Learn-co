@@ -118,20 +118,29 @@ export const WalkthroughModal: React.FC<WalkthroughModalProps> = ({
             ))}
           </div>
 
-          <div className="flex items-center gap-3 w-full">
+          <div className="flex items-center gap-2.5 w-full">
             <button
               type="button"
-              onClick={onClose}
-              className="flex-1 py-3 px-4 rounded-xl border border-line text-ink-soft font-bold text-sm hover:bg-subtle min-h-[48px] cursor-pointer"
+              onClick={step > 0 ? () => setStep((s) => s - 1) : onClose}
+              className="py-3 px-4 rounded-xl border border-line text-ink-soft font-bold text-sm hover:bg-subtle min-h-[48px] cursor-pointer"
             >
-              Skip
+              {step > 0 ? 'Back' : 'Skip'}
             </button>
+            {step < steps.length - 1 && (
+              <button
+                type="button"
+                onClick={handleAction}
+                className="py-3 px-4 rounded-xl border border-brand bg-tint text-brand-text font-bold text-sm hover:bg-tint-strong min-h-[48px] cursor-pointer"
+              >
+                Explore
+              </button>
+            )}
             <button
               type="button"
-              onClick={handleAction}
+              onClick={step < steps.length - 1 ? handleNext : handleAction}
               className="flex-1 py-3 px-4 rounded-xl bg-action hover:bg-action-hover border border-action text-white dark:hover:bg-action-hover dark:border-action dark:text-white font-bold text-sm min-h-[48px] elev-1 flex items-center justify-center gap-2 cursor-pointer"
             >
-              <span>{step === steps.length - 1 ? 'Start' : 'Explore'}</span>
+              <span>{step === steps.length - 1 ? 'Start Learning' : 'Next'}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>

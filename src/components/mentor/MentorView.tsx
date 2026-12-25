@@ -87,6 +87,7 @@ export const MentorView: React.FC<MentorViewProps> = ({
   const [goals, setGoals] = useState<MentorshipGoal[]>([]);
   const [tasks, setTasks] = useState<MentorshipTask[]>([]);
   const [sessions, setSessions] = useState<MentorshipSession[]>([]);
+  const [allUserSessions, setAllUserSessions] = useState<MentorshipSession[]>([]);
   const [messages, setMessages] = useState<MentorshipMessage[]>([]);
   const [insights, setInsights] = useState<AuthorizedLearnerInsights | null>(null);
 
@@ -173,6 +174,7 @@ export const MentorView: React.FC<MentorViewProps> = ({
         setGoals((prev) => (prev.length > 0 ? prev : guestState.goals));
         setTasks((prev) => (prev.length > 0 ? prev : guestState.tasks));
         setSessions((prev) => (prev.length > 0 ? prev : guestState.sessions));
+        setAllUserSessions((prev) => (prev.length > 0 ? prev : guestState.sessions));
         setMessages((prev) => (prev.length > 0 ? prev : guestState.messages));
         setInsights(guestState.insights);
         setLoadError(null);
@@ -180,11 +182,12 @@ export const MentorView: React.FC<MentorViewProps> = ({
         return;
       }
 
-      const [mentorRes, recs, rels, reqs, port] = await Promise.all([
+      const [mentorRes, recs, rels, reqs, allSess, port] = await Promise.all([
         MentorshipClient.getMentors({ limit: 12 }),
         MentorshipClient.getRecommendations(),
         MentorshipClient.getRelationships(),
         MentorshipClient.getRequests(),
+        MentorshipClient.getSessions().catch(() => []),
         MentorshipClient.getMentorDashboard().catch(() => ({
           mentorProfile: null,
           activeMentees: [],
@@ -197,6 +200,7 @@ export const MentorView: React.FC<MentorViewProps> = ({
       setRecommendations(recs);
       setRelationships(rels);
       setRequests(reqs);
+      setAllUserSessions(allSess);
       setPortalData(port);
       setLoadError(null);
       setLastSyncedAt(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
@@ -476,6 +480,7 @@ export const MentorView: React.FC<MentorViewProps> = ({
     try {
       const newSession = await MentorshipClient.scheduleSession(sessionData);
       setSessions((prev) => [...prev, newSession]);
+      setAllUserSessions((prev) => [newSession, ...prev.filter((s) => s.id !== newSession.id)]);
       notifyAction('Study session scheduled.');
     } catch (err: any) {
       notifyAction(err?.message || 'Failed to schedule session.', 'error');
@@ -485,6 +490,9 @@ export const MentorView: React.FC<MentorViewProps> = ({
   const handleUpdateSession = async (sessionId: string, updates: Partial<MentorshipSession>) => {
     if (!AuthClient.hasSession()) {
       setSessions((prev) =>
+        prev.map((s) => (s.id === sessionId ? { ...s, ...updates, updatedAt: new Date().toISOString() } : s))
+      );
+      setAllUserSessions((prev) =>
         prev.map((s) => (s.id === sessionId ? { ...s, ...updates, updatedAt: new Date().toISOString() } : s))
       );
       if (activeSessionForRoom?.id === sessionId) {
@@ -498,6 +506,7 @@ export const MentorView: React.FC<MentorViewProps> = ({
     try {
       const updated = await MentorshipClient.updateSession(sessionId, updates);
       setSessions((prev) => prev.map((s) => (s.id === sessionId ? updated : s)));
+      setAllUserSessions((prev) => prev.map((s) => (s.id === sessionId ? updated : s)));
       if (activeSessionForRoom?.id === sessionId) {
         setActiveSessionForRoom(updated);
       }
@@ -1035,7 +1044,7 @@ export const MentorView: React.FC<MentorViewProps> = ({
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {sessions.length === 0 ? (
+            {(allUserSessions.length > 0 ? allUserSessions : sessions).length === 0 ? (
               <div className="col-span-2">
                 <EmptyState
                   icon={<Calendar className="w-6 h-6" />}
@@ -1049,7 +1058,7 @@ export const MentorView: React.FC<MentorViewProps> = ({
                 />
               </div>
             ) : (
-              sessions.map((sess) => (
+              (allUserSessions.length > 0 ? allUserSessions : sessions).map((sess) => (
                 <Card
                   key={sess.id}
                   variant="default"

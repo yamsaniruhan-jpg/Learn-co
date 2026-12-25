@@ -124,7 +124,7 @@ export const SurvivalModeView: React.FC<SurvivalModeViewProps> = ({ onExit }) =>
 
   if (phase === 'intro') {
     return (
-      <div className="rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] p-6 sm:p-8 space-y-6 elev-1">
+      <div className="rounded-2xl bg-[var(--color-bg-surface)] border border-[var(--color-border)] p-6 sm:p-8 space-y-6 elev-1">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-2 max-w-2xl">
             <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">
@@ -188,7 +188,7 @@ export const SurvivalModeView: React.FC<SurvivalModeViewProps> = ({ onExit }) =>
   if (phase === 'gameover') {
     const wonAll = streak === questions.length && questions.length > 0;
     return (
-      <div className="rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] p-6 sm:p-8 space-y-6 elev-1">
+      <div className="rounded-2xl bg-[var(--color-bg-surface)] border border-[var(--color-border)] p-6 sm:p-8 space-y-6 elev-1">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--color-border)] pb-5">
           <div className="space-y-1">
             <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">
@@ -246,7 +246,7 @@ export const SurvivalModeView: React.FC<SurvivalModeViewProps> = ({ onExit }) =>
   if (!currentQuestion) return null;
 
   return (
-    <div className="rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] p-5 sm:p-7 space-y-6 elev-1">
+    <div className="rounded-2xl bg-[var(--color-bg-surface)] border border-[var(--color-border)] p-5 sm:p-7 space-y-6 elev-1">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-border)] pb-4">
         <div className="flex items-center gap-4 text-xs font-bold tabular-nums">
           <span className="inline-flex items-center gap-1.5 text-rose-600 dark:text-rose-400">
