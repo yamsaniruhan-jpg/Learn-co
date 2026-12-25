@@ -999,8 +999,8 @@ export async function resolveSessionFromSql(rawToken: string): Promise<{
  * Hydrate in-memory state from Cloud SQL PostgreSQL on boot.
  * Purges any pre-upgrade unhashed session rows (tokenVersion < 2) once on startup.
  */
-export async function hydrateDatabaseFromSql(store: MemoryStoreShape): Promise<void> {
-  if (!isSqlConfigured()) return;
+export async function hydrateDatabaseFromSql(store: MemoryStoreShape): Promise<boolean> {
+  if (!isSqlConfigured()) return false;
   try {
     const now = new Date();
     // One-time cleanup: delete pre-upgrade unhashed sessions so raw tokens never remain valid
@@ -1289,7 +1289,9 @@ export async function hydrateDatabaseFromSql(store: MemoryStoreShape): Promise<v
         );
       }
     }
+    return true;
   } catch (err) {
     logSqlFailure('Hydrate store from SQL failed', err);
+    return false;
   }
 }

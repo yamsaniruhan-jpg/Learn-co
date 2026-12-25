@@ -6,6 +6,13 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   verify:
     name: Typecheck, test & build
@@ -19,15 +26,26 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: '24.12.0'
+          node-version: '24.15.0'
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
         with:
-          bun-version: '1.4.4'
+          bun-version-file: '.bun-version'
+
+      - name: Cache Bun packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock', '.bun-version') }}
+          restore-keys: |
+            bun-${{ runner.os }}-
 
       - name: Install dependencies
         run: bun install --frozen-lockfile
+
+      - name: Dependency audit (non-blocking)
+        run: bun audit || true
 
       - name: Typecheck
         run: bun run lint
@@ -45,19 +63,47 @@ jobs:
       - name: Smoke-test the production bundle
         run: |
           unset NODE_ENV
-          FIREBASE_ADMIN_DISABLED=true LEARNCO_DB_FILE="$RUNNER_TEMP/learnco-prod-smoke.json" PORT=4321 node scripts/start.cjs &
+          FIREBASE_ADMIN_DISABLED=true LEARNCO_DB_FILE="$RUNNER_TEMP/learnco-prod-smoke.json" PORT=4321 node scripts/start.cjs > "$RUNNER_TEMP/learnco-prod.log" 2>&1 &
           SERVER_PID=$!
-          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+          cleanup() {
+            if kill -0 "$SERVER_PID" 2>/dev/null; then
+              kill -TERM "$SERVER_PID" 2>/dev/null || true
+              for _ in $(seq 1 10); do
+                if ! kill -0 "$SERVER_PID" 2>/dev/null; then break; fi
+                sleep 0.5
+              done
+              kill -9 "$SERVER_PID" 2>/dev/null || true
+            fi
+          }
+          trap cleanup EXIT
+          ready=0
           for i in $(seq 1 30); do
-            if curl -fsS http://localhost:4321/api/health > /dev/null 2>&1; then break; fi
+            if curl -fsS http://localhost:4321/api/health > /dev/null 2>&1; then
+              ready=1
+              break
+            fi
+            if ! kill -0 "$SERVER_PID" 2>/dev/null; then break; fi
             sleep 1
           done
+          if [ "$ready" != 1 ]; then
+            cat "$RUNNER_TEMP/learnco-prod.log" || true
+            echo "::error::Production server did not become ready"
+            exit 1
+          fi
+          echo "--- /healthz ---"
+          curl -fsS http://localhost:4321/healthz
+          echo
+          echo "--- /health ---"
+          curl -fsS http://localhost:4321/health
+          echo
           echo "--- /api/health ---"
           curl -fsS http://localhost:4321/api/health
           echo
           echo "--- anonymous access must be rejected ---"
           STATUS=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:4321/api/user/profile)
           echo "GET /api/user/profile without auth -> $STATUS"
+          UNKNOWN_API=$(curl -s -o "$RUNNER_TEMP/unknown-api.json" -w '%{http_code}' http://localhost:4321/api/does-not-exist)
+          echo "GET /api/does-not-exist -> $UNKNOWN_API"
           curl -fsS http://localhost:4321/sw.js | grep -q 'precacheAndRoute'
           if curl -fsS http://localhost:4321/ | grep -q '/@vite/client'; then
             echo "::error::Production start served Vite development middleware"
@@ -65,6 +111,10 @@ jobs:
           fi
           if [ "$STATUS" != "401" ]; then
             echo "::error::Expected 401 for anonymous request, got $STATUS"
+            exit 1
+          fi
+          if [ "$UNKNOWN_API" != "404" ] || ! grep -q 'API endpoint not found' "$RUNNER_TEMP/unknown-api.json"; then
+            echo "::error::Expected JSON 404 for unknown API path, got $UNKNOWN_API"
             exit 1
           fi
 
@@ -76,19 +126,26 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '24.12.0'
+          node-version: '24.15.0'
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: '1.4.4'
+          bun-version-file: '.bun-version'
+      - name: Cache Bun packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock', '.bun-version') }}
+          restore-keys: |
+            bun-${{ runner.os }}-
       - name: Install locked dependencies with Bun
         run: bun install --frozen-lockfile
       - name: Verify PDF extraction
-        run: npm test -- tests/extraction.test.ts
+        run: bun run test -- tests/extraction.test.ts
       - name: Smoke-test the development server
         run: |
           LEARNCO_DB_FILE="$RUNNER_TEMP/learnco-bun-smoke.json" npm run dev -- --port 4322 --host 0.0.0.0 > "$RUNNER_TEMP/learnco-dev.log" 2>&1 &
           server_pid=$!
-          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          trap 'kill -TERM "$server_pid" 2>/dev/null || true' EXIT
           ready=0
           for i in $(seq 1 60); do
             if curl -fsS http://127.0.0.1:4322/__aistudio_internal_control_plane/dev/status > /dev/null 2>&1; then

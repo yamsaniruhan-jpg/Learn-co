@@ -538,6 +538,7 @@ export function flushDbSync(): void {
     fs.writeFileSync(tempPath, JSON.stringify(memoryDb), 'utf-8');
     fs.renameSync(tempPath, DB_FILE_PATH);
   } catch (err) {
+    isDirty = true;
     console.error('Failed to flush db_store.json to disk:', err);
   }
 }
@@ -667,8 +668,8 @@ export class Database {
     saveDbToDisk();
   }
 
-  static async hydrateFromSql(): Promise<void> {
-    await hydrateDatabaseFromSql(memoryDb);
+  static async hydrateFromSql(): Promise<boolean> {
+    return hydrateDatabaseFromSql(memoryDb);
   }
 
   static invalidateMistakesCache(): void {
@@ -2272,8 +2273,13 @@ export class Database {
     conv.updatedAt = now;
 
     // If it was the first user message and title is default, auto-generate a meaningful title
-    if (conv.messageCount <= 2 && messageData.role === 'user' && conv.title === 'New Tutoring Session') {
+    if (
+      conv.messageCount <= 2 &&
+      messageData.role === 'user' &&
+      (conv.title === 'New Tutoring Session' || conv.title === 'New Socratic Chat')
+    ) {
       const cleanTitle = messageData.content
+        .replace(/\s+/g, ' ')
         .replace(/[^\w\s\$\+\-\*\/\=\^\(\)]/g, '')
         .trim()
         .slice(0, 45);
@@ -2286,6 +2292,42 @@ export class Database {
     void persistDomainRecordToSql('copilot_conv', conv.id, userId, conv as unknown as Record<string, any>);
     void persistDomainRecordToSql('copilot_msgs', conv.id, userId, { messages: memoryDb.copilotMessages[conv.id] });
     return newMsg;
+  }
+
+  static rollbackCopilotUserMessage(
+    userId: string,
+    conversationId: string,
+    messageId: string,
+    deleteIfEmpty = false
+  ): boolean {
+    const conv = memoryDb.copilotConversations[conversationId];
+    if (!conv || conv.userId !== userId) {
+      return false;
+    }
+
+    const existing = memoryDb.copilotMessages[conversationId] || [];
+    const next = existing.filter((m) => !(m.id === messageId && m.role === 'user'));
+    if (next.length === existing.length) {
+      return false;
+    }
+
+    if (deleteIfEmpty && next.length === 0) {
+      delete memoryDb.copilotConversations[conversationId];
+      delete memoryDb.copilotMessages[conversationId];
+      saveDbToDisk();
+      void deleteDomainRecordFromSql('copilot_conv', conversationId);
+      void deleteDomainRecordFromSql('copilot_msgs', conversationId);
+      return true;
+    }
+
+    memoryDb.copilotMessages[conversationId] = next;
+    conv.messageCount = next.length;
+    conv.lastMessageSnippet = next.length > 0 ? next[next.length - 1].content.slice(0, 100) : undefined;
+    conv.updatedAt = new Date().toISOString();
+    saveDbToDisk();
+    void persistDomainRecordToSql('copilot_conv', conversationId, userId, conv as unknown as Record<string, any>);
+    void persistDomainRecordToSql('copilot_msgs', conversationId, userId, { messages: next });
+    return true;
   }
 
   static clearCopilotConversation(userId: string, conversationId: string): boolean {

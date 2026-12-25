@@ -83,11 +83,17 @@ function getBearerToken(req: Request): string | null {
   return null;
 }
 
+function isCandidateSessionToken(raw: unknown): raw is string {
+  if (typeof raw !== 'string') return false;
+  const trimmed = raw.trim();
+  return trimmed.length >= 8 && trimmed.length <= 4096 && !/\s/.test(trimmed) && trimmed !== 'null' && trimmed !== 'undefined';
+}
+
 function getRequestToken(req: Request): string | null {
   const bearer = getBearerToken(req);
-  if (bearer) return bearer;
+  if (bearer && isCandidateSessionToken(bearer)) return bearer;
   const cookie = req.cookies?.[AUTH_COOKIE_NAME];
-  if (typeof cookie === 'string' && cookie.trim()) return cookie.trim();
+  if (isCandidateSessionToken(cookie)) return cookie.trim();
   return null;
 }
 
@@ -144,13 +150,17 @@ export async function resolveWebSocketActor(request: http.IncomingMessage): Prom
   const cookies = parseCookieHeader(request.headers.cookie);
   const token = cookies[AUTH_COOKIE_NAME];
   if (token && token !== 'null' && token !== 'undefined') {
-    const localUser = Database.getSessionUser(token);
+    if (!isCandidateSessionToken(token)) {
+      return null;
+    }
+    const cleanToken = token.trim();
+    const localUser = Database.getSessionUser(cleanToken);
     if (localUser?.id) {
       return { actorId: `user-${localUser.id}`, userId: localUser.id, isAuthenticated: true };
     }
-    const sqlResolved = await resolveSessionFromSql(token).catch(() => null);
+    const sqlResolved = await resolveSessionFromSql(cleanToken).catch(() => null);
     if (sqlResolved?.user?.id) {
-      Database.cacheResolvedSqlIdentity({ ...sqlResolved, token });
+      Database.cacheResolvedSqlIdentity({ ...sqlResolved, token: cleanToken });
       return {
         actorId: `user-${sqlResolved.user.id}`,
         userId: sqlResolved.user.id,

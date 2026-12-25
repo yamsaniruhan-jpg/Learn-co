@@ -30,7 +30,9 @@ import gamificationService from "./services/gamificationService";
 import marketplaceRoutes from "./routes/marketplace";
 import { setSessionResolver } from "./middleware/auth";
 import { Database, flushDb } from "./server/db";
-import { closeSqlPool } from "./src/db/index";
+import { closeSqlPool, isSqlConfigured } from "./src/db/index";
+import { reportEnvironmentValidation } from "./server/services/envValidation";
+import { adminAuth } from "./server/services/firebaseAdmin";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import securityHeaders, { cspNonceMiddleware, injectNonceIntoHtml } from "./server/middleware/securityHeaders";
@@ -202,8 +204,19 @@ export async function createApp() {
     });
   });
 
+  const sqlConfigured = isSqlConfigured();
   let sqlHydrated = false;
-  let sqlHydrationError: string | null = null;
+  let sqlStatus: 'not_configured' | 'hydrating' | 'hydrated' | 'unavailable' = sqlConfigured ? 'hydrating' : 'not_configured';
+  let sqlHydrationRetryTimer: ReturnType<typeof setTimeout> | null = null;
+  let sqlRetryCancelled = false;
+
+  app.locals.cancelSqlRetry = () => {
+    sqlRetryCancelled = true;
+    if (sqlHydrationRetryTimer) {
+      clearTimeout(sqlHydrationRetryTimer);
+      sqlHydrationRetryTimer = null;
+    }
+  };
 
   app.get(["/healthz", "/_ah/health"], (_req, res) => {
     res.status(200).send("OK");
@@ -213,14 +226,18 @@ export async function createApp() {
     res.status(200).json({
       status: "ok",
       app: "Learn.co",
+      sqlConfigured,
       sqlHydrated,
+      sqlStatus,
+      redisConfigured: Boolean(process.env.REDIS_URL?.trim()),
+      firebaseAdminConfigured: Boolean(adminAuth),
       uptime: process.uptime(),
       timestamp: new Date().toISOString(),
     });
   });
 
   // Health check endpoint
-  app.get("/api/health", (req, res) => {
+  app.get("/api/health", (_req, res) => {
     res.json({
       status: "ok",
       app: "Learn.co",
@@ -229,8 +246,12 @@ export async function createApp() {
       creatorStudio: "active",
       learningStudio: "active",
       omniCopilot: "active",
+      sqlConfigured,
       sqlHydrated,
-      ...(sqlHydrationError ? { sqlWarmupStatus: "background_retry" } : {}),
+      sqlStatus,
+      redisConfigured: Boolean(process.env.REDIS_URL?.trim()),
+      firebaseAdminConfigured: Boolean(adminAuth),
+      ...(sqlStatus === 'unavailable' ? { sqlWarmupStatus: "background_retry" } : {}),
       timestamp: new Date().toISOString(),
     });
   });
@@ -245,16 +266,34 @@ export async function createApp() {
   (globalThis as any)[Symbol.for('learnco.appDatabase')] = Database;
 
   // Start SQL hydration without blocking HTTP port binding so Cloud Run / load balancer
-  // probes on / and /health succeed immediately on cold start. Auth routes and session
-  // middleware transparently query Cloud SQL on cache miss while hydration finishes.
-  const hydrationTask = Database.hydrateFromSql()
-    .then(() => {
-      sqlHydrated = true;
-    })
-    .catch((err) => {
-      sqlHydrationError = (err as Error)?.message || String(err);
-      console.warn("[CloudSQL] Background startup hydration skipped:", sqlHydrationError);
-    });
+  // probes on / and /health succeed immediately on cold start.
+  const MAX_SQL_RETRY_ATTEMPTS = 5;
+  const runSqlHydration = async (attempt = 1): Promise<void> => {
+    if (!sqlConfigured || sqlRetryCancelled) return;
+    sqlStatus = 'hydrating';
+    try {
+      const ok = await Database.hydrateFromSql();
+      if (ok) {
+        sqlHydrated = true;
+        sqlStatus = 'hydrated';
+        return;
+      }
+      sqlStatus = 'unavailable';
+    } catch (err) {
+      sqlStatus = 'unavailable';
+      const safeCode = (err as any)?.code || 'hydration_error';
+      console.warn(`[CloudSQL] Background startup hydration attempt ${attempt} failed:`, safeCode);
+    }
+    if (!sqlRetryCancelled && attempt < MAX_SQL_RETRY_ATTEMPTS && process.env.NODE_ENV !== 'test') {
+      const delayMs = Math.min(30_000, 1000 * 2 ** (attempt - 1));
+      sqlHydrationRetryTimer = setTimeout(() => {
+        sqlHydrationRetryTimer = null;
+        void runSqlHydration(attempt + 1);
+      }, delayMs);
+      sqlHydrationRetryTimer.unref?.();
+    }
+  };
+  const hydrationTask = runSqlHydration();
   if (process.env.NODE_ENV === "test") {
     await hydrationTask;
   } else {
@@ -393,6 +432,7 @@ function isNginxProxyToDefaultPort(defaultPort: number): boolean {
 }
 
 export async function startServer() {
+  reportEnvironmentValidation();
   const app = await createApp();
 
   const cliPort = resolveCliPort();
@@ -411,13 +451,18 @@ export async function startServer() {
 
   const listenOnPort = (targetPort: number) =>
     new Promise<ReturnType<typeof app.listen>>((resolve, reject) => {
-      const candidate = app.listen(targetPort, "0.0.0.0", () => {
-        resolve(candidate);
-      });
-      candidate.once("error", (err: any) => {
+      const candidate = app.listen(targetPort, "0.0.0.0");
+      const onError = (err: any) => {
+        candidate.removeListener("listening", onListening);
         candidate.close(() => {});
         reject(err);
-      });
+      };
+      const onListening = () => {
+        candidate.removeListener("error", onError);
+        resolve(candidate);
+      };
+      candidate.once("error", onError);
+      candidate.once("listening", onListening);
     });
 
   let boundPort = initialPort;
@@ -432,7 +477,7 @@ export async function startServer() {
       boundPort = defaultPort;
       server = await listenOnPort(defaultPort);
     } else {
-      console.error(`[Server] Error on port ${initialPort}:`, err);
+      console.error(`[Server] Error on port ${initialPort}:`, err?.code || err?.message || err);
       process.exit(1);
     }
   }
@@ -448,28 +493,49 @@ export async function startServer() {
   });
 
   server.on("error", (err: any) => {
-    console.error(`[Server] Error on port ${boundPort}:`, err);
+    console.error(`[Server] Error on port ${boundPort}:`, err?.code || err?.message || err);
     process.exit(1);
   });
 
   let shuttingDown = false;
-  const shutdown = () => {
+  const shutdown = (exitCode = 0) => {
     if (shuttingDown) return;
     shuttingDown = true;
+    app.locals.cancelSqlRetry?.();
+    studyRoomHub.close();
+    amiLiveHub.close();
+
+    const forceExitTimer = setTimeout(() => {
+      console.error('[Server] Forced exit after shutdown timeout.');
+      process.exit(1);
+    }, 10_000);
+    forceExitTimer.unref?.();
+
     server.close(async () => {
       try {
         await flushDb();
         await closeSqlPool().catch(() => {});
-        process.exit(0);
+        clearTimeout(forceExitTimer);
+        process.exit(exitCode);
       } catch (error) {
-        console.error('[Server] Failed to flush data during shutdown:', error);
+        console.error('[Server] Failed to flush data during shutdown:', (error as Error)?.message || error);
+        clearTimeout(forceExitTimer);
         process.exit(1);
       }
     });
   };
 
-  process.on("SIGTERM", shutdown);
-  process.on("SIGINT", shutdown);
+  process.on("unhandledRejection", (reason) => {
+    const safeType = reason instanceof Error ? reason.name : typeof reason;
+    console.error(`[Server] Unhandled promise rejection (${safeType}).`);
+  });
+  process.on("uncaughtException", (err) => {
+    console.error(`[Server] Uncaught exception (${err?.name || 'Error'}). Initiating shutdown.`);
+    shutdown(1);
+  });
+
+  process.on("SIGTERM", () => shutdown(0));
+  process.on("SIGINT", () => shutdown(0));
   return server;
 }
 

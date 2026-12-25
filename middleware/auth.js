@@ -32,7 +32,7 @@ async function resolveUserFromRequest(req) {
     }
   }
 
-  if (!idToken) {
+  if (!idToken || idToken.length > 4096 || /\s/.test(idToken)) {
     return null;
   }
 
@@ -47,12 +47,19 @@ async function resolveUserFromRequest(req) {
     };
   }
 
+  if (idToken.length < 8) {
+    return null;
+  }
+
   const authClient = admin.auth();
   if (!authClient) {
     return null;
   }
 
   const decodedToken = await authClient.verifyIdToken(idToken, false);
+  if (!decodedToken || !decodedToken.uid) {
+    return null;
+  }
   return {
     uid: decodedToken.uid,
     id: decodedToken.uid,
@@ -78,7 +85,8 @@ async function verifyFirebaseAuth(req, res, next) {
     req.userId = user.uid || user.id;
     return next();
   } catch (error) {
-    console.warn('Auth error:', error.code, error.message);
+    const safeCode = error && typeof error.code === 'string' ? error.code : 'auth_error';
+    console.warn('Auth error:', safeCode);
 
     if (error.code === 'auth/id-token-expired') {
       return res.status(401).json({ error: 'Token expired.', code: 'TOKEN_EXPIRED' });

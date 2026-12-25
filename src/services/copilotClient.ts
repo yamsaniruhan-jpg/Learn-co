@@ -3,7 +3,6 @@ import {
   CopilotMessage,
   CopilotMode,
   LearnerLevel,
-  CopilotContextPayload,
   CopilotPromptOptions,
   CopilotCitation,
   CopilotArtifact,
@@ -19,6 +18,12 @@ function getAuthHeader(includeContentType = true): Record<string, string> {
 }
 
 let guestConversationSeq = 0;
+let clientIdempotencySeq = 0;
+
+export function createCopilotIdempotencyKey(prefix = 'cop'): string {
+  clientIdempotencySeq += 1;
+  return `${prefix}-${Date.now()}-${clientIdempotencySeq}-${Math.random().toString(36).slice(2, 7)}`;
+}
 
 function buildGuestConversation(params: {
   title?: string;
@@ -43,9 +48,43 @@ function buildGuestConversation(params: {
 
 export class CopilotClient {
   /**
+   * Fetch signed-in user's daily doubt quota
+   */
+  static async getQuota(): Promise<{ used: number; limit: number; remaining: number; isLimitReached: boolean } | null> {
+    if (!AuthClient.hasSession()) return null;
+    try {
+      const response = await apiFetch('/api/copilot/quota');
+      if (!response.ok) return null;
+      const data = await response.json();
+      return data.quota || null;
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * Submit thumbs-up / thumbs-down feedback for a Copilot message
+   */
+  static async submitFeedback(messageId: string, rating: 'up' | 'down' | number): Promise<boolean> {
+    if (!AuthClient.hasSession()) return false;
+    try {
+      const response = await apiFetch('/api/copilot/feedback', {
+        method: 'POST',
+        body: JSON.stringify({ messageId, rating }),
+      });
+      return response.ok;
+    } catch {
+      return false;
+    }
+  }
+
+  /**
    * List conversations
    */
-  static async listConversations(search?: string): Promise<CopilotConversation[]> {
+  static async listConversations(
+    search?: string,
+    options?: { throwOnError?: boolean }
+  ): Promise<CopilotConversation[]> {
     if (!AuthClient.hasSession()) {
       return [];
     }
@@ -64,6 +103,7 @@ export class CopilotClient {
       const data = await response.json();
       return data.conversations || [];
     } catch (err) {
+      if (options?.throwOnError) throw err;
       console.warn('CopilotClient: fallback to local conversation store', err);
       return [];
     }
@@ -240,15 +280,24 @@ export class CopilotClient {
     hintOnly?: boolean;
     unavailableReason?: CopilotUnavailableReason;
     fallbackPracticeQuestions?: CopilotFallbackQuestion[];
+    doubtQuota?: { used: number; remaining: number };
+    creditsRemaining?: number;
   }> {
+    const idempotencyKey = options.idempotencyKey || createCopilotIdempotencyKey();
     const response = await apiFetch('/api/copilot/chat', {
       method: 'POST',
-      body: JSON.stringify(options),
+      body: JSON.stringify({ ...options, idempotencyKey }),
     });
 
     if (!response.ok) {
       const errData = await response.json().catch(() => ({}));
-      throw new Error(errData?.error || `Copilot request failed with status ${response.status}`);
+      const err = new Error(errData?.error || `Copilot request failed with status ${response.status}`) as Error & {
+        status?: number;
+        code?: string;
+      };
+      err.status = response.status;
+      err.code = errData?.code;
+      throw err;
     }
 
     return await response.json();
@@ -275,9 +324,11 @@ export class CopilotClient {
       onError?: (err: string) => void;
     },
     signal?: AbortSignal,
-    streamConfig?: { recoverOnDisconnect?: boolean }
+    streamConfig?: { recoverOnDisconnect?: boolean; lastKnownAssistantMessageId?: string }
   ): Promise<void> {
     const recoverOnDisconnect = streamConfig?.recoverOnDisconnect ?? false;
+    const idempotencyKey = options.idempotencyKey || createCopilotIdempotencyKey();
+    const payload: CopilotPromptOptions = { ...options, idempotencyKey };
     let accumulated = '';
     let seenConvId = options.conversationId;
     let explicitServerError: string | undefined;
@@ -293,7 +344,7 @@ export class CopilotClient {
           'Content-Type': 'application/json',
           ...getAuthHeader(),
         },
-        body: JSON.stringify(options),
+        body: JSON.stringify(payload),
         signal,
       });
 
@@ -362,7 +413,6 @@ export class CopilotClient {
       if (!completed) throw new Error('Stream ended before completion.');
     } catch (err: any) {
       if (err.name === 'AbortError' || signal?.aborted) {
-        console.log('Stream generation was aborted by user.');
         return;
       }
 
@@ -379,7 +429,16 @@ export class CopilotClient {
               .reverse()
               .find((m) => m.role === 'assistant');
 
-            if (lastAssistant && lastAssistant.content.startsWith(accumulated.slice(0, 24))) {
+            const isNewTurnReply =
+              Boolean(lastAssistant) &&
+              (!streamConfig?.lastKnownAssistantMessageId ||
+                lastAssistant!.id !== streamConfig.lastKnownAssistantMessageId);
+
+            if (
+              lastAssistant &&
+              isNewTurnReply &&
+              lastAssistant.content.startsWith(accumulated.slice(0, Math.min(24, accumulated.length)))
+            ) {
               const tail = lastAssistant.content.slice(accumulated.length);
               if (tail) callbacks.onToken?.(tail);
               lastAssistant.citations?.forEach((c) => callbacks.onCitation?.(c));
@@ -395,9 +454,9 @@ export class CopilotClient {
             }
           }
 
-          // Fallback to non-streaming /chat endpoint to complete cleanly
+          // Fallback to non-streaming /chat endpoint with the SAME idempotencyKey to prevent duplicate turn/quota charge
           const fallbackRes = await CopilotClient.sendMessage({
-            ...options,
+            ...payload,
             conversationId: seenConvId || options.conversationId,
           });
           const fullText = fallbackRes.message?.content || '';

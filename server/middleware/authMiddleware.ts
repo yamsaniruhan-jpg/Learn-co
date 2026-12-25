@@ -31,6 +31,20 @@ function setBoundedTokenCache(token: string, entry: AuthIdentity & { expires: nu
   tokenCache.set(token, entry);
 }
 
+export function invalidateTokenCache(token?: string | null): void {
+  if (!token) return;
+  tokenCache.delete(token.trim());
+}
+
+export function invalidateUserTokenCache(userId: string): void {
+  if (!userId) return;
+  for (const [token, entry] of tokenCache.entries()) {
+    if (entry.user?.id === userId || entry.user?.uid === userId) {
+      tokenCache.delete(token);
+    }
+  }
+}
+
 export function extractAuthToken(req: Request): string | null {
   const authHeader = req.headers.authorization;
   if (authHeader && authHeader.startsWith('Bearer ')) {
@@ -84,15 +98,18 @@ async function resolveAuthenticatedUser(req: AuthenticatedRequest): Promise<Auth
       // Privileged owner identity must also pass Firebase revocation checking when available.
       if (isOwnerEmail(decodedToken.email)) decodedToken = await verifyFirebaseIdTokenSafely(adminAuth, token, true);
       const uid = decodedToken.uid;
-      const verifiedTokenEmail =
-        decodedToken.email && decodedToken.email_verified ? decodedToken.email : undefined;
+      const isGoogleProvider = decodedToken.firebase?.sign_in_provider === 'google.com';
+      const verifiedGoogleEmail =
+        decodedToken.email && decodedToken.email_verified && isGoogleProvider
+          ? decodedToken.email
+          : undefined;
       const linkedUser = Object.values(Database.getDb().users || {}).find(
         (candidate) => candidate.firebaseUid === uid
       );
       const resolvedUser =
         Database.findUserById(uid) ||
         linkedUser ||
-        (verifiedTokenEmail ? Database.findUserByEmail(verifiedTokenEmail) : null) || {
+        (verifiedGoogleEmail ? Database.findUserByEmail(verifiedGoogleEmail) : null) || {
           id: uid,
           uid,
           email: decodedToken.email || '',

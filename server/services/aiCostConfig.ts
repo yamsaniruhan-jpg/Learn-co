@@ -97,23 +97,29 @@ export function buildDefaultAiCostConfig(): AiCostConfigState {
     default: { tier: 'standard', creditCost: 1, maxInputTokens: 1500, maxOutputTokens: 1800, maxHistoryTurns: 4, summaryTriggerTurns: 6, cacheable: true, semanticCache: false },
   };
 
-  const freeDailyReq = Number(process.env.AI_FREE_DAILY_REQUESTS || 40);
-  const freeMonthlyReq = Number(process.env.AI_FREE_MONTHLY_REQUESTS || 600);
-  const freeDailyUsd = Number(process.env.AI_FREE_DAILY_USD_CAP || 0.25);
-  const freeMonthlyUsd = Number(process.env.AI_FREE_MONTHLY_USD_CAP || 3.0);
+  const parseNonNegativeEnvNumber = (raw: string | undefined, fallback: number): number => {
+    if (raw === undefined || raw.trim() === '') return fallback;
+    const parsed = Number(raw);
+    return Number.isFinite(parsed) && parsed >= 0 ? parsed : fallback;
+  };
 
-  const proDailyReq = Number(process.env.AI_PRO_DAILY_REQUESTS || 200);
-  const proMonthlyReq = Number(process.env.AI_PRO_MONTHLY_REQUESTS || 3500);
-  const proDailyUsd = Number(process.env.AI_PRO_DAILY_USD_CAP || 2.0);
-  const proMonthlyUsd = Number(process.env.AI_PRO_MONTHLY_USD_CAP || 25.0);
+  const freeDailyReq = parseNonNegativeEnvNumber(process.env.AI_FREE_DAILY_REQUESTS, 40);
+  const freeMonthlyReq = parseNonNegativeEnvNumber(process.env.AI_FREE_MONTHLY_REQUESTS, 600);
+  const freeDailyUsd = parseNonNegativeEnvNumber(process.env.AI_FREE_DAILY_USD_CAP, 0.25);
+  const freeMonthlyUsd = parseNonNegativeEnvNumber(process.env.AI_FREE_MONTHLY_USD_CAP, 3.0);
 
-  const superDailyReq = Number(process.env.AI_SUPER_DAILY_REQUESTS || 800);
-  const superMonthlyReq = Number(process.env.AI_SUPER_MONTHLY_REQUESTS || 15000);
-  const superDailyUsd = Number(process.env.AI_SUPER_DAILY_USD_CAP || 8.0);
-  const superMonthlyUsd = Number(process.env.AI_SUPER_MONTHLY_USD_CAP || 100.0);
+  const proDailyReq = parseNonNegativeEnvNumber(process.env.AI_PRO_DAILY_REQUESTS, 200);
+  const proMonthlyReq = parseNonNegativeEnvNumber(process.env.AI_PRO_MONTHLY_REQUESTS, 3500);
+  const proDailyUsd = parseNonNegativeEnvNumber(process.env.AI_PRO_DAILY_USD_CAP, 2.0);
+  const proMonthlyUsd = parseNonNegativeEnvNumber(process.env.AI_PRO_MONTHLY_USD_CAP, 25.0);
 
-  const dailySpendLimitUsd = Number(process.env.AI_GLOBAL_DAILY_SPEND_LIMIT_USD || 25.0);
-  const monthlySpendLimitUsd = Number(process.env.AI_GLOBAL_MONTHLY_SPEND_LIMIT_USD || 400.0);
+  const superDailyReq = parseNonNegativeEnvNumber(process.env.AI_SUPER_DAILY_REQUESTS, 800);
+  const superMonthlyReq = parseNonNegativeEnvNumber(process.env.AI_SUPER_MONTHLY_REQUESTS, 15000);
+  const superDailyUsd = parseNonNegativeEnvNumber(process.env.AI_SUPER_DAILY_USD_CAP, 8.0);
+  const superMonthlyUsd = parseNonNegativeEnvNumber(process.env.AI_SUPER_MONTHLY_USD_CAP, 100.0);
+
+  const dailySpendLimitUsd = parseNonNegativeEnvNumber(process.env.AI_GLOBAL_DAILY_SPEND_LIMIT_USD, 25.0);
+  const monthlySpendLimitUsd = parseNonNegativeEnvNumber(process.env.AI_GLOBAL_MONTHLY_SPEND_LIMIT_USD, 400.0);
 
   const creditsPerDayByTier = {
     free: 25,
@@ -161,10 +167,10 @@ export function buildDefaultAiCostConfig(): AiCostConfigState {
 
   const ttlSeconds = 60 * 60 * 24;
   const semanticThreshold = 0.78;
-  const dailyWarn = Number(process.env.AI_DAILY_WARN_USD || 5.0);
-  const dailyCrit = Number(process.env.AI_DAILY_CRITICAL_USD || 15.0);
-  const monthlyWarn = Number(process.env.AI_MONTHLY_WARN_USD || 75.0);
-  const monthlyCrit = Number(process.env.AI_MONTHLY_CRITICAL_USD || 200.0);
+  const dailyWarn = parseNonNegativeEnvNumber(process.env.AI_DAILY_WARN_USD, 5.0);
+  const dailyCrit = parseNonNegativeEnvNumber(process.env.AI_DAILY_CRITICAL_USD, 15.0);
+  const monthlyWarn = parseNonNegativeEnvNumber(process.env.AI_MONTHLY_WARN_USD, 75.0);
+  const monthlyCrit = parseNonNegativeEnvNumber(process.env.AI_MONTHLY_CRITICAL_USD, 200.0);
 
   return {
     models: {

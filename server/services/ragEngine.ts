@@ -1,6 +1,5 @@
 import { Database } from '../db';
 import { CURRICULUM_DATA } from '../../src/data/curriculumData';
-import { MASTER_QUESTION_BANK } from '../data/questionBankData';
 import { CopilotCitation, CopilotContextPayload } from '../../src/types/copilot';
 
 export interface RetrievedChunk {
@@ -11,6 +10,60 @@ export interface RetrievedChunk {
   text: string;
   snippet: string;
   relevanceScore: number;
+}
+
+interface IndexedCurriculumConcept {
+  conceptId: string;
+  subjectId: string;
+  topicId: string;
+  title: string;
+  text: string;
+  snippet: string;
+  tokens: Set<string>;
+}
+
+let cachedCurriculumIndex: IndexedCurriculumConcept[] | null = null;
+
+function tokenizeText(text: string): Set<string> {
+  const words = text
+    .toLowerCase()
+    .replace(/[^\w\s\$\+\-\*\/\\=]/g, ' ')
+    .split(/\s+/)
+    .filter((w) => w.length > 2);
+  return new Set(words);
+}
+
+function getCurriculumIndex(): IndexedCurriculumConcept[] {
+  if (cachedCurriculumIndex) return cachedCurriculumIndex;
+
+  const indexed: IndexedCurriculumConcept[] = [];
+  for (const subject of CURRICULUM_DATA) {
+    for (const chapter of subject.chapters) {
+      for (const topic of chapter.topics) {
+        for (const subtopic of topic.subtopics) {
+          for (const concept of subtopic.concepts) {
+            let conceptText = `${concept.title}\n${concept.summary}\n${concept.formalDefinition || ''}\n${concept.intuitiveExplanation || ''}\n`;
+            if (concept.keyFormulas) {
+              for (const f of concept.keyFormulas) {
+                conceptText += `${f.label}: ${f.latex} - ${f.explanation}\n`;
+              }
+            }
+            indexed.push({
+              conceptId: concept.id,
+              subjectId: subject.id,
+              topicId: topic.id,
+              title: `${subject.name} - ${concept.title}`,
+              text: conceptText,
+              snippet: concept.summary.slice(0, 160) + (concept.summary.length > 160 ? '...' : ''),
+              tokens: tokenizeText(conceptText),
+            });
+          }
+        }
+      }
+    }
+  }
+  cachedCurriculumIndex = indexed;
+  return cachedCurriculumIndex;
 }
 
 export class RagEngine {
@@ -42,32 +95,31 @@ export class RagEngine {
    * Tokenize and clean text for lexical scoring
    */
   static tokenize(text: string): Set<string> {
-    const words = text
-      .toLowerCase()
-      .replace(/[^\w\s\$\+\-\*\/\\=]/g, ' ')
-      .split(/\s+/)
-      .filter((w) => w.length > 2);
-    return new Set(words);
+    return tokenizeText(text);
   }
 
   /**
-   * Calculate BM25/Jaccard keyword relevance score
+   * Calculate normalized keyword overlap / cosine-like relevance score
    */
-  static calculateRelevance(queryTokens: Set<string>, documentText: string): number {
-    if (queryTokens.size === 0 || !documentText) return 0;
-    const docTokens = this.tokenize(documentText);
-    let matchCount = 0;
+  static calculateRelevance(
+    queryTokens: Set<string>,
+    documentText: string,
+    precomputedDocTokens?: Set<string>
+  ): number {
+    if (queryTokens.size === 0 || (!documentText && !precomputedDocTokens)) return 0;
+    const docTokens = precomputedDocTokens || this.tokenize(documentText);
+    if (docTokens.size === 0) return 0;
 
+    let intersection = 0;
     for (const qToken of queryTokens) {
       if (docTokens.has(qToken)) {
-        matchCount++;
+        intersection++;
       }
     }
+    if (intersection === 0) return 0;
 
-    // Jaccard similarity ratio
-    const intersection = matchCount;
-    const union = queryTokens.size + docTokens.size - intersection;
-    return union > 0 ? (intersection / Math.sqrt(queryTokens.size * 10)) : 0;
+    const effectiveDocNorm = Math.min(40, Math.max(8, docTokens.size));
+    return intersection / Math.sqrt(queryTokens.size * effectiveDocNorm);
   }
 
   /**
@@ -82,6 +134,7 @@ export class RagEngine {
     const queryTokens = this.tokenize(query);
     const dbState = Database.getDb();
     const candidateChunks: RetrievedChunk[] = [];
+    const targetSubject = contextPayload?.subjectId?.toLowerCase();
 
     // 1. Search User's Private Creator Studio Sources & Resources
     const userSources = Object.values(dbState.creatorSources).filter((s) => s.userId === userId);
@@ -93,7 +146,6 @@ export class RagEngine {
         const chunkText = chunks[i];
         let score = this.calculateRelevance(queryTokens, chunkText);
 
-        // Boost score if explicitly selected in context payload
         if (contextPayload?.selectedSourceId === source.id) {
           score += 1.5;
         }
@@ -112,22 +164,57 @@ export class RagEngine {
       }
     }
 
-    // Search User's Creator Studio Generated Resources (Flashcards / Quizzes)
+    // Search User's Creator Studio Generated Resources (Flashcards / Quizzes / Summaries / Notes)
     const userResources = Object.values(dbState.creatorResources).filter((r) => r.userId === userId);
     for (const resource of userResources) {
-      let contentStr = '';
-      if (resource.content?.flashcards) {
-        contentStr = resource.content.flashcards
-          .map((f: any) => `Q: ${f.front} | A: ${f.back} ${f.formula || ''}`)
-          .join('\n');
-      } else if (resource.content?.quiz) {
-        contentStr = resource.content.quiz
-          .map((q: any) => `Q: ${q.question} | Explanation: ${q.explanation}`)
-          .join('\n');
+      const contentAny = resource.content as any;
+      const parts: string[] = [resource.title, ...(Array.isArray(resource.tags) ? resource.tags : [])];
+      if (Array.isArray(contentAny?.flashcards)) {
+        parts.push(
+          contentAny.flashcards
+            .map((f: any) => `Q: ${f.front} | A: ${f.back} ${f.formula || ''}`)
+            .join('\n')
+        );
       }
+      if (Array.isArray(contentAny?.quiz)) {
+        parts.push(
+          contentAny.quiz
+            .map((q: any) => `Q: ${q.question} | Explanation: ${q.explanation}`)
+            .join('\n')
+        );
+      }
+      if (typeof contentAny?.summary === 'string' && contentAny.summary.trim()) {
+        parts.push(contentAny.summary);
+      }
+      if (typeof contentAny?.notes === 'string' && contentAny.notes.trim()) {
+        parts.push(contentAny.notes);
+      }
+      if (typeof contentAny?.rawText === 'string' && contentAny.rawText.trim()) {
+        parts.push(contentAny.rawText);
+      }
+      if (Array.isArray(contentAny?.keyTakeaways)) {
+        parts.push(contentAny.keyTakeaways.filter((t: unknown) => typeof t === 'string').join('\n'));
+      }
+      if (Array.isArray(contentAny?.sections)) {
+        parts.push(
+          contentAny.sections
+            .map((sec: any) => {
+              const kps = Array.isArray(sec?.keyPoints) ? sec.keyPoints.join(' ') : '';
+              return `${sec?.heading || ''} ${sec?.content || sec?.text || ''} ${kps}`;
+            })
+            .join('\n')
+        );
+      }
+      const contentStr = parts.filter((p) => typeof p === 'string' && p.trim()).join('\n');
 
       if (contentStr) {
-        const score = this.calculateRelevance(queryTokens, contentStr) + (contextPayload?.selectedResourceId === resource.id ? 1.5 : 0);
+        let score = this.calculateRelevance(queryTokens, contentStr);
+        if (targetSubject && (resource.subjectId?.toLowerCase() === targetSubject || (resource.tags || []).some((t) => String(t).toLowerCase() === targetSubject))) {
+          score += 0.2;
+        }
+        if (contextPayload?.selectedResourceId === resource.id) {
+          score += 1.5;
+        }
         if (score > 0.05 || contextPayload?.selectedResourceId === resource.id) {
           candidateChunks.push({
             id: `res-${resource.id}`,
@@ -135,45 +222,33 @@ export class RagEngine {
             sourceType: 'creator_studio',
             title: resource.title,
             text: contentStr,
-            snippet: contentStr.slice(0, 160) + '...',
+            snippet: contentStr.slice(0, 160) + (contentStr.length > 160 ? '...' : ''),
             relevanceScore: score,
           });
         }
       }
     }
 
-    // 2. Search Curriculum Concepts & Worked Examples
-    for (const subject of CURRICULUM_DATA) {
-      for (const chapter of subject.chapters) {
-        for (const topic of chapter.topics) {
-          for (const subtopic of topic.subtopics) {
-            for (const concept of subtopic.concepts) {
-              let conceptText = `${concept.title}\n${concept.summary}\n${concept.formalDefinition || ''}\n${concept.intuitiveExplanation || ''}\n`;
-              if (concept.keyFormulas) {
-                for (const f of concept.keyFormulas) {
-                  conceptText += `${f.label}: ${f.latex} - ${f.explanation}\n`;
-                }
-              }
+    // 2. Search Pre-Tokenized Curriculum Concepts & Worked Examples
+    for (const entry of getCurriculumIndex()) {
+      let score = this.calculateRelevance(queryTokens, entry.text, entry.tokens);
+      if (targetSubject && entry.subjectId === targetSubject && score > 0) {
+        score += 0.35;
+      }
+      if (contextPayload?.conceptId === entry.conceptId || contextPayload?.topicId === entry.topicId) {
+        score += 1.2;
+      }
 
-              let score = this.calculateRelevance(queryTokens, conceptText);
-              if (contextPayload?.conceptId === concept.id || contextPayload?.topicId === topic.id) {
-                score += 1.2;
-              }
-
-              if (score > 0.08 || contextPayload?.conceptId === concept.id) {
-                candidateChunks.push({
-                  id: `concept-${concept.id}`,
-                  sourceId: concept.id,
-                  sourceType: 'curriculum_concept',
-                  title: `${subject.name} - ${concept.title}`,
-                  text: conceptText,
-                  snippet: concept.summary.slice(0, 160) + '...',
-                  relevanceScore: score,
-                });
-              }
-            }
-          }
-        }
+      if (score > 0.08 || contextPayload?.conceptId === entry.conceptId) {
+        candidateChunks.push({
+          id: `concept-${entry.conceptId}`,
+          sourceId: entry.conceptId,
+          sourceType: 'curriculum_concept',
+          title: entry.title,
+          text: entry.text,
+          snippet: entry.snippet,
+          relevanceScore: score,
+        });
       }
     }
 
@@ -183,6 +258,9 @@ export class RagEngine {
       const mistakeText = `Mistake in ${mistake.topicId}: Question: "${mistake.questionText}". User gave incorrect answer: "${mistake.userAnswer}". Correct answer: "${mistake.correctAnswer}". Invariant Explanation: ${mistake.explanation}`;
       let score = this.calculateRelevance(queryTokens, mistakeText);
 
+      if (targetSubject && mistake.subjectId === targetSubject && score > 0) {
+        score += 0.3;
+      }
       if (contextPayload?.mistakeContextId === mistake.id) {
         score += 2.0;
       }

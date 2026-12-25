@@ -89,11 +89,12 @@ export function createCsrfProtection(allowedOrigins: Set<string>) {
     // External webhook & signed HMAC email action endpoints authenticate without cookies.
     if (
       requestPath === '/api/subscription/webhook' ||
-      requestPath === '/api/auth/forgot-password' ||
       /^\/api\/mentorship\/requests\/[^/]+\/email-respond$/.test(requestPath)
     ) {
       return next();
     }
+
+    const isForgotPassword = requestPath === '/api/auth/forgot-password';
 
     // 1. Cross-site metadata check (modern browsers set Sec-Fetch-Site)
     const secFetchSite = String(req.headers['sec-fetch-site'] || '').toLowerCase();
@@ -106,20 +107,22 @@ export function createCsrfProtection(allowedOrigins: Set<string>) {
       return;
     }
 
-    // 2. Origin allowlist check whenever Origin header is provided
+    // forgot-password is unauthenticated and ignores Origin when constructing reset links (uses APP_URL).
+    if (isForgotPassword) {
+      return next();
+    }
+
+    // 2. Origin allowlist check whenever Origin header is provided.
+    //    Do not trust X-Forwarded-Host here (matches originPolicy.ts).
     const originHeader = typeof req.headers.origin === 'string' ? req.headers.origin.trim() : '';
     if (originHeader) {
       const host = req.get('host');
       const sameOrigin = host ? `${req.protocol}://${host}` : '';
       const sameHttpsOrigin = host ? `https://${host}` : '';
-      const forwardedHost = String(req.headers['x-forwarded-host'] || '').split(',')[0].trim();
-      const forwardedProto = String(req.headers['x-forwarded-proto'] || req.protocol).split(',')[0].trim();
-      const forwardedOrigin = forwardedHost ? `${forwardedProto}://${forwardedHost}` : '';
 
       const isAllowed =
         originHeader === sameOrigin ||
         (sameHttpsOrigin && originHeader === sameHttpsOrigin) ||
-        (forwardedOrigin && originHeader === forwardedOrigin) ||
         allowedOrigins.has(originHeader);
 
       if (!isAllowed) {

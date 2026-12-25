@@ -13,6 +13,8 @@ import {
   Eye,
 } from 'lucide-react';
 import { apiCall } from '../client/firebase';
+import { AuthClient } from '../services/authClient';
+import { createCopilotIdempotencyKey } from '../services/copilotClient';
 import { FormattedMathText } from './common/FormattedMathText';
 import {
   canUploadPhotoToday,
@@ -57,12 +59,14 @@ export default function OmniCopilot() {
   const [isLoading, setIsLoading] = useState(false);
   const [mode, setMode] = useState('general');
   const [isOpen, setIsOpen] = useState(false);
+  const [conversationId, setConversationId] = useState(null);
   const [photoRemaining, setPhotoRemaining] = useState(() => getTodayPhotoUploadsRemaining());
   const [guestDoubtsRemaining, setGuestDoubtsRemaining] = useState(
     () => getGuestQuotaRemaining().doubtsRemaining
   );
   const messagesEndRef = useRef(null);
   const fileInputRef = useRef(null);
+  const abortControllerRef = useRef(null);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -95,7 +99,13 @@ export default function OmniCopilot() {
       }
     };
     window.addEventListener('learnco:open-copilot', handleOpen);
-    return () => window.removeEventListener('learnco:open-copilot', handleOpen);
+    return () => {
+      window.removeEventListener('learnco:open-copilot', handleOpen);
+      if (abortControllerRef.current) {
+        abortControllerRef.current.abort();
+        abortControllerRef.current = null;
+      }
+    };
   }, []);
 
   const handleImagePick = async (file) => {
@@ -200,22 +210,31 @@ export default function OmniCopilot() {
     }
 
     setIsLoading(true);
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+    const idempotencyKey = createCopilotIdempotencyKey('drawer');
 
     try {
       const res = await apiCall('/copilot/chat', {
         method: 'POST',
+        signal: controller.signal,
         body: JSON.stringify({
+          conversationId: conversationId || undefined,
           prompt: textToSend,
           mode: mappedMode,
           hintFirst: useHintFirst,
           revealFullSolution,
           imageAttachment: pendingImg?.attachment,
+          idempotencyKey,
         }),
       });
 
       const data = await res.json().catch(() => ({}));
 
       if (res.ok) {
+        if (data.conversationId) {
+          setConversationId(data.conversationId);
+        }
         const replyText =
           data.message?.content ?? data.response ?? data.reply ?? 'No response received.';
         const modelUsed = data.message?.modelUsed || data.modelUsed || data.model;
@@ -233,8 +252,11 @@ export default function OmniCopilot() {
           },
         ]);
       } else {
+        if (res.status === 404 && conversationId) {
+          setConversationId(null);
+        }
         const isPolicyRestricted = res.status === 403 || isStudyRestrictionErrorMessage(data.error);
-        const isAuthError = !isPolicyRestricted && res.status === 401;
+        const isAuthError = !isPolicyRestricted && (res.status === 401 || !AuthClient.hasSession());
         const left = getGuestQuotaRemaining().doubtsRemaining;
         setMessages((prev) => [
           ...prev,
@@ -254,22 +276,27 @@ export default function OmniCopilot() {
         ]);
       }
     } catch (err) {
+      if (err?.name === 'AbortError') return;
       const isPolicyRestricted = isStudyRestrictionErrorMessage(err?.message);
+      const isAuthErr = !isPolicyRestricted && !AuthClient.hasSession();
       setMessages((prev) => [
         ...prev,
         {
           role: 'error',
-          isAuthError: !isPolicyRestricted,
+          isAuthError: isAuthErr,
           isPolicyRestricted,
           hadImage: Boolean(pendingImg),
           content: isPolicyRestricted
             ? err?.message || STUDY_ONLY_REFUSAL_MESSAGE
-            : 'Connection or authentication issue. Tap Retry to continue with Guest Preview or try again.',
+            : isAuthErr
+            ? 'Connection or authentication issue. Tap Retry to continue with Guest Preview or try again.'
+            : 'Network interruption. Tap Retry to try sending again.',
           originalQuestion: isPolicyRestricted ? undefined : textToSend,
           timestamp: Date.now(),
         },
       ]);
     } finally {
+      abortControllerRef.current = null;
       setIsLoading(false);
     }
   };
@@ -316,7 +343,13 @@ export default function OmniCopilot() {
         </div>
         <button
           type="button"
-          onClick={() => setIsOpen(false)}
+          onClick={() => {
+            if (abortControllerRef.current) {
+              abortControllerRef.current.abort();
+              abortControllerRef.current = null;
+            }
+            setIsOpen(false);
+          }}
           className="min-w-[44px] min-h-[44px] rounded-xl bg-[#312A60] dark:bg-surface hover:bg-action-hover dark:hover:bg-hover border border-[#4737C9] dark:border-line flex items-center justify-center transition-colors cursor-pointer"
           aria-label="Close AI Copilot"
         >

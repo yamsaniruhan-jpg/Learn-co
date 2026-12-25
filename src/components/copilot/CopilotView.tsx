@@ -49,10 +49,11 @@ import { Button } from '../ui/Button';
 import '../../styles/copilot.css';
 import { ScreenSkeleton } from '../ui/Skeleton';
 import { EmptyState } from '../ui/EmptyState';
-import { CopilotClient } from '../../services/copilotClient';
+import { CopilotClient, createCopilotIdempotencyKey } from '../../services/copilotClient';
 import { AuthClient } from '../../services/authClient';
 import { CopilotSidebar } from './CopilotSidebar';
 import { CopilotMessageItem } from './CopilotMessageItem';
+import { SubjectId } from '../../types/curriculum';
 import { FormattedMathText } from '../common/FormattedMathText';
 import {
   canUploadPhotoToday,
@@ -108,6 +109,9 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
   // Mode, Model & Learner Configuration
   const [activeMode, setActiveMode] = useState<CopilotMode>('socratic_hint');
   const [learnerLevel, setLearnerLevel] = useState<LearnerLevel>('intermediate');
+  const [activeSubject, setActiveSubject] = useState<SubjectId>(
+    (user.subjects?.[0] as SubjectId | undefined) || 'math'
+  );
   const [selectedModel, setSelectedModel] = useState<string>('gemini-4-hydrogen');
   const [hintFirst, setHintFirst] = useState<boolean>(false);
 
@@ -146,6 +150,11 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
   const [guestDoubtsRemaining, setGuestDoubtsRemaining] = useState<number>(
     () => getGuestQuotaRemaining().doubtsRemaining
   );
+  const [serverDoubtQuota, setServerDoubtQuota] = useState<{
+    used: number;
+    limit: number;
+    remaining: number;
+  } | null>(null);
   const [failedRetryPayload, setFailedRetryPayload] = useState<{
     prompt: string;
     hintFirst: boolean;
@@ -157,12 +166,51 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
   const abortControllerRef = useRef<AbortController | null>(null);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const loadSeqRef = useRef<number>(0);
+  const selectSeqRef = useRef<number>(0);
+  const streamSeqRef = useRef<number>(0);
   const searchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const searchSeqRef = useRef<number>(0);
+  const streamingContentRef = useRef<string>('');
+  const guestConversationsRef = useRef<CopilotConversation[]>([]);
+  const guestMessagesByConvRef = useRef<Map<string, CopilotMessage[]>>(new Map());
+  const activeConversationIdRef = useRef<string | null>(activeConversationId);
+  const conversationsRef = useRef<CopilotConversation[]>(conversations);
+
+  const sortConversations = (list: CopilotConversation[]) =>
+    [...list].sort((a, b) => {
+      if (a.pinned && !b.pinned) return -1;
+      if (!a.pinned && b.pinned) return 1;
+      return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime();
+    });
+
+  const refreshServerQuota = async () => {
+    if (!AuthClient.hasSession()) {
+      setServerDoubtQuota(null);
+      return;
+    }
+    const q = await CopilotClient.getQuota();
+    if (q) setServerDoubtQuota({ used: q.used, limit: q.limit, remaining: q.remaining });
+  };
+
+  useEffect(() => {
+    activeConversationIdRef.current = activeConversationId;
+  }, [activeConversationId]);
+
+  useEffect(() => {
+    conversationsRef.current = conversations;
+  }, [conversations]);
+
+  // Sync guest session message cache whenever active guest conversation messages update
+  useEffect(() => {
+    if (activeConversationId && activeConversationId.startsWith('conv-guest-')) {
+      guestMessagesByConvRef.current.set(activeConversationId, messages);
+    }
+  }, [activeConversationId, messages]);
 
   // Load conversations on mount & sync photo/guest quotas
   useEffect(() => {
     void loadConversations();
+    void refreshServerQuota();
     const syncQuotas = () => {
       setPhotoRemaining(getTodayPhotoUploadsRemaining());
       setGuestDoubtsRemaining(getGuestQuotaRemaining().doubtsRemaining);
@@ -173,6 +221,8 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
     window.addEventListener('focus', syncQuotas);
     return () => {
       loadSeqRef.current += 1;
+      selectSeqRef.current += 1;
+      streamSeqRef.current += 1;
       searchSeqRef.current += 1;
       if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
       if (abortControllerRef.current) {
@@ -208,15 +258,26 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
     const reqSeq = ++loadSeqRef.current;
     setLoadError(null);
     try {
-      const convs = await CopilotClient.listConversations();
+      const convs = await CopilotClient.listConversations(undefined, { throwOnError: true });
       if (reqSeq !== loadSeqRef.current) return;
 
       const uniqueConvs = Array.from(new Map(convs.map((c) => [c.id, c])).values());
-      setConversations(uniqueConvs);
-
-      if (uniqueConvs.length > 0 && !activeConversationId) {
-        await selectConversation(uniqueConvs[0].id);
-      } else if (uniqueConvs.length === 0) {
+      if (uniqueConvs.length > 0) {
+        conversationsRef.current = uniqueConvs;
+        setConversations(uniqueConvs);
+        const currentActiveId = activeConversationIdRef.current;
+        if (!currentActiveId || !uniqueConvs.some((c) => c.id === currentActiveId)) {
+          await selectConversation(uniqueConvs[0].id);
+        } else {
+          const updatedActive = uniqueConvs.find((c) => c.id === currentActiveId);
+          if (updatedActive) setActiveConversation(updatedActive);
+        }
+      } else if (!AuthClient.hasSession() && guestConversationsRef.current.length > 0) {
+        conversationsRef.current = guestConversationsRef.current;
+        setConversations(guestConversationsRef.current);
+      } else {
+        conversationsRef.current = [];
+        setConversations([]);
         await handleNewConversation();
       }
     } catch (err) {
@@ -231,16 +292,48 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
   };
 
   const selectConversation = async (convId: string) => {
+    const seq = ++selectSeqRef.current;
     try {
+      if (abortControllerRef.current) {
+        streamSeqRef.current += 1;
+        abortControllerRef.current.abort();
+        abortControllerRef.current = null;
+        setIsStreaming(false);
+        setIsReconnecting(false);
+        setStreamingContent('');
+        streamingContentRef.current = '';
+      }
+      activeConversationIdRef.current = convId;
       setActiveConversationId(convId);
+
+      if (convId.startsWith('conv-guest-')) {
+        const guestConv =
+          guestConversationsRef.current.find((c) => c.id === convId) ||
+          conversations.find((c) => c.id === convId) ||
+          null;
+        const guestMsgs = guestMessagesByConvRef.current.get(convId) || [];
+        if (seq !== selectSeqRef.current) return;
+        if (guestConv) {
+          setActiveConversation(guestConv);
+          setActiveMode(guestConv.mode || 'socratic_hint');
+          setLearnerLevel(guestConv.learnerLevel || 'intermediate');
+          if (guestConv.subjectId) setActiveSubject(guestConv.subjectId);
+        }
+        setMessages(guestMsgs);
+        return;
+      }
+
       const data = await CopilotClient.getConversation(convId);
+      if (seq !== selectSeqRef.current) return;
       if (data) {
         setActiveConversation(data.conversation);
         setMessages(data.messages);
         setActiveMode(data.conversation.mode || 'socratic_hint');
         setLearnerLevel(data.conversation.learnerLevel || 'intermediate');
+        if (data.conversation.subjectId) setActiveSubject(data.conversation.subjectId);
       }
     } catch (err) {
+      if (seq !== selectSeqRef.current) return;
       console.error('Failed to select conversation:', err);
       setLoadError('Failed to open that session.');
     }
@@ -252,14 +345,10 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
         title: 'New Tutoring Session',
         mode: activeMode,
         learnerLevel: learnerLevel,
+        subjectId: activeSubject,
       });
 
-      setConversations((prev) => [newConv, ...prev.filter((c) => c.id !== newConv.id)]);
-      setActiveConversationId(newConv.id);
-      setActiveConversation(newConv);
-
-      // Seed initial welcome message for this fresh session
-      setMessages([
+      const welcomeMsgs: CopilotMessage[] = [
         {
           id: nextLocalCopilotId('welcome'),
           conversationId: newConv.id,
@@ -269,7 +358,20 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
           mode: activeMode,
           timestamp: new Date().toISOString(),
         },
-      ]);
+      ];
+
+      if (newConv.id.startsWith('conv-guest-')) {
+        guestConversationsRef.current = [newConv, ...guestConversationsRef.current.filter((c) => c.id !== newConv.id)];
+        guestMessagesByConvRef.current.set(newConv.id, welcomeMsgs);
+      }
+
+      const nextList = sortConversations([newConv, ...conversationsRef.current.filter((c) => c.id !== newConv.id)]);
+      conversationsRef.current = nextList;
+      setConversations(nextList);
+      activeConversationIdRef.current = newConv.id;
+      setActiveConversationId(newConv.id);
+      setActiveConversation(newConv);
+      setMessages(welcomeMsgs);
     } catch (err) {
       console.error('Failed to create new conversation:', err);
     }
@@ -279,13 +381,20 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
     try {
       const success = await CopilotClient.deleteConversation(convId);
       if (success) {
-        const remaining = conversations.filter((c) => c.id !== convId);
+        guestConversationsRef.current = guestConversationsRef.current.filter((c) => c.id !== convId);
+        guestMessagesByConvRef.current.delete(convId);
+        const remaining = conversationsRef.current.filter((c) => c.id !== convId);
+        conversationsRef.current = remaining;
         setConversations(remaining);
-        if (activeConversationId === convId) {
+        if (activeConversationIdRef.current === convId) {
           if (remaining.length > 0) {
-            selectConversation(remaining[0].id);
+            void selectConversation(remaining[0].id);
           } else {
-            handleNewConversation();
+            activeConversationIdRef.current = null;
+            setActiveConversationId(null);
+            setActiveConversation(null);
+            setMessages([]);
+            void handleNewConversation();
           }
         }
       }
@@ -301,11 +410,15 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
   const confirmDeleteAllHistory = async () => {
     const success = await CopilotClient.deleteAllConversations();
     if (success) {
+      guestConversationsRef.current = [];
+      guestMessagesByConvRef.current.clear();
+      conversationsRef.current = [];
       setConversations([]);
+      activeConversationIdRef.current = null;
       setActiveConversationId(null);
       setActiveConversation(null);
       setMessages([]);
-      handleNewConversation();
+      void handleNewConversation();
       setStatusNotice({ type: 'info', message: 'All tutoring session history deleted.' });
     } else {
       setStatusNotice({ type: 'error', message: 'Failed to delete tutoring session history.' });
@@ -314,7 +427,18 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
   };
 
   const handleExportHistory = async () => {
-    const data = await CopilotClient.exportHistory();
+    let data = await CopilotClient.exportHistory();
+    if (!data && !AuthClient.hasSession() && guestConversationsRef.current.length > 0) {
+      data = {
+        userId: user.id || 'guest',
+        exportedAt: new Date().toISOString(),
+        totalConversations: guestConversationsRef.current.length,
+        history: guestConversationsRef.current.map((conv) => ({
+          conversation: conv,
+          messages: guestMessagesByConvRef.current.get(conv.id) || [],
+        })),
+      };
+    }
     if (data) {
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
@@ -333,10 +457,25 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
 
   const handleRenameConversation = async (convId: string, newTitle: string) => {
     try {
-      const updated = await CopilotClient.updateConversation(convId, { title: newTitle });
+      const trimmed = newTitle.trim();
+      if (!trimmed) return;
+      if (convId.startsWith('conv-guest-')) {
+        const now = new Date().toISOString();
+        guestConversationsRef.current = guestConversationsRef.current.map((c) =>
+          c.id === convId ? { ...c, title: trimmed, updatedAt: now } : c
+        );
+        setConversations((prev) =>
+          prev.map((c) => (c.id === convId ? { ...c, title: trimmed, updatedAt: now } : c))
+        );
+        if (activeConversation?.id === convId) {
+          setActiveConversation((prev) => (prev ? { ...prev, title: trimmed, updatedAt: now } : prev));
+        }
+        return;
+      }
+      const updated = await CopilotClient.updateConversation(convId, { title: trimmed });
       if (updated) {
         setConversations((prev) =>
-          prev.map((c) => (c.id === convId ? { ...c, title: newTitle } : c))
+          prev.map((c) => (c.id === convId ? { ...c, title: updated.title, updatedAt: updated.updatedAt } : c))
         );
         if (activeConversation?.id === convId) {
           setActiveConversation(updated);
@@ -349,9 +488,22 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
 
   const handleTogglePin = async (convId: string, pinned: boolean) => {
     try {
+      if (convId.startsWith('conv-guest-')) {
+        guestConversationsRef.current = sortConversations(
+          guestConversationsRef.current.map((c) => (c.id === convId ? { ...c, pinned } : c))
+        );
+        setConversations((prev) => sortConversations(prev.map((c) => (c.id === convId ? { ...c, pinned } : c))));
+        if (activeConversation?.id === convId) {
+          setActiveConversation((prev) => (prev ? { ...prev, pinned } : prev));
+        }
+        return;
+      }
       const updated = await CopilotClient.updateConversation(convId, { pinned });
       if (updated) {
-        loadConversations();
+        setConversations((prev) => sortConversations(prev.map((c) => (c.id === convId ? updated : c))));
+        if (activeConversation?.id === convId) {
+          setActiveConversation(updated);
+        }
       }
     } catch (err) {
       console.error('Failed to pin conversation:', err);
@@ -360,7 +512,12 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
 
   const handleExportSingleSession = async (conv: CopilotConversation) => {
     try {
-      const data = await CopilotClient.getConversation(conv.id);
+      const data = conv.id.startsWith('conv-guest-')
+        ? {
+            conversation: conv,
+            messages: guestMessagesByConvRef.current.get(conv.id) || (conv.id === activeConversationId ? messages : []),
+          }
+        : await CopilotClient.getConversation(conv.id);
       if (!data) return;
       let md = `# Omni Copilot Tutoring Session: ${data.conversation.title}\n\n`;
       md += `* **Date**: ${new Date(data.conversation.updatedAt).toLocaleDateString()}\n`;
@@ -390,7 +547,7 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
   };
 
   const handleClearConversation = () => {
-    if (!activeConversationId) return;
+    if (!activeConversationId || messages.length === 0) return;
     setPendingConfirmAction('clear_chat');
   };
 
@@ -400,6 +557,9 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
       return;
     }
     await CopilotClient.clearConversation(activeConversationId);
+    if (activeConversationId.startsWith('conv-guest-')) {
+      guestMessagesByConvRef.current.set(activeConversationId, []);
+    }
     setMessages([]);
     setPendingConfirmAction(null);
     setStatusNotice({ type: 'info', message: 'Current session messages cleared.' });
@@ -500,11 +660,18 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
           title: basePrompt.slice(0, 40),
           mode: activeMode,
           learnerLevel: learnerLevel,
+          subjectId: activeSubject,
         });
         currentConvId = newConv.id;
+        if (newConv.id.startsWith('conv-guest-')) {
+          guestConversationsRef.current = [newConv, ...guestConversationsRef.current.filter((c) => c.id !== newConv.id)];
+        }
+        activeConversationIdRef.current = newConv.id;
         setActiveConversationId(newConv.id);
         setActiveConversation(newConv);
-        setConversations((prev) => [newConv, ...prev.filter((c) => c.id !== newConv.id)]);
+        const nextList = sortConversations([newConv, ...conversationsRef.current.filter((c) => c.id !== newConv.id)]);
+        conversationsRef.current = nextList;
+        setConversations(nextList);
       } catch {
         if (!customPrompt && !overrides?.skipUserEcho) setInputPrompt(rawText);
         if (pendingImage && !overrides?.skipUserEcho) setAttachedImage(pendingImage);
@@ -526,6 +693,33 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
         timestamp: new Date().toISOString(),
       };
       setMessages((prev) => [...prev, userMsg]);
+      if (currentConvId.startsWith('conv-guest-')) {
+        const now = new Date().toISOString();
+        guestConversationsRef.current = guestConversationsRef.current.map((c) =>
+          c.id === currentConvId
+            ? {
+                ...c,
+                title: c.title === 'New Tutoring Session' || c.title === 'New Socratic Chat' ? basePrompt.slice(0, 40) : c.title,
+                lastMessageSnippet: displayUserText.slice(0, 100),
+                updatedAt: now,
+              }
+            : c
+        );
+        setConversations((prev) =>
+          sortConversations(
+            prev.map((c) =>
+              c.id === currentConvId
+                ? {
+                    ...c,
+                    title: c.title === 'New Tutoring Session' || c.title === 'New Socratic Chat' ? basePrompt.slice(0, 40) : c.title,
+                    lastMessageSnippet: displayUserText.slice(0, 100),
+                    updatedAt: now,
+                  }
+                : c
+            )
+          )
+        );
+      }
     }
 
     // Retry-to-continue Guest Preview execution (up to 3 ephemeral doubts per session)
@@ -580,9 +774,16 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
       return;
     }
 
+    const myStreamSeq = ++streamSeqRef.current;
+    const lastKnownAssistantMessageId = [...messages]
+      .reverse()
+      .find((m) => m.role === 'assistant')?.id;
+    const idempotencyKey = createCopilotIdempotencyKey();
+
     setIsStreaming(true);
     setIsReconnecting(false);
     setStreamingContent('');
+    streamingContentRef.current = '';
     setStreamingCitations([]);
     setStreamingArtifact(undefined);
 
@@ -590,6 +791,7 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
     abortControllerRef.current = controller;
 
     const contextPayload: CopilotContextPayload = {
+      subjectId: activeConversation?.subjectId || activeSubject,
       learnerLevel,
       studyContextNote: activeContextNote || undefined,
     };
@@ -610,25 +812,32 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
           hintFirst: useHintFirst,
           revealFullSolution,
           imageAttachment: pendingImage?.attachment,
+          idempotencyKey,
         },
         {
           onToken: (token) => {
+            if (myStreamSeq !== streamSeqRef.current) return;
             setIsReconnecting(false);
             accumulatedContent += token;
+            streamingContentRef.current = accumulatedContent;
             setStreamingContent(accumulatedContent);
           },
           onCitation: (cit) => {
+            if (myStreamSeq !== streamSeqRef.current) return;
             accumulatedCitations.push(cit);
             setStreamingCitations([...accumulatedCitations]);
           },
           onArtifact: (art) => {
+            if (myStreamSeq !== streamSeqRef.current) return;
             accumulatedArtifact = art;
             setStreamingArtifact(art);
           },
           onReconnecting: () => {
+            if (myStreamSeq !== streamSeqRef.current) return;
             setIsReconnecting(true);
           },
           onDone: (doneData) => {
+            if (myStreamSeq !== streamSeqRef.current) return;
             const assistantMsg: CopilotMessage = {
               id: doneData.messageId || nextLocalCopilotId('ai'),
               conversationId: doneData.conversationId || currentConvId!,
@@ -649,16 +858,23 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
             setIsStreaming(false);
             setIsReconnecting(false);
             setStreamingContent('');
+            streamingContentRef.current = '';
             setStreamingCitations([]);
             setStreamingArtifact(undefined);
+            abortControllerRef.current = null;
 
             if (AuthClient.hasSession()) {
-              loadConversations();
+              void loadConversations();
+              void refreshServerQuota();
             }
           },
           onError: (errMsg) => {
+            if (myStreamSeq !== streamSeqRef.current) return;
             setIsReconnecting(false);
             setIsStreaming(false);
+            setStreamingContent('');
+            streamingContentRef.current = '';
+            abortControllerRef.current = null;
             const isPolicyRestricted = isStudyRestrictionErrorMessage(errMsg);
             if (isPolicyRestricted) {
               const refusalMsg = errMsg || STUDY_ONLY_REFUSAL_MESSAGE;
@@ -679,7 +895,8 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
               ]);
               return;
             }
-            const isAuthErr = /401|auth|sign in/i.test(errMsg || '') || !AuthClient.hasSession();
+            const isAuthErr =
+              !AuthClient.hasSession() || /\b401\b|auth.*required|please sign in/i.test(errMsg || '');
             const left = getGuestQuotaRemaining().doubtsRemaining;
             const retryMsg = isAuthErr
               ? `Authentication required for cloud history and full Gemini AI. Press Retry to generate a Guest Preview answer (${left}/${GUEST_LIMITS.doubts} doubts left, nothing saved).`
@@ -713,9 +930,10 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
           },
         },
         controller.signal,
-        { recoverOnDisconnect: true }
+        { recoverOnDisconnect: true, lastKnownAssistantMessageId }
       );
     } catch (err: any) {
+      if (myStreamSeq !== streamSeqRef.current) return;
       if (err.name !== 'AbortError') {
         const isPolicyRestricted = isStudyRestrictionErrorMessage(err?.message);
         if (isPolicyRestricted) {
@@ -736,7 +954,8 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
             },
           ]);
         } else {
-          const isAuthErr = !AuthClient.hasSession();
+          const isAuthErr =
+            !AuthClient.hasSession() || /\b401\b|auth.*required|please sign in/i.test(err?.message || '');
           setFailedRetryPayload({
             prompt: textToSend,
             hintFirst: useHintFirst,
@@ -744,15 +963,17 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
             hadImage,
             isAuthError: isAuthErr,
           });
-          setStatusNotice({ type: 'error', message: 'The response could not be completed. Retry or check your connection.' });
+          setStatusNotice({ type: 'error', message: err?.message || 'The response could not be completed. Retry or check your connection.' });
         }
       }
       setIsStreaming(false);
       setIsReconnecting(false);
+      abortControllerRef.current = null;
     }
   };
 
   const handleRevealFullSolution = (hintMsg: CopilotMessage) => {
+    if (isStreaming) return;
     const idx = messages.findIndex((m) => m.id === hintMsg.id);
     const precedingUser = idx > 0
       ? messages.slice(0, idx).reverse().find((m) => m.role === 'user')
@@ -766,13 +987,14 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
   };
 
   const handleRetryFromMessage = (failedMsg: CopilotMessage) => {
-    if (isStudyRestrictionErrorMessage(failedMsg.content)) return;
+    if (isStreaming || isStudyRestrictionErrorMessage(failedMsg.content)) return;
     const idx = messages.findIndex((m) => m.id === failedMsg.id);
     const precedingUser = idx > 0
       ? messages.slice(0, idx).reverse().find((m) => m.role === 'user')
       : [...messages].reverse().find((m) => m.role === 'user');
     if (precedingUser?.content) {
-      const isAuthFallback = !AuthClient.hasSession() || /auth|401|guest/i.test(failedMsg.content);
+      const isAuthFallback =
+        !AuthClient.hasSession() || /\b401\b|auth.*required|guest/i.test(failedMsg.content);
       handleSendMessage(precedingUser.content, {
         hintFirst,
         guestRetry: isAuthFallback,
@@ -782,8 +1004,24 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
     }
   };
 
+  const handleRegenerateFromMessage = (targetMsg: CopilotMessage) => {
+    if (isStreaming) return;
+    const idx = messages.findIndex((m) => m.id === targetMsg.id);
+    const precedingUser = idx > 0
+      ? messages.slice(0, idx).reverse().find((m) => m.role === 'user')
+      : [...messages].reverse().find((m) => m.role === 'user');
+    if (!precedingUser?.content) return;
+    const isGuestPreview = Boolean(targetMsg.modelUsed?.includes('guest-preview') || !AuthClient.hasSession());
+    handleSendMessage(precedingUser.content, {
+      hintFirst,
+      guestRetry: isGuestPreview,
+      skipUserEcho: true,
+      hadImage: Boolean(precedingUser.imageDataUrl),
+    });
+  };
+
   const handleRetryFailedBanner = () => {
-    if (!failedRetryPayload) return;
+    if (!failedRetryPayload || isStreaming) return;
     handleSendMessage(failedRetryPayload.prompt, {
       hintFirst: failedRetryPayload.hintFirst,
       revealFullSolution: failedRetryPayload.revealFullSolution,
@@ -794,12 +1032,35 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
   };
 
   const handleStopStreaming = () => {
+    streamSeqRef.current += 1;
     if (abortControllerRef.current) {
       abortControllerRef.current.abort();
       abortControllerRef.current = null;
-      setIsStreaming(false);
-      setIsReconnecting(false);
     }
+    const partial = streamingContentRef.current.trim();
+    if (partial && activeConversationId) {
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: nextLocalCopilotId('ai-stopped'),
+          conversationId: activeConversationId,
+          userId: user.id || 'guest',
+          role: 'assistant',
+          content: `${partial}\n\n*(Response stopped by user.)*`,
+          mode: activeMode,
+          modelUsed: `${selectedModel} (stopped)`,
+          citations: streamingCitations.length > 0 ? streamingCitations : undefined,
+          artifact: streamingArtifact,
+          timestamp: new Date().toISOString(),
+        },
+      ]);
+    }
+    streamingContentRef.current = '';
+    setStreamingContent('');
+    setStreamingCitations([]);
+    setStreamingArtifact(undefined);
+    setIsStreaming(false);
+    setIsReconnecting(false);
   };
 
   const handleQuickPrompt = (prompt: string) => {
@@ -819,6 +1080,18 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
     if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
     const seq = ++searchSeqRef.current;
     searchTimerRef.current = setTimeout(() => {
+      if (!AuthClient.hasSession()) {
+        const needle = q.trim().toLowerCase();
+        const filtered = needle
+          ? guestConversationsRef.current.filter(
+              (c) =>
+                c.title.toLowerCase().includes(needle) ||
+                (c.lastMessageSnippet && c.lastMessageSnippet.toLowerCase().includes(needle))
+            )
+          : guestConversationsRef.current;
+        if (seq === searchSeqRef.current) setConversations(sortConversations(filtered));
+        return;
+      }
       CopilotClient.listConversations(q)
         .then((res) => {
           if (seq === searchSeqRef.current) setConversations(res);
@@ -844,14 +1117,26 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
         onChangeLearnerLevel={(lvl) => {
           setLearnerLevel(lvl);
           if (activeConversationId) {
-            CopilotClient.updateConversation(activeConversationId, { learnerLevel: lvl });
+            if (activeConversationId.startsWith('conv-guest-')) {
+              guestConversationsRef.current = guestConversationsRef.current.map((c) =>
+                c.id === activeConversationId ? { ...c, learnerLevel: lvl } : c
+              );
+            } else {
+              void CopilotClient.updateConversation(activeConversationId, { learnerLevel: lvl });
+            }
           }
         }}
         activeMode={activeMode}
         onChangeMode={(mode) => {
           setActiveMode(mode);
           if (activeConversationId) {
-            CopilotClient.updateConversation(activeConversationId, { mode });
+            if (activeConversationId.startsWith('conv-guest-')) {
+              guestConversationsRef.current = guestConversationsRef.current.map((c) =>
+                c.id === activeConversationId ? { ...c, mode } : c
+              );
+            } else {
+              void CopilotClient.updateConversation(activeConversationId, { mode });
+            }
           }
         }}
         searchQuery={searchQuery}
@@ -1032,10 +1317,7 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
                     onQuickAction={handleQuickPrompt}
                     onRevealFullSolution={handleRevealFullSolution}
                     onRetryUnavailable={handleRetryFromMessage}
-                    onRegenerate={() => {
-                      const lastUserMsg = [...messages].reverse().find((m) => m.role === 'user');
-                      if (lastUserMsg) handleSendMessage(lastUserMsg.content);
-                    }}
+                    onRegenerate={() => handleRegenerateFromMessage(msg)}
                     onNavigateToCreator={() => onNavigateToTab?.('create')}
                   />
                 ))
@@ -1152,7 +1434,14 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
                 </div>
               </form>
               <p className="composer-note">
-                <span>{selectedModel} · {photoRemaining}/{DAILY_COPILOT_PHOTO_LIMIT} photos left{!AuthClient.hasSession() ? ` · ${guestDoubtsRemaining}/${GUEST_LIMITS.doubts} guest questions` : ''}</span>
+                <span>
+                  {selectedModel} · {photoRemaining}/{DAILY_COPILOT_PHOTO_LIMIT} photos left
+                  {AuthClient.hasSession() && serverDoubtQuota
+                    ? ` · ${serverDoubtQuota.remaining}/${serverDoubtQuota.limit} daily doubts left`
+                    : !AuthClient.hasSession()
+                    ? ` · ${guestDoubtsRemaining}/${GUEST_LIMITS.doubts} guest questions`
+                    : ''}
+                </span>
                 <span>Enter to send · Shift + Enter for a new line</span>
               </p>
             </div>
@@ -1174,6 +1463,37 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
               <div><strong>{user.currentStreak}</strong><span>day streak</span></div>
               <div><strong>{user.dailyQuestionsSolvedToday}/{user.dailyAllowanceLimit}</strong><span>today</span></div>
             </div>
+          </div>
+          <div className="context-card">
+            <label htmlFor="copilot-subject-select" className="micro block mb-1">Subject focus</label>
+            <select
+              id="copilot-subject-select"
+              value={activeSubject}
+              onChange={(e) => {
+                const nextSub = e.target.value as SubjectId;
+                setActiveSubject(nextSub);
+                if (activeConversationId) {
+                  if (activeConversationId.startsWith('conv-guest-')) {
+                    guestConversationsRef.current = guestConversationsRef.current.map((c) =>
+                      c.id === activeConversationId ? { ...c, subjectId: nextSub } : c
+                    );
+                    setActiveConversation((prev) => (prev ? { ...prev, subjectId: nextSub } : prev));
+                  } else {
+                    void CopilotClient.updateConversation(activeConversationId, { subjectId: nextSub }).then((updated) => {
+                      if (updated) setActiveConversation(updated);
+                    });
+                  }
+                }
+              }}
+              className="w-full rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs font-semibold text-ink"
+            >
+              <option value="math">Mathematics</option>
+              <option value="physics">Physics</option>
+              <option value="chemistry">Chemistry</option>
+              <option value="biology">Biology</option>
+              <option value="cs">Computer Science</option>
+              <option value="ai_ml">AI &amp; Machine Learning</option>
+            </select>
           </div>
           <div className="context-card">
             <span className="micro">Target</span>

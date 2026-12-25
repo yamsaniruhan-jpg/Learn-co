@@ -61,7 +61,7 @@ export async function authenticateUpgradeRequest(request: http.IncomingMessage):
     const cookies = parseCookiesHeader(request.headers.cookie);
     token = cookies[AUTH_COOKIE_NAME] || '';
   }
-  if (!token || token === 'null' || token === 'undefined') {
+  if (!token || token === 'null' || token === 'undefined' || token.length < 8 || token.length > 4096 || /\s/.test(token)) {
     return null;
   }
 
@@ -513,6 +513,24 @@ Tools: save_memory (study preferences/goals only), navigate_tab (open Learn.co t
     });
 
     return wss;
+  }
+
+  /** Close all active AMI live WebSocket clients and release the server. */
+  close() {
+    if (!this.wss) return;
+    for (const client of this.wss.clients) {
+      try {
+        client.close(1001, 'Server shutting down');
+      } catch {
+        // Ignore already-closed sockets
+      }
+    }
+    try {
+      this.wss.close();
+    } catch {
+      // Ignore close errors during shutdown
+    }
+    this.wss = null;
   }
 }
 

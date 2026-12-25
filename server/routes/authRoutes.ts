@@ -1,7 +1,15 @@
 import { Router, Request, Response } from 'express';
+import crypto from 'node:crypto';
 import { Database, hashPassword, verifyPassword } from '../db';
-import { requireAuth, getEffectiveRole, AuthenticatedRequest, extractAuthToken } from '../middleware/authMiddleware';
-import { ensureCsrfCookie, setAuthSessionCookies, clearAuthSessionCookies } from '../middleware/csrf';
+import {
+  requireAuth,
+  getEffectiveRole,
+  AuthenticatedRequest,
+  extractAuthToken,
+  invalidateTokenCache,
+  invalidateUserTokenCache,
+} from '../middleware/authMiddleware';
+import { AUTH_COOKIE_NAME, ensureCsrfCookie, setAuthSessionCookies, clearAuthSessionCookies } from '../middleware/csrf';
 import { OnboardingStatus } from '../../src/types/auth';
 import { FirestoreSyncService } from '../services/firestoreSync';
 import { adminAuth } from '../services/firebaseAdmin';
@@ -12,6 +20,42 @@ import { getOrCreateSqlUser, isOwnerEmail } from '../../src/db/users.ts';
 import { findAccountByEmailFromSql, persistAccountToSql } from '../../src/db/persistence';
 
 const router = Router();
+
+// Precomputed salted scrypt hash used to equalize signin latency when an email
+// is unknown or belongs to an OAuth-only account.
+const DUMMY_PASSWORD_HASH = hashPassword(crypto.randomBytes(24).toString('hex'));
+
+function revokeIncomingCookieSession(req: Request, nextToken?: string): void {
+  const previousCookie = typeof req.cookies?.[AUTH_COOKIE_NAME] === 'string'
+    ? req.cookies[AUTH_COOKIE_NAME].trim()
+    : '';
+  if (previousCookie && previousCookie !== 'null' && previousCookie !== 'undefined' && previousCookie !== nextToken) {
+    Database.revokeSession(previousCookie);
+    invalidateTokenCache(previousCookie);
+  }
+}
+
+function sanitizeOptionalAvatarUrl(raw: unknown): string | undefined {
+  if (typeof raw !== 'string') return undefined;
+  const trimmed = raw.trim();
+  if (!trimmed || trimmed.length > 2048) return undefined;
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) return trimmed;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+      return trimmed;
+    }
+  } catch {
+    return undefined;
+  }
+  return undefined;
+}
+
+function isWellFormedResetToken(raw: unknown): raw is string {
+  if (typeof raw !== 'string') return false;
+  const trimmed = raw.trim();
+  return trimmed.length >= 8 && trimmed.length <= 256 && !/\s/.test(trimmed);
+}
 
 // GET /api/auth/csrf - ensure double-submit CSRF cookie is present for SPA forms/requests
 router.get('/csrf', (req: Request, res: Response) => {
@@ -41,10 +85,28 @@ const signupLimiter = rateLimit({
   message: { error: 'Too many account creation attempts. Please try again later.' },
 });
 
+const googleAuthLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  skip: () => process.env.NODE_ENV === 'test',
+  message: { error: 'Too many Google sign-in attempts. Please try again later.' },
+});
+
+const resetPeekLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  skip: () => process.env.NODE_ENV === 'test',
+  message: { error: 'Too many reset verification attempts. Please try again later.' },
+});
+
 // POST /api/auth/signup
 router.post('/signup', signupLimiter, (req, res: Response) => {
   try {
-    const { email, password, fullName, timezone, idToken } = req.body;
+    const { email, password, fullName, timezone } = req.body;
 
     if (typeof email !== 'string' || email.length > 254 || !email.includes('@')) {
       res.status(400).json({ error: 'Please provide a valid email address.' });
@@ -56,13 +118,25 @@ router.post('/signup', signupLimiter, (req, res: Response) => {
       return;
     }
 
+    if (fullName !== undefined && fullName !== null && typeof fullName !== 'string') {
+      res.status(400).json({ error: 'Full name must be a string.' });
+      return;
+    }
+    if (timezone !== undefined && timezone !== null && typeof timezone !== 'string') {
+      res.status(400).json({ error: 'Timezone must be a string.' });
+      return;
+    }
+
+    const safeFullName = (typeof fullName === 'string' ? fullName.trim() : '').slice(0, 120) || email.split('@')[0].slice(0, 120);
+    const safeTimezone = (typeof timezone === 'string' ? timezone.trim() : '').slice(0, 80) || 'UTC';
+
     const { user, profile, token } = Database.createUser({
       email,
       password,
-      fullName: fullName || email.split('@')[0],
+      fullName: safeFullName,
       authProvider: 'email',
       avatarUrl: '/logo-mark.png',
-      timezone: timezone || 'UTC',
+      timezone: safeTimezone,
     });
 
     const gamification = Database.getGamification(user.id);
@@ -78,11 +152,11 @@ router.post('/signup', signupLimiter, (req, res: Response) => {
       authProvider: user.authProvider,
     }).catch((error) => console.warn('[CloudSQL] User sync on signup failed:', error));
 
+    revokeIncomingCookieSession(req, token);
     setAuthSessionCookies(req, res, token);
 
     res.status(201).json({
       token,
-      firebaseToken: idToken || null,
       user: {
         id: user.id,
         email: user.email,
@@ -101,7 +175,7 @@ router.post('/signup', signupLimiter, (req, res: Response) => {
 // POST /api/auth/signin
 router.post('/signin', signinLimiter, async (req, res: Response) => {
   try {
-    const { email, password, idToken } = req.body;
+    const { email, password } = req.body;
 
     if (typeof email !== 'string' || typeof password !== 'string' || !email || !password || email.length > 254 || password.length > 1024) {
       res.status(400).json({ error: 'A valid email and password are required.' });
@@ -122,8 +196,10 @@ router.post('/signin', signinLimiter, async (req, res: Response) => {
       }
     }
 
-    // Avoid exposing whether an email exists or which provider an account uses.
+    // Avoid exposing whether an email exists or which provider an account uses,
+    // and run dummy scrypt verification to mitigate timing side channels.
     if (!user || !user.passwordHash) {
+      verifyPassword(password, DUMMY_PASSWORD_HASH);
       res.status(401).json({ error: 'Invalid email or password. Try again or use your sign-in provider.' });
       return;
     }
@@ -144,6 +220,7 @@ router.post('/signin', signinLimiter, async (req, res: Response) => {
     user.updatedAt = new Date().toISOString();
 
     const token = Database.createSession(user.id);
+    revokeIncomingCookieSession(req, token);
     const storedProfile = Database.getProfile(user.id);
     const profile = storedProfile && isOwnerEmail(user.email) ? { ...storedProfile, role: 'student' as const } : storedProfile;
     const gamification = Database.getGamification(user.id);
@@ -167,7 +244,6 @@ router.post('/signin', signinLimiter, async (req, res: Response) => {
 
     res.json({
       token,
-      firebaseToken: idToken || null,
       user: {
         id: user.id,
         email: user.email,
@@ -184,7 +260,7 @@ router.post('/signin', signinLimiter, async (req, res: Response) => {
 });
 
 // POST /api/auth/google
-router.post('/google', async (req, res: Response) => {
+router.post('/google', googleAuthLimiter, async (req, res: Response) => {
   try {
     const { email, name, avatarUrl, timezone, intent = 'auto', idToken } = req.body;
 
@@ -247,16 +323,21 @@ router.post('/google', async (req, res: Response) => {
         return;
       }
 
+      const safeFallbackName = typeof name === 'string' ? name.trim().slice(0, 120) : undefined;
+      const safeFallbackAvatar = sanitizeOptionalAvatarUrl(avatarUrl);
+      const safeTimezone = (typeof timezone === 'string' ? timezone.trim() : '').slice(0, 80) || 'UTC';
+
       const created = Database.createUser({
         email: verifiedEmail,
-        fullName: decodedName || name || verifiedEmail.split('@')[0],
+        fullName: decodedName || safeFallbackName || verifiedEmail.split('@')[0],
         authProvider: 'google',
-        avatarUrl: decodedPicture || avatarUrl || '/logo-mark.png',
-        timezone: timezone || 'UTC',
+        avatarUrl: sanitizeOptionalAvatarUrl(decodedPicture) || safeFallbackAvatar || '/logo-mark.png',
+        timezone: safeTimezone,
       });
       user = created.user;
       if (decodedUid) {
         user.firebaseUid = decodedUid;
+        void persistAccountToSql(user);
       }
       token = created.token;
       profile = created.profile;
@@ -269,8 +350,8 @@ router.post('/google', async (req, res: Response) => {
       user.updatedAt = new Date().toISOString();
       token = Database.createSession(user.id);
       profile = Database.getProfile(user.id);
-      const preferredAvatar = decodedPicture || avatarUrl;
-      const preferredName = decodedName || name;
+      const preferredAvatar = sanitizeOptionalAvatarUrl(decodedPicture) || sanitizeOptionalAvatarUrl(avatarUrl);
+      const preferredName = decodedName || (typeof name === 'string' ? name.trim().slice(0, 120) : undefined);
       if (profile) {
         const profileUpdates: Record<string, any> = {};
         if (preferredAvatar && (!profile.avatarUrl || profile.avatarUrl === '/logo-mark.png')) {
@@ -298,6 +379,8 @@ router.post('/google', async (req, res: Response) => {
       if (profile) profile = { ...profile, role: 'admin' };
     }
 
+    revokeIncomingCookieSession(req, token);
+
     const gamification = Database.getGamification(user.id);
     const settings = Database.getSettings(user.id);
 
@@ -316,7 +399,6 @@ router.post('/google', async (req, res: Response) => {
 
     res.json({
       token,
-      googleToken: idToken || null,
       user: {
         id: user.id,
         email: user.email,
@@ -368,10 +450,16 @@ router.get('/me', requireAuth, (req: AuthenticatedRequest, res: Response) => {
 });
 
 // POST /api/auth/signout
-router.post('/signout', requireAuth, (req: AuthenticatedRequest, res: Response) => {
+router.post('/signout', (req: Request, res: Response) => {
   const token = extractAuthToken(req);
   if (token) {
     Database.revokeSession(token);
+    invalidateTokenCache(token);
+  }
+  const cookieToken = typeof req.cookies?.[AUTH_COOKIE_NAME] === 'string' ? req.cookies[AUTH_COOKIE_NAME].trim() : '';
+  if (cookieToken && cookieToken !== token) {
+    Database.revokeSession(cookieToken);
+    invalidateTokenCache(cookieToken);
   }
   clearAuthSessionCookies(req, res);
   res.json({ success: true, message: 'Signed out successfully.' });
@@ -444,7 +532,7 @@ const resetEmailLimiter = rateLimit({
   legacyHeaders: false,
   skip: (req: any) => process.env.NODE_ENV === 'test' || !String(req.body?.email || '').trim(),
   keyGenerator: (req: any) => {
-    const email = String(req.body?.email || '').trim().toLowerCase();
+    const email = String(req.body?.email || '').trim().toLowerCase().slice(0, 254);
     return `reset:email:${email}`;
   },
   message: { error: 'Too many reset requests for this address. Please try again later.' },
@@ -482,7 +570,7 @@ router.post('/forgot-password', resetIpLimiter, resetEmailLimiter, async (req, r
       res.status(400).json({ error: 'Email address is required.' });
       return;
     }
-    if (!isValidEmail(email)) {
+    if (email.length > 254 || !isValidEmail(email)) {
       res.status(400).json({ error: 'Please enter a valid email address.' });
       return;
     }
@@ -544,7 +632,11 @@ router.post('/forgot-password', resetIpLimiter, resetEmailLimiter, async (req, r
  * GET /api/auth/reset-password/:token
  * Lets the SPA confirm a link is valid before showing the "choose a password" form.
  */
-router.get('/reset-password/:token', (req, res: Response) => {
+router.get('/reset-password/:token', resetPeekLimiter, (req, res: Response) => {
+  if (!isWellFormedResetToken(req.params.token)) {
+    res.status(400).json({ valid: false, error: 'This reset link is invalid or has expired.' });
+    return;
+  }
   const result = Database.peekPasswordReset(req.params.token);
   if (!result) {
     res.status(400).json({ valid: false, error: 'This reset link is invalid or has expired.' });
@@ -562,7 +654,7 @@ router.post('/reset-password', resetIpLimiter, (req, res: Response) => {
     const token = String(req.body?.token || '').trim();
     const password = String(req.body?.password || '');
 
-    if (!token) {
+    if (!isWellFormedResetToken(token)) {
       res.status(400).json({ error: 'Reset token is required.' });
       return;
     }
@@ -582,9 +674,11 @@ router.post('/reset-password', resetIpLimiter, (req, res: Response) => {
       return;
     }
 
+    invalidateUserTokenCache(result.userId);
     // Existing sessions were revoked by consumePasswordReset; hand back a fresh one
     // so the user lands signed in rather than being bounced to the login screen.
     const session = Database.createSession(result.userId);
+    revokeIncomingCookieSession(req, session);
     const user = Database.findUserById(result.userId);
     setAuthSessionCookies(req, res, session);
     res.json({

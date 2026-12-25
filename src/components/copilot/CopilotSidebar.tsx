@@ -140,6 +140,7 @@ export const CopilotSidebar: React.FC<CopilotSidebarProps> = ({
         </div>
 
         <button
+          type="button"
           onClick={() => {
             onNewConversation();
             if (onCloseMobile) onCloseMobile();
@@ -158,6 +159,7 @@ export const CopilotSidebar: React.FC<CopilotSidebarProps> = ({
             placeholder="Search past tutoring chats..."
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
+            aria-label="Search past tutoring chats"
             className="w-full pl-8.5 pr-3 py-1.5 rounded-xl bg-subtle dark:bg-canvas border border-line focus:border-brand text-xs text-ink placeholder:text-ink-muted dark:placeholder:text-ink-muted transition-colors outline-hidden"
           />
         </div>
@@ -196,11 +198,13 @@ export const CopilotSidebar: React.FC<CopilotSidebarProps> = ({
                       type="text"
                       value={editTitle}
                       onChange={(e) => setEditTitle(e.target.value)}
+                      aria-label="Rename conversation title"
                       className="flex-1 px-2 py-1 bg-surface dark:bg-canvas rounded-lg border border-brand text-xs text-ink outline-hidden"
                       autoFocus
                     />
                     <button
                       type="submit"
+                      aria-label="Save conversation title"
                       className="p-1 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/12 rounded-lg"
                     >
                       <Check className="w-3.5 h-3.5" />
@@ -208,6 +212,7 @@ export const CopilotSidebar: React.FC<CopilotSidebarProps> = ({
                     <button
                       type="button"
                       onClick={handleCancelRename}
+                      aria-label="Cancel rename"
                       className="p-1 text-ink-muted hover:bg-tint rounded-lg"
                     >
                       <X className="w-3.5 h-3.5" />
@@ -225,31 +230,37 @@ export const CopilotSidebar: React.FC<CopilotSidebarProps> = ({
                         </span>
                       </div>
 
-                      {/* Action buttons (kept visible while confirming delete) */}
+                      {/* Action buttons (kept accessible via focus-within and touch screens) */}
                       <div
                         className={`${
-                          confirmDeleteId === conv.id ? 'flex' : 'hidden group-hover:flex'
+                          confirmDeleteId === conv.id
+                            ? 'flex'
+                            : 'flex md:hidden md:group-hover:flex md:group-focus-within:flex'
                         } items-center gap-0.5 shrink-0`}
                       >
                         {confirmDeleteId === conv.id ? (
                           <>
                             <button
+                              type="button"
                               onClick={(e) => {
                                 e.stopPropagation();
                                 setConfirmDeleteId(null);
                                 onDeleteConversation(conv.id);
                               }}
                               title="Confirm delete"
+                              aria-label={`Confirm delete ${conv.title}`}
                               className="p-1 text-white bg-rose-600 hover:bg-rose-700 rounded-lg cursor-pointer"
                             >
                               <Check className="w-3 h-3" />
                             </button>
                             <button
+                              type="button"
                               onClick={(e) => {
                                 e.stopPropagation();
                                 setConfirmDeleteId(null);
                               }}
                               title="Cancel delete"
+                              aria-label="Cancel delete"
                               className="p-1 text-ink-soft hover:text-ink rounded-lg hover:bg-tint cursor-pointer"
                             >
                               <X className="w-3 h-3" />
@@ -258,28 +269,34 @@ export const CopilotSidebar: React.FC<CopilotSidebarProps> = ({
                         ) : (
                           <>
                             <button
+                              type="button"
                               onClick={(e) => {
                                 e.stopPropagation();
                                 onTogglePin(conv.id, !conv.pinned);
                               }}
                               title={conv.pinned ? 'Unpin conversation' : 'Pin conversation'}
+                              aria-label={conv.pinned ? `Unpin ${conv.title}` : `Pin ${conv.title}`}
                               className="p-1 text-ink-muted hover:text-amber-500 rounded-lg hover:bg-tint"
                             >
                               <Pin className="w-3 h-3" />
                             </button>
                             <button
+                              type="button"
                               onClick={(e) => handleStartRename(conv, e)}
                               title="Rename conversation"
+                              aria-label={`Rename ${conv.title}`}
                               className="p-1 text-ink-muted hover:text-brand-text rounded-lg hover:bg-tint"
                             >
                               <Edit2 className="w-3 h-3" />
                             </button>
                             <button
+                              type="button"
                               onClick={(e) => {
                                 e.stopPropagation();
                                 setConfirmDeleteId(conv.id);
                               }}
                               title="Delete conversation"
+                              aria-label={`Delete ${conv.title}`}
                               className="p-1 text-ink-muted hover:text-rose-600 dark:hover:text-rose-400 rounded-lg hover:bg-rose-500/12"
                             >
                               <Trash2 className="w-3 h-3" />

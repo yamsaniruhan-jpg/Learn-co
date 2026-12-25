@@ -1116,6 +1116,26 @@ class StudyRoomHubService {
     return wss;
   }
 
+  /** Close all active study room sockets and release the WebSocket server. */
+  close() {
+    for (const conn of this.clients) {
+      try {
+        conn.ws.close(1001, 'Server shutting down');
+      } catch {
+        // Ignore already-closed sockets
+      }
+    }
+    this.clients.clear();
+    if (this.wss) {
+      try {
+        this.wss.close();
+      } catch {
+        // Ignore close errors during shutdown
+      }
+      this.wss = null;
+    }
+  }
+
   /** Helper for tests to reset room state cleanly */
   resetForTests() {
     this.rooms.clear();

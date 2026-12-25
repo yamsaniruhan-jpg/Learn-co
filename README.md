@@ -11,9 +11,9 @@ Learn.co is an integrated STEM learning workspace covering JEE Mains & Advanced,
 - **Frontend:** React 19, TypeScript, Vite 6, Tailwind CSS v4 (`@tailwindcss/vite`), Lucide React, KaTeX, `react-markdown`, `canvas-confetti`
 - **Lazy-Loaded Modules:** Three.js (3D Calculus & Physics visualizations), Recharts (analytics charts), per-subject curriculum chunks, `pdfjs-dist` (Creator Studio PDF ingestion)
 - **PWA:** `vite-plugin-pwa` (Workbox shell precaching with runtime caching for subject APIs and lazy chunks)
-- **Backend:** Node.js (`>= 22.13.0`), Express (`server.ts`), WebSockets (`ws`) for real-time study rooms
+- **Backend:** Node.js (`>=22.22.2 || >=24.15.0`), Express (`server.ts`), WebSockets (`ws`) for real-time study rooms
 - **Database:** Cloud SQL (PostgreSQL) managed with Drizzle ORM (`src/db/schema.ts`, `pg`), with an optional local-dev JSON fallback (`LEARNCO_JSON_FALLBACK=true`)
-- **AI Integration:** `@google/genai` (server-side only via `CopilotGateway` using `gemini-2.5-flash`, `gemini-2.5-pro`, and fallback models with a 20s timeout and RAG grounding)
+- **AI Integration:** `@google/genai` (server-side only via `CopilotGateway` using configurable `AI_MODEL_*` routing defaulting to `gemini-3.1-flash-lite` and `gemini-4-hydrogen` with fallback cascades, timeout guards, and RAG grounding)
 - **Auth & Security:**
   - Server-issued `HttpOnly`, `SameSite=Lax`, `Secure` session cookies storing SHA-256 token digests (`auth_sessions`)
   - Optional Firebase Authentication (Google Sign-In) & Firebase Admin token verification
@@ -25,10 +25,10 @@ Learn.co is an integrated STEM learning workspace covering JEE Mains & Advanced,
 
 ## Prerequisites & Local Setup
 
-1. **Node.js 24.12+ recommended** for the installed Firebase dependencies. The current `.nvmrc` and CI use Node 22, which produces dependency engine warnings; verify compatibility before deployment.
-2. **Install dependencies:**
+1. **Node.js `24.15+` recommended** for full engine compatibility with installed Firebase (`>=24.12.0`), `jsdom`, and `isomorphic-dompurify` (`^22.22.2 || ^24.15.0`). CI pins Node `24.15.0` and Bun `1.4.5` (`.bun-version`); local preview environments also support Node `22.22.2+` (`.nvmrc`).
+2. **Install dependencies (canonical lockfile is `bun.lock`):**
    ```bash
-   npm ci
+   bun install --frozen-lockfile
    ```
 3. **Configure environment variables:**
    Copy `.env.example` to `.env` and populate values as needed:

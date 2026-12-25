@@ -136,4 +136,5 @@ export interface CopilotPromptOptions {
   hintFirst?: boolean;
   revealFullSolution?: boolean;
   imageAttachment?: CopilotImageAttachment;
+  idempotencyKey?: string;
 }

@@ -63,16 +63,53 @@ function getGeminiClient(): GoogleGenAI | null {
   return cachedClient;
 }
 
-function withTimeout<T>(promise: Promise<T>, timeoutMs: number, errorMessage = 'Operation timed out'): Promise<T> {
+function createAbortError(message = 'Stream cancelled'): Error {
+  const err = new Error(message);
+  err.name = 'AbortError';
+  return err;
+}
+
+function withTimeout<T>(
+  promise: Promise<T>,
+  timeoutMs: number,
+  errorMessage = 'Operation timed out',
+  signal?: AbortSignal
+): Promise<T> {
+  if (signal?.aborted) {
+    return Promise.reject(createAbortError());
+  }
   return new Promise<T>((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error(errorMessage)), timeoutMs);
+    let settled = false;
+    const onAbort = () => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      reject(createAbortError());
+    };
+    const cleanup = () => {
+      clearTimeout(timer);
+      signal?.removeEventListener('abort', onAbort);
+    };
+    const timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      signal?.removeEventListener('abort', onAbort);
+      reject(new Error(errorMessage));
+    }, timeoutMs);
+
+    signal?.addEventListener('abort', onAbort, { once: true });
+
     promise.then(
       (val) => {
-        clearTimeout(timer);
+        if (settled) return;
+        settled = true;
+        cleanup();
         resolve(val);
       },
       (err) => {
-        clearTimeout(timer);
+        if (settled) return;
+        settled = true;
+        cleanup();
         reject(err);
       }
     );
@@ -172,6 +209,7 @@ export interface CopilotGenerationResult {
   artifact?: CopilotArtifact;
   fromCache?: boolean;
   hintOnly?: boolean;
+  aborted?: boolean;
   unavailableReason?: CopilotUnavailableReason;
   fallbackPracticeQuestions?: CopilotFallbackQuestion[];
   creditsCharged?: number;
@@ -235,7 +273,8 @@ export class CopilotGateway {
       mode,
       learnerLevel,
       context?.socraticGuidanceLevel || 'high',
-      effectiveHintFirst
+      effectiveHintFirst,
+      context?.subjectId
     );
 
     const cfg = getAiCostConfig();
@@ -349,7 +388,7 @@ Explanation: "${context.activeQuestion.explanation || ''}"\n\n`;
       subject: context?.subjectId || 'general',
       difficulty: learnerLevel,
       mode,
-      outputFormat: 'markdown',
+      outputFormat: selectedModel && !selectedModel.startsWith('auto') ? `markdown:${selectedModel}` : 'markdown',
       isPrivate: !isEligibleForSharedSemantic,
       userId,
     };
@@ -688,6 +727,42 @@ Explanation: "${context.activeQuestion.explanation || ''}"\n\n`;
     });
   }
 
+  private static async buildCancelledResult(params: {
+    prepared: NonNullable<Awaited<ReturnType<typeof CopilotGateway.prepareGeneration>>['prepared']>;
+    partialReply: string;
+    started: number;
+    reservation?: CreditReservation;
+  }): Promise<CopilotGenerationResult> {
+    if (params.reservation) {
+      await AiCostControlService.recordUsageOutcome({
+        reservation: params.reservation,
+        userId: params.prepared.userId,
+        feature: 'copilot_chat',
+        model: 'cancelled',
+        tier: params.prepared.routeDecision.tier,
+        inputTokens: 0,
+        outputTokens: 0,
+        cacheHit: false,
+        cacheLayer: 'none',
+        latencyMs: Date.now() - params.started,
+        success: false,
+        errorCode: 'CANCELLED',
+      }).catch(() => {});
+    }
+
+    return {
+      reply: params.partialReply,
+      modelUsed: 'cancelled',
+      citations: [],
+      toolCalls: [],
+      fromCache: false,
+      hintOnly: params.prepared.effectiveHintFirst,
+      aborted: true,
+      creditsCharged: 0,
+      creditsRemaining: Database.getAiCreditAccount(params.prepared.userId)?.balance ?? undefined,
+    };
+  }
+
   /**
    * Live token-streaming entrypoint for SSE endpoints with spy compatibility and abort handling.
    */
@@ -714,9 +789,21 @@ Explanation: "${context.activeQuestion.explanation || ''}"\n\n`;
     const prepared = prep.prepared!;
     const timeoutMs = params.timeoutMs ?? CopilotGateway.REQUEST_TIMEOUT_MS;
 
+    if (callbacks.signal?.aborted) {
+      return this.buildCancelledResult({ prepared, partialReply: '', started });
+    }
+
     const ai = getGeminiClient();
     let sawTimeout = false;
     let reservation: CreditReservation | undefined;
+    let lastPartialReply = '';
+    let emittedAnyToken = false;
+
+    const emitToken = (chunk: string) => {
+      if (!chunk || callbacks.signal?.aborted) return;
+      emittedAnyToken = true;
+      callbacks.onToken(chunk);
+    };
 
     if (ai) {
       reservation = await AiCostControlService.reserveForRequest({
@@ -745,9 +832,9 @@ Explanation: "${context.activeQuestion.explanation || ''}"\n\n`;
         '\n\nAutomatic artifact creation from this response is not available. Review the answer before using it; no deck or practice question was saved.';
 
       for (const model of candidateModels) {
-        if (callbacks.signal?.aborted) break;
+        if (callbacks.signal?.aborted || emittedAnyToken) break;
         for (let attempt = 1; attempt <= 2; attempt++) {
-          if (callbacks.signal?.aborted) break;
+          if (callbacks.signal?.aborted || emittedAnyToken) break;
           try {
             const isGemini4 = model.startsWith('gemini-4');
             const config: any = {
@@ -779,13 +866,18 @@ Explanation: "${context.activeQuestion.explanation || ''}"\n\n`;
                   config,
                 }) as Promise<AsyncIterable<any>>,
                 timeoutMs,
-                `Gemini request to ${model} timed out after ${Math.round(timeoutMs / 1000)}s`
+                `Gemini request to ${model} timed out after ${Math.round(timeoutMs / 1000)}s`,
+                callbacks.signal
               );
               for await (const chunk of stream) {
                 if (callbacks.signal?.aborted) break;
                 const piece = typeof chunk?.text === 'string' ? chunk.text : '';
                 if (piece) {
                   rawReply += piece;
+                  lastPartialReply = rawReply;
+                  if (containsStudyRestrictionMarker(rawReply.slice(-256))) {
+                    throw new AiStudyPolicyError();
+                  }
                   if (!prefixCleared) {
                     prefixHoldBuffer += piece;
                     if (containsStudyRestrictionMarker(prefixHoldBuffer)) {
@@ -796,22 +888,23 @@ Explanation: "${context.activeQuestion.explanation || ''}"\n\n`;
                       !couldBeStudyRestrictionPrefix(prefixHoldBuffer)
                     ) {
                       prefixCleared = true;
-                      callbacks.onToken(prefixHoldBuffer);
+                      emitToken(prefixHoldBuffer);
                       prefixHoldBuffer = '';
                     }
                   } else {
-                    callbacks.onToken(piece);
+                    emitToken(piece);
                   }
                 }
                 if (chunk?.usageMetadata) {
                   usageMeta = chunk.usageMetadata;
                 }
               }
+              if (callbacks.signal?.aborted) break;
               rawReply = rawReply.trim();
               assertStudyModelTextAllowed(rawReply);
               if (!prefixCleared && prefixHoldBuffer && !callbacks.signal?.aborted) {
                 prefixCleared = true;
-                callbacks.onToken(prefixHoldBuffer);
+                emitToken(prefixHoldBuffer);
                 prefixHoldBuffer = '';
               }
             } else {
@@ -822,13 +915,15 @@ Explanation: "${context.activeQuestion.explanation || ''}"\n\n`;
                   config,
                 }),
                 timeoutMs,
-                `Gemini request to ${model} timed out after ${Math.round(timeoutMs / 1000)}s`
+                `Gemini request to ${model} timed out after ${Math.round(timeoutMs / 1000)}s`,
+                callbacks.signal
               );
+              if (callbacks.signal?.aborted) break;
               rawReply = String(response?.text || '').trim();
               usageMeta = response?.usageMetadata || {};
               assertStudyModelTextAllowed(rawReply);
               if (rawReply && !callbacks.signal?.aborted) {
-                callbacks.onToken(rawReply);
+                emitToken(rawReply);
               }
             }
 
@@ -838,7 +933,7 @@ Explanation: "${context.activeQuestion.explanation || ''}"\n\n`;
 
             if (rawReply) {
               if (wantsArtifact) {
-                callbacks.onToken(artifactNotice);
+                emitToken(artifactNotice);
                 rawReply = `${rawReply}${artifactNotice}`;
               }
               return await this.finalizeSuccess({
@@ -871,7 +966,29 @@ Explanation: "${context.activeQuestion.explanation || ''}"\n\n`;
               }
               throw err;
             }
-            if (callbacks.signal?.aborted) break;
+            if (callbacks.signal?.aborted || err?.name === 'AbortError') break;
+
+            // Never splice a second model response on top of already-streamed tokens.
+            if (emittedAnyToken) {
+              if (reservation) {
+                await AiCostControlService.recordUsageOutcome({
+                  reservation,
+                  userId: prepared.userId,
+                  feature: 'copilot_chat',
+                  model,
+                  tier: prepared.routeDecision.tier,
+                  inputTokens: 0,
+                  outputTokens: 0,
+                  cacheHit: false,
+                  cacheLayer: 'none',
+                  latencyMs: Date.now() - started,
+                  success: false,
+                  errorCode: 'STREAM_INTERRUPTED',
+                }).catch(() => {});
+              }
+              throw new Error(err?.message || 'The live stream was interrupted mid-response.');
+            }
+
             const msg = String(err?.message || err || '');
             if (/timed out/i.test(msg)) {
               sawTimeout = true;
@@ -897,6 +1014,15 @@ Explanation: "${context.activeQuestion.explanation || ''}"\n\n`;
           }
         }
       }
+    }
+
+    if (callbacks.signal?.aborted) {
+      return this.buildCancelledResult({
+        prepared,
+        partialReply: lastPartialReply.trim(),
+        started,
+        reservation,
+      });
     }
 
     const fallback = await this.buildUnavailableResult({
