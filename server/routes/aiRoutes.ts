@@ -409,7 +409,7 @@ router.post('/quiz/generate', async (req: Request, res: Response) => {
     assertStudyQueryAllowed([String(subject)]);
     const diffTier = normalizeDifficulty(difficulty);
     const qType = normalizeQuestionType(questionType);
-    const safeCount = Math.min(8, Math.max(1, Number(count) || 4));
+    const safeCount = Math.min(10, Math.max(1, Number(count) || 4));
     const userId = getAuthenticatedUserId(req);
 
     // 1. Check Reusable Question Bank BEFORE calling AI
@@ -463,8 +463,8 @@ router.post('/quiz/generate', async (req: Request, res: Response) => {
       return;
     }
 
-    // 2. Otherwise generate in a reusable batch (up to 8 questions) via unified AiGateway + cache
-    const batchTarget = Math.min(8, Math.max(safeCount, 6));
+    // 2. Otherwise generate in a reusable batch (up to 10 questions) via unified AiGateway + cache
+    const batchTarget = Math.min(10, Math.max(safeCount, 6));
     const chapterInfo = chapter ? ` (Chapter: "${chapter}")` : '';
     const typeSpec =
       qType === 'true_false'
@@ -619,7 +619,23 @@ Return STRICT JSON: {"title":"...","overview":"2 sentences","simpleExplanation":
       return;
     }
 
-    const lesson = JSON.parse(jsonMatch[0]);
+    const rawLesson = JSON.parse(jsonMatch[0]);
+    const lesson = {
+      title: String(rawLesson?.title || topic),
+      overview: String(rawLesson?.overview || ''),
+      simpleExplanation: String(rawLesson?.simpleExplanation || ''),
+      keyTakeaways: Array.isArray(rawLesson?.keyTakeaways)
+        ? rawLesson.keyTakeaways.map(String).filter(Boolean)
+        : [],
+      workedExample: {
+        problem: String(rawLesson?.workedExample?.problem || ''),
+        solution: String(rawLesson?.workedExample?.solution || ''),
+      },
+      quickCheck: {
+        question: String(rawLesson?.quickCheck?.question || ''),
+        answer: String(rawLesson?.quickCheck?.answer || ''),
+      },
+    };
     assertStudyPayloadAllowed(lesson);
     recordAiUsage(userId);
     res.json({
@@ -696,7 +712,13 @@ Return STRICT JSON: {"title":"...","summary":"2 sentences","keyTerms":["..."],"m
       return;
     }
 
-    const note = JSON.parse(jsonMatch[0]);
+    const rawNote = JSON.parse(jsonMatch[0]);
+    const note = {
+      title: String(rawNote?.title || titleInput || `${subject} Study Notes`),
+      summary: String(rawNote?.summary || ''),
+      keyTerms: Array.isArray(rawNote?.keyTerms) ? rawNote.keyTerms.map(String).filter(Boolean) : [],
+      markdownNotes: String(rawNote?.markdownNotes || ''),
+    };
     assertStudyPayloadAllowed(note);
     recordAiUsage(userId);
     res.json({
@@ -759,7 +781,22 @@ Return STRICT JSON: {"headline":"...","priorityTopics":["..."],"dailySchedule":[
       return;
     }
 
-    const plan = JSON.parse(jsonMatch[0]);
+    const rawPlan = JSON.parse(jsonMatch[0]);
+    const plan = {
+      headline: String(rawPlan?.headline || `${safeDays}-Day Revision Plan`),
+      priorityTopics: Array.isArray(rawPlan?.priorityTopics)
+        ? rawPlan.priorityTopics.map(String).filter(Boolean)
+        : weakList,
+      dailySchedule: Array.isArray(rawPlan?.dailySchedule)
+        ? rawPlan.dailySchedule.map((d: any, idx: number) => ({
+            day: String(d?.day || `Day ${idx + 1}`),
+            focus: String(d?.focus || 'Focused Review'),
+            tasks: Array.isArray(d?.tasks) ? d.tasks.map(String).filter(Boolean) : [],
+            minutes: Math.max(10, Math.min(240, Number(d?.minutes) || 35)),
+          }))
+        : [],
+      cheatSheetMarkdown: String(rawPlan?.cheatSheetMarkdown || ''),
+    };
     assertStudyPayloadAllowed(plan);
     recordAiUsage(userId);
     res.json({

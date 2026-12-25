@@ -801,6 +801,7 @@ export function createMemoryRecord(
   if (!title || !content) {
     throw new Error('Both memory title and content are required.');
   }
+  assertStudyQueryAllowed([title, content]);
 
   const validCats: AmiMemoryCategory[] = ['preference', 'project', 'learning', 'instruction'];
   const validImp: AmiMemoryImportance[] = ['low', 'medium', 'high'];

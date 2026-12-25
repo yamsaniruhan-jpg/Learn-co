@@ -105,6 +105,12 @@ describe('AMI Intelligence Suite API & Security', () => {
       .set('Authorization', `Bearer ${token2}`);
     expect(u2Del.status).toBe(404);
 
+    const u2Put = await request(app)
+      .put(`/api/ami/memory/${memId}`)
+      .set('Authorization', `Bearer ${token2}`)
+      .send({ title: 'Cross-user overwrite attempt', content: 'Should fail 404' });
+    expect(u2Put.status).toBe(404);
+
     // User 1 updates and deletes cleanly
     const u1Update = await request(app)
       .put(`/api/ami/memory/${memId}`)

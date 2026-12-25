@@ -110,7 +110,7 @@ export const BossArenaTab: React.FC<BossArenaTabProps> = ({
     <div className="space-y-6">
       {/* Sub-view Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-2">
+        <div role="tablist" aria-label="Boss Arena views" className="flex flex-wrap gap-2">
           {[
             { id: 'solo' as const, label: 'Solo Boss & Class', icon: Swords },
             { id: 'shop' as const, label: `Armory & Shop (${profile.gold}g)`, icon: ShoppingBag },
@@ -123,11 +123,13 @@ export const BossArenaTab: React.FC<BossArenaTabProps> = ({
               <button
                 key={tab.id}
                 type="button"
+                role="tab"
+                aria-selected={active}
                 onClick={() => setSubView(tab.id)}
                 className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-extrabold border flex items-center gap-2 cursor-pointer transition-colors ${
                   active
                     ? 'bg-action text-white border-action dark:text-white dark:border-action'
-                    : 'bg-surface text-ink-soft border-line'
+                    : 'bg-surface text-ink-soft border-line hover:border-brand'
                 }`}
               >
                 <Icon className="w-4 h-4" />
@@ -181,7 +183,7 @@ export const BossArenaTab: React.FC<BossArenaTabProps> = ({
                 />
               </div>
 
-              <div className="p-3 rounded-xl bg-tint dark:bg-subtle border border-tint-strong dark:border-line text-xs font-bold text-[#FDE68A] flex items-center gap-2">
+              <div className="p-3 rounded-xl bg-[#27204D] dark:bg-subtle border border-brand dark:border-line text-xs font-bold text-[#FDE68A] dark:text-[#FCD34D] flex items-center gap-2">
                 <Timer className="w-4 h-4 shrink-0" />
                 <span>Speed Challenge: {boss.speedChallenge}</span>
               </div>
@@ -432,7 +434,7 @@ export const BossArenaTab: React.FC<BossArenaTabProps> = ({
               </div>
 
               {/* 45s Timed Raid Siege */}
-              <div className="p-4 rounded-xl bg-tint dark:bg-subtle border border-tint-strong dark:border-line space-y-3">
+              <div className="p-4 rounded-xl bg-[#27204D] dark:bg-subtle border border-brand dark:border-line space-y-3 text-white dark:text-ink">
                 <div className="flex items-center justify-between text-xs font-bold">
                   <span>45-Second Rapid Raid Siege (Target: 600 DMG)</span>
                   <span className="font-mono text-brand-text tabular-nums">{siegeTimeLeft}s</span>
@@ -468,14 +470,39 @@ export const BossArenaTab: React.FC<BossArenaTabProps> = ({
           {/* Team Bounty Board */}
           <div className="lg:col-span-6 p-5 rounded-2xl bg-surface border border-line space-y-4">
             <h4 className="text-sm font-black text-ink">Cohort Team Bounty Board</h4>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
               <input
                 type="text"
+                aria-label="New team bounty title"
                 placeholder="Post new team bounty..."
                 value={bountyTitle}
                 onChange={(e) => setBountyTitle(e.target.value)}
-                className="sm:col-span-2 min-h-[44px] px-3 py-2 rounded-xl bg-subtle border border-line text-xs font-bold text-ink"
+                className="sm:col-span-5 min-h-[44px] px-3 py-2 rounded-xl bg-subtle border border-line text-xs font-bold text-ink"
               />
+              <select
+                aria-label="Bounty subject"
+                value={bountySubject}
+                onChange={(e) => setBountySubject(e.target.value as AchieversBounty['subject'])}
+                className="sm:col-span-3 min-h-[44px] px-2.5 py-2 rounded-xl bg-subtle border border-line text-xs font-bold text-ink"
+              >
+                {(['physics', 'math', 'chemistry', 'coding', 'fitness'] as const).map((subj) => (
+                  <option key={subj} value={subj}>
+                    {subj.toUpperCase()}
+                  </option>
+                ))}
+              </select>
+              <select
+                aria-label="Bounty target damage"
+                value={bountyTarget}
+                onChange={(e) => setBountyTarget(Number(e.target.value))}
+                className="sm:col-span-2 min-h-[44px] px-2 py-2 rounded-xl bg-subtle border border-line text-xs font-bold text-ink tabular-nums"
+              >
+                {[300, 400, 600, 800, 1200].map((dmg) => (
+                  <option key={dmg} value={dmg}>
+                    {dmg} DMG
+                  </option>
+                ))}
+              </select>
               <button
                 type="button"
                 disabled={busy || !bountyTitle.trim()}
@@ -483,7 +510,7 @@ export const BossArenaTab: React.FC<BossArenaTabProps> = ({
                   await onCreateBounty(bountyTitle.trim(), bountySubject, bountyTarget);
                   setBountyTitle('');
                 }}
-                className="min-h-[44px] px-3 py-2 rounded-xl bg-action text-white text-xs font-black cursor-pointer flex items-center justify-center gap-1"
+                className="sm:col-span-2 min-h-[44px] px-3 py-2 rounded-xl bg-action text-white text-xs font-black cursor-pointer flex items-center justify-center gap-1 disabled:opacity-50"
               >
                 <Plus className="w-4 h-4" />
                 Post

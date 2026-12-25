@@ -670,6 +670,13 @@ export class AchieversClient {
       finalDamage: number;
       xpGain: number;
       goldGain: number;
+      reviewBreakdown?: Array<{
+        id: string;
+        selectedIndex: number | null;
+        correctIndex: number;
+        isCorrect: boolean;
+        explanation: string;
+      }>;
     }>('/api/achievers/custom-test/submit', {
       method: 'POST',
       body: JSON.stringify({ testId, answers }),

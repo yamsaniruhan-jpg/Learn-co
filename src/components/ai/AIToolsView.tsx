@@ -2,16 +2,21 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   BookOpen,
   Bot,
+  Check,
   CheckCircle2,
   ClipboardCheck,
+  Copy,
+  Download,
   FileText,
   GraduationCap,
   HelpCircle,
   Layers,
   ListChecks,
   RefreshCw,
+  RotateCcw,
   Save,
   Sparkles,
+  Trash2,
   XCircle,
 } from 'lucide-react';
 import type { ExplanationDifficulty, SubjectCurriculum, SubjectId } from '../../types/curriculum';
@@ -32,6 +37,19 @@ import { AIUsageIndicator, emitAiCreditsUpdated } from '../common/AIUsageIndicat
 
 type AiToolTab = 'teacher' | 'doubt' | 'quiz' | 'notes' | 'revision' | 'evaluator';
 
+const VALID_AI_TOOLS: readonly AiToolTab[] = [
+  'teacher',
+  'doubt',
+  'quiz',
+  'notes',
+  'revision',
+  'evaluator',
+];
+
+function isAiTool(val?: string): val is AiToolTab {
+  return Boolean(val && (VALID_AI_TOOLS as readonly string[]).includes(val));
+}
+
 const SUBJECT_OPTIONS: Array<{ id: SubjectId; label: string }> = [
   { id: 'math', label: 'Mathematics' },
   { id: 'cs', label: 'Computer Science & AI' },
@@ -48,18 +66,46 @@ const DIFFICULTY_OPTIONS: Array<{ id: ExplanationDifficulty; label: string; desc
   { id: 'advanced', label: 'Advanced', desc: 'Rigorous proofs' },
 ];
 
+const DOUBT_STARTERS = [
+  'Why does Bayes Theorem invert conditional probability?',
+  'Derive projectile range R = (v₀² sin 2θ)/g step-by-step',
+  'Compare Dijkstra vs Bellman-Ford negative edge handling',
+];
+
 interface AIToolsViewProps {
   onOpenAuthModal?: () => void;
+  initialTool?: string;
+  onChangeTool?: (tool: string) => void;
+  onNavigateToTab?: (tabId: string, context?: any) => void;
 }
 
-export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => {
+export const AIToolsView: React.FC<AIToolsViewProps> = ({
+  onOpenAuthModal,
+  initialTool,
+  onChangeTool,
+  onNavigateToTab,
+}) => {
   const { settings, isAuthenticated } = useAuth();
-  const [activeTool, setActiveTool] = useState<AiToolTab>('teacher');
+  const [activeTool, setActiveTool] = useState<AiToolTab>(() =>
+    isAiTool(initialTool) ? initialTool : 'teacher'
+  );
   const [difficulty, setDifficulty] = useState<ExplanationDifficulty>(
     settings?.learningPreferences?.preferredDifficulty || 'intermediate'
   );
   const [subjects, setSubjects] = useState<SubjectCurriculum[]>([]);
   const [weakTopicSuggestions, setWeakTopicSuggestions] = useState<string[]>([]);
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (isAiTool(initialTool) && initialTool !== activeTool) {
+      setActiveTool(initialTool);
+    }
+  }, [initialTool]);
+
+  const selectTool = (tool: AiToolTab) => {
+    setActiveTool(tool);
+    onChangeTool?.(tool);
+  };
 
   useEffect(() => {
     if (settings?.learningPreferences?.preferredDifficulty) {
@@ -102,6 +148,7 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
   const [showCheckAnswer, setShowCheckAnswer] = useState(false);
 
   // 2. AI Doubt Solver State
+  const [doubtSubject, setDoubtSubject] = useState<SubjectId>('math');
   const [doubtPrompt, setDoubtPrompt] = useState('');
   const [doubtMode, setDoubtMode] = useState<'conceptual_explainer' | 'step_by_step' | 'socratic_hint'>('step_by_step');
   const [doubtLoading, setDoubtLoading] = useState(false);
@@ -152,6 +199,28 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
   const selectedQuizChapters = useMemo(() => {
     return subjects.find((s) => s.id === quizSubject)?.chapters || [];
   }, [subjects, quizSubject]);
+
+  const copyMarkdown = async (key: string, text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedKey(key);
+      window.setTimeout(() => setCopiedKey((prev) => (prev === key ? null : prev)), 1600);
+    } catch {
+      // ignore clipboard errors
+    }
+  };
+
+  const downloadMarkdown = (filename: string, text: string) => {
+    const blob = new Blob([text], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
 
   const handleSaveNoteToLibrary = async (payload: {
     title: string;
@@ -248,11 +317,13 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
     if (doubtLoading || !doubtPrompt.trim()) return;
     setDoubtLoading(true);
     setDoubtError(null);
+    const subjLabel = SUBJECT_OPTIONS.find((s) => s.id === doubtSubject)?.label || doubtSubject;
     try {
       const res = await AiToolsClient.solveDoubt({
         prompt: doubtPrompt.trim(),
         mode: doubtMode,
         difficulty,
+        context: `Subject: ${subjLabel}`,
       });
       setDoubtReply(res.reply);
       updateCostSummary(res);
@@ -368,12 +439,35 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
     ).length;
   }, [quizSubmitted, quizQuestions, quizAnswers]);
 
+  const missedQuizQuestions = useMemo(() => {
+    if (!quizSubmitted) return [];
+    return quizQuestions.filter(
+      (q) =>
+        String(quizAnswers[q.id] || '').trim().toLowerCase() !==
+        String(q.correctAnswer || '').trim().toLowerCase()
+    );
+  }, [quizSubmitted, quizQuestions, quizAnswers]);
+
+  const answeredQuizCount = useMemo(
+    () => quizQuestions.filter((q) => Boolean(String(quizAnswers[q.id] || '').trim())).length,
+    [quizQuestions, quizAnswers]
+  );
+
+  const toolTabs = [
+    { id: 'teacher' as const, label: 'AI Teacher', icon: GraduationCap },
+    { id: 'doubt' as const, label: 'AI Doubt Solver', icon: HelpCircle },
+    { id: 'quiz' as const, label: 'AI Quiz Generator', icon: ListChecks },
+    { id: 'notes' as const, label: 'AI Notes Maker', icon: FileText },
+    { id: 'revision' as const, label: 'AI Revision Assistant', icon: RefreshCw },
+    { id: 'evaluator' as const, label: 'AI Test Evaluator', icon: ClipboardCheck },
+  ];
+
   return (
     <div className="max-w-7xl mx-auto space-y-6 pb-10">
       {/* Studio Header + Shared Difficulty Selector */}
       <div className="rounded-2xl bg-[var(--color-bg-surface)] border border-[var(--color-border)] p-5 sm:p-6 elev-1 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="space-y-1.5">
-          <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[var(--color-accent)]">
+          <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-brand-text">
             <Bot className="w-4 h-4" />
             <span>Learn-Co AI Learning Studio · Server-Protected</span>
           </div>
@@ -383,6 +477,24 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
           <p className="text-xs sm:text-sm text-[var(--color-text-secondary)] max-w-2xl">
             Teach any STEM concept, resolve doubts step-by-step, synthesize playable quizzes, organize study notes, generate adaptive revision plans, and grade written responses.
           </p>
+          {onNavigateToTab && (
+            <div className="flex flex-wrap gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => onNavigateToTab('saved-notes')}
+                className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--color-bg-subtle)] border border-[var(--color-border)] text-caption font-bold text-[var(--color-text-primary)] cursor-pointer"
+              >
+                Saved Notes Library
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigateToTab('ami')}
+                className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--color-bg-subtle)] border border-[var(--color-border)] text-caption font-bold text-brand-text cursor-pointer"
+              >
+                AMI Multimodal Suite
+              </button>
+            </div>
+          )}
         </div>
 
         {/* Explanation Difficulty + Live Credits */}
@@ -408,7 +520,7 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
                   onClick={() => setDifficulty(opt.id)}
                   className={`min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                     active
-                      ? 'bg-[var(--color-accent)] text-white shadow-sm'
+                      ? 'bg-action hover:bg-action-hover text-white shadow-sm'
                       : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]'
                   }`}
                 >
@@ -437,7 +549,7 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
             <button
               type="button"
               onClick={onOpenAuthModal}
-              className="min-h-[38px] px-4 py-1.5 rounded-xl bg-[var(--color-accent)] text-white font-bold text-xs cursor-pointer shrink-0"
+              className="min-h-[38px] px-4 py-1.5 rounded-xl bg-action hover:bg-action-hover text-white font-bold text-xs cursor-pointer shrink-0"
             >
               Sign in / Create Account
             </button>
@@ -450,15 +562,19 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
         role="tablist"
         aria-label="AI Learning Tools"
         className="flex gap-1.5 overflow-x-auto pb-1 border-b border-[var(--color-border)]"
+        onKeyDown={(e) => {
+          const idx = toolTabs.findIndex((t) => t.id === activeTool);
+          if (idx < 0) return;
+          if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            selectTool(toolTabs[(idx + 1) % toolTabs.length].id);
+          } else if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            selectTool(toolTabs[(idx - 1 + toolTabs.length) % toolTabs.length].id);
+          }
+        }}
       >
-        {[
-          { id: 'teacher' as const, label: 'AI Teacher', icon: GraduationCap },
-          { id: 'doubt' as const, label: 'AI Doubt Solver', icon: HelpCircle },
-          { id: 'quiz' as const, label: 'AI Quiz Generator', icon: ListChecks },
-          { id: 'notes' as const, label: 'AI Notes Maker', icon: FileText },
-          { id: 'revision' as const, label: 'AI Revision Assistant', icon: RefreshCw },
-          { id: 'evaluator' as const, label: 'AI Test Evaluator', icon: ClipboardCheck },
-        ].map((tab) => {
+        {toolTabs.map((tab) => {
           const Icon = tab.icon;
           const isActive = activeTool === tab.id;
           return (
@@ -467,10 +583,10 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
               type="button"
               role="tab"
               aria-selected={isActive}
-              onClick={() => setActiveTool(tab.id)}
+              onClick={() => selectTool(tab.id)}
               className={`min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 whitespace-nowrap cursor-pointer transition-colors ${
                 isActive
-                  ? 'bg-[var(--color-accent)] text-white'
+                  ? 'bg-action hover:bg-action-hover text-white'
                   : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-subtle)]'
               }`}
             >
@@ -489,7 +605,7 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
             className="lg:col-span-5 rounded-2xl bg-[var(--color-bg-surface)] border border-[var(--color-border)] p-5 space-y-4"
           >
             <h2 className="text-base font-bold text-[var(--color-text-primary)] flex items-center gap-2">
-              <GraduationCap className="w-5 h-5 text-[var(--color-accent)]" />
+              <GraduationCap className="w-5 h-5 text-brand-text" />
               <span>Lesson Parameters</span>
             </h2>
 
@@ -526,7 +642,7 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
                     key={sample}
                     type="button"
                     onClick={() => setTeacherTopic(sample)}
-                    className="text-caption font-semibold text-[var(--color-accent)] hover:underline cursor-pointer"
+                    className="text-caption font-semibold text-brand-text hover:underline cursor-pointer"
                   >
                     Try: {sample}
                   </button>
@@ -555,7 +671,7 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
             <button
               type="submit"
               disabled={teacherLoading || !teacherTopic.trim()}
-              className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-[var(--color-accent)] hover:opacity-95 disabled:opacity-50 text-white text-sm font-bold flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-action hover:bg-action-hover disabled:opacity-50 text-white text-sm font-bold flex items-center justify-center gap-2 cursor-pointer"
             >
               <Sparkles className="w-4 h-4" />
               <span>{teacherLoading ? 'Teaching Concept...' : `Teach at ${difficulty} Level`}</span>
@@ -575,45 +691,72 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
               <div className="space-y-5">
                 <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--color-border)] pb-4">
                   <div>
-                    <div className="text-xs font-bold uppercase tracking-wider text-[var(--color-accent)]">
+                    <div className="text-xs font-bold uppercase tracking-wider text-brand-text">
                       {difficulty} Lesson
                     </div>
                     <h3 className="text-xl font-black text-[var(--color-text-primary)] font-display">
                       {teacherLesson.title}
                     </h3>
                   </div>
-                  <button
-                    type="button"
-                    disabled={savingAction}
-                    onClick={() =>
-                      handleSaveNoteToLibrary({
-                        title: teacherLesson.title,
-                        subjectId: teacherSubject,
-                        summary: teacherLesson.overview,
-                        markdownNotes: `## Overview\n${teacherLesson.overview}\n\n## Explanation\n${teacherLesson.simpleExplanation}\n\n## Key Takeaways\n${teacherLesson.keyTakeaways.map((k) => `- ${k}`).join('\n')}\n\n## Worked Example\n**Problem:** ${teacherLesson.workedExample.problem}\n\n**Solution:** ${teacherLesson.workedExample.solution}`,
-                        keyTerms: teacherLesson.keyTakeaways.slice(0, 5),
-                        sourceType: 'ai_teacher',
-                      })
-                    }
-                    className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[var(--color-border)] hover:bg-[var(--color-bg-subtle)] text-xs font-bold flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <Save className="w-3.5 h-3.5 text-[var(--color-accent)]" />
-                    <span>Save Lesson</span>
-                  </button>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        void copyMarkdown(
+                          'teacher',
+                          `# ${teacherLesson.title}\n\n## Overview\n${teacherLesson.overview}\n\n## Explanation\n${teacherLesson.simpleExplanation}\n\n## Key Takeaways\n${teacherLesson.keyTakeaways.map((k) => `- ${k}`).join('\n')}\n\n## Worked Example\n**Problem:** ${teacherLesson.workedExample.problem}\n\n**Solution:** ${teacherLesson.workedExample.solution}`
+                        )
+                      }
+                      className="min-h-[40px] px-3 py-2 rounded-xl border border-[var(--color-border)] hover:bg-[var(--color-bg-subtle)] text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                    >
+                      {copiedKey === 'teacher' ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
+                      <span>{copiedKey === 'teacher' ? 'Copied' : 'Copy'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setQuizSubject(teacherSubject);
+                        setQuizTopic(teacherLesson.title);
+                        selectTool('quiz');
+                      }}
+                      className="min-h-[40px] px-3 py-2 rounded-xl bg-action hover:bg-action-hover text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <ListChecks className="w-3.5 h-3.5" />
+                      <span>Quiz Me</span>
+                    </button>
+                    <button
+                      type="button"
+                      disabled={savingAction}
+                      onClick={() =>
+                        handleSaveNoteToLibrary({
+                          title: teacherLesson.title,
+                          subjectId: teacherSubject,
+                          summary: teacherLesson.overview,
+                          markdownNotes: `## Overview\n${teacherLesson.overview}\n\n## Explanation\n${teacherLesson.simpleExplanation}\n\n## Key Takeaways\n${teacherLesson.keyTakeaways.map((k) => `- ${k}`).join('\n')}\n\n## Worked Example\n**Problem:** ${teacherLesson.workedExample.problem}\n\n**Solution:** ${teacherLesson.workedExample.solution}`,
+                          keyTerms: teacherLesson.keyTakeaways.slice(0, 5),
+                          sourceType: 'ai_teacher',
+                        })
+                      }
+                      className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[var(--color-border)] hover:bg-[var(--color-bg-subtle)] text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <Save className="w-3.5 h-3.5 text-brand-text" />
+                      <span>Save Lesson</span>
+                    </button>
+                  </div>
                 </div>
 
                 <div className="space-y-2">
                   <div className="text-xs font-bold uppercase tracking-wider text-[var(--color-text-muted)]">Overview</div>
-                  <p className="text-sm text-[var(--color-text-primary)] leading-relaxed">
-                    <FormattedMathText text={teacherLesson.overview} inline />
-                  </p>
+                  <div className="text-sm text-[var(--color-text-primary)] leading-relaxed">
+                    <FormattedMathText text={teacherLesson.overview} />
+                  </div>
                 </div>
 
                 <div className="p-4 rounded-xl bg-[var(--color-bg-subtle)] border border-[var(--color-border)] space-y-2">
-                  <div className="text-xs font-bold uppercase tracking-wider text-[var(--color-accent)]">Core Intuition</div>
-                  <p className="text-sm text-[var(--color-text-primary)] leading-relaxed whitespace-pre-line">
-                    <FormattedMathText text={teacherLesson.simpleExplanation} inline />
-                  </p>
+                  <div className="text-xs font-bold uppercase tracking-wider text-brand-text">Core Intuition</div>
+                  <div className="text-sm text-[var(--color-text-primary)] leading-relaxed">
+                    <FormattedMathText text={teacherLesson.simpleExplanation} />
+                  </div>
                 </div>
 
                 <div className="space-y-2">
@@ -630,12 +773,12 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
 
                 <div className="p-4 rounded-xl bg-tint border border-tint-strong space-y-2">
                   <div className="text-xs font-bold uppercase tracking-wider text-[var(--color-text-muted)]">Worked Example</div>
-                  <p className="text-sm font-semibold text-[var(--color-text-primary)]">
-                    <FormattedMathText text={teacherLesson.workedExample.problem} inline />
-                  </p>
-                  <p className="text-sm text-[var(--color-text-secondary)] whitespace-pre-line">
-                    <FormattedMathText text={teacherLesson.workedExample.solution} inline />
-                  </p>
+                  <div className="text-sm font-semibold text-[var(--color-text-primary)]">
+                    <FormattedMathText text={teacherLesson.workedExample.problem} />
+                  </div>
+                  <div className="text-sm text-[var(--color-text-secondary)]">
+                    <FormattedMathText text={teacherLesson.workedExample.solution} />
+                  </div>
                 </div>
 
                 <div className="p-4 rounded-xl border border-[var(--color-border)] space-y-2">
@@ -653,14 +796,14 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
                           teacherLesson.title
                         )
                       }
-                      className="text-xs font-bold text-[var(--color-accent)] hover:underline cursor-pointer"
+                      className="text-xs font-bold text-brand-text hover:underline cursor-pointer"
                     >
                       Save as Flashcard
                     </button>
                   </div>
-                  <p className="text-sm text-[var(--color-text-primary)]">
-                    <FormattedMathText text={teacherLesson.quickCheck.question} inline />
-                  </p>
+                  <div className="text-sm text-[var(--color-text-primary)]">
+                    <FormattedMathText text={teacherLesson.quickCheck.question} />
+                  </div>
                   <button
                     type="button"
                     onClick={() => setShowCheckAnswer((v) => !v)}
@@ -669,9 +812,9 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
                     {showCheckAnswer ? 'Hide Answer' : 'Reveal Check Answer'}
                   </button>
                   {showCheckAnswer && (
-                    <p className="text-sm text-emerald-600 dark:text-emerald-400 font-medium pt-1">
-                      <FormattedMathText text={teacherLesson.quickCheck.answer} inline />
-                    </p>
+                    <div className="text-sm text-emerald-700 dark:text-emerald-400 font-medium pt-1">
+                      <FormattedMathText text={teacherLesson.quickCheck.answer} />
+                    </div>
                   )}
                 </div>
               </div>
@@ -688,22 +831,38 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
             className="lg:col-span-5 rounded-2xl bg-[var(--color-bg-surface)] border border-[var(--color-border)] p-5 space-y-4"
           >
             <h2 className="text-base font-bold text-[var(--color-text-primary)] flex items-center gap-2">
-              <HelpCircle className="w-5 h-5 text-[var(--color-accent)]" />
+              <HelpCircle className="w-5 h-5 text-brand-text" />
               <span>Ask Any STEM Question</span>
             </h2>
 
-            <div className="space-y-1.5">
-              <label htmlFor="ai-doubt-mode" className="text-xs font-bold text-[var(--color-text-secondary)]">Guidance Style</label>
-              <select
-                id="ai-doubt-mode"
-                value={doubtMode}
-                onChange={(e) => setDoubtMode(e.target.value as any)}
-                className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] text-sm text-[var(--color-text-primary)]"
-              >
-                <option value="step_by_step">Full Step-by-Step Walkthrough</option>
-                <option value="conceptual_explainer">Conceptual Deep Dive</option>
-                <option value="socratic_hint">Socratic Hint (Nudge Without Spoiling)</option>
-              </select>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <label htmlFor="ai-doubt-subject" className="text-xs font-bold text-[var(--color-text-secondary)]">Subject</label>
+                <select
+                  id="ai-doubt-subject"
+                  value={doubtSubject}
+                  onChange={(e) => setDoubtSubject(e.target.value as SubjectId)}
+                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] text-sm text-[var(--color-text-primary)]"
+                >
+                  {SUBJECT_OPTIONS.map((s) => (
+                    <option key={s.id} value={s.id}>{s.label}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="space-y-1.5">
+                <label htmlFor="ai-doubt-mode" className="text-xs font-bold text-[var(--color-text-secondary)]">Guidance Style</label>
+                <select
+                  id="ai-doubt-mode"
+                  value={doubtMode}
+                  onChange={(e) => setDoubtMode(e.target.value as any)}
+                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] text-sm text-[var(--color-text-primary)]"
+                >
+                  <option value="step_by_step">Full Step-by-Step</option>
+                  <option value="conceptual_explainer">Conceptual Deep Dive</option>
+                  <option value="socratic_hint">Socratic Hint</option>
+                </select>
+              </div>
             </div>
 
             <div className="space-y-1.5">
@@ -717,6 +876,18 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
                 placeholder="Paste a problem, formula derivation question, or coding bug..."
                 className="w-full p-3.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] text-sm text-[var(--color-text-primary)]"
               />
+              <div className="flex flex-wrap gap-1.5 pt-1">
+                {DOUBT_STARTERS.map((st) => (
+                  <button
+                    key={st}
+                    type="button"
+                    onClick={() => setDoubtPrompt(st)}
+                    className="text-caption font-semibold text-brand-text hover:underline text-left cursor-pointer"
+                  >
+                    Try: {st}
+                  </button>
+                ))}
+              </div>
             </div>
 
             {doubtError && (
@@ -728,7 +899,7 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
             <button
               type="submit"
               disabled={doubtLoading || !doubtPrompt.trim()}
-              className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-[var(--color-accent)] text-white text-sm font-bold disabled:opacity-50 cursor-pointer"
+              className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-action hover:bg-action-hover text-white text-sm font-bold disabled:opacity-50 cursor-pointer"
             >
               {doubtLoading ? 'Analyzing...' : 'Solve Doubt'}
             </button>
@@ -741,29 +912,50 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
               </div>
             ) : (
               <>
-                <div className="flex items-center justify-between border-b border-[var(--color-border)] pb-3">
-                  <span className="text-xs font-bold uppercase tracking-wider text-[var(--color-accent)]">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-border)] pb-3">
+                  <span className="text-xs font-bold uppercase tracking-wider text-brand-text">
                     Doubt Resolution · {doubtMode.replace(/_/g, ' ')}
                   </span>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      handleSaveNoteToLibrary({
-                        title: doubtPrompt.slice(0, 64),
-                        subjectId: 'math',
-                        summary: `Solved in ${doubtMode.replace(/_/g, ' ')} mode`,
-                        markdownNotes: `**Question:**\n${doubtPrompt}\n\n**Solution:**\n${doubtReply}`,
-                        keyTerms: [],
-                        sourceType: 'ai_doubt_solver',
-                      })
-                    }
-                    className="min-h-[36px] px-3 py-1.5 rounded-xl border border-[var(--color-border)] text-xs font-bold flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <Save className="w-3.5 h-3.5" />
-                    <span>Save Solution</span>
-                  </button>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => void copyMarkdown('doubt', `**Question:**\n${doubtPrompt}\n\n**Solution:**\n${doubtReply}`)}
+                      className="min-h-[36px] px-3 py-1.5 rounded-xl border border-[var(--color-border)] text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                    >
+                      {copiedKey === 'doubt' ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
+                      <span>{copiedKey === 'doubt' ? 'Copied' : 'Copy'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        handleSaveNoteToLibrary({
+                          title: doubtPrompt.slice(0, 64),
+                          subjectId: doubtSubject,
+                          summary: `Solved in ${doubtMode.replace(/_/g, ' ')} mode`,
+                          markdownNotes: `**Question:**\n${doubtPrompt}\n\n**Solution:**\n${doubtReply}`,
+                          keyTerms: [],
+                          sourceType: 'ai_doubt_solver',
+                        })
+                      }
+                      className="min-h-[36px] px-3 py-1.5 rounded-xl border border-[var(--color-border)] text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <Save className="w-3.5 h-3.5" />
+                      <span>Save Solution</span>
+                    </button>
+                    <button
+                      type="button"
+                      aria-label="Clear doubt solution"
+                      onClick={() => {
+                        setDoubtReply(null);
+                        setDoubtPrompt('');
+                      }}
+                      className="min-h-[36px] px-2.5 py-1.5 rounded-xl border border-[var(--color-border)] text-xs font-bold text-[var(--color-text-muted)] hover:text-rose-600 cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
                 </div>
-                <div className="text-sm text-[var(--color-text-primary)] leading-relaxed whitespace-pre-line">
+                <div className="text-sm text-[var(--color-text-primary)] leading-relaxed">
                   <FormattedMathText text={doubtReply} />
                 </div>
               </>
@@ -860,7 +1052,7 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
               <button
                 type="submit"
                 disabled={quizLoading || (!quizTopic.trim() && !quizChapter.trim())}
-                className="flex-1 min-h-[44px] px-4 py-2 rounded-xl bg-[var(--color-accent)] text-white text-xs font-bold disabled:opacity-50 cursor-pointer"
+                className="flex-1 min-h-[44px] px-4 py-2 rounded-xl bg-action hover:bg-action-hover text-white text-xs font-bold disabled:opacity-50 cursor-pointer"
               >
                 {quizLoading ? 'Building...' : 'Generate'}
               </button>
@@ -875,24 +1067,67 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
 
           {quizQuestions.length > 0 && (
             <div className="space-y-4">
+              {!quizSubmitted && (
+                <div className="flex items-center justify-between text-xs font-bold text-[var(--color-text-secondary)] px-1 tabular-nums">
+                  <span>Progress: {answeredQuizCount} / {quizQuestions.length} answered</span>
+                  <span>{Math.round((answeredQuizCount / quizQuestions.length) * 100)}% complete</span>
+                </div>
+              )}
+
               {quizSubmitted && (
-                <div className="rounded-2xl bg-[var(--color-bg-surface)] border border-[var(--color-accent)] p-4 flex flex-wrap items-center justify-between gap-3">
+                <div className="rounded-2xl bg-[var(--color-bg-surface)] border border-brand p-4 flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <div className="text-xs font-bold uppercase text-[var(--color-accent)]">Quiz Score</div>
+                    <div className="text-xs font-bold uppercase text-brand-text">Quiz Score</div>
                     <div className="text-xl font-black tabular-nums text-[var(--color-text-primary)]">
                       {quizScore} / {quizQuestions.length} Correct ({Math.round((quizScore / quizQuestions.length) * 100)}%)
                     </div>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setQuizSubmitted(false);
-                      setQuizAnswers({});
-                    }}
-                    className="min-h-[40px] px-4 py-2 rounded-xl border border-[var(--color-border)] text-xs font-bold cursor-pointer"
-                  >
-                    Retake Quiz
-                  </button>
+                  <div className="flex flex-wrap gap-2">
+                    {missedQuizQuestions.length > 0 && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setQuizQuestions(missedQuizQuestions);
+                            setQuizSubmitted(false);
+                            setQuizAnswers({});
+                          }}
+                          className="min-h-[40px] px-3.5 py-2 rounded-xl bg-action hover:bg-action-hover text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                        >
+                          <RotateCcw className="w-3.5 h-3.5" />
+                          Retry Missed ({missedQuizQuestions.length})
+                        </button>
+                        {isAuthenticated && (
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              for (const mq of missedQuizQuestions) {
+                                await handleSaveFlashcard(
+                                  mq.questionText,
+                                  `${mq.correctAnswer} — ${mq.explanation}`,
+                                  quizSubject,
+                                  quizTopic || quizChapter
+                                );
+                              }
+                            }}
+                            className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[var(--color-border)] text-xs font-bold cursor-pointer"
+                          >
+                            Save Missed as Flashcards
+                          </button>
+                        )}
+                      </>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setQuizSubmitted(false);
+                        setQuizAnswers({});
+                      }}
+                      className="min-h-[40px] px-4 py-2 rounded-xl border border-[var(--color-border)] text-xs font-bold cursor-pointer"
+                    >
+                      Retake Quiz
+                    </button>
+                  </div>
                 </div>
               )}
 
@@ -957,6 +1192,7 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
                           const isPicked = picked === opt;
                           const isRight = quizSubmitted && opt === q.correctAnswer;
                           const isWrong = quizSubmitted && isPicked && opt !== q.correctAnswer;
+                          const badgeLetter = String.fromCharCode(65 + oIdx);
                           return (
                             <button
                               key={oIdx}
@@ -969,11 +1205,16 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
                                   : isWrong
                                   ? 'border-rose-500 bg-rose-500/10 text-rose-700 dark:text-rose-300'
                                   : isPicked
-                                  ? 'border-[var(--color-accent)] bg-[var(--color-accent)]/10 text-[var(--color-text-primary)] font-bold'
+                                  ? 'border-brand bg-tint text-[var(--color-text-primary)] font-bold'
                                   : 'border-[var(--color-border)] bg-[var(--color-bg-subtle)] text-[var(--color-text-secondary)]'
                               }`}
                             >
-                              <span><FormattedMathText text={opt} inline /></span>
+                              <span className="flex items-center gap-2">
+                                <span className="inline-flex items-center justify-center w-5 h-5 rounded bg-[var(--color-bg-surface)] border border-[var(--color-border)] text-caption font-black shrink-0">
+                                  {badgeLetter}
+                                </span>
+                                <span><FormattedMathText text={opt} inline /></span>
+                              </span>
                               {isRight && <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />}
                               {isWrong && <XCircle className="w-4 h-4 text-rose-500 shrink-0" />}
                             </button>
@@ -993,7 +1234,7 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
                           onClick={() =>
                             handleSaveFlashcard(q.questionText, `${q.correctAnswer} — ${q.explanation}`, quizSubject, quizTopic)
                           }
-                          className="text-[var(--color-accent)] font-bold hover:underline cursor-pointer shrink-0"
+                          className="text-brand-text font-bold hover:underline cursor-pointer shrink-0"
                         >
                           Save Flashcard
                         </button>
@@ -1008,7 +1249,7 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
                   type="button"
                   onClick={() => setQuizSubmitted(true)}
                   disabled={Object.keys(quizAnswers).length === 0}
-                  className="min-h-[44px] px-6 py-2.5 rounded-xl bg-[var(--color-accent)] text-white text-sm font-bold disabled:opacity-50 cursor-pointer"
+                  className="min-h-[44px] px-6 py-2.5 rounded-xl bg-action hover:bg-action-hover text-white text-sm font-bold disabled:opacity-50 cursor-pointer"
                 >
                   Check Quiz Answers
                 </button>
@@ -1026,7 +1267,7 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
             className="lg:col-span-5 rounded-2xl bg-[var(--color-bg-surface)] border border-[var(--color-border)] p-5 space-y-4"
           >
             <h2 className="text-base font-bold text-[var(--color-text-primary)] flex items-center gap-2">
-              <FileText className="w-5 h-5 text-[var(--color-accent)]" />
+              <FileText className="w-5 h-5 text-brand-text" />
               <span>Organize Study Material into Notes</span>
             </h2>
 
@@ -1078,7 +1319,7 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
             <button
               type="submit"
               disabled={notesLoading || !notesMaterial.trim()}
-              className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-[var(--color-accent)] text-white text-sm font-bold disabled:opacity-50 cursor-pointer"
+              className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-action hover:bg-action-hover text-white text-sm font-bold disabled:opacity-50 cursor-pointer"
             >
               {notesLoading ? 'Structuring Notes...' : 'Generate Structured Notes'}
             </button>
@@ -1096,24 +1337,42 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
                     <h3 className="text-lg font-black text-[var(--color-text-primary)]">{generatedNote.title}</h3>
                     <p className="text-xs text-[var(--color-text-secondary)]">{generatedNote.summary}</p>
                   </div>
-                  <button
-                    type="button"
-                    disabled={savingAction}
-                    onClick={() =>
-                      handleSaveNoteToLibrary({
-                        title: generatedNote.title,
-                        subjectId: notesSubject,
-                        summary: generatedNote.summary,
-                        markdownNotes: generatedNote.markdownNotes,
-                        keyTerms: generatedNote.keyTerms,
-                        sourceType: 'ai_notes_maker',
-                      })
-                    }
-                    className="min-h-[40px] px-3.5 py-2 rounded-xl bg-[var(--color-accent)] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <Save className="w-3.5 h-3.5" />
-                    <span>Save to My Notes</span>
-                  </button>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => void copyMarkdown('notes', `# ${generatedNote.title}\n\n${generatedNote.markdownNotes}`)}
+                      className="min-h-[40px] px-3 py-2 rounded-xl border border-[var(--color-border)] text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                    >
+                      {copiedKey === 'notes' ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
+                      <span>{copiedKey === 'notes' ? 'Copied' : 'Copy'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => downloadMarkdown(`learnco-notes-${Date.now()}.md`, `# ${generatedNote.title}\n\n${generatedNote.markdownNotes}\n`)}
+                      className="min-h-[40px] px-3 py-2 rounded-xl border border-[var(--color-border)] text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      <span>.md</span>
+                    </button>
+                    <button
+                      type="button"
+                      disabled={savingAction}
+                      onClick={() =>
+                        handleSaveNoteToLibrary({
+                          title: generatedNote.title,
+                          subjectId: notesSubject,
+                          summary: generatedNote.summary,
+                          markdownNotes: generatedNote.markdownNotes,
+                          keyTerms: generatedNote.keyTerms,
+                          sourceType: 'ai_notes_maker',
+                        })
+                      }
+                      className="min-h-[40px] px-3.5 py-2 rounded-xl bg-action hover:bg-action-hover text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <Save className="w-3.5 h-3.5" />
+                      <span>Save to My Notes</span>
+                    </button>
+                  </div>
                 </div>
 
                 {generatedNote.keyTerms.length > 0 && (
@@ -1123,7 +1382,7 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
                   </div>
                 )}
 
-                <div className="text-sm text-[var(--color-text-primary)] whitespace-pre-line leading-relaxed">
+                <div className="text-sm text-[var(--color-text-primary)] leading-relaxed">
                   <FormattedMathText text={generatedNote.markdownNotes} />
                 </div>
               </>
@@ -1140,7 +1399,7 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
             className="lg:col-span-5 rounded-2xl bg-[var(--color-bg-surface)] border border-[var(--color-border)] p-5 space-y-4"
           >
             <h2 className="text-base font-bold text-[var(--color-text-primary)] flex items-center gap-2">
-              <Layers className="w-5 h-5 text-[var(--color-accent)]" />
+              <Layers className="w-5 h-5 text-brand-text" />
               <span>Revision Plan Builder</span>
             </h2>
 
@@ -1212,7 +1471,7 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
             <button
               type="submit"
               disabled={revLoading}
-              className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-[var(--color-accent)] text-white text-sm font-bold disabled:opacity-50 cursor-pointer"
+              className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-action hover:bg-action-hover text-white text-sm font-bold disabled:opacity-50 cursor-pointer"
             >
               {revLoading ? 'Building Plan...' : 'Generate Adaptive Revision Plan'}
             </button>
@@ -1232,23 +1491,40 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
                       Priority: {revPlan.priorityTopics.join(' · ')}
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      handleSaveNoteToLibrary({
-                        title: `Revision Plan: ${revPlan.headline}`,
-                        subjectId: revSubject,
-                        summary: revPlan.priorityTopics.join(', '),
-                        markdownNotes: revPlan.cheatSheetMarkdown,
-                        keyTerms: revPlan.priorityTopics,
-                        sourceType: 'ai_notes_maker',
-                      })
-                    }
-                    className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[var(--color-border)] text-xs font-bold flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <Save className="w-3.5 h-3.5" />
-                    <span>Save Cheat Sheet</span>
-                  </button>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        void copyMarkdown(
+                          'rev',
+                          `# ${revPlan.headline}\n\n${revPlan.dailySchedule
+                            .map((d) => `## ${d.day} — ${d.focus} (${d.minutes}m)\n${d.tasks.map((t) => `- ${t}`).join('\n')}`)
+                            .join('\n\n')}\n\n## Cheat Sheet\n${revPlan.cheatSheetMarkdown}`
+                        )
+                      }
+                      className="min-h-[40px] px-3 py-2 rounded-xl border border-[var(--color-border)] text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                    >
+                      {copiedKey === 'rev' ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
+                      <span>{copiedKey === 'rev' ? 'Copied' : 'Copy'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        handleSaveNoteToLibrary({
+                          title: `Revision Plan: ${revPlan.headline}`,
+                          subjectId: revSubject,
+                          summary: revPlan.priorityTopics.join(', '),
+                          markdownNotes: revPlan.cheatSheetMarkdown,
+                          keyTerms: revPlan.priorityTopics,
+                          sourceType: 'ai_notes_maker',
+                        })
+                      }
+                      className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[var(--color-border)] text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <Save className="w-3.5 h-3.5" />
+                      <span>Save Cheat Sheet</span>
+                    </button>
+                  </div>
                 </div>
 
                 <div className="space-y-2.5">
@@ -1258,7 +1534,7 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
                       className="p-3.5 rounded-xl bg-[var(--color-bg-subtle)] border border-[var(--color-border)] space-y-1.5"
                     >
                       <div className="flex items-center justify-between text-xs font-bold">
-                        <span className="text-[var(--color-accent)]">{d.day} · {d.focus}</span>
+                        <span className="text-brand-text">{d.day} · {d.focus}</span>
                         <span className="font-mono tabular-nums text-[var(--color-text-muted)]">{d.minutes} min</span>
                       </div>
                       <ul className="space-y-1 text-xs text-[var(--color-text-primary)]">
@@ -1270,7 +1546,7 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
                   ))}
                 </div>
 
-                <div className="p-4 rounded-xl border border-[var(--color-border)] text-sm whitespace-pre-line">
+                <div className="p-4 rounded-xl border border-[var(--color-border)] text-sm">
                   <div className="text-xs font-bold uppercase tracking-wider text-[var(--color-text-muted)] mb-2">
                     High-Yield Revision Cheat Sheet
                   </div>
@@ -1290,7 +1566,7 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
             className="lg:col-span-5 rounded-2xl bg-[var(--color-bg-surface)] border border-[var(--color-border)] p-5 space-y-4"
           >
             <h2 className="text-base font-bold text-[var(--color-text-primary)] flex items-center gap-2">
-              <ClipboardCheck className="w-5 h-5 text-[var(--color-accent)]" />
+              <ClipboardCheck className="w-5 h-5 text-brand-text" />
               <span>Written Response Grader</span>
             </h2>
 
@@ -1355,7 +1631,7 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
             <button
               type="submit"
               disabled={evalLoading || !evalPrompt.trim() || !evalAnswer.trim()}
-              className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-[var(--color-accent)] text-white text-sm font-bold disabled:opacity-50 cursor-pointer"
+              className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-action hover:bg-action-hover text-white text-sm font-bold disabled:opacity-50 cursor-pointer"
             >
               {evalLoading ? 'Evaluating Submission...' : 'Evaluate Answer'}
             </button>
@@ -1370,12 +1646,44 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
               <>
                 <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--color-border)] pb-4">
                   <div>
-                    <div className="text-xs font-bold uppercase tracking-wider text-[var(--color-accent)]">
+                    <div className="text-xs font-bold uppercase tracking-wider text-brand-text">
                       Evaluation Result
                     </div>
                     <div className="text-2xl font-black text-[var(--color-text-primary)] tabular-nums">
                       {evalResult.score} / 100 · {evalResult.gradeBand}
                     </div>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        void copyMarkdown(
+                          'eval',
+                          `# Score: ${evalResult.score}/100 (${evalResult.gradeBand})\n\n## Feedback\n${evalResult.constructiveFeedback}\n\n## Model Solution\n${evalResult.modelSolution}`
+                        )
+                      }
+                      className="min-h-[38px] px-3 py-1.5 rounded-xl border border-[var(--color-border)] text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                    >
+                      {copiedKey === 'eval' ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
+                      <span>{copiedKey === 'eval' ? 'Copied' : 'Copy'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        handleSaveNoteToLibrary({
+                          title: `Evaluation (${evalResult.score}/100): ${evalPrompt.slice(0, 48)}`,
+                          subjectId: evalSubject,
+                          summary: `${evalResult.gradeBand} — ${evalResult.constructiveFeedback.slice(0, 100)}`,
+                          markdownNotes: `## Prompt\n${evalPrompt}\n\n## Feedback\n${evalResult.constructiveFeedback}\n\n## Model Solution\n${evalResult.modelSolution}`,
+                          keyTerms: evalResult.gaps.slice(0, 4),
+                          sourceType: 'ai_notes_maker',
+                        })
+                      }
+                      className="min-h-[38px] px-3 py-1.5 rounded-xl border border-[var(--color-border)] text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <Save className="w-3.5 h-3.5" />
+                      <span>Save Model Solution</span>
+                    </button>
                   </div>
                 </div>
 
@@ -1407,18 +1715,18 @@ export const AIToolsView: React.FC<AIToolsViewProps> = ({ onOpenAuthModal }) => 
                   <div className="text-xs font-bold uppercase tracking-wider text-[var(--color-text-muted)]">
                     Constructive Feedback
                   </div>
-                  <p className="text-sm text-[var(--color-text-primary)] leading-relaxed">
-                    <FormattedMathText text={evalResult.constructiveFeedback} inline />
-                  </p>
+                  <div className="text-sm text-[var(--color-text-primary)] leading-relaxed">
+                    <FormattedMathText text={evalResult.constructiveFeedback} />
+                  </div>
                 </div>
 
                 <div className="p-4 rounded-xl bg-[var(--color-bg-subtle)] border border-[var(--color-border)] space-y-1.5">
-                  <div className="text-xs font-bold uppercase tracking-wider text-[var(--color-accent)]">
+                  <div className="text-xs font-bold uppercase tracking-wider text-brand-text">
                     Model Solution
                   </div>
-                  <p className="text-sm text-[var(--color-text-primary)] whitespace-pre-line leading-relaxed">
-                    <FormattedMathText text={evalResult.modelSolution} inline />
-                  </p>
+                  <div className="text-sm text-[var(--color-text-primary)] leading-relaxed">
+                    <FormattedMathText text={evalResult.modelSolution} />
+                  </div>
                 </div>
               </>
             )}

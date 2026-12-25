@@ -13,6 +13,11 @@ import {
   AlertCircle,
   CheckCircle2,
   Loader2,
+  Copy,
+  Check,
+  BookmarkPlus,
+  Bot,
+  Trash2,
 } from 'lucide-react';
 import { AuthClient } from '../../services/authClient';
 import { AmiClient } from '../../services/amiClient';
@@ -28,11 +33,12 @@ import {
   STUDY_ONLY_ERROR_CODE,
   STUDY_ONLY_REFUSAL_MESSAGE,
 } from '../../utils/studyGuardrail';
-import type { AmiVoiceName } from '../../types/ami';
+import type { AmiAgentMode, AmiVoiceName } from '../../types/ami';
 
 interface AmiLiveVoicePanelProps {
   onNavigateToTab?: (tabId: string) => void;
   onMemorySaved?: () => void;
+  onSendToAgent?: (prompt: string, agentMode?: AmiAgentMode) => void;
 }
 
 interface TranscriptLine {
@@ -54,6 +60,7 @@ const VOICES: Array<{ id: AmiVoiceName; label: string; tone: string }> = [
 export const AmiLiveVoicePanel: React.FC<AmiLiveVoicePanelProps> = ({
   onNavigateToTab,
   onMemorySaved,
+  onSendToAgent,
 }) => {
   const [isAuthenticated, setIsAuthenticated] = useState(() => AuthClient.hasSession());
   const [status, setStatus] = useState<'idle' | 'connecting' | 'live' | 'voice_turn' | 'error'>('idle');
@@ -65,6 +72,8 @@ export const AmiLiveVoicePanel: React.FC<AmiLiveVoicePanelProps> = ({
   const [wakeWordSupported, setWakeWordSupported] = useState(false);
   const [micLevel, setMicLevel] = useState(0);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [copiedTranscript, setCopiedTranscript] = useState(false);
   const [textDraft, setTextDraft] = useState('');
   const [sessionFocus, setSessionFocus] = useState('');
   const [turnPendingReply, setTurnPendingReply] = useState(false);
@@ -768,6 +777,54 @@ export const AmiLiveVoicePanel: React.FC<AmiLiveVoicePanelProps> = ({
     void sendVoiceTurnText(clean);
   };
 
+  const spokenTurns = transcripts.filter((t) => t.speaker === 'you' || t.speaker === 'ami');
+
+  const handleCopyTranscript = async () => {
+    const md = transcripts
+      .map((t) => `**${t.speaker === 'you' ? 'You' : t.speaker === 'ami' ? 'AMI Live' : 'System'}** (${t.timestamp}):\n${t.text}`)
+      .join('\n\n');
+    try {
+      await navigator.clipboard.writeText(`# AMI Live Voice Session\n\n${md}`);
+      setCopiedTranscript(true);
+      window.setTimeout(() => setCopiedTranscript(false), 1600);
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleSaveTranscriptToVault = async () => {
+    if (spokenTurns.length === 0) return;
+    setErrorMsg(null);
+    try {
+      const summary = spokenTurns
+        .slice(-6)
+        .map((t) => `${t.speaker === 'you' ? 'Q' : 'AMI'}: ${t.text.slice(0, 140)}`)
+        .join(' | ');
+      await AmiClient.saveMemory({
+        title: `Voice Session: ${(sessionFocus || spokenTurns[0].text).slice(0, 70)}`,
+        content: summary.slice(0, 850),
+        category: 'learning',
+        importance: 'medium',
+      });
+      setNotice('Saved Live Voice transcript highlights to Memory Vault.');
+      onMemorySaved?.();
+    } catch (err: any) {
+      setErrorMsg(err?.message || 'Unable to save transcript to Memory Vault.');
+    }
+  };
+
+  const handleClearTranscript = () => {
+    setNotice(null);
+    setTranscripts([
+      {
+        id: `init-${Date.now()}`,
+        speaker: 'system',
+        text: 'Transcript cleared. Ready for your next voice or text turn.',
+        timestamp: new Date().toLocaleTimeString(),
+      },
+    ]);
+  };
+
   const effectiveMicLevel = status === 'voice_turn' || turnMicListening ? turnMicLevel : micLevel;
   const isTurnActive = status === 'voice_turn' || turnMicListening;
 
@@ -837,7 +894,7 @@ export const AmiLiveVoicePanel: React.FC<AmiLiveVoicePanelProps> = ({
                   <div className="text-xs font-black">{v.label}</div>
                   <div
                     className={`text-caption font-semibold ${
-                      voiceName === v.id ? 'text-[#EDE9FE] dark:text-[#18181B]' : 'text-ink-soft'
+                      voiceName === v.id ? 'text-white/90' : 'text-ink-soft'
                     }`}
                   >
                     {v.tone}
@@ -1026,12 +1083,66 @@ export const AmiLiveVoicePanel: React.FC<AmiLiveVoicePanelProps> = ({
 
       {/* Right Live Transcript Feed */}
       <div className="lg:col-span-7 rounded-xl p-5 bg-surface border border-line flex flex-col min-h-[420px]">
-        <div className="flex items-center justify-between pb-3 border-b-2 border-[#E6E0FA] dark:border-[#27272A]">
-          <h4 className="text-sm font-black text-ink">Live Voice Transcript</h4>
-          <span className="text-caption font-bold text-ink-soft">
-            {status === 'live' ? 'Interrupt AMI anytime by speaking' : 'Voice input & text turns active'}
-          </span>
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-line">
+          <div>
+            <h4 className="text-sm font-black text-ink">Live Voice Transcript</h4>
+            <span className="text-caption font-bold text-ink-soft">
+              {status === 'live' ? 'Interrupt AMI anytime by speaking' : 'Voice input & text turns active'}
+            </span>
+          </div>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => void handleCopyTranscript()}
+              className="min-h-[34px] px-2.5 py-1 rounded-lg bg-canvas dark:bg-subtle border border-line text-caption font-black text-ink flex items-center gap-1 cursor-pointer"
+            >
+              {copiedTranscript ? <Check className="w-3 h-3 text-positive" /> : <Copy className="w-3 h-3" />}
+              {copiedTranscript ? 'Copied' : 'Copy'}
+            </button>
+            {spokenTurns.length > 0 && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => void handleSaveTranscriptToVault()}
+                  className="min-h-[34px] px-2.5 py-1 rounded-lg bg-canvas dark:bg-subtle border border-line text-caption font-black text-ink flex items-center gap-1 cursor-pointer"
+                >
+                  <BookmarkPlus className="w-3 h-3 text-brand-text" /> Save Vault
+                </button>
+                {onSendToAgent && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onSendToAgent(
+                        `Continue from my Live Voice session:\n${spokenTurns
+                          .slice(-4)
+                          .map((t) => `${t.speaker === 'you' ? 'Me' : 'AMI'}: ${t.text}`)
+                          .join('\n')}\n\nProvide structured revision notes and 3 practice questions.`,
+                        'education'
+                      )
+                    }
+                    className="min-h-[34px] px-2.5 py-1 rounded-lg bg-action text-white text-caption font-black flex items-center gap-1 cursor-pointer"
+                  >
+                    <Bot className="w-3 h-3" /> Send to Agent
+                  </button>
+                )}
+                <button
+                  type="button"
+                  aria-label="Clear voice transcript"
+                  onClick={handleClearTranscript}
+                  className="min-h-[34px] px-2 py-1 rounded-lg bg-canvas dark:bg-subtle border border-line text-caption font-black text-ink-soft hover:text-[#E53935] cursor-pointer"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              </>
+            )}
+          </div>
         </div>
+
+        {notice && (
+          <div className="mt-2 p-2 rounded-lg bg-[#D9F7EA] dark:bg-[#113325] border border-[#2FA87A] text-caption font-bold text-[#0E5E40] dark:text-[#6EE7B7]">
+            {notice}
+          </div>
+        )}
 
         <div className="flex-1 overflow-y-auto space-y-2.5 py-3 max-h-[340px]">
           {transcripts.map((line) => (
