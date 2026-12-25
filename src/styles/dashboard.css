@@ -308,3 +308,76 @@
 @media (max-width: 480px) {
   .task-open-btn > .inline-flex { display: none; }
 }
+
+
+/* Premium dashboard hierarchy and interaction refinement */
+.dash { gap: clamp(18px, 2vw, 24px); }
+.dash-head { align-items: center; }
+.dash-head h1 { font-size: clamp(1.75rem, 3vw, 2.35rem); line-height: 1.12; }
+.dash-head p { font-size: 14px; line-height: 1.65; }
+.dash-hero { gap: 18px; }
+.continue-card {
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: var(--elev-2);
+  transition: box-shadow 180ms ease, transform 180ms ease;
+}
+.continue-card:hover { box-shadow: var(--elev-3); transform: translateY(-2px); }
+.continue-media img { min-height: 150px; }
+.continue-body { padding: clamp(18px, 2vw, 24px); gap: 7px; }
+.continue-body h2 { font-size: clamp(1.2rem, 1.8vw, 1.45rem); }
+.continue-body > p { font-size: 13.5px; line-height: 1.6; }
+.goal-card, .ai-card {
+  border-radius: 20px;
+  box-shadow: var(--elev-1);
+}
+.ai-card {
+  background:
+    radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--brand-tint-strong) 44%, transparent), transparent 58%),
+    var(--color-bg-surface);
+}
+.metric-strip { gap: 14px; }
+.metric-tile {
+  min-height: 112px;
+  padding: 17px 18px;
+  border-radius: 17px;
+  background: linear-gradient(145deg, var(--color-bg-surface), color-mix(in srgb, var(--brand-tint) 18%, var(--color-bg-surface)));
+}
+.metric-tile strong { font-size: clamp(1.45rem, 2vw, 1.75rem); }
+.dash-columns { gap: 18px; }
+.today-card, .courses-card, .performance-card, .hub-card, .review-card, .mini-panel, .leaderboard-panel, .offline-panel {
+  border-radius: 19px;
+  box-shadow: var(--elev-1);
+}
+.section-head h2 { font-size: 1.05rem; }
+.goal-deadline-chip, .recommended-item { border-radius: 14px; }
+.goal-deadline-chip:focus-visible, .recommended-item:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+.task-row { padding-block: 3px; }
+.task-open-btn { min-height: 48px; }
+@media (max-width: 900px) {
+  .dash-hero { grid-template-columns: minmax(0, 1fr); }
+  .dash-side { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto; }
+}
+@media (max-width: 640px) {
+  .dash { gap: 16px; }
+  .dash-head { align-items: flex-start; gap: 12px; }
+  .dash-head h1 { font-size: 1.75rem; }
+  .dash-head-actions { width: 100%; }
+  .dash-head-actions > * { flex: 1; justify-content: center; }
+  .dash-hero { gap: 12px; }
+  .continue-body { padding: 17px; }
+  .dash-side { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .metric-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .metric-tile { min-height: 102px; padding: 13px; }
+  .dash-columns, .dash-columns-even { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .today-card, .courses-card, .performance-card, .hub-card, .review-card, .mini-panel, .leaderboard-panel, .offline-panel {
+    padding: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .continue-card, .metric-tile { transition: none; }
+  .continue-card:hover, .metric-tile:hover { transform: none; }
+}
