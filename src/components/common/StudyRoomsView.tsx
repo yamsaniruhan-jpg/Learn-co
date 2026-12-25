@@ -18,6 +18,8 @@ import {
   Check,
   Trash2,
   Swords,
+  UserX,
+  AlertCircle,
 } from 'lucide-react';
 import { LearningClient } from '../../services/learningClient';
 import { gradeQuestionAnswer } from '../../utils/gradeAnswer';
@@ -57,6 +59,7 @@ interface RoomMessage {
   user: string;
   text: string;
   time: string;
+  createdAt?: number;
 }
 
 interface RoomTimerState {
@@ -85,6 +88,8 @@ interface Room {
   visibility?: RoomVisibility;
   roomCode?: string | null;
   hostName?: string;
+  maxParticipants?: number;
+  isFull?: boolean;
   isHost?: boolean;
   isLocked?: boolean;
   peers: RoomPeer[];
@@ -92,6 +97,24 @@ interface Room {
   messages: RoomMessage[];
   timer: RoomTimerState;
   activePoll: RoomPoll | null;
+}
+
+function mergeRoomMessages(existing: RoomMessage[], incoming: RoomMessage[]): RoomMessage[] {
+  const byId = new Map<string, RoomMessage>();
+  for (const m of existing) {
+    if (m?.id) byId.set(m.id, m);
+  }
+  for (const m of incoming) {
+    if (m?.id) byId.set(m.id, m);
+  }
+  const list = Array.from(byId.values());
+  list.sort((a, b) => {
+    const ta = typeof a.createdAt === 'number' ? a.createdAt : 0;
+    const tb = typeof b.createdAt === 'number' ? b.createdAt : 0;
+    if (ta && tb && ta !== tb) return ta - tb;
+    return 0;
+  });
+  return list.slice(-100);
 }
 
 // Identity is assigned by the server (authenticated user or a signed guest
@@ -138,7 +161,9 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
   const [newVisibility, setNewVisibility] = useState<RoomVisibility>('public');
   const [newRoomCode, setNewRoomCode] = useState(() => generateRoomCode());
   const [newPassword, setNewPassword] = useState('');
+  const [newMaxParticipants, setNewMaxParticipants] = useState<number>(12);
   const [createError, setCreateError] = useState<string | null>(null);
+  const [roomBannerNotice, setRoomBannerNotice] = useState<string | null>(null);
 
   // Join private room modal state
   const [joinCode, setJoinCode] = useState('');
@@ -168,6 +193,7 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
   const wsRef = useRef<WebSocket | null>(null);
   const activeRoomIdRef = useRef<string>(activeRoomId);
   const accessTicketsRef = useRef<Record<string, string>>({});
+  const displayNameRef = useRef<string>(displayName);
   const reconnectTimerRef = useRef<number | null>(null);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
 
@@ -178,6 +204,13 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
   useEffect(() => {
     accessTicketsRef.current = accessTickets;
   }, [accessTickets]);
+
+  useEffect(() => {
+    displayNameRef.current = displayName;
+    if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+      wsRef.current.send(JSON.stringify({ type: 'peer:update_name', displayName }));
+    }
+  }, [displayName]);
 
   useEffect(() => {
     if (user?.id) {
@@ -291,7 +324,7 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
       // id is never used as proof of identity.
       const openSocket = () => {
         if (unmounted) return;
-        const url = `${protocol}//${window.location.host}/ws/study-rooms?name=${encodeURIComponent(displayName)}`;
+        const url = `${protocol}//${window.location.host}/ws/study-rooms?name=${encodeURIComponent(displayNameRef.current)}`;
         setConnectionState(attempt === 0 ? 'connecting' : 'reconnecting');
         const ws = new WebSocket(url);
         wsRef.current = ws;
@@ -326,7 +359,7 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
           JSON.stringify({
             type: 'room:join',
             roomId: activeRoomIdRef.current,
-            displayName,
+            displayName: displayNameRef.current,
             accessTicket: accessTicketsRef.current[activeRoomIdRef.current],
           })
         );
@@ -355,7 +388,14 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
           }
           case 'room:state': {
             if (msg.room && msg.room.id === activeRoomIdRef.current) {
-              setActiveRoomState(msg.room);
+              setRoomBannerNotice(null);
+              setActiveRoomState((prev) => {
+                if (!prev || prev.id !== msg.room.id) return msg.room;
+                return {
+                  ...msg.room,
+                  messages: mergeRoomMessages(prev.messages || [], msg.room.messages || []),
+                };
+              });
             }
             break;
           }
@@ -364,6 +404,22 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
               setJoinTargetRoomId(msg.roomId);
               setJoinError(msg.error || 'Enter room code and password to unlock.');
               setIsJoinPrivateModalOpen(true);
+            } else if (msg.code === 'ROOM_FULL' || msg.code === 'ROOM_KICKED' || msg.code === 'KICK_DENIED') {
+              setRoomBannerNotice(msg.error || 'Unable to access this study room.');
+            }
+            break;
+          }
+          case 'room:kicked': {
+            if (msg.roomId && msg.roomId === activeRoomIdRef.current) {
+              setRoomBannerNotice(msg.error || 'You have been removed from this study room by the host.');
+              setRooms((prev) => {
+                const fallback = prev.find((r) => r.id !== msg.roomId && !r.isLocked) || prev[0] || null;
+                if (fallback) {
+                  setActiveRoomId(fallback.id);
+                  setActiveRoomState(fallback);
+                }
+                return prev;
+              });
             }
             break;
           }
@@ -439,7 +495,33 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
         wsRef.current = null;
       }
     };
-  }, [displayName]);
+  }, []);
+
+  // Poll room snapshot over HTTP while WebSocket is connecting or reconnecting
+  useEffect(() => {
+    if (connectionState === 'connected' || !activeRoomId) return;
+    const ticket = accessTickets[activeRoomId];
+    const pollId = window.setInterval(() => {
+      fetch(`/api/study-rooms/${encodeURIComponent(activeRoomId)}`, {
+        credentials: 'include',
+        headers: ticket ? { 'x-room-ticket': ticket } : {},
+      })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          if (d?.room && d.room.id === activeRoomIdRef.current) {
+            setActiveRoomState((prev) => {
+              if (!prev || prev.id !== d.room.id) return d.room;
+              return {
+                ...d.room,
+                messages: mergeRoomMessages(prev.messages || [], d.room.messages || []),
+              };
+            });
+          }
+        })
+        .catch(() => {});
+    }, 3500);
+    return () => window.clearInterval(pollId);
+  }, [connectionState, activeRoomId, accessTickets]);
 
   const handleSelectRoom = (roomId: string, ticketOverride?: string) => {
     const candidate = rooms.find((r) => r.id === roomId);
@@ -609,6 +691,7 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
           password: newVisibility === 'private' ? newPassword.trim() : undefined,
           peerId: peerIdRef.current,
           hostName: displayName,
+          maxParticipants: newMaxParticipants,
         }),
       });
       const data = await res.json();
@@ -861,6 +944,38 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
     }
   };
 
+  const handleKickPeer = async (targetPeerId: string) => {
+    if (!activeRoomId || !targetPeerId) return;
+    const sent = sendWsEvent({
+      type: 'peer:kick',
+      roomId: activeRoomId,
+      targetPeerId,
+    });
+    if (sent) return;
+
+    try {
+      const res = await fetch(`/api/study-rooms/${encodeURIComponent(activeRoomId)}/kick`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: buildApiHeaders(),
+        body: JSON.stringify({ targetPeerId }),
+      });
+      if (res.ok) {
+        setActiveRoomState((prev) =>
+          prev && prev.id === activeRoomId
+            ? {
+                ...prev,
+                peers: prev.peers.filter((p) => p.peerId !== targetPeerId),
+                peerCount: Math.max(0, prev.peerCount - 1),
+              }
+            : prev
+        );
+      }
+    } catch {
+      // Ignore transient HTTP fallback error
+    }
+  };
+
   const handleLaunchRoomSprint = async () => {
     setSprintLoading(true);
     setSprintScore(null);
@@ -978,6 +1093,23 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
         </div>
       </div>
 
+      {roomBannerNotice && (
+        <div className="p-3.5 rounded-2xl bg-danger-soft border border-line flex items-center justify-between gap-3 text-xs text-danger font-semibold">
+          <div className="flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 shrink-0" />
+            <span>{roomBannerNotice}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setRoomBannerNotice(null)}
+            aria-label="Dismiss room notice"
+            className="p-1 rounded-lg hover:bg-hover cursor-pointer"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
+
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Rooms Sidebar */}
         <div className="space-y-3">
@@ -1050,7 +1182,11 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
                           : 'bg-canvas dark:bg-subtle text-ink-soft'
                       }`}
                     >
-                      {isLocked ? 'Locked' : `${room.peerCount} Online`}
+                      {isLocked
+                        ? 'Locked'
+                        : room.maxParticipants
+                        ? `${room.peerCount}/${room.maxParticipants} Online`
+                        : `${room.peerCount} Online`}
                     </div>
                   </button>
                   {room.isHost && (
@@ -1227,6 +1363,17 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
                         >
                           <span className="w-2 h-2 rounded-full" style={{ backgroundColor: p.color }} />
                           <span>{p.displayName}</span>
+                          {activeRoom?.isHost && p.peerId !== peerIdRef.current && (
+                            <button
+                              type="button"
+                              onClick={() => void handleKickPeer(p.peerId)}
+                              title={`Remove ${p.displayName} from room`}
+                              aria-label={`Remove ${p.displayName} from room`}
+                              className="ml-0.5 text-ink-soft hover:text-rose-600 cursor-pointer"
+                            >
+                              <UserX className="w-3 h-3" />
+                            </button>
+                          )}
                         </span>
                       ))
                     )}
@@ -1484,6 +1631,21 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
                   onChange={(e) => setNewTopic(e.target.value)}
                   className="w-full px-4 py-2.5 rounded-xl border border-line bg-[#FAF9FF] dark:bg-subtle text-xs text-ink"
                 />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-ink">Max Participants</label>
+                <select
+                  value={newMaxParticipants}
+                  onChange={(e) => setNewMaxParticipants(Number(e.target.value))}
+                  aria-label="Max room participants"
+                  className="w-full px-4 py-2.5 rounded-xl border border-line bg-[#FAF9FF] dark:bg-subtle text-xs text-ink font-medium"
+                >
+                  <option value={4}>4 Scholars (Focused Pod)</option>
+                  <option value={8}>8 Scholars (Study Group)</option>
+                  <option value={12}>12 Scholars (Standard Cohort)</option>
+                  <option value={25}>25 Scholars (Seminar Room)</option>
+                </select>
               </div>
 
               {newVisibility === 'private' && (

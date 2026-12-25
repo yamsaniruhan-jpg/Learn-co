@@ -22,7 +22,7 @@ import { PlannerGoalsView } from './PlannerGoalsView';
 import { ChartSkeleton, ScreenSkeleton } from '../ui/Skeleton';
 import { EmptyState } from '../ui/EmptyState';
 import { Button } from '../ui/Button';
-import { RefreshCw, Sparkles } from 'lucide-react';
+import { RefreshCw, Sparkles, Bell, X } from 'lucide-react';
 const PlannerProgressView = lazy(() =>
   import('./PlannerProgressView').then((m) => ({ default: m.PlannerProgressView }))
 );
@@ -83,6 +83,10 @@ export const PlannerView: React.FC = () => {
   });
   const [conflicts, setConflicts] = useState<ScheduleConflict[]>([]);
   const [recommendations, setRecommendations] = useState<PlannerAdaptationRecommendation[]>([]);
+  const [dueReminders, setDueReminders] = useState<
+    Array<{ id: string; title: string; startTime: string; minutesUntilStart: number }>
+  >([]);
+  const [dismissedReminderIds, setDismissedReminderIds] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -132,13 +136,32 @@ export const PlannerView: React.FC = () => {
     }
     try {
       const overview = await PlannerClient.getOverview();
-      if (overview.plan) setActivePlan(overview.plan);
+      if (overview.plan !== undefined) setActivePlan(overview.plan);
       if (overview.tasks) setTasks(overview.tasks);
       if (overview.goals) setGoals(overview.goals);
       if (overview.settings) setSettings(overview.settings);
       if (overview.analytics) setAnalytics(overview.analytics);
       if (overview.conflicts) setConflicts(overview.conflicts);
       if (overview.recommendations) setRecommendations(overview.recommendations);
+      PlannerClient.getReminders()
+        .then((remData) => {
+          if (remData?.enabled && Array.isArray(remData.reminders)) {
+            setDueReminders(
+              remData.reminders
+                .filter((r) => r.isDueSoon)
+                .slice(0, 3)
+                .map((r) => ({
+                  id: r.id,
+                  title: r.title,
+                  startTime: r.startTime,
+                  minutesUntilStart: r.minutesUntilStart,
+                }))
+            );
+          } else {
+            setDueReminders([]);
+          }
+        })
+        .catch(() => {});
     } catch (err: any) {
       console.error('Error loading study planner data:', err);
       setLoadError(err?.message || 'Could not load your study schedule. Please try again.');
@@ -181,6 +204,8 @@ export const PlannerView: React.FC = () => {
       await PlannerClient.updateTaskStatus(taskId, nextStatus);
       const overview = await PlannerClient.getOverview();
       if (overview.analytics) setAnalytics(overview.analytics);
+      if (overview.goals) setGoals(overview.goals);
+      if (overview.conflicts) setConflicts(overview.conflicts);
     } catch (err) {
       console.error('Failed to toggle task status:', err);
       fetchPlannerData();
@@ -472,6 +497,39 @@ export const PlannerView: React.FC = () => {
         </div>
       )}
 
+      {!isGuestSession &&
+        settings.reminderNotifications &&
+        dueReminders.filter((r) => !dismissedReminderIds.includes(r.id)).length > 0 && (
+          <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-4 space-y-2">
+            {dueReminders
+              .filter((r) => !dismissedReminderIds.includes(r.id))
+              .map((rem) => (
+                <div
+                  key={rem.id}
+                  className="p-3 rounded-xl bg-tint border border-line flex items-center justify-between gap-3 text-xs"
+                >
+                  <div className="flex items-center gap-2 text-ink">
+                    <Bell className="w-4 h-4 text-brand-text shrink-0" />
+                    <span>
+                      <strong>Upcoming Reminder:</strong> {rem.title} at {rem.startTime}{' '}
+                      <span className="text-ink-soft">
+                        ({rem.minutesUntilStart <= 0 ? 'starting now' : `in ${rem.minutesUntilStart}m`})
+                      </span>
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    aria-label="Dismiss reminder"
+                    onClick={() => setDismissedReminderIds((prev) => [...prev, rem.id])}
+                    className="p-1 rounded-lg hover:bg-hover text-ink-soft hover:text-ink transition-colors cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              ))}
+          </div>
+        )}
+
       {/* Main Tab Content */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
         {isLoading ? (
@@ -551,8 +609,20 @@ export const PlannerView: React.FC = () => {
                   analytics={analytics}
                   settings={settings}
                   recommendations={recommendations}
-                  onApplyRecommendation={() => {
-                    if (!isGuestSession) fetchPlannerData();
+                  onApplyRecommendation={async (rec) => {
+                    if (isGuestSession) {
+                      if (rec.type === 'RESCHEDULE_MISSED') {
+                        await handleBatchRescheduleMissed();
+                      }
+                      return;
+                    }
+                    try {
+                      await PlannerClient.applyRecommendation(rec.id);
+                    } catch (err) {
+                      console.error('Failed to apply adaptive recommendation:', err);
+                    } finally {
+                      fetchPlannerData();
+                    }
                   }}
                 />
               </Suspense>
@@ -610,8 +680,8 @@ export const PlannerView: React.FC = () => {
             } catch (err) {
               console.error('Failed to persist focus session:', err);
             }
-          }
-          if (completed && durationSeconds >= 60) {
+          } else if (completed && durationSeconds >= 60) {
+            // Fallback XP award only if server session ID wasn't initialized (server stopFocusSession already awards XP)
             const earned = Math.min(50, Math.floor((durationSeconds / 60) * 1.5));
             if (earned > 0) {
               awardXp(earned, `Focus study session: ${focusTask?.title || 'Deep Work'}`);

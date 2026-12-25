@@ -52,9 +52,11 @@ export interface StudyRoomRecord {
   roomCode: string;
   hostPeerId: string;
   hostName: string;
+  maxParticipants: number;
   passwordSalt: string | null;
   passwordHash: string | null;
   authorizedPeers: Set<string>;
+  kickedPeers: Set<string>;
   createdAt: string;
   messages: StudyRoomMessage[];
   timer: StudyRoomTimerState;
@@ -69,6 +71,8 @@ export interface StudyRoomPublicState {
   visibility: RoomVisibility;
   roomCode: string | null;
   hostName: string;
+  maxParticipants: number;
+  isFull: boolean;
   isHost?: boolean;
   isLocked: boolean;
   createdAt: string;
@@ -88,6 +92,9 @@ const MODE_DURATIONS: Record<PomodoroMode, number> = {
 const PEER_COLORS = ['#6C5CE7', '#00B8A9', '#F59E0B', '#EC4899', '#3B82F6', '#10B981'];
 const MAX_ROOMS = 100;
 const MAX_MESSAGES_PER_ROOM = 100;
+const DEFAULT_MAX_PARTICIPANTS = 12;
+const MIN_ROOM_PARTICIPANTS = 2;
+const MAX_ROOM_PARTICIPANTS = 50;
 const LOCAL_ROOM_TICKET_SECRET = crypto.randomBytes(32).toString('hex');
 const ROOM_TICKET_SECRET = process.env.STUDY_ROOM_SECRET || process.env.SESSION_SECRET || LOCAL_ROOM_TICKET_SECRET;
 const IS_PRODUCTION = process.env.NODE_ENV === 'production';
@@ -241,9 +248,11 @@ class StudyRoomHubService {
           roomCode: seed.roomCode,
           hostPeerId: 'system',
           hostName: 'LearnCo Faculty',
+          maxParticipants: DEFAULT_MAX_PARTICIPANTS,
           passwordSalt: null,
           passwordHash: null,
           authorizedPeers: new Set(),
+          kickedPeers: new Set(),
           createdAt: now,
           messages: [
             {
@@ -264,9 +273,16 @@ class StudyRoomHubService {
     }
   }
 
+  isPeerKicked(roomId: string, peerId?: string | null): boolean {
+    const room = this.rooms.get(roomId);
+    if (!room || !peerId) return false;
+    return room.kickedPeers.has(peerId);
+  }
+
   canAccessRoom(roomId: string, peerId?: string | null, ticket?: string | null): boolean {
     const room = this.rooms.get(roomId);
     if (!room) return false;
+    if (peerId && room.kickedPeers.has(peerId)) return false;
     if (room.visibility === 'public') return true;
     if (!peerId) return false;
     if (room.hostPeerId !== 'system' && room.hostPeerId === peerId) return true;
@@ -279,8 +295,19 @@ class StudyRoomHubService {
   }
 
   canActorAccessRoom(roomId: string, actor: RoomActor, ticket?: string | null): boolean {
+    if (this.isPeerKicked(roomId, actor.actorId)) return false;
     if (this.isHostActor(roomId, actor.actorId)) return true;
     return this.canAccessRoom(roomId, actor.actorId, ticket);
+  }
+
+  isRoomAtCapacity(roomId: string, peerId?: string | null): boolean {
+    const room = this.rooms.get(roomId);
+    if (!room) return false;
+    if (peerId && room.hostPeerId === peerId) return false;
+    const peersMap = this.roomPeers.get(roomId);
+    if (!peersMap) return false;
+    if (peerId && peersMap.has(peerId)) return false;
+    return peersMap.size >= room.maxParticipants;
   }
 
   listRooms(viewerPeerId?: string | null): StudyRoomPublicState[] {
@@ -303,12 +330,28 @@ class StudyRoomHubService {
       password?: string;
       hostPeerId?: string;
       hostName?: string;
+      maxParticipants?: number;
     }
   ): { room: StudyRoomPublicState; accessTicket: string | null } {
     const title = sanitizeText(titleRaw, 80);
     const topic = sanitizeText(topicRaw, 100);
     if (!title || !topic) {
       throw new Error('Room title and topic are required.');
+    }
+
+    let maxParticipants = DEFAULT_MAX_PARTICIPANTS;
+    if (options?.maxParticipants !== undefined) {
+      const parsedMax = Number(options.maxParticipants);
+      if (
+        !Number.isInteger(parsedMax) ||
+        parsedMax < MIN_ROOM_PARTICIPANTS ||
+        parsedMax > MAX_ROOM_PARTICIPANTS
+      ) {
+        throw new Error(
+          `Room capacity must be an integer between ${MIN_ROOM_PARTICIPANTS} and ${MAX_ROOM_PARTICIPANTS} participants.`
+        );
+      }
+      maxParticipants = parsedMax;
     }
 
     const visibility: RoomVisibility = options?.visibility === 'private' ? 'private' : 'public';
@@ -376,9 +419,11 @@ class StudyRoomHubService {
       roomCode,
       hostPeerId,
       hostName,
+      maxParticipants,
       passwordSalt,
       passwordHash,
       authorizedPeers,
+      kickedPeers: new Set(),
       createdAt: new Date().toISOString(),
       messages: [],
       timer: createDefaultTimer(),
@@ -426,6 +471,20 @@ class StudyRoomHubService {
       throw err;
     }
 
+    if (room.kickedPeers.has(peerId)) {
+      const err = new Error('You have been removed from this study room by the host.');
+      (err as any).statusCode = 403;
+      (err as any).code = 'ROOM_KICKED';
+      throw err;
+    }
+
+    if (this.isRoomAtCapacity(room.id, peerId)) {
+      const err = new Error(`This study room is at full capacity (${room.maxParticipants} participants).`);
+      (err as any).statusCode = 409;
+      (err as any).code = 'ROOM_FULL';
+      throw err;
+    }
+
     if (room.visibility === 'private') {
       if (!room.passwordSalt || !room.passwordHash || !verifyPasswordHash(password, room.passwordSalt, room.passwordHash)) {
         const err = new Error('Incorrect private room password.');
@@ -458,10 +517,13 @@ class StudyRoomHubService {
     room.timer = timerSnapshot;
 
     const isHost = Boolean(viewerPeerId && room.hostPeerId !== 'system' && room.hostPeerId === viewerPeerId);
+    const isKicked = Boolean(viewerPeerId && room.kickedPeers.has(viewerPeerId));
     const authorized =
-      room.visibility === 'public' ||
-      isHost ||
-      (Boolean(viewerPeerId) && verifyAccessTicket(room.id, viewerPeerId!, ticket));
+      !isKicked &&
+      (room.visibility === 'public' ||
+        isHost ||
+        (Boolean(viewerPeerId) && verifyAccessTicket(room.id, viewerPeerId!, ticket)));
+    const isFull = peers.length >= room.maxParticipants;
 
     if (!authorized) {
       return {
@@ -472,6 +534,8 @@ class StudyRoomHubService {
         visibility: room.visibility,
         roomCode: null,
         hostName: room.hostName,
+        maxParticipants: room.maxParticipants,
+        isFull,
         isHost,
         isLocked: true,
         createdAt: room.createdAt,
@@ -491,6 +555,8 @@ class StudyRoomHubService {
       visibility: room.visibility,
       roomCode: room.roomCode,
       hostName: room.hostName,
+      maxParticipants: room.maxParticipants,
+      isFull,
       isHost,
       isLocked: false,
       createdAt: room.createdAt,
@@ -550,10 +616,24 @@ class StudyRoomHubService {
   }
 
   joinPeer(roomId: string, peer: StudyRoomPeer, accessTicket?: string | null): StudyRoomPublicState | null {
+    return this.joinPeerDetailed(roomId, peer, accessTicket).state;
+  }
+
+  joinPeerDetailed(
+    roomId: string,
+    peer: StudyRoomPeer,
+    accessTicket?: string | null
+  ): { state: StudyRoomPublicState | null; errorCode?: 'NOT_FOUND' | 'ROOM_KICKED' | 'PRIVATE_ROOM_LOCKED' | 'ROOM_FULL' } {
     const room = this.rooms.get(roomId);
-    if (!room) return null;
+    if (!room) return { state: null, errorCode: 'NOT_FOUND' };
+    if (room.kickedPeers.has(peer.peerId)) {
+      return { state: null, errorCode: 'ROOM_KICKED' };
+    }
     if (!this.canAccessRoom(roomId, peer.peerId, accessTicket)) {
-      return null;
+      return { state: null, errorCode: 'PRIVATE_ROOM_LOCKED' };
+    }
+    if (this.isRoomAtCapacity(roomId, peer.peerId)) {
+      return { state: null, errorCode: 'ROOM_FULL' };
     }
     if (accessTicket && verifyAccessTicket(roomId, peer.peerId, accessTicket)) {
       room.authorizedPeers.add(peer.peerId);
@@ -573,10 +653,18 @@ class StudyRoomHubService {
       peerCount: state.peerCount,
     });
     this.broadcastRoomsCatalog();
-    return state;
+    return { state };
   }
 
-  leavePeer(roomId: string, peerId: string) {
+  leavePeer(roomId: string, peerId: string, disconnectingConn?: ClientConnection) {
+    // Multi-tab reference check: only remove peer presence if no other active socket for this peer remains in the room
+    const hasRemainingSocket = Array.from(this.clients).some(
+      (c) => c !== disconnectingConn && c.roomId === roomId && c.peer.peerId === peerId
+    );
+    if (hasRemainingSocket) {
+      return;
+    }
+
     const peersMap = this.roomPeers.get(roomId);
     if (!peersMap || !peersMap.has(peerId)) return;
     peersMap.delete(peerId);
@@ -588,6 +676,51 @@ class StudyRoomHubService {
       peerCount: peers.length,
     });
     this.broadcastRoomsCatalog();
+  }
+
+  kickPeer(
+    roomId: string,
+    requesterPeerId: string,
+    targetPeerIdRaw: string
+  ): { kicked: boolean; reason?: 'not_found' | 'forbidden' | 'invalid_target' } {
+    const room = this.rooms.get(roomId);
+    if (!room) return { kicked: false, reason: 'not_found' };
+    if (room.hostPeerId === 'system' || room.hostPeerId !== requesterPeerId) {
+      return { kicked: false, reason: 'forbidden' };
+    }
+    const targetPeerId = sanitizeText(targetPeerIdRaw, 64);
+    if (!targetPeerId || targetPeerId === room.hostPeerId) {
+      return { kicked: false, reason: 'invalid_target' };
+    }
+
+    room.kickedPeers.add(targetPeerId);
+    room.authorizedPeers.delete(targetPeerId);
+
+    for (const client of this.clients) {
+      if (client.roomId === roomId && client.peer.peerId === targetPeerId) {
+        this.sendSafe(client.ws, {
+          type: 'room:kicked',
+          roomId,
+          error: 'You have been removed from this study room by the host.',
+        });
+        client.roomId = null;
+        client.accessTicket = null;
+      }
+    }
+
+    const peersMap = this.roomPeers.get(roomId);
+    if (peersMap && peersMap.has(targetPeerId)) {
+      peersMap.delete(targetPeerId);
+    }
+    const peers = peersMap ? Array.from(peersMap.values()) : [];
+    this.broadcastToRoom(roomId, {
+      type: 'room:presence',
+      roomId,
+      peers,
+      peerCount: peers.length,
+    });
+    this.broadcastRoomsCatalog();
+    return { kicked: true };
   }
 
   addMessage(roomId: string, msgId: string, peerId: string, user: string, textRaw: string): StudyRoomMessage | null {
@@ -841,6 +974,16 @@ class StudyRoomHubService {
             if (!targetRoomId || !this.rooms.has(targetRoomId)) return;
             const accessTicket = typeof data.accessTicket === 'string' ? data.accessTicket : null;
 
+            if (this.isPeerKicked(targetRoomId, conn.actor.actorId)) {
+              this.sendSafe(ws, {
+                type: 'room:error',
+                code: 'ROOM_KICKED',
+                roomId: targetRoomId,
+                error: 'You have been removed from this study room by the host.',
+              });
+              return;
+            }
+
             if (!this.canActorAccessRoom(targetRoomId, conn.actor, accessTicket)) {
               this.sendSafe(ws, {
                 type: 'room:error',
@@ -851,25 +994,70 @@ class StudyRoomHubService {
               return;
             }
 
-            if (conn.roomId && conn.roomId !== targetRoomId) {
-              this.leavePeer(conn.roomId, conn.peer.peerId);
+            if (this.isRoomAtCapacity(targetRoomId, conn.peer.peerId)) {
+              this.sendSafe(ws, {
+                type: 'room:error',
+                code: 'ROOM_FULL',
+                roomId: targetRoomId,
+                error: 'This study room is currently at full participant capacity.',
+              });
+              return;
             }
+
+            const prevRoomId = conn.roomId;
             if (typeof data.displayName === 'string' && sanitizeText(data.displayName, 40)) {
               conn.peer.displayName = sanitizeText(data.displayName, 40);
             }
             conn.roomId = targetRoomId;
             conn.accessTicket = accessTicket;
-            const state = this.joinPeer(targetRoomId, conn.peer, accessTicket);
-            if (state) {
-              this.sendSafe(ws, { type: 'room:state', room: state });
+            if (prevRoomId && prevRoomId !== targetRoomId) {
+              this.leavePeer(prevRoomId, conn.peer.peerId, conn);
+            }
+            const joined = this.joinPeerDetailed(targetRoomId, conn.peer, accessTicket);
+            if (joined.state) {
+              this.sendSafe(ws, { type: 'room:state', room: joined.state });
             }
             break;
           }
           case 'room:leave': {
             if (conn.roomId) {
-              this.leavePeer(conn.roomId, conn.peer.peerId);
+              const prevRoomId = conn.roomId;
               conn.roomId = null;
               conn.accessTicket = null;
+              this.leavePeer(prevRoomId, conn.peer.peerId, conn);
+            }
+            break;
+          }
+          case 'peer:update_name': {
+            const cleanName = sanitizeText(data.displayName, 40);
+            if (!cleanName) break;
+            conn.peer.displayName = cleanName;
+            if (conn.roomId) {
+              const peersMap = this.roomPeers.get(conn.roomId);
+              if (peersMap && peersMap.has(conn.peer.peerId)) {
+                peersMap.set(conn.peer.peerId, { ...conn.peer });
+                const peers = Array.from(peersMap.values());
+                this.broadcastToRoom(conn.roomId, {
+                  type: 'room:presence',
+                  roomId: conn.roomId,
+                  peers,
+                  peerCount: peers.length,
+                });
+              }
+            }
+            break;
+          }
+          case 'peer:kick': {
+            const targetRoomId = sanitizeText(data.roomId, 80) || conn.roomId;
+            if (!targetRoomId) return;
+            const res = this.kickPeer(targetRoomId, conn.peer.peerId, data.targetPeerId);
+            if (!res.kicked) {
+              this.sendSafe(ws, {
+                type: 'room:error',
+                code: 'KICK_DENIED',
+                roomId: targetRoomId,
+                error: 'Only the room host can remove participants.',
+              });
             }
             break;
           }
@@ -916,10 +1104,12 @@ class StudyRoomHubService {
       });
 
       ws.on('close', () => {
-        if (conn.roomId) {
-          this.leavePeer(conn.roomId, conn.peer.peerId);
-        }
+        const prevRoomId = conn.roomId;
+        conn.roomId = null;
         this.clients.delete(conn);
+        if (prevRoomId) {
+          this.leavePeer(prevRoomId, conn.peer.peerId, conn);
+        }
       });
     });
 

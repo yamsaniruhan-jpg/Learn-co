@@ -40,8 +40,12 @@ router.post('/join-private', rateLimit({ windowMs: 15 * 60 * 1000, limit: 10, st
     });
     res.json({ success: true, room: result.room, accessTicket: result.accessTicket });
   } catch (err: any) {
-    const status = [400, 403, 404].includes(err?.statusCode) ? err.statusCode : 400;
-    res.status(status).json({ success: false, error: err?.message || 'Unable to join private room.' });
+    const status = [400, 403, 404, 409].includes(err?.statusCode) ? err.statusCode : 400;
+    res.status(status).json({
+      success: false,
+      ...(err?.code ? { code: err.code } : {}),
+      error: err?.message || 'Unable to join private room.',
+    });
   }
 });
 
@@ -51,6 +55,15 @@ router.get('/:roomId', async (req: Request, res: Response) => {
   const ticket =
     (typeof req.query.ticket === 'string' ? req.query.ticket : null) ||
     (typeof req.headers['x-room-ticket'] === 'string' ? req.headers['x-room-ticket'] : null);
+
+  if (studyRoomHub.isPeerKicked(req.params.roomId, actor.actorId)) {
+    res.status(403).json({
+      success: false,
+      code: 'ROOM_KICKED',
+      error: 'You have been removed from this study room by the host.',
+    });
+    return;
+  }
 
   if (!studyRoomHub.canActorAccessRoom(req.params.roomId, actor, ticket)) {
     const exists = studyRoomHub.getRoom(req.params.roomId);
@@ -62,6 +75,15 @@ router.get('/:roomId', async (req: Request, res: Response) => {
       success: false,
       code: 'PRIVATE_ROOM_LOCKED',
       error: 'Room code and password are required to access this private study room.',
+    });
+    return;
+  }
+
+  if (studyRoomHub.isRoomAtCapacity(req.params.roomId, actor.actorId)) {
+    res.status(409).json({
+      success: false,
+      code: 'ROOM_FULL',
+      error: 'This study room is currently at full participant capacity.',
     });
     return;
   }
@@ -86,13 +108,14 @@ const createRoomRateLimit = rateLimit({
 router.post('/', createRoomRateLimit, async (req: Request, res: Response) => {
   try {
     const actor = await resolveRoomActor(req, res);
-    const { title, topic, color, visibility, roomCode, password, hostName } = req.body || {};
+    const { title, topic, color, visibility, roomCode, password, hostName, maxParticipants } = req.body || {};
     const { room, accessTicket } = studyRoomHub.createRoom(title, topic, color, {
       visibility: visibility === 'private' ? 'private' : 'public',
       roomCode,
       password,
       hostPeerId: actor.actorId,
       hostName,
+      maxParticipants: maxParticipants !== undefined ? Number(maxParticipants) : undefined,
     });
 
     // Mirror metadata only (never plaintext passwords or hashes) to Firestore when Admin SDK is available
@@ -168,9 +191,24 @@ function extractRoomTicket(req: Request): string | null {
   );
 }
 
+const roomMutationRateLimit = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 60,
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
 async function verifyRoomWriteAccess(req: Request, res: Response): Promise<{ roomId: string; peerId: string } | null> {
   const { roomId } = req.params;
   const actor = await resolveRoomActor(req, res);
+  if (studyRoomHub.isPeerKicked(roomId, actor.actorId)) {
+    res.status(403).json({
+      success: false,
+      code: 'ROOM_KICKED',
+      error: 'You have been removed from this study room by the host.',
+    });
+    return null;
+  }
   const ticket = extractRoomTicket(req);
   if (!studyRoomHub.canActorAccessRoom(roomId, actor, ticket)) {
     const exists = studyRoomHub.getRoom(roomId);
@@ -185,11 +223,46 @@ async function verifyRoomWriteAccess(req: Request, res: Response): Promise<{ roo
     });
     return null;
   }
+  if (studyRoomHub.isRoomAtCapacity(roomId, actor.actorId)) {
+    res.status(409).json({
+      success: false,
+      code: 'ROOM_FULL',
+      error: 'This study room is currently at full participant capacity.',
+    });
+    return null;
+  }
   return { roomId, peerId: actor.actorId };
 }
 
+// POST /api/study-rooms/:roomId/kick - host removes a disruptive participant
+router.post('/:roomId/kick', roomMutationRateLimit, async (req: Request, res: Response) => {
+  const { roomId } = req.params;
+  const actor = await resolveRoomActor(req, res);
+  const targetPeerId = typeof req.body?.targetPeerId === 'string' ? req.body.targetPeerId : '';
+  if (!targetPeerId.trim()) {
+    res.status(400).json({ success: false, error: 'targetPeerId is required.' });
+    return;
+  }
+
+  const outcome = studyRoomHub.kickPeer(roomId, actor.actorId, targetPeerId);
+  if (!outcome.kicked) {
+    if (outcome.reason === 'not_found') {
+      res.status(404).json({ success: false, error: 'Study room not found.' });
+      return;
+    }
+    if (outcome.reason === 'invalid_target') {
+      res.status(400).json({ success: false, error: 'Cannot remove that participant.' });
+      return;
+    }
+    res.status(403).json({ success: false, error: 'Only the room host can remove participants.' });
+    return;
+  }
+
+  res.json({ success: true, kickedPeerId: targetPeerId });
+});
+
 // POST /api/study-rooms/:roomId/messages - HTTP fallback when WebSocket is unavailable
-router.post('/:roomId/messages', async (req: Request, res: Response) => {
+router.post('/:roomId/messages', roomMutationRateLimit, async (req: Request, res: Response) => {
   const access = await verifyRoomWriteAccess(req, res);
   if (!access) return;
 
@@ -209,7 +282,7 @@ router.post('/:roomId/messages', async (req: Request, res: Response) => {
 });
 
 // POST /api/study-rooms/:roomId/timer - HTTP fallback for synced timer control
-router.post('/:roomId/timer', async (req: Request, res: Response) => {
+router.post('/:roomId/timer', roomMutationRateLimit, async (req: Request, res: Response) => {
   const access = await verifyRoomWriteAccess(req, res);
   if (!access) return;
 
@@ -232,7 +305,7 @@ router.post('/:roomId/timer', async (req: Request, res: Response) => {
 });
 
 // POST /api/study-rooms/:roomId/polls - HTTP fallback for creating a live poll
-router.post('/:roomId/polls', async (req: Request, res: Response) => {
+router.post('/:roomId/polls', roomMutationRateLimit, async (req: Request, res: Response) => {
   const access = await verifyRoomWriteAccess(req, res);
   if (!access) return;
 
@@ -252,7 +325,7 @@ router.post('/:roomId/polls', async (req: Request, res: Response) => {
 });
 
 // POST /api/study-rooms/:roomId/polls/vote - HTTP fallback for voting in a live poll
-router.post('/:roomId/polls/vote', async (req: Request, res: Response) => {
+router.post('/:roomId/polls/vote', roomMutationRateLimit, async (req: Request, res: Response) => {
   const access = await verifyRoomWriteAccess(req, res);
   if (!access) return;
 

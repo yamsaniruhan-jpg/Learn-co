@@ -37,6 +37,8 @@ const ALL_SUBJECTS: { id: SubjectId; name: string; icon: string }[] = [
   { id: 'physics', name: 'Physics', icon: '⚛️' },
   { id: 'cs', name: 'Computer Science', icon: '💻' },
   { id: 'biology', name: 'Biology', icon: '🧬' },
+  { id: 'english', name: 'English', icon: '📚' },
+  { id: 'data_science', name: 'Data Science', icon: '📊' },
 ];
 
 const DAYS_OF_WEEK: { id: DayOfWeek; label: string }[] = [

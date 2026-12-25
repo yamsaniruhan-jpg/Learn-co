@@ -105,11 +105,11 @@ export const SessionRoomModal: React.FC<SessionRoomModalProps> = ({
     await onSubmitFeedback({
       mentorshipId: relationship.id,
       sessionId: session.id,
-      receiverId: relationship.mentorId,
+      receiverId: isMentor ? relationship.learnerId : relationship.mentorId,
       overallRating: rating,
       pedagogicalClarityRating: clarityRating,
       feedbackText,
-      isPublicOnProfile: true,
+      isPublicOnProfile: !isMentor,
     });
     setShowFeedbackModal(false);
     onClose();
@@ -277,7 +277,7 @@ export const SessionRoomModal: React.FC<SessionRoomModalProps> = ({
                   Session Completed!
                 </h4>
                 <p className="text-xs text-ink-muted">
-                  Share feedback for your session with {relationship.mentorName}
+                  Share feedback for your session with {isMentor ? relationship.learnerName : relationship.mentorName}
                 </p>
               </div>
 

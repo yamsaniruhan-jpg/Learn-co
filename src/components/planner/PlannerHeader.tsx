@@ -13,10 +13,12 @@ import {
   Target,
   BarChart3,
   Settings,
+  Download,
 } from 'lucide-react';
 import { StudyPlan } from '../../types/planner';
 import { useAuth } from '../../context/AuthContext';
 import { XPIndicator } from '../ui/GamificationIndicators';
+import { PlannerClient } from '../../services/plannerClient';
 
 interface PlannerHeaderProps {
   plan: StudyPlan | null;
@@ -26,6 +28,7 @@ interface PlannerHeaderProps {
   onOpenNewTask: () => void;
   onOpenFocusSession: () => void;
   onOpenVersionHistory: () => void;
+  onExportCalendar?: () => void;
 }
 
 export const PlannerHeader: React.FC<PlannerHeaderProps> = ({
@@ -36,6 +39,7 @@ export const PlannerHeader: React.FC<PlannerHeaderProps> = ({
   onOpenNewTask,
   onOpenFocusSession,
   onOpenVersionHistory,
+  onExportCalendar,
 }) => {
   const { gamification } = useAuth();
   const currentXp = gamification?.xp ?? 0;
@@ -66,6 +70,14 @@ export const PlannerHeader: React.FC<PlannerHeaderProps> = ({
         </div>
 
         <div className="page-actions">
+          <button
+            type="button"
+            onClick={() => (onExportCalendar ? onExportCalendar() : void PlannerClient.exportCalendarIcs())}
+            className="btn-planner-quiet"
+            title="Export schedule to Google, Apple, or Outlook Calendar (.ics)"
+          >
+            <Download size={15} /> Sync .ics
+          </button>
           {plan && (
             <button type="button" id="btn-version-history" onClick={onOpenVersionHistory} className="btn-planner-quiet" title="Plan version history">
               <History size={15} /> History

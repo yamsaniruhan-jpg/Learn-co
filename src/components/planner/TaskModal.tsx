@@ -40,6 +40,8 @@ const SUBJECTS: { id: SubjectId; name: string }[] = [
   { id: 'physics', name: 'Physics' },
   { id: 'chemistry', name: 'Chemistry' },
   { id: 'biology', name: 'Biology' },
+  { id: 'english', name: 'English' },
+  { id: 'data_science', name: 'Data Science' },
 ];
 
 export const TaskModal: React.FC<TaskModalProps> = ({
@@ -96,8 +98,10 @@ export const TaskModal: React.FC<TaskModalProps> = ({
     setIsSubmitting(true);
     try {
       const [h, m] = scheduledStartTime.split(':').map(Number);
-      const totalM = h * 60 + m + estimatedDurationMinutes;
-      const scheduledEndTime = `${String(Math.floor(totalM / 60) % 24).padStart(2, '0')}:${String(totalM % 60).padStart(2, '0')}`;
+      const startMinutes = Math.min(23 * 60 + 58, Math.max(0, (Number.isFinite(h) ? h : 17) * 60 + (Number.isFinite(m) ? m : 30)));
+      const normalizedStartTime = `${String(Math.floor(startMinutes / 60)).padStart(2, '0')}:${String(startMinutes % 60).padStart(2, '0')}`;
+      const totalM = Math.min(23 * 60 + 59, Math.max(startMinutes + 1, startMinutes + estimatedDurationMinutes));
+      const scheduledEndTime = `${String(Math.floor(totalM / 60)).padStart(2, '0')}:${String(totalM % 60).padStart(2, '0')}`;
 
       await onSave({
         title: title.trim(),
@@ -105,7 +109,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
         taskType,
         subjectId,
         scheduledDate,
-        scheduledStartTime,
+        scheduledStartTime: normalizedStartTime,
         scheduledEndTime,
         estimatedDurationMinutes,
         priority,

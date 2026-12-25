@@ -28,6 +28,8 @@ const ALL_SUBJECTS: { id: SubjectId; name: string }[] = [
   { id: 'physics', name: 'Physics' },
   { id: 'chemistry', name: 'Chemistry' },
   { id: 'biology', name: 'Biology' },
+  { id: 'english', name: 'English' },
+  { id: 'data_science', name: 'Data Science' },
 ];
 
 export const PlannerGoalsView: React.FC<PlannerGoalsViewProps> = ({

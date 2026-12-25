@@ -406,16 +406,21 @@ Return ONLY JSON: { "topics": [{ "subjectId": string, "topic": string, "weight":
     );
 
     // 4. Distribute tasks across available days
+    const userScheduleSettings = Database.getScheduleSettings(userId);
     const availableDaysSet = new Set<DayOfWeek>(
       input.availableDays && input.availableDays.length > 0
         ? input.availableDays
+        : userScheduleSettings.availableDays?.length
+        ? userScheduleSettings.availableDays
         : ['mon', 'tue', 'wed', 'thu', 'fri', 'sat']
     );
+    const unavailablePeriods = userScheduleSettings.unavailablePeriods || [];
+    const breakMinutes = Math.max(0, userScheduleSettings.breakDurationMinutes ?? 10);
 
-    const preferredStart = input.preferredStartTime || '17:30';
+    const preferredStart = input.preferredStartTime || userScheduleSettings.preferredStartTime || '17:30';
     const [startH, startM] = preferredStart.split(':').map(Number);
-    const sessionDuration = input.preferredSessionLength || 45;
-    const dailyLimit = input.dailyAvailableMinutes || 120;
+    const sessionDuration = input.preferredSessionLength || userScheduleSettings.preferredSessionLength || 45;
+    const dailyLimit = input.dailyAvailableMinutes || userScheduleSettings.dailyAvailableMinutes || 120;
 
     const generatedTasks: Partial<StudyTask>[] = [];
     let conceptIdx = 0;
@@ -423,6 +428,11 @@ Return ONLY JSON: { "topics": [{ "subjectId": string, "topic": string, "weight":
 
     // Allocate up to 4 weeks or totalDays
     const scheduleLengthDays = Math.min(totalDays, 28);
+
+    const formatClampedMin = (mins: number) => {
+      const safe = Math.min(23 * 60 + 59, Math.max(0, mins));
+      return `${String(Math.floor(safe / 60)).padStart(2, '0')}:${String(safe % 60).padStart(2, '0')}`;
+    };
 
     for (let dayOffset = 0; dayOffset < scheduleLengthDays; dayOffset++) {
       const currDate = new Date(startDate.getTime() + dayOffset * 86400000);
@@ -433,18 +443,22 @@ Return ONLY JSON: { "topics": [{ "subjectId": string, "topic": string, "weight":
       }
 
       const dateStr = currDate.toISOString().split('T')[0];
+      if (unavailablePeriods.some((p) => dateStr >= p.startDate && dateStr <= p.endDate)) {
+        continue;
+      }
+
       let dayMinutesUsed = 0;
       let dayQuestionsUsed = 0;
-      let slotMinutes = startH * 60 + startM;
+      let slotMinutes = (Number.isFinite(startH) ? startH : 17) * 60 + (Number.isFinite(startM) ? startM : 30);
 
       // 1st slot of day: Concept Learning or Review
-      if (dayMinutesUsed + sessionDuration <= dailyLimit && subjectConcepts.length > 0) {
+      if (dayMinutesUsed + sessionDuration <= dailyLimit && subjectConcepts.length > 0 && slotMinutes + sessionDuration <= 23 * 60 + 59) {
         const item = subjectConcepts[conceptIdx % subjectConcepts.length];
         conceptIdx++;
 
-        const taskStart = `${String(Math.floor(slotMinutes / 60) % 24).padStart(2, '0')}:${String(slotMinutes % 60).padStart(2, '0')}`;
-        const endMin = slotMinutes + sessionDuration;
-        const taskEnd = `${String(Math.floor(endMin / 60) % 24).padStart(2, '0')}:${String(endMin % 60).padStart(2, '0')}`;
+        const taskStart = formatClampedMin(slotMinutes);
+        const endMin = Math.min(23 * 60 + 59, slotMinutes + sessionDuration);
+        const taskEnd = formatClampedMin(endMin);
 
         generatedTasks.push({
           userId,
@@ -464,21 +478,21 @@ Return ONLY JSON: { "topics": [{ "subjectId": string, "topic": string, "weight":
         });
 
         dayMinutesUsed += sessionDuration;
-        slotMinutes += sessionDuration + 10; // 10 min break
+        slotMinutes += sessionDuration + breakMinutes;
       }
 
       // 2nd slot: Calibrated Practice Arena or Mistake Remediation
       const practiceDur = Math.min(35, dailyLimit - dayMinutesUsed);
-      if (practiceDur >= 20) {
+      if (practiceDur >= 20 && slotMinutes + practiceDur <= 23 * 60 + 59) {
         const isMistakeDay =
           input.includeWeakMistakeRemediation &&
           weakMistakes.length > 0 &&
           dayOffset % 2 === 1 &&
           mistakeIdx < weakMistakes.length;
 
-        const taskStart = `${String(Math.floor(slotMinutes / 60) % 24).padStart(2, '0')}:${String(slotMinutes % 60).padStart(2, '0')}`;
-        const endMin = slotMinutes + practiceDur;
-        const taskEnd = `${String(Math.floor(endMin / 60) % 24).padStart(2, '0')}:${String(endMin % 60).padStart(2, '0')}`;
+        const taskStart = formatClampedMin(slotMinutes);
+        const endMin = Math.min(23 * 60 + 59, slotMinutes + practiceDur);
+        const taskEnd = formatClampedMin(endMin);
 
         if (isMistakeDay) {
           const mistake = weakMistakes[mistakeIdx % weakMistakes.length];
@@ -505,7 +519,7 @@ Return ONLY JSON: { "topics": [{ "subjectId": string, "topic": string, "weight":
 
           dayMinutesUsed += practiceDur;
           dayQuestionsUsed += questionCount;
-          slotMinutes += practiceDur + 10;
+          slotMinutes += practiceDur + breakMinutes;
         } else {
           const prevConcept = generatedTasks[generatedTasks.length - 1] || subjectConcepts[0] || {
             conceptTitle: 'STEM',
@@ -534,16 +548,17 @@ Return ONLY JSON: { "topics": [{ "subjectId": string, "topic": string, "weight":
 
           dayMinutesUsed += practiceDur;
           dayQuestionsUsed += questionCount;
-          slotMinutes += practiceDur + 10;
+          slotMinutes += practiceDur + breakMinutes;
         }
       }
 
       // 3rd slot (if weekend or available capacity): Spaced Revision or Creator Flashcards
       const remainingMin = dailyLimit - dayMinutesUsed;
-      if (remainingMin >= 20 && input.includeSpacedRevision && dayOffset >= 3 && dayOffset % 3 === 0) {
-        const taskStart = `${String(Math.floor(slotMinutes / 60) % 24).padStart(2, '0')}:${String(slotMinutes % 60).padStart(2, '0')}`;
-        const endMin = slotMinutes + Math.min(30, remainingMin);
-        const taskEnd = `${String(Math.floor(endMin / 60) % 24).padStart(2, '0')}:${String(endMin % 60).padStart(2, '0')}`;
+      const revDur = Math.min(30, remainingMin);
+      if (remainingMin >= 20 && input.includeSpacedRevision && dayOffset >= 3 && dayOffset % 3 === 0 && slotMinutes + revDur <= 23 * 60 + 59) {
+        const taskStart = formatClampedMin(slotMinutes);
+        const endMin = Math.min(23 * 60 + 59, slotMinutes + revDur);
+        const taskEnd = formatClampedMin(endMin);
         const revisionCycle = Math.floor(dayOffset / 7) + 1;
 
         generatedTasks.push({
@@ -555,7 +570,7 @@ Return ONLY JSON: { "topics": [{ "subjectId": string, "topic": string, "weight":
           scheduledDate: dateStr,
           scheduledStartTime: taskStart,
           scheduledEndTime: taskEnd,
-          estimatedDurationMinutes: Math.min(30, remainingMin),
+          estimatedDurationMinutes: revDur,
           isSpacedRevision: true,
           revisionCycle,
           priority: 'HIGH' as StudyTaskPriority,
@@ -681,18 +696,34 @@ Schema: {planTitle,planDescription,goalTitle,goalDescription,tasks:[{title,descr
           const tType = validTypes.has(t.taskType) ? (t.taskType as StudyTaskType) : 'LEARN_CONCEPT';
           const dur = Math.min(90, Math.max(15, Number(t.estimatedDurationMinutes) || 45));
 
+          const validIsoDate = typeof t.scheduledDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(t.scheduledDate)
+            ? t.scheduledDate
+            : new Date().toISOString().split('T')[0];
+          const validStartTime = typeof t.scheduledStartTime === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(t.scheduledStartTime)
+            ? t.scheduledStartTime
+            : input.preferredStartTime || '17:30';
+          const [sh, sm] = validStartTime.split(':').map(Number);
+          const computedEndMin = Math.min(23 * 60 + 59, sh * 60 + sm + dur);
+          const fallbackEndTime = `${String(Math.floor(computedEndMin / 60)).padStart(2, '0')}:${String(computedEndMin % 60).padStart(2, '0')}`;
+          const validEndTime =
+            typeof t.scheduledEndTime === 'string' &&
+            /^([01]\d|2[0-3]):[0-5]\d$/.test(t.scheduledEndTime) &&
+            t.scheduledEndTime > validStartTime
+              ? t.scheduledEndTime
+              : fallbackEndTime;
+
           sanitizedTasks.push({
             userId,
-            title: t.title || `Study Session ${idx + 1}`,
-            description: t.description || '',
+            title: String(t.title || `Study Session ${idx + 1}`).slice(0, 200),
+            description: String(t.description || '').slice(0, 4000),
             taskType: tType,
             subjectId: subId,
             conceptTitle: t.conceptTitle || t.title,
-            scheduledDate: t.scheduledDate || new Date().toISOString().split('T')[0],
-            scheduledStartTime: t.scheduledStartTime || '17:30',
-            scheduledEndTime: t.scheduledEndTime || '18:15',
+            scheduledDate: validIsoDate,
+            scheduledStartTime: validStartTime,
+            scheduledEndTime: validEndTime,
             estimatedDurationMinutes: dur,
-            practiceQuestionCount: Math.min(10, Number(t.practiceQuestionCount) || 0),
+            practiceQuestionCount: Math.min(10, Math.max(0, Math.round(Number(t.practiceQuestionCount) || 0))),
             isSpacedRevision: !!t.isSpacedRevision,
             priority: ['LOW', 'NORMAL', 'HIGH', 'CRITICAL'].includes(t.priority)
               ? (t.priority as StudyTaskPriority)
