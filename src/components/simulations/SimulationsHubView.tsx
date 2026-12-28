@@ -209,7 +209,10 @@ export const SimulationsHubView: React.FC<SimulationsHubViewProps> = ({ onNaviga
     { w: 2.4, b: 1.8, loss: 0.5 * (2.4 * 2.4 + 1.8 * 1.8) },
   ]);
   const [isGdRunning, setIsGdRunning] = useState<boolean>(false);
+  const [gdDiverged, setGdDiverged] = useState<boolean>(false);
   const gdVelocity = useRef<{ dw: number; db: number }>({ dw: 0, db: 0 });
+  // Mirror of the current iterate so steps compute outside state updaters.
+  const gdPointRef = useRef<{ w: number; b: number; loss: number }>({ w: 2.4, b: 1.8, loss: 0.5 * (2.4 * 2.4 + 1.8 * 1.8) });
 
   // Compute Loss and Gradient
   const computeLossAndGrad = (w: number, b: number, type: 'quadratic' | 'saddle' | 'rosenbrock') => {
@@ -228,31 +231,46 @@ export const SimulationsHubView: React.FC<SimulationsHubViewProps> = ({ onNaviga
     }
   };
 
-  // Step Gradient Descent
+  const GD_DIVERGENCE_LIMIT = 1e6;
+
+  // Step Gradient Descent: computes the next iterate outside any state
+  // updater (pure under StrictMode double-invocation) and stops cleanly if
+  // the loss diverges to Infinity/NaN or exceeds a finite bound.
   const stepOptimizer = () => {
-    setGdHistory((prev) => {
-      const current = prev[prev.length - 1];
-      const { loss, gradW, gradB } = computeLossAndGrad(current.w, current.b, lossSurfaceType);
+    if (gdDiverged) return;
+    const current = gdPointRef.current;
+    const { gradW, gradB } = computeLossAndGrad(current.w, current.b, lossSurfaceType);
 
-      // Heavy-ball momentum update
-      const newVw = gdMomentum * gdVelocity.current.dw - gdRate * gradW;
-      const newVb = gdMomentum * gdVelocity.current.db - gdRate * gradB;
-      gdVelocity.current = { dw: newVw, db: newVb };
+    // Heavy-ball momentum update
+    const newVw = gdMomentum * gdVelocity.current.dw - gdRate * gradW;
+    const newVb = gdMomentum * gdVelocity.current.db - gdRate * gradB;
+    const newW = current.w + newVw;
+    const newB = current.b + newVb;
+    const { loss: newLoss } = computeLossAndGrad(newW, newB, lossSurfaceType);
 
-      const newW = current.w + newVw;
-      const newB = current.b + newVb;
-      const newLossData = computeLossAndGrad(newW, newB, lossSurfaceType);
+    if (
+      !Number.isFinite(newW) ||
+      !Number.isFinite(newB) ||
+      !Number.isFinite(newLoss) ||
+      Math.abs(newLoss) > GD_DIVERGENCE_LIMIT
+    ) {
+      gdVelocity.current = { dw: 0, db: 0 };
+      setGdDiverged(true);
+      setIsGdRunning(false);
+      return;
+    }
 
-      setGdW(newW);
-      setGdB(newB);
-      setGdEpoch((e) => e + 1);
-
-      return [...prev.slice(-30), { w: newW, b: newB, loss: newLossData.loss }];
-    });
+    gdVelocity.current = { dw: newVw, db: newVb };
+    gdPointRef.current = { w: newW, b: newB, loss: newLoss };
+    setGdW(newW);
+    setGdB(newB);
+    setGdEpoch((e) => e + 1);
+    setGdHistory((prev) => [...prev.slice(-40), { w: newW, b: newB, loss: newLoss }]);
   };
 
   const resetOptimizer = () => {
     setIsGdRunning(false);
+    setGdDiverged(false);
     gdVelocity.current = { dw: 0, db: 0 };
     const initW = lossSurfaceType === 'rosenbrock' ? -1.2 : 2.2;
     const initB = lossSurfaceType === 'rosenbrock' ? 1.0 : 1.8;
@@ -260,36 +278,41 @@ export const SimulationsHubView: React.FC<SimulationsHubViewProps> = ({ onNaviga
     setGdB(initB);
     setGdEpoch(0);
     const { loss } = computeLossAndGrad(initW, initB, lossSurfaceType);
+    gdPointRef.current = { w: initW, b: initB, loss };
     setGdHistory([{ w: initW, b: initB, loss }]);
   };
 
   useEffect(() => {
-    if (!isGdRunning) return;
+    if (!isGdRunning || selectedSim !== 'gradient') return;
     const timer = setInterval(() => {
-      setGdHistory((prev) => {
-        const current = prev[prev.length - 1];
-        if (Math.abs(current.loss) < 0.0005 && lossSurfaceType === 'quadratic') {
-          setIsGdRunning(false);
-          return prev;
-        }
-        const { gradW, gradB } = computeLossAndGrad(current.w, current.b, lossSurfaceType);
-        const newVw = gdMomentum * gdVelocity.current.dw - gdRate * gradW;
-        const newVb = gdMomentum * gdVelocity.current.db - gdRate * gradB;
-        gdVelocity.current = { dw: newVw, db: newVb };
-
-        const newW = current.w + newVw;
-        const newB = current.b + newVb;
-        const newLossData = computeLossAndGrad(newW, newB, lossSurfaceType);
-
-        setGdW(newW);
-        setGdB(newB);
-        setGdEpoch((e) => e + 1);
-
-        return [...prev.slice(-40), { w: newW, b: newB, loss: newLossData.loss }];
-      });
+      if (Math.abs(gdPointRef.current.loss) < 0.0005 && lossSurfaceType === 'quadratic') {
+        setIsGdRunning(false);
+        return;
+      }
+      stepOptimizer();
     }, 180);
     return () => clearInterval(timer);
-  }, [isGdRunning, gdRate, gdMomentum, lossSurfaceType]);
+    // stepOptimizer reads gdRate/gdMomentum/lossSurfaceType via closure; the
+    // deps below recreate the interval with fresh values when they change.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isGdRunning, gdRate, gdMomentum, lossSurfaceType, selectedSim, gdDiverged]);
+
+  // Keep the mirrored iterate in sync when the surface type changes: reset
+  // to that surface's starting point so stale coordinates never carry over.
+  useEffect(() => {
+    gdVelocity.current = { dw: 0, db: 0 };
+    setGdDiverged(false);
+    setIsGdRunning(false);
+    const initW = lossSurfaceType === 'rosenbrock' ? -1.2 : 2.2;
+    const initB = lossSurfaceType === 'rosenbrock' ? 1.0 : 1.8;
+    const { loss } = computeLossAndGrad(initW, initB, lossSurfaceType);
+    gdPointRef.current = { w: initW, b: initB, loss };
+    setGdW(initW);
+    setGdB(initB);
+    setGdEpoch(0);
+    setGdHistory([{ w: initW, b: initB, loss }]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lossSurfaceType]);
 
   // Chemistry SN2 State
   const [chemPhase, setChemPhase] = useState<number>(1);
@@ -556,9 +579,9 @@ export const SimulationsHubView: React.FC<SimulationsHubViewProps> = ({ onNaviga
               key={sim.id}
               type="button"
               onClick={() => setSelectedSim(sim.id)}
-              className={`min-h-[88px] p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
+              className={`min-h-[88px] overflow-hidden p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
                 isActive
-                  ? sim.activeClass
+                  ? `${sim.activeClass} text-white`
                   : 'bg-surface border-line text-ink hover:border-brand elev-1'
               }`}
             >
@@ -571,7 +594,7 @@ export const SimulationsHubView: React.FC<SimulationsHubViewProps> = ({ onNaviga
                 </span>
               </div>
               <div>
-                <h3 className="font-black text-xs sm:text-sm leading-snug">{sim.title}</h3>
+                <h3 className={`font-black text-xs sm:text-sm leading-snug ${isActive ? 'text-white' : ''}`}>{sim.title}</h3>
                 <p className={`text-caption mt-0.5 line-clamp-2 ${isActive ? sim.activeSubClass : 'text-ink-soft dark:text-ink-muted'}`}>
                   {sim.subtitle}
                 </p>
@@ -795,7 +818,7 @@ export const SimulationsHubView: React.FC<SimulationsHubViewProps> = ({ onNaviga
                   <Button
                     variant="outline"
                     size="sm"
-                    disabled={isGdRunning}
+                    disabled={isGdRunning || gdDiverged}
                     onClick={stepOptimizer}
                     leftIcon={<ChevronRight className="w-4 h-4" />}
                     className="min-h-[44px]"
@@ -831,6 +854,14 @@ export const SimulationsHubView: React.FC<SimulationsHubViewProps> = ({ onNaviga
                       {gdHistory[gdHistory.length - 1].loss.toFixed(4)}
                     </span>
                   </div>
+                  {gdDiverged && (
+                    <div className="flex justify-between items-center" role="status">
+                      <span className="text-ink-soft">Optimization:</span>
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-rose-600 text-white text-[11px] font-black uppercase tracking-wide">
+                        Diverged — reset to retry
+                      </span>
+                    </div>
+                  )}
                 </div>
               </div>
 

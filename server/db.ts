@@ -705,6 +705,10 @@ function getIndexedByUser<T extends { userId: string }>(
   return nextMap;
 }
 
+const HYDRATION_COOLDOWN_MS = 60_000;
+let hydrationInFlight: Promise<boolean> | null = null;
+let lastHydrationAt = 0;
+
 export class Database {
   static getDb(): DatabaseState {
     return memoryDb;
@@ -714,8 +718,24 @@ export class Database {
     saveDbToDisk();
   }
 
-  static async hydrateFromSql(): Promise<boolean> {
-    return hydrateDatabaseFromSql(memoryDb);
+  static async hydrateFromSql(force = false): Promise<boolean> {
+    // Single-flight + cooldown: concurrent callers share one full hydration,
+    // and repeat calls within the cooldown window are skipped. Request paths
+    // should prefer loadAccountBundleByEmailFromSql for single-user lookups.
+    const now = Date.now();
+    if (hydrationInFlight) return hydrationInFlight;
+    if (!force && now - lastHydrationAt < HYDRATION_COOLDOWN_MS && lastHydrationAt > 0) {
+      return false;
+    }
+    hydrationInFlight = hydrateDatabaseFromSql(memoryDb)
+      .then((ok) => {
+        lastHydrationAt = Date.now();
+        return ok;
+      })
+      .finally(() => {
+        hydrationInFlight = null;
+      });
+    return hydrationInFlight;
   }
 
   static invalidateMistakesCache(): void {

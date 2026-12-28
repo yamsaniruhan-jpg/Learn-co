@@ -185,7 +185,7 @@ export const SourcesHub: React.FC<SourcesHubProps> = ({
                       </span>
                     </div>
                     <Badge variant="default" size="sm">
-                      {source.wordCount} words
+                      {source.wordCount} {source.wordCount === 1 ? 'word' : 'words'}
                     </Badge>
                   </div>
 

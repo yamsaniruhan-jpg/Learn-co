@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
   Compass,
   Users,
@@ -132,15 +132,44 @@ export const MentorView: React.FC<MentorViewProps> = ({
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
   const [reportedUser, setReportedUser] = useState<{ id: string; name: string } | null>(null);
 
+  // Monotonic guard so a slow details response for a previously selected
+  // relationship cannot overwrite the currently selected relationship's data.
+  const detailSeqRef = useRef(0);
+  const activeRelationshipIdRef = useRef<string | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    activeRelationshipIdRef.current = selectedRelationship?.id || null;
+    if (!selectedRelationship) {
+      detailSeqRef.current += 1;
+    }
+  }, [selectedRelationship?.id]);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+        toastTimerRef.current = null;
+      }
+    };
+  }, []);
+
   const notifyAction = (
     message: string,
     type: 'error' | 'success' = 'success',
     mailtoUrl?: string,
     mailtoLabel?: string
   ) => {
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+      toastTimerRef.current = null;
+    }
     setActionFeedback({ type, message, mailtoUrl, mailtoLabel });
     if (!mailtoUrl) {
-      setTimeout(() => setActionFeedback(null), 5000);
+      toastTimerRef.current = window.setTimeout(() => {
+        toastTimerRef.current = null;
+        setActionFeedback(null);
+      }, 5000);
     }
   };
 
@@ -228,6 +257,8 @@ export const MentorView: React.FC<MentorViewProps> = ({
     if (!AuthClient.hasSession() || relationshipId.startsWith('guest-')) {
       return;
     }
+    const seq = ++detailSeqRef.current;
+    activeRelationshipIdRef.current = relationshipId;
     try {
       const [g, t, s, m, ins] = await Promise.all([
         MentorshipClient.getGoals(relationshipId),
@@ -236,6 +267,10 @@ export const MentorView: React.FC<MentorViewProps> = ({
         MentorshipClient.getMessages(relationshipId),
         MentorshipClient.getAuthorizedInsights(relationshipId).catch(() => null),
       ]);
+      // Drop stale responses: user switched relationships while loading.
+      if (seq !== detailSeqRef.current || activeRelationshipIdRef.current !== relationshipId) {
+        return;
+      }
       setGoals(g);
       setTasks(t);
       setSessions(s);

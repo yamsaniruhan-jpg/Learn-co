@@ -919,6 +919,66 @@ export async function findAccountByEmailFromSql(email: string): Promise<UserAcco
   }
 }
 
+/**
+ * Load a single account bundle (account + profile + gamification + settings)
+ * by email. Used by unauthenticated sign-in paths so a cache miss hydrates
+ * only the requested user instead of the entire database.
+ */
+export async function loadAccountBundleByEmailFromSql(email: string): Promise<{
+  user: UserAccount;
+  profile?: UserProfile;
+  gamification?: UserGamification;
+  settings?: UserSettings;
+} | null> {
+  if (!isSqlConfigured() || !email) return null;
+  try {
+    const norm = normalizeEmail(email);
+    const [acctRow] = await db
+      .select()
+      .from(authAccounts)
+      .where(eq(authAccounts.email, norm))
+      .limit(1);
+    if (!acctRow) return null;
+
+    const userId = acctRow.userId;
+    const [profRow] = await db
+      .select()
+      .from(userProfiles)
+      .where(eq(userProfiles.userId, userId))
+      .limit(1);
+    const [gamRow] = await db
+      .select()
+      .from(userGamification)
+      .where(eq(userGamification.userId, userId))
+      .limit(1);
+    const [setRow] = await db
+      .select()
+      .from(userSettings)
+      .where(eq(userSettings.userId, userId))
+      .limit(1);
+
+    return {
+      user: {
+        id: acctRow.userId,
+        email: acctRow.email,
+        passwordHash: acctRow.passwordHash ?? undefined,
+        authProvider: acctRow.authProvider === 'google' ? 'google' : 'email',
+        subscription: acctRow.subscription ?? undefined,
+        subscriptionExpiresAt: acctRow.subscriptionExpiresAt ?? undefined,
+        lastLoginAt: acctRow.lastLoginAt.toISOString(),
+        createdAt: acctRow.createdAt.toISOString(),
+        updatedAt: acctRow.updatedAt.toISOString(),
+      },
+      profile: profRow?.profileJson as UserProfile | undefined,
+      gamification: gamRow?.gamificationJson as UserGamification | undefined,
+      settings: setRow?.settingsJson as UserSettings | undefined,
+    };
+  } catch (err) {
+    logSqlFailure('Load account bundle by email failed', err);
+    return null;
+  }
+}
+
 export async function resolveSessionFromSql(rawToken: string): Promise<{
   user: UserAccount;
   profile?: UserProfile;

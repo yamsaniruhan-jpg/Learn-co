@@ -41,7 +41,7 @@ export const Dialog: React.FC<DialogProps> = ({
         type="button"
         className="fixed inset-0 bg-scrim cursor-default"
         onClick={onClose}
-        aria-label="Close dialog"
+        aria-hidden="true"
         tabIndex={-1}
       />
 

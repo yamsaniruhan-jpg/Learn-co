@@ -756,6 +756,7 @@ export const GenFocusTimerView: React.FC<GenFocusTimerViewProps> = ({
                 />
               ) : (
                 <select
+                  aria-label="Active Topic"
                   value={selectedTopicId}
                   onChange={(e) => setSelectedTopicId(e.target.value)}
                   className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-canvas dark:bg-subtle border border-line text-xs font-medium text-ink"

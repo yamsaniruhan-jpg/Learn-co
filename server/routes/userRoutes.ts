@@ -18,7 +18,8 @@ router.get('/profile', requireAuth, (req: AuthenticatedRequest, res: Response) =
 
     res.json({ profile: { ...profile, role: getEffectiveRole(req) }, gamification });
   } catch (err: any) {
-    res.status(500).json({ error: err.message || 'Failed to fetch profile.' });
+    console.error('Failed to fetch profile.', err);
+    res.status(500).json({ error: 'Failed to fetch profile.' });
   }
 });
 
@@ -87,7 +88,8 @@ router.get('/settings', requireAuth, (req: AuthenticatedRequest, res: Response) 
     }
     res.json({ settings });
   } catch (err: any) {
-    res.status(500).json({ error: err.message || 'Failed to fetch settings.' });
+    console.error('Failed to fetch settings.', err);
+    res.status(500).json({ error: 'Failed to fetch settings.' });
   }
 });
 
@@ -180,7 +182,8 @@ router.get('/stats', requireAuth, (req: AuthenticatedRequest, res: Response) => 
     const statistics = Database.getUserStatistics(userId);
     res.json({ statistics });
   } catch (err: any) {
-    res.status(500).json({ error: err.message || 'Failed to calculate user statistics.' });
+    console.error('Failed to calculate user statistics.', err);
+    res.status(500).json({ error: 'Failed to calculate user statistics.' });
   }
 });
 
@@ -192,7 +195,8 @@ router.get('/mistakes', requireAuth, (req: AuthenticatedRequest, res: Response) 
     const mistakes = Database.getMistakes(userId, subject as string);
     res.json({ mistakes });
   } catch (err: any) {
-    res.status(500).json({ error: err.message || 'Failed to fetch mistake notebook.' });
+    console.error('Failed to fetch mistake notebook.', err);
+    res.status(500).json({ error: 'Failed to fetch mistake notebook.' });
   }
 });
 
@@ -203,7 +207,8 @@ router.get('/xp-history', requireAuth, (req: AuthenticatedRequest, res: Response
     const transactions = Database.getUserXpTransactions(userId);
     res.json({ transactions });
   } catch (err: any) {
-    res.status(500).json({ error: err.message || 'Failed to fetch XP transactions.' });
+    console.error('Failed to fetch XP transactions.', err);
+    res.status(500).json({ error: 'Failed to fetch XP transactions.' });
   }
 });
 
@@ -214,7 +219,8 @@ router.get('/notes', requireAuth, (req: AuthenticatedRequest, res: Response) => 
     const notes = Database.listSavedNotes(req.userId!);
     res.json({ notes });
   } catch (err: any) {
-    res.status(500).json({ error: err.message || 'Failed to fetch saved notes.' });
+    console.error('Failed to fetch saved notes.', err);
+    res.status(500).json({ error: 'Failed to fetch saved notes.' });
   }
 });
 
@@ -280,7 +286,8 @@ router.delete('/notes/:id', requireAuth, (req: AuthenticatedRequest, res: Respon
     }
     res.json({ success: true });
   } catch (err: any) {
-    res.status(500).json({ error: err.message || 'Failed to delete note.' });
+    console.error('Failed to delete note.', err);
+    res.status(500).json({ error: 'Failed to delete note.' });
   }
 });
 
@@ -291,7 +298,8 @@ router.get('/flashcards', requireAuth, (req: AuthenticatedRequest, res: Response
     const flashcards = Database.listSavedFlashcards(req.userId!);
     res.json({ flashcards });
   } catch (err: any) {
-    res.status(500).json({ error: err.message || 'Failed to fetch saved flashcards.' });
+    console.error('Failed to fetch saved flashcards.', err);
+    res.status(500).json({ error: 'Failed to fetch saved flashcards.' });
   }
 });
 
@@ -370,7 +378,8 @@ router.delete('/flashcards/:id', requireAuth, (req: AuthenticatedRequest, res: R
     }
     res.json({ success: true });
   } catch (err: any) {
-    res.status(500).json({ error: err.message || 'Failed to delete flashcard.' });
+    console.error('Failed to delete flashcard.', err);
+    res.status(500).json({ error: 'Failed to delete flashcard.' });
   }
 });
 

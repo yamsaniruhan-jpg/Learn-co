@@ -1529,7 +1529,7 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
                   {AuthClient.hasSession() && serverDoubtQuota
                     ? ` · ${serverDoubtQuota.remaining}/${serverDoubtQuota.limit} daily doubts left`
                     : !AuthClient.hasSession()
-                    ? ` · ${guestDoubtsRemaining}/${GUEST_LIMITS.doubts} guest questions`
+                    ? ` · ${guestDoubtsRemaining}/${GUEST_LIMITS.doubts} guest tutor questions left`
                     : ''}
                 </span>
                 <span>Enter to send · Shift + Enter for a new line</span>

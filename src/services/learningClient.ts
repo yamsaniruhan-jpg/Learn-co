@@ -394,6 +394,7 @@ export class LearningClient {
    * Get user's weak topics identified algorithmically
    */
   static async getWeakTopics(): Promise<WeakTopicSignal[]> {
+    if (!AuthClient.hasSession()) return [];
     const res = await fetch('/api/learning/weak-topics', {
       credentials: 'include',
       headers: this.getHeaders(),
@@ -407,6 +408,7 @@ export class LearningClient {
    * Get smart curated practice recommendations
    */
   static async getRecommendations(): Promise<PracticeRecommendation[]> {
+    if (!AuthClient.hasSession()) return [];
     const res = await fetch('/api/learning/recommendations', {
       credentials: 'include',
       headers: this.getHeaders(),

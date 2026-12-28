@@ -339,9 +339,18 @@ export default function App() {
   useEffect(() => {
     if (!practiceAccountId) return;
     const reminderKey = `learnco_arrival_reminded_v2:account:${encodeURIComponent(practiceAccountId)}`;
-    const alreadyRemindedSession = sessionStorage.getItem(reminderKey);
+    // Storage can throw SecurityError on privacy-restricted browsers; fail
+    // open (in-memory) instead of breaking the arrival reminder flow.
+    let alreadyRemindedSession: string | null = null;
+    try {
+      alreadyRemindedSession = sessionStorage.getItem(reminderKey);
+      if (!alreadyRemindedSession) {
+        sessionStorage.setItem(reminderKey, 'true');
+      }
+    } catch {
+      alreadyRemindedSession = 'true';
+    }
     if (!alreadyRemindedSession) {
-      sessionStorage.setItem(reminderKey, 'true');
       const hour = new Date().getHours();
       const currentStreak = gamification?.currentStreak ?? 0;
       const solvedToday = gamification?.dailyQuestionsSolvedToday ?? 0;
@@ -701,7 +710,14 @@ export default function App() {
 
   return (
     <div className="workspace">
-      <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-3 focus:rounded-xl focus:bg-action focus:text-white">
+      <a
+        href="#main-content"
+        onClick={(e) => {
+          e.preventDefault();
+          document.getElementById('main-content')?.focus({ preventScroll: false });
+        }}
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-3 focus:rounded-xl focus:bg-action focus:text-white"
+      >
         Skip to main content
       </a>
       <Suspense fallback={<div className="study-rail" />}>
@@ -1092,12 +1108,12 @@ export default function App() {
             isOpen={isWalkthroughOpen}
             onClose={() => {
               setIsWalkthroughOpen(false);
-              localStorage.setItem('learnco_walkthrough_seen', 'true');
+              try { localStorage.setItem('learnco_walkthrough_seen', 'true'); } catch { /* storage unavailable */ }
             }}
             onNavigate={(tab) => {
               setActiveTab(tab);
               setIsWalkthroughOpen(false);
-              localStorage.setItem('learnco_walkthrough_seen', 'true');
+              try { localStorage.setItem('learnco_walkthrough_seen', 'true'); } catch { /* storage unavailable */ }
             }}
           />
         </Suspense>

@@ -118,7 +118,7 @@ export const PWAInstallButton: React.FC<{
         ) : (
           <Download className={compact ? 'w-3.5 h-3.5 shrink-0' : 'w-4 h-4 shrink-0'} />
         )}
-        {compact ? (compactLabel ? <span>{compactLabel}</span> : null) : <span>{buttonLabel}</span>}
+        {compact ? <span>{compactLabel || 'Install LearnCo'}</span> : <span>{buttonLabel}</span>}
       </button>
 
       {showInstallGuide && (

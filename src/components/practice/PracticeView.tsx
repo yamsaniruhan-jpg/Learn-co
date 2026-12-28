@@ -9,6 +9,7 @@ import {
   WeakTopicSignal,
 } from '../../types/curriculum';
 import { LearningClient } from '../../services/learningClient';
+import { DAILY_PRACTICE_LIMIT } from '../../types/auth';
 import { AuthClient } from '../../services/authClient';
 import { useAuth } from '../../context/AuthContext';
 import { PracticeArena } from './PracticeArena';
@@ -207,7 +208,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
 
   const dailyQuotaRemaining =
     isAuthenticated && user
-      ? Math.max(0, 25 - (gamification?.dailyQuestionsSolvedToday || 0))
+      ? Math.max(0, DAILY_PRACTICE_LIMIT - (gamification?.dailyQuestionsSolvedToday || 0))
       : guestPracticeRemaining;
 
   const loadHubData = async () => {
@@ -232,10 +233,13 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
     }
   };
 
-  // Load recommendations, weak topics, and curriculum hierarchy for Guided Drill Builder
+  // Load recommendations, weak topics, and curriculum hierarchy for Guided Drill Builder.
+  // Re-run when the signed-in account changes so switching accounts never
+  // leaves another user's recommendations on screen.
   useEffect(() => {
     void loadHubData();
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id]);
 
   // Load Question Bank when Bank tab selected
   useEffect(() => {
@@ -510,7 +514,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                 <span className="text-brand-text">
                   {isAuthenticated && user ? dailyQuotaRemaining : guestPracticeRemaining}
                 </span>{' '}
-                / {isAuthenticated && user ? 25 : GUEST_LIMITS.practiceQuestions}
+                / {isAuthenticated && user ? DAILY_PRACTICE_LIMIT : GUEST_LIMITS.practiceQuestions}
               </div>
               <div className="text-caption text-ink-soft dark:text-ink-muted mt-0.5">
                 {isAuthenticated && user ? 'Questions left today' : 'Guest questions left (not saved)'}

@@ -375,6 +375,11 @@ export const SourceIntakePanel: React.FC<SourceIntakePanelProps> = ({
         }
       }
 
+      if (!usingAnySavedSource && sourceType === 'text' && !textContent.trim()) {
+        setIntakeError('Paste some lecture text or notes first — whitespace-only content cannot be synthesized.');
+        return;
+      }
+
       if (!usingAnySavedSource && sourceType === 'text' && new Blob([textContent]).size > 2 * 1024 * 1024) {
         setIntakeError('Pasted text exceeds the 2 MB limit. Split into smaller sections.');
         return;
@@ -409,6 +414,22 @@ export const SourceIntakePanel: React.FC<SourceIntakePanelProps> = ({
   const handleGuestFallbackClick = async () => {
     if (!onGuestFallbackGenerate || isGenerating || isUploading) return;
     setIntakeError('');
+    if (sourceType === 'text' && !textContent.trim()) {
+      setIntakeError('Paste some lecture text or notes first — whitespace-only content cannot be synthesized.');
+      return;
+    }
+    if (sourceType === 'url') {
+      try {
+        const parsedUrl = new URL(urlInput.trim());
+        if (parsedUrl.protocol !== 'http:' && parsedUrl.protocol !== 'https:') {
+          setIntakeError('Enter a valid http:// or https:// web article URL.');
+          return;
+        }
+      } catch {
+        setIntakeError('Enter a valid http:// or https:// web article URL.');
+        return;
+      }
+    }
     let guestSourceText = sourceType === 'text' ? textContent : undefined;
     if (sourceType === 'pdf' && uploadedFile) {
       guestSourceText = await extractTextFromFileClient(uploadedFile);
@@ -416,7 +437,7 @@ export const SourceIntakePanel: React.FC<SourceIntakePanelProps> = ({
     const payload: GenerateResourceRequest = {
       sourceType: sourceType === 'pdf' && uploadedFile ? 'text' : sourceType,
       sourceText: guestSourceText,
-      sourceUrl: sourceType === 'url' ? urlInput : undefined,
+      sourceUrl: sourceType === 'url' ? urlInput.trim() : undefined,
       resourceType: selectedResourceType,
       title: title.trim() || `Mastery ${selectedResourceType.replace(/_/g, ' ')}`,
       subjectId,
@@ -544,7 +565,7 @@ export const SourceIntakePanel: React.FC<SourceIntakePanelProps> = ({
             />
             <div className="flex items-center justify-between text-caption text-ink-soft dark:text-ink-muted">
               <span>Supports LaTeX mathematical equations ($x^2$, $\nabla f$)</span>
-              <span>{textContent.split(/\s+/).filter(Boolean).length} words</span>
+              <span>{textContent.split(/\s+/).filter(Boolean).length} {textContent.split(/\s+/).filter(Boolean).length === 1 ? 'word' : 'words'}</span>
             </div>
           </div>
         )}
@@ -561,11 +582,20 @@ export const SourceIntakePanel: React.FC<SourceIntakePanelProps> = ({
 
             {!uploadedFile ? (
               <div
+                role="button"
+                tabIndex={0}
+                aria-label="Upload lecture notes file. Press Enter or Space to browse, or drop a file here."
                 onDragOver={handleDragOver}
                 onDragLeave={handleDragLeave}
                 onDrop={handleDrop}
                 onClick={() => fileInputRef.current?.click()}
-                className={`p-8 border border-dashed rounded-2xl text-center cursor-pointer transition-all ${
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    fileInputRef.current?.click();
+                  }
+                }}
+                className={`p-8 border border-dashed rounded-2xl text-center cursor-pointer transition-all focus:outline-none focus:ring-2 focus:ring-brand ${
                   isDragging
                     ? 'border-brand bg-canvas dark:bg-[#1C1A2E]'
                     : 'border-line dark:border-[#2E2D3D] hover:border-brand hover:bg-canvas dark:hover:bg-subtle'
@@ -685,10 +715,11 @@ export const SourceIntakePanel: React.FC<SourceIntakePanelProps> = ({
           </div>
 
           <div className="space-y-1">
-            <label className="text-xs font-bold text-ink dark:text-[#D4D2E8]">
+            <label htmlFor="creator-subject-pillar" className="text-xs font-bold text-ink dark:text-[#D4D2E8]">
               Subject Pillar
             </label>
             <select
+              id="creator-subject-pillar"
               value={subjectId}
               onChange={(e) => setSubjectId(e.target.value as SubjectId)}
               className="w-full p-2.5 rounded-lg border border-line bg-subtle text-xs text-ink dark:text-white focus:outline-none focus:ring-2 focus:ring-brand font-semibold"
@@ -704,10 +735,11 @@ export const SourceIntakePanel: React.FC<SourceIntakePanelProps> = ({
           </div>
 
           <div className="space-y-1">
-            <label className="text-xs font-bold text-ink dark:text-[#D4D2E8]">
+            <label htmlFor="creator-target-difficulty" className="text-xs font-bold text-ink dark:text-[#D4D2E8]">
               Target Difficulty
             </label>
             <select
+              id="creator-target-difficulty"
               value={difficulty}
               onChange={(e) => setDifficulty(e.target.value as DifficultyLevel)}
               className="w-full p-2.5 rounded-lg border border-line bg-subtle text-xs text-ink dark:text-white focus:outline-none focus:ring-2 focus:ring-brand font-semibold"

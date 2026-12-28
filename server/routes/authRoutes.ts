@@ -10,20 +10,61 @@ import {
   invalidateUserTokenCache,
 } from '../middleware/authMiddleware';
 import { AUTH_COOKIE_NAME, ensureCsrfCookie, setAuthSessionCookies, clearAuthSessionCookies } from '../middleware/csrf';
-import { OnboardingStatus } from '../../src/types/auth';
+import { OnboardingStatus, type UserAccount } from '../../src/types/auth';
 import { FirestoreSyncService } from '../services/firestoreSync';
 import { adminAuth } from '../services/firebaseAdmin';
 import { verifyFirebaseIdTokenSafely } from '../services/verifyFirebaseToken';
 import { sendMail, isMailerConfigured, getMailerStatus, buildPasswordResetMessage } from '../services/mailer';
 import { rateLimit, ipKeyGenerator } from 'express-rate-limit';
 import { getOrCreateSqlUser, isOwnerEmail } from '../../src/db/users.ts';
-import { findAccountByEmailFromSql, persistAccountToSql } from '../../src/db/persistence';
+import { loadAccountBundleByEmailFromSql, persistAccountToSql } from '../../src/db/persistence';
 
 const router = Router();
 
 // Precomputed salted scrypt hash used to equalize signin latency when an email
 // is unknown or belongs to an OAuth-only account.
 const DUMMY_PASSWORD_HASH = hashPassword(crypto.randomBytes(24).toString('hex'));
+
+
+// Single-flight, single-record SQL hydration for unauthenticated sign-in
+// paths. A cache miss loads only the requested user's bundle (never a full
+// database hydration), concurrent misses for the same email share one query,
+// and misses are briefly negative-cached to damp random-email floods.
+const sqlBundleInFlight = new Map<string, Promise<UserAccount | null>>();
+const sqlBundleMissAt = new Map<string, number>();
+const SQL_BUNDLE_MISS_COOLDOWN_MS = 15_000;
+
+async function resolveSqlUserByEmail(email: string): Promise<UserAccount | null> {
+  const norm = email.toLowerCase().trim();
+  const inFlight = sqlBundleInFlight.get(norm);
+  if (inFlight) return inFlight;
+  const missAt = sqlBundleMissAt.get(norm);
+  if (missAt && Date.now() - missAt < SQL_BUNDLE_MISS_COOLDOWN_MS) {
+    return null;
+  }
+  const work = (async () => {
+    const bundle = await loadAccountBundleByEmailFromSql(norm);
+    if (!bundle) {
+      sqlBundleMissAt.set(norm, Date.now());
+      if (sqlBundleMissAt.size > 5000) {
+        const cutoff = Date.now() - SQL_BUNDLE_MISS_COOLDOWN_MS;
+        for (const [key, at] of sqlBundleMissAt) {
+          if (at < cutoff) sqlBundleMissAt.delete(key);
+        }
+      }
+      return null;
+    }
+    sqlBundleMissAt.delete(norm);
+    Database.cacheResolvedSqlIdentity(bundle);
+    return Database.findUserByEmail(norm) || bundle.user;
+  })();
+  sqlBundleInFlight.set(norm, work);
+  try {
+    return await work;
+  } finally {
+    sqlBundleInFlight.delete(norm);
+  }
+}
 
 function revokeIncomingCookieSession(req: Request, nextToken?: string): void {
   const previousCookie = typeof req.cookies?.[AUTH_COOKIE_NAME] === 'string'
@@ -189,11 +230,7 @@ router.post('/signin', signinLimiter, async (req, res: Response) => {
 
     let user = Database.findUserByEmail(email);
     if (!user) {
-      const sqlUser = await findAccountByEmailFromSql(email);
-      if (sqlUser) {
-        await Database.hydrateFromSql();
-        user = Database.findUserByEmail(email) || sqlUser;
-      }
+      user = await resolveSqlUserByEmail(email);
     }
 
     // Avoid exposing whether an email exists or which provider an account uses,
@@ -304,11 +341,7 @@ router.post('/google', googleAuthLimiter, async (req, res: Response) => {
 
     let user = Database.findUserByEmail(verifiedEmail);
     if (!user) {
-      const sqlUser = await findAccountByEmailFromSql(verifiedEmail);
-      if (sqlUser) {
-        await Database.hydrateFromSql();
-        user = Database.findUserByEmail(verifiedEmail) || sqlUser;
-      }
+      user = await resolveSqlUserByEmail(verifiedEmail);
     }
     let token: string;
     let profile: any;

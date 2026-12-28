@@ -62,7 +62,7 @@ function readRoute() {
     };
   }
   const [name, second, third] = raw.split('/');
-  const tab = name === 'guide' ? 'user-guide' : name;
+  const tab = name === 'guide' ? 'user-guide' : name === 'exam-forecast' ? 'forecaster' : name;
   const subjectId = tab === 'learn' ? SUBJECT_SUMMARIES.find((s) => s.id === second)?.id : undefined;
   const savedSection =
     tab === 'saved' && savedSections.has(second as any)

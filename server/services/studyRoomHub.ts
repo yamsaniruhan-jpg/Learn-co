@@ -102,7 +102,7 @@ const DEV_FALLBACK_SIGNING_SECRET = !process.env.STUDY_ROOM_SECRET && !process.e
 
 if (IS_PRODUCTION && DEV_FALLBACK_SIGNING_SECRET) {
   console.warn(
-    '[StudyRooms] STUDY_ROOM_SECRET/SESSION_SECRET is not set. Room tickets and guest actor cookies use a process-local secret and will not survive restarts or scale across instances.'
+    '[StudyRooms] STUDY_ROOM_SECRET/SESSION_SECRET is not set. Study-room WebSocket attach will refuse to start in production (see attachWebSocketServer).'
   );
 }
 
@@ -890,6 +890,15 @@ class StudyRoomHubService {
     server: http.Server,
     allowedOrigins: ReadonlySet<string> = getAllowedOrigins()
   ): WebSocketServer {
+    // Fail fast in production: a process-local fallback secret silently
+    // invalidates every room ticket / guest actor cookie on restart and
+    // breaks multi-instance deploys. Production must configure a stable
+    // shared STUDY_ROOM_SECRET (or SESSION_SECRET).
+    if (IS_PRODUCTION && DEV_FALLBACK_SIGNING_SECRET) {
+      throw new Error(
+        '[StudyRooms] STUDY_ROOM_SECRET (or SESSION_SECRET) must be set in production. Refusing to start study rooms with a process-local fallback signing secret.'
+      );
+    }
     if (this.wss) {
       return this.wss;
     }

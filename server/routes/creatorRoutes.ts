@@ -1305,11 +1305,20 @@ router.post('/generate', requireAuth, async (req: AuthenticatedRequest, res: Res
     })();
 
     inFlightGenerations.set(requestDedupSignature, generationWork);
+    // Also register under the scoped idempotency key so concurrent retries
+    // carrying the same key (even with slightly different options) dedupe
+    // against this flight instead of only matching the payload signature.
+    if (scopedIdempotencyKey && scopedIdempotencyKey !== requestDedupSignature) {
+      inFlightGenerations.set(scopedIdempotencyKey, generationWork);
+    }
     let result: { resource: CreatorResource; creditsMeta: { creditsCharged?: number; creditsRemaining?: number; cacheHit?: boolean } };
     try {
       result = await generationWork;
     } finally {
       inFlightGenerations.delete(requestDedupSignature);
+      if (scopedIdempotencyKey && scopedIdempotencyKey !== requestDedupSignature) {
+        inFlightGenerations.delete(scopedIdempotencyKey);
+      }
     }
 
     resourceCreated = true;

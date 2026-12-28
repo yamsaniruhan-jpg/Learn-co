@@ -192,7 +192,7 @@ export const IntelligenceView: React.FC<IntelligenceViewProps> = ({
     },
     examReadiness: {
       examTrack: selectedExamTrack,
-      examName: 'STEM Mastery Readiness',
+      examName: 'STEM Mastery',
       estimatedReadinessScore: 0,
       readinessBand: 'FOUNDATIONAL',
       syllabusCoveragePercent: 0,

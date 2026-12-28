@@ -146,7 +146,8 @@ router.get('/quota', requireAuth, (req: AuthenticatedRequest, res: Response) => 
     const quotas = Database.getUserDailyQuotas(userId);
     res.json({ success: true, quota: quotas.doubts });
   } catch (err: any) {
-    res.status(500).json({ error: err.message || 'Failed to fetch doubt quota.' });
+    console.error('Failed to fetch doubt quota.', err);
+    res.status(500).json({ error: 'Failed to fetch doubt quota.' });
   }
 });
 
@@ -157,7 +158,8 @@ router.get('/cache-stats', requireAuth, requireRole('admin'), (_req: Authenticat
     const unified = AiCostControlService.getAdminCostDashboard(30);
     res.json({ success: true, stats, unifiedSummary: unified.summary });
   } catch (err: any) {
-    res.status(500).json({ error: err.message || 'Failed to fetch cache stats.' });
+    console.error('Failed to fetch cache stats.', err);
+    res.status(500).json({ error: 'Failed to fetch cache stats.' });
   }
 });
 
@@ -167,7 +169,8 @@ router.post('/cache-clear', requireAuth, requireRole('admin'), (_req: Authentica
     CopilotCacheEngine.clear();
     res.json({ success: true, message: 'Copilot AI response cache purged.' });
   } catch (err: any) {
-    res.status(500).json({ error: err.message || 'Failed to clear cache.' });
+    console.error('Failed to clear cache.', err);
+    res.status(500).json({ error: 'Failed to clear cache.' });
   }
 });
 
@@ -187,7 +190,8 @@ router.get('/conversations', requireAuth, (req: AuthenticatedRequest, res: Respo
     const conversations = Database.listCopilotConversations(userId, search as string | undefined);
     res.json({ conversations });
   } catch (err: any) {
-    res.status(500).json({ error: err.message || 'Failed to list conversations.' });
+    console.error('Failed to list conversations.', err);
+    res.status(500).json({ error: 'Failed to list conversations.' });
   }
 });
 
@@ -219,7 +223,8 @@ router.post('/conversations', requireAuth, (req: AuthenticatedRequest, res: Resp
 
     res.status(201).json({ conversation });
   } catch (err: any) {
-    res.status(500).json({ error: err.message || 'Failed to create conversation.' });
+    console.error('Failed to create conversation.', err);
+    res.status(500).json({ error: 'Failed to create conversation.' });
   }
 });
 
@@ -237,7 +242,8 @@ router.get('/conversations/:id', requireAuth, (req: AuthenticatedRequest, res: R
 
     res.json({ conversation: result.conversation, messages: result.messages });
   } catch (err: any) {
-    res.status(500).json({ error: err.message || 'Failed to get conversation.' });
+    console.error('Failed to get conversation.', err);
+    res.status(500).json({ error: 'Failed to get conversation.' });
   }
 });
 
@@ -284,7 +290,8 @@ router.patch('/conversations/:id', requireAuth, (req: AuthenticatedRequest, res:
 
     res.json({ conversation: updated });
   } catch (err: any) {
-    res.status(500).json({ error: err.message || 'Failed to update conversation.' });
+    console.error('Failed to update conversation.', err);
+    res.status(500).json({ error: 'Failed to update conversation.' });
   }
 });
 
@@ -302,7 +309,8 @@ router.delete('/conversations/:id', requireAuth, (req: AuthenticatedRequest, res
 
     res.json({ success: true, message: 'Conversation deleted.' });
   } catch (err: any) {
-    res.status(500).json({ error: err.message || 'Failed to delete conversation.' });
+    console.error('Failed to delete conversation.', err);
+    res.status(500).json({ error: 'Failed to delete conversation.' });
   }
 });
 
@@ -320,7 +328,8 @@ router.post('/conversations/:id/clear', requireAuth, (req: AuthenticatedRequest,
 
     res.json({ success: true, message: 'Conversation cleared.' });
   } catch (err: any) {
-    res.status(500).json({ error: err.message || 'Failed to clear conversation.' });
+    console.error('Failed to clear conversation.', err);
+    res.status(500).json({ error: 'Failed to clear conversation.' });
   }
 });
 
@@ -331,7 +340,8 @@ router.delete('/conversations', requireAuth, (req: AuthenticatedRequest, res: Re
     Database.deleteAllCopilotConversations(userId);
     res.json({ success: true, message: 'All conversation history deleted.' });
   } catch (err: any) {
-    res.status(500).json({ error: err.message || 'Failed to delete all conversations.' });
+    console.error('Failed to delete all conversations.', err);
+    res.status(500).json({ error: 'Failed to delete all conversations.' });
   }
 });
 
@@ -342,7 +352,8 @@ router.get('/history/export', requireAuth, (req: AuthenticatedRequest, res: Resp
     const exportData = Database.exportAllCopilotHistory(userId);
     res.json({ success: true, data: exportData });
   } catch (err: any) {
-    res.status(500).json({ error: err.message || 'Failed to export history.' });
+    console.error('Failed to export history.', err);
+    res.status(500).json({ error: 'Failed to export history.' });
   }
 });
 
@@ -1069,7 +1080,8 @@ router.post('/tools/execute', requireAuth, async (req: AuthenticatedRequest, res
       res.status(403).json({ error: err.message, code: err.code });
       return;
     }
-    res.status(500).json({ error: err.message || 'Tool execution failed.' });
+    console.error('Tool execution failed.', err);
+    res.status(500).json({ error: 'Tool execution failed.' });
   }
 });
 
@@ -1148,7 +1160,8 @@ router.post('/practice/submit', requireAuth, async (req: AuthenticatedRequest, r
       gamification: Database.getGamification(userId),
     });
   } catch (err: any) {
-    res.status(500).json({ error: err.message || 'Practice submission failed.' });
+    console.error('Practice submission failed.', err);
+    res.status(500).json({ error: 'Practice submission failed.' });
   }
 });
 
@@ -1207,7 +1220,8 @@ router.post('/feedback', requireAuth, async (req: AuthenticatedRequest, res: Res
 
     res.json({ success: true, feedback: normalizedRating });
   } catch (err: any) {
-    res.status(500).json({ error: err.message || 'Failed to save feedback.' });
+    console.error('Failed to save feedback.', err);
+    res.status(500).json({ error: 'Failed to save feedback.' });
   }
 });
 
@@ -1255,7 +1269,8 @@ router.get('/history', requireAuth, async (req: AuthenticatedRequest, res: Respo
 
     res.json({ history });
   } catch (err: any) {
-    res.status(500).json({ error: err.message || 'Failed to fetch history.' });
+    console.error('Failed to fetch history.', err);
+    res.status(500).json({ error: 'Failed to fetch history.' });
   }
 });
 
