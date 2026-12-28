@@ -17,6 +17,7 @@ import {
   DAILY_SOURCES_UPLOAD_LIMIT,
   DAILY_URLS_LIMIT,
   DAILY_AI_PLANS_LIMIT,
+  DAILY_PHOTOS_LIMIT,
   MAX_SOURCES_PER_ARTIFACT,
   UserDailyQuotas,
   XP_PER_CORRECT_QUESTION,
@@ -363,6 +364,51 @@ export function getDateInTimezone(timezone: string = 'UTC', dateInput: Date = ne
   } catch {
     return dateInput.toISOString().split('T')[0];
   }
+}
+
+/**
+ * Validate and canonicalize an IANA timezone name. Returns the canonical
+ * name (e.g. "Asia/Kolkata") or null when the value is not a real zone.
+ * This is the single gate used everywhere a client-supplied timezone is
+ * accepted, so quota windows can never be steered by invented zones.
+ */
+export function normalizeTimezone(timezone: unknown): string | null {
+  if (typeof timezone !== 'string') return null;
+  const trimmed = timezone.trim();
+  if (!trimmed || trimmed.length > 80) return null;
+  try {
+    return new Intl.DateTimeFormat('en-US', { timeZone: trimmed }).resolvedOptions().timeZone;
+  } catch {
+    return null;
+  }
+}
+
+export function isValidTimezone(timezone: unknown): boolean {
+  return normalizeTimezone(timezone) !== null;
+}
+
+/** Minimum interval between accepted timezone changes (anti quota-hopping). */
+export const TIMEZONE_CHANGE_COOLDOWN_MS = 24 * 60 * 60 * 1000;
+
+/** The first instant after now at which the user's calendar date changes.
+ * Using calendar dates rather than adding 24 hours handles DST transitions.
+ * Invalid timezones follow getDateInTimezone's UTC fallback.
+ */
+export function nextPracticeReset(timezone: string, now = new Date()): string {
+  const start = now.getTime();
+  const currentDate = getDateInTimezone(timezone, now);
+  let low = start;
+  let high = start + 60 * 60 * 1000;
+  // A local day may exceed 24 hours when clocks move back.
+  while (getDateInTimezone(timezone, new Date(high)) === currentDate && high < start + 72 * 60 * 60 * 1000) {
+    high += 60 * 60 * 1000;
+  }
+  while (high - low > 1) {
+    const mid = low + Math.floor((high - low) / 2);
+    if (getDateInTimezone(timezone, new Date(mid)) === currentDate) low = mid;
+    else high = mid;
+  }
+  return new Date(high).toISOString();
 }
 
 /**
@@ -757,6 +803,8 @@ export class Database {
         dailySourcesUploadLimit: 5,
         dailyAiPlansGeneratedToday: 0,
         dailyAiPlansLimit: DAILY_AI_PLANS_LIMIT,
+        dailyPhotosUploadedToday: 0,
+        dailyPhotosLimit: DAILY_PHOTOS_LIMIT,
       };
       memoryDb.gamification[userId] = gam;
     }
@@ -766,15 +814,22 @@ export class Database {
     const today = getDateInTimezone(userTimezone);
 
     const lastReset = (gam as any).lastQuotaResetDate;
-    if (lastReset !== today) {
-      // New calendar day in user's timezone: reset daily counts
+    // Strictly monotonic reset: quotas only roll forward when the local
+    // calendar date has genuinely advanced past the last reset date.
+    // A timezone hop backwards (today < lastReset) must NOT reset counters,
+    // and a hop forwards can only reset once to the furthest local date —
+    // toggling between zones can therefore never mint fresh daily quotas.
+    // YYYY-MM-DD keys compare correctly as strings.
+    if (typeof lastReset !== 'string' || !lastReset || today > lastReset) {
       gam.dailyQuestionsSolvedToday = 0;
       gam.dailyDoubtsAskedToday = 0;
       gam.dailyArtifactsCreatedToday = 0;
       gam.dailySourcesUploadedToday = 0;
       gam.dailyUrlsProcessedToday = 0;
       gam.dailyAiPlansGeneratedToday = 0;
+      gam.dailyPhotosUploadedToday = 0;
       (gam as any).lastQuotaResetDate = today;
+      (gam as any).lastQuotaResetAt = new Date().toISOString();
     }
 
     // Evaluate streak breakage:
@@ -801,6 +856,8 @@ export class Database {
     gam.dailySourcesUploadedToday = gam.dailySourcesUploadedToday || 0;
     gam.dailyUrlsProcessedToday = gam.dailyUrlsProcessedToday || 0;
     gam.dailyAiPlansGeneratedToday = gam.dailyAiPlansGeneratedToday || 0;
+    gam.dailyPhotosLimit = gam.dailyPhotosLimit || DAILY_PHOTOS_LIMIT;
+    gam.dailyPhotosUploadedToday = gam.dailyPhotosUploadedToday || 0;
 
     return gam;
   }
@@ -819,6 +876,12 @@ export class Database {
     const urlsLimit = gam?.dailyUrlsLimit || DAILY_URLS_LIMIT;
     const aiPlansUsed = gam?.dailyAiPlansGeneratedToday || 0;
     const aiPlansLimit = gam?.dailyAiPlansLimit || DAILY_AI_PLANS_LIMIT;
+    const photosUsed = gam?.dailyPhotosUploadedToday || 0;
+    const photosLimit = gam?.dailyPhotosLimit || DAILY_PHOTOS_LIMIT;
+    const userTimezone =
+      normalizeTimezone(memoryDb.profiles[userId]?.timezone) ||
+      memoryDb.profiles[userId]?.timezone ||
+      'UTC';
 
     return {
       questions: {
@@ -858,8 +921,14 @@ export class Database {
         remaining: Math.max(0, aiPlansLimit - aiPlansUsed),
         isLimitReached: aiPlansUsed >= aiPlansLimit,
       },
-      resetsAt: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
-      timezone: 'UTC',
+      photos: {
+        used: photosUsed,
+        limit: photosLimit,
+        remaining: Math.max(0, photosLimit - photosUsed),
+        isLimitReached: photosUsed >= photosLimit,
+      },
+      resetsAt: nextPracticeReset(userTimezone),
+      timezone: userTimezone,
     };
   }
 
@@ -879,6 +948,28 @@ export class Database {
     return {
       used: gam.dailyUrlsProcessedToday,
       remaining: Math.max(0, limit - gam.dailyUrlsProcessedToday),
+    };
+  }
+
+  static checkAndIncrementPhotoQuota(userId: string): { remaining: number; used: number } {
+    const gam = this.getGamification(userId);
+    if (!gam) {
+      throw new Error('User gamification record not found.');
+    }
+    const current = gam.dailyPhotosUploadedToday || 0;
+    const limit = gam.dailyPhotosLimit || DAILY_PHOTOS_LIMIT;
+    if (current >= limit) {
+      const err: any = new Error(`Daily photo upload limit reached (${limit} photos per day). You can continue with text questions.`);
+      err.code = 'DAILY_PHOTO_LIMIT_REACHED';
+      err.statusCode = 429;
+      throw err;
+    }
+    gam.dailyPhotosUploadedToday = current + 1;
+    saveDbToDisk();
+    void persistGamificationToSql(gam);
+    return {
+      used: gam.dailyPhotosUploadedToday,
+      remaining: Math.max(0, limit - gam.dailyPhotosUploadedToday),
     };
   }
 
@@ -1133,7 +1224,7 @@ export class Database {
 
     const userId = `user-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
     const now = new Date().toISOString();
-    const timezone = params.timezone || 'UTC';
+    const timezone = normalizeTimezone(params.timezone) || 'UTC';
 
     const newUser: UserAccount = {
       id: userId,
@@ -1183,6 +1274,8 @@ export class Database {
       dailyArtifactsLimit: DAILY_ARTIFACTS_LIMIT,
       dailySourcesUploadedToday: 0,
       dailySourcesUploadLimit: DAILY_SOURCES_UPLOAD_LIMIT,
+      dailyPhotosUploadedToday: 0,
+      dailyPhotosLimit: DAILY_PHOTOS_LIMIT,
     };
 
     const newSettings: UserSettings = {
@@ -1288,7 +1381,31 @@ export class Database {
       }
       safeUpdates.preferredStudyTimeMinutes = Math.min(1440, Math.max(5, Math.round(mins)));
     }
-    if (updates.timezone !== undefined) safeUpdates.timezone = readStr(updates.timezone, 'timezone', 80) || 'UTC';
+    if (updates.timezone !== undefined) {
+      const rawTimezone = typeof updates.timezone === 'string' ? updates.timezone.trim() : '';
+      const normalizedTimezone = normalizeTimezone(rawTimezone || 'UTC');
+      if (!normalizedTimezone) {
+        const err: any = new Error('Invalid timezone: expected a valid IANA timezone (for example "Asia/Kolkata").');
+        err.code = 'INVALID_TIMEZONE';
+        err.statusCode = 400;
+        throw err;
+      }
+      const currentTimezone = normalizeTimezone(profile.timezone) || 'UTC';
+      if (normalizedTimezone !== currentTimezone) {
+        // Anti quota-hopping cooldown: a real timezone change is accepted at
+        // most once every 24 hours. Re-sending the current zone is a no-op.
+        const changedAtRaw = (profile as UserProfile).timezoneChangedAt;
+        const changedAtMs = changedAtRaw ? Date.parse(changedAtRaw) : Number.NaN;
+        if (Number.isFinite(changedAtMs) && Date.now() - changedAtMs < TIMEZONE_CHANGE_COOLDOWN_MS) {
+          const err: any = new Error('Timezone can only be changed once every 24 hours. Your daily quotas reset at local midnight in your current timezone.');
+          err.code = 'TIMEZONE_CHANGE_COOLDOWN';
+          err.statusCode = 429;
+          throw err;
+        }
+        (safeUpdates as UserProfile).timezoneChangedAt = new Date().toISOString();
+      }
+      safeUpdates.timezone = normalizedTimezone;
+    }
     if (updates.bio !== undefined) safeUpdates.bio = readStr(updates.bio, 'bio', 1000);
     if (updates.institution !== undefined) safeUpdates.institution = readStr(updates.institution, 'institution', 160);
     if (updates.onboardingStatus !== undefined) {

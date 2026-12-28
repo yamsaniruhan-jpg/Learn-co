@@ -168,6 +168,9 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
   const loadSeqRef = useRef<number>(0);
   const selectSeqRef = useRef<number>(0);
   const streamSeqRef = useRef<number>(0);
+  // Synchronous send lock (state updates lag a render; double-Enter must not
+  // fire two generations/quota charges).
+  const sendInFlightRef = useRef<boolean>(false);
   const searchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const searchSeqRef = useRef<number>(0);
   const streamingContentRef = useRef<string>('');
@@ -339,7 +342,21 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
     }
   };
 
+  const buildWelcomeContent = (lvl: LearnerLevel) =>
+    `Hello **${user.fullName.split(' ')[0]}**! Ask any doubt or upload a photo of a problem.\n\n**Answer:** Every response starts with a 1-line takeaway.\n**Step-by-step:** Then a clean numbered walkthrough tailored to **${lvl.toUpperCase()}** level.\n**Check yourself:** And a quick check question — or turn on **Hint first** above if you want a clue before the full solution.`;
+
   const handleNewConversation = async () => {
+    // Abort any in-flight stream first (mirrors selectConversation) so a late
+    // reply can never land in the fresh session.
+    streamSeqRef.current += 1;
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+      abortControllerRef.current = null;
+    }
+    setIsStreaming(false);
+    setIsReconnecting(false);
+    setStreamingContent('');
+    streamingContentRef.current = '';
     try {
       const newConv = await CopilotClient.createConversation({
         title: 'New Tutoring Session',
@@ -354,7 +371,7 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
           conversationId: newConv.id,
           userId: user.id || 'guest',
           role: 'assistant',
-          content: `Hello **${user.fullName.split(' ')[0]}**! Ask any doubt or upload a photo of a problem.\n\n**Answer:** Every response starts with a 1-line takeaway.\n**Step-by-step:** Then a clean numbered walkthrough tailored to **${learnerLevel.toUpperCase()}** level.\n**Check yourself:** And a quick check question — or turn on **Hint first** above if you want a clue before the full solution.`,
+          content: buildWelcomeContent(learnerLevel),
           mode: activeMode,
           timestamp: new Date().toISOString(),
         },
@@ -606,7 +623,7 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
     }
   };
 
-  const handleSendMessage = async (
+  const handleSendMessageInner = async (
     customPrompt?: string,
     overrides?: {
       hintFirst?: boolean;
@@ -644,13 +661,9 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
     setStatusNotice(null);
     setFailedRetryPayload(null);
 
-    if (pendingImage) {
-      recordPhotoUploadToday();
-      setPhotoRemaining(getTodayPhotoUploadsRemaining());
-      try {
-        window.dispatchEvent(new Event('learnco_photo_quota_updated'));
-      } catch {}
-    }
+    // Client photo quota is burned only after a successful generation
+    // (onDone / guest-preview success below) — never on 401/403/abort.
+    // The server enforces the same 3/day cap for signed-in users.
 
     // Ensure we have an active conversation
     let currentConvId = activeConversationId;
@@ -771,6 +784,11 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
         timestamp: new Date().toISOString(),
       };
       setMessages((prev) => [...prev, assistantMsg]);
+      if (pendingImage) {
+        recordPhotoUploadToday();
+        setPhotoRemaining(getTodayPhotoUploadsRemaining());
+        try { window.dispatchEvent(new Event('learnco_photo_quota_updated')); } catch {}
+      }
       return;
     }
 
@@ -789,6 +807,11 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
 
     const controller = new AbortController();
     abortControllerRef.current = controller;
+    let streamTimedOut = false;
+    const streamTimeoutId = setTimeout(() => {
+      streamTimedOut = true;
+      controller.abort();
+    }, 120000);
 
     const contextPayload: CopilotContextPayload = {
       subjectId: activeConversation?.subjectId || activeSubject,
@@ -861,7 +884,15 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
             streamingContentRef.current = '';
             setStreamingCitations([]);
             setStreamingArtifact(undefined);
-            abortControllerRef.current = null;
+            clearTimeout(streamTimeoutId);
+            if (abortControllerRef.current === controller) {
+              abortControllerRef.current = null;
+            }
+            if (pendingImage) {
+              recordPhotoUploadToday();
+              setPhotoRemaining(getTodayPhotoUploadsRemaining());
+              try { window.dispatchEvent(new Event('learnco_photo_quota_updated')); } catch {}
+            }
 
             if (AuthClient.hasSession()) {
               void loadConversations();
@@ -874,7 +905,10 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
             setIsStreaming(false);
             setStreamingContent('');
             streamingContentRef.current = '';
-            abortControllerRef.current = null;
+            clearTimeout(streamTimeoutId);
+            if (abortControllerRef.current === controller) {
+              abortControllerRef.current = null;
+            }
             const isPolicyRestricted = isStudyRestrictionErrorMessage(errMsg);
             if (isPolicyRestricted) {
               const refusalMsg = errMsg || STUDY_ONLY_REFUSAL_MESSAGE;
@@ -933,7 +967,18 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
         { recoverOnDisconnect: true, lastKnownAssistantMessageId }
       );
     } catch (err: any) {
+      clearTimeout(streamTimeoutId);
       if (myStreamSeq !== streamSeqRef.current) return;
+      if (err.name === 'AbortError' && streamTimedOut) {
+        setFailedRetryPayload({
+          prompt: textToSend,
+          hintFirst: useHintFirst,
+          revealFullSolution,
+          hadImage,
+          isAuthError: false,
+        });
+        setStatusNotice({ type: 'error', message: 'The response timed out. Tap Retry to continue.' });
+      }
       if (err.name !== 'AbortError') {
         const isPolicyRestricted = isStudyRestrictionErrorMessage(err?.message);
         if (isPolicyRestricted) {
@@ -968,7 +1013,28 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
       }
       setIsStreaming(false);
       setIsReconnecting(false);
-      abortControllerRef.current = null;
+      if (abortControllerRef.current === controller) {
+        abortControllerRef.current = null;
+      }
+    }
+  };
+
+  const handleSendMessage = async (
+    customPrompt?: string,
+    overrides?: {
+      hintFirst?: boolean;
+      revealFullSolution?: boolean;
+      guestRetry?: boolean;
+      skipUserEcho?: boolean;
+      hadImage?: boolean;
+    }
+  ) => {
+    if (sendInFlightRef.current) return;
+    sendInFlightRef.current = true;
+    try {
+      await handleSendMessageInner(customPrompt, overrides);
+    } finally {
+      sendInFlightRef.current = false;
     }
   };
 
@@ -1117,6 +1183,14 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
         onChangeLearnerLevel={(lvl) => {
           setLearnerLevel(lvl);
           if (activeConversationId) {
+            // Reflect immediately in local state (no stale card/banner while
+            // the server round-trip completes).
+            setActiveConversation((prev) => (prev ? { ...prev, learnerLevel: lvl } : prev));
+            const nextConvs = conversationsRef.current.map((c) =>
+              c.id === activeConversationId ? { ...c, learnerLevel: lvl } : c
+            );
+            conversationsRef.current = nextConvs;
+            setConversations(nextConvs);
             if (activeConversationId.startsWith('conv-guest-')) {
               guestConversationsRef.current = guestConversationsRef.current.map((c) =>
                 c.id === activeConversationId ? { ...c, learnerLevel: lvl } : c
@@ -1125,11 +1199,22 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
               void CopilotClient.updateConversation(activeConversationId, { learnerLevel: lvl });
             }
           }
+          setMessages((prev) =>
+            prev.length === 1 && prev[0].id.includes('welcome')
+              ? [{ ...prev[0], content: buildWelcomeContent(lvl) }]
+              : prev
+          );
         }}
         activeMode={activeMode}
         onChangeMode={(mode) => {
           setActiveMode(mode);
           if (activeConversationId) {
+            setActiveConversation((prev) => (prev ? { ...prev, mode } : prev));
+            const nextConvs = conversationsRef.current.map((c) =>
+              c.id === activeConversationId ? { ...c, mode } : c
+            );
+            conversationsRef.current = nextConvs;
+            setConversations(nextConvs);
             if (activeConversationId.startsWith('conv-guest-')) {
               guestConversationsRef.current = guestConversationsRef.current.map((c) =>
                 c.id === activeConversationId ? { ...c, mode } : c
@@ -1138,6 +1223,11 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
               void CopilotClient.updateConversation(activeConversationId, { mode });
             }
           }
+          setMessages((prev) =>
+            prev.length === 1 && prev[0].id.includes('welcome')
+              ? [{ ...prev[0], mode, content: buildWelcomeContent(learnerLevel) }]
+              : prev
+          );
         }}
         searchQuery={searchQuery}
         onSearchChange={handleSearchChange}
@@ -1492,7 +1582,8 @@ export const CopilotView: React.FC<CopilotViewProps> = ({
               <option value="chemistry">Chemistry</option>
               <option value="biology">Biology</option>
               <option value="cs">Computer Science</option>
-              <option value="ai_ml">AI &amp; Machine Learning</option>
+              <option value="data_science">Data Science &amp; AI/ML</option>
+              <option value="english">English</option>
             </select>
           </div>
           <div className="context-card">

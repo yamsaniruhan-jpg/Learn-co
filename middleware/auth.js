@@ -56,7 +56,9 @@ async function resolveUserFromRequest(req) {
     return null;
   }
 
-  const decodedToken = await authClient.verifyIdToken(idToken, false);
+  // checkRevoked=true so tokens revoked (password reset, account disable,
+  // session revoke) are rejected immediately instead of living to expiry.
+  const decodedToken = await authClient.verifyIdToken(idToken, true);
   if (!decodedToken || !decodedToken.uid) {
     return null;
   }

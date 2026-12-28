@@ -110,13 +110,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setProfile(res.profile);
       AuthClient.setCurrentUser(res.user);
       const displayXp = syncLocalXpOnly(res.gamification?.xp ?? 0, res.user.id);
-      const userStreak = loadUserStreak(res.user.id || 'default_user');
+      // Server gamification is authoritative for signed-in streaks. The
+      // localStorage streakManager must never overwrite it (it is only for
+      // Guest Preview), otherwise a spoofable/inflated local value wins.
       setGamification({
         ...res.gamification,
         xp: displayXp,
         level: calculateLevelFromXp(displayXp).level,
-        currentStreak: userStreak.currentStreak,
-        longestStreak: userStreak.longestStreak,
+        currentStreak: res.gamification?.currentStreak ?? 0,
+        longestStreak: res.gamification?.longestStreak ?? 0,
+        lastActiveDate: res.gamification?.lastActiveDate ?? '',
       });
       setSettings(res.settings);
       syncClientToFirestore(res.user, res.profile, res.gamification).catch(() => {});
@@ -605,7 +608,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const updateGamificationState = (newGam: Partial<UserGamification>) => {
     setGamification((prev) => {
-      const streakState = loadUserStreak(prev?.userId || 'guest');
+      // Only Guest Preview falls back to the local streakManager; for a
+      // signed-in user the server-provided streak in newGam wins.
+      const streakState =
+        !prev || prev.userId === 'guest' ? loadUserStreak('guest') : null;
       if (!prev) {
         const initXp = newGam.xp ?? getCurrentXp(0);
         const lvl = calculateLevelFromXp(initXp);
@@ -613,9 +619,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           userId: 'guest',
           xp: initXp,
           level: lvl.level,
-          currentStreak: streakState.currentStreak,
-          longestStreak: streakState.longestStreak,
-          lastActiveDate: streakState.lastActiveDate,
+          currentStreak: newGam.currentStreak ?? streakState?.currentStreak ?? 0,
+          longestStreak: newGam.longestStreak ?? streakState?.longestStreak ?? 0,
+          lastActiveDate: newGam.lastActiveDate ?? streakState?.lastActiveDate ?? '',
           dailyQuestionsSolvedToday: 0,
           dailyAllowanceLimit: DAILY_PRACTICE_LIMIT,
           dailyDoubtsAskedToday: 0,

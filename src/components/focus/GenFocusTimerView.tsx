@@ -35,6 +35,25 @@ import { Badge } from '../ui/Badge';
 import { Skeleton } from '../ui/Skeleton';
 import { EmptyState } from '../ui/EmptyState';
 import { awardXp } from '../../utils/xpManager';
+import {
+  useFocusTimer,
+  setFocusDuration,
+  pauseFocusTimer,
+  toggleFocusTimer,
+  addFocusMinutes,
+  setFocusCompletionHandler,
+  getFocusTimerState,
+} from '../../utils/focusTimerStore';
+
+/** Single XP rate for every focus reward path: 2 XP per focused minute. */
+const FOCUS_XP_PER_MINUTE = 2;
+const FOCUS_PULSE_MINUTES = 15;
+const FOCUS_PULSE_XP = FOCUS_PULSE_MINUTES * FOCUS_XP_PER_MINUTE;
+
+function localDateKey(date = new Date()): string {
+  const pad = (v: number) => String(v).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
 
 export interface GenFocusTimerViewProps {
   onNavigateToTab?: (tab: string, context?: any) => void;
@@ -63,17 +82,19 @@ export const GenFocusTimerView: React.FC<GenFocusTimerViewProps> = ({
   const [activeMode, setActiveMode] = useState<TimerMode>('pomodoro');
   const [sessionType, setSessionType] = useState<SessionType>('focus');
   const [customMinutes, setCustomMinutes] = useState(30);
-  const [timerSeconds, setTimerSeconds] = useState(25 * 60);
-  const [totalDurationSeconds, setTotalDurationSeconds] = useState(25 * 60);
-  const [isRunning, setIsRunning] = useState(false);
+  // Shared wall-clock timer (also drives the Zen overlay bar). Countdown is
+  // anchored to a Date.now() deadline, so background-tab throttling of
+  // setInterval can no longer freeze/drift the displayed time.
+  const { timerSeconds, totalDurationSeconds, isRunning } = useFocusTimer();
 
   // Subject & Study Goal Association
   const [selectedSubjectId, setSelectedSubjectId] = useState<SubjectId>('math');
   const [selectedTopicId, setSelectedTopicId] = useState<string>('');
   const [focusGoalText, setFocusGoalText] = useState('Master core topic invariants & derivations');
 
-  // Stats in localStorage keyed by YYYY-MM-DD so daily counters start at 0 each day
-  const todayKey = new Date().toISOString().slice(0, 10);
+  // Stats in localStorage keyed by local YYYY-MM-DD so daily counters start
+  // at 0 at local midnight (not 05:30 IST as the old UTC key did).
+  const todayKey = localDateKey();
   const [completedSessionsToday, setCompletedSessionsToday] = useState<number>(() => {
     const savedDate = localStorage.getItem('learnco_focus_stats_date');
     if (savedDate !== todayKey) return 0;
@@ -149,7 +170,10 @@ export const GenFocusTimerView: React.FC<GenFocusTimerViewProps> = ({
     };
   }, [selectedSubjectId]);
 
-  // Update timer when mode or session type changes
+  // Update timer when mode or session type changes. On (re)mount, preserve an
+  // existing shared timer (e.g. one running in the Zen overlay, which remounts
+  // this view when toggled) instead of resetting it to the config default.
+  const isFirstTimerConfigEffectRef = useRef(true);
   useEffect(() => {
     let targetMins = 25;
     if (sessionType === 'focus') {
@@ -160,16 +184,19 @@ export const GenFocusTimerView: React.FC<GenFocusTimerViewProps> = ({
       targetMins = 15;
     }
     const secs = targetMins * 60;
-    setTimerSeconds(secs);
-    setTotalDurationSeconds(secs);
-    setIsRunning(false);
+    if (isFirstTimerConfigEffectRef.current) {
+      isFirstTimerConfigEffectRef.current = false;
+      const current = getFocusTimerState();
+      if (current.isRunning || current.totalDurationSeconds !== secs) return;
+    }
+    setFocusDuration(secs);
   }, [activeMode, sessionType, customMinutes]);
 
   const completionRef = useRef<() => void>(() => {});
 
   // Handle completion of a focus block
   const handleSessionCompletion = () => {
-    setIsRunning(false);
+    pauseFocusTimer();
     playCompletionChime();
 
     if (sessionType === 'focus') {
@@ -179,11 +206,11 @@ export const GenFocusTimerView: React.FC<GenFocusTimerViewProps> = ({
 
       setCompletedSessionsToday(newSessions);
       setTotalMinutesFocusedToday(newMinutes);
-      localStorage.setItem('learnco_focus_stats_date', todayKey);
+      localStorage.setItem('learnco_focus_stats_date', localDateKey());
       localStorage.setItem('learnco_focus_sessions_today', String(newSessions));
       localStorage.setItem('learnco_focus_minutes_today', String(newMinutes));
 
-      const xpEarned = durationMins * 2; // e.g. 50 XP for 25m sprint
+      const xpEarned = durationMins * FOCUS_XP_PER_MINUTE; // e.g. 50 XP for 25m sprint
       if (onAwardXp) {
         onAwardXp(xpEarned, `Completed ${durationMins}-minute Gen Focus Block`);
       } else {
@@ -200,22 +227,11 @@ export const GenFocusTimerView: React.FC<GenFocusTimerViewProps> = ({
 
   completionRef.current = handleSessionCompletion;
 
-  // Main countdown timer interval
+  // The shared store owns the countdown ticker and fires this handler when
+  // its wall-clock deadline passes (even if intervals were throttled).
   useEffect(() => {
-    if (!isRunning) return;
-
-    const interval = setInterval(() => {
-      setTimerSeconds((prev) => {
-        if (prev <= 1) {
-          completionRef.current();
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-
-    return () => clearInterval(interval);
-  }, [isRunning]);
+    return setFocusCompletionHandler(() => completionRef.current());
+  }, []);
 
   // Web Audio Synthesizer: Soundscapes
   const stopAmbientAudio = () => {
@@ -380,19 +396,18 @@ export const GenFocusTimerView: React.FC<GenFocusTimerViewProps> = ({
   };
 
   const handleResetTimer = () => {
-    setIsRunning(false);
+    pauseFocusTimer();
     let targetMins = 25;
     if (sessionType === 'focus') {
       targetMins = activeMode === 'custom' ? customMinutes : MODE_CONFIGS[activeMode].focusMin;
     } else {
       targetMins = MODE_CONFIGS[activeMode].breakMin;
     }
-    setTimerSeconds(targetMins * 60);
+    setFocusDuration(targetMins * 60);
   };
 
   const handleAddFiveMinutes = () => {
-    setTimerSeconds((prev) => prev + 5 * 60);
-    setTotalDurationSeconds((prev) => prev + 5 * 60);
+    addFocusMinutes(5);
   };
 
   const minutes = Math.floor(timerSeconds / 60);
@@ -412,7 +427,7 @@ export const GenFocusTimerView: React.FC<GenFocusTimerViewProps> = ({
   const [pulseToast, setPulseToast] = useState<string | null>(null);
 
   const handleLogFocusPulse = () => {
-    const xp = 25;
+    const xp = FOCUS_PULSE_XP;
     if (onAwardXp) {
       onAwardXp(xp, 'Logged Focus Pulse');
     } else {
@@ -422,10 +437,10 @@ export const GenFocusTimerView: React.FC<GenFocusTimerViewProps> = ({
     const newMinutes = totalMinutesFocusedToday + 15;
     setCompletedSessionsToday(newSessions);
     setTotalMinutesFocusedToday(newMinutes);
-    localStorage.setItem('learnco_focus_stats_date', todayKey);
+    localStorage.setItem('learnco_focus_stats_date', localDateKey());
     localStorage.setItem('learnco_focus_sessions_today', String(newSessions));
     localStorage.setItem('learnco_focus_minutes_today', String(newMinutes));
-    setPulseToast('+25 XP awarded for Focus Pulse!');
+    setPulseToast(`+${FOCUS_PULSE_XP} XP awarded for Focus Pulse!`);
     setTimeout(() => setPulseToast(null), 3000);
   };
 
@@ -568,7 +583,7 @@ export const GenFocusTimerView: React.FC<GenFocusTimerViewProps> = ({
               </Button>
 
               <button
-                onClick={() => setIsRunning((prev) => !prev)}
+                onClick={() => toggleFocusTimer()}
                 className={`min-w-[56px] min-h-[56px] p-5 rounded-full text-white shadow-md transition-all active:scale-95 cursor-pointer ${
                   isRunning
                     ? 'bg-[#FFB84D] hover:bg-[#F0A432] text-ink'
@@ -598,9 +613,9 @@ export const GenFocusTimerView: React.FC<GenFocusTimerViewProps> = ({
                 size="md"
                 onClick={handleLogFocusPulse}
                 leftIcon={<Zap className="w-4 h-4 fill-current" />}
-                title="Log a 15-minute quick Focus Pulse (+25 XP)"
+                title={`Log a 15-minute quick Focus Pulse (+${FOCUS_PULSE_XP} XP)`}
               >
-                Log Focus Pulse (+25 XP)
+                Log Focus Pulse (+{FOCUS_PULSE_XP} XP)
               </Button>
 
               {pulseToast && (
@@ -685,7 +700,7 @@ export const GenFocusTimerView: React.FC<GenFocusTimerViewProps> = ({
                 </h3>
               </div>
               <Badge variant="primary" size="sm">
-                +25 XP per session
+                +{FOCUS_XP_PER_MINUTE} XP per minute
               </Badge>
             </div>
 
@@ -864,7 +879,7 @@ export const GenFocusTimerView: React.FC<GenFocusTimerViewProps> = ({
                 <Award className="w-4 h-4" />
               </div>
               <div className="text-xl font-black text-ink tabular-nums">
-                +{completedSessionsToday * 25}
+                +{totalMinutesFocusedToday * FOCUS_XP_PER_MINUTE}
               </div>
               <div className="text-caption text-ink-muted uppercase font-semibold tracking-wider mt-0.5">
                 XP Earned

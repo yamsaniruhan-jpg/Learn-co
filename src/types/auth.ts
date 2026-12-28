@@ -8,6 +8,7 @@ export const DAILY_ARTIFACTS_LIMIT = 3;
 export const DAILY_SOURCES_UPLOAD_LIMIT = 5;
 export const DAILY_URLS_LIMIT = 5;
 export const DAILY_AI_PLANS_LIMIT = 2;
+export const DAILY_PHOTOS_LIMIT = 3;
 export const MAX_SOURCES_PER_ARTIFACT = 5;
 
 export type OnboardingStatus = 'NOT_STARTED' | 'IN_PROGRESS' | 'COMPLETED';
@@ -65,6 +66,8 @@ export interface UserProfile {
   role: UserRole;
   onboardingStatus: OnboardingStatus;
   timezone: string;
+  /** ISO timestamp of the last accepted timezone change (quota anti-hop cooldown). */
+  timezoneChangedAt?: string;
   joinedDate: string;
   bio?: string;
   institution?: string;
@@ -95,6 +98,8 @@ export interface UserGamification {
   dailyUrlsLimit?: number;
   dailyAiPlansGeneratedToday?: number;
   dailyAiPlansLimit?: number;
+  dailyPhotosUploadedToday?: number;
+  dailyPhotosLimit?: number;
 }
 
 export interface UserDailyQuotas {
@@ -130,6 +135,12 @@ export interface UserDailyQuotas {
     isLimitReached: boolean;
   };
   aiPlans: {
+    used: number;
+    limit: number;
+    remaining: number;
+    isLimitReached: boolean;
+  };
+  photos?: {
     used: number;
     limit: number;
     remaining: number;

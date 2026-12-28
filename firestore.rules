@@ -37,6 +37,115 @@ service cloud.firestore {
         && (!('level' in data) || (data.level is number && data.level >= 1 && data.level <= 1000));
     }
 
+    // ---- Shared schema helpers for participant-authored collections ----
+    // Timer/poll payloads mirrored into study room documents are bounded
+    // maps with scalar fields only; arbitrary objects are rejected.
+    function isValidStudyRoomTimer(timer) {
+      return timer is map
+        && timer.keys().hasOnly(['mode', 'durationSec', 'remainingSecAtPause', 'startedAtMs', 'isRunning', 'updatedBy'])
+        && timer.mode is string && timer.mode in ['focus', 'short_break', 'long_break']
+        && timer.durationSec is number && timer.durationSec >= 60 && timer.durationSec <= 86400
+        && timer.remainingSecAtPause is number && timer.remainingSecAtPause >= 0 && timer.remainingSecAtPause <= 86400
+        && (!('startedAtMs' in timer) || timer.startedAtMs == null || (timer.startedAtMs is number && timer.startedAtMs >= 0))
+        && timer.isRunning is bool
+        && (!('updatedBy' in timer) || (timer.updatedBy is string && timer.updatedBy.size() <= 80));
+    }
+
+    function isValidStudyRoomPoll(poll) {
+      return poll == null || (poll is map
+        && poll.keys().hasOnly(['id', 'question', 'options', 'votes', 'createdBy', 'createdAt'])
+        && poll.id is string && isValidId(poll.id)
+        && poll.question is string && poll.question.size() >= 1 && poll.question.size() <= 300
+        && poll.options is list && poll.options.size() >= 2 && poll.options.size() <= 6
+        && poll.votes is map
+        && poll.createdBy is string && poll.createdBy.size() >= 1 && poll.createdBy.size() <= 128
+        && poll.createdAt is string && poll.createdAt.size() <= 40);
+    }
+
+    // Mentor catalog documents: bounded profile fields only. Ordinary users
+    // may publish their own profile but can never self-certify trust stats
+    // (verified flags, rating, review/session counts) — those are written by
+    // the platform owner / trusted server code.
+    function isValidMentorProfile(data) {
+      return data.keys().hasOnly(['id', 'userId', 'email', 'name', 'status', 'avatarUrl', 'headline', 'bio', 'subjects', 'education', 'credentials', 'teachingExperienceYears', 'rating', 'reviewCount', 'sessionsCompleted', 'totalSessions', 'responseRatePercent', 'isVerified', 'verified', 'createdAt', 'updatedAt'])
+        && (!('userId' in data) || (data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128))
+        && (!('name' in data) || (data.name is string && data.name.size() >= 1 && data.name.size() <= 120))
+        && (!('email' in data) || (data.email is string && data.email.size() <= 254))
+        && (!('status' in data) || (data.status is string && data.status in ['active', 'inactive', 'pending', 'suspended']))
+        && (!('headline' in data) || (data.headline is string && data.headline.size() <= 300))
+        && (!('bio' in data) || (data.bio is string && data.bio.size() <= 4000))
+        && (!('education' in data) || (data.education is string && data.education.size() <= 300))
+        && (!('subjects' in data) || data.subjects is list && data.subjects.size() <= 20)
+        && (!('credentials' in data) || data.credentials is list && data.credentials.size() <= 20)
+        && (!('teachingExperienceYears' in data) || (data.teachingExperienceYears is number && data.teachingExperienceYears >= 0 && data.teachingExperienceYears <= 80))
+        && (!('rating' in data) || (data.rating is number && data.rating >= 0 && data.rating <= 5))
+        && (!('reviewCount' in data) || (data.reviewCount is number && data.reviewCount >= 0 && data.reviewCount <= 1000000))
+        && (!('sessionsCompleted' in data) || (data.sessionsCompleted is number && data.sessionsCompleted >= 0 && data.sessionsCompleted <= 1000000))
+        && (!('totalSessions' in data) || (data.totalSessions is number && data.totalSessions >= 0 && data.totalSessions <= 1000000))
+        && (!('responseRatePercent' in data) || (data.responseRatePercent is number && data.responseRatePercent >= 0 && data.responseRatePercent <= 100))
+        && (!('isVerified' in data) || data.isVerified is bool)
+        && (!('verified' in data) || data.verified is bool);
+    }
+
+    function hasNoSelfCertifiedMentorStats(data) {
+      return (!('isVerified' in data) || data.isVerified == false)
+        && (!('verified' in data) || data.verified == false)
+        && (!('rating' in data) || data.rating == 0)
+        && (!('reviewCount' in data) || data.reviewCount == 0)
+        && (!('sessionsCompleted' in data) || data.sessionsCompleted == 0)
+        && (!('totalSessions' in data) || data.totalSessions == 0)
+        && (!('responseRatePercent' in data) || data.responseRatePercent == 0);
+    }
+
+    // Mentorship sessions accept both the learnerUid/mentorUid naming used by
+    // direct client writes and the learnerId/mentorId naming of the app types.
+    function sessionLearner(data) {
+      return 'learnerUid' in data ? data.learnerUid : ('learnerId' in data ? data.learnerId : null);
+    }
+
+    function sessionMentor(data) {
+      return 'mentorUid' in data ? data.mentorUid : ('mentorId' in data ? data.mentorId : null);
+    }
+
+    function isValidSessionFields(data) {
+      return data.keys().hasOnly(['id', 'mentorshipId', 'learnerId', 'learnerUid', 'mentorId', 'mentorUid', 'title', 'scheduledDate', 'scheduledAt', 'startTime', 'durationMinutes', 'durationMins', 'status', 'topicsCovered', 'inPlatformMeetingId', 'sharedNotes', 'privateMentorNotes', 'actionItemsCount', 'price', 'amount', 'hourlyRate', 'billing', 'currency', 'createdAt', 'updatedAt'])
+        && sessionLearner(data) is string && sessionLearner(data).size() >= 1 && sessionLearner(data).size() <= 128
+        && sessionMentor(data) is string && sessionMentor(data).size() >= 1 && sessionMentor(data).size() <= 128
+        && (!('title' in data) || (data.title is string && data.title.size() <= 200))
+        && (!('status' in data) || (data.status is string && data.status in ['SCHEDULED', 'PENDING', 'ACCEPTED', 'CONFIRMED', 'COMPLETED', 'CANCELLED', 'MISSED']))
+        && (!('durationMinutes' in data) || (data.durationMinutes is number && data.durationMinutes >= 5 && data.durationMinutes <= 480))
+        && (!('durationMins' in data) || (data.durationMins is number && data.durationMins >= 5 && data.durationMins <= 480))
+        && (!('price' in data) || (data.price is number && data.price >= 0 && data.price <= 1000000))
+        && (!('amount' in data) || (data.amount is number && data.amount >= 0 && data.amount <= 1000000))
+        && (!('hourlyRate' in data) || (data.hourlyRate is number && data.hourlyRate >= 0 && data.hourlyRate <= 1000000))
+        && (!('sharedNotes' in data) || (data.sharedNotes is string && data.sharedNotes.size() <= 20000))
+        && (!('privateMentorNotes' in data) || (data.privateMentorNotes is string && data.privateMentorNotes.size() <= 20000));
+    }
+
+    function isValidNotification(data) {
+      return data.keys().hasOnly(['id', 'userId', 'type', 'title', 'message', 'body', 'timestamp', 'createdAt', 'isRead', 'read', 'actionUrl', 'link'])
+        && data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128
+        && ('title' in data || 'message' in data || 'body' in data)
+        && (!('type' in data) || (data.type is string && data.type.size() >= 1 && data.type.size() <= 40))
+        && (!('title' in data) || (data.title is string && data.title.size() >= 1 && data.title.size() <= 200))
+        && (!('message' in data) || (data.message is string && data.message.size() <= 2000))
+        && (!('body' in data) || (data.body is string && data.body.size() <= 2000))
+        && (!('isRead' in data) || data.isRead is bool)
+        && (!('read' in data) || data.read is bool)
+        && (!('timestamp' in data) || (data.timestamp is string && data.timestamp.size() <= 40))
+        && (!('createdAt' in data) || (data.createdAt is string && data.createdAt.size() <= 40))
+        && (!('actionUrl' in data) || (data.actionUrl is string && data.actionUrl.size() <= 500 && !data.actionUrl.matches('^javascript:')))
+        && (!('link' in data) || (data.link is string && data.link.size() <= 500 && !data.link.matches('^javascript:')));
+    }
+
+    function hasConsistentResourceOwner(data) {
+      return isAuthenticated()
+        && (('creatorId' in data) || ('userId' in data))
+        && (!('creatorId' in data) || (data.creatorId is string && data.creatorId == request.auth.uid))
+        && (!('userId' in data) || (data.userId is string && data.userId == request.auth.uid))
+        && (!('creatorId' in data) || !('userId' in data) || data.creatorId == data.userId);
+    }
+
     function isValidLeaderboardEntry(data, entryId) {
       return isValidId(entryId)
         && data.userId == request.auth.uid
@@ -123,13 +232,16 @@ service cloud.firestore {
       }
       allow read: if resource.data.isPublic == true || isResourceOwner(resource.data);
       allow create: if isValidId(resourceId)
-        && isResourceOwner(request.resource.data)
-        && hasValidVisibility(request.resource.data);
+        && hasConsistentResourceOwner(request.resource.data)
+        && hasValidVisibility(request.resource.data)
+        && (!('title' in request.resource.data) || (request.resource.data.title is string && request.resource.data.title.size() <= 300))
+        && (!('type' in request.resource.data) || (request.resource.data.type is string && request.resource.data.type.size() <= 120));
       allow update: if isValidId(resourceId)
         && isResourceOwner(resource.data)
+        && hasConsistentResourceOwner(request.resource.data)
         && hasValidVisibility(request.resource.data)
-        && request.resource.data.creatorId == resource.data.creatorId
-        && request.resource.data.userId == resource.data.userId;
+        && (!('creatorId' in resource.data) || request.resource.data.creatorId == resource.data.creatorId)
+        && (!('userId' in resource.data) || request.resource.data.userId == resource.data.userId);
       allow delete: if isValidId(resourceId) && isResourceOwner(resource.data);
     }
 
@@ -137,8 +249,17 @@ service cloud.firestore {
     match /mentors/{mentorId} {
       allow read: if true;
       allow create: if isAuthenticated() && isValidId(mentorId)
-        && (request.resource.data.userId == request.auth.uid || isPlatformOwner());
-      allow update, delete: if isAuthenticated() && isValidId(mentorId)
+        && isValidMentorProfile(request.resource.data)
+        && (isPlatformOwner()
+          || ((request.resource.data.userId == request.auth.uid || mentorId == request.auth.uid)
+            && hasNoSelfCertifiedMentorStats(request.resource.data)));
+      allow update: if isAuthenticated() && isValidId(mentorId)
+        && isValidMentorProfile(request.resource.data)
+        && (resource.data.userId == request.auth.uid || mentorId == request.auth.uid || isPlatformOwner())
+        && (!('userId' in resource.data) || !('userId' in request.resource.data) || request.resource.data.userId == resource.data.userId)
+        && (isPlatformOwner()
+          || !request.resource.data.diff(resource.data).affectedKeys().hasAny(['isVerified', 'verified', 'rating', 'reviewCount', 'sessionsCompleted', 'totalSessions', 'responseRatePercent']));
+      allow delete: if isAuthenticated() && isValidId(mentorId)
         && (resource.data.userId == request.auth.uid || mentorId == request.auth.uid || isPlatformOwner());
     }
 
@@ -157,21 +278,34 @@ service cloud.firestore {
       allow update, delete: if isPlatformOwner();
     }
 
-    // Mentorship sessions (participant-scoped)
+    // Mentorship sessions (participant-scoped). Party identity and billing
+    // fields are immutable from clients; only the mentor may advance status
+    // (the learner may cancel), and creates must start in a pending state.
     match /sessions/{sessionId} {
       allow get: if isAuthenticated() && isValidId(sessionId) && (
-        resource.data.learnerUid == request.auth.uid ||
-        resource.data.mentorUid == request.auth.uid
+        sessionLearner(resource.data) == request.auth.uid ||
+        sessionMentor(resource.data) == request.auth.uid
       );
       allow list: if isAuthenticated() && (
-        resource.data.learnerUid == request.auth.uid ||
-        resource.data.mentorUid == request.auth.uid
+        sessionLearner(resource.data) == request.auth.uid ||
+        sessionMentor(resource.data) == request.auth.uid
       );
       allow create: if isAuthenticated() && isValidId(sessionId)
-        && request.resource.data.learnerUid == request.auth.uid;
-      allow update, delete: if isAuthenticated() && isValidId(sessionId) && (
-        resource.data.learnerUid == request.auth.uid ||
-        resource.data.mentorUid == request.auth.uid
+        && isValidSessionFields(request.resource.data)
+        && sessionLearner(request.resource.data) == request.auth.uid
+        && (!('status' in request.resource.data) || request.resource.data.status in ['SCHEDULED', 'PENDING']);
+      allow update: if isAuthenticated() && isValidId(sessionId)
+        && isValidSessionFields(request.resource.data)
+        && (sessionLearner(resource.data) == request.auth.uid || sessionMentor(resource.data) == request.auth.uid)
+        && sessionLearner(request.resource.data) == sessionLearner(resource.data)
+        && sessionMentor(request.resource.data) == sessionMentor(resource.data)
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['price', 'amount', 'hourlyRate', 'billing', 'learnerId', 'learnerUid', 'mentorId', 'mentorUid', 'mentorshipId', 'createdAt'])
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['status'])
+          || request.resource.data.status == 'CANCELLED'
+          || sessionMentor(resource.data) == request.auth.uid);
+      allow delete: if isAuthenticated() && isValidId(sessionId) && (
+        sessionLearner(resource.data) == request.auth.uid ||
+        sessionMentor(resource.data) == request.auth.uid
       );
     }
 
@@ -182,8 +316,16 @@ service cloud.firestore {
       allow list: if isAuthenticated()
         && (resource.data.userId == request.auth.uid || (isPlatformOwner() && resource.data.userId == 'yamsaniruhan@gmail.com'));
       allow create: if isAuthenticated() && isValidId(notifId)
-        && request.resource.data.userId == request.auth.uid;
-      allow update, delete: if isAuthenticated() && isValidId(notifId)
+        && isValidNotification(request.resource.data)
+        && request.resource.data.userId == request.auth.uid
+        && (!('isRead' in request.resource.data) || request.resource.data.isRead == false)
+        && (!('read' in request.resource.data) || request.resource.data.read == false);
+      allow update: if isAuthenticated() && isValidId(notifId)
+        && isValidNotification(request.resource.data)
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isRead', 'read', 'updatedAt'])
+        && (resource.data.userId == request.auth.uid || (isPlatformOwner() && resource.data.userId == 'yamsaniruhan@gmail.com'));
+      allow delete: if isAuthenticated() && isValidId(notifId)
         && (resource.data.userId == request.auth.uid || (isPlatformOwner() && resource.data.userId == 'yamsaniruhan@gmail.com'));
     }
 
@@ -218,6 +360,8 @@ service cloud.firestore {
         && data.hostUid is string && data.hostUid.size() >= 1 && data.hostUid.size() <= 128
         && (!('hostName' in data) || (data.hostName is string && data.hostName.size() <= 80))
         && (!('memberCount' in data) || (data.memberCount is number && data.memberCount >= 0 && data.memberCount <= 10000))
+        && (!('timer' in data) || isValidStudyRoomTimer(data.timer))
+        && (!('activePoll' in data) || isValidStudyRoomPoll(data.activePoll))
         && data.createdAt is string && data.createdAt.size() <= 40
         && (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 40));
     }
@@ -276,8 +420,8 @@ service cloud.firestore {
         && request.resource.data.roomCode == resource.data.roomCode
         && request.resource.data.createdAt == resource.data.createdAt
         && (
-          (resource.data.hostUid == request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'topic', 'color', 'timer', 'activePoll', 'memberCount', 'updatedAt'])) ||
-          ((resource.data.visibility == 'public' || exists(/databases/$(database)/documents/study_rooms/$(roomId)/members/$(request.auth.uid))) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['timer', 'activePoll', 'memberCount', 'updatedAt']))
+          (resource.data.hostUid == request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'topic', 'color', 'timer', 'activePoll', 'updatedAt'])) ||
+          ((resource.data.visibility == 'public' || exists(/databases/$(database)/documents/study_rooms/$(roomId)/members/$(request.auth.uid))) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['timer', 'activePoll', 'updatedAt']))
         );
       allow delete: if isAuthenticated() && isValidId(roomId) && resource.data.hostUid == request.auth.uid;
 

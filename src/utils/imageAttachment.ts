@@ -1,14 +1,16 @@
 import type { CopilotImageAttachment } from '../types/copilot';
 
 const SUPPORTED_IMAGE_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp']);
-const MAX_DIMENSION = 1024;
-const MAX_BYTES = 4 * 1024 * 1024;
 // Large upload parser on /api/copilot/chat and /api/copilot/stream handles up to 10 MB.
 export const MAX_SAFE_IMAGE_BASE64_CHARS = 4_000_000;
 export const DAILY_COPILOT_PHOTO_LIMIT = 3;
 
 export function getPhotoQuotaDateKey(): string {
-  return `learnco_omni_photo_uploads_${new Date().toISOString().split('T')[0]}`;
+  // Local calendar date (not UTC) so the client counter rolls over at local
+  // midnight, matching the server-side daily quota window.
+  const now = new Date();
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `learnco_omni_photo_uploads_${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }
 
 export function getTodayPhotoUploadsUsed(): number {
@@ -29,6 +31,12 @@ export function canUploadPhotoToday(): boolean {
   return getTodayPhotoUploadsRemaining() > 0;
 }
 
+/**
+ * Burn one client-side photo quota unit. Call ONLY after a successful
+ * send/generation — never before guardrail checks or the network call, so
+ * 401/403/abort failures do not consume the daily allowance. Authenticated
+ * requests are also capped server-side (see /api/copilot/chat & /stream).
+ */
 export function recordPhotoUploadToday(): number {
   try {
     const next = Math.min(DAILY_COPILOT_PHOTO_LIMIT, getTodayPhotoUploadsUsed() + 1);
@@ -52,9 +60,10 @@ export async function prepareQuestionImage(
   file: File
 ): Promise<{ attachment: CopilotImageAttachment; previewUrl: string }> {
   const mimeType = (file.type || 'image/jpeg') as CopilotImageAttachment['mimeType'];
-  const isSupported = SUPPORTED_IMAGE_TYPES.has(mimeType) || file.type.startsWith('image/');
-  if (!isSupported) {
-    throw new Error('Please choose an image or photo of your question.');
+  // Strict allowlist: image/svg+xml (and any other image/* type) is rejected
+  // here instead of being silently accepted and failing/confusing downstream.
+  if (!SUPPORTED_IMAGE_TYPES.has(mimeType)) {
+    throw new Error('Please choose a PNG, JPEG, or WebP photo of your question.');
   }
 
   if (file.size > 20 * 1024 * 1024) {

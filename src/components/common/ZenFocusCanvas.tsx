@@ -12,6 +12,11 @@ import {
   Clock,
   Trash2,
 } from 'lucide-react';
+import {
+  useFocusTimer,
+  toggleFocusTimer,
+  resetFocusTimer,
+} from '../../utils/focusTimerStore';
 
 interface ZenFocusCanvasProps {
   isActive: boolean;
@@ -24,9 +29,10 @@ export const ZenFocusCanvas: React.FC<ZenFocusCanvasProps> = ({
   onExit,
   children,
 }) => {
-  // Pomodoro Timer State (25 minutes standard)
-  const [timerSeconds, setTimerSeconds] = useState(25 * 60);
-  const [isRunning, setIsRunning] = useState(false);
+  // Shared wall-clock focus timer — the same store GenFocusTimerView uses,
+  // so Zen mode displays/controls the ONE running timer (never a separate
+  // unsynced 25:00) and stays accurate across background-tab throttling.
+  const { timerSeconds, totalDurationSeconds, isRunning } = useFocusTimer();
   const [isScratchpadOpen, setIsScratchpadOpen] = useState(false);
   const [scratchNotes, setScratchNotes] = useState(() => {
     return localStorage.getItem('learnco_zen_scratchpad') || '';
@@ -43,22 +49,8 @@ export const ZenFocusCanvas: React.FC<ZenFocusCanvasProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isActive, onExit]);
 
-  // Pomodoro countdown timer
-  useEffect(() => {
-    if (!isRunning || !isActive) return;
-
-    const interval = setInterval(() => {
-      setTimerSeconds((prev) => {
-        if (prev <= 1) {
-          setIsRunning(false);
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-
-    return () => clearInterval(interval);
-  }, [isRunning, isActive]);
+  // Countdown syncing is handled by useFocusTimer (250ms wall-clock ticker +
+  // visibilitychange resync), including while Zen is inactive.
 
   const handleNotesChange = (val: string) => {
     setScratchNotes(val);
@@ -84,7 +76,7 @@ export const ZenFocusCanvas: React.FC<ZenFocusCanvasProps> = ({
         {/* Timer Play / Pause */}
         <button
           type="button"
-          onClick={() => setIsRunning((prev) => !prev)}
+          onClick={() => toggleFocusTimer()}
           aria-label={isRunning ? 'Pause focus timer' : 'Start focus timer'}
           aria-pressed={isRunning}
           title={isRunning ? 'Pause Timer' : 'Start Focus Timer'}
@@ -96,11 +88,8 @@ export const ZenFocusCanvas: React.FC<ZenFocusCanvasProps> = ({
         {/* Timer Reset */}
         <button
           type="button"
-          onClick={() => {
-            setIsRunning(false);
-            setTimerSeconds(25 * 60);
-          }}
-          aria-label="Reset focus timer to 25 minutes"
+          onClick={() => resetFocusTimer(totalDurationSeconds)}
+          aria-label="Reset focus timer"
           title="Reset to 25 mins"
           className="min-h-[36px] min-w-[36px] p-1.5 rounded-xl border border-transparent hover:border-line hover:bg-subtle text-ink-soft dark:text-ink-muted hover:text-ink flex items-center justify-center transition-colors cursor-pointer"
         >

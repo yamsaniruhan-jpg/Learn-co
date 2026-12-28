@@ -67,6 +67,12 @@ export default function OmniCopilot() {
   const messagesEndRef = useRef(null);
   const fileInputRef = useRef(null);
   const abortControllerRef = useRef(null);
+  // Synchronous send lock: React state (isLoading) lags a render, so a fast
+  // double-click/Enter could otherwise fire two requests concurrently.
+  const sendInFlightRef = useRef(false);
+  // Per-persona conversation buckets so switching Tutor/Creator/Mentor never
+  // leaks one persona's history (or conversationId) into another.
+  const modeDataRef = useRef({});
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -132,7 +138,7 @@ export default function OmniCopilot() {
     }
   };
 
-  const sendMessage = async (overridePrompt, overrides = {}) => {
+  const sendMessageInner = async (overridePrompt, overrides = {}) => {
     const rawText = (overridePrompt ?? input).trim();
     const pendingImg = overrides.skipUserEcho ? null : attachedImage;
     if ((!rawText && !pendingImg) || isLoading) return;
@@ -154,13 +160,9 @@ export default function OmniCopilot() {
       setAttachedImage(null);
     }
 
-    if (pendingImg) {
-      recordPhotoUploadToday();
-      setPhotoRemaining(getTodayPhotoUploadsRemaining());
-      try {
-        window.dispatchEvent(new Event('learnco_photo_quota_updated'));
-      } catch {}
-    }
+    // NOTE: the client photo quota is burned only after a successful
+    // response below — never here, where guardrail/auth/network failures
+    // would unfairly consume it. The server enforces the same 3/day cap.
 
     if (overrides.guestRetry) {
       const relevance = evaluateStudyRelevance(textToSend);
@@ -206,12 +208,22 @@ export default function OmniCopilot() {
           timestamp: Date.now(),
         },
       ]);
+      if (pendingImg) {
+        recordPhotoUploadToday();
+        setPhotoRemaining(getTodayPhotoUploadsRemaining());
+        try { window.dispatchEvent(new Event('learnco_photo_quota_updated')); } catch {}
+      }
       return;
     }
 
     setIsLoading(true);
     const controller = new AbortController();
     abortControllerRef.current = controller;
+    let timedOut = false;
+    const timeoutId = setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, 30000);
     const idempotencyKey = createCopilotIdempotencyKey('drawer');
 
     try {
@@ -251,6 +263,11 @@ export default function OmniCopilot() {
             timestamp: Date.now(),
           },
         ]);
+        if (pendingImg) {
+          recordPhotoUploadToday();
+          setPhotoRemaining(getTodayPhotoUploadsRemaining());
+          try { window.dispatchEvent(new Event('learnco_photo_quota_updated')); } catch {}
+        }
       } else {
         if (res.status === 404 && conversationId) {
           setConversationId(null);
@@ -276,7 +293,21 @@ export default function OmniCopilot() {
         ]);
       }
     } catch (err) {
-      if (err?.name === 'AbortError') return;
+      if (err?.name === 'AbortError') {
+        if (timedOut) {
+          setMessages((prev) => [
+            ...prev,
+            {
+              role: 'error',
+              hadImage: Boolean(pendingImg),
+              content: 'Request timed out after 30 seconds. Tap Retry to try sending again.',
+              originalQuestion: textToSend,
+              timestamp: Date.now(),
+            },
+          ]);
+        }
+        return;
+      }
       const isPolicyRestricted = isStudyRestrictionErrorMessage(err?.message);
       const isAuthErr = !isPolicyRestricted && !AuthClient.hasSession();
       setMessages((prev) => [
@@ -296,9 +327,36 @@ export default function OmniCopilot() {
         },
       ]);
     } finally {
-      abortControllerRef.current = null;
+      clearTimeout(timeoutId);
+      // Only clear our own controller; a newer request may already own the ref.
+      if (abortControllerRef.current === controller) {
+        abortControllerRef.current = null;
+      }
       setIsLoading(false);
     }
+  };
+
+  const sendMessage = async (overridePrompt, overrides = {}) => {
+    if (sendInFlightRef.current) return;
+    sendInFlightRef.current = true;
+    try {
+      await sendMessageInner(overridePrompt, overrides);
+    } finally {
+      sendInFlightRef.current = false;
+    }
+  };
+
+  const handleModeChange = (nextMode) => {
+    if (nextMode === mode) return;
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+      abortControllerRef.current = null;
+    }
+    modeDataRef.current[mode] = { messages, conversationId };
+    const saved = modeDataRef.current[nextMode];
+    setMode(nextMode);
+    setMessages(saved?.messages || []);
+    setConversationId(saved?.conversationId || null);
   };
 
   const handleKeyDown = (e) => {
@@ -366,7 +424,7 @@ export default function OmniCopilot() {
               <button
                 key={m.id}
                 type="button"
-                onClick={() => setMode(m.id)}
+                onClick={() => handleModeChange(m.id)}
                 className={`min-h-[36px] px-2.5 py-1 rounded-lg text-xs whitespace-nowrap flex items-center gap-1 transition-colors cursor-pointer border ${
                   mode === m.id
                     ? 'bg-action text-white border-action font-extrabold'
@@ -527,7 +585,7 @@ export default function OmniCopilot() {
           <input
             ref={fileInputRef}
             type="file"
-            accept="image/*"
+            accept="image/png,image/jpeg,image/webp"
             className="hidden"
             onChange={(e) => {
               handleImagePick(e.target.files?.[0]);

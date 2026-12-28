@@ -63,7 +63,16 @@ router.put('/profile', requireAuth, (req: AuthenticatedRequest, res: Response) =
       profile: { ...updated, role: getEffectiveRole(req) },
     });
   } catch (err: any) {
-    res.status(400).json({ error: err.message || 'Failed to update profile.' });
+    // Preserve deliberate 4xx semantics from Database.updateProfile (e.g.
+    // INVALID_TIMEZONE -> 400, TIMEZONE_CHANGE_COOLDOWN -> 429) without
+    // leaking internal error details for unexpected failures.
+    const status = Number.isInteger(err?.statusCode) && err.statusCode >= 400 && err.statusCode < 500
+      ? err.statusCode
+      : 400;
+    res.status(status).json({
+      error: err.message || 'Failed to update profile.',
+      ...(err?.code ? { code: err.code } : {}),
+    });
   }
 });
 

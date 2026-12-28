@@ -75,17 +75,11 @@ export class XpEngine {
     const gam = Database.getGamification(userId);
 
     const userTimezone = profile?.timezone || 'UTC';
-    const today = getDateInTimezone(userTimezone);
 
-    let questionsSolvedToday = 0;
-    if (gam) {
-      if (gam.lastActiveDate === today) {
-        questionsSolvedToday = gam.dailyQuestionsSolvedToday;
-      } else {
-        // New calendar day in user timezone
-        questionsSolvedToday = 0;
-      }
-    }
+    // Database.getGamification() already applied the strictly monotonic
+    // daily reset. Deriving the count from lastActiveDate here would let a
+    // timezone hop (making lastActiveDate != today) fake a fresh quota.
+    const questionsSolvedToday = gam?.dailyQuestionsSolvedToday || 0;
 
     const remaining = Math.max(0, DAILY_PRACTICE_LIMIT - questionsSolvedToday);
     const isLimitReached = remaining === 0;
@@ -178,10 +172,19 @@ export class XpEngine {
       const isCorrect = bankQuestion
         ? gradeQuestionAnswer(bankQuestion, req.selectedAnswer)
         : (req.unverifiedCorrect ?? (String(selectedText).trim().toLowerCase() === String(answerKey).trim().toLowerCase()));
+      const quotaResetAtRaw = (gam as any).lastQuotaResetAt as string | undefined;
+      const quotaResetAt = quotaResetAtRaw ? new Date(quotaResetAtRaw) : null;
       const rewardedToday = Database.getUserAttempts(userId).some(attempt => {
         if (attempt.questionId !== req.questionId || !(attempt.xpAwarded > 0)) return false;
         const submittedAt = new Date(attempt.submittedAt);
-        return Number.isFinite(submittedAt.getTime()) && getDateInTimezone(userTimezone, submittedAt) === todayDateStr;
+        if (!Number.isFinite(submittedAt.getTime())) return false;
+        // Anchor "already rewarded" to the current quota window instant when
+        // known, so a timezone hop cannot re-label an earlier reward as a
+        // previous day's. Fall back to the local calendar date for legacy rows.
+        if (quotaResetAt && Number.isFinite(quotaResetAt.getTime())) {
+          return submittedAt.getTime() >= quotaResetAt.getTime();
+        }
+        return getDateInTimezone(userTimezone, submittedAt) === todayDateStr;
       });
       // Repeating a correct bank question remains useful practice but does not
       // award XP repeatedly on the same local day; over-quota contest tail items also award 0 XP.
@@ -258,7 +261,12 @@ export class XpEngine {
       } else {
         const diffDays = getDaysBetweenDateKeys(gam.lastActiveDate, todayDateStr);
 
-        if (diffDays === 1) {
+        if (diffDays < 0) {
+          // Timezone moved the local date backwards: preserve the streak and
+          // never move lastActiveDate backwards (monotonic activity date).
+          gam.currentStreak = Math.max(1, gam.currentStreak || 0);
+          gam.longestStreak = Math.max(gam.longestStreak, gam.currentStreak);
+        } else if (diffDays === 1) {
           // Consecutive calendar day -> Streak continues and increments (+1)
           gam.currentStreak = (gam.currentStreak || 0) + 1;
           gam.longestStreak = Math.max(gam.longestStreak, gam.currentStreak);
@@ -269,7 +277,9 @@ export class XpEngine {
         }
       }
 
-      gam.lastActiveDate = todayDateStr;
+      gam.lastActiveDate = gam.lastActiveDate && gam.lastActiveDate > todayDateStr
+        ? gam.lastActiveDate
+        : todayDateStr;
 
       // 7. Mistake Tracking & Auto-Resolution
       let mistakeRecorded = false;

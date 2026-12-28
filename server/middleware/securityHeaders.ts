@@ -1,6 +1,25 @@
 import crypto from 'node:crypto';
 import type { Request, Response, NextFunction } from 'express';
 import helmet from 'helmet';
+import { getAllowedOrigins } from './originPolicy';
+
+/**
+ * Hosts that may appear as a wss:// CSP connect-src source. Derived from the
+ * shared origin allowlist (never from untrusted X-Forwarded-Host): a request
+ * only earns a reflected ws origin when its real Host header exactly matches
+ * an allowlisted origin's host.
+ */
+function getAllowedWebSocketHosts(): Set<string> {
+  const hosts = new Set<string>();
+  for (const origin of getAllowedOrigins()) {
+    try {
+      hosts.add(new URL(origin).host);
+    } catch {
+      // ignore malformed allowlist entries
+    }
+  }
+  return hosts;
+}
 
 export function cspNonceMiddleware(_req: Request, res: Response, next: NextFunction) {
   res.locals.cspNonce = crypto.randomBytes(16).toString('base64');
@@ -43,9 +62,13 @@ export const securityHeaders = helmet({
       connectSrc: [
         "'self'",
         (req) => {
-          const rawHost = String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim();
+          // Never trust X-Forwarded-Host: an attacker can set it to any value
+          // and would otherwise inject an arbitrary ws origin into the CSP.
+          // Only reflect the real Host header when it is allowlisted.
+          const rawHost = String(req.headers.host || '').split(',')[0].trim().toLowerCase();
           const proto = String(req.headers['x-forwarded-proto'] || (req as any).protocol || '').split(',')[0].trim().toLowerCase();
-          if (!rawHost || /[\s;'"\\]/.test(rawHost)) return "'self'";
+          if (!rawHost || /[\s;'"\\/@]/.test(rawHost)) return "'self'";
+          if (!getAllowedWebSocketHosts().has(rawHost)) return "'self'";
           return `${proto === 'https' ? 'wss' : 'ws'}://${rawHost}`;
         },
         ...(() => {
