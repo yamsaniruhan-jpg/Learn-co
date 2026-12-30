@@ -11,6 +11,7 @@ interface Physics3DTrajectoryLabProps {
 export const Physics3DTrajectoryLab: React.FC<Physics3DTrajectoryLabProps> = ({ onExperimentRun }) => {
   const mountRef = useRef<HTMLDivElement>(null);
   const [mode, setMode] = useState<'trajectory' | 'vectors'>('trajectory');
+  const [webglError, setWebglError] = useState<string | null>(null);
 
   // Projectile params
   const [speed, setSpeed] = useState<number>(18);
@@ -97,8 +98,10 @@ export const Physics3DTrajectoryLab: React.FC<Physics3DTrajectoryLabProps> = ({ 
     try {
       renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     } catch {
+      setWebglError('3D WebGL rendering is unavailable on this browser or device. Use the parameter controls to inspect live trajectory and vector calculations.');
       return;
     }
+    setWebglError(null);
 
     const gl = renderer.getContext();
     const debugInfo = gl?.getExtension('WEBGL_debug_renderer_info');
@@ -158,7 +161,8 @@ export const Physics3DTrajectoryLab: React.FC<Physics3DTrajectoryLabProps> = ({ 
     // Vector group
     const vectorGroup = new THREE.Group();
     scene.add(vectorGroup);
-    vectorGroup.add(new THREE.AxesHelper(4.5));
+    const axesHelper = new THREE.AxesHelper(4.5);
+    vectorGroup.add(axesHelper);
 
     const arrowA = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(), 2, 0x6c5ce7, 0.35, 0.22);
     const arrowB = new THREE.ArrowHelper(new THREE.Vector3(0, 1, 0), new THREE.Vector3(), 2, 0x10b981, 0.35, 0.22);
@@ -182,6 +186,12 @@ export const Physics3DTrajectoryLab: React.FC<Physics3DTrajectoryLabProps> = ({ 
     let vy = 0;
     let animId = 0;
     let lastSoft = 0;
+    let isContextLost = false;
+    let isDisposed = false;
+    const vecA = new THREE.Vector3();
+    const vecB = new THREE.Vector3();
+    const vecCross = new THREE.Vector3();
+    const vecNorm = new THREE.Vector3();
 
     const rebuildArc = () => {
       const s = stateRef.current;
@@ -204,7 +214,18 @@ export const Physics3DTrajectoryLab: React.FC<Physics3DTrajectoryLabProps> = ({ 
       arcLine.geometry = new THREE.BufferGeometry().setFromPoints(pts);
     };
 
+    const pauseAnimation = () => {
+      if (animId !== 0) {
+        cancelAnimationFrame(animId);
+        animId = 0;
+      }
+    };
+
     const animate = (now: number) => {
+      if (isDisposed || isContextLost || document.hidden) {
+        animId = 0;
+        return;
+      }
       animId = requestAnimationFrame(animate);
       if (isSoftwareGl && now - lastSoft < 80) return;
       lastSoft = now;
@@ -238,32 +259,76 @@ export const Physics3DTrajectoryLab: React.FC<Physics3DTrajectoryLabProps> = ({ 
         }
         ballMesh.position.set(bx * 0.5, Math.max(0.28, by * 0.5), 0);
       } else {
-        const va = new THREE.Vector3(s.vecAx, s.vecAy, s.vecAz);
-        const vb = new THREE.Vector3(s.vecBx, s.vecBy, s.vecBz);
-        const vc = new THREE.Vector3().crossVectors(va, vb);
-        if (va.length() > 0.01) {
-          arrowA.setDirection(va.clone().normalize());
-          arrowA.setLength(va.length());
+        vecA.set(s.vecAx, s.vecAy, s.vecAz);
+        vecB.set(s.vecBx, s.vecBy, s.vecBz);
+        vecCross.crossVectors(vecA, vecB);
+        const lenA = vecA.length();
+        const lenB = vecB.length();
+        const lenCross = vecCross.length();
+        if (lenA > 0.01) {
+          arrowA.setDirection(vecNorm.copy(vecA).divideScalar(lenA));
+          arrowA.setLength(lenA);
         }
-        if (vb.length() > 0.01) {
-          arrowB.setDirection(vb.clone().normalize());
-          arrowB.setLength(vb.length());
+        if (lenB > 0.01) {
+          arrowB.setDirection(vecNorm.copy(vecB).divideScalar(lenB));
+          arrowB.setLength(lenB);
         }
-        if (vc.length() > 0.01) {
-          arrowCross.setDirection(vc.clone().normalize());
-          arrowCross.setLength(vc.length());
+        if (lenCross > 0.01) {
+          arrowCross.setDirection(vecNorm.copy(vecCross).divideScalar(lenCross));
+          arrowCross.setLength(lenCross);
         }
       }
 
       controls.update();
       renderer.render(scene, camera);
     };
+
+    const resumeAnimation = () => {
+      if (!isDisposed && !isContextLost && !document.hidden && animId === 0) {
+        animId = requestAnimationFrame(animate);
+      }
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.hidden) pauseAnimation();
+      else resumeAnimation();
+    };
+
+    const handleContextLost = (event: Event) => {
+      event.preventDefault();
+      isContextLost = true;
+      pauseAnimation();
+      setWebglError('WebGL rendering context was lost. Waiting for GPU recovery...');
+    };
+
+    const handleContextRestored = () => {
+      isContextLost = false;
+      setWebglError(null);
+      resumeAnimation();
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    renderer.domElement.addEventListener('webglcontextlost', handleContextLost);
+    renderer.domElement.addEventListener('webglcontextrestored', handleContextRestored);
     animId = requestAnimationFrame(animate);
 
     return () => {
-      cancelAnimationFrame(animId);
+      isDisposed = true;
+      pauseAnimation();
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      renderer.domElement.removeEventListener('webglcontextlost', handleContextLost);
+      renderer.domElement.removeEventListener('webglcontextrestored', handleContextRestored);
       ro.disconnect();
       controls.dispose();
+      grid.geometry.dispose();
+      if (Array.isArray(grid.material)) grid.material.forEach((m) => m.dispose());
+      else grid.material.dispose();
+      axesHelper.geometry.dispose();
+      if (Array.isArray(axesHelper.material)) axesHelper.material.forEach((m) => m.dispose());
+      else axesHelper.material.dispose();
+      arrowA.dispose();
+      arrowB.dispose();
+      arrowCross.dispose();
       cannonGeo.dispose();
       cannonMat.dispose();
       targetGeo.dispose();
@@ -275,6 +340,9 @@ export const Physics3DTrajectoryLab: React.FC<Physics3DTrajectoryLabProps> = ({ 
       envTexture.dispose();
       pmrem.dispose();
       renderer.dispose();
+      if (container.contains(renderer.domElement)) {
+        container.removeChild(renderer.domElement);
+      }
     };
   }, []);
 
@@ -439,14 +507,25 @@ export const Physics3DTrajectoryLab: React.FC<Physics3DTrajectoryLabProps> = ({ 
 
         <div className="lg:col-span-8">
           <div className="rounded-xl bg-canvas border border-line overflow-hidden elev-1">
-            <div className="px-4 py-2.5 bg-surface border-b border-line flex items-center justify-between text-xs font-mono text-[#D4D4D8]">
+            <div className="px-4 py-2.5 bg-surface border-b border-line flex items-center justify-between text-xs font-mono text-ink">
               <span className="flex items-center gap-2 font-bold">
-                {mode === 'trajectory' ? <Target className="w-4 h-4 text-brand-text" /> : <Compass className="w-4 h-4 text-sky-400" />}
+                {mode === 'trajectory' ? <Target className="w-4 h-4 text-brand-text" /> : <Compass className="w-4 h-4 text-sky-500 dark:text-sky-400" />}
                 {mode === 'trajectory' ? '3D Ballistic Arena (Target Ring = 24m)' : '3D Euclidean Vector Basis'}
               </span>
-              <span className="text-sky-400 font-bold">Drag to Orbit · Scroll to Zoom</span>
+              <span className="text-sky-600 dark:text-sky-400 font-bold">Drag to Orbit · Scroll to Zoom</span>
             </div>
-            <div ref={mountRef} className="w-full h-[360px] sm:h-[420px]" />
+            <div className="relative w-full h-[360px] sm:h-[420px]">
+              <div ref={mountRef} className="w-full h-full" />
+              {webglError && (
+                <div
+                  role="alert"
+                  className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-canvas/95 text-ink gap-2"
+                >
+                  <p className="text-sm font-bold">Interactive 3D Viewport Unavailable</p>
+                  <p className="text-xs text-ink-soft max-w-md">{webglError}</p>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </div>

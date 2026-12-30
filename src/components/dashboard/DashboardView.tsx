@@ -1046,7 +1046,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <div className="section-head">
             <div>
               <h2 id="review-title">Spaced Review</h2>
-              <p>{totalDueCount} card{totalDueCount === 1 ? '' : 's'} due for active recall.</p>
+              <p>{`${totalDueCount} ${totalDueCount === 1 ? 'card' : 'cards'} due for active recall.`}</p>
             </div>
             <Button variant="ghost" size="sm" onClick={() => onNavigate('practice')}>Practice</Button>
           </div>

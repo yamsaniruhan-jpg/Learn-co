@@ -42,6 +42,12 @@ import { useAuth } from '../../context/AuthContext';
 import { SUBJECT_SUMMARIES } from '../../data/curriculumMeta';
 import { LearningClient } from '../../services/learningClient';
 import { ConceptDetail, SubjectCurriculum, SubjectId } from '../../types/curriculum';
+import {
+  BOOKMARKS_UPDATED_EVENT,
+  loadSavedBookmarks,
+  SavedBookmarkItem,
+  toggleSavedBookmark,
+} from '../../utils/savedBookmarks';
 
 export interface ConceptBookChapter {
   id: string;
@@ -694,7 +700,8 @@ export const ConceptLibraryView: React.FC<ConceptLibraryViewProps> = ({
   onOpenCopilotWithContext,
   onNavigateToPractice,
 }) => {
-  const { gamification } = useAuth();
+  const { gamification, user } = useAuth();
+  const userId = user?.id || null;
   const [activeTab, setActiveTab] = useState<'books' | 'ai-docs' | 'syllabus'>('books');
   const [selectedSubject, setSelectedSubject] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -710,6 +717,24 @@ export const ConceptLibraryView: React.FC<ConceptLibraryViewProps> = ({
   const [bookmarkedItems, setBookmarkedItems] = useState<Record<string, boolean>>({});
   const [loadedSubjects, setLoadedSubjects] = useState<Record<string, SubjectCurriculum>>({});
   const [isLoadingSyllabus, setIsLoadingSyllabus] = useState<boolean>(false);
+
+  useEffect(() => {
+    const syncBookmarks = () => {
+      const saved = loadSavedBookmarks(userId);
+      const nextMap: Record<string, boolean> = {};
+      saved.forEach((item) => {
+        nextMap[item.id] = true;
+      });
+      setBookmarkedItems(nextMap);
+    };
+    syncBookmarks();
+    window.addEventListener(BOOKMARKS_UPDATED_EVENT, syncBookmarks);
+    window.addEventListener('storage', syncBookmarks);
+    return () => {
+      window.removeEventListener(BOOKMARKS_UPDATED_EVENT, syncBookmarks);
+      window.removeEventListener('storage', syncBookmarks);
+    };
+  }, [userId]);
 
   // Lazy-load syllabus curriculum per subject only when browsing the syllabus tab
   useEffect(() => {
@@ -735,10 +760,11 @@ export const ConceptLibraryView: React.FC<ConceptLibraryViewProps> = ({
     };
   }, [activeTab, selectedSubject, loadedSubjects]);
 
-  const toggleBookmark = (id: string) => {
+  const toggleBookmark = (item: Omit<SavedBookmarkItem, 'timestamp'>) => {
+    const result = toggleSavedBookmark(userId, item);
     setBookmarkedItems((prev) => ({
       ...prev,
-      [id]: !prev[id],
+      [item.id]: result.isBookmarked,
     }));
   };
 
@@ -882,14 +908,14 @@ export const ConceptLibraryView: React.FC<ConceptLibraryViewProps> = ({
         </div>
 
         {/* Search Bar & Subject Filter Dropdown */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 flex-1 justify-end">
+        <div className="flex flex-wrap items-center gap-3 flex-1 justify-end min-w-0">
           {/* Subject Filter Dropdown */}
-          <div className="relative">
+          <div className="relative shrink-0">
             <select
               value={selectedSubject}
               onChange={(e) => setSelectedSubject(e.target.value)}
               aria-label="Filter concepts by subject category"
-              className="px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-line bg-surface text-ink font-bold focus:outline-none focus:border-brand cursor-pointer"
+              className="px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-line bg-surface text-ink font-bold focus:outline-none focus:border-brand cursor-pointer whitespace-nowrap min-w-[180px]"
             >
               <option value="all">All Disciplines (7 Subjects)</option>
               <option value="math">Mathematics &amp; AP Calculus</option>
@@ -903,7 +929,7 @@ export const ConceptLibraryView: React.FC<ConceptLibraryViewProps> = ({
           </div>
 
           {/* Search Bar */}
-          <div className="relative flex-1 max-w-sm">
+          <div className="relative flex-1 min-w-[200px] max-w-sm">
             <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-muted" />
             <input
               type="text"
@@ -962,7 +988,18 @@ export const ConceptLibraryView: React.FC<ConceptLibraryViewProps> = ({
 
             <div className="flex items-center gap-2">
               <button
-                onClick={() => toggleBookmark(selectedBook.id)}
+                onClick={() =>
+                  toggleBookmark({
+                    id: selectedBook.id,
+                    title: selectedBook.title,
+                    type: 'course',
+                    preview: selectedBook.description || selectedBook.subtitle,
+                    subject: selectedBook.subject,
+                    tabTarget: 'concepts',
+                  })
+                }
+                aria-label={bookmarkedItems[selectedBook.id] ? 'Remove textbook bookmark' : 'Bookmark textbook'}
+                aria-pressed={Boolean(bookmarkedItems[selectedBook.id])}
                 className="p-2 rounded-xl border border-line bg-surface text-ink-soft hover:text-brand-text transition-colors cursor-pointer"
                 title="Bookmark textbook"
               >
@@ -1230,7 +1267,18 @@ export const ConceptLibraryView: React.FC<ConceptLibraryViewProps> = ({
 
             <div className="flex items-center gap-2">
               <button
-                onClick={() => toggleBookmark(selectedAIDoc.id)}
+                onClick={() =>
+                  toggleBookmark({
+                    id: selectedAIDoc.id,
+                    title: selectedAIDoc.title,
+                    type: 'note',
+                    preview: selectedAIDoc.abstract || selectedAIDoc.title,
+                    subject: selectedAIDoc.subject,
+                    tabTarget: 'concepts',
+                  })
+                }
+                aria-label={bookmarkedItems[selectedAIDoc.id] ? 'Remove document bookmark' : 'Bookmark document'}
+                aria-pressed={Boolean(bookmarkedItems[selectedAIDoc.id])}
                 className="p-2 rounded-xl border border-line bg-surface text-ink-soft hover:text-brand-text transition-colors cursor-pointer"
                 title="Bookmark document"
               >
@@ -1502,16 +1550,38 @@ export const ConceptLibraryView: React.FC<ConceptLibraryViewProps> = ({
                 <ChevronLeft className="w-4 h-4" />
                 <span>Back to Curriculum Concepts</span>
               </button>
-              {onNavigateToPractice && (
-                <Button
-                  size="sm"
-                  variant="xp"
-                  leftIcon={<Play className="w-3.5 h-3.5 fill-current" />}
-                  onClick={onNavigateToPractice}
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() =>
+                    toggleBookmark({
+                      id: `concept-${selectedConcept.id}`,
+                      title: selectedConcept.title,
+                      type: 'concept',
+                      preview: selectedConcept.summary || selectedConcept.title,
+                      subject: selectedConcept.subjectId,
+                      tabTarget: 'concepts',
+                    })
+                  }
+                  aria-label={bookmarkedItems[`concept-${selectedConcept.id}`] ? 'Remove concept bookmark' : 'Bookmark concept'}
+                  aria-pressed={Boolean(bookmarkedItems[`concept-${selectedConcept.id}`])}
+                  className="p-2 rounded-xl border border-line bg-surface text-ink-soft hover:text-brand-text transition-colors cursor-pointer"
+                  title="Bookmark concept"
                 >
-                  Practice This Subject
-                </Button>
-              )}
+                  <Bookmark
+                    className={`w-4 h-4 ${bookmarkedItems[`concept-${selectedConcept.id}`] ? 'fill-[var(--color-primary)] text-brand' : ''}`}
+                  />
+                </button>
+                {onNavigateToPractice && (
+                  <Button
+                    size="sm"
+                    variant="xp"
+                    leftIcon={<Play className="w-3.5 h-3.5 fill-current" />}
+                    onClick={onNavigateToPractice}
+                  >
+                    Practice This Subject
+                  </Button>
+                )}
+              </div>
             </div>
 
             <Card variant="elevated" padding="lg" className="space-y-6">

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LearnCo Companion — Settings</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body class="options-body">
+    <main class="app-shell" style="padding:0;gap:16px;">
+      <header class="header">
+        <div class="brand">
+          <img src="icons/icon-48.png" alt="LearnCo logo" />
+          <div>
+            <h1 class="brand-title" style="font-size:18px;">LearnCo Companion Settings</h1>
+            <p class="brand-sub">Customize your LearnCo URL, launcher behavior, and timer presets.</p>
+          </div>
+        </div>
+      </header>
+
+      <section class="card">
+        <form id="settings-form">
+          <div class="field">
+            <label for="base-url">LearnCo Website URL</label>
+            <input id="base-url" type="url" class="input" required placeholder="https://your-learnco-domain.com" />
+            <p class="field-hint">
+              Point this extension at your live LearnCo HTTPS deployment (or http://localhost during local development).
+            </p>
+          </div>
+
+          <div class="field">
+            <label for="open-mode">Default Launch Mode</label>
+            <select id="open-mode" class="select">
+              <option value="tab">Open in a new browser tab</option>
+              <option value="window">Open in a standalone app window</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Focus Timer Durations (minutes)</label>
+            <div class="field-grid">
+              <div>
+                <p class="field-hint" style="margin-bottom:4px;">Focus</p>
+                <input id="focus-min" type="number" class="input" min="1" max="180" required />
+              </div>
+              <div>
+                <p class="field-hint" style="margin-bottom:4px;">Short Break</p>
+                <input id="short-min" type="number" class="input" min="1" max="60" required />
+              </div>
+              <div>
+                <p class="field-hint" style="margin-bottom:4px;">Long Break</p>
+                <input id="long-min" type="number" class="input" min="1" max="90" required />
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="checkbox-row" for="notify-toggle">
+              <input id="notify-toggle" type="checkbox" />
+              Show desktop notifications when a focus timer or break completes
+            </label>
+          </div>
+
+          <div id="status-banner" class="status-banner" role="status" aria-live="polite"></div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;">
+            <button id="reset-default-btn" type="button" class="btn">Reset Defaults</button>
+            <button type="submit" class="btn btn-primary">Save Settings</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2 class="section-title" style="margin-bottom:6px;">Privacy &amp; Data</h2>
+        <p class="field-hint" style="margin-bottom:6px;">
+          LearnCo Companion stores your settings, focus timer state, daily focus minutes, and captured study notes
+          exclusively on your device using Chrome’s local storage. It does not track browsing history, inject ads,
+          or transmit your captured text anywhere unless you choose to open LearnCo and paste it yourself.
+        </p>
+        <p class="field-hint">
+          Note: The right-click “Capture &amp; open LearnCo AMI Assistant” action saves your selected text to your
+          local notes inbox and opens LearnCo’s AMI Assistant in your chosen browser tab or window.
+        </p>
+      </section>
+    </main>
+
+    <script src="shared.js"></script>
+    <script src="options.js"></script>
+  </body>
+</html>

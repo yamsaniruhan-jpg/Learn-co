@@ -17,6 +17,12 @@ export const Calculus3DLab: React.FC = () => {
   const [showTangentPlane, setShowTangentPlane] = useState<boolean>(true);
   const [showGradientVector, setShowGradientVector] = useState<boolean>(true);
   const [isAutoRotating, setIsAutoRotating] = useState<boolean>(false);
+  const [webglError, setWebglError] = useState<string | null>(null);
+  const isAutoRotatingRef = useRef<boolean>(false);
+
+  useEffect(() => {
+    isAutoRotatingRef.current = isAutoRotating;
+  }, [isAutoRotating]);
 
   // Mathematical surface functions: z = f(x, y)
   const computeZ = (x: number, y: number, type: SurfaceType): number => {
@@ -62,13 +68,15 @@ export const Calculus3DLab: React.FC = () => {
     const size = 5;
     const segments = 44;
     const geometry = new THREE.PlaneGeometry(size, size, segments, segments);
+    // Align plane horizontally in XZ so math (x, y) matches Three.js (x, z) and height f(x, y) is +Y
+    geometry.rotateX(-Math.PI / 2);
     const pos = geometry.attributes.position;
 
     for (let i = 0; i < pos.count; i++) {
-      const u = pos.getX(i);
-      const v = pos.getY(i);
-      const z = computeZ(u, v, type);
-      pos.setZ(i, z);
+      const x = pos.getX(i);
+      const y = pos.getZ(i);
+      const z = computeZ(x, y, type);
+      pos.setY(i, z);
     }
     geometry.computeVertexNormals();
 
@@ -102,8 +110,10 @@ export const Calculus3DLab: React.FC = () => {
       renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
     } catch (e) {
       console.warn('WebGL is not supported or context could not be created:', e);
+      setWebglError('3D WebGL rendering is unavailable in this browser or device. Use the coordinate sliders below to inspect exact surface values and derivatives.');
       return;
     }
+    setWebglError(null);
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
@@ -221,26 +231,64 @@ export const Calculus3DLab: React.FC = () => {
     // Initial geometry build
     updateSurfaceGeometry('paraboloid');
 
-    // Animation Loop
-    let animId: number;
+    // Animation Loop with visibility & WebGL context-loss pause
+    let animId = 0;
+    let isContextLost = false;
+    let isDisposed = false;
+
     const animate = () => {
+      if (isDisposed || isContextLost || document.hidden) {
+        animId = 0;
+        return;
+      }
       animId = requestAnimationFrame(animate);
       if (controlsRef.current) {
-        if (isAutoRotating) {
-          controlsRef.current.autoRotate = true;
-          controlsRef.current.autoRotateSpeed = 1.2;
-        } else {
-          controlsRef.current.autoRotate = false;
-        }
+        controlsRef.current.autoRotate = isAutoRotatingRef.current;
+        controlsRef.current.autoRotateSpeed = 1.2;
         controlsRef.current.update();
       }
       renderer.render(scene, camera);
     };
+
+    const resumeAnimation = () => {
+      if (!isDisposed && !isContextLost && !document.hidden && animId === 0) {
+        animate();
+      }
+    };
+
+    const pauseAnimation = () => {
+      if (animId !== 0) {
+        cancelAnimationFrame(animId);
+        animId = 0;
+      }
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.hidden) pauseAnimation();
+      else resumeAnimation();
+    };
+
+    const handleContextLost = (event: Event) => {
+      event.preventDefault();
+      isContextLost = true;
+      pauseAnimation();
+      setWebglError('WebGL rendering context was lost. Waiting for GPU recovery...');
+    };
+
+    const handleContextRestored = () => {
+      isContextLost = false;
+      setWebglError(null);
+      resumeAnimation();
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    renderer.domElement.addEventListener('webglcontextlost', handleContextLost);
+    renderer.domElement.addEventListener('webglcontextrestored', handleContextRestored);
     animate();
 
     // Resize Handler
     const handleResize = () => {
-      if (!container) return;
+      if (!container || !container.clientWidth || !container.clientHeight) return;
       const newW = container.clientWidth;
       const newH = container.clientHeight;
       camera.aspect = newW / newH;
@@ -252,17 +300,30 @@ export const Calculus3DLab: React.FC = () => {
     resizeObserver.observe(container);
 
     return () => {
-      cancelAnimationFrame(animId);
+      isDisposed = true;
+      pauseAnimation();
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      renderer.domElement.removeEventListener('webglcontextlost', handleContextLost);
+      renderer.domElement.removeEventListener('webglcontextrestored', handleContextRestored);
       resizeObserver.disconnect();
-      if (renderer) {
-        renderer.dispose();
-      }
-      planeGeo.dispose();
+      controls.dispose();
+      renderer.dispose();
+      surfaceMesh.geometry.dispose();
       surfaceMat.dispose();
+      wireMesh.geometry.dispose();
+      wireMat.dispose();
       probeGeo.dispose();
       probeMat.dispose();
       tangentGeo.dispose();
       tangentMat.dispose();
+      gridHelper.geometry.dispose();
+      if (Array.isArray(gridHelper.material)) gridHelper.material.forEach((m) => m.dispose());
+      else gridHelper.material.dispose();
+      axesHelper.geometry.dispose();
+      if (Array.isArray(axesHelper.material)) axesHelper.material.forEach((m) => m.dispose());
+      else axesHelper.material.dispose();
+      normalArrow.dispose();
+      gradArrow.dispose();
       if (container && renderer?.domElement && container.contains(renderer.domElement)) {
         container.removeChild(renderer.domElement);
       }
@@ -387,10 +448,21 @@ export const Calculus3DLab: React.FC = () => {
       <div className="relative aspect-[16/9] w-full min-h-[380px] max-h-[560px] rounded-2xl overflow-hidden border border-line elev-3 bg-canvas">
         <div ref={mountRef} className="w-full h-full cursor-grab active:cursor-grabbing" />
 
+        {webglError && (
+          <div
+            role="alert"
+            className="absolute inset-0 z-20 flex flex-col items-center justify-center p-6 text-center bg-canvas/95 text-ink gap-2"
+          >
+            <Info className="w-7 h-7 text-amber-500" />
+            <p className="text-sm font-bold">Interactive 3D Viewport Unavailable</p>
+            <p className="text-xs text-ink-soft max-w-md">{webglError}</p>
+          </div>
+        )}
+
         {/* 3D HUD Overlay: Navigation Help */}
         <div className="absolute top-4 left-4 z-10 pointer-events-none flex flex-col gap-1.5">
-          <div className="px-3.5 py-2 rounded-xl bg-surface border border-line text-white text-caption flex items-center gap-2 elev-1">
-            <span className="w-2 h-2 rounded-full bg-[#4CAF8E] animate-pulse" />
+          <div className="px-3.5 py-2 rounded-xl bg-surface border border-line text-ink text-caption flex items-center gap-2 elev-1">
+            <span className="w-2 h-2 rounded-full bg-[#4CAF8E]" />
             <span>WebGL 3D Surface Engine • Left-Click + Drag to Rotate</span>
           </div>
           <div className="px-3 py-1 rounded-lg bg-subtle text-caption text-ink-soft font-mono border border-line">
@@ -399,8 +471,8 @@ export const Calculus3DLab: React.FC = () => {
         </div>
 
         {/* 3D HUD Overlay: Coordinate Axes Legend */}
-        <div className="absolute top-4 right-4 z-10 pointer-events-none px-3.5 py-2.5 rounded-xl bg-surface border border-line text-white text-caption space-y-1 elev-1">
-          <div className="font-bold text-[#FFB84D] uppercase tracking-wider text-caption">Axes Orientation</div>
+        <div className="absolute top-4 right-4 z-10 pointer-events-none px-3.5 py-2.5 rounded-xl bg-surface border border-line text-ink text-caption space-y-1 elev-1">
+          <div className="font-bold text-amber-600 dark:text-[#FFB84D] uppercase tracking-wider text-caption">Axes Orientation</div>
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-[#F25F5C]" />
             <span>X Axis (Ground Left/Right)</span>

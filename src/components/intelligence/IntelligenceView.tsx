@@ -590,19 +590,20 @@ export const IntelligenceView: React.FC<IntelligenceViewProps> = ({
               <select
                 value={masteryLabelFilter}
                 onChange={(e) => setMasteryLabelFilter(e.target.value)}
+                aria-label="Filter by mastery level"
                 className="bg-subtle text-ink-soft text-xs font-semibold px-3 py-1.5 rounded-xl border border-line focus:outline-none"
               >
                 <option value="all">All Mastery Levels</option>
-                <option value="MASTERED">Mastered (&gt;80%)</option>
-                <option value="PROFICIENT">Proficient (65-80%)</option>
-                <option value="FAMILIAR">Familiar (50-65%)</option>
-                <option value="LEARNING">Learning (&lt;50%)</option>
-                <option value="DECAYED">Decay Risk</option>
+                <option value="MASTERED">Mastered (85%+)</option>
+                <option value="STRONG">Strong (70-84%)</option>
+                <option value="DEVELOPING">Developing (45-69%)</option>
+                <option value="LEARNING">Learning (&lt;45%)</option>
+                <option value="NOT_STARTED">Not Started</option>
               </select>
 
               {/* Subject Filter */}
               <div className="flex gap-1 overflow-x-auto">
-                {['all', 'math', 'cs', 'physics', 'chemistry', 'biology'].map((sub) => (
+                {['all', 'math', 'cs', 'physics', 'chemistry', 'biology', 'english', 'data_science'].map((sub) => (
                   <button
                     key={sub}
                     onClick={() => setMasterySubjectFilter(sub)}
@@ -612,7 +613,7 @@ export const IntelligenceView: React.FC<IntelligenceViewProps> = ({
                         : 'bg-subtle text-ink-soft hover:text-ink'
                     }`}
                   >
-                    {sub}
+                    {sub.replace('_', ' ')}
                   </button>
                 ))}
               </div>

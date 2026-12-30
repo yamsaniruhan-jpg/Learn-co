@@ -17,6 +17,7 @@ export const Chemistry3DBeakerLab: React.FC<Chemistry3DBeakerLabProps> = ({ onEx
   const [temperatureK, setTemperatureK] = useState<number>(298);
   const [activationEnergy, setActivationEnergy] = useState<number>(45);
   const [hasMixed, setHasMixed] = useState<boolean>(true);
+  const [webglError, setWebglError] = useState<string | null>(null);
 
   const reaction = useMemo(() => evaluateChemicalReaction(reagentA, reagentB), [reagentA, reagentB]);
   const reactionRef = useRef(reaction);
@@ -51,8 +52,10 @@ export const Chemistry3DBeakerLab: React.FC<Chemistry3DBeakerLabProps> = ({ onEx
     try {
       renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     } catch {
+      setWebglError('3D WebGL rendering is unavailable on this browser or device. Use the controls on the left to evaluate reactions and kinetics.');
       return;
     }
+    setWebglError(null);
 
     const gl = renderer.getContext();
     const debugInfo = gl?.getExtension('WEBGL_debug_renderer_info');
@@ -94,9 +97,9 @@ export const Chemistry3DBeakerLab: React.FC<Chemistry3DBeakerLabProps> = ({ onEx
       color: 0xdbeafe,
       roughness: 0.08,
       metalness: 0.05,
-      transmission: 0.65,
+      transmission: isSoftwareGl ? 0 : 0.65,
       transparent: true,
-      opacity: 0.32,
+      opacity: isSoftwareGl ? 0.28 : 0.32,
       side: THREE.DoubleSide,
     });
     const glassWall = new THREE.Mesh(glassWallGeo, glassWallMat);
@@ -152,7 +155,8 @@ export const Chemistry3DBeakerLab: React.FC<Chemistry3DBeakerLabProps> = ({ onEx
 
     const boxGeo = new THREE.BoxGeometry(3.4, 2.5, 3.4);
     const boxEdges = new THREE.EdgesGeometry(boxGeo);
-    const boxLines = new THREE.LineSegments(boxEdges, new THREE.LineBasicMaterial({ color: 0x6c5ce7 }));
+    const boxLineMat = new THREE.LineBasicMaterial({ color: 0x6c5ce7 });
+    const boxLines = new THREE.LineSegments(boxEdges, boxLineMat);
     kineticsGroup.add(boxLines);
 
     const molCount = 34;
@@ -185,7 +189,22 @@ export const Chemistry3DBeakerLab: React.FC<Chemistry3DBeakerLabProps> = ({ onEx
 
     let animId = 0;
     let lastSoftTick = 0;
+    let isContextLost = false;
+    let isDisposed = false;
+    const targetLiquidColor = new THREE.Color();
+
+    const pauseAnimation = () => {
+      if (animId !== 0) {
+        cancelAnimationFrame(animId);
+        animId = 0;
+      }
+    };
+
     const animate = (now: number) => {
+      if (isDisposed || isContextLost || document.hidden) {
+        animId = 0;
+        return;
+      }
       animId = requestAnimationFrame(animate);
       if (isSoftwareGl && now - lastSoftTick < 80) return;
       lastSoftTick = now;
@@ -196,7 +215,8 @@ export const Chemistry3DBeakerLab: React.FC<Chemistry3DBeakerLabProps> = ({ onEx
 
       if (isBeaker) {
         const rx = reactionRef.current;
-        liquidMat.color.lerp(new THREE.Color(rx.resultColor), 0.12);
+        targetLiquidColor.set(rx.resultColor);
+        liquidMat.color.lerp(targetLiquidColor, 0.12);
         precipGroup.visible = rx.hasPrecipitate;
         if (rx.precipitateColor) {
           precipMat.color.set(rx.precipitateColor);
@@ -233,12 +253,47 @@ export const Chemistry3DBeakerLab: React.FC<Chemistry3DBeakerLabProps> = ({ onEx
       controls.update();
       renderer.render(scene, camera);
     };
+
+    const resumeAnimation = () => {
+      if (!isDisposed && !isContextLost && !document.hidden && animId === 0) {
+        animId = requestAnimationFrame(animate);
+      }
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.hidden) pauseAnimation();
+      else resumeAnimation();
+    };
+
+    const handleContextLost = (event: Event) => {
+      event.preventDefault();
+      isContextLost = true;
+      pauseAnimation();
+      setWebglError('WebGL rendering context was lost. Waiting for GPU recovery...');
+    };
+
+    const handleContextRestored = () => {
+      isContextLost = false;
+      setWebglError(null);
+      resumeAnimation();
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    renderer.domElement.addEventListener('webglcontextlost', handleContextLost);
+    renderer.domElement.addEventListener('webglcontextrestored', handleContextRestored);
     animId = requestAnimationFrame(animate);
 
     return () => {
-      cancelAnimationFrame(animId);
+      isDisposed = true;
+      pauseAnimation();
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      renderer.domElement.removeEventListener('webglcontextlost', handleContextLost);
+      renderer.domElement.removeEventListener('webglcontextrestored', handleContextRestored);
       ro.disconnect();
       controls.dispose();
+      grid.geometry.dispose();
+      if (Array.isArray(grid.material)) grid.material.forEach((m) => m.dispose());
+      else grid.material.dispose();
       glassWallGeo.dispose();
       glassWallMat.dispose();
       rimGeo.dispose();
@@ -250,6 +305,7 @@ export const Chemistry3DBeakerLab: React.FC<Chemistry3DBeakerLabProps> = ({ onEx
       bubbleMat.dispose();
       boxGeo.dispose();
       boxEdges.dispose();
+      boxLineMat.dispose();
       molGeoA.dispose();
       molGeoB.dispose();
       matA.dispose();
@@ -257,6 +313,9 @@ export const Chemistry3DBeakerLab: React.FC<Chemistry3DBeakerLabProps> = ({ onEx
       envTexture.dispose();
       pmrem.dispose();
       renderer.dispose();
+      if (container.contains(renderer.domElement)) {
+        container.removeChild(renderer.domElement);
+      }
     };
   }, []);
 
@@ -448,14 +507,27 @@ export const Chemistry3DBeakerLab: React.FC<Chemistry3DBeakerLabProps> = ({ onEx
 
         <div className="lg:col-span-8">
           <div className="rounded-xl bg-canvas border border-line overflow-hidden elev-1">
-            <div className="px-4 py-2.5 bg-surface border-b border-line flex items-center justify-between text-xs font-mono text-[#D4D4D8]">
+            <div className="px-4 py-2.5 bg-surface border-b border-line flex items-center justify-between text-xs font-mono text-ink">
               <span className="flex items-center gap-2 font-bold">
-                {labMode === 'beaker' ? <Flame className="w-4 h-4 text-amber-400" /> : <Atom className="w-4 h-4 text-brand-text" />}
+                {labMode === 'beaker' ? <Flame className="w-4 h-4 text-amber-500 dark:text-amber-400" /> : <Atom className="w-4 h-4 text-brand-text" />}
                 {labMode === 'beaker' ? '3D Reaction Vessel (Drag to Orbit · Scroll to Zoom)' : '3D Maxwell-Boltzmann Collision Chamber'}
               </span>
-              <span className="text-brand-text font-bold">WebGL PBR · Active</span>
+              <span className={`font-bold ${webglError ? 'text-amber-600 dark:text-amber-400' : 'text-brand-text'}`}>
+                {webglError ? 'WebGL Unavailable' : 'WebGL PBR · Active'}
+              </span>
             </div>
-            <div ref={mountRef} className="w-full h-[360px] sm:h-[420px]" />
+            <div className="relative w-full h-[360px] sm:h-[420px]">
+              <div ref={mountRef} className="w-full h-full" />
+              {webglError && (
+                <div
+                  role="alert"
+                  className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-canvas/95 text-ink gap-2"
+                >
+                  <p className="text-sm font-bold">Interactive 3D Viewport Unavailable</p>
+                  <p className="text-xs text-ink-soft max-w-md">{webglError}</p>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </div>

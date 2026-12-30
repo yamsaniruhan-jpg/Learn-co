@@ -144,7 +144,8 @@ const SUBJECT_KEYWORDS: Array<{ subjectId: string; keywords: RegExp }> = [
   { subjectId: 'chemistry', keywords: /\b(chem|chemistry|mole|molar|orbital|reaction|sn1|sn2|acid|base|ph|equilibrium|enthalpy|gibbs|organic|inorganic|bond|hybridization)\b/i },
   { subjectId: 'biology', keywords: /\b(bio|biology|cell|dna|rna|mitochondria|enzyme|genetics|photosynthesis|respiration|nervous|evolution|atp|protein)\b/i },
   { subjectId: 'cs', keywords: /\b(python|code|function|algorithm|complexity|tree|graph|dp|recursion|array|sort|sql|class|loop|binary)\b/i },
-  { subjectId: 'ai_ml', keywords: /\b(gradient|neural|backprop|loss|softmax|transformer|attention|overfitting|regression|classification|machine learning)\b/i },
+  { subjectId: 'data_science', keywords: /\b(gradient|neural|backprop|loss|softmax|transformer|attention|overfitting|regression|classification|machine learning|data science|pandas|numpy|statistics|variance|bias|lasso|ridge|pca|clustering)\b/i },
+  { subjectId: 'english', keywords: /\b(essay|grammar|rhetoric|syntax|parallelism|metaphor|thesis|literary|vocabulary|punctuation|reading comprehension|writing)\b/i },
 ];
 
 export function selectFallbackPracticeQuestions(

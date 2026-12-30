@@ -399,10 +399,11 @@ export const PlannerView: React.FC = () => {
   const handleRollbackVersion = async (versionId: string) => {
     if (!activePlan || isGuestSession) return;
     try {
+      setLoadError(null);
       await PlannerClient.rollbackPlan(activePlan.id, versionId);
       fetchPlannerData();
-    } catch (err) {
-      console.error('Failed to rollback plan:', err);
+    } catch (err: any) {
+      setLoadError(err?.message || 'Could not restore that plan version. Please try again.');
     }
   };
 
@@ -420,7 +421,9 @@ export const PlannerView: React.FC = () => {
       .then((res) => {
         if (res?.sessionId) setActiveFocusSessionId(res.sessionId);
       })
-      .catch(() => {});
+      .catch((err: any) => {
+        setLoadError(err?.message || 'Focus timer opened, but server session tracking could not start.');
+      });
   };
 
   // Edit Task helper

@@ -67,7 +67,7 @@
 .typing-dots i:nth-child(3) { animation-delay: .28s; }
 @keyframes typing-bounce { 0%, 70%, 100% { opacity: .3; transform: translateY(0); } 35% { opacity: 1; transform: translateY(-3px); } }
 .copilot-composer-wrap { flex-shrink: 0; padding: 8px clamp(12px, 2.6vw, 28px) 12px; background: linear-gradient(transparent, var(--color-bg-canvas) 22%); }
-.copilot-quick { display: flex; align-items: center; gap: 6px; overflow-x: auto; padding: 2px 2px 8px; scrollbar-width: none; }
+.copilot-quick { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 2px 2px 8px; }
 .copilot-quick::-webkit-scrollbar { display: none; }
 .copilot-quick button { display: inline-flex; align-items: center; gap: 5px; min-height: 30px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--color-border); background: var(--color-bg-surface); font-size: 11px; font-weight: 600; color: var(--color-text-secondary); white-space: nowrap; flex-shrink: 0; }
 .copilot-quick button:hover { border-color: var(--color-border-strong); color: var(--color-text-primary); }

@@ -24,7 +24,7 @@ export function PreviewSettings({ preference, onChange, onClose, onSignIn, onExi
     <h3 className="text-sm mt-6 mb-2">Remaining in this preview</h3>
     <div className="bg-subtle p-3.5 rounded-xl text-sm space-y-2 text-ink-soft tabular-nums">
       <p className="flex justify-between">Practice questions <strong>{remaining.practiceRemaining} / {GUEST_LIMITS.practiceQuestions}</strong></p>
-      <p className="flex justify-between">Tutor questions <strong>{remaining.doubtsRemaining} / {GUEST_LIMITS.doubts}</strong></p>
+      <p className="flex justify-between">Tutor doubts <strong>{remaining.doubtsRemaining} / {GUEST_LIMITS.doubts}</strong></p>
       <p className="flex justify-between">Studio creations <strong>{remaining.creationsRemaining} / {GUEST_LIMITS.creations}</strong></p>
     </div>
     <div className="my-3">

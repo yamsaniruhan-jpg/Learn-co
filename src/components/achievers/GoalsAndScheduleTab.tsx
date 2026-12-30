@@ -8,6 +8,7 @@ interface GoalsAndScheduleTabProps {
   busy: boolean;
   onProfileUpdate: (p: AchieversProfileState) => void;
   onError: (msg: string) => void;
+  onStatus?: (msg: string) => void;
 }
 
 const DAYS: AchieversScheduleItem['day'][] = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -17,6 +18,7 @@ export const GoalsAndScheduleTab: React.FC<GoalsAndScheduleTabProps> = ({
   busy,
   onProfileUpdate,
   onError,
+  onStatus,
 }) => {
   const [timeframeFilter, setTimeframeFilter] = useState<'daily' | 'weekly' | 'monthly' | 'yearly'>('daily');
   const [goalTitle, setGoalTitle] = useState('');
@@ -37,12 +39,46 @@ export const GoalsAndScheduleTab: React.FC<GoalsAndScheduleTabProps> = ({
   const handleGoalAction = async (
     action: 'add' | 'toggle' | 'sacrifice' | 'delete',
     payload: { id?: string; title?: string; timeframe?: AchieversGoal['timeframe']; category?: AchieversGoal['category'] }
-  ) => {
+  ): Promise<boolean> => {
     try {
       const updated = await AchieversClient.mutateGoal(action, payload);
       onProfileUpdate(updated);
+      if (action === 'add') onStatus?.(`Added ${payload.timeframe || timeframeFilter} goal.`);
+      else if (action === 'sacrifice') onStatus?.('Goal sacrificed (shield used or HP deducted).');
+      else if (action === 'delete') onStatus?.('Goal removed.');
+      return true;
     } catch (err: any) {
       onError(err?.message || 'Goal update failed.');
+      return false;
+    }
+  };
+
+  const handleScheduleAdd = async () => {
+    const clean = schTitle.trim();
+    if (!clean || busy) return;
+    try {
+      const updated = await AchieversClient.mutateSchedule('add', {
+        day: schDay,
+        time: schTime,
+        title: clean,
+        category: schCategory,
+        durationMin: schDuration,
+      });
+      onProfileUpdate(updated);
+      setSchTitle('');
+      onStatus?.(`Added "${clean}" to ${schDay} schedule.`);
+    } catch (err: any) {
+      onError(err?.message || 'Failed to add time block.');
+    }
+  };
+
+  const handleScheduleDelete = async (id: string) => {
+    try {
+      const updated = await AchieversClient.mutateSchedule('delete', { id });
+      onProfileUpdate(updated);
+      onStatus?.('Time block removed.');
+    } catch (err: any) {
+      onError(err?.message || 'Failed to remove time block.');
     }
   };
 
@@ -51,6 +87,7 @@ export const GoalsAndScheduleTab: React.FC<GoalsAndScheduleTabProps> = ({
     try {
       const res = await AchieversClient.generateAiGoals({ focusTopic: aiTopic, timeframe: timeframeFilter });
       onProfileUpdate(res.profile);
+      onStatus?.(`Generated 3 ${timeframeFilter} goals for "${aiTopic}".`);
     } catch (err: any) {
       onError(err?.message || 'AI goal generation failed.');
     } finally {
@@ -95,6 +132,18 @@ export const GoalsAndScheduleTab: React.FC<GoalsAndScheduleTabProps> = ({
               placeholder={`Add a ${timeframeFilter} goal...`}
               value={goalTitle}
               onChange={(e) => setGoalTitle(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && goalTitle.trim() && !busy) {
+                  e.preventDefault();
+                  void handleGoalAction('add', {
+                    title: goalTitle.trim(),
+                    timeframe: timeframeFilter,
+                    category: goalCategory,
+                  }).then((ok) => {
+                    if (ok) setGoalTitle('');
+                  });
+                }
+              }}
               className="flex-1 min-h-[44px] px-3 py-2 rounded-xl bg-subtle border border-line text-xs font-bold text-ink"
             />
             <select
@@ -110,14 +159,14 @@ export const GoalsAndScheduleTab: React.FC<GoalsAndScheduleTabProps> = ({
               type="button"
               disabled={busy || !goalTitle.trim()}
               onClick={async () => {
-                await handleGoalAction('add', {
+                const ok = await handleGoalAction('add', {
                   title: goalTitle.trim(),
                   timeframe: timeframeFilter,
                   category: goalCategory,
                 });
-                setGoalTitle('');
+                if (ok) setGoalTitle('');
               }}
-              className="min-h-[44px] px-4 py-2 rounded-xl bg-action text-white text-xs font-black cursor-pointer flex items-center gap-1"
+              className="min-h-[44px] px-4 py-2 rounded-xl bg-action text-white text-xs font-black cursor-pointer flex items-center gap-1 disabled:opacity-50"
             >
               <Plus className="w-4 h-4" />
               Add
@@ -146,6 +195,11 @@ export const GoalsAndScheduleTab: React.FC<GoalsAndScheduleTabProps> = ({
 
           {/* Goal List */}
           <div className="space-y-2.5">
+            {visibleGoals.length === 0 && (
+              <div className="p-5 rounded-xl bg-subtle border border-line text-center text-xs font-bold text-ink-soft">
+                No {timeframeFilter} goals yet. Add one above or generate 3 with AI.
+              </div>
+            )}
             {visibleGoals.map((g) => (
               <div
                 key={g.id}
@@ -233,12 +287,18 @@ export const GoalsAndScheduleTab: React.FC<GoalsAndScheduleTabProps> = ({
               placeholder="Block title (e.g., Physics Lab)..."
               value={schTitle}
               onChange={(e) => setSchTitle(e.target.value)}
-              className="col-span-2 min-h-[42px] px-3 py-2 rounded-xl bg-subtle border border-line text-xs font-bold"
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  void handleScheduleAdd();
+                }
+              }}
+              className="col-span-2 min-h-[42px] px-3 py-2 rounded-xl bg-subtle border border-line text-xs font-bold text-ink"
             />
             <select
               value={schCategory}
               onChange={(e) => setSchCategory(e.target.value as AchieversScheduleItem['category'])}
-              className="min-h-[42px] px-3 py-2 rounded-xl bg-subtle border border-line text-xs font-bold"
+              className="min-h-[42px] px-3 py-2 rounded-xl bg-subtle border border-line text-xs font-bold text-ink"
             >
               <option value="study">Study</option>
               <option value="workout">Workout</option>
@@ -250,31 +310,26 @@ export const GoalsAndScheduleTab: React.FC<GoalsAndScheduleTabProps> = ({
               min={15}
               max={180}
               value={schDuration}
-              onChange={(e) => setSchDuration(Number(e.target.value))}
-              className="min-h-[42px] px-3 py-2 rounded-xl bg-subtle border border-line text-xs font-bold tabular-nums"
+              onChange={(e) => setSchDuration(Math.max(15, Math.min(180, Number(e.target.value) || 45)))}
+              className="min-h-[42px] px-3 py-2 rounded-xl bg-subtle border border-line text-xs font-bold tabular-nums text-ink"
             />
           </div>
 
           <button
             type="button"
             disabled={busy || !schTitle.trim()}
-            onClick={async () => {
-              const updated = await AchieversClient.mutateSchedule('add', {
-                day: schDay,
-                time: schTime,
-                title: schTitle.trim(),
-                category: schCategory,
-                durationMin: schDuration,
-              });
-              onProfileUpdate(updated);
-              setSchTitle('');
-            }}
-            className="w-full min-h-[44px] px-4 py-2 rounded-xl bg-action text-white text-xs font-black cursor-pointer"
+            onClick={() => void handleScheduleAdd()}
+            className="w-full min-h-[44px] px-4 py-2 rounded-xl bg-action text-white text-xs font-black cursor-pointer disabled:opacity-50"
           >
             Add Time Block
           </button>
 
           <div className="space-y-2 max-h-[340px] overflow-y-auto">
+            {profile.schedule.length === 0 && (
+              <div className="p-4 rounded-xl bg-subtle border border-line text-center text-xs font-bold text-ink-soft">
+                No time blocks scheduled yet.
+              </div>
+            )}
             {profile.schedule.map((item) => (
               <div
                 key={item.id}
@@ -288,10 +343,7 @@ export const GoalsAndScheduleTab: React.FC<GoalsAndScheduleTabProps> = ({
                 </div>
                 <button
                   type="button"
-                  onClick={async () => {
-                    const updated = await AchieversClient.mutateSchedule('delete', { id: item.id });
-                    onProfileUpdate(updated);
-                  }}
+                  onClick={() => void handleScheduleDelete(item.id)}
                   className="p-2 text-ink-soft hover:text-rose-600 cursor-pointer"
                   aria-label="Remove schedule block"
                 >

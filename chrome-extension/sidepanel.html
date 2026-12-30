@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LearnCo Side Panel</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body class="sidepanel-body" data-view="sidepanel">
+    <main class="app-shell">
+      <header class="header">
+        <div class="brand">
+          <img src="icons/icon-48.png" alt="LearnCo logo" />
+          <div>
+            <h1 class="brand-title">LearnCo Study Panel</h1>
+            <p class="brand-sub">Keep notes &amp; timer beside any tab</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button id="popout-app-btn" type="button" class="btn btn-primary btn-sm">Open App</button>
+          <button id="open-options-btn" type="button" class="btn btn-sm">Settings</button>
+        </div>
+      </header>
+
+      <section class="card" aria-label="Focus timer">
+        <div class="mode-row" role="tablist" aria-label="Timer mode">
+          <button type="button" class="mode-btn active" data-mode="focus">Focus</button>
+          <button type="button" class="mode-btn" data-mode="short">Short Break</button>
+          <button type="button" class="mode-btn" data-mode="long">Long Break</button>
+        </div>
+        <div class="timer-row">
+          <div>
+            <div id="timer-display" class="timer-display">25:00</div>
+            <div id="timer-meta" class="timer-meta">Ready for deep focus</div>
+          </div>
+          <div class="timer-actions">
+            <button id="timer-toggle-btn" type="button" class="btn btn-primary">Start</button>
+            <button id="timer-reset-btn" type="button" class="btn">Reset</button>
+          </div>
+        </div>
+        <div class="stats-strip">
+          <div class="stat-box">
+            <div id="stat-minutes" class="stat-val">0 min</div>
+            <div class="stat-label">Focused today</div>
+          </div>
+          <div class="stat-box">
+            <div id="stat-sessions" class="stat-val">0</div>
+            <div class="stat-label">Completed sessions</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" aria-label="Study notes and web highlights">
+        <div class="section-head">
+          <h2 class="section-title">Notes &amp; Web Highlights</h2>
+          <span id="note-count-badge" class="badge">0 saved</span>
+        </div>
+        <textarea
+          id="note-input"
+          class="textarea"
+          rows="3"
+          placeholder="Capture a summary, question, or formula while reading (Ctrl/Cmd+Enter)..."
+        ></textarea>
+        <div class="note-actions">
+          <span id="toast-msg" class="toast" role="status" aria-live="polite"></span>
+          <div style="display:flex;gap:6px;">
+            <button id="note-copy-all-btn" type="button" class="btn btn-sm">Copy All</button>
+            <button id="note-clear-btn" type="button" class="btn btn-sm btn-danger-text">Clear</button>
+            <button id="note-save-btn" type="button" class="btn btn-primary btn-sm">Save</button>
+          </div>
+        </div>
+        <div id="note-list" class="note-list"></div>
+      </section>
+
+      <section class="card" aria-label="Workspace launchers">
+        <div class="section-head">
+          <h2 class="section-title">LearnCo Workspace</h2>
+          <span class="badge">Jump straight in</span>
+        </div>
+        <div id="workspace-grid" class="link-list"></div>
+      </section>
+
+      <footer class="footer-row">
+        <span>All notes &amp; timers stay local in Chrome</span>
+        <span>Right-click text to save</span>
+      </footer>
+    </main>
+
+    <script src="shared.js"></script>
+    <script src="panel-app.js"></script>
+  </body>
+</html>

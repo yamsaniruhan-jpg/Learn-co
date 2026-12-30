@@ -182,6 +182,35 @@ export const CURATED_TOP_TOPICS_BY_SUBJECT: Record<string, TopicSubtopicGroup[]>
 };
 
 export class PlannerEngine {
+  private static buildBaselineTopics(subjects: SubjectId[]): TopicSubtopicGroup[] {
+    const activeSubjects: SubjectId[] =
+      subjects && subjects.length > 0 ? subjects : ['math', 'chemistry'];
+    const result: TopicSubtopicGroup[] = [];
+    for (const subId of activeSubjects) {
+      const preset = CURATED_TOP_TOPICS_BY_SUBJECT[subId];
+      if (preset && preset.length > 0) {
+        result.push(...preset.map((item) => ({ ...item, subtopics: [...item.subtopics] })));
+      } else {
+        const subData = CURRICULUM_DATA.find((s) => s.id === subId);
+        if (subData?.chapters?.length) {
+          subData.chapters.slice(0, 3).forEach((chap) => {
+            const subs: string[] = [];
+            chap.topics?.forEach((t) => {
+              t.subtopics?.forEach((st) => subs.push(st.title));
+            });
+            result.push({
+              subjectId: subId,
+              topic: chap.title,
+              weight: 'CORE',
+              subtopics: subs.slice(0, 5),
+            });
+          });
+        }
+      }
+    }
+    return result;
+  }
+
   /**
    * Identify top high-yield topics & subtopics per selected subject (AI-assisted with curated taxonomy fallback)
    */
@@ -195,34 +224,7 @@ export class PlannerEngine {
     assertStudyQueryAllowed([targetExamTrack, customFocus]);
     assertStudyQueryAllowed(activeSubjects.map(String));
 
-    const buildBaseline = (): TopicSubtopicGroup[] => {
-      const result: TopicSubtopicGroup[] = [];
-      for (const subId of activeSubjects) {
-        const preset = CURATED_TOP_TOPICS_BY_SUBJECT[subId];
-        if (preset && preset.length > 0) {
-          result.push(...preset.map((item) => ({ ...item, subtopics: [...item.subtopics] })));
-        } else {
-          const subData = CURRICULUM_DATA.find((s) => s.id === subId);
-          if (subData?.chapters?.length) {
-            subData.chapters.slice(0, 3).forEach((chap) => {
-              const subs: string[] = [];
-              chap.topics?.forEach((t) => {
-                t.subtopics?.forEach((st) => subs.push(st.title));
-              });
-              result.push({
-                subjectId: subId,
-                topic: chap.title,
-                weight: 'CORE',
-                subtopics: subs.slice(0, 5),
-              });
-            });
-          }
-        }
-      }
-      return result;
-    };
-
-    const baseline = buildBaseline();
+    const baseline = this.buildBaselineTopics(activeSubjects);
     try {
       const prompt = `STEM curriculum planner for ${targetExamTrack || 'STEM Mastery'}.
 Identify high-yield topics + subtopics for subjects: ${activeSubjects.join(', ')}.
@@ -238,6 +240,7 @@ Return ONLY JSON: { "topics": [{ "subjectId": string, "topic": string, "weight":
         responseMimeType: 'application/json',
         maxOutputTokens: 1600,
         bypassCredits: true,
+        timeoutMs: 7_000,
         cacheScope: {
           subject: activeSubjects.join(','),
           mode: `topics:${targetExamTrack || 'default'}`,
@@ -623,7 +626,7 @@ Return ONLY JSON: { "topics": [{ "subjectId": string, "topic": string, "weight":
       const resolvedTopics =
         input.identifiedTopicGroups && input.identifiedTopicGroups.length > 0
           ? input.identifiedTopicGroups
-          : (await this.identifyTopTopics(input.subjects, input.targetExamTrack, input.customPrompt)).topics;
+          : this.buildBaselineTopics(input.subjects);
 
       const promptContext = {
         userGoal: input.goalTitle,
@@ -658,6 +661,7 @@ Schema: {planTitle,planDescription,goalTitle,goalDescription,tasks:[{title,descr
         systemInstruction,
         responseMimeType: 'application/json',
         maxOutputTokens: 2000,
+        timeoutMs: 12_000,
         cacheScope: {
           subject: (input.subjects || []).join(','),
           mode: `plan:${input.targetExamTrack || 'stem'}:${input.dailyAvailableMinutes}`,

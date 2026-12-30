@@ -21,6 +21,7 @@ interface CodingAndGraphsTabProps {
   profile: AchieversProfileState;
   onProfileUpdate: (p: AchieversProfileState) => void;
   onError: (msg: string) => void;
+  onStatus?: (msg: string) => void;
 }
 
 type CurvePreset = 'sin' | 'parabola' | 'damped' | 'lissajous';
@@ -29,6 +30,7 @@ export const CodingAndGraphsTab: React.FC<CodingAndGraphsTabProps> = ({
   profile,
   onProfileUpdate,
   onError,
+  onStatus,
 }) => {
   const [studioMode, setStudioMode] = useState<'coding' | 'graphs'>('coding');
 
@@ -52,7 +54,6 @@ export const CodingAndGraphsTab: React.FC<CodingAndGraphsTabProps> = ({
   const [freqB, setFreqB] = useState(3);
   const [phaseDelta, setPhaseDelta] = useState(1.2);
   const [probeX, setProbeX] = useState(1.5);
-  const [badgeClaimed, setBadgeClaimed] = useState(profile.badges.includes('Graph Explorer'));
 
   const switchLanguage = (nextLang: CodingLanguageSpec['id']) => {
     setLang(nextLang);
@@ -86,8 +87,11 @@ export const CodingAndGraphsTab: React.FC<CodingAndGraphsTabProps> = ({
       const res = await AchieversClient.runCode({ language: lang, code, stdin });
       setStdout(res.stdout || '(No output)');
       if (res.stderr) setStderr(res.stderr);
-      const refreshed = await AchieversClient.awardBadge('Code Architect');
-      onProfileUpdate(refreshed);
+      if (!profile.badges.includes('Code Architect')) {
+        const refreshed = await AchieversClient.awardBadge('Code Architect');
+        onProfileUpdate(refreshed);
+        onStatus?.('Badge unlocked: Code Architect!');
+      }
     } catch (err: any) {
       onError(err?.message || 'Code execution failed.');
     } finally {
@@ -141,6 +145,7 @@ export const CodingAndGraphsTab: React.FC<CodingAndGraphsTabProps> = ({
       setStdin(res.generated.sampleStdin || '');
       setStdout(res.generated.explanation || 'Code generated.');
       setStderr('');
+      onStatus?.(`${lang} code generated.`);
     } catch (err: any) {
       onError(err?.message || 'AI Code Generator failed.');
     } finally {
@@ -155,6 +160,7 @@ export const CodingAndGraphsTab: React.FC<CodingAndGraphsTabProps> = ({
       if (res.fix.fixedCode) setCode(res.fix.fixedCode);
       setStdout(`${res.fix.rootCause}\n\n${res.fix.explanation}`);
       setStderr('');
+      onStatus?.('AI Debug fix applied.');
     } catch (err: any) {
       onError(err?.message || 'AI Debugger failed.');
     } finally {
@@ -261,13 +267,13 @@ export const CodingAndGraphsTab: React.FC<CodingAndGraphsTabProps> = ({
   }, [preset, freqA, freqB, phaseDelta, probeX]);
 
   const claimGraphBadge = async () => {
-    if (badgeClaimed) return;
+    if (profile.badges.includes('Graph Explorer')) return;
     try {
       const updated = await AchieversClient.awardBadge('Graph Explorer');
       onProfileUpdate(updated);
-      setBadgeClaimed(true);
+      onStatus?.('Badge unlocked: Graph Explorer!');
     } catch {
-      // ignore
+      // ignore non-critical badge award failure
     }
   };
 
@@ -526,6 +532,9 @@ export const CodingAndGraphsTab: React.FC<CodingAndGraphsTabProps> = ({
                       onClick={() => {
                         setLang(activeTrack.name as CodingLanguageSpec['id']);
                         setCode(lesson.starterCode);
+                        setStdout('');
+                        setStderr('');
+                        onStatus?.(`Loaded "${lesson.title}" starter code.`);
                       }}
                       className="w-full min-h-[36px] px-3 py-1 rounded-lg bg-surface border border-line text-xs font-black cursor-pointer"
                     >
@@ -550,10 +559,15 @@ export const CodingAndGraphsTab: React.FC<CodingAndGraphsTabProps> = ({
                       ))}
                       <button
                         type="button"
-                        disabled={pick !== lesson.correctOptionIndex}
+                        disabled={pick !== lesson.correctOptionIndex || done}
                         onClick={async () => {
-                          const updated = await AchieversClient.completeCodingLesson(lesson.id, pick);
-                          onProfileUpdate(updated);
+                          try {
+                            const updated = await AchieversClient.completeCodingLesson(lesson.id, pick);
+                            onProfileUpdate(updated);
+                            onStatus?.(`Lesson "${lesson.title}" completed (+45 XP)!`);
+                          } catch (err: any) {
+                            onError(err?.message || 'Failed to save lesson completion.');
+                          }
                         }}
                         className="w-full min-h-[36px] mt-1 px-3 py-1 rounded-lg bg-[#00B8A9] text-white text-xs font-black cursor-pointer disabled:opacity-50"
                       >

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Compass, Sparkles, BookOpen, Bot, ArrowRight, X } from 'lucide-react';
+import { Compass, Sparkles, BookOpen, Bot, ArrowRight, X, Shapes, AudioLines, Swords } from 'lucide-react';
 import { Button } from '../ui/Button';
 import { useDialogA11y } from '../../hooks/useDialogA11y';
 
@@ -45,6 +45,24 @@ export const WalkthroughModal: React.FC<WalkthroughModalProps> = ({
       desc: 'Build custom study notes and quizzes.',
       icon: Sparkles,
       tab: 'create',
+    },
+    {
+      title: 'AI Tools Suite',
+      desc: 'Teach concepts, solve doubts, build quizzes, revise weak topics & grade written answers.',
+      icon: Shapes,
+      tab: 'ai-tools',
+    },
+    {
+      title: 'AMI Assistant',
+      desc: 'Live voice & vision, 11 specialist agents, cited web research, Memory Vault & workflows.',
+      icon: AudioLines,
+      tab: 'ami',
+    },
+    {
+      title: 'Achievers Hub',
+      desc: 'Battle RPG bosses with goals, workouts, 6 mentors, mini-games, 6-lang coding & flashcards.',
+      icon: Swords,
+      tab: 'achievers',
     },
   ];
 

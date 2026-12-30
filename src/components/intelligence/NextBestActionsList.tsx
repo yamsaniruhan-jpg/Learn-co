@@ -15,6 +15,8 @@ import { Card } from '../ui/Card';
 import { Button } from '../ui/Button';
 import { Badge } from '../ui/Badge';
 import { AnalyticsClient } from '../../services/analyticsClient';
+import { PlannerClient } from '../../services/plannerClient';
+import { StudyTaskPriority, StudyTaskType } from '../../types/planner';
 
 interface NextBestActionsListProps {
   actions: NextBestAction[];
@@ -29,19 +31,68 @@ export const NextBestActionsList: React.FC<NextBestActionsListProps> = ({
 }) => {
   const [scheduledIds, setScheduledIds] = useState<Record<string, boolean>>({});
   const [schedulingId, setSchedulingId] = useState<string | null>(null);
+  const [scheduleErrors, setScheduleErrors] = useState<Record<string, string>>({});
+
+  const resolveTaskType = (type: NextBestAction['type']): StudyTaskType => {
+    switch (type) {
+      case 'REMEDIATE_MISTAKE':
+        return 'REVIEW_MISTAKES';
+      case 'REVISE_DECAY':
+        return 'REVISION';
+      case 'EXPLORE_PREREQUISITE':
+        return 'LEARN_CONCEPT';
+      case 'CREATOR_RESOURCE_STUDY':
+        return 'CREATOR_RESOURCE_REVIEW';
+      default:
+        return 'PRACTICE_QUESTIONS';
+    }
+  };
+
+  const resolvePriority = (urgency: NextBestAction['urgency']): StudyTaskPriority => {
+    if (urgency === 'HIGH') return 'HIGH';
+    if (urgency === 'LOW') return 'LOW';
+    return 'NORMAL';
+  };
 
   const handleScheduleAction = async (action: NextBestAction) => {
     try {
       setSchedulingId(action.id);
-      await AnalyticsClient.scheduleMistakeRemediation(
-        action.conceptId || action.id,
-        new Date().toISOString().split('T')[0],
-        '16:00'
-      );
+      setScheduleErrors((prev) => {
+        const next = { ...prev };
+        delete next[action.id];
+        return next;
+      });
+      const scheduledDate = new Date().toISOString().split('T')[0];
+      const mistakeId =
+        action.type === 'REMEDIATE_MISTAKE' &&
+        typeof action.actionTarget?.context?.mistakeId === 'string'
+          ? action.actionTarget.context.mistakeId
+          : null;
+
+      if (mistakeId) {
+        await AnalyticsClient.scheduleMistakeRemediation(mistakeId, scheduledDate, '16:00');
+      } else {
+        await PlannerClient.saveTask({
+          title: action.title,
+          description: action.description,
+          taskType: resolveTaskType(action.type),
+          subjectId: action.subjectId,
+          topicId: action.topicId,
+          conceptId: action.conceptId,
+          scheduledDate,
+          scheduledStartTime: '16:00',
+          estimatedDurationMinutes: Math.max(5, action.estimatedMinutes || 15),
+          priority: resolvePriority(action.urgency),
+          status: 'NOT_STARTED',
+        });
+      }
       setScheduledIds((prev) => ({ ...prev, [action.id]: true }));
       if (onRefresh) onRefresh();
-    } catch (err) {
-      console.error('Failed to schedule action:', err);
+    } catch (err: any) {
+      setScheduleErrors((prev) => ({
+        ...prev,
+        [action.id]: err?.message || 'Could not schedule this task. Please try again.',
+      }));
     } finally {
       setSchedulingId(null);
     }
@@ -194,6 +245,11 @@ export const NextBestActionsList: React.FC<NextBestActionsListProps> = ({
                 Ask Copilot
               </Button>
             </div>
+            {scheduleErrors[action.id] && (
+              <p role="alert" className="text-caption font-semibold text-rose-600 dark:text-rose-400">
+                {scheduleErrors[action.id]}
+              </p>
+            )}
           </Card>
         );
       })}

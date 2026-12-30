@@ -43,6 +43,7 @@ import {
   Eye,
   CheckCheck,
   Swords,
+  Shapes,
 } from 'lucide-react';
 import { Card } from '../ui/Card';
 import { Button } from '../ui/Button';
@@ -52,7 +53,7 @@ interface UserGuideViewProps {
   onNavigateToTab: (tabId: string, context?: any) => void;
 }
 
-type GuideTab = 'limits' | 'quickstart' | 'workflows' | 'features' | 'ami' | 'faq';
+type GuideTab = 'limits' | 'features' | 'ami' | 'ai-tools' | 'achievers' | 'quickstart' | 'workflows' | 'faq';
 type FilterCategory = 'all' | 'ai' | 'limits' | 'practice' | 'community' | 'tools';
 
 interface QuotaItem {
@@ -91,15 +92,26 @@ const QUOTA_LIMITS: QuotaItem[] = [
     badgeColor: 'bg-tint text-brand-text dark:text-[#C4B5FD] border-[#B4A7F5] dark:border-tint-strong',
   },
   {
-    feature: 'AMI AI Intelligence Suite',
+    feature: 'AMI Assistant (Multimodal AI Suite)',
     category: 'AI & Generation',
     dailyLimit: 'Rate-Limited',
     unit: 'Voice, Agents, Research, Vision & Vault',
     resetCycle: 'Guest Preview + Signed-In Sync',
-    rationale: 'Unified multimodal command center located in the Left Sidebar ("AMI AI"), Top Navbar ("AMI AI"), and Dashboard quick tiles.',
+    rationale: 'Unified multimodal command center in Sidebar → AI & exam prep → AMI assistant (or ⌘K → AMI).',
     tabId: 'ami',
     xpReward: 'Memory Vault + Cloud Sync',
     badgeColor: 'bg-[#F0FFC2] text-[#2F3D00] dark:bg-[#232D00] dark:text-brand-text border-[#A3CC00] dark:border-[#789600]',
+  },
+  {
+    feature: 'AI Tools Suite (6 Study Tools)',
+    category: 'AI & Generation',
+    dailyLimit: 'Credit-Metered',
+    unit: 'Teacher, Doubt, Quiz, Notes, Revision & Grader',
+    resetCycle: 'Cache & Question Bank hits cost 0 credits',
+    rationale: 'Difficulty-calibrated (Beginner/Intermediate/Advanced) STEM workspace with 1-click Save to My Library and Flashcard Arena.',
+    tabId: 'ai-tools',
+    xpReward: 'Notes Library + Flashcards',
+    badgeColor: 'bg-tint text-brand-text dark:text-[#C4B5FD] border-[#B4A7F5] dark:border-tint-strong',
   },
   {
     feature: 'Paced AI Study Plans',
@@ -253,25 +265,47 @@ const ALL_FEATURES: FeatureDetail[] = [
   },
   {
     id: 'ami',
-    name: 'AMI AI — Advanced Multimodal Intelligence',
+    name: 'AMI Assistant — Advanced Multimodal Intelligence',
     category: 'ai',
     icon: Brain,
     tagline: 'Live Voice & Vision, 11 Specialized AI Agents, Grounded Web Research, Memory Vault, Workflows & Scenario Sim.',
     description:
-      'Located directly in the Left Sidebar ("AMI AI" with LIVE badge), Top Header Bar ("AMI AI" button), Dashboard AI Quick Access tiles, Mobile Bottom Bar, and Global Search (⌘K). Houses 7 unified multimodal tools powered by Gemini 4 & Gemini Live 3.8.',
-    dailyQuota: 'Signed-in sessions unlock full Live Voice, Web Search & Cloud Memory Sync; Guest Mode offers local previews.',
+      'Open from Sidebar → AI & exam prep → AMI assistant (or press ⌘K and search AMI). Houses 7 multimodal modules plus a live City Weather strip and Daily Brief / Session Prep generator.',
+    dailyQuota: 'Signed-in accounts unlock full Live Voice, Web Research & Cloud Memory Sync; Guest Mode offers voice turns & local previews.',
     howToUse: [
-      'Click "AMI AI" in the Left Sidebar, Top Header Bar, Mobile Bottom Tab Bar, or press ⌘K and search "AMI".',
-      'Pick any of the 7 sub-tabs: Live Voice, AI Agents, Web Research, Vision & Files, Memory Vault, Workflows, or Scenario Sim.',
-      'In Live Voice, choose a voice persona (Zephyr, Puck, Charon, Kore, Fenrir) and press "Start Live Voice" (microphone + optional webcam).',
-      'Save key goals and constraints in Memory Vault so Agents, Research, and Daily Briefs personalize automatically.',
+      'Open AMI assistant from the sidebar (AI & exam prep) or via ⌘K.',
+      'Check live Weather or click Daily Brief / Session Prep in the header to align priorities with your Memory Vault.',
+      'In Live Voice, pick a voice persona (Zephyr, Puck, Charon, Kore, Fenrir) and press Start Live Voice (mic + optional 1 FPS webcam).',
+      'Switch between 11 AI Agents (copy or pin replies), Web Research, Vision & Files, Memory Vault (search/filter), Workflows, and Scenario Sim.',
     ],
     proTips: [
-      'Use "Daily Brief" or "Session Prep" in the AMI header alongside the live city Weather widget for instant study focus.',
-      'Pin strong Agent responses or Research summaries directly into your Memory Vault with one click.',
+      'Save exam dates, weak subjects, and formatting rules in Memory Vault so every Agent, Brief, and Research report remembers them.',
+      'Attach files, drag PDFs/CSVs, or paste screenshots directly into AI Agents or Vision & Files for instant analysis.',
     ],
     tabId: 'ami',
-    actionText: 'Open AMI Intelligence Suite',
+    actionText: 'Open AMI Assistant',
+  },
+  {
+    id: 'ai-tools',
+    name: 'AI Tools Suite (6 Difficulty-Calibrated Tools)',
+    category: 'ai',
+    icon: Shapes,
+    tagline: 'AI Teacher, Doubt Solver, Quiz Generator, Notes Maker, Revision Assistant & Written Test Evaluator.',
+    description:
+      'Six focused study generators controlled by a shared Beginner / Intermediate / Advanced difficulty toggle and transparent AI credit indicator. Question Bank and cache hits consume 0 credits, and outputs copy or save straight into My Library and Flashcards.',
+    dailyQuota: 'Credit-metered when signed in; cached responses & Question Bank matches cost 0 credits.',
+    howToUse: [
+      'Open AI tools from the sidebar under AI & exam prep (or press ⌘K).',
+      'Pick Beginner, Intermediate, or Advanced difficulty at the top right.',
+      'Choose any tool: AI Teacher, Doubt Solver (with Subject & Guidance Style), Quiz Generator, Notes Maker, Revision Assistant, or Test Evaluator.',
+      'Click Copy, Save Lesson / Solution / Cheat Sheet / Feedback, or Save Flashcard to archive results into your library.',
+    ],
+    proTips: [
+      'In Revision Assistant, tap any detected weak-topic chip below the input to add decayed concepts into your day-by-day plan.',
+      'Use Test Evaluator with an optional rubric before exams to spot missing proof steps and save the model solution.',
+    ],
+    tabId: 'ai-tools',
+    actionText: 'Launch AI Tools Suite',
   },
   {
     id: 'practice',
@@ -486,25 +520,24 @@ const ALL_FEATURES: FeatureDetail[] = [
   },
   {
     id: 'achievers',
-    name: 'Achievers Study & Fitness RPG Hub',
+    name: 'Achievers Hub (RPG, Mentors, Coding & Vault)',
     category: 'practice',
     icon: Swords,
-    tagline: 'RPG Boss Battles, Co-Op Raids, 6 Named AI Mentors, Workouts & Form Vision, 5 Mini Games & 6-Language Coding.',
+    tagline: 'Boss Battles, Co-Op Raids, Goals & Schedule, Workouts + Form Vision, 6 Mentors, 5 Mini Games, Exams & 6-Lang Coding.',
     description:
-      'Complete gamified workspace uniting solo Boss battles, Global Co-Op Raid sieges, Team Bounties, Armory Gear/Pets, Daily/Weekly/Monthly/Yearly Goals, 6 Named Mentors (Mike, Sarah, Tom, Thomas, Clara, Rex), Camera Form Checks, 5 STEM Mini Games, Textbook Scanner (+20% Insight Buff), Weekly 30-Q Ballot Exam, Coding Studio (Python, C++, JS, Java, HTML, CSS), Interactive Calculus/Lissajous Graphs, and SM-2 Flashcards.',
-    dailyQuota: 'Full offline-friendly Guest Preview + Authenticated Cloud SQL & JSON persistence.',
+      'Gamified study & conditioning workspace accessed via Sidebar → Community → Achievers hub (or ⌘K → Achievers). Unites Hero HP/XP/Gold progression across 8 sub-tabs: Boss Arena, Goals & Schedule, Workouts, Named Mentors, Mini Games, Weekly 30-Q Exam & Textbook Scanner, Coding & Calculus Graphs, and SM-2 Flashcards Vault.',
+    dailyQuota: 'Full Guest Preview + Authenticated Cloud persistence across sessions.',
     howToUse: [
-      'Click "Achievers RPG" in the Left Sidebar or tap the "Achievers" tile on the Dashboard.',
-      'Choose an RPG Hero Class (Mage, Warrior, Alchemist, Berserker) and claim your Daily Chest.',
-      'Complete boss quests, log workouts or camera form checks, or clear any of the 5 STEM Mini Games to strike the boss and earn Gold.',
-      'Use Weekly Ballot & Scanner to vote on community exam topics or scan notes for the +20% Insight Buff.',
+      'Open Achievers hub from the sidebar (Community) and claim your Daily Chest (+65g & +50 XP) in Boss Arena.',
+      'Choose a Hero Class (Mage, Warrior, Alchemist, Berserker), train INT/STR stats, and strike Boss Quests, Global Raids, or 45s Timed Sieges.',
+      'Use Goals & Schedule, Workouts (plus AI Camera Form Check), Named Mentors, Mini Games, Exams/Scanner, Coding Studio, and SM-2 Flashcards (keys 1–4) to earn XP, Gold, and Badges.',
     ],
     proTips: [
-      'Jump directly from the Achievers HUD into Virtual Simulations for the 3D Chemistry Beaker Mixer and 3D Physics Trajectory Sandbox.',
-      'Pair Clara or Thomas mentor quests with Daily Goals for instant one-click XP and boss damage rewards.',
+      'Scan notes or upload a textbook photo inside Global Tests & Scanner to activate the +20% Boss Damage Insight Buff and auto-create Flashcards.',
+      'Add one-click quests from Named Mentors straight into your Daily Goals, then clear them to damage the active Boss.',
     ],
     tabId: 'achievers',
-    actionText: 'Enter Achievers RPG Hub',
+    actionText: 'Enter Achievers Hub',
   },
 ];
 
@@ -561,6 +594,8 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
             { id: 'limits', label: 'Daily quotas', Icon: Gauge },
             { id: 'features', label: 'Feature catalog', Icon: Layers },
             { id: 'ami', label: 'AMI guide', Icon: Sparkles },
+            { id: 'ai-tools', label: 'AI Tools', Icon: Shapes },
+            { id: 'achievers', label: 'Achievers Hub', Icon: Swords },
             { id: 'quickstart', label: 'Quickstart', Icon: Zap },
             { id: 'workflows', label: 'Workflows', Icon: Lightbulb },
             { id: 'faq', label: 'FAQ', Icon: HelpCircle },
@@ -899,7 +934,7 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
         </div>
       )}
 
-      {/* TAB 2B: AMI AI LOCATION & ACCESS GUIDE */}
+      {/* TAB 2B: AMI ASSISTANT HOW-TO GUIDE */}
       {activeTab === 'ami' && (
         <div className="space-y-6 animate-in fade-in duration-150">
           <div className="p-6 sm:p-8 rounded-2xl bg-surface border border-line space-y-6">
@@ -907,67 +942,215 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
               <div className="space-y-1">
                 <h2 className="text-xl sm:text-2xl font-black font-display text-ink flex items-center gap-2">
                   <Sparkles className="w-5 h-5 text-brand-text" />
-                  <span>Where AMI AI Is Located &amp; How to Access It</span>
+                  <span>How to Use AMI Assistant (7 Multimodal Workspaces)</span>
                 </h2>
                 <p className="text-xs font-medium text-ink-soft">
-                  AMI (Advanced Multimodal Intelligence) is built directly into LearnCo with instant entry points across desktop and mobile.
+                  AMI (Advanced Multimodal Intelligence) combines live voice, 11 specialist agents, grounded search, vision analysis, long-term memory, workflows, and scenario forecasting.
                 </p>
               </div>
               <Button size="sm" variant="primary" onClick={() => onNavigateToTab('ami')}>
-                Open AMI AI Now <ArrowRight className="w-3.5 h-3.5 ml-1" />
+                Open AMI Assistant <ArrowRight className="w-3.5 h-3.5 ml-1" />
               </Button>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="p-4 rounded-xl bg-subtle border border-line space-y-1.5">
-                <div className="text-xs font-black uppercase text-brand-text">1. Top Header Bar</div>
+                <div className="text-xs font-black uppercase text-brand-text">1. Where to Find AMI</div>
                 <p className="text-xs font-medium text-ink">
-                  Click the <strong>AMI AI</strong> tab button next to the search bar at the top of the screen.
+                  Open the left sidebar under <strong>AI &amp; exam prep → AMI assistant</strong>, tap <strong>AMI</strong> in mobile navigation, or press <strong>⌘K</strong> and type <em>AMI</em>.
                 </p>
               </div>
               <div className="p-4 rounded-xl bg-subtle border border-line space-y-1.5">
-                <div className="text-xs font-black uppercase text-brand-text">2. Left Sidebar</div>
+                <div className="text-xs font-black uppercase text-brand-text">2. Header Briefs &amp; Weather</div>
                 <p className="text-xs font-medium text-ink">
-                  Select <strong>AMI AI (LIVE)</strong> directly under <strong>Doubts</strong> in the left navigation rail.
+                  Set your city in the top weather strip and press <strong>Enter</strong> to refresh, or click <strong>Daily Brief</strong> / <strong>Session Prep</strong> for priorities tailored to your Memory Vault.
                 </p>
               </div>
               <div className="p-4 rounded-xl bg-subtle border border-line space-y-1.5">
-                <div className="text-xs font-black uppercase text-brand-text">3. Home &amp; Mobile Tab</div>
+                <div className="text-xs font-black uppercase text-brand-text">3. Personalize with Memory Vault</div>
                 <p className="text-xs font-medium text-ink">
-                  Tap the <strong>AMI AI</strong> tile on the Home Dashboard, in the mobile bottom bar, or press <strong>⌘K</strong> and type <em>AMI</em>.
+                  Store exam dates, weak areas, and study instructions once in <strong>Memory Vault</strong> — Agents, Research, and Briefs automatically read them.
                 </p>
               </div>
             </div>
 
             <div className="space-y-3">
               <h3 className="text-sm font-black uppercase tracking-wider text-ink-soft">
-                Inside the AMI Suite (7 Workspaces)
+                Step-by-Step Inside All 7 AMI Tabs
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-                <div className="p-3.5 rounded-xl bg-subtle border border-line">
-                  <strong className="text-ink">Live Voice &amp; Voice Input:</strong>{' '}
-                  <span className="text-ink-soft">Two-way Gemini Live mic + optional 1 FPS webcam stream, Guest Voice Turn capture, &quot;Hey AMI&quot; wake word, and Speak mic buttons across all AMI agents &amp; panels.</span>
+                <div className="p-3.5 rounded-xl bg-subtle border border-line space-y-1">
+                  <strong className="text-ink">1. Live Voice &amp; Camera</strong>
+                  <p className="text-ink-soft">Pick a voice persona (<em>Zephyr, Puck, Charon, Kore, Fenrir</em>), add an optional Session Focus, and click <strong>Start Live Voice</strong> (or <strong>Voice Turn</strong> / <strong>Start Voice Input</strong> in Guest Mode). Enable <strong>Cam</strong> for 1 FPS live vision or turn on <strong>&quot;Hey AMI&quot;</strong> hands-free wake word.</p>
                 </div>
-                <div className="p-3.5 rounded-xl bg-subtle border border-line">
-                  <strong className="text-ink">AI Agents (11 Modes):</strong>{' '}
-                  <span className="text-ink-soft">Auto Orchestrator, Research, Coding, Education, Productivity, Assistant, Document, Vision, Data, Planning, and Concise Voice.</span>
+                <div className="p-3.5 rounded-xl bg-subtle border border-line space-y-1">
+                  <strong className="text-ink">2. AI Agents (11 Specialists)</strong>
+                  <p className="text-ink-soft">Choose <strong>Auto Orchestrator</strong> or a specialist (Research, Coding, Education, Productivity, Document, Vision, Data, Planning), pick <em>Auto / Fast / Deep</em> speed, attach files or paste screenshots, add optional Focus URLs, then <strong>Copy</strong> or <strong>Pin Memory</strong> on any reply.</p>
                 </div>
-                <div className="p-3.5 rounded-xl bg-subtle border border-line">
-                  <strong className="text-ink">Web Research Engine:</strong>{' '}
-                  <span className="text-ink-soft">6 research modes (Quick, Deep, Technical, Academic, Comparative, News) with Google Search grounding &amp; focus URLs.</span>
+                <div className="p-3.5 rounded-xl bg-subtle border border-line space-y-1">
+                  <strong className="text-ink">3. Web Research Engine</strong>
+                  <p className="text-ink-soft">Pick a mode (<em>Quick Brief, Deep Synthesis, Technical, Academic, Comparative, Latest News</em>), add optional focus URLs, click <strong>Synthesize</strong> to get cited sources, then <strong>Copy</strong> or <strong>Save to Vault</strong>.</p>
                 </div>
-                <div className="p-3.5 rounded-xl bg-subtle border border-line">
-                  <strong className="text-ink">Vision &amp; Files:</strong>{' '}
-                  <span className="text-ink-soft">Drop, paste, or snap webcam frames of diagrams, PDFs, or CSV/JSON files to extract findings &amp; charts.</span>
+                <div className="p-3.5 rounded-xl bg-subtle border border-line space-y-1">
+                  <strong className="text-ink">4. Vision &amp; Files</strong>
+                  <p className="text-ink-soft">Choose <em>General, Document, Data &amp; Charts, or STEM Problem Solver</em>, drop/paste an image, PDF, CSV, or capture a <strong>Webcam Snapshot</strong>, ask an optional question, and click <strong>Analyze Input</strong>.</p>
                 </div>
-                <div className="p-3.5 rounded-xl bg-subtle border border-line">
-                  <strong className="text-ink">Personal Memory Vault:</strong>{' '}
-                  <span className="text-ink-soft">Store categorized study preferences and goals so every AMI Agent, Brief, and Research query remembers them.</span>
+                <div className="p-3.5 rounded-xl bg-subtle border border-line space-y-1">
+                  <strong className="text-ink">5. Memory Vault</strong>
+                  <p className="text-ink-soft">Add or dictate study goals/constraints with category &amp; importance tags, filter or search saved entries anytime, or run <strong>AI Memory Digest</strong> to synthesize everything stored.</p>
                 </div>
-                <div className="p-3.5 rounded-xl bg-subtle border border-line">
-                  <strong className="text-ink">Workflows, Simulator, Weather &amp; Briefs:</strong>{' '}
-                  <span className="text-ink-soft">Build step-by-step plans linked to LearnCo tabs, simulate multi-variable outcomes, and pull live city weather &amp; daily prep briefs.</span>
+                <div className="p-3.5 rounded-xl bg-subtle border border-line space-y-1">
+                  <strong className="text-ink">6. Workflows &amp; 7. Scenario Sim</strong>
+                  <p className="text-ink-soft">In <strong>Workflows</strong>, turn any study goal into confirmation-gated steps that jump to Focus Timer or Research. In <strong>Scenario Sim</strong>, set domain, horizon, and levers to forecast probability-weighted outcomes, risks, and actions.</p>
                 </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* TAB 2C: AI TOOLS SUITE HOW-TO GUIDE */}
+      {activeTab === 'ai-tools' && (
+        <div className="space-y-6 animate-in fade-in duration-150">
+          <div className="p-6 sm:p-8 rounded-2xl bg-surface border border-line space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-line">
+              <div className="space-y-1">
+                <h2 className="text-xl sm:text-2xl font-black font-display text-ink flex items-center gap-2">
+                  <Shapes className="w-5 h-5 text-brand-text" />
+                  <span>How to Use the AI Tools Suite (6 Study Generators)</span>
+                </h2>
+                <p className="text-xs font-medium text-ink-soft">
+                  Open from Sidebar → <strong>AI &amp; exam prep → AI tools</strong> (or <strong>⌘K → AI tools</strong>). Switch Explanation Difficulty once at the top and reuse cached/Question Bank items at zero credit cost.
+                </p>
+              </div>
+              <Button size="sm" variant="primary" onClick={() => onNavigateToTab('ai-tools')}>
+                Open AI Tools Now <ArrowRight className="w-3.5 h-3.5 ml-1" />
+              </Button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="p-4 rounded-xl bg-subtle border border-line space-y-1.5">
+                <div className="text-xs font-black uppercase text-brand-text">Step 1: Set Difficulty</div>
+                <p className="text-xs font-medium text-ink">
+                  Toggle <strong>Beginner</strong> (intuition), <strong>Intermediate</strong> (exam concepts), or <strong>Advanced</strong> (rigorous proofs) in the header before generating.
+                </p>
+              </div>
+              <div className="p-4 rounded-xl bg-subtle border border-line space-y-1.5">
+                <div className="text-xs font-black uppercase text-brand-text">Step 2: Watch Credits &amp; Cache</div>
+                <p className="text-xs font-medium text-ink">
+                  The live indicator shows remaining AI credits. Hits served from the <strong>Response Cache</strong> or <strong>Question Bank</strong> cost <strong>0 credits</strong>.
+                </p>
+              </div>
+              <div className="p-4 rounded-xl bg-subtle border border-line space-y-1.5">
+                <div className="text-xs font-black uppercase text-brand-text">Step 3: Copy &amp; Save Anywhere</div>
+                <p className="text-xs font-medium text-ink">
+                  When signed in, use <strong>Copy</strong>, <strong>Save to My Notes</strong>, <strong>Save Feedback</strong>, or <strong>Save Flashcard</strong> to keep outputs in My Library.
+                </p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+              <div className="p-4 rounded-xl bg-subtle border border-line space-y-1">
+                <strong className="text-ink">1. AI Teacher</strong>
+                <p className="text-ink-soft">Pick a Subject, type any STEM topic (or tap a sample), add an optional Focus Goal, and get an Overview, Core Intuition, Key Takeaways, Worked Example, and Quick Check (saveable as a Flashcard).</p>
+              </div>
+              <div className="p-4 rounded-xl bg-subtle border border-line space-y-1">
+                <strong className="text-ink">2. AI Doubt Solver</strong>
+                <p className="text-ink-soft">Select the Subject and Guidance Style (<em>Step-by-Step Walkthrough</em>, <em>Conceptual Deep Dive</em>, or <em>Socratic Hint</em>), paste your problem or bug, then Copy or Save the resolution to that subject.</p>
+              </div>
+              <div className="p-4 rounded-xl bg-subtle border border-line space-y-1">
+                <strong className="text-ink">3. AI Quiz Generator</strong>
+                <p className="text-ink-soft">Choose Subject, optional Chapter, format (<em>MCQ, True/False, Fill in Blank, Match, Mixed</em>), and 3–10 questions. Answer interactively, click <strong>Check Quiz Answers</strong>, inspect explanations, and turn misses into Flashcards.</p>
+              </div>
+              <div className="p-4 rounded-xl bg-subtle border border-line space-y-1">
+                <strong className="text-ink">4. AI Notes Maker</strong>
+                <p className="text-ink-soft">Select Subject, optional title, and paste lecture paragraphs or rough bullet lists to organize them into scannable summaries, extracted key terms, and saveable Markdown notes.</p>
+              </div>
+              <div className="p-4 rounded-xl bg-subtle border border-line space-y-1">
+                <strong className="text-ink">5. AI Revision Assistant</strong>
+                <p className="text-ink-soft">Set Focus Subject, Days Available (1–30), and target exam. Tap your detected weak-topic chips to include decayed concepts automatically and build a daily active-recall schedule + cheat sheet.</p>
+              </div>
+              <div className="p-4 rounded-xl bg-subtle border border-line space-y-1">
+                <strong className="text-ink">6. AI Test Evaluator</strong>
+                <p className="text-ink-soft">Paste an exam question, optional grading rubric, and your written proof or derivation to receive a score out of 100, Strengths, Areas to Improve, Constructive Feedback, Model Solution, and 1-click Save Feedback.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* TAB 2D: ACHIEVERS HUB HOW-TO GUIDE */}
+      {activeTab === 'achievers' && (
+        <div className="space-y-6 animate-in fade-in duration-150">
+          <div className="p-6 sm:p-8 rounded-2xl bg-surface border border-line space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-line">
+              <div className="space-y-1">
+                <h2 className="text-xl sm:text-2xl font-black font-display text-ink flex items-center gap-2">
+                  <Swords className="w-5 h-5 text-brand-text" />
+                  <span>How to Use the Achievers Hub (8 RPG &amp; Study Workspaces)</span>
+                </h2>
+                <p className="text-xs font-medium text-ink-soft">
+                  Open from Sidebar → <strong>Community → Achievers hub</strong> (or <strong>⌘K → Achievers</strong>). Every completed study goal, workout, quiz, coding lesson, or mini game powers up your Hero HP, XP, Gold, and Boss damage.
+                </p>
+              </div>
+              <Button size="sm" variant="primary" onClick={() => onNavigateToTab('achievers')}>
+                Enter Achievers Hub <ArrowRight className="w-3.5 h-3.5 ml-1" />
+              </Button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="p-4 rounded-xl bg-subtle border border-line space-y-1.5">
+                <div className="text-xs font-black uppercase text-brand-text">Step 1: Pick Class &amp; Daily Chest</div>
+                <p className="text-xs font-medium text-ink">
+                  Start in <strong>Boss Arena</strong>: choose Mage, Warrior, Alchemist, or Berserker, train INT/STR stats, and open your <strong>Daily Chest</strong> (+65g &amp; +50 XP).
+                </p>
+              </div>
+              <div className="p-4 rounded-xl bg-subtle border border-line space-y-1.5">
+                <div className="text-xs font-black uppercase text-brand-text">Step 2: Complete Quests to Strike</div>
+                <p className="text-xs font-medium text-ink">
+                  Checking off Goals, logging Workouts, winning Mini Games, or grading Quizzes automatically deals damage to your active Solo Boss.
+                </p>
+              </div>
+              <div className="p-4 rounded-xl bg-subtle border border-line space-y-1.5">
+                <div className="text-xs font-black uppercase text-brand-text">Step 3: Stack +20% Insight Buff</div>
+                <p className="text-xs font-medium text-ink">
+                  Upload or paste textbook notes in <strong>Tests &amp; Scanner</strong> to auto-create Flashcards and activate a +20% Boss Damage buff.
+                </p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+              <div className="p-4 rounded-xl bg-subtle border border-line space-y-1">
+                <strong className="text-ink">1. Boss Arena &amp; Global Raids</strong>
+                <p className="text-ink-soft">Strike active Boss Quests, run 10s Speed Challenges or 45s Timed Sieges, battle the Global Co-Op Raid Boss, post or claim Team Bounties, and buy Gear, Pets, or Freeze Shields in the Armory.</p>
+              </div>
+              <div className="p-4 rounded-xl bg-subtle border border-line space-y-1">
+                <strong className="text-ink">2. Goals &amp; Mon–Sun Schedule</strong>
+                <p className="text-ink-soft">Switch across Daily, Weekly, Monthly, and Yearly goals, press Enter to add custom goals or click <strong>AI Generate 3 Goals</strong>, use Sacrifice Skip if stuck, and organize weekly time blocks.</p>
+              </div>
+              <div className="p-4 rounded-xl bg-subtle border border-line space-y-1">
+                <strong className="text-ink">3. Workouts &amp; AI Form Check</strong>
+                <p className="text-ink-soft">Toggle Low-Energy Recovery, generate tailored daily/weekly plans, log completed exercises with meal &amp; protein intake for +55 XP, or check Squat/Pushup/Plank posture via webcam or photo upload.</p>
+              </div>
+              <div className="p-4 rounded-xl bg-subtle border border-line space-y-1">
+                <strong className="text-ink">4. Named Mentors (6 Personas)</strong>
+                <p className="text-ink-soft">Chat with specialist mentors (Mike, Sarah, Tom, Thomas, Clara, Rex) and click <strong>Add to Daily Goals</strong> on suggested quests for instant XP and boss-strike progress.</p>
+              </div>
+              <div className="p-4 rounded-xl bg-subtle border border-line space-y-1">
+                <strong className="text-ink">5. Mini Games (5 STEM Drills)</strong>
+                <p className="text-ink-soft">Play Equation Blitz, Memory Match, Logic Grid, Sequence Sprint, or Formula Scramble to sharpen mental speed and earn XP, Gold, and boss damage.</p>
+              </div>
+              <div className="p-4 rounded-xl bg-subtle border border-line space-y-1">
+                <strong className="text-ink">6. Global Tests, Scanner &amp; Mistake Bank</strong>
+                <p className="text-ink-soft">Propose &amp; vote on the Weekly Community Topic Ballot, take the 30-Q Cohort Exam or Custom 5-MCQ Topic Test, scan textbook pages, resolve misses in Mistake Bank, and open Formula Cheat Sheets.</p>
+              </div>
+              <div className="p-4 rounded-xl bg-subtle border border-line space-y-1">
+                <strong className="text-ink">7. Coding Studio &amp; Calculus Graphs</strong>
+                <p className="text-ink-soft">Write, run, AI-generate, AI-debug, and download Python, C++, JS, Java, HTML, or CSS (with live preview frame &amp; coding checkpoints), or switch to the Calculus &amp; Lissajous derivative/integral plotter.</p>
+              </div>
+              <div className="p-4 rounded-xl bg-subtle border border-line space-y-1">
+                <strong className="text-ink">8. SM-2 Flashcards Vault</strong>
+                <p className="text-ink-soft">Review cards due today (or click Practice All Cards when caught up), generate AI cards on any subject, and rate Recall faster using keyboard shortcuts: <strong>Space</strong> to flip and <strong>1–4</strong> for Again / Hard / Good / Easy.</p>
               </div>
             </div>
           </div>
@@ -1232,6 +1415,10 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
                 {
                   q: 'Can I use LearnCo when I am offline or traveling?',
                   a: 'Yes! LearnCo includes a service worker and local cache via PWA Offline Sync. Cached questions and notes work offline and sync automatically once reconnected.',
+                },
+                {
+                  q: 'When should I use AMI Assistant, AI Tools Suite, or Achievers Hub?',
+                  a: 'Use AMI Assistant for live two-way voice/camera coaching, cited web research, vision file analysis, persistent memory, and workflows. Use AI Tools Suite for quick difficulty-calibrated lessons, quizzes, notes, revision plans, and written proof grading. Use Achievers Hub when you want RPG boss battles, study/workout schedules, 6-language coding, and SM-2 flashcards.',
                 },
               ].map((item, idx) => (
                 <div

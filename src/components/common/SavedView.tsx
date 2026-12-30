@@ -6,15 +6,12 @@ import type { SavedFlashcard, SavedNote } from '../../types/auth';
 import { FormattedMathText } from '../common/FormattedMathText';
 import { emitRewardToast } from '../common/LevelUpModal';
 
-interface SavedBookmarkItem {
-  id: string;
-  title: string;
-  type: 'concept' | 'qa' | 'course' | 'note';
-  preview: string;
-  subject?: string;
-  timestamp: string;
-  tabTarget?: string;
-}
+import {
+  BOOKMARKS_UPDATED_EVENT,
+  loadSavedBookmarks,
+  removeSavedBookmark,
+  SavedBookmarkItem,
+} from '../../utils/savedBookmarks';
 
 interface SavedViewProps {
   initialSection?: 'notes' | 'flashcards' | 'bookmarks';
@@ -22,7 +19,8 @@ interface SavedViewProps {
 }
 
 export const SavedView: React.FC<SavedViewProps> = ({ onNavigate, initialSection = 'notes' }) => {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
+  const userId = user?.id || null;
   const [activeSection, setActiveSection] = useState<'notes' | 'flashcards' | 'bookmarks'>(initialSection);
   const [searchTerm, setSearchTerm] = useState('');
 
@@ -39,12 +37,7 @@ export const SavedView: React.FC<SavedViewProps> = ({ onNavigate, initialSection
   const [cardSubject, setCardSubject] = useState('math');
 
   const loadLibrary = useCallback(async () => {
-    try {
-      const storedBookmarks = localStorage.getItem('learnco_bookmarked_items');
-      setBookmarks(storedBookmarks ? JSON.parse(storedBookmarks) : []);
-    } catch {
-      setBookmarks([]);
-    }
+    setBookmarks(loadSavedBookmarks(userId));
 
     if (!isAuthenticated) {
       setNotes([]);
@@ -62,18 +55,24 @@ export const SavedView: React.FC<SavedViewProps> = ({ onNavigate, initialSection
     } catch {
       // keep existing state cleanly
     }
-  }, [isAuthenticated]);
+  }, [isAuthenticated, userId]);
 
   useEffect(() => {
     void loadLibrary();
   }, [loadLibrary]);
 
+  useEffect(() => {
+    const syncBookmarks = () => setBookmarks(loadSavedBookmarks(userId));
+    window.addEventListener(BOOKMARKS_UPDATED_EVENT, syncBookmarks);
+    window.addEventListener('storage', syncBookmarks);
+    return () => {
+      window.removeEventListener(BOOKMARKS_UPDATED_EVENT, syncBookmarks);
+      window.removeEventListener('storage', syncBookmarks);
+    };
+  }, [userId]);
+
   const handleRemoveBookmark = (id: string) => {
-    const updated = bookmarks.filter((item) => item.id !== id);
-    setBookmarks(updated);
-    try {
-      localStorage.setItem('learnco_bookmarked_items', JSON.stringify(updated));
-    } catch {}
+    setBookmarks(removeSavedBookmark(userId, id));
   };
 
   const handleDeleteNote = async (id: string) => {

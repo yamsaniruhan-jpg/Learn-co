@@ -1,0 +1,51 @@
+{
+  "manifest_version": 3,
+  "name": "LearnCo — AI Study Companion",
+  "short_name": "LearnCo",
+  "version": "1.0.0",
+  "description": "Companion for LearnCo: built-in focus timer, study notes, highlight capture, and quick workspace launchers.",
+  "homepage_url": "https://ais-pre-lxajr44lxmcd2xq2wncg2q-704343966667.asia-southeast1.run.app/",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": {
+    "default_title": "LearnCo Study Companion",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "permissions": [
+    "storage",
+    "sidePanel",
+    "contextMenus",
+    "alarms",
+    "notifications",
+    "clipboardWrite"
+  ],
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Alt+Shift+L"
+      },
+      "description": "Open LearnCo Study Companion popup"
+    }
+  },
+  "minimum_chrome_version": "116"
+}

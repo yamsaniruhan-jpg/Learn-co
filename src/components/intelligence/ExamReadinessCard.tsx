@@ -81,7 +81,7 @@ export const ExamReadinessCard: React.FC<ExamReadinessCardProps> = ({
           </span>
           <h3 className="text-lg font-bold text-ink dark:text-white font-display flex items-center gap-2">
             <Target className="w-5 h-5 text-brand-text" />
-            {readiness.examName} Readiness Index
+            {readiness.examName.replace(/\s+Readiness$/i, '')} Readiness Index
           </h3>
         </div>
 

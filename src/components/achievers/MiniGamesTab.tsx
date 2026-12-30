@@ -41,17 +41,17 @@ export const MiniGamesTab: React.FC<MiniGamesTabProps> = ({ profile, busy, onCom
   useEffect(() => {
     if (!blitzActive) return;
     const id = window.setInterval(() => {
-      setBlitzTime((prev) => {
-        if (prev <= 1) {
-          setBlitzActive(false);
-          setBlitzDone(true);
-          return 0;
-        }
-        return prev - 1;
-      });
+      setBlitzTime((prev) => (prev <= 1 ? 0 : prev - 1));
     }, 1000);
-    return () => clearInterval(id);
+    return () => window.clearInterval(id);
   }, [blitzActive]);
+
+  useEffect(() => {
+    if (blitzActive && blitzTime === 0) {
+      setBlitzActive(false);
+      setBlitzDone(true);
+    }
+  }, [blitzActive, blitzTime]);
 
   useEffect(() => {
     if (blitzDone && blitzScore > 0) {

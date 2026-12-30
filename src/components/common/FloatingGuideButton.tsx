@@ -14,6 +14,9 @@ import {
   ShoppingBag,
   Users,
   Calendar,
+  Shapes,
+  AudioLines,
+  Swords,
 } from 'lucide-react';
 
 interface FloatingGuideButtonProps {
@@ -114,13 +117,35 @@ function getGuideForTab(tab: string): ContextualGuide {
     case 'ami':
       return {
         heading: 'AMI Intelligence Suite',
-        summary: 'Use Live Voice & Vision, 11 specialist agents, grounded research, Memory Vault, Workflows, and Scenario Simulator in one place.',
+        summary: 'Use Live Voice & Vision, 11 specialist agents, grounded research, Memory Vault, Workflows, and Scenario Simulator.',
         steps: [
-          'Start a Live Voice session with microphone + webcam or switch between 11 specialized AI Agents.',
-          'Save long-term goals and preferences in the Memory Vault so every brief and search adapts automatically.',
-          'Run Web Research, Vision/File breakdowns, and Workflow Plans linked straight to LearnCo tools.',
+          'Start a Live Voice session (or Guest Voice Turn), choose a voice persona, and optionally enable Cam or "Hey AMI".',
+          'Switch between 11 AI Agents, cited Web Research, or Vision & Files — Copy any result or Pin it to Memory Vault.',
+          'Build confirmation-gated Workflows or forecast study trajectories in Scenario Sim; search/filter entries in Memory Vault.',
         ],
-        primaryAction: { label: 'Open Zen Focus', tab: 'focus', icon: Sparkles },
+        primaryAction: { label: 'Open AI Tools', tab: 'ai-tools', icon: Shapes },
+      };
+    case 'ai-tools':
+      return {
+        heading: 'AI Tools Suite',
+        summary: 'Run 6 difficulty-calibrated AI generators with 0-credit cache reuse and 1-click Save to My Library.',
+        steps: [
+          'Pick Beginner, Intermediate, or Advanced difficulty at the top right (all 6 tools adapt to your level).',
+          'Use AI Teacher, Doubt Solver, Quiz Generator, Notes Maker, Revision Assistant (tap weak-topic chips), or Test Evaluator.',
+          'Click Copy, Save to My Notes / Feedback, or Save Flashcard to build your personal revision deck.',
+        ],
+        primaryAction: { label: 'Open My Library', tab: 'saved', icon: BookOpen },
+      };
+    case 'achievers':
+      return {
+        heading: 'Achievers RPG Hub',
+        summary: 'Turn daily study goals, workouts, coding challenges, quizzes, and flashcards into RPG Boss strikes and XP.',
+        steps: [
+          'Pick a Hero Class and claim your Daily Chest in Boss Arena, then complete Solo Quests or 45s Timed Sieges.',
+          'Add Goals & Mon–Sun Schedule blocks, log Workouts/Form Checks, ask 6 Named Mentors, or clear 5 STEM Mini Games.',
+          'Scan textbook notes for the +20% Insight Buff, code in 6 languages, and drill SM-2 Flashcards with Space and 1–4 keys.',
+        ],
+        primaryAction: { label: 'Try 3D Simulations', tab: 'simulations', icon: FlaskConical },
       };
     default:
       return {
@@ -152,6 +177,9 @@ export const FloatingGuideButton: React.FC<FloatingGuideButtonProps> = ({
     { id: 'learn', label: 'Learn', icon: BookOpen, tint: 'bg-subtle text-brand-text dark:text-brand-text' },
     { id: 'practice', label: 'Practice', icon: Target, tint: 'bg-amber-50 text-amber-600 dark:bg-[#2F2107] dark:text-amber-300' },
     { id: 'create', label: 'Creator', icon: Sparkles, tint: 'bg-teal-50 text-teal-600 dark:bg-[#0B2C2A] dark:text-teal-300' },
+    { id: 'ami', label: 'AMI AI', icon: AudioLines, tint: 'bg-indigo-50 text-indigo-600 dark:bg-[#191536] dark:text-indigo-300' },
+    { id: 'ai-tools', label: 'AI Tools', icon: Shapes, tint: 'bg-violet-50 text-violet-600 dark:bg-[#231942] dark:text-violet-300' },
+    { id: 'achievers', label: 'Achievers', icon: Swords, tint: 'bg-lime-100 text-lime-800 dark:bg-[#232D00] dark:text-lime-300' },
     { id: 'intelligence', label: 'Mistakes', icon: AlertTriangle, tint: 'bg-rose-50 text-rose-600 dark:bg-[#361116] dark:text-rose-300' },
     { id: 'simulations', label: '3D Labs', icon: FlaskConical, tint: 'bg-sky-50 text-sky-600 dark:bg-[#102442] dark:text-sky-300' },
     { id: 'marketplace', label: 'Courses', icon: ShoppingBag, tint: 'bg-emerald-50 text-emerald-600 dark:bg-[#0D2E23] dark:text-emerald-300' },
@@ -167,10 +195,10 @@ export const FloatingGuideButton: React.FC<FloatingGuideButtonProps> = ({
         aria-expanded={false}
         aria-controls="next-step-guide"
         title="Study guide & quick navigation"
-        className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] md:bottom-5 right-4 md:right-6 z-40 min-h-[44px] px-4 py-2 rounded-xl bg-surface/95 backdrop-blur-md text-ink border border-line-strong hover:border-brand elev-2 flex items-center gap-2.5 text-sm font-bold transition cursor-pointer"
+        className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] md:bottom-3 right-3 md:right-3 z-30 min-h-[38px] px-3 py-1.5 rounded-full bg-surface/95 backdrop-blur-md text-ink border border-line-strong hover:border-brand elev-1 flex items-center gap-2 text-xs font-bold transition cursor-pointer opacity-90 hover:opacity-100"
       >
-        <span className="w-6 h-6 rounded-lg bg-tint text-brand-text flex items-center justify-center shrink-0">
-          <Compass className="w-4 h-4" />
+        <span className="w-5 h-5 rounded-full bg-tint text-brand-text flex items-center justify-center shrink-0">
+          <Compass className="w-3.5 h-3.5" />
         </span>
         <span>Guide</span>
       </button>

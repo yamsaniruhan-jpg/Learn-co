@@ -455,10 +455,18 @@ export class AiGateway {
       );
 
       const timeoutMs = params.timeoutMs || AiGateway.DEFAULT_TIMEOUT_MS;
+      const deadlineAt = Date.now() + timeoutMs;
       let primaryErr: any = null;
       let lastErr: any = null;
 
       for (const model of candidateModels) {
+        const remainingMs = deadlineAt - Date.now();
+        if (remainingMs <= 0) {
+          if (!primaryErr) {
+            primaryErr = new Error(`AI request timed out after ${Math.round(timeoutMs / 1000)}s`);
+          }
+          break;
+        }
         try {
           const isGemini4 = model.startsWith('gemini-4');
           const isGemini3 = model.startsWith('gemini-3');
@@ -510,7 +518,7 @@ export class AiGateway {
               contents: requestContents,
               config: configPayload,
             }),
-            timeoutMs,
+            remainingMs,
             `AI request to ${model} timed out after ${Math.round(timeoutMs / 1000)}s`
           );
 
