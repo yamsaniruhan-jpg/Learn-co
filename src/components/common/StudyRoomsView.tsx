@@ -20,6 +20,7 @@ import {
   Swords,
   UserX,
   AlertCircle,
+  Loader2,
 } from 'lucide-react';
 import { LearningClient } from '../../services/learningClient';
 import { gradeQuestionAnswer } from '../../utils/gradeAnswer';
@@ -146,6 +147,7 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
   const peerIdRef = useRef<string>(getInitialPeerId(user?.id));
 
   const [rooms, setRooms] = useState<Room[]>([]);
+  const [isLoadingRooms, setIsLoadingRooms] = useState(true);
   const [visibilityFilter, setVisibilityFilter] = useState<'all' | 'public' | 'private'>('all');
   const [activeRoomId, setActiveRoomId] = useState<string>('room-calculus');
   const [activeRoomState, setActiveRoomState] = useState<Room | null>(null);
@@ -222,6 +224,11 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
     accessTicketsRef.current = accessTickets;
   }, [accessTickets]);
 
+  const roomsRef = useRef<Room[]>([]);
+  useEffect(() => {
+    roomsRef.current = rooms;
+  }, [rooms]);
+
   useEffect(() => {
     displayNameRef.current = displayName;
     if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
@@ -285,17 +292,24 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
           setActiveRoomState((prev) => prev || found);
         }
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        if (mounted) setIsLoadingRooms(false);
+      });
     return () => {
       mounted = false;
     };
   }, []);
 
-  // Firestore message subscription backup when authenticated & unlocked
+  // Firestore message subscription backup when authenticated & unlocked.
+  // Depend on the derived boolean locked flag (not the whole rooms array) so
+  // unrelated rooms:list broadcasts don't tear down/recreate the listener.
+  const activeRoomIsLocked = Boolean(
+    rooms.find((r) => r.id === activeRoomId)?.isLocked && !accessTickets[activeRoomId]
+  );
   useEffect(() => {
     if (!activeRoomId) return;
-    const room = rooms.find((r) => r.id === activeRoomId);
-    if (room?.isLocked && !accessTickets[activeRoomId]) return;
+    if (activeRoomIsLocked) return;
     const unsub = subscribeFirestoreRoomMessages(activeRoomId, (fsMsgs) => {
       if (!fsMsgs.length) return;
       setActiveRoomState((prev) => {
@@ -316,7 +330,7 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
       });
     });
     return () => unsub();
-  }, [activeRoomId, accessTickets, rooms]);
+  }, [activeRoomId, activeRoomIsLocked]);
 
   const sendWsEvent = useCallback((payload: unknown) => {
     const ws = wsRef.current;
@@ -429,14 +443,14 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
           case 'room:kicked': {
             if (msg.roomId && msg.roomId === activeRoomIdRef.current) {
               setRoomBannerNotice(msg.error || 'You have been removed from this study room by the host.');
-              setRooms((prev) => {
-                const fallback = prev.find((r) => r.id !== msg.roomId && !r.isLocked) || prev[0] || null;
-                if (fallback) {
-                  setActiveRoomId(fallback.id);
-                  setActiveRoomState(fallback);
-                }
-                return prev;
-              });
+              const fallback =
+                roomsRef.current.find((r) => r.id !== msg.roomId && !r.isLocked) ||
+                roomsRef.current.find((r) => r.id !== msg.roomId) ||
+                null;
+              if (fallback) {
+                setActiveRoomId(fallback.id);
+                setActiveRoomState(fallback);
+              }
             }
             break;
           }
@@ -476,15 +490,13 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
           case 'room:deleted': {
             const deletedId = msg.roomId;
             if (typeof deletedId === 'string') {
-              setRooms((prev) => {
-                const next = prev.filter((r) => r.id !== deletedId);
-                if (activeRoomIdRef.current === deletedId) {
-                  const fallback = next.find((r) => !r.isLocked) || next[0] || null;
-                  setActiveRoomId(fallback ? fallback.id : '');
-                  setActiveRoomState(fallback);
-                }
-                return next;
-              });
+              const next = roomsRef.current.filter((r) => r.id !== deletedId);
+              setRooms(next);
+              if (activeRoomIdRef.current === deletedId) {
+                const fallback = next.find((r) => !r.isLocked) || next[0] || null;
+                setActiveRoomId(fallback ? fallback.id : '');
+                setActiveRoomState(fallback);
+              }
             }
             break;
           }
@@ -770,23 +782,21 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
 
       void deleteFirestoreStudyRoom(target.id);
 
-      setRooms((prev) => {
-        const next = prev.filter((r) => r.id !== target.id);
-        if (activeRoomIdRef.current === target.id) {
-          const fallback = next.find((r) => !r.isLocked) || next[0] || null;
-          setActiveRoomId(fallback ? fallback.id : '');
-          setActiveRoomState(fallback);
-          if (fallback) {
-            sendWsEvent({
-              type: 'room:join',
-              roomId: fallback.id,
-              displayName,
-              accessTicket: accessTicketsRef.current[fallback.id],
-            });
-          }
+      const nextRooms = roomsRef.current.filter((r) => r.id !== target.id);
+      setRooms(nextRooms);
+      if (activeRoomIdRef.current === target.id) {
+        const fallback = nextRooms.find((r) => !r.isLocked) || nextRooms[0] || null;
+        setActiveRoomId(fallback ? fallback.id : '');
+        setActiveRoomState(fallback);
+        if (fallback) {
+          sendWsEvent({
+            type: 'room:join',
+            roomId: fallback.id,
+            displayName,
+            accessTicket: accessTicketsRef.current[fallback.id],
+          });
         }
-        return next;
-      });
+      }
 
       setAccessTickets((prev) => {
         const copy = { ...prev };
@@ -1161,6 +1171,23 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
           </div>
 
           <div className="space-y-2.5">
+            {isLoadingRooms ? (
+              <div className="flex items-center justify-center gap-2 p-6 rounded-2xl border border-line bg-surface text-xs font-bold text-ink-soft" role="status">
+                <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+                <span>Loading study rooms…</span>
+              </div>
+            ) : filteredRooms.length === 0 ? (
+              <div className="p-6 rounded-2xl border border-dashed border-line bg-surface text-center space-y-1.5">
+                <p className="text-sm font-bold text-ink">
+                  {visibilityFilter === 'private' ? 'No private rooms yet' : 'No study rooms available'}
+                </p>
+                <p className="text-xs text-ink-soft">
+                  {visibilityFilter === 'private'
+                    ? 'Create a password-protected room to study privately with an invite code.'
+                    : 'Create the first room to start a live study session.'}
+                </p>
+              </div>
+            ) : null}
             {filteredRooms.map((room) => {
               const isPrivate = room.visibility === 'private';
               const isLocked = Boolean(isPrivate && room.isLocked && !accessTickets[room.id]);

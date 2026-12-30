@@ -17,7 +17,8 @@ router.get('/quota', requireAuth, (req: AuthenticatedRequest, res: Response) => 
     const quota = XpEngine.getDailyQuota(userId);
     res.json({ quota });
   } catch (err: any) {
-    res.status(500).json({ error: err.message || 'Failed to fetch practice quota.' });
+    console.error('Failed to fetch practice quota.', err);
+    res.status(500).json({ error: 'Failed to fetch practice quota.' });
   }
 });
 
@@ -138,9 +139,12 @@ router.post('/submit-attempt', requireAuth, async (req: AuthenticatedRequest, re
     });
   } catch (err: any) {
     const status = err.statusCode || 500;
+    if (status >= 500) {
+      console.error('[practice/submit-attempt] Unexpected failure:', err);
+    }
     res.status(status).json({
-      error: err.message || 'Failed to process question attempt.',
-      code: err.code || 'ATTEMPT_ERROR',
+      error: status >= 500 ? 'Failed to process question attempt.' : (err.message || 'Failed to process question attempt.'),
+      code: status >= 500 ? 'ATTEMPT_ERROR' : (err.code || 'ATTEMPT_ERROR'),
     });
   }
 });
@@ -152,7 +156,8 @@ router.get('/history', requireAuth, (req: AuthenticatedRequest, res: Response) =
     const attempts = Database.getUserAttempts(userId);
     res.json({ attempts });
   } catch (err: any) {
-    res.status(500).json({ error: err.message || 'Failed to fetch attempt history.' });
+    console.error('Failed to fetch attempt history.', err);
+    res.status(500).json({ error: 'Failed to fetch attempt history.' });
   }
 });
 
@@ -169,7 +174,8 @@ router.get('/solved-ids', requireAuth, async (req: AuthenticatedRequest, res: Re
       solvedCount: solvedIds.length,
     });
   } catch (err: any) {
-    res.status(500).json({ error: err.message || 'Failed to fetch solved question IDs.' });
+    console.error('Failed to fetch solved question IDs.', err);
+    res.status(500).json({ error: 'Failed to fetch solved question IDs.' });
   }
 });
 

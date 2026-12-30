@@ -215,8 +215,11 @@ export const CreatorStudioView: React.FC<CreatorStudioViewProps> = ({
           setActiveResource(first);
         }
       }
-    } catch {
-      applySampleGuestWorkspace();
+    } catch (err: any) {
+      // Authenticated load failures must surface as an error with Retry —
+      // never mask a real outage behind fake sample guest data.
+      console.error('Failed to load Creator Studio data:', err);
+      setLoadError(err?.message || 'Could not load your Creator Studio library. Please retry.');
     } finally {
       setIsLoadingResources(false);
     }
@@ -262,7 +265,11 @@ export const CreatorStudioView: React.FC<CreatorStudioViewProps> = ({
   };
 
   const handleGuestGenerate = async (params: GenerateResourceRequest, file?: File | null) => {
+    // Synchronous lock: a double-clicked Retry must not burn two guest creations.
+    if (isGeneratingRef.current) return;
+    isGeneratingRef.current = true;
     if (!canConsumeGuestQuota('creations', 1)) {
+      isGeneratingRef.current = false;
       setIsGenerationLimitReached(true);
       setCreationAuthError(null);
       setPendingRetryRequest(null);
@@ -308,6 +315,7 @@ export const CreatorStudioView: React.FC<CreatorStudioViewProps> = ({
       showToast('Created in Guest Mode (nothing saved). Export or Save/Print Clean PDF below.');
     } finally {
       setIsGenerating(false);
+      isGeneratingRef.current = false;
     }
   };
 

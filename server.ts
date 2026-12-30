@@ -156,19 +156,23 @@ export async function createApp() {
   app.post("/api/achievers/scan-textbook", largeUploadJsonParser);
   app.post("/api/user/avatar", avatarUploadJsonParser);
   app.use((req, res, next) => {
+    // Normalize so trailing-slash / case variants (e.g. /api/creator/generate/)
+    // get the same parser as the canonical path instead of falling through
+    // to the 100kb default parser and failing with a misleading 413.
+    const normalizedPath = (req.path || "").toLowerCase().replace(/\/+$/, "") || "/";
     if (
       (req.method === "POST" &&
-        (req.path === "/api/creator/sources" ||
-          req.path === "/api/creator/generate" ||
-          req.path === "/api/copilot/chat" ||
-          req.path === "/api/copilot/stream" ||
-          req.path === "/api/ami/chat" ||
-          req.path === "/api/ami/vision-file" ||
-          req.path === "/api/ami/transcribe" ||
-          req.path === "/api/achievers/form-check" ||
-          req.path === "/api/achievers/scan-textbook" ||
-          req.path === "/api/user/avatar")) ||
-      (req.method === "PUT" && /^\/api\/creator\/resources\/[^/]+$/.test(req.path))
+        (normalizedPath === "/api/creator/sources" ||
+          normalizedPath === "/api/creator/generate" ||
+          normalizedPath === "/api/copilot/chat" ||
+          normalizedPath === "/api/copilot/stream" ||
+          normalizedPath === "/api/ami/chat" ||
+          normalizedPath === "/api/ami/vision-file" ||
+          normalizedPath === "/api/ami/transcribe" ||
+          normalizedPath === "/api/achievers/form-check" ||
+          normalizedPath === "/api/achievers/scan-textbook" ||
+          normalizedPath === "/api/user/avatar")) ||
+      (req.method === "PUT" && /^\/api\/creator\/resources\/[^/]+$/.test(normalizedPath))
     ) {
       return next();
     }

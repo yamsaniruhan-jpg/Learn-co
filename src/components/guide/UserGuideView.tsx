@@ -142,7 +142,7 @@ const QUOTA_LIMITS: QuotaItem[] = [
     resetCycle: 'Continuous',
     rationale: 'Binaural 40Hz Gamma & Brown Noise deep work sessions with verifiable progress tracking.',
     tabId: 'focus',
-    xpReward: '+50 XP (25m), +100 XP (50m), +25 XP (Pulse)',
+    xpReward: '+50 XP (25m), +100 XP (50m), +30 XP (Pulse)',
     badgeColor: 'bg-[#D9F7EA] text-[#0E5E40] dark:bg-[#113325] dark:text-[#6EE7B7] border-[#2FA87A] dark:border-[#1E6F54]',
   },
   {
@@ -303,12 +303,12 @@ const ALL_FEATURES: FeatureDetail[] = [
     tagline: 'Deep work sprints with synthesized 40Hz Gamma and Brown Noise.',
     description:
       'Eliminate digital distractions with custom Pomodoro (25m) and Deep Work (50m) sprint clocks. Includes client-side synthesized soundscapes (Gamma 40Hz for attention stabilization, Brown Noise, and Cosmic Waves), a Distraction Dump scratchpad, and verified Focus Pulse XP awards.',
-    dailyQuota: 'Unlimited Sprints (+50 XP for 25m, +100 XP for 50m, +25 XP per Focus Pulse).',
+    dailyQuota: 'Unlimited Sprints (+50 XP for 25m, +100 XP for 50m, +30 XP per Focus Pulse).',
     howToUse: [
       'Open Zen Focus Timer from the sidebar or click the timer badge in the navbar.',
       'Choose your interval (25m Focus Block, 50m Deep Sprint, or custom).',
       'Toggle on Binaural Gamma 40Hz or Brown Noise (requires zero network bandwidth).',
-      'Click "Log Focus Pulse" to instantly record verified study momentum and earn +25 XP.',
+      'Click "Log Focus Pulse" to instantly record verified study momentum and earn +30 XP.',
     ],
     proTips: [
       'Use the Distraction Dump box to jot down stray thoughts without switching browser tabs.',

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { QuestionBankItem, PracticeSessionConfig } from '../../types/curriculum';
 import { calculateLevelFromXp } from '../../types/auth';
 import { AuthClient } from '../../services/authClient';
@@ -110,18 +110,91 @@ export const PracticeArena: React.FC<PracticeArenaProps> = ({
   const currentQuestion = questions[currentIndex];
   const questionId = currentQuestion?.id || `q-${currentIndex}`;
 
-  // Timer effect
+  // Wall-clock timer: elapsed time is derived from Date.now() segment
+  // anchors (folded on question change / pause), synced on a 250ms ticker
+  // AND on visibilitychange/focus. Background-tab setInterval throttling
+  // can therefore no longer freeze the timed-exam clock or per-question times.
+  const accumulatedMsRef = useRef(0);
+  const segmentStartRef = useRef<number | null>(Date.now());
+  const perQuestionAccumMsRef = useRef<Record<string, number>>({});
+  const activeTimingQuestionRef = useRef(questionId);
+
+  const foldTimerSegment = (now: number) => {
+    const segmentStart = segmentStartRef.current;
+    if (segmentStart === null) return;
+    const segmentMs = Math.max(0, now - segmentStart);
+    accumulatedMsRef.current += segmentMs;
+    const activeQ = activeTimingQuestionRef.current;
+    perQuestionAccumMsRef.current[activeQ] =
+      (perQuestionAccumMsRef.current[activeQ] || 0) + segmentMs;
+    segmentStartRef.current = now;
+  };
+
+  const syncTimerFromWallClock = () => {
+    const now = Date.now();
+    const segmentStart = segmentStartRef.current;
+    const segmentMs = segmentStart === null ? 0 : Math.max(0, now - segmentStart);
+    const totalSeconds = Math.floor((accumulatedMsRef.current + segmentMs) / 1000);
+    setTotalTimerSeconds((prev) => (prev === totalSeconds ? prev : totalSeconds));
+    const activeQ = activeTimingQuestionRef.current;
+    const activeSeconds = Math.floor(
+      ((perQuestionAccumMsRef.current[activeQ] || 0) + segmentMs) / 1000
+    );
+    setTimeSpentPerQuestion((prev) => {
+      if (prev[activeQ] === activeSeconds && Object.keys(prev).length === Object.keys(perQuestionAccumMsRef.current).length) {
+        return prev;
+      }
+      const next: Record<string, number> = {};
+      for (const [qid, ms] of Object.entries(perQuestionAccumMsRef.current)) {
+        next[qid] = Math.floor(ms / 1000);
+      }
+      next[activeQ] = activeSeconds;
+      return next;
+    });
+  };
+
+  // Fold the finished segment into the outgoing question's bucket on switch.
+  useEffect(() => {
+    if (activeTimingQuestionRef.current !== questionId) {
+      foldTimerSegment(Date.now());
+      activeTimingQuestionRef.current = questionId;
+      if (!isTimerPaused && segmentStartRef.current === null) {
+        segmentStartRef.current = Date.now();
+      }
+    }
+    syncTimerFromWallClock();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [questionId]);
+
+  // Pause folds the segment; resume starts a fresh wall-clock segment.
+  useEffect(() => {
+    if (isTimerPaused) {
+      foldTimerSegment(Date.now());
+      segmentStartRef.current = null;
+    } else {
+      segmentStartRef.current = Date.now();
+      syncTimerFromWallClock();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isTimerPaused]);
+
   useEffect(() => {
     if (isTimerPaused) return;
-    const interval = setInterval(() => {
-      setTotalTimerSeconds((prev) => prev + 1);
-      setTimeSpentPerQuestion((prev) => ({
-        ...prev,
-        [questionId]: (prev[questionId] || 0) + 1,
-      }));
-    }, 1000);
-    return () => clearInterval(interval);
-  }, [isTimerPaused, questionId]);
+    const sync = () => syncTimerFromWallClock();
+    const interval = setInterval(sync, 250);
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible') sync();
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    window.addEventListener('focus', sync);
+    sync();
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      window.removeEventListener('focus', sync);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isTimerPaused]);
 
   // Sync state when moving between questions
   useEffect(() => {

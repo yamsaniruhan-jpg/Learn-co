@@ -134,7 +134,7 @@ function NavbarInner({
                 </div>
                 {isAuthenticated ? <p className="truncate mt-0.5">{user?.email}</p> : <>
                   <p className="mt-0.5">Sample progress. Not saved to an account.</p>
-                  <p className="mt-2 text-caption tabular-nums">{quota.practiceRemaining}/{GUEST_LIMITS.practiceQuestions} questions · {quota.doubtsRemaining}/{GUEST_LIMITS.doubts} chats · {quota.creationsRemaining}/{GUEST_LIMITS.creations} creations</p>
+                  <p className="mt-2 text-caption tabular-nums">{quota.practiceRemaining}/{GUEST_LIMITS.practiceQuestions} practice questions · {quota.doubtsRemaining}/{GUEST_LIMITS.doubts} tutor questions · {quota.creationsRemaining}/{GUEST_LIMITS.creations} studio creations</p>
                 </>}
               </div>
               <div role="menu" aria-label="My account">

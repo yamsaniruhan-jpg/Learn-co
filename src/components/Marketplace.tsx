@@ -557,7 +557,7 @@ export default function Marketplace() {
         </div>
         <div className="flex flex-wrap items-center gap-2.5 text-xs font-bold">
           <span className="px-3 py-2 rounded-xl bg-tint dark:bg-surface border border-line text-ink-soft tabular-nums">
-            {courses.length} Course{courses.length === 1 ? '' : 's'}{catalogSource === 'sample' ? ' (sample)' : ''}
+            {`${courses.length} Course${courses.length === 1 ? '' : 's'}`}{catalogSource === 'sample' ? ' (sample)' : ''}
           </span>
           {isAuthenticated && (
             <button
@@ -608,6 +608,7 @@ export default function Marketplace() {
             <span>Filters:</span>
           </div>
           <select
+            aria-label="Filter courses by subject"
             value={subject}
             onChange={(e) => setSubject(e.target.value)}
             className="min-h-[40px] border border-line rounded-xl px-3 py-2 text-xs font-semibold bg-subtle dark:bg-canvas text-ink cursor-pointer"
@@ -620,6 +621,7 @@ export default function Marketplace() {
             ))}
           </select>
           <select
+            aria-label="Filter courses by level"
             value={difficulty}
             onChange={(e) => setDifficulty(e.target.value)}
             className="min-h-[40px] border border-line rounded-xl px-3 py-2 text-xs font-semibold bg-subtle dark:bg-canvas text-ink cursor-pointer"
@@ -659,6 +661,7 @@ export default function Marketplace() {
             </button>
           )}
           <select
+            aria-label="Sort courses"
             value={sort}
             onChange={(e) => setSort(e.target.value)}
             className="min-h-[40px] border border-line rounded-xl px-3 py-2 text-xs font-semibold bg-subtle dark:bg-canvas text-ink cursor-pointer ml-auto"

@@ -22,7 +22,10 @@ import ipaddr from 'ipaddr.js';
 import { Agent } from 'undici';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 
-export const MAX_PDF_BYTES = 25 * 1024 * 1024; // 25 MB decoded
+// Aligned with the 10mb JSON body parser in server.ts: base64 expands the
+// payload by ~4/3, so 10 MB on the wire carries ~7 MB of decoded PDF. Client
+// copy advertises the same 7 MB ceiling.
+export const MAX_PDF_BYTES = 7 * 1024 * 1024; // 7 MB decoded
 export const MAX_URL_BYTES = 5 * 1024 * 1024; // 5 MB HTML
 export const MAX_EXTRACTED_CHARS = 200_000;
 const URL_TIMEOUT_MS = 15_000;

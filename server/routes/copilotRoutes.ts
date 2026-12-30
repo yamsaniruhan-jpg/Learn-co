@@ -6,7 +6,7 @@ import { CopilotToolRegistry } from '../services/copilotTools';
 import { CopilotCacheEngine } from '../services/copilotCacheEngine';
 import { AiCostControlService, AiCreditError, AiLimitError } from '../services/aiCostControlService';
 import { XpEngine } from '../xpEngine';
-import { DAILY_DOUBTS_LIMIT } from '../../src/types/auth';
+import { DAILY_DOUBTS_LIMIT, DAILY_PHOTOS_LIMIT } from '../../src/types/auth';
 import { findMasterQuestionById } from '../data/questionBankData';
 import { isValidSubmittedAnswer } from '../../src/utils/gradeAnswer';
 import {
@@ -57,9 +57,87 @@ function refundUnavailableDoubt(userId: string, reservationDate: string | undefi
 }
 
 const IDEMPOTENT_CHAT_TTL_MS = 5 * 60 * 1000;
+const COMPLETED_COPILOT_CHAT_MAX = 2000;
 const inFlightCopilotChat = new Map<string, Promise<Record<string, any>>>();
 const completedCopilotChat = new Map<string, { payload: Record<string, any>; expiresAt: number }>();
 const localCopilotFeedback = new Map<string, Array<{ id: string; feedback: string | number; comment?: string; updatedAt: string }>>();
+
+/** Evict expired entries and cap the completed-idempotency store (oldest first). */
+function pruneCompletedCopilotChat(now = Date.now()): void {
+  for (const [key, entry] of completedCopilotChat) {
+    if (entry.expiresAt <= now) completedCopilotChat.delete(key);
+  }
+  while (completedCopilotChat.size > COMPLETED_COPILOT_CHAT_MAX) {
+    const oldest = completedCopilotChat.keys().next().value;
+    if (oldest === undefined) break;
+    completedCopilotChat.delete(oldest);
+  }
+}
+
+function rememberCompletedCopilotChat(key: string, payload: Record<string, any>): void {
+  pruneCompletedCopilotChat();
+  completedCopilotChat.delete(key);
+  completedCopilotChat.set(key, { payload, expiresAt: Date.now() + IDEMPOTENT_CHAT_TTL_MS });
+  pruneCompletedCopilotChat();
+}
+
+function getCompletedCopilotChat(key: string): Record<string, any> | undefined {
+  pruneCompletedCopilotChat();
+  const entry = completedCopilotChat.get(key);
+  if (!entry) return undefined;
+  if (entry.expiresAt <= Date.now()) {
+    completedCopilotChat.delete(key);
+    return undefined;
+  }
+  return entry.payload;
+}
+
+/** Test/ops visibility into the bounded idempotency stores. */
+export const __copilotIdempotencyInternals = {
+  inFlightCopilotChat,
+  completedCopilotChat,
+  pruneCompletedCopilotChat,
+};
+
+function refundUnavailablePhoto(userId: string, reservationDate: string | undefined) {
+  const gam = Database.getGamification(userId);
+  if (gam && reservationDate && (gam as any).lastQuotaResetDate === reservationDate) {
+    gam.dailyPhotosUploadedToday = Math.max(0, (gam.dailyPhotosUploadedToday || 0) - 1);
+    Database.saveToDisk();
+    void persistGamificationToSql(gam);
+  }
+}
+
+/** Replay a completed chat payload to a duplicate /stream caller as SSE events. */
+function replayCopilotPayloadAsStream(res: Response, payload: Record<string, any>): void {
+  res.setHeader('Content-Type', 'text/event-stream');
+  res.setHeader('Cache-Control', 'no-cache, no-transform');
+  res.setHeader('Connection', 'keep-alive');
+  const writeEvent = (event: Record<string, any>) => {
+    if (!res.writableEnded) res.write(`data: ${JSON.stringify(event)}\n\n`);
+  };
+  const content = typeof payload.message?.content === 'string' ? payload.message.content : '';
+  if (content) {
+    writeEvent({ type: 'token', content, index: 0, conversationId: payload.conversationId });
+  }
+  if (Array.isArray(payload.citations)) {
+    for (const citation of payload.citations) writeEvent({ type: 'citation', citation });
+  }
+  if (payload.artifact) writeEvent({ type: 'artifact', artifact: payload.artifact });
+  writeEvent({
+    type: 'done',
+    conversationId: payload.conversationId,
+    messageId: payload.message?.id,
+    modelUsed: payload.modelUsed || payload.message?.modelUsed,
+    hintOnly: payload.hintOnly ?? payload.message?.hintOnly,
+    unavailableReason: payload.unavailableReason ?? payload.message?.unavailableReason,
+    fallbackPracticeQuestions: payload.fallbackPracticeQuestions ?? payload.message?.fallbackPracticeQuestions,
+    creditsCharged: payload.creditsCharged,
+    creditsRemaining: payload.creditsRemaining,
+    deduplicated: true,
+  });
+  res.end();
+}
 
 // GET /api/copilot/quota
 router.get('/quota', requireAuth, (req: AuthenticatedRequest, res: Response) => {
@@ -68,7 +146,8 @@ router.get('/quota', requireAuth, (req: AuthenticatedRequest, res: Response) => 
     const quotas = Database.getUserDailyQuotas(userId);
     res.json({ success: true, quota: quotas.doubts });
   } catch (err: any) {
-    res.status(500).json({ error: err.message || 'Failed to fetch doubt quota.' });
+    console.error('Failed to fetch doubt quota.', err);
+    res.status(500).json({ error: 'Failed to fetch doubt quota.' });
   }
 });
 
@@ -79,7 +158,8 @@ router.get('/cache-stats', requireAuth, requireRole('admin'), (_req: Authenticat
     const unified = AiCostControlService.getAdminCostDashboard(30);
     res.json({ success: true, stats, unifiedSummary: unified.summary });
   } catch (err: any) {
-    res.status(500).json({ error: err.message || 'Failed to fetch cache stats.' });
+    console.error('Failed to fetch cache stats.', err);
+    res.status(500).json({ error: 'Failed to fetch cache stats.' });
   }
 });
 
@@ -89,7 +169,8 @@ router.post('/cache-clear', requireAuth, requireRole('admin'), (_req: Authentica
     CopilotCacheEngine.clear();
     res.json({ success: true, message: 'Copilot AI response cache purged.' });
   } catch (err: any) {
-    res.status(500).json({ error: err.message || 'Failed to clear cache.' });
+    console.error('Failed to clear cache.', err);
+    res.status(500).json({ error: 'Failed to clear cache.' });
   }
 });
 
@@ -109,7 +190,8 @@ router.get('/conversations', requireAuth, (req: AuthenticatedRequest, res: Respo
     const conversations = Database.listCopilotConversations(userId, search as string | undefined);
     res.json({ conversations });
   } catch (err: any) {
-    res.status(500).json({ error: err.message || 'Failed to list conversations.' });
+    console.error('Failed to list conversations.', err);
+    res.status(500).json({ error: 'Failed to list conversations.' });
   }
 });
 
@@ -141,7 +223,8 @@ router.post('/conversations', requireAuth, (req: AuthenticatedRequest, res: Resp
 
     res.status(201).json({ conversation });
   } catch (err: any) {
-    res.status(500).json({ error: err.message || 'Failed to create conversation.' });
+    console.error('Failed to create conversation.', err);
+    res.status(500).json({ error: 'Failed to create conversation.' });
   }
 });
 
@@ -159,7 +242,8 @@ router.get('/conversations/:id', requireAuth, (req: AuthenticatedRequest, res: R
 
     res.json({ conversation: result.conversation, messages: result.messages });
   } catch (err: any) {
-    res.status(500).json({ error: err.message || 'Failed to get conversation.' });
+    console.error('Failed to get conversation.', err);
+    res.status(500).json({ error: 'Failed to get conversation.' });
   }
 });
 
@@ -206,7 +290,8 @@ router.patch('/conversations/:id', requireAuth, (req: AuthenticatedRequest, res:
 
     res.json({ conversation: updated });
   } catch (err: any) {
-    res.status(500).json({ error: err.message || 'Failed to update conversation.' });
+    console.error('Failed to update conversation.', err);
+    res.status(500).json({ error: 'Failed to update conversation.' });
   }
 });
 
@@ -224,7 +309,8 @@ router.delete('/conversations/:id', requireAuth, (req: AuthenticatedRequest, res
 
     res.json({ success: true, message: 'Conversation deleted.' });
   } catch (err: any) {
-    res.status(500).json({ error: err.message || 'Failed to delete conversation.' });
+    console.error('Failed to delete conversation.', err);
+    res.status(500).json({ error: 'Failed to delete conversation.' });
   }
 });
 
@@ -242,7 +328,8 @@ router.post('/conversations/:id/clear', requireAuth, (req: AuthenticatedRequest,
 
     res.json({ success: true, message: 'Conversation cleared.' });
   } catch (err: any) {
-    res.status(500).json({ error: err.message || 'Failed to clear conversation.' });
+    console.error('Failed to clear conversation.', err);
+    res.status(500).json({ error: 'Failed to clear conversation.' });
   }
 });
 
@@ -253,7 +340,8 @@ router.delete('/conversations', requireAuth, (req: AuthenticatedRequest, res: Re
     Database.deleteAllCopilotConversations(userId);
     res.json({ success: true, message: 'All conversation history deleted.' });
   } catch (err: any) {
-    res.status(500).json({ error: err.message || 'Failed to delete all conversations.' });
+    console.error('Failed to delete all conversations.', err);
+    res.status(500).json({ error: 'Failed to delete all conversations.' });
   }
 });
 
@@ -264,7 +352,8 @@ router.get('/history/export', requireAuth, (req: AuthenticatedRequest, res: Resp
     const exportData = Database.exportAllCopilotHistory(userId);
     res.json({ success: true, data: exportData });
   } catch (err: any) {
-    res.status(500).json({ error: err.message || 'Failed to export history.' });
+    console.error('Failed to export history.', err);
+    res.status(500).json({ error: 'Failed to export history.' });
   }
 });
 
@@ -274,8 +363,27 @@ router.get('/history/export', requireAuth, (req: AuthenticatedRequest, res: Resp
 
 // POST /api/copilot/chat
 router.post('/chat', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
+  const userId = req.userId!;
+  let idemCacheKey: string | undefined;
+  let ownsCopilotFlight = false;
+  let flightSettled = false;
+  let copilotCompleted = false;
+  let doubtReserved = false;
+  let photoReserved = false;
+  let reservationDate: string | undefined;
+  let resolveInFlight: ((val: Record<string, any>) => void) | undefined;
+  let rejectInFlight: ((err: any) => void) | undefined;
+  const refundDoubtOnce = () => {
+    if (!doubtReserved) return undefined;
+    doubtReserved = false;
+    return refundUnavailableDoubt(userId, reservationDate);
+  };
+  const refundPhotoOnce = () => {
+    if (!photoReserved) return;
+    photoReserved = false;
+    refundUnavailablePhoto(userId, reservationDate);
+  };
   try {
-    const userId = req.userId!;
     if (!isPlainRecord(req.body)) {
       res.status(400).json({ error: 'A chat request object is required.', code: 'INVALID_COPILOT_REQUEST' });
       return;
@@ -356,15 +464,12 @@ router.post('/chat', requireAuth, async (req: AuthenticatedRequest, res: Respons
       throw policyErr;
     }
 
-    const idemCacheKey = idempotency.key ? `${userId}:${idempotency.key}` : undefined;
+    idemCacheKey = idempotency.key ? `${userId}:${idempotency.key}` : undefined;
     if (idemCacheKey) {
-      const completed = completedCopilotChat.get(idemCacheKey);
-      if (completed && completed.expiresAt > Date.now()) {
-        res.json({ ...completed.payload, deduplicated: true });
+      const completedPayload = getCompletedCopilotChat(idemCacheKey);
+      if (completedPayload) {
+        res.json({ ...completedPayload, deduplicated: true });
         return;
-      }
-      if (completed) {
-        completedCopilotChat.delete(idemCacheKey);
       }
       const pending = inFlightCopilotChat.get(idemCacheKey);
       if (pending) {
@@ -377,6 +482,7 @@ router.post('/chat', requireAuth, async (req: AuthenticatedRequest, res: Respons
     let quotaInfo;
     try {
       quotaInfo = Database.checkAndIncrementDoubtQuota(userId);
+      doubtReserved = true;
     } catch (quotaErr: any) {
       res.status(429).json({
         error: quotaErr.message || 'Daily doubts quota exceeded.',
@@ -387,19 +493,38 @@ router.post('/chat', requireAuth, async (req: AuthenticatedRequest, res: Respons
       return;
     }
 
-    const reservationDate = (Database.getGamification(userId) as any)?.lastQuotaResetDate as string | undefined;
+    reservationDate = (Database.getGamification(userId) as any)?.lastQuotaResetDate as string | undefined;
 
-    let resolveInFlight: ((val: Record<string, any>) => void) | undefined;
-    let rejectInFlight: ((err: any) => void) | undefined;
+    // Server-side daily photo quota (3/day), charged atomically with the
+    // doubt quota and refunded on any failure path below.
+    if (validImage) {
+      try {
+        Database.checkAndIncrementPhotoQuota(userId);
+        photoReserved = true;
+      } catch (photoErr: any) {
+        refundDoubtOnce();
+        res.status(photoErr.statusCode || 429).json({
+          error: photoErr.message || 'Daily photo upload limit reached.',
+          code: photoErr.code || 'DAILY_PHOTO_LIMIT_REACHED',
+          limit: DAILY_PHOTOS_LIMIT,
+          remaining: 0,
+        });
+        return;
+      }
+    }
+
     if (idemCacheKey) {
+      ownsCopilotFlight = true;
       const flightPromise = new Promise<Record<string, any>>((resolve, reject) => {
-        resolveInFlight = resolve;
-        rejectInFlight = reject;
+        resolveInFlight = (val) => { if (!flightSettled) { flightSettled = true; resolve(val); } };
+        rejectInFlight = (err) => { if (!flightSettled) { flightSettled = true; reject(err); } };
       });
       // Prevent unhandled rejection if no duplicate waiter attaches before failure
       flightPromise.catch(() => {});
       inFlightCopilotChat.set(idemCacheKey, flightPromise);
     }
+
+    try {
 
     const autoCreatedConv = !conversationId;
     let targetConvId = conversationId;
@@ -441,7 +566,8 @@ router.post('/chat', requireAuth, async (req: AuthenticatedRequest, res: Respons
         rejectInFlight?.(policyErr);
       }
       Database.rollbackCopilotUserMessage(userId, targetConvId, userMsg.id, autoCreatedConv);
-      refundUnavailableDoubt(userId, reservationDate);
+      refundDoubtOnce();
+      refundPhotoOnce();
       if (policyErr instanceof AiStudyPolicyError || policyErr instanceof AiLimitError || policyErr instanceof AiCreditError) {
         res.status(policyErr.statusCode).json({ error: policyErr.message, code: policyErr.code });
         return;
@@ -449,12 +575,18 @@ router.post('/chat', requireAuth, async (req: AuthenticatedRequest, res: Respons
       throw policyErr;
     }
 
-    if (genResult.modelUsed === 'unavailable') quotaInfo = refundUnavailableDoubt(userId, reservationDate);
+    if (genResult.modelUsed === 'unavailable') {
+      const refundedQuota = refundDoubtOnce();
+      if (refundedQuota) quotaInfo = refundedQuota;
+      refundPhotoOnce();
+    }
     if (!Database.getCopilotConversation(userId, targetConvId)) {
       if (idemCacheKey) {
         inFlightCopilotChat.delete(idemCacheKey);
         rejectInFlight?.(new Error('Conversation is no longer available.'));
       }
+      refundDoubtOnce();
+      refundPhotoOnce();
       res.status(409).json({ error: 'Conversation is no longer available.' });
       return;
     }
@@ -489,25 +621,65 @@ router.post('/chat', requireAuth, async (req: AuthenticatedRequest, res: Respons
     };
 
     if (idemCacheKey) {
-      completedCopilotChat.set(idemCacheKey, {
-        payload: responsePayload,
-        expiresAt: Date.now() + IDEMPOTENT_CHAT_TTL_MS,
-      });
-      inFlightCopilotChat.delete(idemCacheKey);
+      rememberCompletedCopilotChat(idemCacheKey, responsePayload);
+      copilotCompleted = true;
       resolveInFlight?.(responsePayload);
     }
 
     res.json(responsePayload);
+    } catch (flightErr: any) {
+      // Any failure after the flight was registered must settle waiters and
+      // release the in-flight slot; otherwise retries hang forever.
+      rejectInFlight?.(flightErr);
+      if (!copilotCompleted) {
+        refundDoubtOnce();
+        refundPhotoOnce();
+      }
+      throw flightErr;
+    } finally {
+      if (idemCacheKey && ownsCopilotFlight) {
+        inFlightCopilotChat.delete(idemCacheKey);
+        if (!flightSettled) rejectInFlight?.(new Error('Copilot chat did not complete.'));
+      }
+    }
   } catch (err: any) {
     console.error('Error in /api/copilot/chat:', err);
-    res.status(500).json({ error: err.message || 'Copilot generation failed.' });
+    if (ownsCopilotFlight && idemCacheKey) {
+      rejectInFlight?.(err);
+      inFlightCopilotChat.delete(idemCacheKey);
+    }
+    if (!copilotCompleted) {
+      refundDoubtOnce();
+      refundPhotoOnce();
+    }
+    res.status(500).json({ error: 'Copilot generation failed. Please try again.' });
   }
 });
 
 // POST /api/copilot/stream (Server-Sent Events streaming)
 router.post('/stream', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
+  const userId = req.userId!;
+  let idemCacheKey: string | undefined;
+  let ownsCopilotFlight = false;
+  let flightSettled = false;
+  let copilotCompleted = false;
+  let doubtReserved = false;
+  let photoReserved = false;
+  let reservationDate: string | undefined;
+  let resolveInFlight: ((val: Record<string, any>) => void) | undefined;
+  let rejectInFlight: ((err: any) => void) | undefined;
+  let quotaInfo: { remaining: number; used: number } | undefined;
+  const refundDoubtOnce = () => {
+    if (!doubtReserved) return undefined;
+    doubtReserved = false;
+    return refundUnavailableDoubt(userId, reservationDate);
+  };
+  const refundPhotoOnce = () => {
+    if (!photoReserved) return;
+    photoReserved = false;
+    refundUnavailablePhoto(userId, reservationDate);
+  };
   try {
-    const userId = req.userId!;
     if (!isPlainRecord(req.body)) {
       res.status(400).json({ error: 'A streaming chat request object is required.', code: 'INVALID_COPILOT_REQUEST' });
       return;
@@ -589,8 +761,32 @@ router.post('/stream', requireAuth, async (req: AuthenticatedRequest, res: Respo
       throw policyErr;
     }
 
+    // Idempotency dedup for /stream, enforced before any quota is charged so
+    // concurrent/duplicate retries share one generation (and one doubt).
+    idemCacheKey = idempotency.key ? `${userId}:${idempotency.key}` : undefined;
+    if (idemCacheKey) {
+      const completedPayload = getCompletedCopilotChat(idemCacheKey);
+      if (completedPayload) {
+        replayCopilotPayloadAsStream(res, completedPayload);
+        return;
+      }
+      const pending = inFlightCopilotChat.get(idemCacheKey);
+      if (pending) {
+        let sharedPayload: Record<string, any>;
+        try {
+          sharedPayload = await pending;
+        } catch {
+          res.status(500).json({ error: 'Copilot generation failed. Please try again.', code: 'COPILOT_GENERATION_FAILED' });
+          return;
+        }
+        replayCopilotPayloadAsStream(res, sharedPayload);
+        return;
+      }
+    }
+
     try {
-      Database.checkAndIncrementDoubtQuota(userId);
+      quotaInfo = Database.checkAndIncrementDoubtQuota(userId);
+      doubtReserved = true;
     } catch (quotaErr: any) {
       res.status(429).json({
         error: quotaErr.message || 'Daily doubts quota exceeded.',
@@ -601,7 +797,35 @@ router.post('/stream', requireAuth, async (req: AuthenticatedRequest, res: Respo
       return;
     }
 
-    const reservationDate = (Database.getGamification(userId) as any)?.lastQuotaResetDate as string | undefined;
+    reservationDate = (Database.getGamification(userId) as any)?.lastQuotaResetDate as string | undefined;
+
+    if (validImage) {
+      try {
+        Database.checkAndIncrementPhotoQuota(userId);
+        photoReserved = true;
+      } catch (photoErr: any) {
+        refundDoubtOnce();
+        res.status(photoErr.statusCode || 429).json({
+          error: photoErr.message || 'Daily photo upload limit reached.',
+          code: photoErr.code || 'DAILY_PHOTO_LIMIT_REACHED',
+          limit: DAILY_PHOTOS_LIMIT,
+          remaining: 0,
+        });
+        return;
+      }
+    }
+
+    if (idemCacheKey) {
+      ownsCopilotFlight = true;
+      const flightPromise = new Promise<Record<string, any>>((resolve, reject) => {
+        resolveInFlight = (val) => { if (!flightSettled) { flightSettled = true; resolve(val); } };
+        rejectInFlight = (err) => { if (!flightSettled) { flightSettled = true; reject(err); } };
+      });
+      flightPromise.catch(() => {});
+      inFlightCopilotChat.set(idemCacheKey, flightPromise);
+    }
+
+    try {
 
     const autoCreatedConv = !conversationId;
     let targetConvId = conversationId;
@@ -671,7 +895,9 @@ router.post('/stream', requireAuth, async (req: AuthenticatedRequest, res: Respo
       );
     } catch (policyErr: any) {
       Database.rollbackCopilotUserMessage(userId, targetConvId, streamUserMsg.id, autoCreatedConv);
-      refundUnavailableDoubt(userId, reservationDate);
+      refundDoubtOnce();
+      refundPhotoOnce();
+      rejectInFlight?.(policyErr);
       if (abortController.signal.aborted || res.destroyed) return;
       if (policyErr instanceof AiStudyPolicyError || policyErr instanceof AiLimitError || policyErr instanceof AiCreditError) {
         if (!sseStarted && !res.headersSent) {
@@ -687,15 +913,23 @@ router.post('/stream', requireAuth, async (req: AuthenticatedRequest, res: Respo
 
     if (genResult.aborted || abortController.signal.aborted || res.writableEnded) {
       Database.rollbackCopilotUserMessage(userId, targetConvId, streamUserMsg.id, autoCreatedConv);
-      refundUnavailableDoubt(userId, reservationDate);
+      refundDoubtOnce();
+      refundPhotoOnce();
       if (!res.writableEnded) res.end();
       return;
     }
 
     ensureSseHeaders();
 
-    if (genResult.modelUsed === 'unavailable') refundUnavailableDoubt(userId, reservationDate);
+    if (genResult.modelUsed === 'unavailable') {
+      const refundedQuota = refundDoubtOnce();
+      if (refundedQuota) quotaInfo = refundedQuota;
+      refundPhotoOnce();
+    }
     if (!Database.getCopilotConversation(userId, targetConvId)) {
+      refundDoubtOnce();
+      refundPhotoOnce();
+      rejectInFlight?.(new Error('Conversation is no longer available.'));
       res.write(`data: ${JSON.stringify({ type: 'error', error: 'Conversation is no longer available.' })}\n\n`);
       res.end();
       return;
@@ -712,6 +946,9 @@ router.post('/stream', requireAuth, async (req: AuthenticatedRequest, res: Respo
     }
 
     if (!Database.getCopilotConversation(userId, targetConvId)) {
+      refundDoubtOnce();
+      refundPhotoOnce();
+      rejectInFlight?.(new Error('Conversation is no longer available.'));
       res.write(`data: ${JSON.stringify({ type: 'error', error: 'Conversation is no longer available.' })}\n\n`);
       res.end();
       return;
@@ -730,6 +967,26 @@ router.post('/stream', requireAuth, async (req: AuthenticatedRequest, res: Respo
       artifact: genResult.artifact,
     });
 
+    if (idemCacheKey) {
+      rememberCompletedCopilotChat(idemCacheKey, {
+        conversationId: targetConvId,
+        userMessage: streamUserMsg,
+        message: assistantMsg,
+        citations: genResult.citations,
+        toolCalls: genResult.toolCalls,
+        artifact: genResult.artifact,
+        modelUsed: genResult.modelUsed,
+        hintOnly: genResult.hintOnly,
+        unavailableReason: genResult.unavailableReason,
+        fallbackPracticeQuestions: genResult.fallbackPracticeQuestions,
+        doubtQuota: quotaInfo,
+        creditsCharged: genResult.creditsCharged,
+        creditsRemaining: genResult.creditsRemaining,
+      });
+      copilotCompleted = true;
+      resolveInFlight?.(completedCopilotChat.get(idemCacheKey)?.payload as Record<string, any>);
+    }
+
     res.write(
       `data: ${JSON.stringify({
         type: 'done',
@@ -744,14 +1001,35 @@ router.post('/stream', requireAuth, async (req: AuthenticatedRequest, res: Respo
       })}\n\n`
     );
     res.end();
+    } catch (flightErr: any) {
+      rejectInFlight?.(flightErr);
+      if (!copilotCompleted) {
+        refundDoubtOnce();
+        refundPhotoOnce();
+      }
+      throw flightErr;
+    } finally {
+      if (idemCacheKey && ownsCopilotFlight) {
+        inFlightCopilotChat.delete(idemCacheKey);
+        if (!flightSettled) rejectInFlight?.(new Error('Copilot stream did not complete.'));
+      }
+    }
   } catch (err: any) {
     console.error('Error in /api/copilot/stream:', err);
+    if (ownsCopilotFlight && idemCacheKey) {
+      rejectInFlight?.(err);
+      inFlightCopilotChat.delete(idemCacheKey);
+    }
+    if (!copilotCompleted) {
+      refundDoubtOnce();
+      refundPhotoOnce();
+    }
     if (!res.writableEnded) {
       if (!res.headersSent) {
         res.setHeader('Content-Type', 'text/event-stream');
         res.setHeader('Cache-Control', 'no-cache, no-transform');
       }
-      res.write(`data: ${JSON.stringify({ type: 'error', error: err.message || 'Streaming failed.' })}\n\n`);
+      res.write(`data: ${JSON.stringify({ type: 'error', error: 'Streaming failed. Please try again.' })}\n\n`);
       res.end();
     }
   }
@@ -802,7 +1080,8 @@ router.post('/tools/execute', requireAuth, async (req: AuthenticatedRequest, res
       res.status(403).json({ error: err.message, code: err.code });
       return;
     }
-    res.status(500).json({ error: err.message || 'Tool execution failed.' });
+    console.error('Tool execution failed.', err);
+    res.status(500).json({ error: 'Tool execution failed.' });
   }
 });
 
@@ -881,7 +1160,8 @@ router.post('/practice/submit', requireAuth, async (req: AuthenticatedRequest, r
       gamification: Database.getGamification(userId),
     });
   } catch (err: any) {
-    res.status(500).json({ error: err.message || 'Practice submission failed.' });
+    console.error('Practice submission failed.', err);
+    res.status(500).json({ error: 'Practice submission failed.' });
   }
 });
 
@@ -940,7 +1220,8 @@ router.post('/feedback', requireAuth, async (req: AuthenticatedRequest, res: Res
 
     res.json({ success: true, feedback: normalizedRating });
   } catch (err: any) {
-    res.status(500).json({ error: err.message || 'Failed to save feedback.' });
+    console.error('Failed to save feedback.', err);
+    res.status(500).json({ error: 'Failed to save feedback.' });
   }
 });
 
@@ -988,7 +1269,8 @@ router.get('/history', requireAuth, async (req: AuthenticatedRequest, res: Respo
 
     res.json({ history });
   } catch (err: any) {
-    res.status(500).json({ error: err.message || 'Failed to fetch history.' });
+    console.error('Failed to fetch history.', err);
+    res.status(500).json({ error: 'Failed to fetch history.' });
   }
 });
 

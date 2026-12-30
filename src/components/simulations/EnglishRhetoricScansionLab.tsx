@@ -197,7 +197,7 @@ export const EnglishRhetoricScansionLab: React.FC = () => {
           <div className="rounded-2xl bg-canvas border border-line p-5 text-white space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
               <span className="text-violet-300">Metrical Grid ({analysis.feetLabel})</span>
-              <span className="text-[#E4E4EA] tabular-nums">{analysis.totalSyllables} Syllables · {analysis.words.length} Words</span>
+              <span className="text-[#E4E4EA] tabular-nums">{analysis.totalSyllables} {analysis.totalSyllables === 1 ? 'Syllable' : 'Syllables'} · {analysis.words.length} {analysis.words.length === 1 ? 'Word' : 'Words'}</span>
             </div>
 
             <div className="flex flex-wrap gap-3 py-2">

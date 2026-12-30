@@ -222,6 +222,9 @@ export const FormattedMathText: React.FC<FormattedMathTextProps> = React.memo(({
       const html = katex.renderToString(formula, {
         displayMode: display,
         throwOnError: true,
+        // Explicit: never honor \href/\includegraphics trust commands from
+        // user/AI-generated TeX (matches FormulaInspectorModal policy).
+        trust: false,
       });
       return (
         <span

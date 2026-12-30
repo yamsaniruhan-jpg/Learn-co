@@ -4,11 +4,15 @@
  * Handles calculating, updating, validating, and persisting daily learning streak data
  * across browser sessions, user sign-in events, and calendar day boundaries.
  * 
- * Core Streak Rules:
- * 1. If a person signs in / uses the app today for the first time: streak starts at 1 today.
- * 2. If the person signs in tomorrow again (difference = 1 day): streak continues (increments by 1).
- * 3. If the person signs in multiple times on the same day (difference = 0): streak maintains current count.
- * 4. If the difference between last active day and today is > 1 day: streak breaks and restarts at 1 today.
+ * Core Streak Rules (activity-based, never sign-in-based):
+ * 1. Merely opening/signing in on a day does NOT start or extend a streak.
+ * 2. A recorded qualifying activity today starts a streak at 1 (no prior
+ *    activity) or extends it by 1 (last activity was yesterday).
+ * 3. Multiple activities on the same day keep the streak unchanged.
+ * 4. If the last recorded activity was > 1 day ago, the streak is broken (0)
+ *    until the next recorded activity restarts it at 1.
+ * For signed-in users the server gamification record is authoritative; this
+ * manager is only a Guest Preview / local-activity fallback.
  */
 
 export interface StreakData {
@@ -77,28 +81,19 @@ export function getDaysDifference(dateStr1: string, dateStr2: string): number {
 /**
  * Get initial default streak state
  */
-export function getDefaultStreakData(initialStreak = 1, longestStreak = 1): StreakData {
-  const today = formatDateToDateKey();
-  const history: string[] = [today];
-
-  const dailyActivities: StreakData['dailyActivities'] = {
-    [today]: {
-      questionsSolved: 0,
-      xpEarned: 0,
-      minutesStudied: 0,
-      sessionsCompleted: 0,
-    },
-  };
-
+export function getDefaultStreakData(initialStreak = 0, longestStreak = 0): StreakData {
+  // A brand-new learner has done nothing yet: streak 0, no activity history,
+  // no last-active date. Streaks are earned via recordDailyActivity().
+  const currentStreak = Math.max(0, initialStreak);
   return {
-    currentStreak: Math.max(1, initialStreak),
-    longestStreak: Math.max(1, longestStreak, initialStreak),
-    lastActiveDate: today,
-    streakHistory: history,
-    dailyActivities,
+    currentStreak,
+    longestStreak: Math.max(0, longestStreak, currentStreak),
+    lastActiveDate: '',
+    streakHistory: [],
+    dailyActivities: {},
     freezeDaysRemaining: 1,
-    isStreakActiveToday: true,
-    streakStatus: 'ACTIVE_TODAY',
+    isStreakActiveToday: false,
+    streakStatus: 'BROKEN',
   };
 }
 
@@ -107,13 +102,13 @@ export function getDefaultStreakData(initialStreak = 1, longestStreak = 1): Stre
  */
 export function loadUserStreak(userId: string = DEFAULT_USER_ID): StreakData {
   if (typeof window === 'undefined') {
-    return getDefaultStreakData(1, 1);
+    return getDefaultStreakData();
   }
 
   try {
     const raw = localStorage.getItem(`${STORAGE_KEY_PREFIX}${userId}`);
     if (!raw) {
-      const initial = getDefaultStreakData(1, 1);
+      const initial = getDefaultStreakData();
       saveUserStreak(userId, initial);
       return initial;
     }
@@ -122,7 +117,7 @@ export function loadUserStreak(userId: string = DEFAULT_USER_ID): StreakData {
     return computeCurrentStreakStatus(parsed, userId);
   } catch (e) {
     console.warn('Failed to load streak from localStorage, using default', e);
-    return getDefaultStreakData(1, 1);
+    return getDefaultStreakData();
   }
 }
 
@@ -146,70 +141,77 @@ export function saveUserStreak(userId: string = DEFAULT_USER_ID, streakData: Str
  * - If missed more than 1 day (gap > 1 day): breaks streak and restarts at 1 today.
  */
 export function computeCurrentStreakStatus(streakData: StreakData, userId: string = DEFAULT_USER_ID): StreakData {
+  // Read-only reconciliation against today: this function must NEVER
+  // increment the streak, stamp today as active, or add today to history.
+  // Only recordDailyActivity() (a real qualifying action) may do that.
+  void userId;
   const today = formatDateToDateKey();
   const lastActive = streakData.lastActiveDate;
+  const currentStreak = Math.max(0, streakData.currentStreak || 0);
+  const longestStreak = Math.max(currentStreak, streakData.longestStreak || 0);
 
   if (!lastActive) {
-    const freshData: StreakData = {
+    return {
       ...streakData,
-      currentStreak: 1,
-      longestStreak: Math.max(1, streakData.longestStreak || 1),
-      lastActiveDate: today,
-      isStreakActiveToday: true,
-      streakStatus: 'ACTIVE_TODAY',
-      streakHistory: [today],
+      currentStreak,
+      longestStreak,
+      isStreakActiveToday: false,
+      streakStatus: currentStreak > 0 ? streakData.streakStatus : 'BROKEN',
     };
-    saveUserStreak(userId, freshData);
-    return freshData;
   }
 
   const daysDiff = getDaysDifference(lastActive, today);
 
-  if (daysDiff === 0) {
-    // Already active today
-    const updated: StreakData = {
-      ...streakData,
-      currentStreak: Math.max(1, streakData.currentStreak || 1),
-      isStreakActiveToday: true,
-      streakStatus: 'ACTIVE_TODAY',
-    };
-    return updated;
-  } else if (daysDiff === 1) {
-    // User was active yesterday and signed in today -> Streak continues!
-    const newStreak = (streakData.currentStreak || 0) + 1;
-    const historySet = new Set(streakData.streakHistory || []);
-    historySet.add(today);
-    
-    const updated: StreakData = {
-      ...streakData,
-      currentStreak: newStreak,
-      longestStreak: Math.max(streakData.longestStreak || 0, newStreak),
-      lastActiveDate: today,
-      isStreakActiveToday: true,
-      streakStatus: 'EXTENDED',
-      streakHistory: Array.from(historySet).sort(),
-    };
-    saveUserStreak(userId, updated);
-    return updated;
-  } else if (daysDiff > 1) {
-    // User missed one or more whole calendar days -> Break streak and start fresh today!
-    const historySet = new Set(streakData.streakHistory || []);
-    historySet.add(today);
-
-    const updated: StreakData = {
-      ...streakData,
-      currentStreak: 1,
-      longestStreak: Math.max(streakData.longestStreak || 1, 1),
-      lastActiveDate: today,
-      isStreakActiveToday: true,
-      streakStatus: 'ACTIVE_TODAY',
-      streakHistory: Array.from(historySet).sort(),
-    };
-    saveUserStreak(userId, updated);
-    return updated;
+  if (daysDiff < 0) {
+    // Clock/timezone moved backwards: leave the recorded streak untouched.
+    return { ...streakData, currentStreak, longestStreak };
   }
 
-  return streakData;
+  if (daysDiff === 0) {
+    const todayActivity = streakData.dailyActivities?.[today];
+    const hasRecordedActivityToday =
+      (streakData.streakHistory || []).includes(today) ||
+      Boolean(
+        todayActivity &&
+          (todayActivity.questionsSolved > 0 ||
+            todayActivity.xpEarned > 0 ||
+            todayActivity.minutesStudied > 0 ||
+            todayActivity.sessionsCompleted > 0)
+      );
+    return {
+      ...streakData,
+      currentStreak,
+      longestStreak,
+      isStreakActiveToday: hasRecordedActivityToday,
+      streakStatus: hasRecordedActivityToday
+        ? 'ACTIVE_TODAY'
+        : currentStreak > 0
+          ? 'AT_RISK'
+          : 'BROKEN',
+    };
+  }
+
+  if (daysDiff === 1) {
+    // Active yesterday, nothing recorded today yet: streak is AT RISK, not
+    // extended. It only extends when an activity is recorded today.
+    return {
+      ...streakData,
+      currentStreak,
+      longestStreak,
+      isStreakActiveToday: false,
+      streakStatus: 'AT_RISK',
+    };
+  }
+
+  // daysDiff > 1: at least one whole day was missed -> streak broken.
+  // Keep lastActiveDate/history pointing at the last REAL activity.
+  return {
+    ...streakData,
+    currentStreak: 0,
+    longestStreak,
+    isStreakActiveToday: false,
+    streakStatus: 'BROKEN',
+  };
 }
 
 /**
@@ -238,13 +240,18 @@ export function recordDailyActivity(
     } else if (daysDiff === 1) {
       newCurrentStreak = (currentData.currentStreak || 0) + 1;
       status = 'EXTENDED';
+    } else if (daysDiff < 0) {
+      // Activity timestamp precedes the last recorded day (clock/tz shift):
+      // keep the existing streak rather than resetting it.
+      newCurrentStreak = Math.max(1, currentData.currentStreak || 0);
+      status = 'ACTIVE_TODAY';
     } else {
       newCurrentStreak = 1;
       status = 'ACTIVE_TODAY';
     }
   }
 
-  const newLongestStreak = Math.max(currentData.longestStreak || 1, newCurrentStreak);
+  const newLongestStreak = Math.max(currentData.longestStreak || 0, newCurrentStreak);
 
   // Update streak history list
   const historySet = new Set(currentData.streakHistory || []);
