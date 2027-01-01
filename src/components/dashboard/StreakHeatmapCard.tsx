@@ -216,13 +216,13 @@ export const StreakHeatmapCard: React.FC<StreakHeatmapCardProps> = ({
             return (
               <span
                 key={`ms-${m}`}
-                className={
+                className={`streak-milestone-icon ${
                   reached
                     ? 'text-[#4CAF8E] dark:text-[#5AC29E] font-extrabold'
                     : m === milestone.nextMilestone
                     ? 'text-brand-text dark:text-[#A89CF7] font-extrabold'
                     : ''
-                }
+                }`}
               >
                 {reached ? `✓${m}d` : `${m}d`}
               </span>
