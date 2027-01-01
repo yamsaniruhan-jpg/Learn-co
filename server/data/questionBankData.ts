@@ -2,6 +2,7 @@ import { QuestionBankItem } from '../../src/types/curriculum';
 import { CURRICULUM_DATA } from '../../src/data/curriculumData';
 import { QuestionGeneratorEngine } from '../services/questionGeneratorEngine';
 import { CHEMISTRY_SYLLABUS_PRACTICE } from './chemistrySyllabusPractice';
+import { VERIFIED_NSEC_2026_CHEMISTRY_PYQS } from './chemistryOfficialPyqs';
 
 const CORE_QUESTION_BANK: QuestionBankItem[] = [
   // ==========================================
