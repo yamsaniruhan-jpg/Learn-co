@@ -167,28 +167,28 @@ function nsec2025Question(
 /** Selected NSEC 2025 Paper Code 31 items, paraphrased and matched to the final key. */
 export const VERIFIED_NSEC_2025_CHEMISTRY_PYQS: QuestionBankItem[] = [
   nsec2025Question(
-    'nsec-2025-31-q1','1','chem-ch-inorganic-chemistry-extended','chem-topic-periodicity','chem-concept-periodic-trends',
+    'nsec-2025-31-q1','1','chem-ch-inorganic-group-chemistry-detail','chem-topic-main-group','chem-concept-periodic-trends',
     'Among Ca, V, Cr and Mn, which element has the highest second ionisation energy?',
     ['V','Ca','Cr','Mn'],'Cr',
     'The final NSEC 2025 key gives option (c), Cr. The unusually stable half-filled 3d configuration of Cr⁺ makes removal of the next electron energetically demanding.',
     ['Identify the electron configuration of the singly charged ions.','Cr⁺ has a 3d⁵ arrangement.','Removing an electron disrupts this particularly stable half-filled subshell; the official final key records option (c).']
   ),
   nsec2025Question(
-    'nsec-2025-31-q2','2','chem-ch-chemical-bonding-extended','chem-topic-molecular-shape-polarity','chem-concept-dipole-moment',
+    'nsec-2025-31-q2','2','chem-ch-atomic-bonding-extended','chem-topic-bonding-shape','chem-concept-vsepr-hybridisation',
     'Which of the following molecules has a non-zero permanent dipole moment?',
     ['BF₃','XeF₄','SiF₄','SF₄'],'SF₄',
     'The final NSEC 2025 key gives option (d). SF₄ has a seesaw molecular shape, so its bond dipoles do not cancel.',
     ['Determine the molecular geometry of each candidate.','BF₃, XeF₄ and SiF₄ have symmetric arrangements whose bond dipoles cancel.','SF₄ is seesaw-shaped and polar; the final key records option (d).']
   ),
   nsec2025Question(
-    'nsec-2025-31-q10','10','chem-ch-chemical-bonding-extended','chem-topic-molecular-orbital-theory','chem-concept-bond-order',
+    'nsec-2025-31-q10','10','chem-ch-quantum-structure-detail','chem-topic-bond-energy-lattice','chem-concept-molecular-orbital-bond-order',
     'For the species O₂⁺, O₂⁻, CO and O₂²⁻, which sequence gives their bond orders in that order?',
     ['3, 1.5, 3, 1','2, 2.5, 1, 1','1.5, 2.5, 3, 2','2.5, 1.5, 3, 1'],'2.5, 1.5, 3, 1',
     'The final key gives option (d). MO electron counting gives bond orders 2.5 for O₂⁺ and 1.5 for O₂⁻; CO has bond order 3 and peroxide O₂²⁻ has bond order 1.',
     ['Apply the molecular-orbital bond-order expression (bonding electrons − antibonding electrons)/2.','Removing one electron from O₂ increases bond order to 2.5; adding one lowers it to 1.5.','CO is conventionally assigned bond order 3, while O₂²⁻ has bond order 1.','The resulting sequence is 2.5, 1.5, 3, 1.']
   ),
   nsec2025Question(
-    'nsec-2025-31-q12','12','chem-ch-analytical-chemistry','chem-topic-complexometric-titration','chem-concept-edta-titration',
+    'nsec-2025-31-q12','12','chem-ch-practical-analytical-extended','chem-topic-volumetric-qualitative','chem-concept-qualitative-inorganic-analysis',
     'A 1.25 g sample containing 1.25 g CaCO₃ is made up to 1.00 L. A 10.0 mL aliquot is titrated with 0.0198 M EDTA in a 1:1 Ca²⁺:EDTA reaction. What pair matches the calculated EDTA volume and sample concentration?',
     ['6.31 mL and 0.125 M','10.00 mL and 0.0125 M','6.31 mL and 0.0125 M','10.00 mL and 0.125 M'],'6.31 mL and 0.0125 M',
     'The final key gives option (c). The 1.25 g CaCO₃ in 1.00 L corresponds to 0.0125 mol L⁻¹. A 10.0 mL aliquot contains 1.25×10⁻⁴ mol, requiring 6.31 mL of 0.0198 M EDTA.',
