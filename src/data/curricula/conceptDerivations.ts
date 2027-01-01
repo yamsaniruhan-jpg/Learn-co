@@ -59,5 +59,41 @@ export const CONCEPT_DERIVATIONS: Record<string, DerivationOrProof[]> = {
       validityConditions: ['A is a square matrix over a field where its characteristic polynomial splits; over ℂ this always holds.', 'Eigenvalues are counted with algebraic multiplicity.'],
       examTracks: ['jee_advanced', 'ai_ml_foundations', 'stem_olympiad']
     }
+  ],
+  'concept-work-energy-theorem': [
+    {
+      id: 'derivation-work-energy-from-newton',
+      title: 'Work–Energy Theorem from Newton’s Second Law',
+      kind: 'derivation',
+      prerequisites: ['Newton’s second law', 'Work by a force', 'Kinematic identity'],
+      steps: [
+        'For a particle of constant mass, Newton’s second law along its instantaneous direction of motion is F_net = ma.',
+        'Use a = dv/dt and v = ds/dt to write a = v(dv/ds) wherever the path parameter is regular.',
+        'Multiply F_net = mv(dv/ds) by ds: F_net ds = mv dv.',
+        'Integrate between the initial and final states: ∫F_net ds = ∫m v dv.',
+        'The left side is net work; the right side is (1/2)m(v₂² − v₁²).'
+      ],
+      conclusion: 'W_net = ΔK = (1/2)mv₂² − (1/2)mv₁² for constant mass in the non-relativistic regime.',
+      validityConditions: ['Mass is constant.', 'Classical, non-relativistic mechanics applies.', 'Net work is evaluated along the actual path.'],
+      examTracks: ['jee_main', 'jee_advanced', 'neet', 'iapt_exams', 'ipho', 'stem_olympiad']
+    }
+  ],
+  'concept-impulse-momentum': [
+    {
+      id: 'derivation-impulse-momentum',
+      title: 'Impulse as the change in momentum',
+      kind: 'derivation',
+      prerequisites: ['Newton’s second law in momentum form', 'Definite integration'],
+      steps: [
+        'Start from the general form of Newton’s second law: F⃗_net = d p⃗/dt.',
+        'Rearrange over a short time interval: F⃗_net dt = d p⃗.',
+        'Integrate both sides from t₁ to t₂.',
+        'The time integral of net force is the impulse J⃗; the momentum integral is p⃗₂ − p⃗₁.',
+        'Therefore the impulse equals the change in momentum, including its direction.'
+      ],
+      conclusion: 'J⃗ = ∫ₜ₁ᵗ₂ F⃗_net dt = Δp⃗.',
+      validityConditions: ['Use the net external force on the selected system.', 'The momentum form of Newton’s second law applies in an inertial frame.'],
+      examTracks: ['jee_main', 'jee_advanced', 'neet', 'iapt_exams', 'ipho', 'stem_olympiad']
+    }
   ]
 };
