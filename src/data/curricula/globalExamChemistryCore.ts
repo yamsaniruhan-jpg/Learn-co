@@ -1,7 +1,7 @@
 import type { ChapterAddition } from './curriculumExpansion';
 import type { DerivationOrProof } from '../../types/curriculum';
 
-const TRACKS = ['jee_main','jee_advanced','neet','nsejs','iapt_exams','icho','stem_olympiad'] as const;
+const TRACKS = ['jee_main','jee_advanced','neet','iapt_exams','icho','stem_olympiad'] as const;
 type Formula = { label:string; latex:string; explanation:string };
 function makeConcept(id:string,title:string,summary:string,theory:string,intuition:string,formulas:Formula[],observations:string[],problem:string,steps:string[],answer:string,trap:string,wrong:string,correct:string,counter:string,prompt:string,options:string[],correctIndex:number,explanation:string,difficulty:'easy'|'medium'|'medium_hard'|'hard'='medium') {
  return {id,title,summary,difficulty,estimatedMinutes:22,xpReward:40,examTracks:[...TRACKS],formalDefinition:theory,intuitiveExplanation:intuition,keyFormulas:formulas,keyObservations:observations,derivationsOrProofs:[] as DerivationOrProof[],workedExamples:[{id:'we-'+id,title:title+' — worked example',problemStatement:problem,difficulty,stepByStepSolution:steps,finalAnswer:answer,keyTakeaway:'Write the balanced model, state assumptions, then check units and limiting cases.'}],commonPitfalls:[{id:'cp-'+id,trapTitle:trap,flawedReasoning:wrong,correctConcept:correct,counterExample:counter}],prerequisites:[],relatedConcepts:[],miniCheckQuestion:{prompt,options,correctIndex,explanation}};
@@ -154,8 +154,17 @@ const DERIVATION_MAP: Record<string, DerivationOrProof[]> = {
   examTracks:['jee_main','jee_advanced','neet','iapt_exams','icho','stem_olympiad']
  }]
 };
+const NSEJS_FOUNDATION_IDS = new Set([
+ 'chem-concept-mole-avogadro','chem-concept-empirical-molecular-formula',
+ 'chem-concept-quantum-numbers','chem-concept-electronic-configuration',
+ 'chem-concept-periodic-trends','chem-concept-ionic-covalent-bond',
+ 'chem-concept-vsepr-hybridisation','chem-concept-intermolecular-forces',
+ 'chem-concept-organic-nomenclature','chem-concept-structural-stereoisomerism',
+ 'chem-concept-hydrocarbon-reactions','chem-concept-oxidation-number-redox'
+]);
 for (const group of [additions, extended, organicInorganic, practicalAndSynthesis]) {
  for (const chapter of group) for (const t of chapter.topics ?? []) for (const s of t.subtopics) for (const concept of s.concepts) {
+  if (NSEJS_FOUNDATION_IDS.has(concept.id)) concept.examTracks.push('nsejs');
   const proofs = DERIVATION_MAP[concept.id];
   if (proofs) concept.derivationsOrProofs = proofs;
  }
