@@ -4,6 +4,7 @@ import { QuestionGeneratorEngine } from '../services/questionGeneratorEngine';
 import { CHEMISTRY_SYLLABUS_PRACTICE } from './chemistrySyllabusPractice';
 import { VERIFIED_NSEC_2026_CHEMISTRY_PYQS, VERIFIED_NSEC_2025_CHEMISTRY_PYQS, VERIFIED_NSEC_2024_CHEMISTRY_PYQS } from './chemistryOfficialPyqs';
 import { ICHO_CHEMISTRY_PRACTICE } from '../../src/data/curricula/ichoChemistryCompletion';
+import { VERIFIED_NSEB_2026_BIOLOGY_PYQS, VERIFIED_NSEB_HISTORICAL_BIOLOGY_PYQS } from './biologyOfficialPyqs';
 
 const CORE_QUESTION_BANK: QuestionBankItem[] = [
   // ==========================================
@@ -4179,7 +4180,7 @@ const NORMALIZED_CORE_QUESTION_BANK = CORE_QUESTION_BANK.map((question) => {
   return { ...question, examTracks: specificTracks.length ? specificTracks : BIOLOGY_QUESTION_TRACKS };
 });
 
-export const MASTER_QUESTION_BANK: QuestionBankItem[] = [...NORMALIZED_CORE_QUESTION_BANK, ...CHEMISTRY_SYLLABUS_PRACTICE, ...VERIFIED_NSEC_2026_CHEMISTRY_PYQS, ...VERIFIED_NSEC_2025_CHEMISTRY_PYQS, ...VERIFIED_NSEC_2024_CHEMISTRY_PYQS, ...ICHO_CHEMISTRY_PRACTICE];
+export const MASTER_QUESTION_BANK: QuestionBankItem[] = [...NORMALIZED_CORE_QUESTION_BANK, ...CHEMISTRY_SYLLABUS_PRACTICE, ...VERIFIED_NSEC_2026_CHEMISTRY_PYQS, ...VERIFIED_NSEC_2025_CHEMISTRY_PYQS, ...VERIFIED_NSEC_2024_CHEMISTRY_PYQS, ...ICHO_CHEMISTRY_PRACTICE, ...VERIFIED_NSEB_2026_BIOLOGY_PYQS, ...VERIFIED_NSEB_HISTORICAL_BIOLOGY_PYQS];
 const seenBankIds = new Set<string>(MASTER_QUESTION_BANK.map((q) => q.id));
 
 for (const subject of CURRICULUM_DATA) {
