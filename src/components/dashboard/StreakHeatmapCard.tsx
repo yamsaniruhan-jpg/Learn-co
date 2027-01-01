@@ -1,5 +1,6 @@
 import React, { useId, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
+import { AnimatedNumber } from '../ui/AnimatedNumber';
 import {
   Flame,
   Shield,
@@ -120,10 +121,10 @@ export const StreakHeatmapCard: React.FC<StreakHeatmapCardProps> = ({
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
               <h3 className="text-sm font-bold text-ink font-display tabular-nums">
-                {milestone.current}-Day Streak
+                <AnimatedNumber value={milestone.current} suffix="-Day" /> Streak
               </h3>
               <span className="text-caption text-ink-soft tabular-nums">
-                Best {milestone.longest}d · {activeDayCount}/84d · {freezeShields} freeze
+                Best <AnimatedNumber value={milestone.longest} suffix="d" /> · <AnimatedNumber value={activeDayCount} suffix="/84d" /> · <AnimatedNumber value={freezeShields} suffix=" freeze" />
               </span>
             </div>
             <p className="text-caption text-ink-soft truncate">

@@ -50,6 +50,7 @@ import {
   PromotionCelebrationModal,
   type PromotionCelebrationData,
 } from './PromotionCelebrationModal';
+import { AnimatedNumber } from '../ui/AnimatedNumber';
 
 export interface LeaderboardProps {
   entries?: LeaderboardEntry[];
@@ -471,7 +472,7 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({
                 </span>
               </div>
               <h3 className="text-base sm:text-lg font-black text-white font-display flex flex-wrap items-center gap-2 tabular-nums">
-                <span>Rank #{currentUserEntry.rank} in Division</span>
+                <span>Rank #<AnimatedNumber value={currentUserEntry.rank} /> in Division</span>
                 <span className="text-xs font-black px-2.5 py-0.5 rounded-lg bg-[#0D2E23] text-emerald-300 border border-[#34B88A] whitespace-nowrap">
                   {currentUserEntry.rank <= userStageDetails.stage.promotionTopCount ? 'Promotion Zone 🚀' : 'Safe Zone 🛡️'}
                 </span>
@@ -502,7 +503,7 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({
               <div className="text-caption text-[#E2E0F0] font-bold uppercase tracking-wider">Active Streak</div>
               <div className="text-sm font-black text-orange-400 flex items-center justify-center gap-1 mt-0.5 tabular-nums">
                 <Flame className={`w-4 h-4 fill-orange-500 text-orange-500 ${(currentUserEntry?.streakDays ?? effectiveUserStreak) > 0 ? 'streak-flame-live' : ''}`} />
-                <span>{currentUserEntry?.streakDays ?? effectiveUserStreak} Days</span>
+                <span><AnimatedNumber value={currentUserEntry?.streakDays ?? effectiveUserStreak} suffix=" Days" /></span>
               </div>
             </div>
 
@@ -951,7 +952,7 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({
                   <div className="col-span-4 sm:col-span-4 md:col-span-2 text-right tabular-nums">
                     <div className="inline-flex items-center gap-1 font-black text-xs sm:text-sm text-amber-700 dark:text-amber-400">
                       <Zap className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
-                      <span>{scholar.xp.toLocaleString()}</span>
+                      <AnimatedNumber value={scholar.xp} />
                       <span className="text-caption font-bold text-ink-muted">XP</span>
                     </div>
                     {scholar.xp === 0 && (

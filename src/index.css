@@ -488,3 +488,12 @@
 .market-stars { display: inline-flex; align-items: center; gap: 1px; color: var(--color-border-strong); }
 .market-stars .lucide-star { fill: transparent; }
 .market-stars .lucide-star.is-filled { color: #D97706; fill: #F59E0B; }
+
+
+/* Small, non-layout-shifting feedback for changing progress metrics. */
+@keyframes metric-highlight {
+  0% { text-shadow: 0 0 0 rgba(108, 92, 231, 0); }
+  45% { text-shadow: 0 0 12px rgba(108, 92, 231, 0.28); }
+  100% { text-shadow: 0 0 0 rgba(108, 92, 231, 0); }
+}
+.metric-highlight { animation: metric-highlight 560ms ease-out; }
