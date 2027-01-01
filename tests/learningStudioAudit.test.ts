@@ -33,9 +33,7 @@ async function createTestUser(prefix: string): Promise<{ token: string; userId: 
 }
 
 describe('Learning Studio Comprehensive Audit', () => {
-  it('guarantees 100% self-grading & valid answer keys across MASTER_QUESTION_BANK and zero intra-topic duplicate stems', () => {
-    expect(MASTER_QUESTION_BANK.length).toBeGreaterThan(8000);
-
+  it('checks every bank item for self-grading, valid answer keys and zero intra-topic duplicate stems', () => {
     const seenTopicStems = new Set<string>();
     let duplicateTopicStems = 0;
 

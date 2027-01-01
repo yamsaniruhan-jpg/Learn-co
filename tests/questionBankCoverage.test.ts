@@ -9,7 +9,7 @@ describe('per-topic question-bank coverage audit', () => {
     const topicCount = CURRICULUM_DATA.reduce((sum, subject) =>
       sum + subject.chapters.reduce((chapterSum, chapter) => chapterSum + chapter.topics.length, 0), 0);
     expect(report).toHaveLength(topicCount);
-    expect(new Set(report.map(row => row.topicId)).size).toBe(topicCount);
+    expect(new Set(report.map(row => `${row.subjectId}::${row.chapterId}::${row.topicId}`)).size).toBe(topicCount);
   });
 
   it('counts only questions mapped to the exact subject, chapter and topic', () => {
