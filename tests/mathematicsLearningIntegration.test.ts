@@ -14,7 +14,7 @@ describe('Mathematics verified PYQ and adaptive-practice integration', () => {\n
         subtopic.concepts.map((concept) => concept.id)
       ))
     ));
-    expect(VERIFIED_JEE_ADVANCED_2026_MATHEMATICS_PYQS).toHaveLength(3);
+    expect(VERIFIED_JEE_ADVANCED_2026_MATHEMATICS_PYQS).toHaveLength(4);
     for (const question of VERIFIED_JEE_ADVANCED_2026_MATHEMATICS_PYQS) {
       expect(concepts.has(question.conceptId), question.id).toBe(true);
       expect(question.sourceType).toBe('official_pyq');
