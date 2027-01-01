@@ -190,9 +190,6 @@ router.post('/session/start', requireAuth, async (req: AuthenticatedRequest, res
 // ============================================
 // TIMED OLYMPIAD MOCK CONTEST ENDPOINTS
 // ============================================
-const CONTEST_TTL_MS = 2 * 60 * 60 * 1000;
-
-
 const CONTEST_TITLES: Record<OlympiadDiscipline, string> = {
   imo: 'IMO / INMO Mathematics Olympiad Mock Contest',
   ipho: 'IPhO Physics Olympiad Mock Contest',
@@ -202,7 +199,6 @@ const CONTEST_TITLES: Record<OlympiadDiscipline, string> = {
   ict: 'ICT International Coding & Informatics Mock Contest',
   mixed: 'All-Olympiad Multi-Discipline Mock Contest',
 };
-
 
 // POST /api/learning/contest/start
 router.post('/contest/start', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
@@ -276,6 +272,41 @@ router.post('/contest/start', requireAuth, async (req: AuthenticatedRequest, res
   }
 });
 
+// GET /api/learning/contest/:contestId
+// Allows a learner to resume an active contest after a page refresh or server restart.
+router.get('/contest/:contestId', requireAuth, (req: AuthenticatedRequest, res: Response) => {
+  const record = Database.getLearningContest(req.params.contestId);
+  if (!record || record.status !== 'active') {
+    res.status(404).json({ error: 'Active contest not found.', code: 'CONTEST_NOT_FOUND' });
+    return;
+  }
+  if (record.userId !== req.userId) {
+    res.status(403).json({ error: 'Contest belongs to a different account.' });
+    return;
+  }
+  const timing = evaluateContestTiming(record.startedAt, record.durationSeconds);
+  if (timing.status !== 'valid') {
+    void Database.saveLearningContest({ ...record, status: 'expired' });
+    res.status(410).json({ error: 'The contest time limit has expired.', code: 'CONTEST_EXPIRED' });
+    return;
+  }
+  const questions = record.questionIds.map((id) => findMasterQuestionById(id) || resolveParameterizedQuestionById(id));
+  if (questions.some((question) => !question)) {
+    res.status(409).json({ error: 'One or more contest questions are unavailable.', code: 'CONTEST_QUESTION_UNAVAILABLE' });
+    return;
+  }
+  res.json({
+    success: true,
+    contestId: record.contestId,
+    track: record.track,
+    title: record.title,
+    durationSeconds: record.durationSeconds,
+    startedAt: record.startedAt,
+    elapsedSeconds: timing.elapsedSeconds,
+    questions: questions.map(({ correctAnswer: _answer, explanation: _explanation, stepByStepSolution: _steps, ...safe }) => safe),
+  });
+});
+
 // POST /api/learning/contest/submit
 router.post('/contest/submit', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
   try {
@@ -313,7 +344,7 @@ router.post('/contest/submit', requireAuth, async (req: AuthenticatedRequest, re
       return;
     }
     if (contestTiming.status === 'expired') {
-      activeContests.delete(record.contestId);
+      await Database.saveLearningContest({ ...record, status: 'expired' });
       res.status(410).json({ error: 'The contest time limit has expired. Start a new contest.', code: 'CONTEST_EXPIRED' });
       return;
     }
