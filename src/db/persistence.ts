@@ -92,6 +92,7 @@ export interface MemoryStoreShape {
   aiCreditTransactions?: any[];
   aiResponseCache?: Record<string, any>;
   aiQuestionBank?: Record<string, any>;
+  learningContests?: Record<string, any>;
 }
 
 /**
