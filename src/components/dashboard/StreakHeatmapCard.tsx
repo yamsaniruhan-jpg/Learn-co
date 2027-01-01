@@ -1,5 +1,6 @@
 import React, { useId, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
+import { AnimatedNumber } from '../ui/AnimatedNumber';
 import {
   Flame,
   Shield,
@@ -114,16 +115,16 @@ export const StreakHeatmapCard: React.FC<StreakHeatmapCardProps> = ({
       {/* Top Row: Streak Count, Brief Summary & View Switcher */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-8 h-8 rounded-xl bg-[#FFB84D] text-ink flex items-center justify-center shrink-0">
+          <div className="w-8 h-8 rounded-xl bg-[#FFB84D] text-ink flex items-center justify-center shrink-0 streak-emblem">
             <Flame className={`w-4 h-4 fill-[#2D2A4A] ${milestone.current > 0 ? 'streak-flame-live' : ''}`} />
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
               <h3 className="text-sm font-bold text-ink font-display tabular-nums">
-                {milestone.current}-Day Streak
+                <AnimatedNumber value={milestone.current} suffix="-Day" /> Streak
               </h3>
               <span className="text-caption text-ink-soft tabular-nums">
-                Best {milestone.longest}d · {activeDayCount}/84d · {freezeShields} freeze
+                Best <AnimatedNumber value={milestone.longest} suffix="d" /> · <AnimatedNumber value={activeDayCount} suffix="/84d" /> · <AnimatedNumber value={freezeShields} suffix=" freeze" />
               </span>
             </div>
             <p className="text-caption text-ink-soft truncate">
@@ -215,13 +216,13 @@ export const StreakHeatmapCard: React.FC<StreakHeatmapCardProps> = ({
             return (
               <span
                 key={`ms-${m}`}
-                className={
+                className={`streak-milestone-icon ${
                   reached
                     ? 'text-[#4CAF8E] dark:text-[#5AC29E] font-extrabold'
                     : m === milestone.nextMilestone
                     ? 'text-brand-text dark:text-[#A89CF7] font-extrabold'
                     : ''
-                }
+                }`}
               >
                 {reached ? `✓${m}d` : `${m}d`}
               </span>

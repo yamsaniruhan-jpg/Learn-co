@@ -488,3 +488,61 @@
 .market-stars { display: inline-flex; align-items: center; gap: 1px; color: var(--color-border-strong); }
 .market-stars .lucide-star { fill: transparent; }
 .market-stars .lucide-star.is-filled { color: #D97706; fill: #F59E0B; }
+
+
+/* Small, non-layout-shifting feedback for changing progress metrics. */
+@keyframes metric-highlight {
+  0% { text-shadow: 0 0 0 rgba(108, 92, 231, 0); }
+  45% { text-shadow: 0 0 12px rgba(108, 92, 231, 0.28); }
+  100% { text-shadow: 0 0 0 rgba(108, 92, 231, 0); }
+}
+.metric-highlight { animation: metric-highlight 560ms ease-out; }
+
+
+/* Premium motion layer: energetic feedback with layout-safe transforms. */
+@keyframes podium-aura {
+  0%, 100% { opacity: .32; transform: scale(.92); }
+  50% { opacity: .72; transform: scale(1.06); }
+}
+@keyframes podium-sheen {
+  0% { transform: translateX(-150%) rotate(12deg); opacity: 0; }
+  18% { opacity: .7; }
+  55%, 100% { transform: translateX(240%) rotate(12deg); opacity: 0; }
+}
+@keyframes streak-orbit {
+  0% { transform: scale(.72); opacity: .7; }
+  100% { transform: scale(1.55); opacity: 0; }
+}
+@keyframes milestone-glint {
+  0%, 100% { filter: drop-shadow(0 0 0 rgba(251,191,36,0)); }
+  50% { filter: drop-shadow(0 0 7px rgba(251,191,36,.72)); }
+}
+@keyframes promotion-arrow {
+  0%, 100% { transform: translateY(1px); }
+  50% { transform: translateY(-4px); }
+}
+.podium-entry { position: relative; isolation: isolate; }
+.podium-entry > * { position: relative; z-index: 1; }
+.podium-entry::before {
+  content: ''; position: absolute; z-index: 0; inset: 14% 8% 2%;
+  border-radius: 24px; background: radial-gradient(ellipse, rgba(167,139,250,.20), transparent 70%);
+  opacity: .5; pointer-events: none; animation: podium-aura 3.4s ease-in-out infinite;
+}
+.podium-entry::after {
+  content: ''; position: absolute; z-index: 2; top: 0; bottom: 0; left: -35%; width: 32%;
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,.22), transparent);
+  pointer-events: none; animation: podium-sheen 5.8s ease-in-out infinite;
+}
+.podium-entry:nth-child(2)::after { animation-delay: .8s; }
+.podium-entry:nth-child(3)::after { animation-delay: 1.6s; }
+.streak-emblem { position: relative; isolation: isolate; }
+.streak-emblem::after {
+  content: ''; position: absolute; inset: -3px; border: 1px solid rgba(249,115,22,.58);
+  border-radius: inherit; pointer-events: none; animation: streak-orbit 2.2s ease-out infinite;
+}
+.streak-milestone-icon { animation: milestone-glint 2.4s ease-in-out infinite; }
+.promotion-arrow-motion { animation: promotion-arrow 850ms ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .podium-entry::before, .podium-entry::after, .streak-emblem::after,
+  .streak-milestone-icon, .promotion-arrow-motion { animation: none !important; }
+}

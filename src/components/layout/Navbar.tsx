@@ -15,6 +15,7 @@ import { getGuestQuotaRemaining, GUEST_LIMITS, GUEST_QUOTA_UPDATED_EVENT } from 
 import { notify } from '../ui/Toast';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { LanguageSwitcher } from './LanguageSwitcher';
+import { AnimatedNumber } from '../ui/AnimatedNumber';
 
 interface NavbarProps {
   activeTab: string;
@@ -131,11 +132,11 @@ function NavbarInner({
           {!isOnline && <span role="status" aria-label="Offline mode" className="flex items-center gap-1 text-xs text-ink-muted"><WifiOff size={16}/><span className="hidden sm:inline">Offline</span></span>}
           {isAuthenticated && <>
             <div className="hidden xl:flex text-xs font-semibold gap-2 text-ink-soft me-2 tabular-nums" title="Practice questions remaining today"><span>Quota</span><span>{remaining}/{DAILY_PRACTICE_LIMIT}</span></div>
-            <button type="button" className="hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl hover:bg-subtle" onClick={() => setActiveTab('gamification')}><img src="/illustrations/bolt.webp" decoding="async" alt="" className="size-5 object-contain"/><div className="hidden xl:block font-bold text-sm tabular-nums">{xp} XP</div></button>
+            <button type="button" className="hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl hover:bg-subtle" onClick={() => setActiveTab('gamification')}><img src="/illustrations/bolt.webp" decoding="async" alt="" className="size-5 object-contain"/><div className="hidden xl:block font-bold text-sm tabular-nums"><AnimatedNumber value={xp} suffix=" XP" /></div></button>
           </>}
           <button type="button" className={`streak-chip ${streakPop ? 'streak-pop' : ''}`} onClick={onOpenStreak} title="Open streak calendar">
             <img src="/illustrations/fire.webp" width="20" height="21" decoding="async" alt="" className={streak > 0 ? 'streak-flame-live' : ''} />
-            <span>{streak}<span className="streak-label"> {t('topbar.dayStreak', 'day streak')}</span></span>
+            <span><AnimatedNumber value={streak} /><span className="streak-label"> {t('topbar.dayStreak', 'day streak')}</span></span>
           </button>
           <span className="topbar-divider" />
           <LanguageSwitcher compact />
