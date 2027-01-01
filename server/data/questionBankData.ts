@@ -1,6 +1,7 @@
 import { QuestionBankItem } from '../../src/types/curriculum';
 import { CURRICULUM_DATA } from '../../src/data/curriculumData';
 import { QuestionGeneratorEngine } from '../services/questionGeneratorEngine';
+import { CHEMISTRY_SYLLABUS_PRACTICE } from './chemistrySyllabusPractice';
 
 const CORE_QUESTION_BANK: QuestionBankItem[] = [
   // ==========================================
@@ -4176,7 +4177,7 @@ const NORMALIZED_CORE_QUESTION_BANK = CORE_QUESTION_BANK.map((question) => {
   return { ...question, examTracks: specificTracks.length ? specificTracks : BIOLOGY_QUESTION_TRACKS };
 });
 
-export const MASTER_QUESTION_BANK: QuestionBankItem[] = [...NORMALIZED_CORE_QUESTION_BANK];
+export const MASTER_QUESTION_BANK: QuestionBankItem[] = [...NORMALIZED_CORE_QUESTION_BANK, ...CHEMISTRY_SYLLABUS_PRACTICE];
 const seenBankIds = new Set<string>(MASTER_QUESTION_BANK.map((q) => q.id));
 
 for (const subject of CURRICULUM_DATA) {
