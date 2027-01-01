@@ -7,6 +7,10 @@ on:
       - 'src/data/curricula/mathematicsAdvancedDepth.ts'
       - 'src/data/curriculumData.ts'
       - 'tests/mathematicsCurriculum.test.ts'
+      - 'src/data/curricula/mathematicsOfficialScope.ts'
+      - 'src/data/curricula/jeeAdvancedMathematicsScope.ts'
+      - 'tests/mathematicsOfficialScope.test.ts'
+      - 'tests/jeeAdvancedMathematicsScope.test.ts'
       - '.github/workflows/mathematics-curriculum.yml'
   push:
     branches: [main]
