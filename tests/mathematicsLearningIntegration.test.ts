@@ -4,7 +4,7 @@ import { MATHEMATICS_SYLLABUS_GAPS } from '../src/data/curricula/mathematicsSyll
 import { MATHEMATICS_ADVANCED_DEPTH } from '../src/data/curricula/mathematicsAdvancedDepth';
 import { MATHEMATICS_OLYMPIAD_PROOF_DEPTH } from '../src/data/curricula/mathematicsOlympiadProofDepth';
 import { MATHEMATICS_FOUNDATION_COMPLETION } from '../src/data/curricula/mathematicsFoundationCompletion';
-import { VERIFIED_JEE_ADVANCED_2026_MATHEMATICS_PYQS } from '../server/data/mathematicsOfficialPyqs';
+import { VERIFIED_JEE_ADVANCED_MATHEMATICS_PYQS } from '../server/data/mathematicsOfficialPyqs';
 import { QuestionSelectionEngine } from '../server/services/questionSelectionEngine';
 
 describe('Mathematics verified PYQ and advanced-learning integration', () => {
@@ -51,7 +51,7 @@ describe('Mathematics verified PYQ and advanced-learning integration', () => {
       expect(question.sourceType).toBe('official_pyq');
       expect(question.verificationStatus).toBe('verified');
       expect(question.officialProvenance?.verificationStatus).toBe('verified_official');
-      expect([2025, 2026]).toContain(question.officialProvenance?.year);
+      expect([2024, 2025, 2026]).toContain(question.officialProvenance?.year);
       expect(question.officialProvenance?.officialSourceUrl).toContain('jeeadv.ac.in');
       expect(question.officialProvenance?.answerKeySourceUrl).toContain('jeeadv.ac.in');
       expect(question.stepByStepSolution.length).toBeGreaterThan(2);
