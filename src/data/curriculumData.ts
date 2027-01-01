@@ -20,7 +20,7 @@ import {
   CONCEPT_ENRICHMENT_4,
 } from './curricula/conceptEnrichment';
 
-import { EXAM_TRACKS } from './curriculumMeta';
+import { EXAM_TRACKS } from './curriculumMeta';\nimport { CONCEPT_DERIVATIONS } from './curricula/conceptDerivations';
 export { EXAM_TRACKS };
 
 const BASE_CURRICULUM_DATA: SubjectCurriculum[] = [
@@ -2262,6 +2262,27 @@ for (const subject of CURRICULUM_DATA) {
           }
           if (!concept.miniCheckQuestion) {
             concept.miniCheckQuestion = extra.miniCheckQuestion;
+          }
+        }
+      }
+    }
+  }
+}
+
+// Attach authored, assumption-aware derivations/proofs to their stable concept IDs.
+for (const subject of CURRICULUM_DATA) {
+  for (const chapter of subject.chapters) {
+    for (const topic of chapter.topics) {
+      for (const subtopic of topic.subtopics) {
+        for (const concept of subtopic.concepts) {
+          const derivations = CONCEPT_DERIVATIONS[concept.id];
+          if (derivations?.length) {
+            concept.derivationsOrProofs = [
+              ...(concept.derivationsOrProofs || []),
+              ...derivations.filter((item) =>
+                !(concept.derivationsOrProofs || []).some((existing) => existing.id === item.id)
+              ),
+            ];
           }
         }
       }
