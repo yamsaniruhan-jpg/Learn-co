@@ -22,6 +22,8 @@ import {
 
 import { COMPUTER_SCIENCE_COMPLETION } from './curricula/computerScienceCompletion';
 import { GLOBAL_EXAM_CHEMISTRY_CORE } from './curricula/globalExamChemistryCore';
+import { GLOBAL_EXAM_CHEMISTRY_SYLLABUS_GAPS } from './curricula/globalExamChemistrySyllabusGaps';
+import { GLOBAL_EXAM_ICHO_CHEMISTRY, ICHO_CORE_CONCEPT_IDS } from './curricula/ichoChemistryCompletion';
 import { GLOBAL_EXAM_BIOLOGY_CORE, GLOBAL_EXAM_BIOLOGY_DEPTH } from './curricula/globalExamBiologyCore';
 import { GLOBAL_EXAM_BIOLOGY_SYLLABUS_GAPS } from './curricula/globalExamBiologySyllabusGaps';
 import { NEET_BIOLOGY_DETAILED_COVERAGE } from './curricula/neetBiologyDetailedCoverage';
@@ -2255,7 +2257,25 @@ export const CURRICULUM_DATA: SubjectCurriculum[] = [
 // is removed or reordered. Must run after the amplified-concept merge above so
 // newly added topics also receive their amplified concepts.
 applyCurriculumExpansion(
-  CURRICULUM_DATA, [...COMPUTER_SCIENCE_COMPLETION, ...CURRICULUM_EXPANSION, ...CURRICULUM_EXPANSION_2, ...CURRICULUM_EXPANSION_3, ...CURRICULUM_EXPANSION_4, ...CURRICULUM_EXPANSION_5, ...CURRICULUM_EXPANSION_6, ...OLYMPIAD_EXPANSION_7, ...COMPREHENSIVE_EXAM_EXPANSION_8, ...PLATFORM_COURSES_EXPANSION, ...COMPETITIVE_EXAM_EXPANSION, ...COMPETITIVE_EXAM_EXPANSION_2, ...GLOBAL_EXAM_PHYSICS_EXPANSION, ...GLOBAL_EXAM_KINEMATICS_EXPANSION, ...GLOBAL_EXAM_PHYSICS_COMPLETE_CORE, ...GLOBAL_EXAM_PHYSICS_REMAINDER, ...GLOBAL_EXAM_CHEMISTRY_CORE, ...GLOBAL_EXAM_BIOLOGY_CORE, ...GLOBAL_EXAM_BIOLOGY_DEPTH, ...GLOBAL_EXAM_BIOLOGY_SYLLABUS_GAPS, ...NEET_BIOLOGY_DETAILED_COVERAGE, ...GLOBAL_EXAM_PHYSICS_FOUNDATIONS, ...GLOBAL_EXAM_PHYSICS_ADVANCED, ...MATHEMATICS_COMPLETION, ...MATHEMATICS_SYLLABUS_GAPS, ...MATHEMATICS_ADVANCED_DEPTH, ...DATA_SCIENCE_COMPLETION]);
+  CURRICULUM_DATA, [...COMPUTER_SCIENCE_COMPLETION, ...CURRICULUM_EXPANSION, ...CURRICULUM_EXPANSION_2, ...CURRICULUM_EXPANSION_3, ...CURRICULUM_EXPANSION_4, ...CURRICULUM_EXPANSION_5, ...CURRICULUM_EXPANSION_6, ...OLYMPIAD_EXPANSION_7, ...COMPREHENSIVE_EXAM_EXPANSION_8, ...PLATFORM_COURSES_EXPANSION, ...COMPETITIVE_EXAM_EXPANSION, ...COMPETITIVE_EXAM_EXPANSION_2, ...GLOBAL_EXAM_PHYSICS_EXPANSION, ...GLOBAL_EXAM_KINEMATICS_EXPANSION, ...GLOBAL_EXAM_PHYSICS_COMPLETE_CORE, ...GLOBAL_EXAM_PHYSICS_REMAINDER, ...GLOBAL_EXAM_CHEMISTRY_CORE, ...GLOBAL_EXAM_CHEMISTRY_SYLLABUS_GAPS, ...GLOBAL_EXAM_ICHO_CHEMISTRY, ...GLOBAL_EXAM_BIOLOGY_CORE, ...GLOBAL_EXAM_BIOLOGY_DEPTH, ...GLOBAL_EXAM_BIOLOGY_SYLLABUS_GAPS, ...NEET_BIOLOGY_DETAILED_COVERAGE, ...GLOBAL_EXAM_PHYSICS_FOUNDATIONS, ...GLOBAL_EXAM_PHYSICS_ADVANCED, ...MATHEMATICS_COMPLETION, ...MATHEMATICS_SYLLABUS_GAPS, ...MATHEMATICS_ADVANCED_DEPTH, ...DATA_SCIENCE_COMPLETION]);
+
+// Explicitly tag the Appendix C baseline Chemistry concepts for IChO filtering.
+// Advanced fields remain separately tagged in the dedicated IChO chapter additions.
+const ICHO_CORE_CONCEPT_ID_SET = new Set<string>(ICHO_CORE_CONCEPT_IDS);
+for (const subject of CURRICULUM_DATA) {
+  if (subject.id !== 'chemistry') continue;
+  for (const chapter of subject.chapters) {
+    for (const topic of chapter.topics) {
+      for (const subtopic of topic.subtopics) {
+        for (const concept of subtopic.concepts) {
+          if (ICHO_CORE_CONCEPT_ID_SET.has(concept.id) && !concept.examTracks.includes('icho')) {
+            concept.examTracks = [...concept.examTracks, 'icho'];
+          }
+        }
+      }
+    }
+  }
+}
 
 // Content-completeness pass: fill the worked-example / pitfall / mini-check
 // gaps on concepts that shipped summary-only. Only empty sections are filled;

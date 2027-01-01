@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { CURRICULUM_DATA } from '../src/data/curriculumData';
 import { MASTER_QUESTION_BANK } from '../server/data/questionBankData';
+import { CHEMISTRY_SYLLABUS_REFERENCES } from '../src/data/curricula/globalExamChemistrySyllabusGaps';
 import {
   buildCurriculumIndex,
   validateCurriculum,
@@ -225,5 +226,49 @@ describe('concept content quality', () => {
       .map((entry) => entry.concept.id);
 
     expect(bad).toEqual([]);
+  });
+});
+
+
+describe('Chemistry syllabus completion', () => {
+  const chemistry = CURRICULUM_DATA.find((subject) => subject.id === 'chemistry');
+  const chemistryEntries = index.all.filter((entry) => entry.subjectId === 'chemistry');
+
+  it('adds the missing gases, solids, surface, s-block, metallurgy and biomolecule units', () => {
+    const titles = (chemistry?.chapters || []).map((chapter) => chapter.title.toLowerCase()).join(' | ');
+    for (const expected of [
+      'states of matter: gases and liquids',
+      'solid state and crystal structures',
+      'surface chemistry and colloids',
+      'hydrogen and s-block elements',
+      'metallurgy, qualitative analysis and environmental chemistry',
+      'aromatic chemistry and biomolecules'
+    ]) expect(titles).toContain(expected);
+  });
+
+  it('maps the senior-secondary core to IAPT/NSEC without claiming complete IChO parity', () => {
+    const core = chemistryEntries.filter((entry) => entry.concept.id.startsWith('chem-concept-'));
+    expect(core.length).toBeGreaterThanOrEqual(60);
+    expect(core.every((entry) => entry.concept.examTracks.includes('iapt_exams'))).toBe(true);
+    expect(CHEMISTRY_SYLLABUS_REFERENCES.find((item) => item.exam === 'JEE Advanced 2027')?.status).toBe('2027_syllabus_pending');
+  });
+
+  it('provides linked authored practice for every new Chemistry concept', () => {
+    const added = chemistryEntries.filter((entry) => entry.concept.id.startsWith('chem-gap-'));
+    expect(added.length).toBeGreaterThanOrEqual(15);
+    const missing = added.filter((entry) =>
+      !MASTER_QUESTION_BANK.some((question) => question.conceptId === entry.concept.id)
+    );
+    expect(missing.map((entry) => entry.concept.id)).toEqual([]);
+  });
+
+  it('labels the new Chemistry bank items as LearnCo-authored rather than official PYQs', () => {
+    const authored = MASTER_QUESTION_BANK.filter((question) => question.id.startsWith('chem-practice-'));
+    expect(authored.length).toBeGreaterThanOrEqual(15);
+    expect(authored.every((question) =>
+      question.sourceType === 'learnco_authored' &&
+      question.source.includes('not a previous-year question') &&
+      !question.officialProvenance
+    )).toBe(true);
   });
 });

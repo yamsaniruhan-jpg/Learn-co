@@ -17,6 +17,7 @@ import {
 } from '../services/parameterizedQuestionGenerator';
 import { gradeQuestionAnswer, isValidSubmittedAnswer } from '../../src/utils/gradeAnswer';
 import { invalidateUserAnalyticsCache } from '../services/adaptiveAnalyticsEngine';
+import { evaluateContestTiming } from '../services/contestTiming';
 import { AiGateway, AiUnavailableError } from '../services/aiGateway';
 import { AiCreditError, AiLimitError } from '../services/aiCostControlService';
 import { AiStudyPolicyError, assertStudyQueryAllowed } from '../services/studyGuardrail';
@@ -315,14 +316,13 @@ router.post('/contest/submit', requireAuth, async (req: AuthenticatedRequest, re
       res.status(403).json({ error: 'Contest belongs to a different account.' });
       return;
     }
-    const startedAtMs = Date.parse(record.startedAt);
-    const elapsedMs = Date.now() - startedAtMs;
-    if (!Number.isFinite(startedAtMs) || elapsedMs < 0) {
+    const contestTiming = evaluateContestTiming(record.startedAt, record.durationSeconds);
+    if (contestTiming.status === 'invalid') {
       activeContests.delete(record.contestId);
       res.status(410).json({ error: 'Contest timing data is no longer valid. Start a new contest.', code: 'CONTEST_TIMING_INVALID' });
       return;
     }
-    if (elapsedMs > record.durationSeconds * 1000) {
+    if (contestTiming.status === 'expired') {
       activeContests.delete(record.contestId);
       res.status(410).json({ error: 'The contest time limit has expired. Start a new contest.', code: 'CONTEST_EXPIRED' });
       return;
@@ -350,7 +350,7 @@ router.post('/contest/submit', requireAuth, async (req: AuthenticatedRequest, re
     // but cannot inflate or reduce the persisted attempt-time metadata.
     const authoritativeTimeSpentSeconds = Math.min(
       record.durationSeconds,
-      Math.max(0, Math.floor(elapsedMs / 1000))
+      Math.max(0, contestTiming.elapsedSeconds)
     );
     // Atomically claim and remove the active contest before awaiting async grading
     // so concurrent POST /contest/submit calls cannot race and double-grade.

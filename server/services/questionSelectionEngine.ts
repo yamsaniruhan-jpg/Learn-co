@@ -1,4 +1,5 @@
 import { MASTER_QUESTION_BANK } from '../data/questionBankData';
+import { isIchoChemistryQuestion } from './olympiadQuestionFilters';
 import { CURRICULUM_DATA } from '../../src/data/curriculumData';
 import { Database } from '../db';
 import {
@@ -555,10 +556,7 @@ export class QuestionSelectionEngine {
       if (track === 'icho') {
         return (
           q.subjectId === 'chemistry' &&
-          (q.examTracks.includes('iapt_exams') ||
-            q.examTracks.includes('stem_olympiad') ||
-            q.chapterId.includes('icho') ||
-            q.difficulty !== 'easy')
+          isIchoChemistryQuestion(q)
         );
       }
       if (track === 'ibho') {
@@ -617,10 +615,10 @@ export class QuestionSelectionEngine {
     // Mix ~40% fresh parameterized quantitative Olympiad items + ~60% unseen bank items
     const paramTarget = Math.max(2, Math.ceil(questionCount * 0.4));
     const bankTarget = Math.max(0, questionCount - paramTarget);
-    const chosenBank = dedupedBank.slice(0, bankTarget);
+    const chosenBank = dedupedBank.slice(0, track === 'icho' ? questionCount : bankTarget);
     chosenBank.forEach((q) => seenIds.add(q.id));
 
-    const neededParam = questionCount - chosenBank.length;
+    const neededParam = track === 'icho' ? 0 : questionCount - chosenBank.length;
     const paramItems = generateFreshParameterizedQuestions({
       count: neededParam,
       olympiadDiscipline: track,
