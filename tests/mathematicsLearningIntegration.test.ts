@@ -3,9 +3,22 @@ import { MATHEMATICS_COMPLETION } from '../src/data/curricula/mathematicsComplet
 import { MATHEMATICS_SYLLABUS_GAPS } from '../src/data/curricula/mathematicsSyllabusGaps';
 import { MATHEMATICS_ADVANCED_DEPTH } from '../src/data/curricula/mathematicsAdvancedDepth';
 import { MATHEMATICS_OLYMPIAD_PROOF_DEPTH } from '../src/data/curricula/mathematicsOlympiadProofDepth';
+import { MATHEMATICS_FOUNDATION_COMPLETION } from '../src/data/curricula/mathematicsFoundationCompletion';
 import { VERIFIED_JEE_ADVANCED_2026_MATHEMATICS_PYQS } from '../server/data/mathematicsOfficialPyqs';
 
 describe('Mathematics verified PYQ and advanced-learning integration', () => {
+  it('covers twelve previously thin JEE foundation areas with complete lesson structures', () => {
+    const concepts = MATHEMATICS_FOUNDATION_COMPLETION.flatMap((chapter) => chapter.topics ?? [])
+      .flatMap((topic) => topic.subtopics.flatMap((subtopic) => subtopic.concepts));
+    expect(concepts).toHaveLength(12);
+    expect(new Set(concepts.map((concept) => concept.id)).size).toBe(12);
+    for (const concept of concepts) {
+      expect(concept.formalDefinition.length).toBeGreaterThan(40);
+      expect(concept.keyFormulas.length).toBeGreaterThan(0);
+      expect(concept.workedExamples[0].stepByStepSolution.length).toBeGreaterThan(1);
+      expect(concept.miniCheckQuestion?.correctIndex).toBeGreaterThanOrEqual(0);
+    }
+  });
   it('ships proof-first Olympiad lessons with explicit derivations and validity conditions', () => {
     const concepts = MATHEMATICS_OLYMPIAD_PROOF_DEPTH.flatMap((chapter) => chapter.topics ?? [])
       .flatMap((topic) => topic.subtopics.flatMap((subtopic) => subtopic.concepts));
