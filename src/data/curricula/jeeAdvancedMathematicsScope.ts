@@ -31,3 +31,25 @@ export const MATHEMATICS_OFFICIAL_PAPER_ARCHIVE = {
   yearsAvailableAtAudit: [2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026],
   note: 'The official archive lists Paper 1 and Paper 2 for 2007–2026. Archive availability is not equivalent to question-level transcription or verification. LearnCo currently registers only the individually checked 2025 Paper 1 Q1 and 2026 Paper 1 Q1, Q3 and Q11 in its verified bank.'
 } as const;
+
+/**
+ * Source-discovery register for the official JEE Advanced archive.
+ * These rows are intentionally NOT question records: no question text or
+ * answer is considered verified until a paper and its final key are checked.
+ */
+export const JEE_ADVANCED_OFFICIAL_PAPER_REGISTER = {
+  archiveUrl: 'https://jeeadv.ac.in/archive.html',
+  answerKeyPolicy: 'Use the organising institute final answer key; never promote provisional or memory-based answers to verified status.',
+  papers: MATHEMATICS_OFFICIAL_PAPER_ARCHIVE.yearsAvailableAtAudit.flatMap((year) =>
+    ([1, 2] as const).map((paper) => ({
+      id: `jee-advanced-${year}-paper-${paper}`,
+      year,
+      paper,
+      officialArchiveUrl: 'https://jeeadv.ac.in/archive.html',
+      paperStatus: 'listed-in-official-archive' as const,
+      questionLevelIngestion: 'not-yet-audited' as const,
+      finalKeyStatus: 'not-yet-audited' as const,
+      verifiedQuestionCount: 0,
+    }))
+  ),
+} as const;
