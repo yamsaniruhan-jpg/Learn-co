@@ -59,6 +59,13 @@ export interface ChapterAddition {
 }
 
 const ALL: ConceptDetail['examTracks'] = ['all'];
+const BIOLOGY_TRACKS: ConceptDetail['examTracks'] = ['neet', 'nsejs', 'iapt_exams', 'stem_olympiad', 'ap_stem'];
+
+function resolveExamTracks(subjectId: SubjectId, configured?: ConceptDetail['examTracks']): ConceptDetail['examTracks'] {
+  if (subjectId !== 'biology') return configured ?? ALL;
+  const specific = (configured ?? BIOLOGY_TRACKS).filter((track) => track !== 'all');
+  return specific.length ? specific : BIOLOGY_TRACKS;
+}
 
 /** Build a fully-formed TopicItem from a compact seed. */
 export function buildTopic(subjectId: SubjectId, chapterId: string, seed: TopicSeed): TopicItem {
@@ -69,7 +76,7 @@ export function buildTopic(subjectId: SubjectId, chapterId: string, seed: TopicS
       chapterId,
       topicId: seed.id,
       subtopicId: subtopic.id,
-      examTracks: concept.examTracks ?? ALL,
+      examTracks: resolveExamTracks(subjectId, concept.examTracks),
     }));
 
     return {
@@ -1510,7 +1517,7 @@ export function applyCurriculumExpansion(
       chapter = {
         id: addition.newChapter.id,
         subjectId: addition.subjectId,
-        examTracks: addition.examTracks ?? ALL,
+        examTracks: resolveExamTracks(addition.subjectId, addition.examTracks),
         title: addition.newChapter.title,
         sequenceOrder: addition.newChapter.sequenceOrder,
         description: addition.newChapter.description,

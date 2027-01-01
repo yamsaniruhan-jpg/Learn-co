@@ -1,0 +1,98 @@
+import { describe, expect, it } from 'vitest';
+import {
+  GLOBAL_EXAM_BIOLOGY_CORE,
+  GLOBAL_EXAM_BIOLOGY_DEPTH,
+} from '../src/data/curricula/globalExamBiologyCore';
+import { GLOBAL_EXAM_BIOLOGY_SYLLABUS_GAPS } from '../src/data/curricula/globalExamBiologySyllabusGaps';
+import { NEET_BIOLOGY_DETAILED_COVERAGE } from '../src/data/curricula/neetBiologyDetailedCoverage';
+import { buildTopic } from '../src/data/curricula/curriculumExpansion';
+import { QuestionGeneratorEngine } from '../server/services/questionGeneratorEngine';
+
+const additions = [
+  ...GLOBAL_EXAM_BIOLOGY_CORE,
+  ...GLOBAL_EXAM_BIOLOGY_DEPTH,
+  ...GLOBAL_EXAM_BIOLOGY_SYLLABUS_GAPS,
+  ...NEET_BIOLOGY_DETAILED_COVERAGE,
+];
+
+const topics = additions.flatMap((addition) =>
+  (addition.topics ?? []).map((seed) =>
+    buildTopic(addition.subjectId, addition.chapterId, seed)
+  )
+);
+const concepts = topics.flatMap((topic) =>
+  topic.subtopics.flatMap((subtopic) => subtopic.concepts)
+);
+
+describe('Biology curriculum content', () => {
+  it('contains at least 100 newly authored, uniquely identified concepts', () => {
+    const ids = concepts.map((concept) => concept.id);
+    expect(ids.length).toBeGreaterThanOrEqual(100);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('gives every concept theory, a worked example, a pitfall and a valid diagnostic check', () => {
+    const incomplete = concepts.filter((concept) => {
+      const check = concept.miniCheckQuestion;
+      return (
+        !concept.formalDefinition?.trim() ||
+        !concept.intuitiveExplanation?.trim() ||
+        !Array.isArray(concept.workedExamples) ||
+        concept.workedExamples.length === 0 ||
+        concept.workedExamples.some((example) => !example.finalAnswer || !Array.isArray(example.stepByStepSolution) || example.stepByStepSolution.length === 0) ||
+        !Array.isArray(concept.commonPitfalls) ||
+        concept.commonPitfalls.length === 0 ||
+        !check ||
+        !Array.isArray(check.options) ||
+        check.options.length < 2 ||
+        typeof check.correctIndex !== 'number' ||
+        check.correctIndex < 0 ||
+        check.correctIndex >= check.options.length
+      );
+    });
+    expect(incomplete.map((concept) => concept.id)).toEqual([]);
+  });
+
+  it('does not tag Biology concepts for JEE', () => {
+    const incorrectlyTagged = concepts.filter((concept) =>
+      concept.examTracks.includes('jee_main' as never) ||
+      concept.examTracks.includes('jee_advanced' as never)
+    );
+    expect(incorrectlyTagged.map((concept) => concept.id)).toEqual([]);
+  });
+
+  it('keeps detailed NEET concepts exclusive to the NEET track', () => {
+    const detailed = concepts.filter((concept) => concept.id.startsWith('bio-neet-'));
+    expect(detailed.length).toBeGreaterThanOrEqual(30);
+    expect(detailed.every((concept) =>
+      concept.examTracks.length === 1 && concept.examTracks[0] === 'neet'
+    )).toBe(true);
+  });
+
+  it('generates topic practice that reaches every authored concept and preserves its exam track', () => {
+    for (const topic of topics) {
+      const entries = topic.subtopics.flatMap((subtopic) =>
+        subtopic.concepts.map((concept) => ({
+          id: concept.id,
+          subtopicId: subtopic.id,
+          concept,
+        }))
+      );
+      const generated = QuestionGeneratorEngine.generateQuestionsForTopic(
+        topic.id,
+        'biology',
+        topic.chapterId,
+        topic.title,
+        100,
+        entries
+      );
+      const generatedConceptIds = new Set(generated.map((question) => question.conceptId));
+      expect(entries.every((entry) => generatedConceptIds.has(entry.id)), topic.id).toBe(true);
+      for (const question of generated) {
+        const source = entries.find((entry) => entry.id === question.conceptId)?.concept;
+        expect(source, question.id).toBeDefined();
+        expect(question.examTracks).toEqual(source!.examTracks);
+      }
+    }
+  });
+});
