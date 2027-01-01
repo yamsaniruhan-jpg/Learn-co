@@ -8,6 +8,8 @@ on:
       - 'src/data/curricula/ichoChemistryCompletion.ts'
       - 'server/data/chemistryOfficialPyqs.ts'
       - 'server/services/olympiadQuestionFilters.ts'
+      - 'server/services/contestTiming.ts'
+      - 'server/routes/learningRoutes.ts'
       - 'server/services/questionSelectionEngine.ts'
       - 'src/data/curriculumData.ts'
       - 'server/data/chemistrySyllabusPractice.ts'
@@ -41,6 +43,7 @@ jobs:
           src/data/curricula/ichoChemistryCompletion.ts
           server/data/chemistryOfficialPyqs.ts
           server/services/olympiadQuestionFilters.ts
+          server/services/contestTiming.ts
           server/data/chemistrySyllabusPractice.ts
           tests/chemistryCurriculum.test.ts
       - name: Run focused Chemistry curriculum tests
