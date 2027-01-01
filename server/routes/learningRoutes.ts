@@ -285,7 +285,7 @@ router.get('/contest/:contestId', requireAuth, (req: AuthenticatedRequest, res: 
     return;
   }
   const timing = evaluateContestTiming(record.startedAt, record.durationSeconds);
-  if (timing.status !== 'valid') {
+  if (timing.status !== 'active') {
     void Database.saveLearningContest({ ...record, status: 'expired' });
     res.status(410).json({ error: 'The contest time limit has expired.', code: 'CONTEST_EXPIRED' });
     return;
@@ -303,7 +303,10 @@ router.get('/contest/:contestId', requireAuth, (req: AuthenticatedRequest, res: 
     durationSeconds: record.durationSeconds,
     startedAt: record.startedAt,
     elapsedSeconds: timing.elapsedSeconds,
-    questions: questions.map(({ correctAnswer: _answer, explanation: _explanation, stepByStepSolution: _steps, ...safe }) => safe),
+    questions: questions.map((question) => {
+      const { correctAnswer: _answer, explanation: _explanation, stepByStepSolution: _steps, ...safe } = question!;
+      return safe;
+    }),
   });
 });
 
