@@ -40,7 +40,10 @@ router.get('/curriculum', (req, res: Response) => {
       data = data.map((subject) => ({
         ...subject,
         chapters: subject.chapters.filter(
-          (ch) => ch.examTracks.includes(trackId as any) || ch.examTracks.includes('all')
+          (ch) =>
+            ch.examTracks.includes(trackId as any) ||
+            (trackId === 'ioitc' && ch.examTracks.includes('ioi')) ||
+            ch.examTracks.includes('all')
         ),
       }));
     }
