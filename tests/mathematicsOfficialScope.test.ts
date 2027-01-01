@@ -34,7 +34,7 @@ describe('official Mathematics syllabus scope registry', () => {
       expect(link.knownGaps.length).toBeGreaterThan(0);
       expect(link.status).toBe('partial');
     }
-    expect(JEE_MAIN_2027_MATHEMATICS_COVERAGE_NOTE).toContain('remains partial');
+    expect(JEE_MAIN_2027_MATHEMATICS_COVERAGE_NOTE).toContain('remains marked partial');
   });
 
   test('distinguishes LearnCo Olympiad taxonomy from an official exhaustive syllabus', () => {
