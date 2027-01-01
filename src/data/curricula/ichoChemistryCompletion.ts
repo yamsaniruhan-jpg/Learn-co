@@ -198,7 +198,7 @@ export const GLOBAL_EXAM_ICHO_CHEMISTRY: ChapterAddition[] = [
         'Each method supplies a different constraint: mass gives mass/composition clues, IR identifies bond types, and NMR counts chemically distinct environments.',
         'A proton NMR spectrum has a signal integrating to 3H and another to 2H. What can be inferred before assigning a structure?',
         ['There are at least two proton environments with a 3:2 population ratio.','The molecule must contain exactly five carbon atoms.','The 3H signal must be an aldehyde.','The compound must be aromatic.'],
-        'At least two proton environments with a 3:2 population ratio.'
+        'At least two proton environments with a 3:2 population ratio.',
         'What does a 3H integration relative to a 2H integration directly indicate?',
         ['A 3:2 ratio of nuclei contributing to the signals','A 3:2 ratio of carbon atoms','A 3:2 ratio of molecular masses','A 3:2 ratio of IR intensities'],0,
         'NMR integration estimates the relative number of nuclei contributing to each signal.'),
@@ -208,7 +208,7 @@ export const GLOBAL_EXAM_ICHO_CHEMISTRY: ChapterAddition[] = [
         'Protecting groups act like temporary switches: they suppress one reaction pathway while another functional group is transformed.',
         'Why might an alcohol be protected before a reaction that requires a strong base and would otherwise deprotonate the alcohol?',
         ['To increase the molecular mass','To prevent the alcohol from consuming the base or interfering','To make every reaction stereospecific','To permanently remove oxygen'],
-        'To prevent the alcohol from consuming the base or interfering'
+        'To prevent the alcohol from consuming the base or interfering',
         'A protecting group is primarily used to:',
         ['Increase molecular mass','Temporarily suppress unwanted reactivity','Change the element identity','Guarantee a 100% yield'],1,
         'Protection is temporary functional-group masking to improve chemoselectivity.')
