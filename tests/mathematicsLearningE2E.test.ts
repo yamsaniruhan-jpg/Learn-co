@@ -66,9 +66,30 @@ describe('Mathematics Learning Studio API integration', () => {
     expect(wrong.status).toBe(200);
     expect(wrong.body.isCorrect).toBe(false);
 
+    const secondWrong = await request(app).post('/api/practice/submit-attempt').set(auth).send({
+      attemptId: `math-wrong-second-${Date.now()}`,
+      questionId: question.id,
+      subjectId: question.subjectId,
+      topicId: question.topicId,
+      subtopicId: question.subtopicId,
+      conceptId: question.conceptId,
+      difficulty: question.difficulty,
+      questionText: question.questionText,
+      selectedAnswer: wrongAnswer,
+      correctAnswer: question.correctAnswer,
+      isCorrect: false,
+      explanation: question.explanation,
+      stepByStepSolution: question.stepByStepSolution,
+      solvingTimeSeconds: 22,
+      hintsRevealedCount: 1,
+    });
+    expect(secondWrong.status).toBe(200);
+    expect(secondWrong.body.isCorrect).toBe(false);
+
     const mistake = Database.getMistakes(userId).find((item) => item.questionId === question.id);
     expect(mistake).toBeDefined();
     expect(mistake?.resolved).toBe(false);
+    expect(mistake?.mistakeCount).toBe(2);
 
     const weakTopics = QuestionSelectionEngine.getWeakTopics(userId);
     expect(weakTopics.some((item) => item.topicId === question.topicId)).toBe(true);
@@ -107,7 +128,7 @@ describe('Mathematics Learning Studio API integration', () => {
     expect(corrected.body.isCorrect).toBe(true);
 
     const persistedAttempts = Database.getUserAttempts(userId);
-    expect(persistedAttempts.filter((item) => item.questionId === question.id)).toHaveLength(2);
+    expect(persistedAttempts.filter((item) => item.questionId === question.id)).toHaveLength(3);
     const resolvedMistake = Database.getMistakes(userId).find((item) => item.questionId === question.id);
     expect(resolvedMistake?.resolved).toBe(true);
     expect(resolvedMistake?.resolvedAt).toBeTruthy();
