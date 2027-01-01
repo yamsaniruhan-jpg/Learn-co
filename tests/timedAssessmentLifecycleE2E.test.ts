@@ -44,6 +44,9 @@ describe('Timed assessment lifecycle', () => {
     const storedContest = Database.getLearningContest(started.body.contestId);
     expect(storedContest?.status).toBe('active');
     expect(storedContest?.userId).toBe(userId);
+    const activeLookup = await request(app).get('/api/learning/contest/active').set(auth);
+    expect(activeLookup.status).toBe(200);
+    expect(activeLookup.body.contestId).toBe(started.body.contestId);
     const resumed = await request(app).get(`/api/learning/contest/${started.body.contestId}`).set(auth);
     expect(resumed.status).toBe(200);
     expect(resumed.body.questions).toHaveLength(5);
