@@ -156,7 +156,7 @@ export const PromotionCelebrationModal: React.FC<PromotionCelebrationModalProps>
                 initial={{ y: 4 }}
                 animate={{ y: [-3, 3, -3] }}
                 transition={{ duration: 0.9, repeat: Infinity }}
-                className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+                className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 promotion-arrow-motion"
               >
                 <ArrowUp className="w-4 h-4" />
               </motion.span>
