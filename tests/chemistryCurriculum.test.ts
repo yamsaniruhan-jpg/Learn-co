@@ -101,12 +101,17 @@ describe('Chemistry syllabus expansion', () => {
     expect(concepts.length).toBeGreaterThanOrEqual(16);
     expect(concepts.every(c => c.examTracks.includes('icho'))).toBe(true);
     expect(concepts.every(c => c.formalDefinition.length > 40 && c.workedExamples.length > 0 && c.miniCheckQuestion)).toBe(true);
-    const coreConcepts = GLOBAL_EXAM_CHEMISTRY_CORE.flatMap(ch => (ch.topics || []).flatMap(t => t.subtopics.flatMap(st => st.concepts)));\n    const coreIds = new Set(coreConcepts.map(c => c.id));\n    expect(ICHO_CORE_CONCEPT_IDS.every(id => coreIds.has(id))).toBe(true);\n    const practiceConceptIds = new Set(ICHO_CHEMISTRY_PRACTICE.map(q => q.conceptId));\n    expect(ICHO_CORE_CONCEPT_IDS.every(id => practiceConceptIds.has(id))).toBe(true);\n    expect(ICHO_CHEMISTRY_PRACTICE.length).toBeGreaterThan(concepts.length);
+    const coreConcepts = GLOBAL_EXAM_CHEMISTRY_CORE.flatMap(ch => (ch.topics || []).flatMap(t => t.subtopics.flatMap(st => st.concepts)));
+    const coreIds = new Set(coreConcepts.map(c => c.id));
+    expect(ICHO_CORE_CONCEPT_IDS.every(id => coreIds.has(id))).toBe(true);
+    const practiceConceptIds = new Set(ICHO_CHEMISTRY_PRACTICE.map(q => q.conceptId));
+    expect(ICHO_CORE_CONCEPT_IDS.every(id => practiceConceptIds.has(id))).toBe(true);
+    expect(ICHO_CHEMISTRY_PRACTICE.length).toBeGreaterThan(concepts.length);
     expect(ICHO_CHEMISTRY_PRACTICE.every(q => q.examTracks.includes('icho') && q.sourceType === 'learnco_authored')).toBe(true);
   });
 
   it('excludes NSEC-only and generic Chemistry questions from the IChO mock bank', () => {
-    const candidates = [...ICHO_CHEMISTRY_PRACTICE, ...VERIFIED_NSEC_2025_CHEMISTRY_PYQS, ...VERIFIED_NSEC_2026_CHEMISTRY_PYQS];
+    const candidates = [...ICHO_CHEMISTRY_PRACTICE, ...VERIFIED_NSEC_2024_CHEMISTRY_PYQS, ...VERIFIED_NSEC_2025_CHEMISTRY_PYQS, ...VERIFIED_NSEC_2026_CHEMISTRY_PYQS];
     const eligible = candidates.filter(isIchoChemistryQuestion);
     expect(eligible).toHaveLength(ICHO_CHEMISTRY_PRACTICE.length);
     expect(eligible.every(q => q.subjectId === 'chemistry' && q.examTracks.includes('icho'))).toBe(true);
