@@ -31,7 +31,7 @@ describe('Adaptive learning progress E2E', () => {
     const learner = await signup('owner');
     const auth = { Authorization: `Bearer ${learner.token}` };
     const question = MASTER_QUESTION_BANK.find((item) =>
-      typeof item.correctAnswer === 'string' && item.subjectId === 'math'
+      typeof item.correctAnswer === 'string' && item.subjectId === 'math' && Boolean(item.conceptId)
     );
     expect(question).toBeDefined();
 
