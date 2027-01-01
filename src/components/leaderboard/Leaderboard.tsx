@@ -653,7 +653,7 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({
             initial={{ opacity: 0, y: 20, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ type: 'spring', stiffness: 320, damping: 24, delay: 0.08 }}
-            className="order-2 md:order-1"
+            className="order-2 md:order-1 podium-entry"
           >
           <Card
             variant={topThree[1].isCurrentUser ? 'elevated' : 'bordered'}
