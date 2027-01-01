@@ -2,11 +2,11 @@ import { ChapterAddition } from './curriculumExpansion';
 
 const tracks = ['all', 'jee_main', 'jee_advanced', 'stem_olympiad', 'inmo_rmo'] as const;
 
-function item(id: string, title: string, summary: string, definition: string, intuition: string, formulas: string[], problem: string, steps: string[], answer: string, pitfall: string, question: string, options: string[], correctIndex: number) {
+function item(id: string, title: string, summary: string, definition: string, intuition: string, formulas: string | string[], problem: string, steps: string[], answer: string, pitfall: string, question: string, options: string[], correctIndex: number) {
   return {
     id, title, summary, difficulty: 'hard' as const, estimatedMinutes: 20, xpReward: 40,
     examTracks: [...tracks], formalDefinition: definition, intuitiveExplanation: intuition,
-    keyFormulas: formulas.map((latex, i) => ({ label: i ? 'Supporting relation' : 'Main relation', latex, explanation: 'Check the assumptions and domain before applying this relation.' })),
+    keyFormulas: (Array.isArray(formulas) ? formulas : [formulas]).map((latex, i) => ({ label: i ? 'Supporting relation' : 'Main relation', latex, explanation: 'Check the assumptions and domain before applying this relation.' })),
     keyObservations: [summary, 'State hypotheses and verify boundary or equality cases.'],
     workedExamples: [{ id: `we-${id}`, title: `Worked example: ${title}`, problemStatement: problem, difficulty: 'hard' as const, stepByStepSolution: steps, finalAnswer: answer, keyTakeaway: 'Connect the method to its conditions and verify the conclusion.' }],
     commonPitfalls: [{ id: `pit-${id}`, trapTitle: pitfall, flawedReasoning: 'Applying a theorem without verifying its hypotheses.', correctConcept: 'Check all hypotheses and interpret the result in the original problem.' }],
