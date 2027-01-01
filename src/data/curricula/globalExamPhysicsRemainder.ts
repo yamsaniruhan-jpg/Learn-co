@@ -2,25 +2,33 @@ import type { ChapterAddition } from './curriculumExpansion';
 import type { ExamTrackId } from '../../types/curriculum';
 const T: ExamTrackId[]=['jee_main','jee_advanced','neet','nsejs','iapt_exams','ipho','stem_olympiad'];
 
-// Several legacy authored calls contain an optional extra note between the
-// misconception and check prompt. Normalise their typed fields by value kind
-// so a stray note cannot shift an options array into a string field.
-const C=(...args:any[])=>{
+// Keep the legacy positional authoring format, but map the optional note
+// explicitly by locating the second array (the mini-check options). This
+// preserves the worked-example and diagnostic fields instead of guessing
+// from string order.
+const C=(...args:any[]):any=>{
  const [id,title,summary,theory,intuition,formulas,observations,...tail]=args;
- const arrays=tail.filter((value:any)=>Array.isArray(value));
- const strings=tail.filter((value:any)=>typeof value==='string');
- let difficulty:'easy'|'medium'|'medium_hard'|'hard'='medium';
- if(['easy','medium','medium_hard','hard'].includes(strings[strings.length-1])) difficulty=strings.pop();
- const [problem,answer,trap,wrong,correct,counter,prompt,explanation]=strings.slice(-8);
- const [steps,options]=arrays;
- const correctIndex=tail.find((value:any)=>typeof value==='number') ?? 0;
+ const steps=Array.isArray(tail[1]) ? tail[1] : [];
+ const optionsIndex=tail.findIndex((value:any,index:number)=>index>1 && Array.isArray(value));
+ const options=optionsIndex>=0 ? tail[optionsIndex] : [];
+ const problem=tail[0];
+ const answer=tail[2];
+ const trap=tail[3];
+ const wrong=tail[4];
+ const correct=tail[5];
+ const counter=tail[6];
+ const prompt=optionsIndex>0 ? tail[optionsIndex-1] : undefined;
+ const correctIndex=optionsIndex>=0 && typeof tail[optionsIndex+1]==='number' ? tail[optionsIndex+1] : 0;
+ const explanation=optionsIndex>=0 ? tail[optionsIndex+2] : undefined;
+ const possibleDifficulty=tail[optionsIndex+3];
+ const difficulty=['easy','medium','medium_hard','hard'].includes(possibleDifficulty) ? possibleDifficulty : 'medium';
  return {
   id,title,summary,difficulty,estimatedMinutes:18,xpReward:35,examTracks:T,
   formalDefinition:theory,intuitiveExplanation:intuition,keyFormulas:formulas,keyObservations:observations,
-  workedExamples:[{id:'we-'+id,title:title+' application',problemStatement:problem,difficulty,stepByStepSolution:steps ?? [],finalAnswer:answer,keyTakeaway:'Check the physical assumptions and units before applying the result.'}],
+  workedExamples:[{id:'we-'+id,title:title+' application',problemStatement:problem,difficulty,stepByStepSolution:steps,finalAnswer:answer,keyTakeaway:'Check the physical assumptions and units before applying the result.'}],
   commonPitfalls:[{id:'cp-'+id,trapTitle:trap,flawedReasoning:wrong,correctConcept:correct,counterExample:counter}],
   prerequisites:[],relatedConcepts:[],
-  miniCheckQuestion:{prompt,options:options ?? [],correctIndex,explanation}
+  miniCheckQuestion:{prompt,options,correctIndex,explanation}
  };
 };
 export const GLOBAL_EXAM_PHYSICS_REMAINDER: ChapterAddition[]=[
