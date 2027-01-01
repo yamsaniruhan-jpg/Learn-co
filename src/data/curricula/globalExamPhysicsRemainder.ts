@@ -2,17 +2,16 @@ import type { ChapterAddition } from './curriculumExpansion';
 import type { ExamTrackId } from '../../types/curriculum';
 const T: ExamTrackId[]=['jee_main','jee_advanced','neet','nsejs','iapt_exams','ipho','stem_olympiad'];
 
-// Legacy calls use two positional layouts. In the standard layout the
-// worked-example steps are the first array; in a small set of older calls,
-// the worked-example MCQ choices precede the steps. The final array is always
-// the diagnostic mini-check choices. Map fields by those explicit layouts.
+// The authored concepts use two positional layouts:
+// standard: problem, worked steps, answer, pitfall fields, mini-check;
+// legacy: problem, worked-example choices, worked steps, answer, pitfall fields, mini-check.
+// Detect the legacy layout structurally, not by matching the first word of a step.
 const C=(...args:any[]):any=>{
  const [id,title,summary,theory,intuition,formulas,observations,...tail]=args;
- const arrays=tail.map((value:any,index:number)=>({value,index})).filter(x=>Array.isArray(x.value));
- const stepsAt=arrays.find(x=>x.index===1 && x.value.every((s:any)=>typeof s==='string' && /^(Use |Substitute|Identify |Since |Therefore|Convert |Find |Apply |Calculate|First |Next |Then )/.test(s)));
- const offset=stepsAt ? 0 : 1;
- const steps=stepsAt?.value ?? arrays.find(x=>x.index===2)?.value ?? [];
- const optionsEntry=arrays[arrays.length-1];
+ const legacyLayout=Array.isArray(tail[1]) && Array.isArray(tail[2]);
+ const offset=legacyLayout ? 1 : 0;
+ const steps=tail[1+offset] ?? [];
+ const optionsEntry=tail.map((value:any,index:number)=>({value,index})).filter(x=>Array.isArray(x.value)).at(-1);
  const options=optionsEntry?.value ?? [];
  const optionsIndex=optionsEntry?.index ?? -1;
  const problem=tail[0];
