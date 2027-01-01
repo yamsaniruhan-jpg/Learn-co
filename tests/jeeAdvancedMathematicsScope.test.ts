@@ -17,6 +17,6 @@ describe('JEE Advanced Mathematics official scope reference', () => {
   test('records official paper archive without mislabelling unverified questions', () => {
     expect(MATHEMATICS_OFFICIAL_PAPER_ARCHIVE.yearsAvailableAtAudit).toEqual(Array.from({ length: 20 }, (_, index) => 2007 + index));
     expect(MATHEMATICS_OFFICIAL_PAPER_ARCHIVE.archiveUrl).toContain('jeeadv.ac.in');
-    expect(MATHEMATICS_OFFICIAL_PAPER_ARCHIVE.note).toContain('not a LearnCo verified PYQ');
+    expect(MATHEMATICS_OFFICIAL_PAPER_ARCHIVE.note).toContain('not equivalent to question-level transcription or verification');
   });
 });
