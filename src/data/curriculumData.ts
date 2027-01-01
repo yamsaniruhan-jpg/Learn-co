@@ -1,6 +1,7 @@
 import { SubjectCurriculum, ExamTrack, ExamTrackId } from '../types/curriculum';
 import { ENGLISH_CURRICULUM } from './curricula/englishCurriculum';
 import { DATA_SCIENCE_CURRICULUM } from './curricula/dataScienceCurriculum';
+import { DATA_SCIENCE_COMPLETION } from './curricula/dataScienceCompletion';
 import { AMPLIFIED_CONCEPTS } from './curricula/amplifiedConcepts';
 import { applyCurriculumExpansion, CURRICULUM_EXPANSION } from './curricula/curriculumExpansion';
 import { CURRICULUM_EXPANSION_2 } from './curricula/curriculumExpansion2';
@@ -2249,7 +2250,7 @@ export const CURRICULUM_DATA: SubjectCurriculum[] = [
 // studyable end to end. Additive only — no shipped chapter, topic or concept
 // is removed or reordered. Must run after the amplified-concept merge above so
 // newly added topics also receive their amplified concepts.
-applyCurriculumExpansion(CURRICULUM_DATA, [...CURRICULUM_EXPANSION, ...CURRICULUM_EXPANSION_2, ...CURRICULUM_EXPANSION_3, ...CURRICULUM_EXPANSION_4, ...CURRICULUM_EXPANSION_5, ...CURRICULUM_EXPANSION_6, ...OLYMPIAD_EXPANSION_7, ...COMPREHENSIVE_EXAM_EXPANSION_8, ...PLATFORM_COURSES_EXPANSION, ...COMPETITIVE_EXAM_EXPANSION, ...COMPETITIVE_EXAM_EXPANSION_2, ...GLOBAL_EXAM_PHYSICS_EXPANSION, ...GLOBAL_EXAM_KINEMATICS_EXPANSION, ...GLOBAL_EXAM_PHYSICS_COMPLETE_CORE, ...GLOBAL_EXAM_PHYSICS_REMAINDER, ...GLOBAL_EXAM_CHEMISTRY_CORE, ...GLOBAL_EXAM_BIOLOGY_CORE, ...GLOBAL_EXAM_BIOLOGY_DEPTH, ...GLOBAL_EXAM_BIOLOGY_SYLLABUS_GAPS, ...NEET_BIOLOGY_DETAILED_COVERAGE]);
+applyCurriculumExpansion(CURRICULUM_DATA, [...CURRICULUM_EXPANSION, ...CURRICULUM_EXPANSION_2, ...CURRICULUM_EXPANSION_3, ...CURRICULUM_EXPANSION_4, ...CURRICULUM_EXPANSION_5, ...CURRICULUM_EXPANSION_6, ...OLYMPIAD_EXPANSION_7, ...COMPREHENSIVE_EXAM_EXPANSION_8, ...PLATFORM_COURSES_EXPANSION, ...COMPETITIVE_EXAM_EXPANSION, ...COMPETITIVE_EXAM_EXPANSION_2, ...GLOBAL_EXAM_PHYSICS_EXPANSION, ...GLOBAL_EXAM_KINEMATICS_EXPANSION, ...GLOBAL_EXAM_PHYSICS_COMPLETE_CORE, ...GLOBAL_EXAM_PHYSICS_REMAINDER, ...GLOBAL_EXAM_CHEMISTRY_CORE, ...GLOBAL_EXAM_BIOLOGY_CORE, ...GLOBAL_EXAM_BIOLOGY_DEPTH, ...GLOBAL_EXAM_BIOLOGY_SYLLABUS_GAPS, ...NEET_BIOLOGY_DETAILED_COVERAGE, ...DATA_SCIENCE_COMPLETION]);
 
 // Content-completeness pass: fill the worked-example / pitfall / mini-check
 // gaps on concepts that shipped summary-only. Only empty sections are filled;
