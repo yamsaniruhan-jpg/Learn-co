@@ -1,4 +1,4 @@
-import { ArrowRight, Check, Play, Sparkles, Flame, Target, BookOpen, Bot, CalendarDays, Search, LayoutDashboard } from "lucide-react";
+import { ArrowRight, Check, Play, Sparkles, Flame, Target, BookOpen, Bot, CalendarDays, Search, LayoutDashboard, Star } from "lucide-react";
 import Reveal from "./Reveal";
 
 const SUBJECTS = ["Mathematics", "Physics", "Chemistry", "Biology", "Computer science", "Data science", "English"];
@@ -105,13 +105,14 @@ export default function Hero({ onLaunchApp, onExploreGuest }) {
           </Reveal>
           <Reveal delay={0.05}>
             <h1>
-              Study with a tutor<br className="hero-break" /> that <span>thinks with you.</span>
+              Turn any material into notes, quizzes,<br className="hero-break" /> and a tutor that <span>thinks with you.</span>
             </h1>
           </Reveal>
           <Reveal delay={0.1}>
             <p className="site-lede">
-              LearnCo brings your courses, practice, planner and an always-available AI tutor into one calm
-              workspace — so you spend less time organising, and more time understanding.
+              Drop a PDF, a video or a lecture. LearnCo transforms it into clean notes, flashcards, quizzes
+              and slides — then guides you with an always-available AI tutor, a plan that fits your week, and
+              practice that adapts to what you find hard.
             </p>
           </Reveal>
           <Reveal delay={0.15}>
@@ -126,6 +127,10 @@ export default function Hero({ onLaunchApp, onExploreGuest }) {
               )}
             </div>
             <p className="site-fineprint"><Check size={14} /> Free to start <span /> No card required <span /> Guest preview included</p>
+            <div className="site-trust-inline">
+              <span className="site-stars"><Star size={14} fill="currentColor" strokeWidth={0} /><Star size={14} fill="currentColor" strokeWidth={0} /><Star size={14} fill="currentColor" strokeWidth={0} /><Star size={14} fill="currentColor" strokeWidth={0} /><Star size={14} fill="currentColor" strokeWidth={0} /></span>
+              <span><strong>4.9</strong> from 10k+ learners · trusted worldwide</span>
+            </div>
           </Reveal>
           <Reveal delay={0.2}>
             <div className="site-subjects">
@@ -142,9 +147,9 @@ export default function Hero({ onLaunchApp, onExploreGuest }) {
         <div className="site-container">
           {[
             ["228", "curated concepts", "Across seven subjects"],
-            ["7", "study tools", "Practice, labs, planner and more"],
+            ["7", "study tools", "Notes, practice, labs & more"],
             ["24/7", "AI tutoring", "Hints before answers"],
-            ["1", "workspace", "Everything in one place"],
+            ["1", "workspace", "Your whole study loop"],
           ].map(([value, label, note]) => (
             <div key={label}>
               <strong>{value}</strong>

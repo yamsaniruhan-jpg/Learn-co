@@ -2,14 +2,21 @@ import { useState } from "react";
 import { ArrowRight, Check, ShieldCheck, Sparkles } from "lucide-react";
 import SiteHeader from "./SiteHeader";
 import Hero from "./Hero";
+import TrustBar from "./TrustBar";
 import Features from "./Features";
+import SourcesShowcase from "./SourcesShowcase";
+import FeatureShowcase from "./FeatureShowcase";
+import ImpactBand from "./ImpactBand";
 import Workflow from "./Workflow";
 import Pillars from "./Pillars";
+import Testimonials from "./Testimonials";
+import Faq from "./Faq";
 import BrandStatement from "./BrandStatement";
 import Mentorship from "./Mentorship";
 import FinalCta from "./FinalCta";
 import SiteFooter from "./SiteFooter";
 import "../../styles/landing.css";
+import "../../styles/landing-extras.css";
 
 export default function LandingSite({ authSlot, pwaInstallSlot, onOpenAuth, onExploreGuest, isDarkMode, onToggleTheme }) {
   const [authOpen, setAuthOpen] = useState(false);
@@ -39,9 +46,15 @@ export default function LandingSite({ authSlot, pwaInstallSlot, onOpenAuth, onEx
       />
       <main id="landing-main" tabIndex={-1}>
         <Hero onLaunchApp={handleLaunchApp} onExploreGuest={onExploreGuest} />
+        <TrustBar />
         <Features />
+        <SourcesShowcase onLaunchApp={handleLaunchApp} />
+        <FeatureShowcase onLaunchApp={handleLaunchApp} />
+        <ImpactBand />
         <Workflow onLaunchApp={handleLaunchApp} />
         <Pillars />
+        <Testimonials />
+        <Faq />
         <BrandStatement />
         <Mentorship onLaunchApp={handleLaunchApp} />
         <FinalCta onLaunchApp={handleLaunchApp} onExploreGuest={onExploreGuest} />
