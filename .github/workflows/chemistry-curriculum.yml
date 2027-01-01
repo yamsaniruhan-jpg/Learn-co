@@ -5,6 +5,10 @@ on:
     paths:
       - 'src/data/curricula/globalExamChemistryCore.ts'
       - 'src/data/curricula/globalExamChemistrySyllabusGaps.ts'
+      - 'src/data/curricula/ichoChemistryCompletion.ts'
+      - 'server/data/chemistryOfficialPyqs.ts'
+      - 'server/services/olympiadQuestionFilters.ts'
+      - 'server/services/questionSelectionEngine.ts'
       - 'src/data/curriculumData.ts'
       - 'server/data/chemistrySyllabusPractice.ts'
       - 'server/data/questionBankData.ts'
@@ -34,6 +38,9 @@ jobs:
           --moduleResolution Bundler --skipLibCheck --strict false
           src/data/curricula/globalExamChemistryCore.ts
           src/data/curricula/globalExamChemistrySyllabusGaps.ts
+          src/data/curricula/ichoChemistryCompletion.ts
+          server/data/chemistryOfficialPyqs.ts
+          server/services/olympiadQuestionFilters.ts
           server/data/chemistrySyllabusPractice.ts
           tests/chemistryCurriculum.test.ts
       - name: Run focused Chemistry curriculum tests
