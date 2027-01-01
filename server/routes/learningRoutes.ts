@@ -5,6 +5,7 @@ import { XpEngine } from '../xpEngine';
 import { QuestionSelectionEngine } from '../services/questionSelectionEngine';
 import { CURRICULUM_DATA, EXAM_TRACKS } from '../../src/data/curriculumData';
 import { MASTER_QUESTION_BANK, findMasterQuestionById } from '../data/questionBankData';
+import { SUBJECT_ASSESSMENT_PRESETS } from '../data/multiSubjectAssessmentBank';
 import { convertCreatorQuiz } from '../services/creatorQuizConversion';
 import { PracticeSessionConfig, QuestionBankItem } from '../../src/types/curriculum';
 // Legacy CommonJS service (its folder is marked "type": "commonjs").
@@ -57,6 +58,21 @@ router.get('/curriculum', (req, res: Response) => {
   } catch (err: any) {
     res.status(500).json({ error: err.message || 'Failed to fetch curriculum.' });
   }
+});
+
+// GET /api/learning/assessment-presets
+// Returns subject-specific session configurations; the existing session/start
+// endpoint executes these configs through the normal question selector.
+router.get('/assessment-presets', (req, res: Response) => {
+  const subjectId = typeof req.query.subjectId === 'string' ? req.query.subjectId : undefined;
+  if (subjectId && subjectId !== 'all' && !(subjectId in SUBJECT_ASSESSMENT_PRESETS)) {
+    res.status(400).json({ success: false, error: 'Unsupported assessment subject.' });
+    return;
+  }
+  const presets = subjectId && subjectId !== 'all'
+    ? { [subjectId]: SUBJECT_ASSESSMENT_PRESETS[subjectId as keyof typeof SUBJECT_ASSESSMENT_PRESETS] }
+    : SUBJECT_ASSESSMENT_PRESETS;
+  res.json({ success: true, presets });
 });
 
 // GET /api/learning/tracks
