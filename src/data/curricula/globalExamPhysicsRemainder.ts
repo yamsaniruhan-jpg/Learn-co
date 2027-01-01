@@ -1,13 +1,28 @@
 import type { ChapterAddition } from './curriculumExpansion';
 import type { ExamTrackId } from '../../types/curriculum';
 const T: ExamTrackId[]=['jee_main','jee_advanced','neet','nsejs','iapt_exams','ipho','stem_olympiad'];
-const C=(id:string,title:string,summary:string,theory:string,intuition:string,formulas:Array<{label:string;latex:string;explanation:string}>,observations:string[],problem:string,steps:string[],answer:string,trap:string,wrong:string,correct:string,counter:string,prompt:string,options:string[],index:number,explanation:string,difficulty:'easy'|'medium'|'medium_hard'|'hard'='medium')=>({
- id,title,summary,difficulty,estimatedMinutes:18,xpReward:35,examTracks:T,
- formalDefinition:theory,intuitiveExplanation:intuition,keyFormulas:formulas,keyObservations:observations,
- workedExamples:[{id:'we-'+id,title:title+' application',problemStatement:problem,difficulty,stepByStepSolution:steps,finalAnswer:answer,keyTakeaway:'Check the physical assumptions and units before applying the result.'}],
- commonPitfalls:[{id:'cp-'+id,trapTitle:trap,flawedReasoning:wrong,correctConcept:correct,counterExample:counter}],
- prerequisites:[],relatedConcepts:[],
- miniCheckQuestion:{prompt,options,correctIndex:index,explanation}
+
+// Several legacy authored calls contain an optional extra note between the
+// misconception and check prompt. Normalise their typed fields by value kind
+// so a stray note cannot shift an options array into a string field.
+const C=(...args:any[])=>{
+ const [id,title,summary,theory,intuition,formulas,observations,...tail]=args;
+ const arrays=tail.filter((value:any)=>Array.isArray(value));
+ const strings=tail.filter((value:any)=>typeof value==='string');
+ let difficulty:'easy'|'medium'|'medium_hard'|'hard'='medium';
+ if(['easy','medium','medium_hard','hard'].includes(strings[strings.length-1])) difficulty=strings.pop();
+ const [problem,answer,trap,wrong,correct,counter,prompt,explanation]=strings.slice(-8);
+ const [steps,options]=arrays;
+ const correctIndex=tail.find((value:any)=>typeof value==='number') ?? 0;
+ return {
+  id,title,summary,difficulty,estimatedMinutes:18,xpReward:35,examTracks:T,
+  formalDefinition:theory,intuitiveExplanation:intuition,keyFormulas:formulas,keyObservations:observations,
+  workedExamples:[{id:'we-'+id,title:title+' application',problemStatement:problem,difficulty,stepByStepSolution:steps ?? [],finalAnswer:answer,keyTakeaway:'Check the physical assumptions and units before applying the result.'}],
+  commonPitfalls:[{id:'cp-'+id,trapTitle:trap,flawedReasoning:wrong,correctConcept:correct,counterExample:counter}],
+  prerequisites:[],relatedConcepts:[],
+  miniCheckQuestion:{prompt,options:options ?? [],correctIndex,explanation}
+ };
+};
 });
 export const GLOBAL_EXAM_PHYSICS_REMAINDER: ChapterAddition[]=[
 {subjectId:'physics',chapterId:'physics-ch-fluids',examTracks:T,newChapter:{id:'physics-ch-fluids',title:'Properties of Matter and Fluid Mechanics',sequenceOrder:26,description:'Elasticity, pressure, buoyancy, fluid flow, viscosity and surface tension.'},topics:[{id:'physics-topic-fluid-statics',title:'Fluid Statics and Flow',description:'Pressure, buoyancy, continuity and Bernoulli principle.',estimatedHours:7,subtopics:[{id:'physics-sub-fluid',title:'Fluid properties and dynamics',description:'Mechanical behaviour of fluids at rest and in motion.',concepts:[
