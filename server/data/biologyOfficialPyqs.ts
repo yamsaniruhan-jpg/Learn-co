@@ -129,7 +129,7 @@ export const VERIFIED_NSEB_2026_BIOLOGY_PYQS: QuestionBankItem[] = [
 
 
 /**
- * Selected historical NSEB PYQs from official 2024/2025 papers.
+ * Selected historical NSEB PYQs from official 2023–2025 papers.
  * Wording is editorially paraphrased; answer letters were checked against
  * the matching official paper-code answer keys.
  */
@@ -189,6 +189,16 @@ function historicalNseb(
 }
 
 export const VERIFIED_NSEB_HISTORICAL_BIOLOGY_PYQS: QuestionBankItem[] = [
+  historicalNseb(
+    'pyq-nseb-2023-p21-q1', 2023, '21', 1,
+    'https://iapt.org.in/images/nse_2023/NSEB_2023_Set_21.pdf?id=11',
+    'https://mail.iapt.org.in/images/nse_2023/NSEB_2023_TENTATIVE_ANSWER_KEY.pdf?id=11',
+    'bio-ch-diversity-systematics', 'bio-topic-animal-kingdom-diagnostic', 'bio-neet-animal-phyla',
+    'A turtle initially withdraws its head when touched, but stops responding after the same harmless touch is repeated. Which learning process does this demonstrate?',
+    ['Classical conditioning', 'Habituation', 'Imprinting', 'Kinesis'],
+    'Habituation',
+    'The official 2023 Paper Code 21 key gives option B. Habituation is a reduced response to a repeated, harmless stimulus; it is a basic non-associative form of learning.'
+  ),
   historicalNseb(
     'pyq-nseb-2025-p21-q1', 2025, '21', 1,
     'https://mail.iapt.org.in/images/nse_2025/Question-papers/NSEB_-_2025_Set_211.pdf',
