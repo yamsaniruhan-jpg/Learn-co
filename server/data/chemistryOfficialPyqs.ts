@@ -199,5 +199,67 @@ export const VERIFIED_NSEC_2025_CHEMISTRY_PYQS: QuestionBankItem[] = [
 export const OFFICIAL_NSEC_CHEMISTRY_ARCHIVE = [
   {year:2026,paperCode:'31',paperUrl:paperUrl,answerKeyUrl:keyUrl,selectedQuestions:4},
   {year:2025,paperCode:'31',paperUrl:paper2025Url,answerKeyUrl:key2025Url,selectedQuestions:4},
-  {year:2024,paperCode:'31',paperUrl:'https://iapt.org.in/wp-content/uploads/NSEC_-_2024_Set_31.pdf',answerKeyUrl:'https://iapt.org.in/wp-content/uploads/NSEC_-__2024_Final_Answer_Key.pdf',selectedQuestions:0}
+  {year:2024,paperCode:'31',paperUrl:paper2024Url,answerKeyUrl:key2024Url,selectedQuestions:2}
 ] as const;
+
+const paper2024Url = 'https://mail.iapt.org.in/images/nse_2024/NSEC_-_2024_Set_31.pdf';
+const key2024Url = 'https://iapt.org.in/wp-content/uploads/NSEC_-__2024_Final_Answer_Key.pdf';
+
+/** Selected NSEC 2024 Paper Code 31 questions, editorially paraphrased. */
+export const VERIFIED_NSEC_2024_CHEMISTRY_PYQS: QuestionBankItem[] = [
+  {
+    id: 'nsec-2024-31-q3', subjectId: 'chemistry', examTracks: ['iapt_exams'],
+    chapterId: 'chem-ch-physical-chemistry-extended',
+    topicId: 'chem-topic-kinetics', conceptId: 'chem-concept-rate-law-order',
+    difficulty: 'medium_hard', questionType: 'single_choice',
+    questionText: 'For a first-order reaction, lowering the temperature from 25 °C to −10 °C decreases the rate constant by a factor of 8.2. If the half-life at 25 °C is 3.2 h, what is the half-life at −10 °C?',
+    options: ['12.8 h','19.8 h','26.2 h','23.4 min'],
+    correctAnswer: '26.2 h',
+    explanation: 'The final NSEC 2024 Paper Code 31 key gives option (c). For a first-order reaction, t₁/₂ = ln 2/k, so an 8.2-fold decrease in k increases the half-life by 8.2.',
+    stepByStepSolution: [
+      'For a first-order reaction, half-life is inversely proportional to the rate constant.',
+      'The rate constant becomes 1/8.2 of its original value.',
+      'New half-life = 8.2 × 3.2 h = 26.24 h, approximately 26.2 h.'
+    ],
+    hints: ['Use the first-order half-life relation rather than the general reaction-rate intuition.'],
+    tags: ['NSEC 2024','Chemical kinetics','Official PYQ','Paper Code 31'],
+    source: 'NSEC 2024 Paper Code 31, Question 3 (editorially paraphrased)',
+    sourceType: 'official_pyq',
+    officialProvenance: {
+      issuingBody: 'Association of Chemistry Teachers / Indian Association of Physics Teachers',
+      examName: 'National Standard Examination in Chemistry (NSEC)',
+      year: 2024, paperOrSession: 'Paper Code 31', questionNumber: '3',
+      officialSourceUrl: paper2024Url, answerKeySourceUrl: key2024Url,
+      verificationStatus: 'verified_official'
+    },
+    verificationStatus: 'verified', version: 1
+  },
+  {
+    id: 'nsec-2024-31-q4', subjectId: 'chemistry', examTracks: ['iapt_exams'],
+    chapterId: 'chem-ch-chemical-equilibrium-core',
+    topicId: 'chem-topic-chemical-equilibrium', conceptId: 'chem-concept-chemical-equilibrium',
+    difficulty: 'medium', questionType: 'single_choice',
+    questionText: 'An ideal-gas equilibrium is A + B ⇌ C + D. The system initially contains only A and B. Which mole relation must hold at equilibrium, regardless of the initial A:B ratio?',
+    options: ['n(C)=n(A)','n(C)+n(D)=n(A)+n(B)','n(C)=n(D)','n(A)=n(B)'],
+    correctAnswer: 'n(C)=n(D)',
+    explanation: 'The final NSEC 2024 Paper Code 31 key gives option (c). Starting with no C or D, the forward extent creates C and D in equal stoichiometric amounts.',
+    stepByStepSolution: [
+      'Let the forward extent of reaction be ξ.',
+      'Because the stoichiometric coefficients of C and D are both +1, n(C)=ξ and n(D)=ξ.',
+      'Therefore n(C)=n(D), independent of the initial amounts of A and B.'
+    ],
+    hints: ['Use the reaction extent and stoichiometric coefficients.'],
+    tags: ['NSEC 2024','Chemical equilibrium','Stoichiometry','Official PYQ','Paper Code 31'],
+    source: 'NSEC 2024 Paper Code 31, Question 4 (editorially paraphrased)',
+    sourceType: 'official_pyq',
+    officialProvenance: {
+      issuingBody: 'Association of Chemistry Teachers / Indian Association of Physics Teachers',
+      examName: 'National Standard Examination in Chemistry (NSEC)',
+      year: 2024, paperOrSession: 'Paper Code 31', questionNumber: '4',
+      officialSourceUrl: paper2024Url, answerKeySourceUrl: key2024Url,
+      verificationStatus: 'verified_official'
+    },
+    verificationStatus: 'verified', version: 1
+  }
+];
+
