@@ -1,5 +1,3 @@
-import type { ChapterAddition } from './curriculumExpansion';
-
 /**
  * Official Biology syllabus crosswalk.
  * The chapter links below identify LearnCo curriculum destinations; they do not
