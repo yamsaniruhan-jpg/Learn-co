@@ -92,6 +92,12 @@ export class QuestionSelectionEngine {
       );
     }
 
+    // IOITC is a specialised training-camp pathway. Never silently substitute
+    // unrelated general CS questions when no IOI-tagged material is available.
+    if (config.examTrack === 'ioitc' && candidatePool.length === 0) {
+      return [];
+    }
+
     // Filter by chapter/topic/subtopic/concept if specified
     if (config.chapterId) {
       candidatePool = candidatePool.filter((q) => q.chapterId === config.chapterId);
