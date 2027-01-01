@@ -233,7 +233,7 @@ export const VERIFIED_NSEB_HISTORICAL_BIOLOGY_PYQS: QuestionBankItem[] = [
     'pyq-nseb-2025-p21-q1', 2025, '21', 1,
     'https://mail.iapt.org.in/images/nse_2025/Question-papers/NSEB_-_2025_Set_211.pdf',
     'https://mail.iapt.org.in/images/nse_2025/Answer_key/NSEB_-_2025_Final_Answer_Key_UPDATED.pdf',
-    'bio-ch-plant-physiology', 'bio-topic-photosynthesis', 'bio-concept-c3-c4-photorespiration',
+    'bio-ch-plant-physiology', 'bio-topic-photosynthesis-depth', 'bio-concept-light-reactions-photosynthesis',
     'Why can photorespiration increase in C3 plants under hot, dry conditions compared with C4 plants?',
     [
       'Their Rubisco has a stronger preference for oxygen than for carbon dioxide.',
