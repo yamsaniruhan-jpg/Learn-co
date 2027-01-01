@@ -9,7 +9,7 @@ import {
 import { buildTopic } from '../src/data/curricula/curriculumExpansion';
 import { CHEMISTRY_SYLLABUS_PRACTICE } from '../server/data/chemistrySyllabusPractice';
 import { VERIFIED_NSEC_2026_CHEMISTRY_PYQS, VERIFIED_NSEC_2025_CHEMISTRY_PYQS, VERIFIED_NSEC_2024_CHEMISTRY_PYQS, OFFICIAL_NSEC_CHEMISTRY_ARCHIVE } from '../server/data/chemistryOfficialPyqs';
-import { GLOBAL_EXAM_ICHO_CHEMISTRY, ICHO_CHEMISTRY_PRACTICE } from '../src/data/curricula/ichoChemistryCompletion';
+import { GLOBAL_EXAM_ICHO_CHEMISTRY, ICHO_CHEMISTRY_PRACTICE, ICHO_CORE_CONCEPT_IDS } from '../src/data/curricula/ichoChemistryCompletion';
 import { isIchoChemistryQuestion } from '../server/services/olympiadQuestionFilters';
 
 const additions = GLOBAL_EXAM_CHEMISTRY_SYLLABUS_GAPS;
@@ -101,7 +101,7 @@ describe('Chemistry syllabus expansion', () => {
     expect(concepts.length).toBeGreaterThanOrEqual(16);
     expect(concepts.every(c => c.examTracks.includes('icho'))).toBe(true);
     expect(concepts.every(c => c.formalDefinition.length > 40 && c.workedExamples.length > 0 && c.miniCheckQuestion)).toBe(true);
-    expect(ICHO_CHEMISTRY_PRACTICE).toHaveLength(concepts.length);
+    const coreConcepts = GLOBAL_EXAM_CHEMISTRY_CORE.flatMap(ch => (ch.topics || []).flatMap(t => t.subtopics.flatMap(st => st.concepts)));\n    const coreIds = new Set(coreConcepts.map(c => c.id));\n    expect(ICHO_CORE_CONCEPT_IDS.every(id => coreIds.has(id))).toBe(true);\n    const practiceConceptIds = new Set(ICHO_CHEMISTRY_PRACTICE.map(q => q.conceptId));\n    expect(ICHO_CORE_CONCEPT_IDS.every(id => practiceConceptIds.has(id))).toBe(true);\n    expect(ICHO_CHEMISTRY_PRACTICE.length).toBeGreaterThan(concepts.length);
     expect(ICHO_CHEMISTRY_PRACTICE.every(q => q.examTracks.includes('icho') && q.sourceType === 'learnco_authored')).toBe(true);
   });
 
