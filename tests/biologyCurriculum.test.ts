@@ -7,7 +7,7 @@ import { GLOBAL_EXAM_BIOLOGY_SYLLABUS_GAPS } from '../src/data/curricula/globalE
 import { NEET_BIOLOGY_DETAILED_COVERAGE } from '../src/data/curricula/neetBiologyDetailedCoverage';
 import { buildTopic } from '../src/data/curricula/curriculumExpansion';
 import { QuestionGeneratorEngine } from '../server/services/questionGeneratorEngine';
-import { VERIFIED_NSEB_2026_BIOLOGY_PYQS } from '../server/data/biologyOfficialPyqs';
+import { VERIFIED_NSEB_2026_BIOLOGY_PYQS, VERIFIED_NSEB_HISTORICAL_BIOLOGY_PYQS } from '../server/data/biologyOfficialPyqs';
 import { BIOLOGY_OFFICIAL_SYLLABUS_MAP, BIOLOGY_SYLLABUS_CROSSWALK_CHAPTERS } from '../src/data/curricula/biologyOfficialSyllabusMap';
 
 const additions = [
@@ -61,6 +61,21 @@ describe('Biology curriculum content', () => {
       expect(question.officialProvenance?.issuingBody).toContain('Indian Association');
       expect(question.officialProvenance?.year).toBe(2026);
       expect(question.officialProvenance?.paperOrSession).toBe('Paper Code 21');
+      expect(question.officialProvenance?.officialSourceUrl).toContain('iapt.org.in');
+      expect(question.officialProvenance?.answerKeySourceUrl).toContain('iapt.org.in');
+      expect(question.examTracks).toEqual(['iapt_exams', 'stem_olympiad']);
+    }
+  });
+
+  it('includes historical NSEB PYQs with year-specific official paper and answer-key provenance', () => {
+    expect(VERIFIED_NSEB_HISTORICAL_BIOLOGY_PYQS).toHaveLength(2);
+    const ids = VERIFIED_NSEB_HISTORICAL_BIOLOGY_PYQS.map((question) => question.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(VERIFIED_NSEB_HISTORICAL_BIOLOGY_PYQS.map((question) => question.officialProvenance?.year).sort()).toEqual([2024, 2025]);
+    for (const question of VERIFIED_NSEB_HISTORICAL_BIOLOGY_PYQS) {
+      expect(question.sourceType).toBe('official_pyq');
+      expect(question.verificationStatus).toBe('verified');
+      expect(question.officialProvenance?.verificationStatus).toBe('verified_official');
       expect(question.officialProvenance?.officialSourceUrl).toContain('iapt.org.in');
       expect(question.officialProvenance?.answerKeySourceUrl).toContain('iapt.org.in');
       expect(question.examTracks).toEqual(['iapt_exams', 'stem_olympiad']);
