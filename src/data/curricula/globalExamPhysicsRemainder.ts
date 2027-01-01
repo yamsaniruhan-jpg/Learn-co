@@ -1,5 +1,6 @@
 import type { ChapterAddition } from './curriculumExpansion';
-const T=['jee_main','jee_advanced','neet','nsejs','iapt_exams','ipho','stem_olympiad'];
+import type { ExamTrackId } from '../../types/curriculum';
+const T: ExamTrackId[]=['jee_main','jee_advanced','neet','nsejs','iapt_exams','ipho','stem_olympiad'];
 const C=(id:string,title:string,summary:string,theory:string,intuition:string,formulas:Array<{label:string;latex:string;explanation:string}>,observations:string[],problem:string,steps:string[],answer:string,trap:string,wrong:string,correct:string,counter:string,prompt:string,options:string[],index:number,explanation:string,difficulty:'easy'|'medium'|'medium_hard'|'hard'='medium')=>({
  id,title,summary,difficulty,estimatedMinutes:18,xpReward:35,examTracks:T,
  formalDefinition:theory,intuitiveExplanation:intuition,keyFormulas:formulas,keyObservations:observations,
