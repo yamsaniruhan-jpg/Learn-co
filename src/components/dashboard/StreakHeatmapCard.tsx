@@ -115,7 +115,7 @@ export const StreakHeatmapCard: React.FC<StreakHeatmapCardProps> = ({
       {/* Top Row: Streak Count, Brief Summary & View Switcher */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-8 h-8 rounded-xl bg-[#FFB84D] text-ink flex items-center justify-center shrink-0">
+          <div className="w-8 h-8 rounded-xl bg-[#FFB84D] text-ink flex items-center justify-center shrink-0 streak-emblem">
             <Flame className={`w-4 h-4 fill-[#2D2A4A] ${milestone.current > 0 ? 'streak-flame-live' : ''}`} />
           </div>
           <div className="min-w-0">
