@@ -18,6 +18,13 @@ jobs:
     name: Typecheck, test & build
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      SQL_HOST: ${{ secrets.SQL_HOST }}
+      SQL_PORT: ${{ secrets.SQL_PORT }}
+      SQL_USER: ${{ secrets.SQL_USER }}
+      SQL_PASSWORD: ${{ secrets.SQL_PASSWORD }}
+      SQL_DB_NAME: ${{ secrets.SQL_DB_NAME }}
+      SQL_SSL: ${{ secrets.SQL_SSL }}
 
     steps:
       - name: Checkout
@@ -56,17 +63,11 @@ jobs:
           NODE_ENV: test
 
       - name: Cloud SQL restart and adaptive-progress integration
-        if: ${{ secrets.SQL_HOST != '' && secrets.SQL_USER != '' && secrets.SQL_PASSWORD != '' && secrets.SQL_DB_NAME != '' }}
+        if: ${{ env.SQL_HOST != '' && env.SQL_USER != '' && env.SQL_PASSWORD != '' && env.SQL_DB_NAME != '' }}
         run: bun run test -- tests/cloudSqlAdaptiveProgress.integration.test.ts
         env:
           NODE_ENV: test
           LEARNCO_RUN_CLOUD_SQL_INTEGRATION: 'true'
-          SQL_HOST: ${{ secrets.SQL_HOST }}
-          SQL_PORT: ${{ secrets.SQL_PORT }}
-          SQL_USER: ${{ secrets.SQL_USER }}
-          SQL_PASSWORD: ${{ secrets.SQL_PASSWORD }}
-          SQL_DB_NAME: ${{ secrets.SQL_DB_NAME }}
-          SQL_SSL: ${{ secrets.SQL_SSL }}
 
       - name: Production build
         run: bun run build
