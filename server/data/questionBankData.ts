@@ -4178,7 +4178,7 @@ const NORMALIZED_CORE_QUESTION_BANK = CORE_QUESTION_BANK.map((question) => {
   return { ...question, examTracks: specificTracks.length ? specificTracks : BIOLOGY_QUESTION_TRACKS };
 });
 
-export const MASTER_QUESTION_BANK: QuestionBankItem[] = [...NORMALIZED_CORE_QUESTION_BANK, ...CHEMISTRY_SYLLABUS_PRACTICE];
+export const MASTER_QUESTION_BANK: QuestionBankItem[] = [...NORMALIZED_CORE_QUESTION_BANK, ...CHEMISTRY_SYLLABUS_PRACTICE, ...VERIFIED_NSEC_2026_CHEMISTRY_PYQS];
 const seenBankIds = new Set<string>(MASTER_QUESTION_BANK.map((q) => q.id));
 
 for (const subject of CURRICULUM_DATA) {
