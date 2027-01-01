@@ -1,9 +1,10 @@
 import type { ChapterAddition } from './curriculumExpansion';
+import type { DerivationOrProof } from '../../types/curriculum';
 
 const TRACKS = ['jee_main','jee_advanced','neet','nsejs','iapt_exams','icho','stem_olympiad'] as const;
 type Formula = { label:string; latex:string; explanation:string };
 function makeConcept(id:string,title:string,summary:string,theory:string,intuition:string,formulas:Formula[],observations:string[],problem:string,steps:string[],answer:string,trap:string,wrong:string,correct:string,counter:string,prompt:string,options:string[],correctIndex:number,explanation:string,difficulty:'easy'|'medium'|'medium_hard'|'hard'='medium') {
- return {id,title,summary,difficulty,estimatedMinutes:22,xpReward:40,examTracks:[...TRACKS],formalDefinition:theory,intuitiveExplanation:intuition,keyFormulas:formulas,keyObservations:observations,workedExamples:[{id:'we-'+id,title:title+' — worked example',problemStatement:problem,difficulty,stepByStepSolution:steps,finalAnswer:answer,keyTakeaway:'Write the balanced model, state assumptions, then check units and limiting cases.'}],commonPitfalls:[{id:'cp-'+id,trapTitle:trap,flawedReasoning:wrong,correctConcept:correct,counterExample:counter}],prerequisites:[],relatedConcepts:[],miniCheckQuestion:{prompt,options,correctIndex,explanation}};
+ return {id,title,summary,difficulty,estimatedMinutes:22,xpReward:40,examTracks:[...TRACKS],formalDefinition:theory,intuitiveExplanation:intuition,keyFormulas:formulas,keyObservations:observations,derivationsOrProofs:[] as DerivationOrProof[],workedExamples:[{id:'we-'+id,title:title+' — worked example',problemStatement:problem,difficulty,stepByStepSolution:steps,finalAnswer:answer,keyTakeaway:'Write the balanced model, state assumptions, then check units and limiting cases.'}],commonPitfalls:[{id:'cp-'+id,trapTitle:trap,flawedReasoning:wrong,correctConcept:correct,counterExample:counter}],prerequisites:[],relatedConcepts:[],miniCheckQuestion:{prompt,options,correctIndex,explanation}};
 }
 function topic(id:string,title:string,description:string,concepts:ReturnType<typeof makeConcept>[],estimatedHours=6) {
  return {id,title,description,estimatedHours,subtopics:[{id:id+'-sub',title,description,concepts}]};
@@ -118,6 +119,48 @@ const practicalAndSynthesis: ChapterAddition[] = [
  ])
  ]}
 ];
+
+const DERIVATION_MAP: Record<string, DerivationOrProof[]> = {
+ 'chem-concept-rate-law-order': [{
+  id:'derivation-first-order-integrated-law',title:'Integrated first-order rate equation',kind:'derivation',
+  prerequisites:['Differential rate law','Separation of variables','Natural logarithms'],
+  steps:['For a first-order disappearance, -d[A]/dt=k[A].','Separate variables: d[A]/[A]=-k dt.','Integrate from [A]₀ at t=0 to [A]t at time t: ln([A]t)-ln([A]₀)=-kt.','Rearrange: ln([A]₀/[A]t)=kt.','At half-life, [A]t=[A]₀/2, so t₁/₂=ln2/k.'],
+  conclusion:'ln([A]₀/[A]t)=kt and t₁/₂=0.693/k.',
+  validityConditions:['Single first-order kinetic regime','Constant temperature and rate constant','Concentration-based rate law under the stated conditions'],
+  examTracks:['jee_main','jee_advanced','neet','iapt_exams','icho','stem_olympiad']
+ }],
+ 'chem-concept-galvanic-cell-nernst': [{
+  id:'derivation-nernst-equation',title:'Nernst equation from Gibbs energy',kind:'derivation',
+  prerequisites:['Gibbs energy and reaction quotient','Electrochemical work','Faraday constant'],
+  steps:['For a reaction at non-standard composition, ΔG=ΔG°+RT ln Q.','For a reversible cell reaction transferring n electrons, ΔG=−nFE and ΔG°=−nFE°.','Substitute: −nFE=−nFE°+RT ln Q.','Divide by −nF: E=E°−(RT/nF)ln Q.','Convert natural logarithm to base ten: E=E°−(2.303RT/nF)log₁₀Q.','At 298.15 K, 2.303RT/F≈0.05916 V.'],
+  conclusion:'E=E°−(0.05916 V/n)log₁₀Q at 298.15 K.',
+  validityConditions:['Temperature 298.15 K for the numerical 0.05916 V coefficient','Activities are represented by concentrations/partial pressures only under suitable dilute/ideal approximations','Reaction quotient corresponds to the balanced cell reaction as written'],
+  examTracks:['jee_main','jee_advanced','neet','iapt_exams','icho','stem_olympiad']
+ }],
+ 'chem-concept-buffer-solubility': [{
+  id:'derivation-henderson-hasselbalch',title:'Henderson–Hasselbalch equation',kind:'derivation',
+  prerequisites:['Weak-acid equilibrium','Acid dissociation constant','Logarithm rules'],
+  steps:['For HA ⇌ H⁺ + A⁻, Ka=[H⁺][A⁻]/[HA].','Rearrange: [H⁺]=Ka[HA]/[A⁻].','Take negative base-ten logarithms of both sides.','Use pH=−log[H⁺] and pKa=−log Ka.','Obtain pH=pKa+log([A⁻]/[HA]).'],
+  conclusion:'pH=pKa+log([A⁻]/[HA]) for a weak-acid/conjugate-base buffer.',
+  validityConditions:['Weak acid and its conjugate base are both present in appreciable amounts','Dilute-solution activity approximations are acceptable','Concentrations may approximate activities'],
+  examTracks:['jee_main','jee_advanced','neet','nsejs','iapt_exams','icho','stem_olympiad']
+ }],
+ 'chem-concept-enthalpy-hess': [{
+  id:'proof-hess-law-state-function',title:'Hess law from enthalpy as a state function',kind:'proof',
+  prerequisites:['State functions','Initial and final thermodynamic states'],
+  steps:['Enthalpy H is a state function: its value depends only on the state.','Let a system move from state A to state C directly, or through an intermediate state B.','The net change along A→B→C is (H_B−H_A)+(H_C−H_B).','The intermediate terms cancel, leaving H_C−H_A.','Therefore the sum of enthalpy changes for any valid reaction pathway equals the direct overall enthalpy change.'],
+  conclusion:'Reaction enthalpy is path-independent; enthalpy changes for steps add to the overall ΔH.',
+  validityConditions:['The same initial and final states are compared','All equations are scaled and reversed consistently with their enthalpy changes'],
+  examTracks:['jee_main','jee_advanced','neet','iapt_exams','icho','stem_olympiad']
+ }]
+};
+for (const group of [additions, extended, organicInorganic, practicalAndSynthesis]) {
+ for (const chapter of group) for (const t of chapter.topics ?? []) for (const s of t.subtopics) for (const concept of s.concepts) {
+  const proofs = DERIVATION_MAP[concept.id];
+  if (proofs) concept.derivationsOrProofs = proofs;
+ }
+}
+
 export const GLOBAL_EXAM_CHEMISTRY_CORE = [...additions, ...extended, ...organicInorganic, ...practicalAndSynthesis];
 
 
