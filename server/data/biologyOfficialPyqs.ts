@@ -200,6 +200,36 @@ export const VERIFIED_NSEB_HISTORICAL_BIOLOGY_PYQS: QuestionBankItem[] = [
     'The official 2023 Paper Code 21 key gives option B. Habituation is a reduced response to a repeated, harmless stimulus; it is a basic non-associative form of learning.'
   ),
   historicalNseb(
+    'pyq-nseb-2023-p21-q2', 2023, '21', 2,
+    'https://iapt.org.in/images/nse_2023/NSEB_2023_Set_21.pdf?id=11',
+    'https://mail.iapt.org.in/images/nse_2023/NSEB_2023_TENTATIVE_ANSWER_KEY.pdf?id=11',
+    'bio-ch-diversity-systematics', 'bio-topic-animal-kingdom-diagnostic', 'bio-neet-animal-phyla',
+    'A male stickleback responds aggressively to a red belly or another red object during breeding season. Which example most closely illustrates the same kind of innate releasing stimulus?',
+    [
+      'Nestling sparrows opening their brightly coloured gape to elicit feeding from parents.',
+      'A person regaining balance after slipping.',
+      'A dog sitting when its leash is pulled.',
+      'An earthworm moving deeper into soil during daylight.'
+    ],
+    'Nestling sparrows opening their brightly coloured gape to elicit feeding from parents.',
+    'The official 2023 Paper Code 21 key gives option A. A conspicuous sign stimulus can release a stereotyped innate response; the nestling gape acts as a visual cue for parental feeding.'
+  ),
+  historicalNseb(
+    'pyq-nseb-2023-p21-q4', 2023, '21', 4,
+    'https://iapt.org.in/images/nse_2023/NSEB_2023_Set_21.pdf?id=11',
+    'https://mail.iapt.org.in/images/nse_2023/NSEB_2023_TENTATIVE_ANSWER_KEY.pdf?id=11',
+    'bio-ch-cell-bio', 'bio-topic-cell-structure', 'bio-concept-cell-organelles',
+    'Which sequence gives the predominant cellular locations of chaperonins, spliceosomes and calcium-dependent protein kinases, respectively?',
+    [
+      'Nucleus; cytoplasm; nucleus.',
+      'Cytoplasm; mitochondria; cytoplasm.',
+      'Nucleus; cytoplasm; cytoplasm.',
+      'Cytoplasm; nucleus; cytoplasm.'
+    ],
+    'Cytoplasm; nucleus; cytoplasm.',
+    'The official 2023 Paper Code 21 key gives option D. Chaperonins assist protein folding in the cytoplasm, spliceosomes process pre-mRNA in the nucleus, and calcium-dependent kinases act in cytoplasmic signalling.'
+  ),
+  historicalNseb(
     'pyq-nseb-2025-p21-q1', 2025, '21', 1,
     'https://mail.iapt.org.in/images/nse_2025/Question-papers/NSEB_-_2025_Set_211.pdf',
     'https://mail.iapt.org.in/images/nse_2025/Answer_key/NSEB_-_2025_Final_Answer_Key_UPDATED.pdf',
