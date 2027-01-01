@@ -1,4 +1,4 @@
-name: Chemistry curriculum validation
+name: Chemistry and IChO curriculum validation
 
 on:
   pull_request:
