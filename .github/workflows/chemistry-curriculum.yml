@@ -1,0 +1,40 @@
+name: Chemistry curriculum validation
+
+on:
+  pull_request:
+    paths:
+      - 'src/data/curricula/globalExamChemistryCore.ts'
+      - 'src/data/curricula/globalExamChemistrySyllabusGaps.ts'
+      - 'src/data/curriculumData.ts'
+      - 'server/data/chemistrySyllabusPractice.ts'
+      - 'server/data/questionBankData.ts'
+      - 'tests/chemistryCurriculum.test.ts'
+      - '.github/workflows/chemistry-curriculum.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  chemistry-curriculum:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: .bun-version
+      - name: Install locked dependencies
+        run: bun install --frozen-lockfile
+      - name: Typecheck Chemistry curriculum modules
+        run: >-
+          bunx tsc --noEmit --target ES2022 --module ESNext
+          --moduleResolution Bundler --skipLibCheck --strict false
+          src/data/curricula/globalExamChemistryCore.ts
+          src/data/curricula/globalExamChemistrySyllabusGaps.ts
+          server/data/chemistrySyllabusPractice.ts
+          tests/chemistryCurriculum.test.ts
+      - name: Run focused Chemistry curriculum tests
+        run: bun run test -- tests/chemistryCurriculum.test.ts
