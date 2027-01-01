@@ -1,5 +1,6 @@
 import type { ChapterAddition } from './curriculumExpansion';
 import type { ConceptDetail, ExamTrackId } from '../../types/curriculum';
+import { GLOBAL_EXAM_CHEMISTRY_CORE } from './globalExamChemistryCore';
 
 const ICHO_TRACK: ExamTrackId[] = ['icho'];
 type IchoSeed = Omit<ConceptDetail, 'subjectId' | 'chapterId' | 'topicId' | 'subtopicId' | 'examTracks'>;
@@ -263,6 +264,42 @@ export const GLOBAL_EXAM_ICHO_CHEMISTRY: ChapterAddition[] = [
     ])
 ];
 
+/** Baseline Appendix C concepts already authored in the shared Chemistry core. */
+export const ICHO_CORE_CONCEPT_IDS = [
+  'chem-concept-mole-avogadro',
+  'chem-concept-empirical-molecular-formula',
+  'chem-concept-electronic-configuration',
+  'chem-concept-periodic-trends',
+  'chem-concept-ionic-covalent-bond',
+  'chem-concept-vsepr-hybridisation',
+  'chem-concept-dynamic-equilibrium',
+  'chem-concept-kc-expression',
+  'chem-concept-le-chatelier',
+  'chem-concept-buffer-solubility',
+  'chem-concept-gibbs-spontaneity',
+  'chem-concept-rate-law-order',
+  'chem-concept-arrhenius-catalyst',
+  'chem-concept-galvanic-cell-nernst',
+  'chem-concept-faraday-electrolysis',
+  'chem-concept-transition-metal-properties',
+  'chem-concept-coordination-nomenclature-isomerism',
+  'chem-concept-pblock-oxoacids',
+  'chem-concept-nitrogen-oxides',
+  'chem-concept-organic-nomenclature',
+  'chem-concept-inductive-resonance-hyperconjugation',
+  'chem-concept-sn1-sn2',
+  'chem-concept-elimination-e1-e2',
+  'chem-concept-hydrocarbon-reactions',
+  'chem-concept-grignard-reagents',
+  'chem-concept-aldol-cannizzaro',
+  'chem-concept-polymers-biological-materials',
+  'chem-concept-molecular-orbital-bond-order',
+  'chem-concept-redox-titration',
+  'chem-concept-qualitative-inorganic-analysis',
+  'chem-concept-beer-lambert-spectroscopy',
+  'chem-concept-chromatography'
+] as const;
+
 export const ICHO_CHEMISTRY_SOURCE = {
   title: 'IChO Regulations, valid from 1 August 2023, Appendix C and Safety Appendices A/B',
   url: 'https://www.icho2026.uz/regulations.pdf',
@@ -273,37 +310,61 @@ export const ICHO_CHEMISTRY_SOURCE = {
 
 import type { QuestionBankItem } from '../../types/curriculum';
 
-/** One clearly labelled LearnCo-authored diagnostic item for every IChO concept. */
-export const ICHO_CHEMISTRY_PRACTICE: QuestionBankItem[] =
-  GLOBAL_EXAM_ICHO_CHEMISTRY.flatMap((addition) =>
-    (addition.topics || []).flatMap((topic) =>
-      topic.subtopics.flatMap((subtopic) =>
-        subtopic.concepts.flatMap((item) => {
-          if (!item.miniCheckQuestion) return [];
-          const check = item.miniCheckQuestion;
-          return [{
-            id: 'icho-practice-' + item.id,
-            subjectId: 'chemistry',
-            examTracks: ['icho'],
-            chapterId: addition.chapterId,
-            topicId: topic.id,
-            subtopicId: subtopic.id,
-            conceptId: item.id,
-            difficulty: item.difficulty,
-            questionType: 'single_choice',
-            questionText: check.prompt,
-            options: check.options,
-            correctAnswer: check.options[check.correctIndex],
-            explanation: check.explanation,
-            stepByStepSolution: item.workedExamples[0]?.stepByStepSolution || [check.explanation],
-            hints: ['Identify the governing model or principle before selecting an answer.'],
-            tags: ['IChO', 'LearnCo authored', item.title],
-            source: 'LearnCo authored IChO-aligned practice; not a previous-year question.',
-            sourceType: 'learnco_authored',
-            verificationStatus: 'ai_synthesized',
-            version: 1
-          } satisfies QuestionBankItem];
-        })
-      )
+type PracticeSeed = {
+  id: string; title: string; difficulty: ConceptDetail['difficulty'];
+  miniCheckQuestion?: ConceptDetail['miniCheckQuestion'];
+  workedExamples: ConceptDetail['workedExamples'];
+};
+
+function toIchoPractice(
+  chapterId: string, topicId: string, subtopicId: string, item: PracticeSeed
+): QuestionBankItem | null {
+  const check = item.miniCheckQuestion;
+  if (!check) return null;
+  return {
+    id: 'icho-practice-' + item.id,
+    subjectId: 'chemistry',
+    examTracks: ['icho'],
+    chapterId, topicId, subtopicId, conceptId: item.id,
+    difficulty: item.difficulty,
+    questionType: 'single_choice',
+    questionText: check.prompt,
+    options: check.options,
+    correctAnswer: check.options[check.correctIndex],
+    explanation: check.explanation,
+    stepByStepSolution: item.workedExamples[0]?.stepByStepSolution || [check.explanation],
+    hints: ['Identify the governing model or principle before selecting an answer.'],
+    tags: ['IChO', 'LearnCo authored', item.title],
+    source: 'LearnCo authored IChO-aligned practice; not a previous-year question.',
+    sourceType: 'learnco_authored',
+    verificationStatus: 'ai_synthesized',
+    version: 1
+  };
+}
+
+const dedicatedIchoPractice = GLOBAL_EXAM_ICHO_CHEMISTRY.flatMap((addition) =>
+  (addition.topics || []).flatMap((topic) =>
+    topic.subtopics.flatMap((subtopic) =>
+      subtopic.concepts
+        .map((item) => toIchoPractice(addition.chapterId, topic.id, subtopic.id, item))
+        .filter((item): item is QuestionBankItem => item !== null)
     )
-  );
+  )
+);
+
+const baselineIchoPractice = GLOBAL_EXAM_CHEMISTRY_CORE.flatMap((addition) =>
+  (addition.topics || []).flatMap((topic) =>
+    topic.subtopics.flatMap((subtopic) =>
+      subtopic.concepts
+        .filter((item) => (ICHO_CORE_CONCEPT_IDS as readonly string[]).includes(item.id))
+        .map((item) => toIchoPractice(addition.chapterId, topic.id, subtopic.id, item))
+        .filter((item): item is QuestionBankItem => item !== null)
+    )
+  )
+);
+
+/** Authored practice linked to dedicated IChO concepts and Appendix C core concepts. */
+export const ICHO_CHEMISTRY_PRACTICE: QuestionBankItem[] = [
+  ...dedicatedIchoPractice,
+  ...baselineIchoPractice
+];
