@@ -54,7 +54,7 @@ verified clean: `npx tsc --noEmit` exit 0; `npm run build` exit 0.
 **Status: Complete and verified**
 
 - Per-topic generator count scaled 100 → 200. **All 220 topics now have
-  ≥200 questions; total 44,775; no duplicate IDs.** Verified by
+  ≥200 questions; total 44,781; no duplicate IDs.** Verified by
   `tests/questionBankCoverage.test.ts` (every topic ≥200, no duplicate ids,
   ≥3 distinct types).
 - Each question carries: unique id, subject/chapter/topic/concept mapping,
@@ -76,11 +76,22 @@ verified clean: `npx tsc --noEmit` exit 0; `npm run build` exit 0.
 
 **Status: Partially complete**
 
-A genuine, verified historical PYQ starter set has been added — **8 questions**
-from **JEE Main 2023** (Math, Physics, Chemistry) and **NSEJS 2022** (Physics),
-each with its answer checked against the official **NTA** (JEE Main) and
-**IAPT** (NSEJS) answer keys. Sources located and fetched during this session;
-answers independently re-derived and confirmed.
+A genuine, verified historical PYQ set has been added — **14 questions**
+spanning **6 exam tracks** — each with its answer checked against the official
+**NTA** (JEE Main), **IAPT** (NSEJS, NSEP, NSEC, NSEB) and **IIT Bombay**
+(JEE Advanced) answer keys. Sources located and fetched during this session;
+answers independently re-derived and confirmed against the keys.
+
+**PYQs delivered (all `verificationStatus: 'verified'`):**
+- **JEE Main 2023** (Math ×3: variance 3.96, probability 1/3, derivative 496;
+  Physics ×2: Lorentz force 8F₁, projectile 272 m; Chemistry ×1: 32 electrons)
+- **NSEJS 2022** (Physics ×2: power 10 s, resistance +0.6%)
+- **NSEP 2022** (Physics ×2: convex-lens refractive index n=1.60, binary-star
+  mass m=2.25 Mₛ)
+- **NSEC 2022** (Chemistry ×2: trimerization Kc=3.0 → 0.67 mol dm⁻³,
+  pOH=2.17)
+- **NSEB 2022** (Biology ×1: NK-cell missing-self recognition of MHC-I absence)
+- **JEE Advanced 2022** (Physics ×1: ²³⁰Th→²¹⁴Po α:β⁻ ratio = 2)
 
 - Added an optional `historicalPyq` metadata block to `QuestionBankItem`
   (`exam`, `year`, `paper`, `source`) — the authoritative marker separating
@@ -91,8 +102,8 @@ answers independently re-derived and confirmed.
 - Each PYQ maps to a real curriculum concept and its `correctAnswer` is
   verified to agree with its worked explanation.
 
-**Remaining gap:** the set is a verified starter across two exam tracks and
-three subjects, not a complete historical archive. Extending it to full
+**Remaining gap:** the set is a verified starter across six exam tracks and
+four subjects, not a complete historical archive. Extending it to full
 coverage (all years/papers for JEE Main/Advanced, RMO/INMO, NSEJS,
 NSEP/INPhO, NSEC/INChO, NSEB/INBO and other Olympiads) requires sourcing and
 verifying each past paper against its official answer key; this is ongoing
@@ -164,7 +175,7 @@ Real cost savings depend on live API traffic and are not fabricated.
 - `curriculumLoader.ts` uses on-demand dynamic `import()` with in-memory cache
   and in-flight request dedup — the full curriculum (the largest client data
   chunk, ~1 MB) is code-split out of the initial bundle (initial entry ~392 KB).
-- The 44,775-question bank is **server-only** (no client import), so it does
+- The 44,781-question bank is **server-only** (no client import), so it does
   not bloat the client bundle.
 - Security headers, CSP nonces, and lazy route components are in place.
 - Browser-level LCP/INP/CLS measurement is **Blocked** (no browser runtime).
@@ -260,11 +271,11 @@ remaining blockers rather than claiming the platform is complete.
 
 | # | Change | Verification |
 |---|--------|--------------|
-| 1 | Question bank scaled to **200 questions/topic** (44,775 total, all 220 topics ≥200) | coverage test + tsc + build |
+| 1 | Question bank scaled to **200 questions/topic** (44,781 total, all 220 topics ≥200) | coverage test + tsc + build |
 | 2 | Added **7 Indian exam tracks** (CBSE, NSEP, NSEC, NSEB, INPhO, INChO, INBO) + idempotent chapter mapping | live API + curriculum tests |
 | 3 | **Honest source labeling**: AI output → `ai_synthesized`, authored → `creator_imported`, none falsely `verified` | labeling test + build |
 | 4 | Two regression test suites protecting coverage + labeling honesty | 4 + 4 tests pass |
-| 5 | **Verified historical PYQ starter set** — 8 PYQs (JEE Main 2023, NSEJS 2022) checked against official NTA/IAPT answer keys; `historicalPyq` metadata + separation tests | pyqIntegrity test (6) + build |
+| 5 | **Verified historical PYQ set** — 14 PYQs across 6 tracks (JEE Main 2023, NSEJS 2022, NSEP 2022, NSEC 2022, NSEB 2022, JEE Advanced 2022) checked against official NTA/IAPT/IIT-Bombay answer keys; `historicalPyq` metadata + separation tests | pyqIntegrity test (6) + build |
 | 6 | Draft PR #79 (draft, unmerged, not deployed) | GitHub |
 
 ## Explicitly documented gaps (not fabricated as complete)
