@@ -576,7 +576,7 @@ export class QuestionGeneratorEngine {
       ],
       tags: [topicTitle, conceptTitle, subjectId, difficulty, modelTag],
       source: `Learn.co Parameterized Topic Bank (#${seq})`,
-      verificationStatus: 'verified',
+      verificationStatus: 'ai_synthesized',
       version: 1,
     };
   }
@@ -648,7 +648,7 @@ export class QuestionGeneratorEngine {
             ],
             tags: [topicTitle, concept.title, subjectId, 'definition'],
             source: 'Learn.co Concept Facet Bank',
-            verificationStatus: 'verified',
+            verificationStatus: 'ai_synthesized',
             version: 1,
           });
         }
@@ -703,7 +703,7 @@ export class QuestionGeneratorEngine {
             ],
             tags: [topicTitle, concept.title, subjectId, 'formula'],
             source: 'Learn.co Concept Facet Bank',
-            verificationStatus: 'verified',
+            verificationStatus: 'ai_synthesized',
             version: 1,
           });
         }
@@ -743,7 +743,7 @@ export class QuestionGeneratorEngine {
             ],
             tags: [topicTitle, concept.title, subjectId, 'observations'],
             source: 'Learn.co Concept Facet Bank',
-            verificationStatus: 'verified',
+            verificationStatus: 'ai_synthesized',
             version: 1,
           });
         }
@@ -776,7 +776,7 @@ export class QuestionGeneratorEngine {
           ],
           tags: [topicTitle, concept.title, subjectId, 'pitfall'],
           source: 'Learn.co Concept Facet Bank',
-          verificationStatus: 'verified',
+          verificationStatus: 'ai_synthesized',
           version: 1,
         });
 
@@ -810,7 +810,7 @@ export class QuestionGeneratorEngine {
           ],
           tags: [topicTitle, concept.title, subjectId, 'assertion-reason'],
           source: 'Learn.co Concept Facet Bank',
-          verificationStatus: 'verified',
+          verificationStatus: 'ai_synthesized',
           version: 1,
         });
       });
@@ -862,7 +862,7 @@ export class QuestionGeneratorEngine {
             ],
             tags: [concept.title, subjectId, 'concept-check'],
             source: 'Learn.co Concept Diagnostic',
-            verificationStatus: 'verified',
+            verificationStatus: 'ai_synthesized',
             version: 1,
           });
         }
@@ -894,7 +894,7 @@ export class QuestionGeneratorEngine {
             hints: example.stepByStepSolution.slice(0, 2),
             tags: [concept.title, subjectId, 'worked-example'],
             source: 'Learn.co Worked Example Bank',
-            verificationStatus: 'verified',
+            verificationStatus: 'ai_synthesized',
             version: 1,
           });
           return;
@@ -971,7 +971,7 @@ export class QuestionGeneratorEngine {
           hints: example.stepByStepSolution.slice(0, 2),
           tags: [concept.title, subjectId, 'worked-example'],
           source: 'Learn.co Worked Example Bank',
-          verificationStatus: 'verified',
+          verificationStatus: 'ai_synthesized',
           version: 1,
         });
       });
@@ -2103,7 +2103,7 @@ export class QuestionGeneratorEngine {
       hints,
       tags: [topicTitle, conceptTitle, subjectId, difficulty, `Model-${(m % 5) + 1}`],
       source: `Learn.co Multi-Model Generator (#${index})`,
-      verificationStatus: 'verified',
+      verificationStatus: 'ai_synthesized',
       version: 1,
     };
   }

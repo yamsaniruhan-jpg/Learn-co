@@ -37,7 +37,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['Calculus', 'Derivatives', 'Critical Points'],
     source: 'Learn.co Editorial Benchmark',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   {
@@ -70,7 +70,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['Calculus', 'Monotonicity', 'Intervals'],
     source: 'Learn.co Editorial Benchmark',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   {
@@ -107,7 +107,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['Calculus', 'Multi-Correct', 'Extrema'],
     source: 'Learn.co Advanced Bank',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   {
@@ -136,7 +136,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['Calculus', 'Quadratic Discriminant', 'Numerical'],
     source: 'Learn.co Advanced Bank',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   {
@@ -168,7 +168,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['Calculus', 'Assertion Reasoning', 'Counterexamples'],
     source: 'Learn.co Advanced Bank',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
 
@@ -205,7 +205,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['Machine Learning', 'Gradient Descent', 'Theory'],
     source: 'Learn.co CS Editorial',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   {
@@ -236,7 +236,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['Python', 'Code Output', 'Gradient Descent'],
     source: 'Learn.co CS Editorial',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   {
@@ -264,7 +264,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['Machine Learning', 'Optimization', 'Numerical'],
     source: 'Learn.co CS Editorial',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   {
@@ -300,7 +300,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['Machine Learning', 'Multi-Correct', 'Optimization'],
     source: 'Learn.co CS Editorial',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   {
@@ -327,7 +327,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['Convex Optimization', 'Proof', 'True False'],
     source: 'Learn.co CS Editorial',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 2,
   },
 
@@ -355,7 +355,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     hints: ['Work equals force multiplied by distance in direction of motion.'],
     tags: ['Physics', 'Work Energy', 'Foundations'],
     source: 'Learn.co Physics Bank',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   {
@@ -380,7 +380,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     hints: ['Net work equals change in kinetic energy ($K_f - K_i$).'],
     tags: ['Physics', 'Work Energy', 'Numerical'],
     source: 'Learn.co Physics Bank',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 2,
   },
   {
@@ -414,7 +414,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     hints: ['Friction always opposes instantaneous motion and dissipates energy.'],
     tags: ['Physics', 'Conservative Forces', 'Multi-Correct'],
     source: 'Learn.co Physics Bank',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   {
@@ -443,7 +443,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['Physics', 'Circular Dynamics', 'Work Energy'],
     source: 'Learn.co Physics Bank',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   {
@@ -472,7 +472,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     hints: ['What is the definition of a conservative force over a closed path?'],
     tags: ['Physics', 'Assertion Reason', 'Theory'],
     source: 'Learn.co Physics Bank',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
 
@@ -506,7 +506,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     hints: ['Steric hindrance determines accessibility of the backside attack.'],
     tags: ['Organic Chemistry', 'SN2', 'Reactivity'],
     source: 'Learn.co Chem Bank',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   {
@@ -536,7 +536,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     hints: ['Recall whether acetone favors SN1 or SN2.'],
     tags: ['Organic Chemistry', 'Stereochemistry', 'Walden Inversion'],
     source: 'Learn.co Chem Bank',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
 
@@ -569,7 +569,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     hints: ['Look for the polymerase specialized in RNA synthesis.'],
     tags: ['Molecular Biology', 'Transcription', 'Central Dogma'],
     source: 'Learn.co Bio Bank',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 2,
   },
   {
@@ -596,7 +596,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     hints: ['Does a stop codon add an amino acid to the growing peptide chain?'],
     tags: ['Molecular Biology', 'Translation', 'Genetic Code'],
     source: 'Learn.co Bio Bank',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
 
@@ -625,7 +625,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     hints: ['Remember the product rule on the mixed $xy$ term.'],
     tags: ['AP Calculus', 'Implicit Differentiation'],
     source: 'Learn.co AP Calculus BC Bank',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   {
@@ -650,7 +650,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     hints: ['Evaluate $f\'$ at $x = 1$, not at $x = 6$.'],
     tags: ['AP Calculus', 'Inverse Derivative'],
     source: 'Learn.co AP Calculus BC Bank',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   {
@@ -675,7 +675,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     hints: ['Differentiate $x^2 + y^2 = 100$ before substituting $x = 6$.'],
     tags: ['AP Calculus', 'Related Rates'],
     source: 'Learn.co AP Calculus BC Bank',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   {
@@ -700,7 +700,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     hints: ['Set $f\'(c)$ equal to $[f(3) - f(0)] / 3$.'],
     tags: ['AP Calculus', 'Mean Value Theorem'],
     source: 'Learn.co AP Calculus BC Bank',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   {
@@ -731,7 +731,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     hints: ['Use the Heaviside cover-up values $x = 1$ and $x = -2$.'],
     tags: ['AP Calculus BC', 'Partial Fractions'],
     source: 'Learn.co AP Calculus BC Bank',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   {
@@ -756,7 +756,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     hints: ['Do NOT multiply by $\\pi$ for non-circular square cross-sections.'],
     tags: ['AP Calculus', 'Cross-Section Volume'],
     source: 'Learn.co AP Calculus BC Bank',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   {
@@ -780,7 +780,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     hints: ['Recompute the slope $3x_n - 2y_n$ after updating $(x_1, y_1)$.'],
     tags: ['AP Calculus BC', 'Euler Method'],
     source: 'Learn.co AP Calculus BC Bank',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   {
@@ -804,7 +804,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     hints: ['Where is the vertex of the parabola $P(650 - P)$?'],
     tags: ['AP Calculus BC', 'Logistic Growth'],
     source: 'Learn.co AP Calculus BC Bank',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   {
@@ -829,7 +829,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     hints: ['Test both endpoints $x = 2 - 3$ and $x = 2 + 3$ separately.'],
     tags: ['AP Calculus BC', 'Power Series', 'Interval of Convergence'],
     source: 'Learn.co AP Calculus BC Bank',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   {
@@ -859,7 +859,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     hints: ['Substitute $u = x^2$ into the Maclaurin series of $\\sin u$ before multiplying by $x$.'],
     tags: ['AP Calculus BC', 'Taylor Series'],
     source: 'Learn.co AP Calculus BC Bank',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   {
@@ -884,7 +884,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     hints: ['Never compute $y\'\'(t)/x\'\'(t)$; always divide $\\frac{d}{dt}(dy/dx)$ by $x\'(t)$.'],
     tags: ['AP Calculus BC', 'Parametric Derivatives'],
     source: 'Learn.co AP Calculus BC Bank',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   {
@@ -909,7 +909,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     hints: ['Solve $\\sin(3\\theta) = 0$ to find the angular width of one single petal.'],
     tags: ['AP Calculus BC', 'Polar Area'],
     source: 'Learn.co AP Calculus BC Bank',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
 
@@ -934,7 +934,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     hints: ['Subtract 1 from each prime before multiplying.'],
     tags: ['Cryptography', 'RSA'],
     source: 'Learn.co CS Bank',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   {
@@ -955,7 +955,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     hints: ['Convert seconds to milliseconds by multiplying by $10^3$.'],
     tags: ['Physics', 'RC Circuits'],
     source: 'Learn.co Physics Bank',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   {
@@ -976,7 +976,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     hints: ['Oxygen blocks 3-bond coupling across to the opposite side.'],
     tags: ['Spectroscopy', '1H-NMR'],
     source: 'Learn.co Chem Bank',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   {
@@ -997,7 +997,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     hints: ['Remember the Rule of 8: MHC-I × CD8 = 8.'],
     tags: ['Immunology', 'MHC'],
     source: 'Learn.co Bio Bank',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   {
@@ -1018,7 +1018,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     hints: ['Add successes to $\\alpha$ and failures to $\\beta$.'],
     tags: ['Bayesian Statistics', 'Conjugate Prior'],
     source: 'Learn.co Data Science Bank',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   {
@@ -1044,7 +1044,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     hints: ['Frequently used by Jane Austen and Virginia Woolf.'],
     tags: ['Narratology', 'Stylistics'],
     source: 'Learn.co English Bank',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   // ==========================================
@@ -1068,7 +1068,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     hints: ['What is the slope of a horizontal tangent line?'],
     tags: ['Calculus', 'Rolle Theorem', 'Fill in the Blank'],
     source: 'Learn.co Interactive Bank',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   {
@@ -1089,7 +1089,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     hints: ['Sum of the main diagonal entries of a matrix.'],
     tags: ['Linear Algebra', 'Eigenvalues', 'Fill in the Blank'],
     source: 'Learn.co Interactive Bank',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   {
@@ -1110,7 +1110,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     hints: ['Halving the input size on every step gives logarithmic complexity.'],
     tags: ['Algorithms', 'Big-O', 'Fill in the Blank'],
     source: 'Learn.co Interactive Bank',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   {
@@ -1131,7 +1131,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     hints: ['Named after Heinrich ____.'],
     tags: ['Electromagnetism', 'Induction', 'Fill in the Blank'],
     source: 'Learn.co Interactive Bank',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   {
@@ -1152,7 +1152,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     hints: ['Opposite of retention.'],
     tags: ['Organic Chemistry', 'SN2', 'Fill in the Blank'],
     source: 'Learn.co Interactive Bank',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   {
@@ -1173,7 +1173,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     hints: ['Pyrimidine unique to RNA starting with U.'],
     tags: ['Genetics', 'Transcription', 'Fill in the Blank'],
     source: 'Learn.co Interactive Bank',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   {
@@ -1199,7 +1199,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     hints: ['Check the chain rule factor 2 for e^(2x).'],
     tags: ['Calculus', 'Match the Following'],
     source: 'Learn.co Interactive Bank',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   {
@@ -1230,7 +1230,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     hints: ['Which operation halves the search interval?'],
     tags: ['DSA', 'Big-O', 'Match the Following'],
     source: 'Learn.co Interactive Bank',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   {
@@ -1261,7 +1261,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     hints: ['Power is the rate of doing work (Joules per second).'],
     tags: ['Mechanics', 'SI Units', 'Match the Following'],
     source: 'Learn.co Interactive Bank',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   {
@@ -1292,7 +1292,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     hints: ['Beta distribution support is strictly [0, 1].'],
     tags: ['Statistics', 'Distributions', 'Match the Following'],
     source: 'Learn.co Interactive Bank',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   {
@@ -1313,7 +1313,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     hints: ['Constant O(1) always comes first; exponential O(2^n) grows fastest.'],
     tags: ['Algorithms', 'Big-O', 'Drag and Drop'],
     source: 'Learn.co Interactive Bank',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   {
@@ -1344,7 +1344,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     hints: ['Nucleus steps occur before cytoplasmic translation.'],
     tags: ['Molecular Biology', 'Central Dogma', 'Drag and Drop'],
     source: 'Learn.co Interactive Bank',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   {
@@ -1375,7 +1375,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     hints: ['You cannot locate critical points before computing f\'(x).'],
     tags: ['Calculus', 'Extrema', 'Drag and Drop'],
     source: 'Learn.co Interactive Bank',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   {
@@ -1406,7 +1406,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     hints: ['Revision comes last; close reading/annotation comes first.'],
     tags: ['Rhetoric', 'Writing Process', 'Drag and Drop'],
     source: 'Learn.co Interactive Bank',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
 
@@ -1445,7 +1445,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['Probability', 'Sample Space', 'Foundations'],
     source: 'Platform-Inspired Course Module (Coursera/edX style)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   {
@@ -1479,7 +1479,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['Probability', 'Bayes Theorem', 'Bayesian Inference'],
     source: 'Platform-Inspired Course Module (Coursera/edX style)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   {
@@ -1512,7 +1512,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['Probability', 'Independence', 'Conditional Probability'],
     source: 'Platform-Inspired Course Module (Coursera/edX style)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   // ---- Mathematics: Discrete Mathematics ----
@@ -1546,7 +1546,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['Discrete Math', 'Set Theory', 'Operations'],
     source: 'Platform-Inspired Course Module (Coursera/edX style)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   {
@@ -1579,7 +1579,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['Discrete Math', 'Combinatorics', 'Combinations'],
     source: 'Platform-Inspired Course Module (Coursera/edX style)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   {
@@ -1612,7 +1612,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['Discrete Math', 'Graph Theory', 'Spanning Trees'],
     source: 'Platform-Inspired Course Module (Coursera/edX style)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   // ---- Computer Science: Fundamentals ----
@@ -1646,7 +1646,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['Algorithms', 'Asymptotic Analysis', 'Big-O'],
     source: 'Platform-Inspired Course Module (Udemy/edX style)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   {
@@ -1679,7 +1679,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['Algorithms', 'Recursion', 'Foundations'],
     source: 'Platform-Inspired Course Module (Udemy/edX style)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   {
@@ -1712,7 +1712,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['Data Structures', 'Arrays', 'Linked Lists'],
     source: 'Platform-Inspired Course Module (Udemy/edX style)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   // ---- Computer Science: Operating Systems ----
@@ -1746,7 +1746,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['Operating Systems', 'Processes', 'Threads'],
     source: 'Platform-Inspired Course Module (Coursera/edX style)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   {
@@ -1779,7 +1779,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['Operating Systems', 'Concurrency', 'Race Conditions'],
     source: 'Platform-Inspired Course Module (Coursera/edX style)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   // ---- Physics: Modern Physics ----
@@ -1813,7 +1813,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['Modern Physics', 'Special Relativity', 'Postulates'],
     source: 'Platform-Inspired Course Module (edX/SWAYAM style)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   {
@@ -1846,7 +1846,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['Modern Physics', 'Quantum Foundations', 'Photoelectric Effect'],
     source: 'Platform-Inspired Course Module (edX/SWAYAM style)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   // ---- Chemistry: Thermodynamics & Equilibrium ----
@@ -1880,7 +1880,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['Chemistry', 'Thermodynamics', 'Entropy'],
     source: 'Platform-Inspired Course Module (edX/SWAYAM style)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   {
@@ -1913,7 +1913,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['Chemistry', 'Chemical Equilibrium', 'Equilibrium Constant'],
     source: 'Platform-Inspired Course Module (edX/SWAYAM style)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   {
@@ -1946,7 +1946,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['Chemistry', 'Chemical Equilibrium', 'Le Chatelier'],
     source: 'Platform-Inspired Course Module (edX/SWAYAM style)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   // ---- Biology: Genetics & Molecular Biology ----
@@ -1980,7 +1980,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['Biology', 'Genetics', 'Mendel\'s Laws'],
     source: 'Platform-Inspired Course Module (edX/SWAYAM style)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   {
@@ -2013,7 +2013,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['Biology', 'Molecular Biology', 'DNA Replication'],
     source: 'Platform-Inspired Course Module (edX/SWAYAM style)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   // ---- Data Science: ML Foundations ----
@@ -2047,7 +2047,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['Data Science', 'Machine Learning', 'Linear Regression'],
     source: 'Platform-Inspired Course Module (Coursera/Udemy style)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   {
@@ -2080,7 +2080,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['Data Science', 'Machine Learning', 'Gradient Descent'],
     source: 'Platform-Inspired Course Module (Coursera/Udemy style)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   {
@@ -2113,7 +2113,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['Data Science', 'Model Evaluation', 'Precision'],
     source: 'Platform-Inspired Course Module (Coursera/Udemy style)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   // ---- Data Science: Deep Learning ----
@@ -2147,7 +2147,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['Data Science', 'Deep Learning', 'Activation Functions'],
     source: 'Platform-Inspired Course Module (Coursera/Udemy style)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   {
@@ -2180,7 +2180,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['Data Science', 'Deep Learning', 'Backpropagation'],
     source: 'Platform-Inspired Course Module (Coursera/Udemy style)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   // ---- English: Academic Writing ----
@@ -2214,7 +2214,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['Academic Writing', 'Thesis', 'Argumentation'],
     source: 'Platform-Inspired Course Module (edX/SWAYAM style)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   {
@@ -2247,7 +2247,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['Academic Writing', 'Rhetoric', 'Rhetorical Appeals'],
     source: 'Platform-Inspired Course Module (edX/SWAYAM style)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
 
@@ -2282,7 +2282,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['IMO', 'Inequalities', 'AM-GM'],
     source: 'Competitive Exam Practice (IMO)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   {
@@ -2310,7 +2310,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['IMO', 'Inequalities', 'Cauchy-Schwarz'],
     source: 'Competitive Exam Practice (IMO)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   {
@@ -2338,7 +2338,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['IMO', 'Number Theory', 'Fermat'],
     source: 'Competitive Exam Practice (IMO)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   {
@@ -2366,7 +2366,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['IMO', 'Number Theory', 'Modular Inverse'],
     source: 'Competitive Exam Practice (IMO)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   // ---- SAT Math ----
@@ -2395,7 +2395,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['SAT', 'Algebra', 'Systems'],
     source: 'Competitive Exam Practice (SAT)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   {
@@ -2423,7 +2423,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['SAT', 'Inequalities', 'Graphs'],
     source: 'Competitive Exam Practice (SAT)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   {
@@ -2451,7 +2451,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['SAT', 'Ratios', 'Proportions'],
     source: 'Competitive Exam Practice (SAT)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   {
@@ -2484,7 +2484,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['SAT', 'Statistics', 'Mean'],
     source: 'Competitive Exam Practice (SAT)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   // ---- ACT Math ----
@@ -2512,7 +2512,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['ACT', 'Functions', 'Evaluation'],
     source: 'Competitive Exam Practice (ACT)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   {
@@ -2545,7 +2545,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['ACT', 'Quadratics', 'Factoring'],
     source: 'Competitive Exam Practice (ACT)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   {
@@ -2573,7 +2573,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['ACT', 'Geometry', 'Pythagorean'],
     source: 'Competitive Exam Practice (ACT)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   {
@@ -2601,7 +2601,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['ACT', 'Trigonometry', 'Sine'],
     source: 'Competitive Exam Practice (ACT)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   // ---- AMC / AIME ----
@@ -2630,7 +2630,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['AMC/AIME', 'Counting', 'Multiplication Principle'],
     source: 'Competitive Exam Practice (AMC/AIME)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   {
@@ -2658,7 +2658,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['AMC/AIME', 'Pigeonhole', 'Combinatorics'],
     source: 'Competitive Exam Practice (AMC/AIME)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   // ---- UKMT ----
@@ -2686,7 +2686,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['UKMT', 'Algebra', 'Identities'],
     source: 'Competitive Exam Practice (UKMT)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   // ---- RMO / INMO ----
@@ -2715,7 +2715,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['RMO/INMO', 'Geometry', 'Similarity'],
     source: 'Competitive Exam Practice (RMO/INMO)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   // ---- GRE / GMAT Quant ----
@@ -2749,7 +2749,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['GRE/GMAT', 'Data Sufficiency', 'Logic'],
     source: 'Competitive Exam Practice (GRE/GMAT)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   // ---- IOICT ----
@@ -2778,7 +2778,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['IOICT', 'Dynamic Programming', 'Recurrence'],
     source: 'Competitive Exam Practice (IOICT)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   {
@@ -2807,7 +2807,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['IOICT', 'Graphs', 'Dijkstra'],
     source: 'Competitive Exam Practice (IOICT)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   // ---- ZIO ----
@@ -2836,7 +2836,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['ZIO', 'Prefix Sums', 'Arrays'],
     source: 'Competitive Exam Practice (ZIO)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   // ---- ZCO ----
@@ -2865,7 +2865,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['ZCO', 'Data Structures', 'Queue'],
     source: 'Competitive Exam Practice (ZCO)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   // ---- KVPY Physics ----
@@ -2894,7 +2894,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['KVPY', 'Mechanics', 'Work-Energy'],
     source: 'Competitive Exam Practice (KVPY)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   // ---- NEET Physics ----
@@ -2923,7 +2923,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['NEET', 'Electromagnetism', 'Potential'],
     source: 'Competitive Exam Practice (NEET)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   // ---- KVPY Chemistry ----
@@ -2952,7 +2952,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['KVPY', 'Thermodynamics', 'Gibbs'],
     source: 'Competitive Exam Practice (KVPY)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   // ---- NEET Chemistry ----
@@ -2986,7 +2986,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['NEET', 'Organic Chemistry', 'Substitution'],
     source: 'Competitive Exam Practice (NEET)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   // ---- KVPY Biology ----
@@ -3014,7 +3014,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['KVPY', 'Genetics', 'Meiosis'],
     source: 'Competitive Exam Practice (KVPY)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   // ---- NEET Biology ----
@@ -3048,7 +3048,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['NEET', 'Physiology', 'Nerve Impulse'],
     source: 'Competitive Exam Practice (NEET)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   // ---- SAT English ----
@@ -3082,7 +3082,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['SAT', 'Reading', 'Main Idea'],
     source: 'Competitive Exam Practice (SAT)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   // ---- ACT English ----
@@ -3116,7 +3116,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['ACT', 'English', 'Punctuation'],
     source: 'Competitive Exam Practice (ACT)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   // ---- IELTS ----
@@ -3145,7 +3145,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['IELTS', 'Reading', 'Strategy'],
     source: 'Competitive Exam Practice (IELTS)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   // ---- TOEFL ----
@@ -3179,7 +3179,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['TOEFL', 'Writing', 'Integrated Task'],
     source: 'Competitive Exam Practice (TOEFL)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   // ---- GRE/GMAT Verbal ----
@@ -3213,7 +3213,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['GRE/GMAT', 'Verbal', 'Text Completion'],
     source: 'Competitive Exam Practice (GRE/GMAT)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   // ---- GRE/GMAT Data Insights ----
@@ -3247,7 +3247,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['GRE/GMAT', 'Data Insights', 'Comparison'],
     source: 'Competitive Exam Practice (GRE/GMAT)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
 
@@ -3283,7 +3283,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['PUMaC', 'Game Theory', 'Combinatorics'],
     source: 'Competitive Exam Practice (PUMaC)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   // ---- HMMT ----
@@ -3312,7 +3312,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['HMMT', 'Algebra', 'Vieta'],
     source: 'Competitive Exam Practice (HMMT)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   // ---- BAMO ----
@@ -3340,7 +3340,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['BAMO', 'Geometry', 'Power of a Point'],
     source: 'Competitive Exam Practice (BAMO)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   // ---- RMM ----
@@ -3374,7 +3374,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['RMM', 'Number Theory', 'Euler'],
     source: 'Competitive Exam Practice (RMM)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   // ---- Math Kangaroo ----
@@ -3403,7 +3403,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['Math Kangaroo', 'Logic', 'Deduction'],
     source: 'Competitive Exam Practice (Math Kangaroo)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   // ---- SEAMO ----
@@ -3437,7 +3437,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['SEAMO', 'Algebra', 'Factorization'],
     source: 'Competitive Exam Practice (SEAMO)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   // ---- Physics Cup ----
@@ -3466,7 +3466,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['Physics Cup', 'Lagrangian Mechanics'],
     source: 'Competitive Exam Practice (Physics Cup)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   // ---- AAPT ----
@@ -3495,7 +3495,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['AAPT', 'Mechanics', 'Newton\'s Laws'],
     source: 'Competitive Exam Practice (AAPT)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   // ---- USNCO ----
@@ -3524,7 +3524,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['USNCO', 'Thermodynamics', 'Equilibrium'],
     source: 'Competitive Exam Practice (USNCO)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   // ---- CCO ----
@@ -3558,7 +3558,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['CCO', 'Organic Chemistry', 'Resonance'],
     source: 'Competitive Exam Practice (CCO)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   // ---- COCI ----
@@ -3592,7 +3592,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['COCI', 'Strings', 'Rabin-Karp'],
     source: 'Competitive Exam Practice (COCI)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   // ---- NOI ----
@@ -3626,7 +3626,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['NOI', 'Dynamic Programming', 'Interval DP'],
     source: 'Competitive Exam Practice (NOI)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   // ---- BOI ----
@@ -3655,7 +3655,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['BOI', 'Graphs', 'BFS'],
     source: 'Competitive Exam Practice (BOI)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   // ---- APIO ----
@@ -3684,7 +3684,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['APIO', 'Divide & Conquer', 'Complexity'],
     source: 'Competitive Exam Practice (APIO)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   // ---- PTE ----
@@ -3718,7 +3718,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['PTE', 'Speaking', 'Fluency'],
     source: 'Competitive Exam Practice (PTE)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   // ---- Cambridge ----
@@ -3747,7 +3747,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['Cambridge', 'Word Formation', 'Grammar'],
     source: 'Competitive Exam Practice (Cambridge)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   // ---- Duolingo ----
@@ -3781,7 +3781,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['Duolingo', 'Writing', 'Production'],
     source: 'Competitive Exam Practice (Duolingo)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   // ---- SSAT ----
@@ -3810,7 +3810,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['SSAT', 'Analogies', 'Verbal'],
     source: 'Competitive Exam Practice (SSAT)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   // ---- PSAT ----
@@ -3844,7 +3844,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['PSAT', 'Reading', 'Evidence'],
     source: 'Competitive Exam Practice (PSAT)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   // ---- HiSET ----
@@ -3878,7 +3878,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['HiSET', 'Writing', 'Essay'],
     source: 'Competitive Exam Practice (HiSET)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
   // ---- Statistics Olympiad ----
@@ -3912,7 +3912,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['Stat Olympiad', 'Probability', 'Independence'],
     source: 'Competitive Exam Practice (Statistics Olympiad)',
-    verificationStatus: 'verified',
+    verificationStatus: 'creator_imported',
     version: 1,
   },
 ];
