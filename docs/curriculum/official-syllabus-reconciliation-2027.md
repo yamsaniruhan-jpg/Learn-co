@@ -11,7 +11,7 @@ This register is deliberately evidence-led. A curriculum chapter existing in Lea
 | JEE Advanced prior-year papers | Official archive: https://jeeadv.ac.in/archive.html | Official papers are listed for 2023–2026. | **Partial**. Existing selected questions must remain labelled by year, paper, question number and answer-key verification; archive-wide ingestion and reconciliation remain open. |
 | NSE / INO Physics, Chemistry, Biology and Junior Science | HBCSE official syllabus: https://olympiads.hbcse.tifr.res.in/syllabus/ | HBCSE states senior-secondary scope for NSEP/INPhO, NSEC/INChO and NSEB/INBO, and secondary-level scope for NSEJS/INJSO. | **Partial**. Existing subject mappings are not yet a line-by-line official syllabus audit. Practical and experimental competencies must be mapped separately. |
 | IOQM / RMO / INMO | HBCSE official syllabus: https://olympiads.hbcse.tifr.res.in/syllabus/ | HBCSE describes NCERT VIII–X foundations and emphasis areas including algebra, geometry, combinatorics and number theory, with increasing difficulty. | **Partial**. The LearnCo Olympiad taxonomy is an authored mapping, not a verbatim official syllabus. Proof-writing coverage and historical paper coverage need separate verification. |
-| CBSE | Official 2026–27 curriculum portal: https://cbseacademic.nic.in/curriculum_2027.html (Classes IX–X and XI–XII subject documents) | Use the subject-specific 2026–27 curriculum documents published by CBSE. | **Pending subject-by-subject reconciliation** for the requested classes and subjects. |
+| CBSE | Official 2026–27 curriculum portal: https://cbseacademic.nic.in/curriculum_2027.html (Classes IX–X and XI–XII subject documents) | Class IX–X curriculum introduces separate standard and optional advanced levels for Mathematics and Science from 2026–27; senior-secondary subject documents are published separately. See the official secondary curriculum introduction and subject PDFs linked from the portal. | **Pending subject-by-subject reconciliation** for the requested classes and subjects. The new IX–X advanced-level additions must not be conflated with the compulsory standard syllabus. |
 
 ## JEE Main 2027 Paper 1 unit register
 
@@ -43,9 +43,9 @@ observation and data-interpretation evidence.
 
 - Complete all JEE Main 2027 unit-to-concept mappings for Physics, Chemistry and Mathematics; resolve every `partial` and `missing` item.
 - Reconcile JEE Advanced against its official 2027 syllabus when published. Until then, label any 2026-based mapping provisional.
-- Reconcile CBSE subject curricula for the requested class levels.
+- Reconcile CBSE subject curricula for the requested class levels, preserving the distinction between compulsory Standard Mathematics/Science and optional Advanced Mathematics/Science in Classes IX–X from 2026–27.
 - Complete HBCSE/IAPT Olympiad mappings, including practical competencies where applicable.
 - Ingest and verify historical papers in batches from official archives; never generate synthetic questions and label them as PYQs.
 - Add a machine-readable coverage record and tests that fail when a syllabus statement is untracked or a claimed `covered` item has no mapped concept and assessment evidence.
 
-**Current conclusion:** syllabus reconciliation and historical PYQ coverage are not complete. This register prevents provisional mappings from being presented as official completion.
+**Current conclusion:** syllabus reconciliation and historical PYQ coverage are not complete. This register prevents provisional mappings from being presented as official completion. For CBSE Classes IX–X, the 2026–27 curriculum introduction explicitly distinguishes the compulsory common Standard syllabus from optional Advanced Mathematics and Advanced Science; curriculum imports must preserve that distinction. Official reference: https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart1/Curriculum_SecP1_2026-27.pdf
