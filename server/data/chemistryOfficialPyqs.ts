@@ -181,7 +181,7 @@ export const VERIFIED_NSEC_2025_CHEMISTRY_PYQS: QuestionBankItem[] = [
     ['Determine the molecular geometry of each candidate.','BF₃, XeF₄ and SiF₄ have symmetric arrangements whose bond dipoles cancel.','SF₄ is seesaw-shaped and polar; the final key records option (d).']
   ),
   nsec2025Question(
-    'nsec-2025-31-q10','10','chem-ch-quantum-structure-detail','chem-topic-bond-energy-lattice','chem-concept-molecular-orbital-bond-order',
+    'nsec-2025-31-q10','10','chem-ch-quantum-structure-detail','chem-topic-atomic-models','chem-concept-molecular-orbital-bond-order',
     'For the species O₂⁺, O₂⁻, CO and O₂²⁻, which sequence gives their bond orders in that order?',
     ['3, 1.5, 3, 1','2, 2.5, 1, 1','1.5, 2.5, 3, 2','2.5, 1.5, 3, 1'],'2.5, 1.5, 3, 1',
     'The final key gives option (d). MO electron counting gives bond orders 2.5 for O₂⁺ and 1.5 for O₂⁻; CO has bond order 3 and peroxide O₂²⁻ has bond order 1.',
