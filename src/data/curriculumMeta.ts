@@ -147,9 +147,9 @@ export const EXAM_TRACKS: ExamTrack[] = [
   },
   {
     id: 'ioict',
-    name: 'IOICT (International Olympiad in Informatics & Computational Thinking)',
-    shortName: 'IOICT',
-    description: 'International informatics olympiad problem solving: algorithms, data structures, dynamic programming, and computational reasoning.',
+    name: 'Informatics & Computational Thinking (general learning track)',
+    shortName: 'Informatics',
+    description: 'A cross-exam learning track for computational thinking and algorithmic foundations. This is a LearnCo learning category, not the official name of an international olympiad.'
     badgeColor: 'bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-300',
     subjects: ['cs', 'math', 'data_science'],
   },
