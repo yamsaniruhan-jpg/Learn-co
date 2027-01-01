@@ -21,6 +21,13 @@ import {
 } from './curricula/conceptEnrichment';
 
 import { EXAM_TRACKS } from './curriculumMeta';
+import { CONCEPT_DERIVATIONS } from './curricula/conceptDerivations';
+import { GLOBAL_EXAM_PHYSICS_EXPANSION } from './curricula/globalExamPhysicsExpansion';
+import { GLOBAL_EXAM_KINEMATICS_EXPANSION } from './curricula/globalExamKinematicsExpansion';
+import { GLOBAL_EXAM_PHYSICS_COMPLETE_CORE } from './curricula/globalExamPhysicsCompleteCore';
+import { GLOBAL_EXAM_PHYSICS_REMAINDER } from './curricula/globalExamPhysicsRemainder';
+import { GLOBAL_EXAM_PHYSICS_FOUNDATIONS } from './curricula/globalExamPhysicsFoundations';
+import { GLOBAL_EXAM_PHYSICS_ADVANCED } from './curricula/globalExamPhysicsAdvanced';
 export { EXAM_TRACKS };
 
 const BASE_CURRICULUM_DATA: SubjectCurriculum[] = [
@@ -313,7 +320,8 @@ const BASE_CURRICULUM_DATA: SubjectCurriculum[] = [
                     topicId: 'math-topic-grad-fields',
                     subtopicId: 'math-sub-lagrange',
                     title: 'Lagrange Multipliers & Constrained Extrema',
-                    summary: 'Find extrema of multivariable functions subject to equality constraints where gradient vectors align: $\\nabla f = \\lambda \\nabla g$.',
+                    summary: 'Find extrema of multivariable functions subject to equality constraints where gradient vectors align: $
+abla f = \\lambda \\nabla g$.',
                     difficulty: 'hard',
                     estimatedMinutes: 16,
                     xpReward: 35,
@@ -2238,7 +2246,7 @@ export const CURRICULUM_DATA: SubjectCurriculum[] = [
 // studyable end to end. Additive only — no shipped chapter, topic or concept
 // is removed or reordered. Must run after the amplified-concept merge above so
 // newly added topics also receive their amplified concepts.
-applyCurriculumExpansion(CURRICULUM_DATA, [...CURRICULUM_EXPANSION, ...CURRICULUM_EXPANSION_2, ...CURRICULUM_EXPANSION_3, ...CURRICULUM_EXPANSION_4, ...CURRICULUM_EXPANSION_5, ...CURRICULUM_EXPANSION_6, ...OLYMPIAD_EXPANSION_7, ...COMPREHENSIVE_EXAM_EXPANSION_8, ...PLATFORM_COURSES_EXPANSION, ...COMPETITIVE_EXAM_EXPANSION, ...COMPETITIVE_EXAM_EXPANSION_2]);
+applyCurriculumExpansion(CURRICULUM_DATA, [...CURRICULUM_EXPANSION, ...CURRICULUM_EXPANSION_2, ...CURRICULUM_EXPANSION_3, ...CURRICULUM_EXPANSION_4, ...CURRICULUM_EXPANSION_5, ...CURRICULUM_EXPANSION_6, ...OLYMPIAD_EXPANSION_7, ...COMPREHENSIVE_EXAM_EXPANSION_8, ...PLATFORM_COURSES_EXPANSION, ...COMPETITIVE_EXAM_EXPANSION, ...COMPETITIVE_EXAM_EXPANSION_2, ...GLOBAL_EXAM_PHYSICS_EXPANSION, ...GLOBAL_EXAM_KINEMATICS_EXPANSION, ...GLOBAL_EXAM_PHYSICS_COMPLETE_CORE, ...GLOBAL_EXAM_PHYSICS_REMAINDER]);
 
 // Content-completeness pass: fill the worked-example / pitfall / mini-check
 // gaps on concepts that shipped summary-only. Only empty sections are filled;
@@ -2262,6 +2270,27 @@ for (const subject of CURRICULUM_DATA) {
           }
           if (!concept.miniCheckQuestion) {
             concept.miniCheckQuestion = extra.miniCheckQuestion;
+          }
+        }
+      }
+    }
+  }
+}
+
+// Attach authored, assumption-aware derivations/proofs to their stable concept IDs.
+for (const subject of CURRICULUM_DATA) {
+  for (const chapter of subject.chapters) {
+    for (const topic of chapter.topics) {
+      for (const subtopic of topic.subtopics) {
+        for (const concept of subtopic.concepts) {
+          const derivations = CONCEPT_DERIVATIONS[concept.id];
+          if (derivations?.length) {
+            concept.derivationsOrProofs = [
+              ...(concept.derivationsOrProofs || []),
+              ...derivations.filter((item) =>
+                !(concept.derivationsOrProofs || []).some((existing) => existing.id === item.id)
+              ),
+            ];
           }
         }
       }

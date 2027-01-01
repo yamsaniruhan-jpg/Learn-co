@@ -85,8 +85,17 @@ export class QuestionSelectionEngine {
     // Filter by track if specified
     if (config.examTrack && config.examTrack !== 'all') {
       candidatePool = candidatePool.filter(
-        (q) => q.examTracks.includes(config.examTrack!) || q.examTracks.includes('all')
+        (q) =>
+          q.examTracks.includes(config.examTrack!) ||
+          (config.examTrack === 'ioitc' && q.examTracks.includes('ioi')) ||
+          q.examTracks.includes('all')
       );
+    }
+
+    // IOITC is a specialised training-camp pathway. Never silently substitute
+    // unrelated general CS questions when no IOI-tagged material is available.
+    if (config.examTrack === 'ioitc' && candidatePool.length === 0) {
+      return [];
     }
 
     // Filter by chapter/topic/subtopic/concept if specified

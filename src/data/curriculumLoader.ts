@@ -66,7 +66,10 @@ export async function loadSubjectCurriculum(
       found = {
         ...found,
         chapters: found.chapters.filter(
-          (ch) => ch.examTracks.includes(trackId) || ch.examTracks.includes('all')
+          (ch) =>
+            ch.examTracks.includes(trackId) ||
+            (trackId === 'ioitc' && ch.examTracks.includes('ioi')) ||
+            ch.examTracks.includes('all')
         ),
       };
     }
