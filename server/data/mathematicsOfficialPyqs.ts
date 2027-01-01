@@ -255,4 +255,53 @@ export const VERIFIED_JEE_ADVANCED_MATHEMATICS_PYQS: QuestionBankItem[] = [
     version: 1
   }
 
+  ,
+  {
+    id: 'q-pyq-jeea-2023-p1-math-q1',
+    subjectId: 'math',
+    examTracks: ['jee_advanced'],
+    chapterId: 'math-ch-completion-foundations',
+    topicId: 'math-topic-foundation-2',
+    subtopicId: 'math-sub-foundation-2',
+    conceptId: 'math-foundation-functions-inverse',
+    difficulty: 'hard',
+    questionType: 'multiple_choice',
+    questionText: 'Let S be the union of three disjoint open intervals (0,1), (1,2), and (3,4), and let T={0,1,2,3}. Which statements are true?',
+    options: [
+      'There are infinitely many functions from S to T.',
+      'There are infinitely many strictly increasing functions from S to T.',
+      'There are at most 120 continuous functions from S to T.',
+      'Every continuous function from S to T is differentiable.'
+    ],
+    correctAnswer: [
+      'There are infinitely many functions from S to T.',
+      'There are at most 120 continuous functions from S to T.',
+      'Every continuous function from S to T is differentiable.'
+    ],
+    explanation: 'S is infinite while T is finite, so arbitrary assignments give infinitely many functions. A strictly increasing map from S to a four-element ordered set is impossible because S contains arbitrarily many ordered points. Since each connected interval component must map continuously into a discrete finite set, a continuous map is constant on each of the three components. There are 4³=64 such maps, and each is differentiable at every point of S with derivative zero.',
+    stepByStepSolution: [
+      'S contains infinitely many elements, so varying the image of points across S produces infinitely many functions S→T.',
+      'A strictly increasing function would need distinct increasing images for any five ordered points of S, but T has only four elements. Thus statement B is false.',
+      'A continuous image of a connected interval is connected. The only connected subsets of the discrete finite set T are singletons, so the function is constant on each of the three interval components.',
+      'There are four choices for the constant value on each of three components, giving 4³=64 continuous functions, which is at most 120.',
+      'A function constant on each open component is differentiable at every point in S, with derivative zero.'
+    ],
+    hints: ['Use connectedness: what can a continuous image of an interval look like inside a finite discrete set?', 'For strict increase, compare five ordered domain points with the four available codomain values.'],
+    tags: ['JEE Advanced 2023', 'official PYQ', 'functions', 'continuity', 'multiple select'],
+    source: 'JEE Advanced 2023, Paper 1, Mathematics, Question 1 (editorially paraphrased)',
+    sourceType: 'official_pyq',
+    officialProvenance: {
+      issuingBody: 'Joint Admission Board, JEE Advanced 2023',
+      examName: 'JEE Advanced',
+      year: 2023,
+      paperOrSession: 'Paper 1',
+      questionNumber: 'Mathematics Q1',
+      officialSourceUrl: 'https://jeeadv.ac.in/past_qps/2023_1_English.pdf',
+      answerKeySourceUrl: 'https://jeeadv.ac.in/documents/Paper1_Final_Answer_Keys.pdf',
+      verificationStatus: 'verified_official'
+    },
+    verificationStatus: 'verified',
+    version: 1
+  }
+
 ];
