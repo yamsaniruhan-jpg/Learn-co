@@ -20,6 +20,7 @@ import {
   CONCEPT_ENRICHMENT_4,
 } from './curricula/conceptEnrichment';
 
+import { GLOBAL_EXAM_CHEMISTRY_CORE } from './curricula/globalExamChemistryCore';
 import { EXAM_TRACKS } from './curriculumMeta';
 import { CONCEPT_DERIVATIONS } from './curricula/conceptDerivations';
 import { GLOBAL_EXAM_PHYSICS_EXPANSION } from './curricula/globalExamPhysicsExpansion';
@@ -2310,3 +2311,5 @@ for (const subject of CURRICULUM_DATA) {
   }
 }
 
+
+// Chemistry expansion is registered in the curriculum pipeline.
