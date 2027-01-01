@@ -105,10 +105,11 @@ describe('Chemistry syllabus expansion', () => {
     expect(ICHO_CHEMISTRY_PRACTICE.every(q => q.examTracks.includes('icho') && q.sourceType === 'learnco_authored')).toBe(true);
   });
 
-  it('uses only IChO-tagged Chemistry items for IChO mock selection', () => {
-    const selected = QuestionSelectionEngine.selectOlympiadContest('chemistry-curriculum-test', 'icho', 5, []);
-    expect(selected.length).toBeGreaterThanOrEqual(3);
-    expect(selected.every(q => q.subjectId === 'chemistry' && (q.examTracks.includes('icho') || q.chapterId.includes('icho')))).toBe(true);
+  it('excludes NSEC-only and generic Chemistry questions from the IChO mock bank', () => {
+    const candidates = [...ICHO_CHEMISTRY_PRACTICE, ...VERIFIED_NSEC_2025_CHEMISTRY_PYQS, ...VERIFIED_NSEC_2026_CHEMISTRY_PYQS];
+    const eligible = candidates.filter(isIchoChemistryQuestion);
+    expect(eligible).toHaveLength(ICHO_CHEMISTRY_PRACTICE.length);
+    expect(eligible.every(q => q.subjectId === 'chemistry' && q.examTracks.includes('icho'))).toBe(true);
   });
 
   it('includes selected NSEC PYQs from 2025 and 2026 and links the 2024 archive', () => {
