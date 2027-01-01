@@ -4,8 +4,8 @@ import type { ConceptDetail, ExamTrackId } from '../../types/curriculum';
 const TRACKS: ExamTrackId[] = ['ai_ml_foundations', 'stat_olympiad', 'ict_hackathon', 'stem_olympiad'];
 type Seed = Pick<ConceptDetail, 'id'|'title'|'summary'|'difficulty'|'formalDefinition'|'intuitiveExplanation'|'keyFormulas'|'keyObservations'|'workedExamples'|'commonPitfalls'|'miniCheckQuestion'>;
 
-function concept(seed: Seed): Seed & { estimatedMinutes:number; xpReward:number; prerequisites:ConceptDetail['prerequisites']; relatedConcepts:ConceptDetail['relatedConcepts'] } {
-  return { ...seed, estimatedMinutes:24, xpReward:45, prerequisites:[], relatedConcepts:[] };
+function concept(seed: Seed): Seed & { estimatedMinutes:number; xpReward:number; examTracks:ExamTrackId[]; prerequisites:ConceptDetail['prerequisites']; relatedConcepts:ConceptDetail['relatedConcepts'] } {
+  return { ...seed, estimatedMinutes:24, xpReward:45, examTracks:TRACKS, prerequisites:[], relatedConcepts:[] };
 }
 function make(id:string,title:string,summary:string,theory:string,intuition:string,formula:string,worked:string,steps:string[],answer:string,pitfall:string,correct:string,prompt:string,options:string[],correctIndex:number):Seed {
  return concept({
