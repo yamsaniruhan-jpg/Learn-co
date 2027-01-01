@@ -14,9 +14,10 @@ type TopicConceptEntry = {
 };
 
 function hashString(input: string): number {
+  const safeInput = typeof input === 'string' ? input : String(input ?? '');
   let h = 2166136261;
-  for (let i = 0; i < input.length; i++) {
-    h ^= input.charCodeAt(i);
+  for (let i = 0; i < safeInput.length; i++) {
+    h ^= safeInput.charCodeAt(i);
     h = Math.imul(h, 16777619);
   }
   return h >>> 0;

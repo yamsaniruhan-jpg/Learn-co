@@ -1,13 +1,28 @@
 import type { ChapterAddition } from './curriculumExpansion';
-const T=['jee_main','jee_advanced','neet','nsejs','iapt_exams','ipho','stem_olympiad'];
-const C=(id:string,title:string,summary:string,theory:string,intuition:string,formulas:Array<{label:string;latex:string;explanation:string}>,observations:string[],problem:string,steps:string[],answer:string,trap:string,wrong:string,correct:string,counter:string,prompt:string,options:string[],index:number,explanation:string,difficulty:'easy'|'medium'|'medium_hard'|'hard'='medium')=>({
- id,title,summary,difficulty,estimatedMinutes:18,xpReward:35,examTracks:T,
- formalDefinition:theory,intuitiveExplanation:intuition,keyFormulas:formulas,keyObservations:observations,
- workedExamples:[{id:'we-'+id,title:title+' application',problemStatement:problem,difficulty,stepByStepSolution:steps,finalAnswer:answer,keyTakeaway:'Check the physical assumptions and units before applying the result.'}],
- commonPitfalls:[{id:'cp-'+id,trapTitle:trap,flawedReasoning:wrong,correctConcept:correct,counterExample:counter}],
- prerequisites:[],relatedConcepts:[],
- miniCheckQuestion:{prompt,options,correctIndex:index,explanation}
-});
+import type { ExamTrackId } from '../../types/curriculum';
+const T: ExamTrackId[]=['jee_main','jee_advanced','neet','nsejs','iapt_exams','ipho','stem_olympiad'];
+
+// Several legacy authored calls contain an optional extra note between the
+// misconception and check prompt. Normalise their typed fields by value kind
+// so a stray note cannot shift an options array into a string field.
+const C=(...args:any[])=>{
+ const [id,title,summary,theory,intuition,formulas,observations,...tail]=args;
+ const arrays=tail.filter((value:any)=>Array.isArray(value));
+ const strings=tail.filter((value:any)=>typeof value==='string');
+ let difficulty:'easy'|'medium'|'medium_hard'|'hard'='medium';
+ if(['easy','medium','medium_hard','hard'].includes(strings[strings.length-1])) difficulty=strings.pop();
+ const [problem,answer,trap,wrong,correct,counter,prompt,explanation]=strings.slice(-8);
+ const [steps,options]=arrays;
+ const correctIndex=tail.find((value:any)=>typeof value==='number') ?? 0;
+ return {
+  id,title,summary,difficulty,estimatedMinutes:18,xpReward:35,examTracks:T,
+  formalDefinition:theory,intuitiveExplanation:intuition,keyFormulas:formulas,keyObservations:observations,
+  workedExamples:[{id:'we-'+id,title:title+' application',problemStatement:problem,difficulty,stepByStepSolution:steps ?? [],finalAnswer:answer,keyTakeaway:'Check the physical assumptions and units before applying the result.'}],
+  commonPitfalls:[{id:'cp-'+id,trapTitle:trap,flawedReasoning:wrong,correctConcept:correct,counterExample:counter}],
+  prerequisites:[],relatedConcepts:[],
+  miniCheckQuestion:{prompt,options:options ?? [],correctIndex,explanation}
+ };
+};
 export const GLOBAL_EXAM_PHYSICS_REMAINDER: ChapterAddition[]=[
 {subjectId:'physics',chapterId:'physics-ch-fluids',examTracks:T,newChapter:{id:'physics-ch-fluids',title:'Properties of Matter and Fluid Mechanics',sequenceOrder:26,description:'Elasticity, pressure, buoyancy, fluid flow, viscosity and surface tension.'},topics:[{id:'physics-topic-fluid-statics',title:'Fluid Statics and Flow',description:'Pressure, buoyancy, continuity and Bernoulli principle.',estimatedHours:7,subtopics:[{id:'physics-sub-fluid',title:'Fluid properties and dynamics',description:'Mechanical behaviour of fluids at rest and in motion.',concepts:[
 C('concept-fluid-pressure-buoyancy','Pressure and Archimedes’ Principle','Pressure in a fluid acts normal to surfaces and increases with depth.','Pressure is normal force per area. In a static fluid of uniform density, p=p₀+ρgh at depth h. A body immersed in a fluid experiences an upward buoyant force equal to the weight of displaced fluid, F_B=ρfluid g Vdisplaced.','Deeper fluid supports more fluid above it; an immersed object displaces fluid whose weight determines buoyancy.',[{label:'Hydrostatic pressure',latex:'p=p_0+\\rho gh',explanation:'Static fluid of constant density.'},{label:'Buoyant force',latex:'F_B=\\rho_f gV_{disp}',explanation:'Archimedes’ principle.'}],['Pressure is scalar and acts in all directions at a point in a static fluid.','Buoyant force depends on displaced fluid volume, not directly on object mass.','Floating equilibrium requires buoyancy to balance weight.'],'A block displaces 0.002 m³ of water. Find buoyant force using ρ=1000 kg m⁻³ and g=9.8 m s⁻².',['Use FB=ρgV.','Substitute 1000×9.8×0.002.','FB=19.6 N.'],'19.6 N.','Confusing pressure with total force','Pressure and force have the same units.','Pressure is force per area and is measured in pascals.','A pressure of 1000 Pa on 2 m² produces 2000 N force.','At a fixed depth, hydrostatic pressure depends on depth and density, not vessel shape.','A floating object is in equilibrium when:', ['Buoyancy is zero','Buoyancy equals weight','Weight is zero','Pressure is zero'],1,'The net vertical force must vanish for floating equilibrium.'),

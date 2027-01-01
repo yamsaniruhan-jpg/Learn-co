@@ -1,8 +1,9 @@
 import { ChapterAddition } from './curriculumExpansion';
+import type { ExamTrackId } from '../../types/curriculum';
 
-const tracks = ['all', 'jee_main', 'jee_advanced', 'stem_olympiad', 'inmo_rmo'] as const;
+const tracks: ExamTrackId[] = ['all', 'jee_main', 'jee_advanced', 'stem_olympiad', 'inmo_rmo'];
 
-function concept(id: string, title: string, summary: string, definition: string, intuition: string, formulas: string[], example: string, steps: string[], answer: string, pitfall: string, prompt: string, options: string[], correctIndex: number) {
+function concept(id: string, title: string, summary: string, definition: string, intuition: string, formulas: string, example: string, steps: string[], answer: string, pitfall: string, prompt: string, options: string[], correctIndex: number) {
   return {
     id, title, summary, difficulty: 'medium_hard' as const, estimatedMinutes: 18, xpReward: 35,
     examTracks: [...tracks],

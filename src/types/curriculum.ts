@@ -160,8 +160,8 @@ export interface ConceptDetail {
   interactiveWidget?: InteractiveWidgetType;
   
   // Graph Navigation
-  prerequisites: Array<{ id: string; title: string; subjectId: SubjectId }>;
-  relatedConcepts: Array<{ id: string; title: string; subjectId: SubjectId }>;
+  prerequisites: Array<{ id: string; title: string; subjectId: SubjectId; examTracks?: ExamTrackId[] }>;
+  relatedConcepts: Array<{ id: string; title: string; subjectId: SubjectId; examTracks?: ExamTrackId[] }>;
   
   // Diagnostic mini-check
   miniCheckQuestion?: {

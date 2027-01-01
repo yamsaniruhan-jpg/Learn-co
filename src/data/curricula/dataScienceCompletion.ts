@@ -7,7 +7,7 @@ type Seed = Pick<ConceptDetail, 'id'|'title'|'summary'|'difficulty'|'formalDefin
 function concept(seed: Seed): Seed & { estimatedMinutes:number; xpReward:number; examTracks:ExamTrackId[]; prerequisites:ConceptDetail['prerequisites']; relatedConcepts:ConceptDetail['relatedConcepts'] } {
   return { ...seed, estimatedMinutes:24, xpReward:45, examTracks:TRACKS, prerequisites:[], relatedConcepts:[] };
 }
-function make(id:string,title:string,summary:string,theory:string,intuition:string,formula:string,worked:string,steps:string[],answer:string,pitfall:string,correct:string,prompt:string,options:string[],correctIndex:number):Seed {
+function make(id:string,title:string,summary:string,theory:string,intuition:string,formula:string,worked:string,steps:string[],answer:string,pitfall:string,correct:string,prompt:string,options:string[],correctIndex:number):ReturnType<typeof concept> {
  return concept({
   id,title,summary,difficulty:'medium',formalDefinition:theory,intuitiveExplanation:intuition,
   keyFormulas:[{label:'Core relation',latex:formula,explanation:'Apply the relation only after checking its assumptions and units.'}],
