@@ -5,7 +5,6 @@ import { Database } from '../server/db';
 import { MASTER_QUESTION_BANK } from '../server/data/questionBankData';
 
 let app: Express;
-let originalNow: number;
 
 beforeAll(async () => {
   vi.stubEnv('FIREBASE_ADMIN_DISABLED', 'true');
@@ -41,6 +40,12 @@ describe('Timed assessment lifecycle', () => {
     expect(started.body.questions.every((q: Record<string, unknown>) =>
       !('correctAnswer' in q) && !('stepByStepSolution' in q)
     )).toBe(true);
+
+    const intruder = await createContestUser();
+    const intruderSubmit = await request(app).post('/api/learning/contest/submit')
+      .set({ Authorization: `Bearer ${intruder.token}` })
+      .send({ contestId: started.body.contestId, answers: {} });
+    expect(intruderSubmit.status).toBe(403);
 
     const firstId = started.body.questions[0].id as string;
     const source = MASTER_QUESTION_BANK.find((q) => q.id === firstId);
