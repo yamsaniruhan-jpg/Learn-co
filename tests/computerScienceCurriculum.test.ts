@@ -9,7 +9,7 @@ describe('Computer Science curriculum completion', () => {
     expect(COMPUTER_SCIENCE_COMPLETION).toHaveLength(1);
     expect(addition.subjectId).toBe('cs');
     expect(addition.newChapter?.id).toBe('cs-ch-completion-core');
-    expect(concepts).toHaveLength(13);
+    expect(concepts).toHaveLength(14);
     expect(new Set(concepts.map(item => item.id)).size).toBe(concepts.length);
   });
 
