@@ -8,6 +8,7 @@ import {
 } from '../src/data/curricula/globalExamChemistrySyllabusGaps';
 import { buildTopic } from '../src/data/curricula/curriculumExpansion';
 import { CHEMISTRY_SYLLABUS_PRACTICE } from '../server/data/chemistrySyllabusPractice';
+import { VERIFIED_NSEC_2026_CHEMISTRY_PYQS } from '../server/data/chemistryOfficialPyqs';
 
 const additions = GLOBAL_EXAM_CHEMISTRY_SYLLABUS_GAPS;
 const addedConcepts = additions.flatMap((chapter) =>
@@ -75,6 +76,21 @@ describe('Chemistry syllabus expansion', () => {
       expect(question.stepByStepSolution.length).toBeGreaterThan(0);
       expect(question.hints.length).toBeGreaterThan(0);
     }
+  });
+
+  it('includes only officially sourced NSEC 2026 questions with final-key provenance', () => {
+    expect(VERIFIED_NSEC_2026_CHEMISTRY_PYQS).toHaveLength(4);
+    for (const question of VERIFIED_NSEC_2026_CHEMISTRY_PYQS) {
+      expect(question.sourceType).toBe('official_pyq');
+      expect(question.verificationStatus).toBe('verified');
+      expect(question.officialProvenance?.verificationStatus).toBe('verified_official');
+      expect(question.officialProvenance?.year).toBe(2026);
+      expect(question.officialProvenance?.paperOrSession).toBe('Paper Code 31');
+      expect(question.officialProvenance?.officialSourceUrl).toContain('NSEC-2026-Set-31.pdf');
+      expect(question.officialProvenance?.answerKeySourceUrl).toContain('Final-Answer-Key');
+      expect(question.options).toContain(question.correctAnswer);
+    }
+    expect(VERIFIED_NSEC_2026_CHEMISTRY_PYQS.map(q => q.officialProvenance?.questionNumber)).toEqual(['2','3','4','5']);
   });
 
   it('records pending status rather than inventing unpublished 2027 syllabi', () => {
