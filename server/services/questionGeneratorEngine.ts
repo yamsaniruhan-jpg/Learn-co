@@ -882,7 +882,8 @@ export class QuestionGeneratorEngine {
             stepByStepSolution: example.stepByStepSolution,
             hints: example.stepByStepSolution.slice(0, 2),
             tags: [concept.title, subjectId, 'worked-example'],
-            source: 'Learn.co Worked Example Bank',
+            source: 'LearnCo authored worked-example practice (not a previous-year question)',
+            sourceType: 'learnco_authored',
             verificationStatus: 'ai_synthesized',
             version: 1,
           });
@@ -959,7 +960,8 @@ export class QuestionGeneratorEngine {
           stepByStepSolution: example.stepByStepSolution,
           hints: example.stepByStepSolution.slice(0, 2),
           tags: [concept.title, subjectId, 'worked-example'],
-          source: 'Learn.co Worked Example Bank',
+          source: 'LearnCo authored worked-example practice (not a previous-year question)',
+          sourceType: 'learnco_authored',
           verificationStatus: 'ai_synthesized',
           version: 1,
         });
@@ -2091,7 +2093,8 @@ export class QuestionGeneratorEngine {
       stepByStepSolution,
       hints,
       tags: [topicTitle, conceptTitle, subjectId, difficulty, `Model-${(m % 5) + 1}`],
-      source: `Learn.co Multi-Model Generator (#${index})`,
+      source: `LearnCo authored multi-model practice (#${index}; not a previous-year question)`,
+      sourceType: 'learnco_authored',
       verificationStatus: 'ai_synthesized',
       version: 1,
     };
