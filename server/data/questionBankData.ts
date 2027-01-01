@@ -4243,8 +4243,8 @@ for (const subject of CURRICULUM_DATA) {
 const seenTopicStemKeys = new Set<string>();
 const deduplicatedQuestionBank = MASTER_QUESTION_BANK.filter((question) => {
   const normalizedStem = String(question.questionText || '')
-    .replace(/^\\[[^\\]]+\\]\\s*/, '')
-    .replace(/\\s+/g, ' ')
+    .replace(/^\[[^\]]+\]\s*/, '')
+    .replace(/\s+/g, ' ')
     .trim()
     .toLowerCase();
   const key = `${question.topicId}::${normalizedStem}`;
