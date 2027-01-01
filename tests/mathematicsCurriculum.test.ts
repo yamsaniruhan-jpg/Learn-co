@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test';
+import { describe, expect, test } from 'vitest';
 import { MATHEMATICS_COMPLETION } from '../src/data/curricula/mathematicsCompletion';
 import { MATHEMATICS_SYLLABUS_GAPS } from '../src/data/curricula/mathematicsSyllabusGaps';
 import { MATHEMATICS_ADVANCED_DEPTH } from '../src/data/curricula/mathematicsAdvancedDepth';
