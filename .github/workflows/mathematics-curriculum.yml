@@ -8,6 +8,7 @@ on:
       - 'src/data/curricula/mathematicsAdvancedDepth.ts'
       - 'src/data/curricula/mathematicsOlympiadProofDepth.ts'
       - 'src/data/curricula/mathematicsFoundationCompletion.ts'
+      - 'src/data/curricula/mathematicsJeeMainCoverageAudit.ts'
       - 'server/data/mathematicsOfficialPyqs.ts'
       - 'server/data/questionBankData.ts'
       - 'server/services/questionSelectionEngine.ts'
