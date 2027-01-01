@@ -72,7 +72,7 @@ function chapter(
  * virtual-lab/data-analysis curriculum; it does not instruct students to
  * handle hazardous chemicals or conduct unsupervised wet-lab procedures.
  */
-export const GLOBAL_EXAM_ICHО_CHEMISTRY: ChapterAddition[] = [
+export const GLOBAL_EXAM_ICHO_CHEMISTRY: ChapterAddition[] = [
   chapter('chem-ch-icho-physical-analytical','IChO Physical and Analytical Chemistry',70,
     'IChO Appendix C depth: coupled equilibria, thermodynamic links, electrochemical cycles, advanced kinetics and analytical calculations.',
     'chem-topic-icho-physical-analytical','IChO Physical Chemistry and Quantitative Analysis',
@@ -270,3 +270,40 @@ export const ICHO_CHEMISTRY_SOURCE = {
   scope: 'Appendix C knowledge and laboratory skills expected of all participants; advanced fields are conditional on explicit inclusion and demonstration in that year’s preparatory problems.',
   safetyNote: 'Practical content is delivered as virtual-lab simulations and data analysis. It is not a substitute for supervised laboratory training.'
 };
+
+import type { QuestionBankItem } from '../../types/curriculum';
+
+/** One clearly labelled LearnCo-authored diagnostic item for every IChO concept. */
+export const ICHO_CHEMISTRY_PRACTICE: QuestionBankItem[] =
+  GLOBAL_EXAM_ICHO_CHEMISTRY.flatMap((addition) =>
+    (addition.topics || []).flatMap((topic) =>
+      topic.subtopics.flatMap((subtopic) =>
+        subtopic.concepts.flatMap((item) => {
+          if (!item.miniCheckQuestion) return [];
+          const check = item.miniCheckQuestion;
+          return [{
+            id: 'icho-practice-' + item.id,
+            subjectId: 'chemistry',
+            examTracks: ['icho'],
+            chapterId: addition.chapterId,
+            topicId: topic.id,
+            subtopicId: subtopic.id,
+            conceptId: item.id,
+            difficulty: item.difficulty,
+            questionType: 'single_choice',
+            questionText: check.prompt,
+            options: check.options,
+            correctAnswer: check.options[check.correctIndex],
+            explanation: check.explanation,
+            stepByStepSolution: item.workedExamples[0]?.stepByStepSolution || [check.explanation],
+            hints: ['Identify the governing model or principle before selecting an answer.'],
+            tags: ['IChO', 'LearnCo authored', item.title],
+            source: 'LearnCo authored IChO-aligned practice; not a previous-year question.',
+            sourceType: 'learnco_authored',
+            verificationStatus: 'ai_synthesized',
+            version: 1
+          } satisfies QuestionBankItem];
+        })
+      )
+    )
+  );
