@@ -71,7 +71,7 @@ export const VERIFIED_NSEB_2026_BIOLOGY_PYQS: QuestionBankItem[] = [
   ),
   nseb2026(
     'pyq-nseb-2026-p21-q2', 2, 'bio-ch-physiology',
-    'bio-topic-human-physiology-systems', 'bio-concept-nephron-urine-formation',
+    'bio-topic-human-systems', 'bio-concept-nephron-osmoregulation',
     'If the absorptive epithelial lining of the proximal convoluted tubule were replaced by a thin squamous lining, which consequence is most likely?',
     ['Creatinine would appear in urine', 'Urine would become strongly acidic', 'Glucose could remain in urine, causing glucosuria', 'Plasma proteins would pass into urine'],
     'Glucose could remain in urine, causing glucosuria',
@@ -87,23 +87,23 @@ export const VERIFIED_NSEB_2026_BIOLOGY_PYQS: QuestionBankItem[] = [
   ),
   nseb2026(
     'pyq-nseb-2026-p21-q4', 4, 'bio-ch-physiology',
-    'bio-topic-human-physiology-systems', 'bio-concept-gas-exchange-transport',
+    'bio-topic-human-systems', 'bio-concept-gas-exchange-transport',
     'A graph compares oxygen-dissociation curves for foetal and adult haemoglobin. Which interpretation best explains the physiological advantage of the difference?',
     ['Adult haemoglobin always has greater oxygen affinity', 'Foetal haemoglobin is less saturated at every oxygen partial pressure', 'Foetal haemoglobin needs a higher oxygen pressure to reach the same saturation', 'The difference supports oxygen transfer from maternal blood to the foetus'],
     'The difference supports oxygen transfer from maternal blood to the foetus',
     'The official key gives option D. Foetal haemoglobin has a higher oxygen affinity, favouring oxygen uptake across the placenta.'
   ),
   nseb2026(
-    'pyq-nseb-2026-p21-q5', 5, 'bio-ch-genetics-evolution',
-    'bio-topic-molecular-genetics', 'bio-neet-lac-operon',
+    'pyq-nseb-2026-p21-q5', 5, 'bio-ch-genetics',
+    'bio-topic-genetics-neet-detail', 'bio-neet-lac-operon-gene-regulation',
     'In an E. coli strain, the lac operator is altered so the repressor cannot bind. What is the expected effect on lac-enzyme production across different lactose and glucose conditions?',
     ['Production can occur in all tested conditions', 'Production occurs only when lactose is present', 'Production stops whenever glucose is present', 'Production is absent whenever lactose is absent'],
     'Production can occur in all tested conditions',
     'The official key gives option A. If the repressor cannot bind the operator, repression by the LacI protein is lost; glucose can still influence expression through catabolite repression, but the keyed option describes the operator mutation.'
   ),
   nseb2026(
-    'pyq-nseb-2026-p21-q6', 6, 'bio-ch-genetics-evolution',
-    'bio-topic-evolutionary-mechanisms', 'bio-neet-evolutionary-forces',
+    'pyq-nseb-2026-p21-q6', 6, 'bio-ch-evolution',
+    'bio-topic-evolution-evidence-human', 'bio-neet-evolution-evidence',
     'A harmful allele remains relatively common in a malaria-endemic population because heterozygotes gain a survival advantage. Which evolutionary mechanism explains this pattern?',
     ['Directional selection favouring the allele in every genotype', 'Balancing selection through heterozygote advantage', 'Stabilising selection eliminating both homozygotes', 'Genetic drift alone in a large population'],
     'Balancing selection through heterozygote advantage',
@@ -119,7 +119,7 @@ export const VERIFIED_NSEB_2026_BIOLOGY_PYQS: QuestionBankItem[] = [
   ),
   nseb2026(
     'pyq-nseb-2026-p21-q8', 8, 'bio-ch-physiology',
-    'bio-topic-human-physiology-systems', 'bio-concept-nerve-impulse-synapse',
+    'bio-topic-human-systems', 'bio-concept-nerve-impulse-synapse',
     'An isolated axon can conduct an impulse in either direction, but physiological nerve impulses normally propagate forward. Which feature helps prevent immediate backward propagation?',
     ['Voltage-gated channels exist only at one end of the axon', 'Myelin physically blocks backward conduction', 'The refractory period temporarily prevents recently activated membrane from firing again', 'Neurotransmitters are released along the entire axon'],
     'The refractory period temporarily prevents recently activated membrane from firing again',
