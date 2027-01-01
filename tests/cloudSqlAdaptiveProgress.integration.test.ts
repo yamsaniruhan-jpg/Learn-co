@@ -42,7 +42,7 @@ describe.skipIf(!hasCloudSqlConfig)('Cloud SQL persistence and adaptive progress
       if (!question) throw new Error('No concept-linked mathematics question is available');
 
       const { user } = Database.createUser({
-        email: `cloudsql-restart-${randomUUID()}@example.invalid`,
+        email: 'cloudsql-restart-' + randomUUID() + '@example.invalid',
         password: 'IntegrationOnly-Valid-Password-123',
         fullName: 'Cloud SQL Integration Learner',
         authProvider: 'email',
@@ -54,7 +54,7 @@ describe.skipIf(!hasCloudSqlConfig)('Cloud SQL persistence and adaptive progress
         Database.getSettings(user.id)
       );
       const attempt = await XpEngine.submitAttempt(user.id, {
-        attemptId: `cloudsql-attempt-${randomUUID()}`,
+        attemptId: 'cloudsql-attempt-' + randomUUID(),
         questionId: question.id,
         subjectId: question.subjectId,
         topicId: question.topicId,
