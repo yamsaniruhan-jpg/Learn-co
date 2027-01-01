@@ -24,8 +24,8 @@ const C=(...args:any[]):any=>{
  const prompt=optionsIndex>0 ? tail[optionsIndex-1] : '';
  const correctIndex=optionsIndex>=0 && typeof tail[optionsIndex+1]==='number' ? tail[optionsIndex+1] : 0;
  const explanation=optionsIndex>=0 ? tail[optionsIndex+2] : '';
- const difficultyValue=tail[optionsIndex+3];
- const difficulty=['easy','medium','medium_hard','hard'].includes(difficultyValue) ? difficultyValue : 'medium';
+ const difficultyValue=tail.slice(optionsIndex+3).find((value:any)=>['easy','medium','medium_hard','hard'].includes(value));
+ const difficulty=difficultyValue ?? 'medium';
  return {
   id,title,summary,difficulty,estimatedMinutes:18,xpReward:35,examTracks:T,
   formalDefinition:theory,intuitiveExplanation:intuition,keyFormulas:formulas,keyObservations:observations,
