@@ -20,7 +20,8 @@ import {
   CONCEPT_ENRICHMENT_4,
 } from './curricula/conceptEnrichment';
 
-import { EXAM_TRACKS } from './curriculumMeta';\nimport { CONCEPT_DERIVATIONS } from './curricula/conceptDerivations';
+import { EXAM_TRACKS } from './curriculumMeta';
+import { CONCEPT_DERIVATIONS } from './curricula/conceptDerivations';
 export { EXAM_TRACKS };
 
 const BASE_CURRICULUM_DATA: SubjectCurriculum[] = [
