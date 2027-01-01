@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import request from 'supertest';
 import type { Express } from 'express';
 import { MASTER_QUESTION_BANK } from '../server/data/questionBankData';
@@ -6,14 +6,13 @@ import { MASTER_QUESTION_BANK } from '../server/data/questionBankData';
 let app: Express;
 
 beforeAll(async () => {
-  process.env.FIREBASE_ADMIN_DISABLED = 'true';
-  process.env.GEMINI_API_KEY = '';
+  vi.stubEnv('FIREBASE_ADMIN_DISABLED', 'true');
+  vi.stubEnv('GEMINI_API_KEY', '');
   app = await (await import('../server')).createApp();
 }, 60_000);
 
 afterAll(() => {
-  delete process.env.FIREBASE_ADMIN_DISABLED;
-  delete process.env.GEMINI_API_KEY;
+  vi.unstubAllEnvs();
 });
 
 async function signup(label: string) {
