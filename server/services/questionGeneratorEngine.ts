@@ -46,8 +46,9 @@ function rotateOptions(options: string[], seed: number): string[] {
 
 export class QuestionGeneratorEngine {
   /**
-   * Generates `count` (default 100) distinct, multi-model, parameterised questions
-   * for a topic, evenly distributed across all of its concepts and subtopics.
+   * Generates up to `count` distinct questions from the topic's concept-grounded
+   * and topic-specific models. It deliberately does not invent unrelated filler
+   * questions to satisfy a fixed bank-size target.
    */
   static generateQuestionsForTopic(
     topicId: string,
@@ -135,30 +136,9 @@ export class QuestionGeneratorEngine {
       nextIndex++;
     }
 
-    // Guarantee every topic reaches `count` (100+) distinct multi-model parameterised items
-    // using wide-domain subject-authentic quantitative families when static subject templates saturate.
-    let synthIdx = 0;
-    while (questions.length < count && synthIdx < count * 6) {
-      synthIdx++;
-      const slotIndex = nextIndex;
-      const difficulty = difficulties[(slotIndex - 1) % difficulties.length];
-      const concept = concepts.length > 0 ? concepts[(synthIdx - 1) % concepts.length] : undefined;
-      const candidate = this.buildWideParameterQuestion(
-        `q-gen-${topicId}-${slotIndex}`,
-        synthIdx,
-        subjectId,
-        chapterId,
-        topicId,
-        topicTitle,
-        difficulty,
-        concept
-      );
-      const stem = stripStemPrefix(candidate.questionText);
-      if (seenStems.has(stem)) continue;
-      seenStems.add(stem);
-      questions.push(candidate);
-      nextIndex++;
-    }
+    // Do not pad a topic with unrelated subject-wide templates merely to hit a
+    // numeric target. Return only concept/topic generator items that survived
+    // de-duplication; remaining coverage must be authored for the actual topic.
 
     return questions;
   }
