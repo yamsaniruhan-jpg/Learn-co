@@ -41,6 +41,16 @@ describe('Timed assessment lifecycle', () => {
       !('correctAnswer' in q) && !('stepByStepSolution' in q)
     )).toBe(true);
 
+    const storedContest = Database.getLearningContest(started.body.contestId);
+    expect(storedContest?.status).toBe('active');
+    expect(storedContest?.userId).toBe(userId);
+    const resumed = await request(app).get(`/api/learning/contest/${started.body.contestId}`).set(auth);
+    expect(resumed.status).toBe(200);
+    expect(resumed.body.questions).toHaveLength(5);
+    expect(resumed.body.questions.every((q: Record<string, unknown>) =>
+      !('correctAnswer' in q) && !('stepByStepSolution' in q)
+    )).toBe(true);
+
     const intruder = await createContestUser();
     const intruderSubmit = await request(app).post('/api/learning/contest/submit')
       .set({ Authorization: `Bearer ${intruder.token}` })
@@ -65,6 +75,7 @@ describe('Timed assessment lifecycle', () => {
       contestId: started.body.contestId, answers: {},
     });
     expect(replay.status).toBe(404);
+    expect(Database.getLearningContest(started.body.contestId)?.status).toBe('submitted');
   });
 
   it('rejects submission after the server-side deadline', async () => {
