@@ -42,6 +42,9 @@ interface TopicSeed {
   description: string;
   estimatedHours: number;
   subtopics: SubtopicSeed[];
+  /** Optional metadata accepted by imported chapter-topic seeds. */
+  subjectId?: SubjectId;
+  examTracks?: ConceptDetail['examTracks'];
 }
 
 export interface ChapterAddition {
@@ -69,7 +72,7 @@ function resolveExamTracks(subjectId: SubjectId, configured?: ConceptDetail['exa
 
 /** Build a fully-formed TopicItem from a compact seed. */
 export function buildTopic(subjectId: SubjectId, chapterId: string, seed: TopicSeed): TopicItem {
-  const subtopics = seed.subtopics.map((subtopic) => {
+  const subtopics = (Array.isArray(seed.subtopics) ? seed.subtopics : []).map((subtopic) => {
     const concepts: ConceptDetail[] = subtopic.concepts.map((concept) => ({
       ...concept,
       subjectId,
