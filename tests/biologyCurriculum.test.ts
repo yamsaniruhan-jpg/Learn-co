@@ -8,6 +8,7 @@ import { NEET_BIOLOGY_DETAILED_COVERAGE } from '../src/data/curricula/neetBiolog
 import { buildTopic } from '../src/data/curricula/curriculumExpansion';
 import { QuestionGeneratorEngine } from '../server/services/questionGeneratorEngine';
 import { VERIFIED_NSEB_2026_BIOLOGY_PYQS } from '../server/data/biologyOfficialPyqs';
+import { BIOLOGY_OFFICIAL_SYLLABUS_MAP, BIOLOGY_SYLLABUS_CROSSWALK_CHAPTERS } from '../src/data/curricula/biologyOfficialSyllabusMap';
 
 const additions = [
   ...GLOBAL_EXAM_BIOLOGY_CORE,
@@ -26,6 +27,20 @@ const concepts = topics.flatMap((topic) =>
 );
 
 describe('Biology curriculum content', () => {
+  it('maps NEET and NSEB/INBO syllabus units to existing Biology chapters and marks incomplete tracks honestly', () => {
+    const chapterIds = new Set(additions.map((addition) => addition.chapterId));
+    expect(BIOLOGY_SYLLABUS_CROSSWALK_CHAPTERS.length).toBeGreaterThan(0);
+    expect(BIOLOGY_SYLLABUS_CROSSWALK_CHAPTERS.every((id) => chapterIds.has(id))).toBe(true);
+    const neet = BIOLOGY_OFFICIAL_SYLLABUS_MAP.find((entry) => entry.track === 'neet');
+    const nseb = BIOLOGY_OFFICIAL_SYLLABUS_MAP.find((entry) => entry.exam === 'NSEB / INBO');
+    const junior = BIOLOGY_OFFICIAL_SYLLABUS_MAP.find((entry) => entry.track === 'nsejs');
+    const international = BIOLOGY_OFFICIAL_SYLLABUS_MAP.find((entry) => entry.track === 'stem_olympiad');
+    expect(neet?.units).toHaveLength(10);
+    expect(nseb?.units).toHaveLength(10);
+    expect(junior?.mapStatus).toBe('broad_level_alignment_only');
+    expect(international?.mapStatus).toBe('international_syllabus_review_pending');
+  });
+
   it('includes only source-verified NSEB PYQs with complete provenance', () => {
     expect(VERIFIED_NSEB_2026_BIOLOGY_PYQS).toHaveLength(8);
     const ids = VERIFIED_NSEB_2026_BIOLOGY_PYQS.map((question) => question.id);
