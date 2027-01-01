@@ -28,6 +28,7 @@ export const GLOBAL_EXAM_KINEMATICS_EXPANSION: ChapterAddition[] = [
           concepts: [
             {
               id: 'concept-position-displacement',
+              examTracks: ['jee_main', 'jee_advanced', 'neet', 'nsejs', 'iapt_exams', 'ipho', 'stem_olympiad'],
               title: 'Position, Distance & Displacement',
               summary: 'Position locates an object; distance is path length, while displacement is the directed change in position.',
               difficulty: 'easy',
@@ -63,7 +64,8 @@ export const GLOBAL_EXAM_KINEMATICS_EXPANSION: ChapterAddition[] = [
                 counterExample: 'A complete lap around a track has positive distance but zero displacement.'
               }],
               prerequisites: [],
-              relatedConcepts: [{ id: 'concept-average-instantaneous-velocity', title: 'Average & Instantaneous Velocity', subjectId: 'physics' }],
+              relatedConcepts: [{ id: 'concept-average-instantaneous-velocity',
+              examTracks: ['jee_main', 'jee_advanced', 'neet', 'nsejs', 'iapt_exams', 'ipho', 'stem_olympiad'], title: 'Average & Instantaneous Velocity', subjectId: 'physics' }],
               miniCheckQuestion: {
                 prompt: 'A runner completes one full lap and returns to the start. Which statement is correct?',
                 options: ['Distance is zero and displacement is non-zero', 'Distance is non-zero and displacement is zero', 'Both are zero', 'Both must be equal'],
@@ -108,7 +110,8 @@ export const GLOBAL_EXAM_KINEMATICS_EXPANSION: ChapterAddition[] = [
                 counterExample: 'Equal travel times at +10 m s⁻¹ and −10 m s⁻¹ give zero average velocity, not 10 m s⁻¹.'
               }],
               prerequisites: [{ id: 'concept-position-displacement', title: 'Position, Distance & Displacement', subjectId: 'physics' }],
-              relatedConcepts: [{ id: 'concept-instantaneous-acceleration', title: 'Instantaneous Acceleration', subjectId: 'physics' }],
+              relatedConcepts: [{ id: 'concept-instantaneous-acceleration',
+              examTracks: ['jee_main', 'jee_advanced', 'neet', 'nsejs', 'iapt_exams', 'ipho', 'stem_olympiad'], title: 'Instantaneous Acceleration', subjectId: 'physics' }],
               miniCheckQuestion: {
                 prompt: 'Which quantity is the slope of a position-time graph?',
                 options: ['Acceleration', 'Velocity', 'Displacement', 'Distance'],
@@ -153,7 +156,8 @@ export const GLOBAL_EXAM_KINEMATICS_EXPANSION: ChapterAddition[] = [
                 counterExample: 'A car braking while moving east has westward acceleration.'
               }],
               prerequisites: [{ id: 'concept-average-instantaneous-velocity', title: 'Average & Instantaneous Velocity', subjectId: 'physics' }],
-              relatedConcepts: [{ id: 'concept-kinematics-constant-acceleration', title: 'Equations of Motion with Constant Acceleration', subjectId: 'physics' }],
+              relatedConcepts: [{ id: 'concept-kinematics-constant-acceleration',
+              examTracks: ['jee_main', 'jee_advanced', 'neet', 'nsejs', 'iapt_exams', 'ipho', 'stem_olympiad'], title: 'Equations of Motion with Constant Acceleration', subjectId: 'physics' }],
               miniCheckQuestion: {
                 prompt: 'A particle moves at constant speed around a circle. Is its acceleration zero?',
                 options: ['Yes, because speed is constant', 'No, because velocity direction changes', 'Yes, because displacement is zero', 'Only at the top of the circle'],
