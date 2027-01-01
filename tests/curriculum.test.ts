@@ -139,6 +139,47 @@ describe('curriculum depth', () => {
   });
 });
 
+describe('Biology exam-track and syllabus coverage', () => {
+  const biology = CURRICULUM_DATA.find((subject) => subject.id === 'biology');
+  const biologyEntries = index.all.filter((entry) => entry.subjectId === 'biology');
+  const neetEntries = biologyEntries.filter((entry) => entry.concept.examTracks.includes('neet'));
+
+  it('does not expose Biology curriculum concepts to JEE tracks', () => {
+    const incorrectlyTagged = biologyEntries.filter((entry) =>
+      entry.concept.examTracks.includes('jee_main' as any) ||
+      entry.concept.examTracks.includes('jee_advanced' as any)
+    );
+    expect(incorrectlyTagged.map((entry) => entry.concept.id)).toEqual([]);
+  });
+
+  it('contains the detailed NEET Biology unit coverage', () => {
+    expect(biology).toBeDefined();
+    const titles = neetEntries.map((entry) => entry.concept.title.toLowerCase()).join(' | ');
+    for (const expected of [
+      'non-chordate phyla', 'chordate classes', 'animal tissues', 'frog:',
+      'insect:', 'seed germination', 'respiratory quotient', 'respiratory volumes',
+      'lymph, cardiac output and ecg', 'modes of excretion', 'dialysis',
+      'endocrine glands', 'gametogenesis', 'pollen–pistil interaction',
+      'polygenic inheritance', 'chromosomal disorders', 'lac operon',
+      'evidence for evolution', 'human diseases', 'transgenic animals', 'biopiracy'
+    ]) expect(titles).toContain(expected);
+  });
+
+  it('keeps NEET-only detail concepts scoped to NEET', () => {
+    const detailed = neetEntries.filter((entry) => entry.concept.id.startsWith('bio-neet-'));
+    expect(detailed.length).toBeGreaterThanOrEqual(20);
+    expect(detailed.every((entry) => entry.concept.examTracks.length === 1 && entry.concept.examTracks[0] === 'neet')).toBe(true);
+  });
+
+  it('provides question-bank coverage for the detailed Biology concepts', () => {
+    const missing = neetEntries
+      .filter((entry) => entry.concept.id.startsWith('bio-neet-'))
+      .filter((entry) => !MASTER_QUESTION_BANK.some((question) => question.conceptId === entry.concept.id))
+      .map((entry) => entry.concept.id);
+    expect(missing).toEqual([]);
+  });
+});
+
 describe('concept content quality', () => {
   it('gives each concept at least one worked example with a final answer', () => {
     const missing = index.all
