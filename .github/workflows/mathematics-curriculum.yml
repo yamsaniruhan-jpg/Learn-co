@@ -28,4 +28,4 @@ jobs:
         with:
           bun-version: latest
       - run: bun install --frozen-lockfile
-      - run: bun run test -- tests/mathematicsCurriculum.test.ts
+      - run: bun run test -- tests/mathematicsCurriculum.test.ts tests/mathematicsOfficialScope.test.ts tests/jeeAdvancedMathematicsScope.test.ts
