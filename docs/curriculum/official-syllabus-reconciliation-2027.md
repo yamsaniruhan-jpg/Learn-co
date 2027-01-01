@@ -13,6 +13,21 @@ This register is deliberately evidence-led. A curriculum chapter existing in Lea
 | IOQM / RMO / INMO | HBCSE official syllabus: https://olympiads.hbcse.tifr.res.in/syllabus/ | HBCSE describes NCERT VIII–X foundations and emphasis areas including algebra, geometry, combinatorics and number theory, with increasing difficulty. | **Partial**. The LearnCo Olympiad taxonomy is an authored mapping, not a verbatim official syllabus. Proof-writing coverage and historical paper coverage need separate verification. |
 | CBSE | Official 2026–27 curriculum portal: https://cbseacademic.nic.in/curriculum_2027.html (Classes IX–X and XI–XII subject documents) | Use the subject-specific 2026–27 curriculum documents published by CBSE. | **Pending subject-by-subject reconciliation** for the requested classes and subjects. |
 
+## JEE Main 2027 Paper 1 unit register
+
+The structured unit-level crosswalk is maintained at
+[`jee-main-2027-unit-crosswalk.json`](./jee-main-2027-unit-crosswalk.json).
+It records all 54 official Paper 1 unit headings (14 Mathematics, 20 Physics,
+20 Chemistry) against current LearnCo chapter IDs. The source is the official
+NTA-hosted 2027 syllabus PDF:
+https://cdnbbsr.s3waas.gov.in/s3f8e59f4b2fe7c5705bf878bbd494ccdf/uploads/2026/10/20261024683680768.pdf
+
+This is deliberately a **chapter-level baseline**, not a completed subtopic
+crosswalk. Every entry remains `partial` until each official syllabus bullet
+has one or more concept IDs and checked lesson/assessment evidence. Physics
+Experimental Skills additionally require explicit practical-procedure,
+observation and data-interpretation evidence.
+
 ## Required reconciliation rules
 
 1. Capture the exact official source URL, document title, academic/exam cycle, publication/update date and retrieval date.
