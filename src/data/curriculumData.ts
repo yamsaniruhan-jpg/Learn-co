@@ -27,6 +27,7 @@ import { GLOBAL_EXAM_KINEMATICS_EXPANSION } from './curricula/globalExamKinemati
 import { GLOBAL_EXAM_PHYSICS_COMPLETE_CORE } from './curricula/globalExamPhysicsCompleteCore';
 import { GLOBAL_EXAM_PHYSICS_REMAINDER } from './curricula/globalExamPhysicsRemainder';
 import { GLOBAL_EXAM_PHYSICS_FOUNDATIONS } from './curricula/globalExamPhysicsFoundations';
+import { GLOBAL_EXAM_PHYSICS_ADVANCED } from './curricula/globalExamPhysicsAdvanced';
 export { EXAM_TRACKS };
 
 const BASE_CURRICULUM_DATA: SubjectCurriculum[] = [
