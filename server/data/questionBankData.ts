@@ -3945,6 +3945,9 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     hints: ['Compare f(x₂) and f(x₁) for arbitrary x₁<x₂.', 'Use the Mean Value Theorem on the interval [x₁,x₂].'],
     tags: ['Mean Value Theorem', 'Proof reasoning', 'Monotonicity'],
     source: 'LearnCo authored practice; not a previous-year question',
+    sourceType: 'learnco_authored',
+    sourceType: 'learnco_authored',
+    sourceType: 'learnco_authored',
     verificationStatus: 'ai_synthesized',
     version: 1
   },
