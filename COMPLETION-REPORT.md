@@ -65,17 +65,30 @@ verified clean: `npx tsc --noEmit` exit 0; `npm run build` exit 0.
 
 ## 4. Historical PYQ completion
 
-**Status: Not implemented**
+**Status: Partially complete**
 
-No historical PYQs (JEE Main/Advanced, RMO/INMO, NSEJS, NSEP/INPhO,
-NSEC/INChO, NSEB/INBO, other Olympiads) have been added. Per the explicit
-constraint, **no AI-generated question has been labeled as a PYQ**, and no
-PYQ has been fabricated. The question bank is entirely LearnCo-authored
-(`creator_imported`) or AI-synthesized (`ai_synthesized`). The
-`verificationStatus: 'verified'` tier is reserved for questions checked
-against an official answer key; none currently qualify. Adding genuine,
-verified historical PYQs requires sourcing real past-paper content with
-answer keys and independent verification — not done, and not fabricated.
+A genuine, verified historical PYQ starter set has been added — **8 questions**
+from **JEE Main 2023** (Math, Physics, Chemistry) and **NSEJS 2022** (Physics),
+each with its answer checked against the official **NTA** (JEE Main) and
+**IAPT** (NSEJS) answer keys. Sources located and fetched during this session;
+answers independently re-derived and confirmed.
+
+- Added an optional `historicalPyq` metadata block to `QuestionBankItem`
+  (`exam`, `year`, `paper`, `source`) — the authoritative marker separating
+  historical PYQs from LearnCo-authored and AI-synthesized questions.
+- Every PYQ is `verificationStatus: 'verified'`; no AI-generated question
+  carries `historicalPyq`, and no non-PYQ question claims `verified`.
+  Enforced by `tests/pyqIntegrity.test.ts` (6 tests).
+- Each PYQ maps to a real curriculum concept and its `correctAnswer` is
+  verified to agree with its worked explanation.
+
+**Remaining gap:** the set is a verified starter across two exam tracks and
+three subjects, not a complete historical archive. Extending it to full
+coverage (all years/papers for JEE Main/Advanced, RMO/INMO, NSEJS,
+NSEP/INPhO, NSEC/INChO, NSEB/INBO and other Olympiads) requires sourcing and
+verifying each past paper against its official answer key; this is ongoing
+work, not fabricated. Per the explicit constraint, no AI-generated question
+is labeled a PYQ and no PYQ answer is invented.
 
 ## 5. Learning engine & assessments
 
@@ -238,16 +251,19 @@ remaining blockers rather than claiming the platform is complete.
 
 | # | Change | Verification |
 |---|--------|--------------|
-| 1 | Question bank scaled to **200 questions/topic** (44,767 total, all 220 topics ≥200) | coverage test + tsc + build |
+| 1 | Question bank scaled to **200 questions/topic** (44,775 total, all 220 topics ≥200) | coverage test + tsc + build |
 | 2 | Added **7 Indian exam tracks** (CBSE, NSEP, NSEC, NSEB, INPhO, INChO, INBO) + idempotent chapter mapping | live API + curriculum tests |
 | 3 | **Honest source labeling**: AI output → `ai_synthesized`, authored → `creator_imported`, none falsely `verified` | labeling test + build |
 | 4 | Two regression test suites protecting coverage + labeling honesty | 4 + 4 tests pass |
-| 5 | Draft PR #79 (draft, unmerged, not deployed) | GitHub |
+| 5 | **Verified historical PYQ starter set** — 8 PYQs (JEE Main 2023, NSEJS 2022) checked against official NTA/IAPT answer keys; `historicalPyq` metadata + separation tests | pyqIntegrity test (6) + build |
+| 6 | Draft PR #79 (draft, unmerged, not deployed) | GitHub |
 
 ## Explicitly documented gaps (not fabricated as complete)
 
-- **Historical PYQs (section 4): Not implemented.** No verified official past
-  papers; none fabricated.
+- **Historical PYQs (section 4): Partially complete.** A verified starter set
+  (8 questions across JEE Main + NSEJS, 3 subjects) is in place; full
+  multi-year/multi-paper coverage across all Olympiad tracks is ongoing and
+  not fabricated.
 - **Visual/responsive/a11y verification (section 7): Blocked.** Sandbox lacks
   `libnspr4.so`/`libnss3.so`; no browser runtime for pixel-level checks.
 - **Full official syllabus reconciliation (section 2): Partially complete.**

@@ -227,6 +227,19 @@ export interface QuestionBankItem {
   tags: string[];
   source: string;
   verificationStatus: 'verified' | 'creator_imported' | 'ai_synthesized';
+  /**
+   * Present only on genuine historical past-paper (PYQ) questions. When set,
+   * the question is a real question from a named exam (year/paper) and its
+   * verificationStatus is 'verified' against an official answer key. This
+   * field is the authoritative marker that separates historical PYQs from
+   * LearnCo-authored and AI-synthesized questions.
+   */
+  historicalPyq?: {
+    exam: string;
+    year: number;
+    paper?: string;
+    source: string;
+  };
   version: number;
 }
 
