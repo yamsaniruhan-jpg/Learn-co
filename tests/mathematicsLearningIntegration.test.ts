@@ -45,8 +45,8 @@ describe('Mathematics verified PYQ and advanced-learning integration', () => {
     ].flatMap((chapter) => chapter.topics ?? [])
       .flatMap((topic) => topic.subtopics.flatMap((subtopic) => subtopic.concepts));
     const conceptIds = new Set(concepts.map((concept) => concept.id));
-    expect(VERIFIED_JEE_ADVANCED_2026_MATHEMATICS_PYQS).toHaveLength(4);
-    for (const question of VERIFIED_JEE_ADVANCED_2026_MATHEMATICS_PYQS) {
+    expect(VERIFIED_JEE_ADVANCED_MATHEMATICS_PYQS).toHaveLength(6);
+    for (const question of VERIFIED_JEE_ADVANCED_MATHEMATICS_PYQS) {
       expect(conceptIds.has(question.conceptId), question.id).toBe(true);
       expect(question.sourceType).toBe('official_pyq');
       expect(question.verificationStatus).toBe('verified');
@@ -69,12 +69,12 @@ describe('Mathematics verified PYQ and advanced-learning integration', () => {
   });
 
   it('uses valid question IDs and subject/track scopes for all official Mathematics PYQs', () => {
-    const ids = VERIFIED_JEE_ADVANCED_2026_MATHEMATICS_PYQS.map((question) => question.id);
+    const ids = VERIFIED_JEE_ADVANCED_MATHEMATICS_PYQS.map((question) => question.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(VERIFIED_JEE_ADVANCED_2026_MATHEMATICS_PYQS.every((question) =>
+    expect(VERIFIED_JEE_ADVANCED_MATHEMATICS_PYQS.every((question) =>
       question.subjectId === 'math' && question.examTracks.includes('jee_advanced')
     )).toBe(true);
-    expect(VERIFIED_JEE_ADVANCED_2026_MATHEMATICS_PYQS.some((question) =>
+    expect(VERIFIED_JEE_ADVANCED_MATHEMATICS_PYQS.some((question) =>
       question.questionType === 'numerical' && question.correctAnswer === 206
     )).toBe(true);
   });
