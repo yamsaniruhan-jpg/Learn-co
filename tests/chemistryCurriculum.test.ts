@@ -8,7 +8,7 @@ import {
 } from '../src/data/curricula/globalExamChemistrySyllabusGaps';
 import { buildTopic } from '../src/data/curricula/curriculumExpansion';
 import { CHEMISTRY_SYLLABUS_PRACTICE } from '../server/data/chemistrySyllabusPractice';
-import { VERIFIED_NSEC_2026_CHEMISTRY_PYQS, VERIFIED_NSEC_2025_CHEMISTRY_PYQS, OFFICIAL_NSEC_CHEMISTRY_ARCHIVE } from '../server/data/chemistryOfficialPyqs';
+import { VERIFIED_NSEC_2026_CHEMISTRY_PYQS, VERIFIED_NSEC_2025_CHEMISTRY_PYQS, VERIFIED_NSEC_2024_CHEMISTRY_PYQS, OFFICIAL_NSEC_CHEMISTRY_ARCHIVE } from '../server/data/chemistryOfficialPyqs';
 import { GLOBAL_EXAM_ICHO_CHEMISTRY, ICHO_CHEMISTRY_PRACTICE } from '../src/data/curricula/ichoChemistryCompletion';
 import { isIchoChemistryQuestion } from '../server/services/olympiadQuestionFilters';
 
@@ -116,7 +116,7 @@ describe('Chemistry syllabus expansion', () => {
     expect(VERIFIED_NSEC_2025_CHEMISTRY_PYQS).toHaveLength(4);
     expect(VERIFIED_NSEC_2026_CHEMISTRY_PYQS).toHaveLength(4);
     expect(OFFICIAL_NSEC_CHEMISTRY_ARCHIVE.map(x => x.year)).toEqual([2026,2025,2024]);
-    for (const question of [...VERIFIED_NSEC_2025_CHEMISTRY_PYQS, ...VERIFIED_NSEC_2026_CHEMISTRY_PYQS]) {
+    for (const question of [...VERIFIED_NSEC_2024_CHEMISTRY_PYQS, ...VERIFIED_NSEC_2025_CHEMISTRY_PYQS, ...VERIFIED_NSEC_2026_CHEMISTRY_PYQS]) {
       expect(question.sourceType).toBe('official_pyq');
       expect(question.officialProvenance?.verificationStatus).toBe('verified_official');
       expect(question.options).toContain(question.correctAnswer);
