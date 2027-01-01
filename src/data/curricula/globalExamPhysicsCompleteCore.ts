@@ -132,4 +132,5 @@ export const GLOBAL_EXAM_PHYSICS_COMPLETE_CORE: ChapterAddition[] = [
  ]}]}
  ]}
 
+}
 ];
