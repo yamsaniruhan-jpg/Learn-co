@@ -5577,6 +5577,12 @@ export class Database {
     return memoryDb.learningContests?.[contestId] || null;
   }
 
+  static getActiveLearningContestForUser(userId: string): LearningContestRecord | null {
+    return Object.values(memoryDb.learningContests || {})
+      .filter((record) => record.userId === userId && record.status === 'active')
+      .sort((a, b) => Date.parse(b.startedAt) - Date.parse(a.startedAt))[0] || null;
+  }
+
   static async saveLearningContest(record: LearningContestRecord): Promise<void> {
     if (!memoryDb.learningContests) memoryDb.learningContests = {};
     memoryDb.learningContests[record.contestId] = record;
