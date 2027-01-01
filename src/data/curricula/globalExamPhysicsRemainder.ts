@@ -2,26 +2,30 @@ import type { ChapterAddition } from './curriculumExpansion';
 import type { ExamTrackId } from '../../types/curriculum';
 const T: ExamTrackId[]=['jee_main','jee_advanced','neet','nsejs','iapt_exams','ipho','stem_olympiad'];
 
-// Keep the legacy positional authoring format, but map the optional note
-// explicitly by locating the second array (the mini-check options). This
-// preserves the worked-example and diagnostic fields instead of guessing
-// from string order.
+// Legacy calls use two positional layouts. In the standard layout the
+// worked-example steps are the first array; in a small set of older calls,
+// the worked-example MCQ choices precede the steps. The final array is always
+// the diagnostic mini-check choices. Map fields by those explicit layouts.
 const C=(...args:any[]):any=>{
  const [id,title,summary,theory,intuition,formulas,observations,...tail]=args;
- const steps=Array.isArray(tail[1]) ? tail[1] : [];
- const optionsIndex=tail.findIndex((value:any,index:number)=>index>1 && Array.isArray(value));
- const options=optionsIndex>=0 ? tail[optionsIndex] : [];
+ const arrays=tail.map((value:any,index:number)=>({value,index})).filter(x=>Array.isArray(x.value));
+ const stepsAt=arrays.find(x=>x.index===1 && x.value.every((s:any)=>typeof s==='string' && /^(Use |Substitute|Identify |Since |The |Therefore|Convert |At |Find |Apply |Calculate|First |Next |Then )/.test(s)));
+ const offset=stepsAt ? 0 : 1;
+ const steps=stepsAt?.value ?? arrays.find(x=>x.index===2)?.value ?? [];
+ const optionsEntry=arrays[arrays.length-1];
+ const options=optionsEntry?.value ?? [];
+ const optionsIndex=optionsEntry?.index ?? -1;
  const problem=tail[0];
- const answer=tail[2];
- const trap=tail[3];
- const wrong=tail[4];
- const correct=tail[5];
- const counter=tail[6];
- const prompt=optionsIndex>0 ? tail[optionsIndex-1] : undefined;
+ const answer=tail[2+offset];
+ const trap=tail[3+offset];
+ const wrong=tail[4+offset];
+ const correct=tail[5+offset];
+ const counter=tail[6+offset];
+ const prompt=optionsIndex>0 ? tail[optionsIndex-1] : '';
  const correctIndex=optionsIndex>=0 && typeof tail[optionsIndex+1]==='number' ? tail[optionsIndex+1] : 0;
- const explanation=optionsIndex>=0 ? tail[optionsIndex+2] : undefined;
- const possibleDifficulty=tail[optionsIndex+3];
- const difficulty=['easy','medium','medium_hard','hard'].includes(possibleDifficulty) ? possibleDifficulty : 'medium';
+ const explanation=optionsIndex>=0 ? tail[optionsIndex+2] : '';
+ const difficultyValue=tail[optionsIndex+3];
+ const difficulty=['easy','medium','medium_hard','hard'].includes(difficultyValue) ? difficultyValue : 'medium';
  return {
   id,title,summary,difficulty,estimatedMinutes:18,xpReward:35,examTracks:T,
   formalDefinition:theory,intuitiveExplanation:intuition,keyFormulas:formulas,keyObservations:observations,
