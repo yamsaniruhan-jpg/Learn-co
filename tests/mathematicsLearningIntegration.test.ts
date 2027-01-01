@@ -4,8 +4,9 @@ import { MASTER_QUESTION_BANK } from '../server/data/questionBankData';
 import { VERIFIED_JEE_ADVANCED_2026_MATHEMATICS_PYQS } from '../server/data/mathematicsOfficialPyqs';
 import { QuestionSelectionEngine } from '../server/services/questionSelectionEngine';
 import { AdaptiveAnalyticsEngine } from '../server/services/adaptiveAnalyticsEngine';
+import { MATHEMATICS_OLYMPIAD_PROOF_DEPTH } from '../src/data/curricula/mathematicsOlympiadProofDepth';
 
-describe('Mathematics verified PYQ and adaptive-practice integration', () => {
+describe('Mathematics verified PYQ and adaptive-practice integration', () => {\n  it('ships proof-first Olympiad lessons with explicit derivations and validity conditions', () => {\n    const concepts = MATHEMATICS_OLYMPIAD_PROOF_DEPTH.flatMap((chapter) => chapter.topics ?? [])\n      .flatMap((topic) => topic.subtopics.flatMap((subtopic) => subtopic.concepts));\n    expect(concepts).toHaveLength(8);\n    for (const concept of concepts) {\n      expect(concept.formalDefinition.length).toBeGreaterThan(50);\n      expect(concept.keyFormulas.length).toBeGreaterThan(0);\n      expect(concept.derivationsOrProofs?.length).toBeGreaterThan(0);\n      expect(concept.derivationsOrProofs?.[0].steps.length).toBeGreaterThan(2);\n      expect(concept.workedExamples[0].stepByStepSolution.length).toBeGreaterThan(2);\n    }\n  });
   it('registers each verified PYQ against a real Mathematics concept and official paper/key provenance', () => {
     const math = CURRICULUM_DATA.find((subject) => subject.id === 'math')!;
     const concepts = new Set(math.chapters.flatMap((chapter) =>
