@@ -41,6 +41,20 @@ const VERIFIED_OR_PENDING_MANIFESTS: Partial<
       'Chapter-to-topic-to-concept mapping still requires line-by-line extraction and validation against the official syllabus document.'
     ]
   },
+  neet: {
+    issuingBody: 'National Medical Commission (UGMEB); examination conducted by National Testing Agency (NTA)',
+    syllabusYear: 2026,
+    syllabusTitle: 'NEET (UG) 2026 Syllabus — Chemistry units I–XX',
+    syllabusSourceUrl: 'https://neet.nta.nic.in/document/syllabus-for-neet-ug-2026-examination/',
+    patternYear: 2026,
+    patternSourceUrl: 'https://www.nta.gov.in/uploads/neet_Information_Bulletin_2026_6aee60b758.pdf',
+    verificationState: 'official_prior_year',
+    notes: [
+      'The official NMC syllabus for NEET (UG) 2026 is the latest official syllabus located for this track; do not label it as a 2027 syllabus.',
+      'Chemistry spans physical, inorganic, organic and practical chemistry. The curriculum still requires unit-by-unit concept reconciliation and exam-specific depth checks.',
+      'The 2027 syllabus and pattern must be checked when the NMC/NTA publish the next official documents.'
+    ]
+  },
   jee_advanced: {
     issuingBody: 'Joint Admission Board (JAB), conducted by the organising IIT',
     syllabusYear: 2026,
