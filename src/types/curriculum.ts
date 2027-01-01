@@ -25,6 +25,7 @@ export type ExamTrackId =
   | 'ipho'
   | 'icho'
   | 'ioi'
+  | 'ioitc'
   | 'sat'
   | 'act'
   | 'ioict'
