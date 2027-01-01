@@ -44,6 +44,7 @@ interface TopicSeed {
   subtopics: SubtopicSeed[];
   /** Optional metadata accepted by imported chapter-topic seeds. */
   subjectId?: SubjectId;
+  chapterId?: string;
   examTracks?: ConceptDetail['examTracks'];
 }
 
@@ -1535,6 +1536,7 @@ export function applyCurriculumExpansion(
 
     for (const topicSeed of addition.topics ?? []) {
       // Never duplicate a topic id; the expansion is idempotent.
+      if (!topicSeed.id || !topicSeed.title || !Array.isArray(topicSeed.subtopics)) continue;
       if (chapter.topics.some((existing) => existing.id === topicSeed.id)) continue;
       chapter.topics.push(buildTopic(addition.subjectId, chapter.id, topicSeed));
       topicsAdded += 1;
