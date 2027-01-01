@@ -11,6 +11,7 @@ import { CHEMISTRY_SYLLABUS_PRACTICE } from '../server/data/chemistrySyllabusPra
 import { VERIFIED_NSEC_2026_CHEMISTRY_PYQS, VERIFIED_NSEC_2025_CHEMISTRY_PYQS, VERIFIED_NSEC_2024_CHEMISTRY_PYQS, OFFICIAL_NSEC_CHEMISTRY_ARCHIVE } from '../server/data/chemistryOfficialPyqs';
 import { GLOBAL_EXAM_ICHO_CHEMISTRY, ICHO_CHEMISTRY_PRACTICE, ICHO_CORE_CONCEPT_IDS } from '../src/data/curricula/ichoChemistryCompletion';
 import { isIchoChemistryQuestion } from '../server/services/olympiadQuestionFilters';
+import { evaluateContestTiming } from '../server/services/contestTiming';
 
 const additions = GLOBAL_EXAM_CHEMISTRY_SYLLABUS_GAPS;
 const addedConcepts = additions.flatMap((chapter) =>
@@ -110,7 +111,7 @@ describe('Chemistry syllabus expansion', () => {
     expect(ICHO_CHEMISTRY_PRACTICE.every(q => q.examTracks.includes('icho') && q.sourceType === 'learnco_authored')).toBe(true);
   });
 
-  it('excludes NSEC-only and generic Chemistry questions from the IChO mock bank', () => {
+  it('enforces server-side timed contest expiry and rejects invalid clock data', () => {\n    const start = '2027-01-01T12:00:00.000Z';\n    expect(evaluateContestTiming(start, 60, Date.parse(start) + 30000)).toMatchObject({status:'active',elapsedSeconds:30,remainingSeconds:30});\n    expect(evaluateContestTiming(start, 60, Date.parse(start) + 60000).status).toBe('active');\n    expect(evaluateContestTiming(start, 60, Date.parse(start) + 60001).status).toBe('expired');\n    expect(evaluateContestTiming('not-a-date', 60).status).toBe('invalid');\n    expect(evaluateContestTiming(start, 60, Date.parse(start) - 1).status).toBe('invalid');\n  });\n\n  it('excludes NSEC-only and generic Chemistry questions from the IChO mock bank', () => {
     const candidates = [...ICHO_CHEMISTRY_PRACTICE, ...VERIFIED_NSEC_2024_CHEMISTRY_PYQS, ...VERIFIED_NSEC_2025_CHEMISTRY_PYQS, ...VERIFIED_NSEC_2026_CHEMISTRY_PYQS];
     const eligible = candidates.filter(isIchoChemistryQuestion);
     expect(eligible).toHaveLength(ICHO_CHEMISTRY_PRACTICE.length);
