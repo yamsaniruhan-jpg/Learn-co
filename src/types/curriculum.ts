@@ -109,6 +109,28 @@ export type InteractiveWidgetType =
   | 'dna_transcription'
   | 'vector_projection';
 
+export interface DerivationOrProof {
+  id: string;
+  title: string;
+  kind: 'derivation' | 'proof';
+  prerequisites: string[];
+  steps: string[];
+  conclusion: string;
+  validityConditions: string[];
+  examTracks: ExamTrackId[];
+}
+
+export interface OfficialQuestionProvenance {
+  issuingBody: string;
+  examName: string;
+  year: number;
+  paperOrSession?: string;
+  questionNumber?: string;
+  officialSourceUrl: string;
+  answerKeySourceUrl?: string;
+  verificationStatus: 'verified_official' | 'source_pending' | 'unverified';
+}
+
 export interface ConceptDetail {
   id: string;
   subjectId: SubjectId;
@@ -126,7 +148,7 @@ export interface ConceptDetail {
   formalDefinition: string;
   intuitiveExplanation: string;
   keyFormulas: Array<{ label: string; latex: string; explanation: string }>;
-  keyObservations: string[];
+  keyObservations: string[];\n  /** Rigorous, concept-linked derivations and proofs; never inferred from formulas. */\n  derivationsOrProofs?: DerivationOrProof[];
   
   // Worked Examples & Pitfalls
   workedExamples: WorkedExample[];
