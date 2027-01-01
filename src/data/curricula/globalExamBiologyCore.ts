@@ -1,10 +1,11 @@
 import type { ChapterAddition } from './curriculumExpansion';
 import type { ConceptDetail, DifficultyLevel } from '../../types/curriculum';
 
-type BioSeed = Omit<ConceptDetail, 'subjectId'|'chapterId'|'topicId'|'subtopicId'|'examTracks'>;
+const BIOLOGY_EXAM_TRACKS: ConceptDetail['examTracks'] = ['neet', 'nsejs', 'iapt_exams', 'stem_olympiad', 'ap_stem'];
+type BioSeed = Omit<ConceptDetail, 'subjectId'|'chapterId'|'topicId'|'subtopicId'>;
 function concept(id:string,title:string,summary:string,theory:string,intuition:string,formula:string,example:string,steps:string[],answer:string,prompt:string,options:string[],correctIndex:number,explanation:string,difficulty:DifficultyLevel='medium'):BioSeed {
   return {
-    id,title,summary,difficulty,estimatedMinutes:18,xpReward:30,
+    id,title,summary,difficulty,estimatedMinutes:18,xpReward:30,examTracks:BIOLOGY_EXAM_TRACKS,
     formalDefinition:theory,intuitiveExplanation:intuition,
     keyFormulas: formula ? [{label:'Key relationship',latex:formula,explanation:'Apply only under the stated biological assumptions.'}] : [],
     keyObservations:['Distinguish the structure, process and outcome before selecting an answer.','Relate the mechanism to its location and energy or material requirements.'],
@@ -15,7 +16,7 @@ function concept(id:string,title:string,summary:string,theory:string,intuition:s
   };
 }
 function addition(chapterId:string,title:string,order:number,description:string,topicId:string,topicTitle:string,topicDescription:string,concepts:BioSeed[]):ChapterAddition {
-  return {subjectId:'biology',chapterId,newChapter:{id:chapterId,title,sequenceOrder:order,description},topics:[{id:topicId,title:topicTitle,description:topicDescription,estimatedHours:8,subtopics:[{id:topicId+'-sub',title:topicTitle,description:topicDescription,concepts}]}]};
+  return {subjectId:'biology',chapterId,examTracks:BIOLOGY_EXAM_TRACKS,newChapter:{id:chapterId,title,sequenceOrder:order,description},topics:[{id:topicId,title:topicTitle,description:topicDescription,estimatedHours:8,subtopics:[{id:topicId+'-sub',title:topicTitle,description:topicDescription,concepts}]}]};
 }
 
 export const GLOBAL_EXAM_BIOLOGY_CORE:ChapterAddition[] = [
@@ -56,7 +57,7 @@ export const GLOBAL_EXAM_BIOLOGY_CORE:ChapterAddition[] = [
  ])
 ];\n\n
 function existing(chapterId:string,topicId:string,title:string,description:string,concepts:BioSeed[]):ChapterAddition {
-  return {subjectId:'biology',chapterId,topics:[{id:topicId,title,description,estimatedHours:7,subtopics:[{id:topicId+'-sub',title,description,concepts}]}]};
+  return {subjectId:'biology',chapterId,examTracks:BIOLOGY_EXAM_TRACKS,topics:[{id:topicId,title,description,estimatedHours:7,subtopics:[{id:topicId+'-sub',title,description,concepts}]}]};
 }
 
 export const GLOBAL_EXAM_BIOLOGY_DEPTH:ChapterAddition[] = [
