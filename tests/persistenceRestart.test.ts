@@ -250,6 +250,7 @@ describe('database persistence across process restarts', () => {
         questionId: question.id,
         subjectId: question.subjectId,
         topicId: question.topicId,
+        conceptId: question.conceptId,
         difficulty: question.difficulty,
         questionText: question.questionText,
         selectedAnswer: question.correctAnswer,
