@@ -5,7 +5,7 @@ import { CHEMISTRY_SYLLABUS_PRACTICE } from './chemistrySyllabusPractice';
 import { VERIFIED_NSEC_2026_CHEMISTRY_PYQS, VERIFIED_NSEC_2025_CHEMISTRY_PYQS, VERIFIED_NSEC_2024_CHEMISTRY_PYQS } from './chemistryOfficialPyqs';
 import { ICHO_CHEMISTRY_PRACTICE } from '../../src/data/curricula/ichoChemistryCompletion';
 import { VERIFIED_NSEB_2026_BIOLOGY_PYQS, VERIFIED_NSEB_HISTORICAL_BIOLOGY_PYQS } from './biologyOfficialPyqs';
-import { VERIFIED_JEE_ADVANCED_2026_MATHEMATICS_PYQS } from './mathematicsOfficialPyqs';
+import { VERIFIED_JEE_ADVANCED_MATHEMATICS_PYQS } from './mathematicsOfficialPyqs';
 
 const CORE_QUESTION_BANK: QuestionBankItem[] = [
   // ==========================================
