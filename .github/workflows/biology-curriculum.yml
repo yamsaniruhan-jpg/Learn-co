@@ -8,11 +8,14 @@ on:
       - 'src/data/curricula/neetBiologyDetailedCoverage.ts'
       - 'src/data/curricula/curriculumExpansion.ts'
       - 'server/services/questionGeneratorEngine.ts'
+      - 'server/data/biologyOfficialPyqs.ts'
+      - 'server/data/questionBankData.ts'
       - 'tests/biologyCurriculum.test.ts'
       - '.github/workflows/biology-curriculum.yml'
   push:
     branches:
       - curriculum/biology-completion
+      - curriculum/biology-pyq-olympiad-completion
     paths:
       - 'src/data/curricula/globalExamBiologyCore.ts'
       - 'src/data/curricula/globalExamBiologySyllabusGaps.ts'
