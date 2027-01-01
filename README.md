@@ -197,7 +197,7 @@ We continuously work towards:
 
 👨‍💻 Founder
 
-Founded and developed by Rohan.
+Founded and developed by Ruhan.
 
 A student innovator passionate about artificial intelligence, education technology and making personalised learning accessible.
 
