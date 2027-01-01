@@ -37,11 +37,15 @@ describe('Biology curriculum content', () => {
       return (
         !concept.formalDefinition?.trim() ||
         !concept.intuitiveExplanation?.trim() ||
+        !Array.isArray(concept.workedExamples) ||
         concept.workedExamples.length === 0 ||
-        concept.workedExamples.some((example) => !example.finalAnswer || example.stepByStepSolution.length === 0) ||
+        concept.workedExamples.some((example) => !example.finalAnswer || !Array.isArray(example.stepByStepSolution) || example.stepByStepSolution.length === 0) ||
+        !Array.isArray(concept.commonPitfalls) ||
         concept.commonPitfalls.length === 0 ||
         !check ||
+        !Array.isArray(check.options) ||
         check.options.length < 2 ||
+        typeof check.correctIndex !== 'number' ||
         check.correctIndex < 0 ||
         check.correctIndex >= check.options.length
       );
