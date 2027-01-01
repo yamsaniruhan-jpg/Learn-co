@@ -190,15 +190,8 @@ router.post('/session/start', requireAuth, async (req: AuthenticatedRequest, res
 // ============================================
 // TIMED OLYMPIAD MOCK CONTEST ENDPOINTS
 // ============================================
-const activeContests = new Map<string, {
-  contestId: string;
-  userId: string;
-  track: OlympiadDiscipline;
-  title: string;
-  durationSeconds: number;
-  questionIds: string[];
-  startedAt: string;
-}>();
+const CONTEST_TTL_MS = 2 * 60 * 60 * 1000;
+
 
 const CONTEST_TITLES: Record<OlympiadDiscipline, string> = {
   imo: 'IMO / INMO Mathematics Olympiad Mock Contest',
@@ -210,23 +203,11 @@ const CONTEST_TITLES: Record<OlympiadDiscipline, string> = {
   mixed: 'All-Olympiad Multi-Discipline Mock Contest',
 };
 
-const CONTEST_TTL_MS = 2 * 60 * 60 * 1000;
-
-function pruneExpiredContests() {
-  const cutoff = Date.now() - CONTEST_TTL_MS;
-  for (const [id, item] of activeContests.entries()) {
-    const startedMs = Date.parse(item.startedAt);
-    if (!Number.isFinite(startedMs) || startedMs < cutoff) {
-      activeContests.delete(id);
-    }
-  }
-}
 
 // POST /api/learning/contest/start
 router.post('/contest/start', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const userId = req.userId!;
-    pruneExpiredContests();
     if (!req.body || typeof req.body !== 'object' || Array.isArray(req.body)) {
       res.status(400).json({ error: 'A valid contest request object is required.', code: 'INVALID_CONTEST_REQUEST' });
       return;
@@ -270,19 +251,12 @@ router.post('/contest/start', requireAuth, async (req: AuthenticatedRequest, res
 
     const contestId = `contest-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
     const title = CONTEST_TITLES[track];
-    activeContests.set(contestId, {
-      contestId,
-      userId,
-      track,
-      title,
-      durationSeconds,
+    await Database.saveLearningContest({
+      contestId, userId, track, title, durationSeconds,
       questionIds: selected.map((q) => q.id),
       startedAt: new Date().toISOString(),
+      status: 'active',
     });
-    if (activeContests.size > 500) {
-      const oldest = activeContests.keys().next().value;
-      if (oldest) activeContests.delete(oldest);
-    }
 
     // Delayed grading: strip answer keys and step-by-step solutions until contest submission
     const sanitizedQuestions = selected.map(({ correctAnswer: _ca, explanation: _ex, stepByStepSolution: _st, ...rest }) => ({
@@ -323,8 +297,8 @@ router.post('/contest/submit', requireAuth, async (req: AuthenticatedRequest, re
       res.status(400).json({ error: 'timeSpentSeconds must be a number from 0 to 10800.', code: 'INVALID_CONTEST_TIME' });
       return;
     }
-    const record = activeContests.get(contestId);
-    if (!record) {
+    const record = Database.getLearningContest(contestId);
+    if (!record || record.status !== 'active') {
       res.status(404).json({ error: 'Contest not found or already submitted.', code: 'CONTEST_NOT_FOUND' });
       return;
     }
@@ -334,7 +308,7 @@ router.post('/contest/submit', requireAuth, async (req: AuthenticatedRequest, re
     }
     const contestTiming = evaluateContestTiming(record.startedAt, record.durationSeconds);
     if (contestTiming.status === 'invalid') {
-      activeContests.delete(record.contestId);
+      await Database.saveLearningContest({ ...record, status: 'expired' });
       res.status(410).json({ error: 'Contest timing data is no longer valid. Start a new contest.', code: 'CONTEST_TIMING_INVALID' });
       return;
     }
@@ -370,7 +344,7 @@ router.post('/contest/submit', requireAuth, async (req: AuthenticatedRequest, re
     );
     // Atomically claim and remove the active contest before awaiting async grading
     // so concurrent POST /contest/submit calls cannot race and double-grade.
-    activeContests.delete(record.contestId);
+    await Database.saveLearningContest({ ...record, status: 'submitting' });
 
     // Only grade the exact set issued by /contest/start. Client-provided
     // questionIds must never select arbitrary bank items for XP.
@@ -433,8 +407,6 @@ router.post('/contest/submit', requireAuth, async (req: AuthenticatedRequest, re
     }
 
     invalidateUserAnalyticsCache(userId);
-    if (record) activeContests.delete(record.contestId);
-
     const totalQuestions = perQuestionReviews.length;
     const accuracy = totalQuestions > 0 ? Math.round((correctCount / totalQuestions) * 100) : 0;
     const medalTier =
@@ -445,6 +417,12 @@ router.post('/contest/submit', requireAuth, async (req: AuthenticatedRequest, re
 
     const gamification = Database.getGamification(userId);
     const quota = XpEngine.getDailyQuota(userId);
+    await Database.saveLearningContest({
+      ...record,
+      status: 'submitted',
+      submittedAt: new Date().toISOString(),
+      resultSummary: { totalQuestions, correctCount, accuracy, totalXpEarned },
+    });
 
     res.json({
       success: true,
