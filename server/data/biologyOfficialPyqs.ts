@@ -1,0 +1,128 @@
+import type { QuestionBankItem } from '../../src/types/curriculum';
+
+/**
+ * Editorially paraphrased NSEB 2026 Paper Code 21 questions.
+ * Answers are checked against the IAPT/ATBS final answer key.
+ * These are authentic past-paper references, not LearnCo-authored questions.
+ */
+const sourceUrl = 'https://iapt.org.in/wp-content/uploads/NSEB-2026-Set-21.pdf';
+const keyUrl = 'https://iapt.org.in/wp-content/uploads/NSEB-2026-Final-Answer-Key-1.pdf';
+
+function nseb2026(
+  id: string,
+  questionNumber: number,
+  chapterId: string,
+  topicId: string,
+  conceptId: string,
+  questionText: string,
+  options: string[],
+  correctAnswer: string,
+  explanation: string,
+  difficulty: QuestionBankItem['difficulty'] = 'medium'
+): QuestionBankItem {
+  return {
+    id,
+    subjectId: 'biology',
+    examTracks: ['iapt_exams', 'stem_olympiad'],
+    chapterId,
+    topicId,
+    conceptId,
+    difficulty,
+    questionType: 'single_choice',
+    questionText,
+    options,
+    correctAnswer,
+    explanation,
+    stepByStepSolution: [
+      'Identify the biological principle tested by the question.',
+      'Evaluate each option against the stated biological evidence.',
+      'Select the option consistent with the official final answer key.'
+    ],
+    hints: [
+      'Identify the defining structure or mechanism before evaluating the options.',
+      'Eliminate options that contradict the biological evidence.'
+    ],
+    tags: ['NSEB', 'NSEB 2026', 'Official PYQ', 'Paper Code 21'],
+    source: 'NSEB 2026 Paper Code 21 — editorially paraphrased from the official paper',
+    sourceType: 'official_pyq',
+    officialProvenance: {
+      issuingBody: 'Indian Association of Physics Teachers / Association of Teachers in Biological Sciences',
+      examName: 'National Standard Examination in Biology (NSEB)',
+      year: 2026,
+      paperOrSession: 'Paper Code 21',
+      questionNumber: String(questionNumber),
+      officialSourceUrl: sourceUrl,
+      answerKeySourceUrl: keyUrl,
+      verificationStatus: 'verified_official'
+    },
+    verificationStatus: 'verified',
+    version: 1
+  };
+}
+
+export const VERIFIED_NSEB_2026_BIOLOGY_PYQS: QuestionBankItem[] = [
+  nseb2026(
+    'pyq-nseb-2026-p21-q1', 1, 'bio-ch-diversity-systematics',
+    'bio-topic-animal-kingdom-diagnostic', 'bio-neet-animal-phyla',
+    'A Venn diagram compares diagnostic body-plan features across animal phyla. Which pairing of phyla best fits the two indicated groups?',
+    ['A: Cnidaria and Ctenophora; B: Echinodermata', 'A: Arthropoda and Ctenophora; B: Echinodermata', 'A: Annelida and Cnidaria; B: Mollusca', 'A: Mollusca and Ctenophora; B: Annelida'],
+    'A: Cnidaria and Ctenophora; B: Echinodermata',
+    'The official key gives option A. The classification depends on matching the shared diagnostic characters in the diagram to the characteristic body plans of the named phyla.'
+  ),
+  nseb2026(
+    'pyq-nseb-2026-p21-q2', 2, 'bio-ch-physiology',
+    'bio-topic-human-physiology-systems', 'bio-concept-nephron-urine-formation',
+    'If the absorptive epithelial lining of the proximal convoluted tubule were replaced by a thin squamous lining, which consequence is most likely?',
+    ['Creatinine would appear in urine', 'Urine would become strongly acidic', 'Glucose could remain in urine, causing glucosuria', 'Plasma proteins would pass into urine'],
+    'Glucose could remain in urine, causing glucosuria',
+    'The official key gives option C. The proximal convoluted tubule normally reabsorbs filtered glucose; loss of its specialised absorptive epithelium can impair this reabsorption.'
+  ),
+  nseb2026(
+    'pyq-nseb-2026-p21-q3', 3, 'bio-ch-diversity-systematics',
+    'bio-topic-kingdom-diversity', 'bio-concept-protista-fungi-lichens',
+    'Which pair of statements best explains why viruses depend on a living host cell for replication?',
+    ['They are small and structurally simple', 'They lack their own protein-synthesis machinery and replicate only inside living host cells', 'They are facultative intracellular parasites and have complete independent metabolism', 'They can reproduce in nutrient medium without cells'],
+    'They lack their own protein-synthesis machinery and replicate only inside living host cells',
+    'The official key gives option B. Viruses depend on host-cell machinery for protein synthesis and genome replication.'
+  ),
+  nseb2026(
+    'pyq-nseb-2026-p21-q4', 4, 'bio-ch-physiology',
+    'bio-topic-human-physiology-systems', 'bio-concept-gas-exchange-transport',
+    'A graph compares oxygen-dissociation curves for foetal and adult haemoglobin. Which interpretation best explains the physiological advantage of the difference?',
+    ['Adult haemoglobin always has greater oxygen affinity', 'Foetal haemoglobin is less saturated at every oxygen partial pressure', 'Foetal haemoglobin needs a higher oxygen pressure to reach the same saturation', 'The difference supports oxygen transfer from maternal blood to the foetus'],
+    'The difference supports oxygen transfer from maternal blood to the foetus',
+    'The official key gives option D. Foetal haemoglobin has a higher oxygen affinity, favouring oxygen uptake across the placenta.'
+  ),
+  nseb2026(
+    'pyq-nseb-2026-p21-q5', 5, 'bio-ch-genetics-evolution',
+    'bio-topic-molecular-genetics', 'bio-neet-lac-operon',
+    'In an E. coli strain, the lac operator is altered so the repressor cannot bind. What is the expected effect on lac-enzyme production across different lactose and glucose conditions?',
+    ['Production can occur in all tested conditions', 'Production occurs only when lactose is present', 'Production stops whenever glucose is present', 'Production is absent whenever lactose is absent'],
+    'Production can occur in all tested conditions',
+    'The official key gives option A. If the repressor cannot bind the operator, repression by the LacI protein is lost; glucose can still influence expression through catabolite repression, but the keyed option describes the operator mutation.'
+  ),
+  nseb2026(
+    'pyq-nseb-2026-p21-q6', 6, 'bio-ch-genetics-evolution',
+    'bio-topic-evolutionary-mechanisms', 'bio-neet-evolutionary-forces',
+    'A harmful allele remains relatively common in a malaria-endemic population because heterozygotes gain a survival advantage. Which evolutionary mechanism explains this pattern?',
+    ['Directional selection favouring the allele in every genotype', 'Balancing selection through heterozygote advantage', 'Stabilising selection eliminating both homozygotes', 'Genetic drift alone in a large population'],
+    'Balancing selection through heterozygote advantage',
+    'The official key gives option B. Heterozygote advantage can maintain both alleles in a population, a form of balancing selection.'
+  ),
+  nseb2026(
+    'pyq-nseb-2026-p21-q7', 7, 'bio-ch-physiology',
+    'bio-topic-human-physiology-systems', 'bio-concept-gas-exchange-transport',
+    'As carbon monoxide concentration in an enclosed room rises, measured oxygen saturation falls. Which mechanism best accounts for the trend?',
+    ['Carbon monoxide binds haemoglobin with much greater affinity than oxygen, reducing oxygen transport', 'Carbon monoxide increases oxygen solubility in plasma', 'Carbon monoxide causes haemoglobin to release oxygen more readily', 'Carbon monoxide increases oxygen binding sites on haemoglobin'],
+    'Carbon monoxide binds haemoglobin with much greater affinity than oxygen, reducing oxygen transport',
+    'The official key gives option A. Carbon monoxide forms carboxyhaemoglobin and competes strongly with oxygen for haemoglobin binding.'
+  ),
+  nseb2026(
+    'pyq-nseb-2026-p21-q8', 8, 'bio-ch-physiology',
+    'bio-topic-human-physiology-systems', 'bio-concept-nerve-impulse-synapse',
+    'An isolated axon can conduct an impulse in either direction, but physiological nerve impulses normally propagate forward. Which feature helps prevent immediate backward propagation?',
+    ['Voltage-gated channels exist only at one end of the axon', 'Myelin physically blocks backward conduction', 'The refractory period temporarily prevents recently activated membrane from firing again', 'Neurotransmitters are released along the entire axon'],
+    'The refractory period temporarily prevents recently activated membrane from firing again',
+    'The official key gives option C. Recently depolarised membrane enters a refractory state, favouring propagation into the resting membrane ahead.'
+  )
+];
