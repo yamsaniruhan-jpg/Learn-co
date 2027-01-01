@@ -4037,7 +4037,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     difficulty: 'medium',
     questionType: 'numerical',
     questionText: 'A 4 kg body moving at 2 m s⁻¹ receives 48 J of net work. Find its final speed.',
-    correctAnswer:  sqrt(28),
+    correctAnswer: Math.sqrt(28),
     numericalTolerance: 0.001,
     numericalUnit: 'm s^-1',
     explanation: 'Initial kinetic energy is ½×4×2²=8 J. Final kinetic energy is 8+48=56 J. Thus ½×4×v²=56, so v²=28 and v=√28 m s⁻¹.',
