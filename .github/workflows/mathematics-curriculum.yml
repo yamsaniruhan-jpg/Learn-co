@@ -7,11 +7,14 @@ on:
       - 'src/data/curricula/mathematicsSyllabusGaps.ts'
       - 'src/data/curricula/mathematicsAdvancedDepth.ts'
       - 'src/data/curricula/mathematicsOlympiadProofDepth.ts'
+      - 'src/data/curricula/mathematicsFoundationCompletion.ts'
+      - 'src/data/curricula/mathematicsJeeMainCoverageAudit.ts'
       - 'server/data/mathematicsOfficialPyqs.ts'
       - 'server/data/questionBankData.ts'
       - 'server/services/questionSelectionEngine.ts'
       - 'server/services/adaptiveAnalyticsEngine.ts'
       - 'tests/mathematicsLearningIntegration.test.ts'
+      - 'tests/mathematicsLearningE2E.test.ts'
       - 'src/data/curriculumData.ts'
       - 'server/data/mathematicsOfficialPyqs.ts'
       - 'server/data/questionBankData.ts'
@@ -38,4 +41,4 @@ jobs:
         with:
           bun-version: latest
       - run: bun install --frozen-lockfile
-      - run: bun run test -- tests/mathematicsCurriculum.test.ts tests/mathematicsOfficialScope.test.ts tests/jeeAdvancedMathematicsScope.test.ts tests/mathematicsLearningIntegration.test.ts
+      - run: bun run test -- tests/mathematicsCurriculum.test.ts tests/mathematicsOfficialScope.test.ts tests/jeeAdvancedMathematicsScope.test.ts tests/mathematicsLearningIntegration.test.ts tests/mathematicsLearningE2E.test.ts
