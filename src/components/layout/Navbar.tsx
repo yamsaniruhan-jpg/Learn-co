@@ -13,6 +13,8 @@ import { AIUsageIndicator } from '../common/AIUsageIndicator';
 import { PWAInstallButton } from '../pwa/PWAInstallButton';
 import { getGuestQuotaRemaining, GUEST_LIMITS, GUEST_QUOTA_UPDATED_EVENT } from '../../utils/guestMode';
 import { notify } from '../ui/Toast';
+import { useLanguage } from '../../i18n/LanguageContext';
+import { LanguageSwitcher } from './LanguageSwitcher';
 
 interface NavbarProps {
   activeTab: string;
@@ -43,14 +45,36 @@ function NavbarInner({
 }: NavbarProps) {
   const { user, profile, gamification, isAuthenticated, signOut } = useAuth();
   const { isOnline } = useNetworkStatus();
+  const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const [quota, setQuota] = useState(getGuestQuotaRemaining);
+  const [streakPop, setStreakPop] = useState(false);
+  const prevStreakRef = useRef<number | null>(null);
   const accountRef = useRef<HTMLDivElement>(null);
   const btnRef = useRef<HTMLButtonElement>(null);
   const name = isAuthenticated ? (profile?.displayName || profile?.fullName || user?.name || user?.email?.split('@')[0] || 'Learner') : 'Alex';
   const streak = isAuthenticated ? (gamification?.currentStreak ?? 0) : 0;
   const xp = gamification?.xp ?? 0;
   const remaining = Math.max(0, DAILY_PRACTICE_LIMIT - (gamification?.dailyQuestionsSolvedToday ?? 0));
+
+  useEffect(() => {
+    if (prevStreakRef.current !== null && streak > prevStreakRef.current) {
+      setStreakPop(true);
+      const tmr = window.setTimeout(() => setStreakPop(false), 700);
+      prevStreakRef.current = streak;
+      return () => window.clearTimeout(tmr);
+    }
+    prevStreakRef.current = streak;
+  }, [streak]);
+
+  useEffect(() => {
+    const onStreakEvent = () => {
+      setStreakPop(true);
+      window.setTimeout(() => setStreakPop(false), 700);
+    };
+    window.addEventListener('learnco_streak_updated', onStreakEvent);
+    return () => window.removeEventListener('learnco_streak_updated', onStreakEvent);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -101,19 +125,20 @@ function NavbarInner({
       <div className="topbar">
         <button type="button" onClick={() => setActiveTab('dashboard')} className="mobile-brand" aria-label="Go to dashboard"><BrandLogo size="md" /></button>
         <button type="button" onClick={onOpenSearch} className="search-launch h-11 w-11" aria-label="Open search" aria-keyshortcuts="Control+k Meta+k">
-          <Search size={19}/><span>Search courses, lessons, tools...</span><kbd>⌘ K</kbd>
+          <Search size={19}/><span>{t('topbar.searchPlaceholder', 'Search courses, lessons, tools...')}</span><kbd>⌘ K</kbd>
         </button>
         <div className="topbar-actions">
           {!isOnline && <span role="status" aria-label="Offline mode" className="flex items-center gap-1 text-xs text-ink-muted"><WifiOff size={16}/><span className="hidden sm:inline">Offline</span></span>}
           {isAuthenticated && <>
-            <div className="hidden xl:flex text-xs font-semibold gap-2 text-ink-soft mr-2 tabular-nums" title="Practice questions remaining today"><span>Quota</span><span>{remaining}/{DAILY_PRACTICE_LIMIT}</span></div>
+            <div className="hidden xl:flex text-xs font-semibold gap-2 text-ink-soft me-2 tabular-nums" title="Practice questions remaining today"><span>Quota</span><span>{remaining}/{DAILY_PRACTICE_LIMIT}</span></div>
             <button type="button" className="hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl hover:bg-subtle" onClick={() => setActiveTab('gamification')}><img src="/illustrations/bolt.webp" decoding="async" alt="" className="size-5 object-contain"/><div className="hidden xl:block font-bold text-sm tabular-nums">{xp} XP</div></button>
           </>}
-          <button type="button" className="streak-chip" onClick={onOpenStreak} title="Open streak calendar">
-            <img src="/illustrations/fire.webp" width="20" height="21" decoding="async" alt="" />
-            <span>{streak}<span className="streak-label"> day streak</span></span>
+          <button type="button" className={`streak-chip ${streakPop ? 'streak-pop' : ''}`} onClick={onOpenStreak} title="Open streak calendar">
+            <img src="/illustrations/fire.webp" width="20" height="21" decoding="async" alt="" className={streak > 0 ? 'streak-flame-live' : ''} />
+            <span>{streak}<span className="streak-label"> {t('topbar.dayStreak', 'day streak')}</span></span>
           </button>
           <span className="topbar-divider" />
+          <LanguageSwitcher compact />
           <button className="icon-button" type="button" aria-label="Toggle theme" onClick={onToggleTheme} title={isDarkMode ? 'Light mode' : 'Dark mode'}>
             {isDarkMode ? <Sun size={21}/> : <Moon size={21}/>}
           </button>

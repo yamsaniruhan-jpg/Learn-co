@@ -1,4 +1,5 @@
-import React, { useRef } from 'react';
+import React, { useId, useRef } from 'react';
+import { motion } from 'motion/react';
 
 export interface TabItem {
   id: string;
@@ -25,6 +26,7 @@ export const Tabs: React.FC<TabsProps> = ({
   ariaLabel = 'Tabs',
 }) => {
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const indicatorId = useId();
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
     let nextIndex: number | null = null;
@@ -62,17 +64,25 @@ export const Tabs: React.FC<TabsProps> = ({
             <button
               key={tab.id}
               {...tabProps(tab, index)}
-              className={`flex-1 min-w-fit min-h-[40px] flex items-center justify-center gap-2 py-2 px-4 rounded-lg text-xs font-extrabold transition-all duration-150 select-none cursor-pointer ${
+              className={`relative flex-1 min-w-fit min-h-[40px] flex items-center justify-center gap-2 py-2 px-4 rounded-lg text-xs font-extrabold transition-colors duration-150 select-none cursor-pointer ${
                 isActive
-                  ? 'bg-action text-white elev-1'
+                  ? 'text-white'
                   : 'text-ink-soft hover:text-ink'
               }`}
             >
-              {tab.icon && <span className="shrink-0">{tab.icon}</span>}
-              <span>{tab.label}</span>
+              {isActive && (
+                <motion.span
+                  layoutId={`tabs-seg-${indicatorId}`}
+                  aria-hidden="true"
+                  transition={{ type: 'spring', stiffness: 460, damping: 32 }}
+                  className="absolute inset-0 rounded-lg bg-action elev-1"
+                />
+              )}
+              {tab.icon && <span className="relative z-10 shrink-0">{tab.icon}</span>}
+              <span className="relative z-10">{tab.label}</span>
               {tab.badge !== undefined && (
                 <span
-                  className={`text-caption px-2 py-0.5 rounded-md font-black tabular-nums ${
+                  className={`relative z-10 text-caption px-2 py-0.5 rounded-md font-black tabular-nums ${
                     isActive
                       ? 'bg-white/20 text-white'
                       : 'bg-progress-track text-ink'
@@ -97,10 +107,10 @@ export const Tabs: React.FC<TabsProps> = ({
             <button
               key={tab.id}
               {...tabProps(tab, index)}
-              className={`min-h-[44px] flex items-center gap-2 py-2.5 px-1 border-b-2 -mb-[2px] font-extrabold text-xs sm:text-sm whitespace-nowrap transition-colors select-none cursor-pointer ${
+              className={`relative min-h-[44px] flex items-center gap-2 py-2.5 px-1 font-extrabold text-xs sm:text-sm whitespace-nowrap transition-colors select-none cursor-pointer ${
                 isActive
-                  ? 'border-brand text-brand-text dark:text-brand-text'
-                  : 'border-transparent text-ink-soft hover:text-ink'
+                  ? 'text-brand-text dark:text-brand-text'
+                  : 'text-ink-soft hover:text-ink'
               }`}
             >
               {tab.icon && <span className="shrink-0">{tab.icon}</span>}
@@ -115,6 +125,14 @@ export const Tabs: React.FC<TabsProps> = ({
                 >
                   {tab.badge}
                 </span>
+              )}
+              {isActive && (
+                <motion.span
+                  layoutId={`tabs-line-${indicatorId}`}
+                  aria-hidden="true"
+                  transition={{ type: 'spring', stiffness: 460, damping: 32 }}
+                  className="absolute left-0 right-0 bottom-0 h-[2px] rounded-full bg-brand"
+                />
               )}
             </button>
           );
@@ -132,17 +150,25 @@ export const Tabs: React.FC<TabsProps> = ({
           <button
             key={tab.id}
             {...tabProps(tab, index)}
-            className={`min-h-[40px] flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold border transition-all select-none cursor-pointer ${
+            className={`relative min-h-[40px] flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold border transition-colors select-none cursor-pointer ${
               isActive
-                ? 'bg-action border-action text-white elev-1'
+                ? 'border-action text-white'
                 : 'bg-surface dark:bg-subtle text-ink-soft border-line hover:bg-subtle dark:hover:bg-hover hover:text-ink'
             }`}
           >
-            {tab.icon && <span className="shrink-0">{tab.icon}</span>}
-            <span>{tab.label}</span>
+            {isActive && (
+              <motion.span
+                layoutId={`tabs-pill-${indicatorId}`}
+                aria-hidden="true"
+                transition={{ type: 'spring', stiffness: 460, damping: 32 }}
+                className="absolute inset-0 rounded-[11px] bg-action elev-1"
+              />
+            )}
+            {tab.icon && <span className="relative z-10 shrink-0">{tab.icon}</span>}
+            <span className="relative z-10">{tab.label}</span>
             {tab.badge !== undefined && (
               <span
-                className={`text-caption px-1.5 py-0.5 rounded-md font-black tabular-nums ${
+                className={`relative z-10 text-caption px-1.5 py-0.5 rounded-md font-black tabular-nums ${
                   isActive
                     ? 'bg-white/20 text-white'
                     : 'bg-subtle text-ink'

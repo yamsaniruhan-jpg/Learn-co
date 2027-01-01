@@ -639,7 +639,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <div className="continue-meta">
               <span><Clock size={14} /> {upcomingTasks[0]?.estimatedDurationMinutes ?? 12} min</span>
               <span><Zap size={14} /> +{upcomingTasks[0] ? 20 : 15} XP</span>
-              <span><Flame size={14} /> {currentStreakDays}-day streak</span>
+              <span><Flame size={14} className={currentStreakDays > 0 ? 'streak-flame-live' : ''} /> {currentStreakDays}-day streak</span>
             </div>
             {isOverviewLoading ? (
               <CardSkeleton lines={2} className="mt-3" />
@@ -679,7 +679,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <Progress value={dailyGoalPercent} aria-label="Daily goal progress" size="xs" className="goal-bar" />
             <div className="goal-foot">
               <button type="button" onClick={() => setShowStreakModal(true)}>
-                <Flame size={15} /> {currentStreakDays}-day streak
+                <Flame size={15} className={currentStreakDays > 0 ? 'streak-flame-live' : ''} /> {currentStreakDays}-day streak
               </button>
               <button type="button" onClick={() => onNavigate('gamification')}>
                 <Zap size={15} /> {totalUserXp.toLocaleString()} XP

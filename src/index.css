@@ -247,6 +247,89 @@
 @keyframes lift-in { from { opacity: .15; transform: translateY(6px); } }
 @keyframes grow-bar { from { transform: scaleX(0); } }
 @keyframes slide-in { from { opacity: .15; transform: translateX(24px); } }
+@keyframes flame-flicker {
+  0%, 100% { transform: scale(1) rotate(-2deg); filter: drop-shadow(0 0 0 rgba(251, 146, 60, 0)); }
+  25% { transform: scale(1.08, 1.12) rotate(2deg); filter: drop-shadow(0 0 6px rgba(251, 146, 60, 0.55)); }
+  50% { transform: scale(0.97, 1.04) rotate(-1deg); filter: drop-shadow(0 0 4px rgba(245, 158, 11, 0.45)); }
+  75% { transform: scale(1.06, 1.1) rotate(1.5deg); filter: drop-shadow(0 0 8px rgba(249, 115, 22, 0.6)); }
+}
+@keyframes streak-pop {
+  0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.55); }
+  35% { transform: scale(1.16); box-shadow: 0 0 0 10px rgba(249, 115, 22, 0); }
+  70% { transform: scale(0.97); }
+  100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(249, 115, 22, 0); }
+}
+@keyframes badge-shimmer {
+  0% { transform: translateX(-120%) skewX(-20deg); }
+  60%, 100% { transform: translateX(240%) skewX(-20deg); }
+}
+@keyframes rank-rise {
+  0% { opacity: 0; transform: translateY(10px) scale(0.86); }
+  60% { opacity: 1; transform: translateY(-2px) scale(1.06); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes trophy-float {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-4px) rotate(3deg); }
+}
+@keyframes tab-content-enter {
+  0% { opacity: 0; transform: translateY(8px) scale(0.994); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes tab-pop {
+  0% { transform: scale(0.96); }
+  60% { transform: scale(1.03); }
+  100% { transform: scale(1); }
+}
+@keyframes row-promo-glow {
+  0% { background-color: rgba(16, 185, 129, 0.24); }
+  100% { background-color: transparent; }
+}
+
+@utility streak-flame-live {
+  animation: flame-flicker 1.9s ease-in-out infinite;
+  transform-origin: 50% 85%;
+  will-change: transform, filter;
+}
+@utility streak-pop {
+  animation: streak-pop 650ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@utility rank-rise {
+  animation: rank-rise 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@utility trophy-float {
+  animation: trophy-float 2.8s ease-in-out infinite;
+}
+@utility tab-panel-enter {
+  animation: tab-content-enter 250ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@utility row-promo-glow {
+  animation: row-promo-glow 1.6s ease-out;
+}
+.promo-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+.promo-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  animation: badge-shimmer 4.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* Crisp micro-spring pop on every tab switch across the app */
+[role='tablist'] [role='tab'] {
+  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, box-shadow 180ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+[role='tablist'] [role='tab'][aria-selected='true'] {
+  animation: tab-pop 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+[role='tabpanel'] {
+  animation: tab-content-enter 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
 
 @layer components {
   .brand-lockup { display: inline-flex; align-items: center; gap: .48rem; color: var(--color-text-primary); font-weight: 800; letter-spacing: -.058em; line-height: 1; user-select: none; }

@@ -2,7 +2,7 @@ import {
   LayoutDashboard, BookOpen, Library, Target, CalendarDays, Sparkles, Compass,
   ChartNoAxesCombined, Award, Trophy, ShieldCheck, User, BookMarked, Timer, HelpCircle,
   FlaskConical, Users, TrendingUp, Mic, CloudDownload, ShoppingBag, Swords, GitBranch,
-  Shapes, FileText, WandSparkles, AudioLines, NotebookPen, type LucideIcon,
+  Shapes, FileText, WandSparkles, AudioLines, NotebookPen, Headphones, type LucideIcon,
 } from 'lucide-react';
 
 export interface NavFeature {
@@ -34,6 +34,7 @@ const catalogue: Record<string, [string, string, LucideIcon, string, string?][]>
     ['digital-archive', 'Digital archive', NotebookPen, 'Free books and research resources', 'Archive'],
   ],
   'AI & exam prep': [
+    ['study-studio', 'Study studio', Headphones, 'Audio recaps, live lectures, essay grader, explainers and arcade', 'Studio'],
     ['ai-tools', 'AI tools', Shapes, 'AI teacher, notes maker, quiz generator and evaluator'],
     ['ami', 'AMI assistant', AudioLines, 'Live voice, vision, agents, memory and research', 'AMI'],
     ['voice-exam', 'Voice exam', Mic, 'Practice answering questions aloud', 'Voice'],

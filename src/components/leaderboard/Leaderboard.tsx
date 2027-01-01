@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useId, useMemo, useRef } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   Trophy,
   Crown,
@@ -45,6 +46,10 @@ import {
   getNextSubstage,
 } from './stagesConfig';
 import { StagesLadderModal } from './StagesLadderModal';
+import {
+  PromotionCelebrationModal,
+  type PromotionCelebrationData,
+} from './PromotionCelebrationModal';
 
 export interface LeaderboardProps {
   entries?: LeaderboardEntry[];
@@ -117,6 +122,10 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({
   const [selectedStageFilter, setSelectedStageFilter] = useState<string>('all');
   const [isStagesModalOpen, setIsStagesModalOpen] = useState<boolean>(false);
   const [promotionClaimed, setPromotionClaimed] = useState<boolean>(false);
+  const [promotionCelebration, setPromotionCelebration] = useState<PromotionCelebrationData | null>(null);
+  const [rankDeltas, setRankDeltas] = useState<Record<string, number>>({});
+  const timeframeLayoutId = useId();
+  const stageLayoutId = useId();
 
   const [serverEntries, setServerEntries] = useState<LeaderboardEntry[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(!propEntries);
@@ -125,6 +134,11 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
   const leaderboardRequest = useRef(0);
+  const prevRanksRef = useRef<{ key: string; ranks: Map<string, number> }>({
+    key: '',
+    ranks: new Map(),
+  });
+  const prevUserStageRef = useRef<string | null>(null);
 
   // Weekly Countdown state
   const countdown = useMemo(() => getWeeklyResetCountdown(), []);
@@ -255,11 +269,73 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({
     return getNextSubstage(userStageDetails.substage.id);
   }, [userStageDetails.substage.id]);
 
+  // Detect real rank promotions and division upgrades within the same leaderboard view
+  useEffect(() => {
+    if (isLoading || rawEntries.length === 0) return;
+    const viewKey = `${activeTimeframe}:${activeSubject}`;
+    const nextRanks = new Map<string, number>();
+    rawEntries.forEach((e) => nextRanks.set(e.userId, e.rank));
+
+    if (prevRanksRef.current.key === viewKey && prevRanksRef.current.ranks.size > 0) {
+      const nextDeltas: Record<string, number> = {};
+      for (const entry of rawEntries) {
+        const oldRank = prevRanksRef.current.ranks.get(entry.userId);
+        if (typeof oldRank === 'number' && oldRank !== entry.rank) {
+          nextDeltas[entry.userId] = oldRank - entry.rank; // positive = moved up
+          if (entry.isCurrentUser && oldRank > entry.rank && !compact) {
+            setPromotionCelebration({
+              kind: 'rank',
+              title: `Climbed ${oldRank - entry.rank} ${oldRank - entry.rank === 1 ? 'Spot' : 'Spots'}!`,
+              subtitle: `You moved ahead in the ${TIMEFRAME_OPTIONS.find((t) => t.id === activeTimeframe)?.label || 'current'} standings.`,
+              fromLabel: `#${oldRank}`,
+              toLabel: `#${entry.rank}`,
+            });
+          }
+        }
+      }
+      if (Object.keys(nextDeltas).length > 0) {
+        setRankDeltas(nextDeltas);
+        const clearTimer = window.setTimeout(() => setRankDeltas({}), 5200);
+        prevRanksRef.current = { key: viewKey, ranks: nextRanks };
+        return () => window.clearTimeout(clearTimer);
+      }
+    }
+
+    prevRanksRef.current = { key: viewKey, ranks: nextRanks };
+  }, [rawEntries, activeTimeframe, activeSubject, isLoading, compact]);
+
+  // Detect stage/substage promotion for current user
+  useEffect(() => {
+    if (compact || !currentUserEntry) return;
+    const currentId = userStageDetails.substage.id;
+    const prevId = prevUserStageRef.current;
+    if (prevId && prevId !== currentId) {
+      setPromotionCelebration({
+        kind: 'stage',
+        title: `Promoted to ${userStageDetails.substage.substageName}!`,
+        subtitle: `Welcome to Tier ${userStageDetails.stage.tierNumber} · ${userStageDetails.stage.name} League.`,
+        fromLabel: 'Previous Division',
+        toLabel: userStageDetails.substage.substageName,
+        badgeEmoji: userStageDetails.stage.badgeEmoji,
+      });
+    }
+    prevUserStageRef.current = currentId;
+  }, [userStageDetails, currentUserEntry, compact]);
+
   const handleClaimWeeklyPromotion = () => {
     if (!nextSubstageInfo) return;
+    const fromName = userStageDetails.substage.substageName;
     const xpNeeded = nextSubstageInfo.minXp - (currentUserEntry?.xp ?? 0);
     awardXp(Math.max(50, xpNeeded + 10), `Weekly League Promotion to ${nextSubstageInfo.substageName}`);
     setPromotionClaimed(true);
+    setPromotionCelebration({
+      kind: 'stage',
+      title: `Promoted to ${nextSubstageInfo.substageName}!`,
+      subtitle: `Your top-${userStageDetails.stage.promotionTopCount} finish unlocked the next league division.`,
+      fromLabel: fromName,
+      toLabel: nextSubstageInfo.substageName,
+      badgeEmoji: userStageDetails.stage.badgeEmoji,
+    });
   };
 
   // Filter entries by Search and Stage Filter
@@ -374,10 +450,15 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({
 
       {/* 2. User Standing & Promotion Banner */}
       {currentUserEntry && !compact && (
-        <div className="p-5 sm:p-6 rounded-2xl bg-[#191536] dark:bg-surface text-white border border-[#4737C9] dark:border-line elev-1 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+          className="p-5 sm:p-6 rounded-2xl bg-[#191536] dark:bg-surface text-white border border-[#4737C9] dark:border-line elev-1 promo-shimmer flex flex-col md:flex-row items-start md:items-center justify-between gap-4"
+        >
           <div className="flex items-center gap-4">
             <div className="w-14 h-14 rounded-2xl bg-action text-white border border-tint-strong flex items-center justify-center text-3xl shrink-0">
-              {userStageDetails.stage.badgeEmoji}
+              <span className="trophy-float">{userStageDetails.stage.badgeEmoji}</span>
             </div>
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2">
@@ -405,7 +486,7 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({
                   <button
                     onClick={handleClaimWeeklyPromotion}
                     disabled={promotionClaimed}
-                    className="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-[#0D2E23] disabled:text-emerald-300 disabled:border-[#1E6F54] disabled:cursor-not-allowed text-white border border-[#1E6F54] text-xs font-black transition-colors cursor-pointer inline-flex items-center gap-1.5"
+                    className="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-[#0D2E23] disabled:text-emerald-300 disabled:border-[#1E6F54] disabled:cursor-not-allowed text-white border border-[#1E6F54] text-xs font-black transition-all cursor-pointer inline-flex items-center gap-1.5 promo-shimmer"
                   >
                     <Sparkles className="w-3.5 h-3.5" />
                     <span>{promotionClaimed ? 'Promoted Successfully! 🎉' : `Claim Promotion ➔ ${nextSubstageInfo.substageName}`}</span>
@@ -420,7 +501,7 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({
             <div className="text-center px-3 py-1.5 rounded-xl bg-[#2A2452] dark:bg-subtle border border-[#463E80] dark:border-line">
               <div className="text-caption text-[#E2E0F0] font-bold uppercase tracking-wider">Active Streak</div>
               <div className="text-sm font-black text-orange-400 flex items-center justify-center gap-1 mt-0.5 tabular-nums">
-                <Flame className="w-4 h-4 fill-orange-500 text-orange-500 animate-pulse" />
+                <Flame className={`w-4 h-4 fill-orange-500 text-orange-500 ${(currentUserEntry?.streakDays ?? effectiveUserStreak) > 0 ? 'streak-flame-live' : ''}`} />
                 <span>{currentUserEntry?.streakDays ?? effectiveUserStreak} Days</span>
               </div>
             </div>
@@ -436,28 +517,39 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({
               </div>
             </div>
           </div>
-        </div>
+        </motion.div>
       )}
 
       {/* 3. Control Bar: Timeframe Switcher + Subject Filter + Search */}
       <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 bg-surface p-2.5 rounded-2xl border border-line">
-        {/* Timeframe Tabs */}
-        <div className="flex bg-subtle border border-line p-1 rounded-xl overflow-x-auto no-scrollbar gap-1">
+        {/* Timeframe Tabs with smooth sliding pill */}
+        <div role="tablist" aria-label="Leaderboard timeframe" className="flex bg-subtle border border-line p-1 rounded-xl overflow-x-auto no-scrollbar gap-1">
           {TIMEFRAME_OPTIONS.map((tf) => {
             const isActive = activeTimeframe === tf.id;
             return (
               <button
                 key={tf.id}
+                role="tab"
+                aria-selected={isActive}
                 onClick={() => handleTimeframeChange(tf.id)}
                 title={tf.description}
-                className={`min-h-[44px] flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold transition-colors whitespace-nowrap cursor-pointer ${
+                className={`relative min-h-[44px] flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold transition-colors whitespace-nowrap cursor-pointer ${
                   isActive
-                    ? 'bg-action text-white'
+                    ? 'text-white'
                     : 'text-ink-soft hover:text-ink'
                 }`}
               >
-                {tf.icon}
-                <span>{tf.label}</span>
+                {isActive && (
+                  <motion.span
+                    layoutId={`lb-tf-${timeframeLayoutId}`}
+                    transition={{ type: 'spring', stiffness: 460, damping: 32 }}
+                    className="absolute inset-0 rounded-lg bg-action elev-1"
+                  />
+                )}
+                <span className="relative z-10 flex items-center gap-1.5">
+                  {tf.icon}
+                  <span>{tf.label}</span>
+                </span>
               </button>
             );
           })}
@@ -500,16 +592,25 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({
       </div>
 
       {/* 4. 10 Ordered Stage Filter Tabs (Horizontal Scrollable) */}
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar text-xs">
+      <div role="tablist" aria-label="Filter by stage" className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar text-xs">
         <button
+          role="tab"
+          aria-selected={selectedStageFilter === 'all'}
           onClick={() => setSelectedStageFilter('all')}
-          className={`min-h-[44px] px-3.5 py-2 rounded-xl border font-bold whitespace-nowrap transition-colors cursor-pointer ${
+          className={`relative min-h-[44px] px-3.5 py-2 rounded-xl border font-bold whitespace-nowrap transition-colors cursor-pointer ${
             selectedStageFilter === 'all'
-              ? 'bg-[#191536] dark:bg-action text-white border-[#191536] dark:border-action'
+              ? 'text-white border-[#191536] dark:border-action'
               : 'bg-surface text-ink-soft border-line hover:border-brand'
           }`}
         >
-          All Stages (30 Divisions)
+          {selectedStageFilter === 'all' && (
+            <motion.span
+              layoutId={`lb-stage-${stageLayoutId}`}
+              transition={{ type: 'spring', stiffness: 460, damping: 32 }}
+              className="absolute inset-0 rounded-xl bg-[#191536] dark:bg-action"
+            />
+          )}
+          <span className="relative z-10">All Stages (30 Divisions)</span>
         </button>
 
         {LEADERBOARD_STAGES.map((st) => {
@@ -517,28 +618,46 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({
           return (
             <button
               key={st.id}
+              role="tab"
+              aria-selected={isSelected}
               onClick={() => setSelectedStageFilter(st.id)}
-              className={`min-h-[44px] px-3 py-2 rounded-xl border font-bold whitespace-nowrap transition-colors flex items-center gap-1.5 cursor-pointer ${
+              className={`relative min-h-[44px] px-3 py-2 rounded-xl border font-bold whitespace-nowrap transition-colors flex items-center gap-1.5 cursor-pointer ${
                 isSelected
-                  ? 'bg-action text-white border-action'
+                  ? 'text-white border-action'
                   : 'bg-surface text-ink-soft border-line hover:border-brand'
               }`}
             >
-              <span>{st.badgeEmoji}</span>
-              <span>{st.name}</span>
+              {isSelected && (
+                <motion.span
+                  layoutId={`lb-stage-${stageLayoutId}`}
+                  transition={{ type: 'spring', stiffness: 460, damping: 32 }}
+                  className="absolute inset-0 rounded-xl bg-action"
+                />
+              )}
+              <span className="relative z-10 flex items-center gap-1.5">
+                <span>{st.badgeEmoji}</span>
+                <span>{st.name}</span>
+              </span>
             </button>
           );
         })}
       </div>
 
-      {/* 5. Top 3 Visual Podium */}
+      {/* 5. Top 3 Visual Podium (staggered rise-in + shimmer crown) */}
       {showPodium && !compact && !searchQuery && selectedStageFilter === 'all' && topThree.length >= 3 && (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 pt-2">
           {/* Rank 2 (Silver) */}
+          <motion.div
+            key={`pod-2-${topThree[1].userId}`}
+            initial={{ opacity: 0, y: 20, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ type: 'spring', stiffness: 320, damping: 24, delay: 0.08 }}
+            className="order-2 md:order-1"
+          >
           <Card
             variant={topThree[1].isCurrentUser ? 'elevated' : 'bordered'}
             padding="md"
-            className={`order-2 md:order-1 flex flex-col items-center text-center relative overflow-hidden border elev-1 transition-colors ${
+            className={`flex flex-col items-center text-center relative overflow-hidden border elev-1 transition-colors h-full ${
               topThree[1].isCurrentUser
                 ? 'border-brand bg-tint dark:bg-hover'
                 : 'border-line bg-subtle'
@@ -557,7 +676,7 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({
               </span>
               <span className="text-[#E4E2F2] dark:text-[#2A2A36]">•</span>
               <span className="text-caption font-bold text-orange-600 dark:text-orange-400 flex items-center gap-0.5">
-                <Flame className="w-3 h-3 fill-orange-500" />
+                <Flame className="w-3 h-3 fill-orange-500 streak-flame-live" />
                 {topThree[1].streak ?? topThree[1].streakDays ?? 1}d streak
               </span>
             </div>
@@ -565,12 +684,20 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({
               {topThree[1].xp.toLocaleString()} XP
             </div>
           </Card>
+          </motion.div>
 
           {/* Rank 1 (Gold - Elevated Champion) */}
+          <motion.div
+            key={`pod-1-${topThree[0].userId}`}
+            initial={{ opacity: 0, y: 28, scale: 0.94 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ type: 'spring', stiffness: 300, damping: 22 }}
+            className="order-1 md:order-2 md:-translate-y-2"
+          >
           <Card
             variant="elevated"
             padding="md"
-            className={`order-1 md:order-2 flex flex-col items-center text-center relative overflow-hidden border transition-colors md:-translate-y-2 elev-1 ${
+            className={`flex flex-col items-center text-center relative overflow-hidden border transition-colors elev-1 promo-shimmer h-full ${
               topThree[0].isCurrentUser
                 ? 'border-brand bg-tint dark:bg-hover'
                 : 'border-[#E6B84D] dark:border-[#996B15] bg-[#FFF0C7] dark:bg-[#2F2107]'
@@ -578,7 +705,7 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({
           >
             <div className="absolute top-3 left-3">{getRankBadge(1)}</div>
             <div className="absolute top-3 right-3 text-amber-600 dark:text-amber-400">
-              <Crown className="w-5 h-5 fill-amber-400" />
+              <Crown className="w-5 h-5 fill-amber-400 trophy-float" />
             </div>
             <div className="mt-2 mb-2 relative">
               <Avatar src={topThree[0].avatarUrl} name={topThree[0].displayName} size="xl" />
@@ -598,7 +725,7 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({
               </span>
               <span className="text-[#E4E2F2] dark:text-[#2A2A36]">•</span>
               <span className="text-xs font-bold text-orange-600 dark:text-orange-400 flex items-center gap-0.5">
-                <Flame className="w-3.5 h-3.5 fill-orange-500" />
+                <Flame className="w-3.5 h-3.5 fill-orange-500 streak-flame-live" />
                 {topThree[0].streak ?? topThree[0].streakDays ?? 1}d Streak
               </span>
             </div>
@@ -606,12 +733,20 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({
               {topThree[0].xp.toLocaleString()} XP
             </div>
           </Card>
+          </motion.div>
 
           {/* Rank 3 (Bronze) */}
+          <motion.div
+            key={`pod-3-${topThree[2].userId}`}
+            initial={{ opacity: 0, y: 20, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ type: 'spring', stiffness: 320, damping: 24, delay: 0.14 }}
+            className="order-3"
+          >
           <Card
             variant={topThree[2].isCurrentUser ? 'elevated' : 'bordered'}
             padding="md"
-            className={`order-3 flex flex-col items-center text-center relative overflow-hidden border elev-1 transition-colors ${
+            className={`flex flex-col items-center text-center relative overflow-hidden border elev-1 transition-colors h-full ${
               topThree[2].isCurrentUser
                 ? 'border-brand bg-tint dark:bg-hover'
                 : 'border-line bg-subtle'
@@ -630,7 +765,7 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({
               </span>
               <span className="text-[#E4E2F2] dark:text-[#2A2A36]">•</span>
               <span className="text-caption font-bold text-orange-600 dark:text-orange-400 flex items-center gap-0.5">
-                <Flame className="w-3 h-3 fill-orange-500" />
+                <Flame className="w-3 h-3 fill-orange-500 streak-flame-live" />
                 {topThree[2].streak ?? topThree[2].streakDays ?? 1}d streak
               </span>
             </div>
@@ -638,6 +773,7 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({
               {topThree[2].xp.toLocaleString()} XP
             </div>
           </Card>
+          </motion.div>
         </div>
       )}
 
@@ -691,29 +827,60 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({
           />
         )}
 
-        {/* Leaderboard Rows */}
+        {/* Leaderboard Rows (layout glide + promotion delta badges) */}
         {!isLoading && !error && filteredEntries.length > 0 && (
-          <div className="divide-y-2 divide-[#EDEDF8] dark:divide-[#2A2A36]">
-            {filteredEntries.map((scholar: any) => {
+          <motion.div
+            key={`${activeTimeframe}-${activeSubject}-${selectedStageFilter}`}
+            initial={{ opacity: 0.4, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            className="divide-y-2 divide-[#EDEDF8] dark:divide-[#2A2A36]"
+          >
+            <AnimatePresence initial={false}>
+            {filteredEntries.map((scholar: any, idx: number) => {
               const isUser = scholar.isCurrentUser;
-              const relativeScorePercent = Math.min(100, Math.round((scholar.xp / topXpScore) * 100));
               const scholarStreak = scholar.streak ?? scholar.streakDays ?? (isUser ? (currentUserEntry?.streakDays ?? effectiveUserStreak) : 1);
               const stageInfo = calculateStageFromXp(scholar.xp);
               const promoInfo = getPromotionZoneInfo(scholar.rank, rawEntries.length, stageInfo.stage.id);
+              const delta = rankDeltas[scholar.userId] || 0;
+              const promoted = delta > 0;
 
               return (
-                <div
+                <motion.div
+                  layout
                   key={scholar.userId}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{
+                    layout: { type: 'spring', stiffness: 360, damping: 32 },
+                    opacity: { duration: 0.2 },
+                    delay: Math.min(idx * 0.025, 0.2),
+                  }}
                   onClick={() => onSelectScholar && onSelectScholar(scholar)}
                   className={`grid grid-cols-12 gap-1.5 sm:gap-2 items-center px-3 sm:px-4 py-2.5 sm:py-3 transition-colors ${
+                    promoted ? 'row-promo-glow' : ''
+                  } ${
                     isUser
                       ? 'bg-tint dark:bg-hover font-medium'
                       : 'hover:bg-subtle'
                   } ${onSelectScholar ? 'cursor-pointer' : ''}`}
                 >
                   {/* Rank Column */}
-                  <div className="col-span-2 sm:col-span-1 flex items-center justify-center">
+                  <div className="col-span-2 sm:col-span-1 flex flex-col items-center justify-center gap-0.5">
                     {getRankBadge(scholar.rank)}
+                    {delta !== 0 && (
+                      <span
+                        className={`rank-rise inline-flex items-center gap-0.5 text-[10px] font-black tabular-nums ${
+                          promoted
+                            ? 'text-emerald-600 dark:text-emerald-400'
+                            : 'text-rose-500 dark:text-rose-400'
+                        }`}
+                      >
+                        <ArrowUp className={`w-2.5 h-2.5 ${promoted ? '' : 'rotate-180'}`} />
+                        {Math.abs(delta)}
+                      </span>
+                    )}
                   </div>
 
                   {/* Scholar Identity */}
@@ -758,7 +925,7 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({
                         )}
                         <span className="sm:hidden text-[#E4E2F2] dark:text-[#2A2A36]">•</span>
                         <span className="sm:hidden text-caption text-orange-600 dark:text-orange-400 font-bold flex items-center gap-0.5 tabular-nums">
-                          <Flame className="w-2.5 h-2.5 fill-orange-500" />
+                          <Flame className={`w-2.5 h-2.5 fill-orange-500 ${scholarStreak > 0 ? 'streak-flame-live' : ''}`} />
                           {scholarStreak}d
                         </span>
                       </div>
@@ -772,10 +939,10 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({
                     </span>
                   </div>
 
-                  {/* Streak Column (Clean, verified streak with fire icon) */}
+                  {/* Streak Column (Clean, verified streak with animated fire icon) */}
                   <div className="hidden md:flex md:col-span-1 items-center justify-center">
                     <span className="text-xs font-bold text-orange-600 dark:text-orange-400 flex items-center gap-1 tabular-nums">
-                      <Flame className="w-3.5 h-3.5 fill-orange-500 text-orange-500" />
+                      <Flame className={`w-3.5 h-3.5 fill-orange-500 text-orange-500 ${scholarStreak > 0 ? 'streak-flame-live' : ''}`} />
                       <span>{scholarStreak}d</span>
                     </span>
                   </div>
@@ -793,10 +960,11 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({
                       </div>
                     )}
                   </div>
-                </div>
+                </motion.div>
               );
             })}
-          </div>
+            </AnimatePresence>
+          </motion.div>
         )}
 
         {/* Footer info strip */}
@@ -848,6 +1016,12 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({
         onClose={() => setIsStagesModalOpen(false)}
         currentUserXp={currentUserEntry?.xp ?? 450}
         currentUserStreak={effectiveUserStreak}
+      />
+
+      {/* 8. Celebration modal for rank-ups & league promotions */}
+      <PromotionCelebrationModal
+        promotion={promotionCelebration}
+        onClose={() => setPromotionCelebration(null)}
       />
     </div>
   );

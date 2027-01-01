@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { motion } from 'motion/react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { ALL_APP_FEATURES } from '../../utils/navigationFeatures';
 import { useAuth } from '../../context/AuthContext';
@@ -116,14 +117,22 @@ export const SlidingTaskbar: React.FC<SlidingTaskbarProps> = ({ activeTab, setAc
                   aria-current={isActive ? 'page' : undefined}
                   onKeyDown={(e) => handleTabKeyDown(e, idx)}
                   onClick={() => setActiveTab(feat.id)}
-                  className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs transition-colors shrink-0 cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${
+                  className={`relative flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs transition-colors shrink-0 cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${
                     isActive
-                      ? 'bg-action text-white border border-[#4B3CC4] dark:border-brand font-extrabold elev-1'
+                      ? 'text-white border border-transparent font-extrabold'
                       : 'bg-transparent border border-transparent hover:bg-canvas dark:hover:bg-subtle text-ink-soft hover:text-ink font-bold'
                   }`}
                 >
-                  <Icon className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-white' : 'text-brand-text'}`} />
-                  <span className="whitespace-nowrap">{feat.shortLabel || feat.label}</span>
+                  {isActive && (
+                    <motion.span
+                      layoutId="sliding-taskbar-active"
+                      aria-hidden="true"
+                      transition={{ type: 'spring', stiffness: 460, damping: 34 }}
+                      className="absolute inset-0 rounded-lg bg-action border border-[#4B3CC4] dark:border-brand elev-1"
+                    />
+                  )}
+                  <Icon className={`relative z-10 w-3.5 h-3.5 shrink-0 ${isActive ? 'text-white' : 'text-brand-text'}`} />
+                  <span className="relative z-10 whitespace-nowrap">{feat.shortLabel || feat.label}</span>
                 </button>
               );
             })}

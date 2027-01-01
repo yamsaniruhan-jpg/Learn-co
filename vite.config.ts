@@ -244,7 +244,10 @@ export default defineConfig(() => {
     optimizeDeps: {
       include: [
         'react',
+        'react/jsx-runtime',
+        'react/jsx-dev-runtime',
         'react-dom',
+        'react-dom/client',
         'lucide-react',
         'recharts',
         'katex',
@@ -256,6 +259,7 @@ export default defineConfig(() => {
       ],
     },
     resolve: {
+      dedupe: ['react', 'react-dom'],
       // `@` points at the project root (matches the tsconfig `paths` mapping).
       alias: {
         '@': path.resolve(__dirname, '.'),
