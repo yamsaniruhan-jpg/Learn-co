@@ -196,14 +196,14 @@ export const VERIFIED_NSEC_2025_CHEMISTRY_PYQS: QuestionBankItem[] = [
   )
 ];
 
+const paper2024Url = 'https://mail.iapt.org.in/images/nse_2024/NSEC_-_2024_Set_31.pdf';
+const key2024Url = 'https://iapt.org.in/wp-content/uploads/NSEC_-__2024_Final_Answer_Key.pdf';
+
 export const OFFICIAL_NSEC_CHEMISTRY_ARCHIVE = [
   {year:2026,paperCode:'31',paperUrl:paperUrl,answerKeyUrl:keyUrl,selectedQuestions:4},
   {year:2025,paperCode:'31',paperUrl:paper2025Url,answerKeyUrl:key2025Url,selectedQuestions:4},
   {year:2024,paperCode:'31',paperUrl:paper2024Url,answerKeyUrl:key2024Url,selectedQuestions:2}
 ] as const;
-
-const paper2024Url = 'https://mail.iapt.org.in/images/nse_2024/NSEC_-_2024_Set_31.pdf';
-const key2024Url = 'https://iapt.org.in/wp-content/uploads/NSEC_-__2024_Final_Answer_Key.pdf';
 
 /** Selected NSEC 2024 Paper Code 31 questions, editorially paraphrased. */
 export const VERIFIED_NSEC_2024_CHEMISTRY_PYQS: QuestionBankItem[] = [
