@@ -1,5 +1,5 @@
 name: Mathematics curriculum validation
-# Includes verified PYQ metadata, proof lessons, provenance and curriculum-structure tests.
+# Focused regression suite for Mathematics scope, proof lessons, PYQ provenance and topic coverage.
 on:
   pull_request:
     paths:
