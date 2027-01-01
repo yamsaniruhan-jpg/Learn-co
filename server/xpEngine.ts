@@ -340,7 +340,7 @@ export class XpEngine {
       // The engine mutates the in-memory store directly; mark it dirty and
       // flush before telling an offline queue that its attempt was accepted.
       await flushCurrentState();
-      Database.persistAttemptToSql(attemptRecord, gam, xpTx || null, mistakeRecord);
+      await Database.persistAttemptToSql(attemptRecord, gam, xpTx || null, mistakeRecord);
       for (const resolvedMistake of updatedExistingMistakes) {
         Database.persistMistakeUpdate(resolvedMistake);
       }
