@@ -167,7 +167,7 @@ function nsec2025Question(
 /** Selected NSEC 2025 Paper Code 31 items, paraphrased and matched to the final key. */
 export const VERIFIED_NSEC_2025_CHEMISTRY_PYQS: QuestionBankItem[] = [
   nsec2025Question(
-    'nsec-2025-31-q1','1','chem-ch-inorganic-group-chemistry-detail','chem-topic-main-group','chem-concept-periodic-trends',
+    'nsec-2025-31-q1','1','chem-ch-atomic-bonding-extended','chem-topic-quantum-atom','chem-concept-periodic-trends',
     'Among Ca, V, Cr and Mn, which element has the highest second ionisation energy?',
     ['V','Ca','Cr','Mn'],'Cr',
     'The final NSEC 2025 key gives option (c), Cr. The unusually stable half-filled 3d configuration of Cr⁺ makes removal of the next electron energetically demanding.',
@@ -237,7 +237,7 @@ export const VERIFIED_NSEC_2024_CHEMISTRY_PYQS: QuestionBankItem[] = [
   {
     id: 'nsec-2024-31-q4', subjectId: 'chemistry', examTracks: ['iapt_exams'],
     chapterId: 'chem-ch-chemical-equilibrium-core',
-    topicId: 'chem-topic-chemical-equilibrium', conceptId: 'chem-concept-chemical-equilibrium',
+    topicId: 'chem-topic-chemical-equilibrium', conceptId: 'chem-concept-dynamic-equilibrium',
     difficulty: 'medium', questionType: 'single_choice',
     questionText: 'An ideal-gas equilibrium is A + B ⇌ C + D. The system initially contains only A and B. Which mole relation must hold at equilibrium, regardless of the initial A:B ratio?',
     options: ['n(C)=n(A)','n(C)+n(D)=n(A)+n(B)','n(C)=n(D)','n(A)=n(B)'],
