@@ -213,4 +213,73 @@ describe('database persistence across process restarts', () => {
     });
   });
 
+
+  it('restores adaptive concept mastery from a bank-graded attempt after restart', () => {
+    const file = join(mkdtempSync(join(tmpdir(), 'learnco-persist-adaptive-')), 'db.json');
+    const env = {
+      ...process.env,
+      NODE_ENV: 'test',
+      LEARNCO_DB_FILE: file,
+      LEARNCO_JSON_FALLBACK: 'true',
+      FIREBASE_ADMIN_DISABLED: 'true',
+    };
+    const run = (script: string) => {
+      const result = spawnSync(process.execPath, ['--import', 'tsx', '--input-type=module', '-e', script], {
+        cwd: process.cwd(), env, encoding: 'utf8', timeout: 30_000,
+      });
+      expect(result.status, result.stderr).toBe(0);
+      return result.stdout.trim();
+    };
+
+    const saved = JSON.parse(run(`
+      import { Database, flushDb } from './server/db.ts';
+      import { XpEngine } from './server/xpEngine.ts';
+      import { MASTER_QUESTION_BANK } from './server/data/questionBankData.ts';
+      const question = MASTER_QUESTION_BANK.find((item) =>
+        item.subjectId === 'math' && item.conceptId && item.correctAnswer !== undefined
+      );
+      if (!question) throw new Error('No concept-linked mathematics bank question');
+      const { user } = Database.createUser({
+        email: 'adaptive-restart@example.org',
+        password: 'ValidPass123',
+        fullName: 'Adaptive Restart',
+        authProvider: 'email',
+      });
+      const result = await XpEngine.submitAttempt(user.id, {
+        attemptId: 'adaptive-restart-attempt',
+        questionId: question.id,
+        subjectId: question.subjectId,
+        topicId: question.topicId,
+        difficulty: question.difficulty,
+        questionText: question.questionText,
+        selectedAnswer: question.correctAnswer,
+        correctAnswer: question.correctAnswer,
+        explanation: question.explanation,
+        solvingTimeSeconds: 20,
+        hintsRevealedCount: 0,
+      });
+      if (!result.isCorrect) throw new Error('Expected a correct bank-graded attempt');
+      await flushDb();
+      console.log(JSON.stringify({ userId: user.id, questionId: question.id, conceptId: question.conceptId }));
+    `));
+
+    const restored = JSON.parse(run(`
+      import { Database } from './server/db.ts';
+      import { AdaptiveAnalyticsEngine } from './server/services/adaptiveAnalyticsEngine.ts';
+      const userId = ${JSON.stringify(saved.userId)};
+      const attempts = Database.getUserAttempts(userId);
+      const mastery = AdaptiveAnalyticsEngine.calculateConceptMasteries(userId, {
+        attempts,
+        mistakes: Database.getMistakes(userId),
+      }).find((item) => item.conceptId === ${JSON.stringify(saved.conceptId)});
+      console.log(JSON.stringify({
+        attemptCount: attempts.filter((item) => item.questionId === ${JSON.stringify(saved.questionId)}).length,
+        masteryAttempts: mastery?.attemptsCount ?? 0,
+        masteryAccuracy: mastery?.accuracy ?? null,
+      }));
+    `));
+
+    expect(restored).toEqual({ attemptCount: 1, masteryAttempts: 1, masteryAccuracy: 100 });
+  });
+
 });
