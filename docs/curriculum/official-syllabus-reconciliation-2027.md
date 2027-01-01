@@ -28,6 +28,17 @@ has one or more concept IDs and checked lesson/assessment evidence. Physics
 Experimental Skills additionally require explicit practical-procedure,
 observation and data-interpretation evidence.
 
+## Historical JEE Advanced source register
+
+The code-level `JEE_ADVANCED_OFFICIAL_PAPER_REGISTER` enumerates Paper 1 and Paper 2
+for every year currently listed by the official archive (2007–2026). Each row
+records the official archive URL and explicitly starts with question ingestion
+and final-key verification marked `not-yet-audited`, with zero verified
+questions. This is a source-discovery index, not a claim that 40 papers have
+been transcribed or answer-key checked. Question-level entries may be promoted
+only after the exact official paper and the corresponding final key have both
+been inspected. Copyrighted question text is not bulk-copied into this index.
+
 ## Required reconciliation rules
 
 1. Capture the exact official source URL, document title, academic/exam cycle, publication/update date and retrieval date.
