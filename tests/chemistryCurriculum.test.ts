@@ -95,7 +95,34 @@ describe('Chemistry syllabus expansion', () => {
     expect(VERIFIED_NSEC_2026_CHEMISTRY_PYQS.map(q => q.officialProvenance?.questionNumber)).toEqual(['2','3','4','5']);
   });
 
-  it('maps the official IChO Appendix C scope to a dedicated IChO-only curriculum', () => {\n    const concepts = GLOBAL_EXAM_ICHO_CHEMISTRY.flatMap(ch => (ch.topics || []).flatMap(t => t.subtopics.flatMap(st => st.concepts)));\n    expect(GLOBAL_EXAM_ICHO_CHEMISTRY).toHaveLength(4);\n    expect(concepts.length).toBeGreaterThanOrEqual(16);\n    expect(concepts.every(c => c.examTracks.includes('icho'))).toBe(true);\n    expect(concepts.every(c => c.formalDefinition.length > 40 && c.workedExamples.length > 0 && c.miniCheckQuestion)).toBe(true);\n    expect(ICHO_CHEMISTRY_PRACTICE).toHaveLength(concepts.length);\n    expect(ICHO_CHEMISTRY_PRACTICE.every(q => q.examTracks.includes('icho') && q.sourceType === 'learnco_authored')).toBe(true);\n  });\n\n  it('uses only IChO-tagged Chemistry items for IChO mock selection', () => {\n    const selected = QuestionSelectionEngine.selectOlympiadContest('chemistry-curriculum-test', 'icho', 5, []);\n    expect(selected.length).toBeGreaterThanOrEqual(3);\n    expect(selected.every(q => q.subjectId === 'chemistry' && (q.examTracks.includes('icho') || q.chapterId.includes('icho')))).toBe(true);\n  });\n\n  it('includes selected NSEC PYQs from 2025 and 2026 and links the 2024 archive', () => {\n    expect(VERIFIED_NSEC_2025_CHEMISTRY_PYQS).toHaveLength(4);\n    expect(VERIFIED_NSEC_2026_CHEMISTRY_PYQS).toHaveLength(4);\n    expect(OFFICIAL_NSEC_CHEMISTRY_ARCHIVE.map(x => x.year)).toEqual([2026,2025,2024]);\n    for (const question of [...VERIFIED_NSEC_2025_CHEMISTRY_PYQS, ...VERIFIED_NSEC_2026_CHEMISTRY_PYQS]) {\n      expect(question.sourceType).toBe('official_pyq');\n      expect(question.officialProvenance?.verificationStatus).toBe('verified_official');\n      expect(question.options).toContain(question.correctAnswer);\n    }\n  });\n\n  it('records pending status rather than inventing unpublished 2027 syllabi', () => {
+  it('maps the official IChO Appendix C scope to a dedicated IChO-only curriculum', () => {
+    const concepts = GLOBAL_EXAM_ICHO_CHEMISTRY.flatMap(ch => (ch.topics || []).flatMap(t => t.subtopics.flatMap(st => st.concepts)));
+    expect(GLOBAL_EXAM_ICHO_CHEMISTRY).toHaveLength(4);
+    expect(concepts.length).toBeGreaterThanOrEqual(16);
+    expect(concepts.every(c => c.examTracks.includes('icho'))).toBe(true);
+    expect(concepts.every(c => c.formalDefinition.length > 40 && c.workedExamples.length > 0 && c.miniCheckQuestion)).toBe(true);
+    expect(ICHO_CHEMISTRY_PRACTICE).toHaveLength(concepts.length);
+    expect(ICHO_CHEMISTRY_PRACTICE.every(q => q.examTracks.includes('icho') && q.sourceType === 'learnco_authored')).toBe(true);
+  });
+
+  it('uses only IChO-tagged Chemistry items for IChO mock selection', () => {
+    const selected = QuestionSelectionEngine.selectOlympiadContest('chemistry-curriculum-test', 'icho', 5, []);
+    expect(selected.length).toBeGreaterThanOrEqual(3);
+    expect(selected.every(q => q.subjectId === 'chemistry' && (q.examTracks.includes('icho') || q.chapterId.includes('icho')))).toBe(true);
+  });
+
+  it('includes selected NSEC PYQs from 2025 and 2026 and links the 2024 archive', () => {
+    expect(VERIFIED_NSEC_2025_CHEMISTRY_PYQS).toHaveLength(4);
+    expect(VERIFIED_NSEC_2026_CHEMISTRY_PYQS).toHaveLength(4);
+    expect(OFFICIAL_NSEC_CHEMISTRY_ARCHIVE.map(x => x.year)).toEqual([2026,2025,2024]);
+    for (const question of [...VERIFIED_NSEC_2025_CHEMISTRY_PYQS, ...VERIFIED_NSEC_2026_CHEMISTRY_PYQS]) {
+      expect(question.sourceType).toBe('official_pyq');
+      expect(question.officialProvenance?.verificationStatus).toBe('verified_official');
+      expect(question.options).toContain(question.correctAnswer);
+    }
+  });
+
+  it('records pending status rather than inventing unpublished 2027 syllabi', () => {
     expect(CHEMISTRY_SYLLABUS_REFERENCES.find((item) => item.exam === 'JEE Advanced 2027')?.status).toBe('2027_syllabus_pending');
     expect(CHEMISTRY_SYLLABUS_REFERENCES.find((item) => item.exam === 'NEET UG 2027')?.status).toBe('2027_syllabus_pending');
   });
