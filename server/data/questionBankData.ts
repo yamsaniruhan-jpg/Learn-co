@@ -3915,6 +3915,89 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     verificationStatus: 'verified',
     version: 1,
   },
+
+  // ---- Authored concept practice: proof and derivation tranche ----
+  {
+    id: 'q-proof-monotonicity-mvt-01',
+    subjectId: 'math',
+    examTracks: ['jee_advanced', 'ap_stem', 'stem_olympiad'],
+    chapterId: 'math-ch-diff-calc',
+    topicId: 'math-topic-monotonicity',
+    subtopicId: 'math-sub-first-deriv',
+    conceptId: 'concept-deriv-inc-dec',
+    difficulty: 'medium_hard',
+    questionType: 'single_choice',
+    questionText: 'Let f be continuous on [a,b] and differentiable on (a,b), with f′(x) > 0 for every x in (a,b). Which statement follows directly from the Mean Value Theorem?',
+    options: [
+      'f is strictly increasing on [a,b]',
+      'f is constant on [a,b]',
+      'f has a local maximum at every interior point',
+      'f′′(x) must be positive on (a,b)'
+    ],
+    correctAnswer: 'f is strictly increasing on [a,b]',
+    explanation: 'For any x₁ < x₂ in [a,b], the Mean Value Theorem gives c in (x₁,x₂) with f(x₂)−f(x₁)=f′(c)(x₂−x₁)>0.',
+    stepByStepSolution: [
+      'Choose arbitrary x₁,x₂ in [a,b] such that x₁ < x₂.',
+      'Apply the Mean Value Theorem on [x₁,x₂] to obtain c in (x₁,x₂) satisfying f(x₂)−f(x₁)=f′(c)(x₂−x₁).',
+      'Both factors on the right are positive: f′(c)>0 and x₂−x₁>0.',
+      'Therefore f(x₂)>f(x₁) for every x₁<x₂, which is the definition of strict increase.'
+    ],
+    hints: ['Compare f(x₂) and f(x₁) for arbitrary x₁<x₂.', 'Use the Mean Value Theorem on the interval [x₁,x₂].'],
+    tags: ['Mean Value Theorem', 'Proof reasoning', 'Monotonicity'],
+    source: 'LearnCo authored practice; not a previous-year question',
+    verificationStatus: 'ai_synthesized',
+    version: 1
+  },
+  {
+    id: 'q-ftc-variable-limit-01',
+    subjectId: 'math',
+    examTracks: ['jee_advanced', 'ap_stem'],
+    chapterId: 'math-ch-integral-calc',
+    topicId: 'math-topic-ftc',
+    subtopicId: 'math-sub-ftc',
+    conceptId: 'concept-ftc-leibniz',
+    difficulty: 'medium',
+    questionType: 'numerical',
+    questionText: 'If F(x)=∫₁ˣ (t²+2t) dt, find F′(3).',
+    correctAnswer: 15,
+    numericalTolerance: 0,
+    explanation: 'By the Fundamental Theorem of Calculus, F′(x)=x²+2x. Evaluating at x=3 gives 9+6=15.',
+    stepByStepSolution: [
+      'Identify the integrand f(t)=t²+2t and the variable upper limit x.',
+      'Since the integrand is continuous, the Fundamental Theorem of Calculus gives F′(x)=f(x).',
+      'Substitute x=3: F′(3)=3²+2(3)=9+6=15.'
+    ],
+    hints: ['Recognize an accumulation function with variable upper limit.', 'Differentiate using the Fundamental Theorem of Calculus before substituting x=3.'],
+    tags: ['Definite integral', 'Fundamental Theorem of Calculus', 'Numerical'],
+    source: 'LearnCo authored practice; not a previous-year question',
+    verificationStatus: 'ai_synthesized',
+    version: 1
+  },
+  {
+    id: 'q-eigenvalue-determinant-01',
+    subjectId: 'math',
+    examTracks: ['jee_advanced', 'ai_ml_foundations', 'stem_olympiad'],
+    chapterId: 'math-ch-linalg',
+    topicId: 'math-topic-eigen',
+    subtopicId: 'math-sub-eigenvalues',
+    conceptId: 'concept-eigenvalues-vectors',
+    difficulty: 'medium',
+    questionType: 'numerical',
+    questionText: 'A 3×3 matrix has eigenvalues 2, −1 and 4, counted with algebraic multiplicity. Find its determinant.',
+    correctAnswer: -8,
+    numericalTolerance: 0,
+    explanation: 'The determinant is the product of all eigenvalues, counted with algebraic multiplicity: 2×(−1)×4=−8.',
+    stepByStepSolution: [
+      'Use det(A)=λ₁λ₂λ₃ for a square matrix, with eigenvalues counted with algebraic multiplicity.',
+      'Substitute the given values: det(A)=2×(−1)×4.',
+      'Multiply to obtain det(A)=−8.'
+    ],
+    hints: ['Recall the relationship between the constant term of the characteristic polynomial and the determinant.', 'Multiply the eigenvalues, including their signs.'],
+    tags: ['Linear algebra', 'Eigenvalues', 'Determinant'],
+    source: 'LearnCo authored practice; not a previous-year question',
+    verificationStatus: 'ai_synthesized',
+    version: 1
+  },
 ];
 
 // Dynamically generate 100 questions per topic for all subjects and chapters
