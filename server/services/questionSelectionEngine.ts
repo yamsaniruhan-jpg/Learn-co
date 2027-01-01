@@ -555,10 +555,7 @@ export class QuestionSelectionEngine {
       if (track === 'icho') {
         return (
           q.subjectId === 'chemistry' &&
-          (q.examTracks.includes('iapt_exams') ||
-            q.examTracks.includes('stem_olympiad') ||
-            q.chapterId.includes('icho') ||
-            q.difficulty !== 'easy')
+          (q.examTracks.includes('icho') || q.chapterId.includes('icho'))
         );
       }
       if (track === 'ibho') {
