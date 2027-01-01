@@ -4187,6 +4187,8 @@ const seenBankIds = new Set<string>(MASTER_QUESTION_BANK.map((q) => q.id));
 for (const subject of CURRICULUM_DATA) {
   for (const chapter of subject.chapters) {
     for (const topic of chapter.topics) {
+      // Ignore malformed imported topics instead of crashing server startup.
+      if (!topic?.id || !topic.title || !Array.isArray(topic.subtopics)) continue;
       // Pass the topic's real concepts so generated questions bind to them
       // instead of inventing unreachable concept ids.
       const topicConcepts = topic.subtopics.flatMap((subtopic) =>
