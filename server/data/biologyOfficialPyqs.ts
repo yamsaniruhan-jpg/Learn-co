@@ -126,3 +126,92 @@ export const VERIFIED_NSEB_2026_BIOLOGY_PYQS: QuestionBankItem[] = [
     'The official key gives option C. Recently depolarised membrane enters a refractory state, favouring propagation into the resting membrane ahead.'
   )
 ];
+
+
+/**
+ * Selected historical NSEB PYQs from official 2024/2025 papers.
+ * Wording is editorially paraphrased; answer letters were checked against
+ * the matching official paper-code answer keys.
+ */
+function historicalNseb(
+  id: string,
+  year: number,
+  paperCode: string,
+  questionNumber: number,
+  sourceUrl: string,
+  keyUrl: string,
+  chapterId: string,
+  topicId: string,
+  conceptId: string,
+  questionText: string,
+  options: string[],
+  correctAnswer: string,
+  explanation: string
+): QuestionBankItem {
+  return {
+    id,
+    subjectId: 'biology',
+    examTracks: ['iapt_exams', 'stem_olympiad'],
+    chapterId,
+    topicId,
+    conceptId,
+    difficulty: 'medium_hard',
+    questionType: 'single_choice',
+    questionText,
+    options,
+    correctAnswer,
+    explanation,
+    stepByStepSolution: [
+      'Identify the biological mechanism or quantitative relationship being tested.',
+      'Apply the relevant principle to the information supplied.',
+      'Check the selected option against the official final answer key for this paper code.'
+    ],
+    hints: [
+      'Separate the biological principle from the distracting details.',
+      'Check the relevant mechanism or calculate the required quantity before choosing.'
+    ],
+    tags: ['NSEB', `NSEB ${year}`, 'Official PYQ', `Paper Code ${paperCode}`],
+    source: `NSEB ${year} Paper Code ${paperCode} — editorially paraphrased from the official paper`,
+    sourceType: 'official_pyq',
+    officialProvenance: {
+      issuingBody: 'Association of Teachers in Biological Sciences / Indian Association of Physics Teachers',
+      examName: 'National Standard Examination in Biology (NSEB)',
+      year,
+      paperOrSession: `Paper Code ${paperCode}`,
+      questionNumber: String(questionNumber),
+      officialSourceUrl: sourceUrl,
+      answerKeySourceUrl: keyUrl,
+      verificationStatus: 'verified_official'
+    },
+    verificationStatus: 'verified',
+    version: 1
+  };
+}
+
+export const VERIFIED_NSEB_HISTORICAL_BIOLOGY_PYQS: QuestionBankItem[] = [
+  historicalNseb(
+    'pyq-nseb-2025-p21-q1', 2025, '21', 1,
+    'https://mail.iapt.org.in/images/nse_2025/Question-papers/NSEB_-_2025_Set_211.pdf',
+    'https://mail.iapt.org.in/images/nse_2025/Answer_key/NSEB_-_2025_Final_Answer_Key_UPDATED.pdf',
+    'bio-ch-plant-physiology', 'bio-topic-photosynthesis', 'bio-concept-c3-c4-photorespiration',
+    'Why can photorespiration increase in C3 plants under hot, dry conditions compared with C4 plants?',
+    [
+      'Their Rubisco has a stronger preference for oxygen than for carbon dioxide.',
+      'C3 plants cannot survive at elevated temperatures.',
+      'They cannot concentrate carbon dioxide around Rubisco as effectively, increasing oxygen competition.',
+      'Their chloroplasts stop carrying out the Calvin cycle.'
+    ],
+    'They cannot concentrate carbon dioxide around Rubisco as effectively, increasing oxygen competition.',
+    'The official 2025 Paper Code 21 key gives option C. C4 carbon-concentrating mechanisms reduce oxygenation of Rubisco, whereas C3 plants are more exposed to photorespiration when internal carbon dioxide falls.'
+  ),
+  historicalNseb(
+    'pyq-nseb-2024-p25-q6', 2024, '25', 6,
+    'https://www.iapt.org.in/images/nse_2024/NSEB_-_2024_Set_25.pdf',
+    'https://mail.iapt.org.in/images/nse_2024/NSEB_-_2024_NCR_Final_Answer_key.pdf',
+    'bio-ch-genetics', 'bio-topic-genetics-neet-detail', 'bio-concept-linkage-recombination',
+    'A test cross produces 100 offspring: 14 are recombinant and 86 are parental types. What is the estimated map distance between the two linked genes?',
+    ['43 cM', '36 cM', '14 cM', '7 cM'],
+    '14 cM',
+    'Recombination frequency is (14 / 100) × 100 = 14%. One percent recombination corresponds to approximately one map unit, so the estimated distance is 14 cM. The official 2024 Paper Code 25 key gives option C.'
+  )
+];
