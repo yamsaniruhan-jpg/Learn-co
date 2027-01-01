@@ -28,6 +28,6 @@ export const JEE_ADVANCED_MATHEMATICS_SCOPE = {
 export const MATHEMATICS_OFFICIAL_PAPER_ARCHIVE = {
   authority: 'JEE (Advanced) official website',
   archiveUrl: 'https://jeeadv.ac.in/archive.html',
-  yearsAvailableAtAudit: [2023, 2024, 2025, 2026],
-  note: 'The archive lists official papers. A question is not a LearnCo verified PYQ until its paper, year, question number, answer key and editorial solution have each been checked.'
+  yearsAvailableAtAudit: [2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026],
+  note: 'The official archive lists Paper 1 and Paper 2 for 2007–2026. Archive availability is not equivalent to question-level transcription or verification. LearnCo currently registers only the individually checked 2025 Paper 1 Q1 and 2026 Paper 1 Q1, Q3 and Q11 in its verified bank.'
 } as const;
