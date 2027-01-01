@@ -2347,4 +2347,14 @@ for (const subject of CURRICULUM_DATA) {
 }
 
 
+// Multiple additive curriculum packs may introduce chapters with overlapping
+// sequence numbers. Preserve their declared relative order, then canonicalise
+// the final per-subject sequence so navigation and curriculum integrity agree.
+for (const subject of CURRICULUM_DATA) {
+  subject.chapters.sort((left, right) => left.sequenceOrder - right.sequenceOrder);
+  subject.chapters.forEach((chapter, index) => {
+    chapter.sequenceOrder = index + 1;
+  });
+}
+
 // Chemistry expansion is registered in the curriculum pipeline.
