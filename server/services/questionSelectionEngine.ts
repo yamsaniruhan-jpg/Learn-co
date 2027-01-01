@@ -1,4 +1,5 @@
 import { MASTER_QUESTION_BANK } from '../data/questionBankData';
+import { isIchoChemistryQuestion } from './olympiadQuestionFilters';
 import { CURRICULUM_DATA } from '../../src/data/curriculumData';
 import { Database } from '../db';
 import {
@@ -555,7 +556,7 @@ export class QuestionSelectionEngine {
       if (track === 'icho') {
         return (
           q.subjectId === 'chemistry' &&
-          (q.examTracks.includes('icho') || q.chapterId.includes('icho'))
+          isIchoChemistryQuestion(q)
         );
       }
       if (track === 'ibho') {
