@@ -4,7 +4,6 @@ import type { ConceptDetail, DifficultyLevel } from '../../types/curriculum';
 // This additive pass closes explicit JEE Advanced syllabus gaps and strengthens
 // senior-secondary chemistry coverage. IAPT/NSEC is mapped only to the stated
 // senior-secondary level; no unsupported claim of complete IChO syllabus parity.
-const MAIN_TRACKS: ConceptDetail['examTracks'] = ['jee_main', 'jee_advanced', 'neet'];
 const SENIOR_TRACKS: ConceptDetail['examTracks'] = [...MAIN_TRACKS, 'iapt_exams'];
 
 type Seed = Omit<ConceptDetail, 'subjectId' | 'chapterId' | 'topicId' | 'subtopicId'>;
