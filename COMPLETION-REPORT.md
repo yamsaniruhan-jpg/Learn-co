@@ -31,21 +31,30 @@ verified clean: `npx tsc --noEmit` exit 0; `npm run build` exit 0.
   (now 51 tracks) and mapped to the appropriate foundational/Olympiad
   chapters via a centralized, idempotent `applyExamTrackMapping()`. Verified
   via the live `/api/learning/curriculum` endpoint.
+- **This session added the curriculum coverage register**
+  (`src/data/curriculumCoverage.ts`): a per-chapter record reconciling every
+  chapter to a syllabus basis (`confirmed_2027` / `prior_year` /
+  `standard_reference`) and computing real content coverage (concepts with all
+  required sections populated). Exposed via
+  `GET /api/learning/curriculum/coverage`. All 124 chapters / 318 concepts are
+  fully populated; **0 chapters are confirmed-2027** because no Indian exam's
+  2027 syllabus has been confirmed from an official published source in this
+  environment — recorded honestly rather than fabricated.
 - Remaining gap: per-chapter formal reconciliation to each *official* syllabus
-  document and a maintained coverage register with confirmed-2027 vs
-  prior-year distinction is **not** done at full granularity. The 2027
-  syllabi for several Indian exams are not yet published, so chapters rely on
-  prior-year/standard references. Chapter content (formulas, proofs,
-  derivations, worked examples, misconceptions, concept-checks,
-  prerequisites) is populated for existing chapters; a chapter is never marked
-  complete on title-only (enforced by curriculum tests).
+  document at full granularity is **not** done. The 2027 syllabi for several
+  Indian exams are not yet published, so exam-specific chapters are recorded
+  as `prior_year` (56 chapters) or `standard_reference` (68 chapters). Chapter
+  content (formulas, proofs, derivations, worked examples, misconceptions,
+  concept-checks, prerequisites) is populated for existing chapters; a chapter
+  is never marked complete on title-only (enforced by the coverage register
+  and curriculum tests).
 
 ## 3. Question bank — 200 meaningful questions per topic
 
 **Status: Complete and verified**
 
 - Per-topic generator count scaled 100 → 200. **All 220 topics now have
-  ≥200 questions; total 44,767; no duplicate IDs.** Verified by
+  ≥200 questions; total 44,775; no duplicate IDs.** Verified by
   `tests/questionBankCoverage.test.ts` (every topic ≥200, no duplicate ids,
   ≥3 distinct types).
 - Each question carries: unique id, subject/chapter/topic/concept mapping,
@@ -155,7 +164,7 @@ Real cost savings depend on live API traffic and are not fabricated.
 - `curriculumLoader.ts` uses on-demand dynamic `import()` with in-memory cache
   and in-flight request dedup — the full curriculum (the largest client data
   chunk, ~1 MB) is code-split out of the initial bundle (initial entry ~392 KB).
-- The 44,767-question bank is **server-only** (no client import), so it does
+- The 44,775-question bank is **server-only** (no client import), so it does
   not bloat the client bundle.
 - Security headers, CSP nonces, and lazy route components are in place.
 - Browser-level LCP/INP/CLS measurement is **Blocked** (no browser runtime).
