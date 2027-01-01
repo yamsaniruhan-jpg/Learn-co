@@ -763,16 +763,16 @@ export class Database {
     void persistMistakeToSql(mistake);
   }
 
-  static persistAttemptToSql(
+  static async persistAttemptToSql(
     attempt: QuestionAttemptRecord,
     gamification?: UserGamification | null,
     xpTx?: XPTransaction | null,
     mistake?: MistakeRecord | null
-  ): void {
+  ): Promise<void> {
     attemptsIndex.len = -1;
     if (xpTx) xpTxIndex.len = -1;
     if (mistake) mistakesIndex.len = -1;
-    void persistPracticeAttemptAtomicToSql(attempt, gamification, xpTx, mistake);
+    await persistPracticeAttemptAtomicToSql(attempt, gamification, xpTx, mistake);
   }
 
   static cacheResolvedSqlIdentity(resolved: {
