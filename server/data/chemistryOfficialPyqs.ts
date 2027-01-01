@@ -137,3 +137,67 @@ export const VERIFIED_NSEC_2026_CHEMISTRY_PYQS: QuestionBankItem[] = [
     verificationStatus: 'verified', version: 1
   }
 ];
+
+const paper2025Url = 'https://iapt.org.in/wp-content/uploads/images/NSEC_-_2025_Set_311.pdf';
+const key2025Url = 'https://iapt.org.in/wp-content/uploads/images/NSEC_-_2025_Final_Answer_Key.pdf';
+
+function nsec2025Question(
+  id: string, questionNumber: string, chapterId: string, topicId: string, conceptId: string,
+  stem: string, options: string[], answer: string, explanation: string, steps: string[]
+): QuestionBankItem {
+  return {
+    id, subjectId: 'chemistry', examTracks: ['iapt_exams'],
+    chapterId, topicId, conceptId, difficulty: 'hard', questionType: 'single_choice',
+    questionText: stem, options, correctAnswer: answer, explanation,
+    stepByStepSolution: steps, hints: ['Use the chemical principle and verify against the final official key.'],
+    tags: ['NSEC 2025', 'Official PYQ', 'Paper Code 31'],
+    source: `NSEC 2025 Paper Code 31, Question ${questionNumber} (editorially paraphrased)`,
+    sourceType: 'official_pyq',
+    officialProvenance: {
+      issuingBody: 'Association of Chemistry Teachers / Indian Association of Physics Teachers',
+      examName: 'National Standard Examination in Chemistry (NSEC)',
+      year: 2025, paperOrSession: 'Paper Code 31', questionNumber,
+      officialSourceUrl: paper2025Url, answerKeySourceUrl: key2025Url,
+      verificationStatus: 'verified_official'
+    },
+    verificationStatus: 'verified', version: 1
+  };
+}
+
+/** Selected NSEC 2025 Paper Code 31 items, paraphrased and matched to the final key. */
+export const VERIFIED_NSEC_2025_CHEMISTRY_PYQS: QuestionBankItem[] = [
+  nsec2025Question(
+    'nsec-2025-31-q1','1','chem-ch-inorganic-chemistry-extended','chem-topic-periodicity','chem-concept-periodic-trends',
+    'Among Ca, V, Cr and Mn, which element has the highest second ionisation energy?',
+    ['V','Ca','Cr','Mn'],'Cr',
+    'The final NSEC 2025 key gives option (c), Cr. The unusually stable half-filled 3d configuration of Cr⁺ makes removal of the next electron energetically demanding.',
+    ['Identify the electron configuration of the singly charged ions.','Cr⁺ has a 3d⁵ arrangement.','Removing an electron disrupts this particularly stable half-filled subshell; the official final key records option (c).']
+  ),
+  nsec2025Question(
+    'nsec-2025-31-q2','2','chem-ch-chemical-bonding-extended','chem-topic-molecular-shape-polarity','chem-concept-dipole-moment',
+    'Which of the following molecules has a non-zero permanent dipole moment?',
+    ['BF₃','XeF₄','SiF₄','SF₄'],'SF₄',
+    'The final NSEC 2025 key gives option (d). SF₄ has a seesaw molecular shape, so its bond dipoles do not cancel.',
+    ['Determine the molecular geometry of each candidate.','BF₃, XeF₄ and SiF₄ have symmetric arrangements whose bond dipoles cancel.','SF₄ is seesaw-shaped and polar; the final key records option (d).']
+  ),
+  nsec2025Question(
+    'nsec-2025-31-q10','10','chem-ch-chemical-bonding-extended','chem-topic-molecular-orbital-theory','chem-concept-bond-order',
+    'For the species O₂⁺, O₂⁻, CO and O₂²⁻, which sequence gives their bond orders in that order?',
+    ['3, 1.5, 3, 1','2, 2.5, 1, 1','1.5, 2.5, 3, 2','2.5, 1.5, 3, 1'],'2.5, 1.5, 3, 1',
+    'The final key gives option (d). MO electron counting gives bond orders 2.5 for O₂⁺ and 1.5 for O₂⁻; CO has bond order 3 and peroxide O₂²⁻ has bond order 1.',
+    ['Apply the molecular-orbital bond-order expression (bonding electrons − antibonding electrons)/2.','Removing one electron from O₂ increases bond order to 2.5; adding one lowers it to 1.5.','CO is conventionally assigned bond order 3, while O₂²⁻ has bond order 1.','The resulting sequence is 2.5, 1.5, 3, 1.']
+  ),
+  nsec2025Question(
+    'nsec-2025-31-q12','12','chem-ch-analytical-chemistry','chem-topic-complexometric-titration','chem-concept-edta-titration',
+    'A 1.25 g sample containing 1.25 g CaCO₃ is made up to 1.00 L. A 10.0 mL aliquot is titrated with 0.0198 M EDTA in a 1:1 Ca²⁺:EDTA reaction. What pair matches the calculated EDTA volume and sample concentration?',
+    ['6.31 mL and 0.125 M','10.00 mL and 0.0125 M','6.31 mL and 0.0125 M','10.00 mL and 0.125 M'],'6.31 mL and 0.0125 M',
+    'The final key gives option (c). The 1.25 g CaCO₃ in 1.00 L corresponds to 0.0125 mol L⁻¹. A 10.0 mL aliquot contains 1.25×10⁻⁴ mol, requiring 6.31 mL of 0.0198 M EDTA.',
+    ['Calculate total CaCO₃ amount: 1.25 g / 100.0 g mol⁻¹ = 0.0125 mol.','Divide by 1.00 L to obtain 0.0125 M.','The 10.0 mL aliquot contains 1.25×10⁻⁴ mol.','For 1:1 complexation, V= n/C = 0.000125/0.0198 L ≈ 6.31 mL.']
+  )
+];
+
+export const OFFICIAL_NSEC_CHEMISTRY_ARCHIVE = [
+  {year:2026,paperCode:'31',paperUrl:'https://iapt.org.in/wp-content/uploads/20261024683680768_876c0cad4e.pdf',answerKeyUrl:keyUrl,selectedQuestions:4},
+  {year:2025,paperCode:'31',paperUrl:paper2025Url,answerKeyUrl:key2025Url,selectedQuestions:4},
+  {year:2024,paperCode:'31',paperUrl:'https://iapt.org.in/wp-content/uploads/NSEC_-_2024_Set_31.pdf',answerKeyUrl:'https://iapt.org.in/wp-content/uploads/NSEC_-__2024_Final_Answer_Key.pdf',selectedQuestions:0}
+] as const;
