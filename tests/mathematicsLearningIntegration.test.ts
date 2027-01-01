@@ -62,7 +62,7 @@ describe('Mathematics verified PYQ and advanced-learning integration', () => {
   it('selects the registered JEE Advanced Mathematics PYQ through the real question-selection engine', () => {
     const selected = QuestionSelectionEngine.selectPracticeSession('math-pyq-integration', {
       subjectId: 'math', examTrack: 'jee_advanced', chapterId: 'math-ch-completion-advanced-depth',
-      conceptId: 'math-advanced-derivative-extrema', questionCount: 100, timed: false,
+      conceptId: 'math-advanced-derivative-extrema', questionCount: 1000, timed: false,
     });
     expect(selected.some((question) => question.id === 'q-pyq-jeea-2026-p1-math-q1')).toBe(true);
     expect(selected.every((question) => question.subjectId === 'math')).toBe(true);

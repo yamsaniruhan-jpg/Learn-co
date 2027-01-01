@@ -92,6 +92,7 @@ export interface MemoryStoreShape {
   aiCreditTransactions?: any[];
   aiResponseCache?: Record<string, any>;
   aiQuestionBank?: Record<string, any>;
+  learningContests?: Record<string, any>;
 }
 
 /**
@@ -1325,6 +1326,9 @@ export async function hydrateDatabaseFromSql(store: MemoryStoreShape): Promise<b
       } else if (row.domain === 'ai_question_bank') {
         if (!store.aiQuestionBank) store.aiQuestionBank = {};
         store.aiQuestionBank[id] = payload;
+      } else if (row.domain === 'learning_contest') {
+        if (!store.learningContests) store.learningContests = {};
+        store.learningContests[id] = payload;
       }
     }
 

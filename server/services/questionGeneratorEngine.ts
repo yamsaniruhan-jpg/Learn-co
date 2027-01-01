@@ -46,8 +46,9 @@ function rotateOptions(options: string[], seed: number): string[] {
 
 export class QuestionGeneratorEngine {
   /**
-   * Generates `count` (default 100) distinct, multi-model, parameterised questions
-   * for a topic, evenly distributed across all of its concepts and subtopics.
+   * Generates up to `count` distinct questions from the topic's concept-grounded
+   * and topic-specific models. It deliberately does not invent unrelated filler
+   * questions to satisfy a fixed bank-size target.
    */
   static generateQuestionsForTopic(
     topicId: string,
@@ -89,76 +90,16 @@ export class QuestionGeneratorEngine {
         ...item,
         id: `q-gen-${topicId}-${nextIndex}`,
         difficulty,
-        source: `Learn.co Concept-Grounded Generator (#${nextIndex})`,
+        source: `LearnCo authored concept-grounded practice (#${nextIndex}; not a previous-year question)`,
+        sourceType: 'learnco_authored',
       });
       nextIndex++;
     }
 
-    // Fill remaining slots up to `count`, skipping duplicate stripped stems within the topic
-    let attempt = 0;
-    const maxAttempts = Math.max(count * 8, 320);
-    while (questions.length < count && attempt < maxAttempts) {
-      attempt++;
-      const slotIndex = nextIndex;
-      const difficulty = difficulties[(slotIndex - 1) % difficulties.length];
-      // Favour parameterised numerical / code_output / single_choice models once static boolean/AR slots are used
-      const typePool: QuestionTypeId[] =
-        attempt > types.length * 4
-          ? subjectId === 'cs' || subjectId === 'data_science'
-            ? ['numerical', 'code_output', 'single_choice']
-            : ['numerical', 'single_choice']
-          : types;
-      const questionType = typePool[(attempt - 1) % typePool.length];
-      const modelSlot = Math.floor((attempt - 1) / typePool.length);
-      const id = `q-gen-${topicId}-${slotIndex}`;
-      const concept = concepts.length > 0 ? concepts[(attempt - 1) % concepts.length] : undefined;
-
-      const candidate = this.buildTopicQuestionInstance(
-        id,
-        attempt * 13 + slotIndex,
-        modelSlot,
-        subjectId,
-        chapterId,
-        topicId,
-        topicTitle,
-        difficulty,
-        questionType,
-        concept
-      );
-      const stem = stripStemPrefix(candidate.questionText);
-      if (seenStems.has(stem)) continue;
-      seenStems.add(stem);
-      questions.push({
-        ...candidate,
-        id,
-      });
-      nextIndex++;
-    }
-
-    // Guarantee every topic reaches `count` (100+) distinct multi-model parameterised items
-    // using wide-domain subject-authentic quantitative families when static subject templates saturate.
-    let synthIdx = 0;
-    while (questions.length < count && synthIdx < count * 6) {
-      synthIdx++;
-      const slotIndex = nextIndex;
-      const difficulty = difficulties[(slotIndex - 1) % difficulties.length];
-      const concept = concepts.length > 0 ? concepts[(synthIdx - 1) % concepts.length] : undefined;
-      const candidate = this.buildWideParameterQuestion(
-        `q-gen-${topicId}-${slotIndex}`,
-        synthIdx,
-        subjectId,
-        chapterId,
-        topicId,
-        topicTitle,
-        difficulty,
-        concept
-      );
-      const stem = stripStemPrefix(candidate.questionText);
-      if (seenStems.has(stem)) continue;
-      seenStems.add(stem);
-      questions.push(candidate);
-      nextIndex++;
-    }
+    // Do not use subject-wide fallback templates here. They can produce (for example)
+    // calculus questions inside unrelated algebra topics or hashing questions inside
+    // unrelated CS topics. Topic banks must grow from mapped concepts and reviewed,
+    // topic-specific authored items; a smaller honest bank is safer than false coverage.
 
     return questions;
   }
@@ -576,8 +517,9 @@ export class QuestionGeneratorEngine {
         `Check units, signs, and parameter values carefully.`,
       ],
       tags: [topicTitle, conceptTitle, subjectId, difficulty, modelTag],
-      source: `Learn.co Parameterized Topic Bank (#${seq})`,
-      verificationStatus: 'verified',
+      source: `LearnCo authored parameterized topic practice (#${seq}; not a previous-year question)`,
+      sourceType: 'learnco_authored',
+      verificationStatus: 'ai_synthesized',
       version: 1,
     };
   }
@@ -648,8 +590,9 @@ export class QuestionGeneratorEngine {
               concept.keyObservations[0] || `Eliminate informal or overly restrictive approximations.`,
             ],
             tags: [topicTitle, concept.title, subjectId, 'definition'],
-            source: 'Learn.co Concept Facet Bank',
-            verificationStatus: 'verified',
+            source: 'LearnCo authored concept-facet practice (not a previous-year question)',
+            sourceType: 'learnco_authored',
+            verificationStatus: 'ai_synthesized',
             version: 1,
           });
         }
@@ -703,8 +646,9 @@ export class QuestionGeneratorEngine {
               formula.explanation || `Verify signs and exponents carefully.`,
             ],
             tags: [topicTitle, concept.title, subjectId, 'formula'],
-            source: 'Learn.co Concept Facet Bank',
-            verificationStatus: 'verified',
+            source: 'LearnCo authored concept-facet practice (not a previous-year question)',
+            sourceType: 'learnco_authored',
+            verificationStatus: 'ai_synthesized',
             version: 1,
           });
         }
@@ -743,8 +687,9 @@ export class QuestionGeneratorEngine {
               `Test each statement against the definition of ${concept.title}.`,
             ],
             tags: [topicTitle, concept.title, subjectId, 'observations'],
-            source: 'Learn.co Concept Facet Bank',
-            verificationStatus: 'verified',
+            source: 'LearnCo authored concept-facet practice (not a previous-year question)',
+            sourceType: 'learnco_authored',
+            verificationStatus: 'ai_synthesized',
             version: 1,
           });
         }
@@ -776,8 +721,9 @@ export class QuestionGeneratorEngine {
             pit.counterExample || `Re-examine the exact hypotheses.`,
           ],
           tags: [topicTitle, concept.title, subjectId, 'pitfall'],
-          source: 'Learn.co Concept Facet Bank',
-          verificationStatus: 'verified',
+          source: 'LearnCo authored concept-facet practice (not a previous-year question)',
+          sourceType: 'learnco_authored',
+          verificationStatus: 'ai_synthesized',
           version: 1,
         });
 
@@ -810,8 +756,9 @@ export class QuestionGeneratorEngine {
             `Verify Reason (R) independently.`,
           ],
           tags: [topicTitle, concept.title, subjectId, 'assertion-reason'],
-          source: 'Learn.co Concept Facet Bank',
-          verificationStatus: 'verified',
+          source: 'LearnCo authored concept-facet practice (not a previous-year question)',
+          sourceType: 'learnco_authored',
+          verificationStatus: 'ai_synthesized',
           version: 1,
         });
       });
@@ -862,8 +809,9 @@ export class QuestionGeneratorEngine {
                 : 'Re-read the intuitive explanation and eliminate impossible options.',
             ],
             tags: [concept.title, subjectId, 'concept-check'],
-            source: 'Learn.co Concept Diagnostic',
-            verificationStatus: 'verified',
+            source: 'LearnCo authored concept diagnostic (not a previous-year question)',
+            sourceType: 'learnco_authored',
+            verificationStatus: 'ai_synthesized',
             version: 1,
           });
         }
@@ -894,8 +842,9 @@ export class QuestionGeneratorEngine {
             stepByStepSolution: example.stepByStepSolution,
             hints: example.stepByStepSolution.slice(0, 2),
             tags: [concept.title, subjectId, 'worked-example'],
-            source: 'Learn.co Worked Example Bank',
-            verificationStatus: 'verified',
+            source: 'LearnCo authored worked-example practice (not a previous-year question)',
+            sourceType: 'learnco_authored',
+            verificationStatus: 'ai_synthesized',
             version: 1,
           });
           return;
@@ -971,8 +920,9 @@ export class QuestionGeneratorEngine {
           stepByStepSolution: example.stepByStepSolution,
           hints: example.stepByStepSolution.slice(0, 2),
           tags: [concept.title, subjectId, 'worked-example'],
-          source: 'Learn.co Worked Example Bank',
-          verificationStatus: 'verified',
+          source: 'LearnCo authored worked-example practice (not a previous-year question)',
+          sourceType: 'learnco_authored',
+          verificationStatus: 'ai_synthesized',
           version: 1,
         });
       });
@@ -2103,8 +2053,9 @@ export class QuestionGeneratorEngine {
       stepByStepSolution,
       hints,
       tags: [topicTitle, conceptTitle, subjectId, difficulty, `Model-${(m % 5) + 1}`],
-      source: `Learn.co Multi-Model Generator (#${index})`,
-      verificationStatus: 'verified',
+      source: `LearnCo authored multi-model practice (#${index}; not a previous-year question)`,
+      sourceType: 'learnco_authored',
+      verificationStatus: 'ai_synthesized',
       version: 1,
     };
   }

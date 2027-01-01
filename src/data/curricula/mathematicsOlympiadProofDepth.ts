@@ -165,7 +165,7 @@ export const MATHEMATICS_OLYMPIAD_PROOF_DEPTH: ChapterAddition[] = [{
   newChapter: {
     id: 'math-ch-olympiad-proof-depth',
     title: 'Mathematics Olympiad: Proof, Number Theory & Inequalities',
-    sequenceOrder: 33,
+    sequenceOrder: 36,
     description: 'Proof-first advanced lessons in number theory, modular arithmetic, polynomial identities, inequalities, combinatorics, graph theory, invariants and functional equations.'
   },
   topics: concepts.map((item, index) => ({

@@ -7,7 +7,10 @@ import { gradeQuestionAnswer } from '../src/utils/gradeAnswer';
 
 describe('English, Data Science and Computer Science assessments', () => {
   it('registers every authored topic question against a real curriculum concept', () => {
-    expect(MULTISUBJECT_TOPIC_QUESTIONS).toHaveLength(12);
+    expect(MULTISUBJECT_TOPIC_QUESTIONS).toHaveLength(30);
+    for (const subjectId of ['english', 'data_science', 'cs'] as const) {
+      expect(MULTISUBJECT_TOPIC_QUESTIONS.filter(question => question.subjectId === subjectId)).toHaveLength(10);
+    }
     const conceptIds = new Set(CURRICULUM_DATA.flatMap(subject =>
       subject.chapters.flatMap(chapter =>
         chapter.topics.flatMap(topic =>
@@ -41,6 +44,20 @@ describe('English, Data Science and Computer Science assessments', () => {
       const questions = QuestionSelectionEngine.selectPracticeSession('subject-assessment-smoke', config);
       expect(questions).toHaveLength(config.questionCount);
       expect(questions.every(question => question.subjectId === subjectId)).toBe(true);
+    }
+  });
+
+  it('does not label generated LearnCo practice as verified official PYQs', () => {
+    const generated = MASTER_QUESTION_BANK.filter(question =>
+      question.id.startsWith('q-gen-') ||
+      question.id.startsWith('q-facet-') ||
+      question.id.startsWith('q-concept-')
+    );
+    expect(generated.length).toBeGreaterThan(0);
+    for (const question of generated) {
+      expect(question.verificationStatus, question.id).toBe('ai_synthesized');
+      expect(question.sourceType, question.id).toBe('learnco_authored');
+      expect(question.source, question.id).toMatch(/LearnCo authored/i);
     }
   });
 });

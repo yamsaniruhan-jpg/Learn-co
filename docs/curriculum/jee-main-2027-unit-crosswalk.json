@@ -1,0 +1,918 @@
+{
+  "schemaVersion": 1,
+  "exam": "JEE Main Paper 1 (B.E./B.Tech.)",
+  "cycle": "2027",
+  "officialSource": {
+    "title": "Syllabus for JEE Main Paper 1 (B.E./B.Tech.) — Mathematics, Physics and Chemistry",
+    "url": "https://cdnbbsr.s3waas.gov.in/s3f8e59f4b2fe7c5705bf878bbd494ccdf/uploads/2026/10/20261024683680768.pdf",
+    "landingPage": "https://jeemain.nta.nic.in/document/syllabus-2027/",
+    "retrievalDate": "2027-01-01"
+  },
+  "summary": {
+    "officialUnits": 54,
+    "mathUnits": 14,
+    "physicsUnits": 20,
+    "chemistryUnits": 20,
+    "covered": 0,
+    "partial": 54,
+    "missing": 0,
+    "pendingOfficialPublication": 0
+  },
+  "rules": [
+    "Chapter mapping is not proof of complete coverage.",
+    "Only mark covered when all official bullet points map to concepts and each has checked assessment evidence.",
+    "Experimental Skills require separate practical procedure, observation and data-interpretation evidence.",
+    "PYQ status must be tracked separately from authored practice."
+  ],
+  "units": [
+    {
+      "id": "M01",
+      "title": "Sets, Relations and Functions",
+      "subject": "math",
+      "mappedChapterIds": [
+        "math-ch-completion-foundations"
+      ],
+      "status": "partial",
+      "granularity": "official_unit_heading",
+      "mappedConceptIds": [],
+      "assessmentEvidence": "not_audited",
+      "gaps": [
+        "Official unit has not yet been decomposed into every assessable syllabus bullet.",
+        "Concept-level mapping and checked assessment evidence are still required."
+      ]
+    },
+    {
+      "id": "M02",
+      "title": "Complex Numbers and Quadratic Equations",
+      "subject": "math",
+      "mappedChapterIds": [
+        "math-ch-completion-core",
+        "math-ch-completion-foundations"
+      ],
+      "status": "partial",
+      "granularity": "official_unit_heading",
+      "mappedConceptIds": [],
+      "assessmentEvidence": "not_audited",
+      "gaps": [
+        "Official unit has not yet been decomposed into every assessable syllabus bullet.",
+        "Concept-level mapping and checked assessment evidence are still required."
+      ]
+    },
+    {
+      "id": "M03",
+      "title": "Matrices and Determinants",
+      "subject": "math",
+      "mappedChapterIds": [
+        "math-ch-linalg",
+        "math-ch-completion-advanced-depth"
+      ],
+      "status": "partial",
+      "granularity": "official_unit_heading",
+      "mappedConceptIds": [],
+      "assessmentEvidence": "not_audited",
+      "gaps": [
+        "Official unit has not yet been decomposed into every assessable syllabus bullet.",
+        "Concept-level mapping and checked assessment evidence are still required."
+      ]
+    },
+    {
+      "id": "M04",
+      "title": "Permutations and Combinations",
+      "subject": "math",
+      "mappedChapterIds": [
+        "math-ch-discrete-comb",
+        "math-ch-completion-depth"
+      ],
+      "status": "partial",
+      "granularity": "official_unit_heading",
+      "mappedConceptIds": [],
+      "assessmentEvidence": "not_audited",
+      "gaps": [
+        "Official unit has not yet been decomposed into every assessable syllabus bullet.",
+        "Concept-level mapping and checked assessment evidence are still required."
+      ]
+    },
+    {
+      "id": "M05",
+      "title": "Binomial Theorem and its Simple Applications",
+      "subject": "math",
+      "mappedChapterIds": [
+        "math-ch-discrete-comb",
+        "math-ch-completion-core"
+      ],
+      "status": "partial",
+      "granularity": "official_unit_heading",
+      "mappedConceptIds": [],
+      "assessmentEvidence": "not_audited",
+      "gaps": [
+        "Official unit has not yet been decomposed into every assessable syllabus bullet.",
+        "Concept-level mapping and checked assessment evidence are still required."
+      ]
+    },
+    {
+      "id": "M06",
+      "title": "Sequence and Series",
+      "subject": "math",
+      "mappedChapterIds": [
+        "math-ch-completion-foundations",
+        "math-ch-completion-core"
+      ],
+      "status": "partial",
+      "granularity": "official_unit_heading",
+      "mappedConceptIds": [],
+      "assessmentEvidence": "not_audited",
+      "gaps": [
+        "Official unit has not yet been decomposed into every assessable syllabus bullet.",
+        "Concept-level mapping and checked assessment evidence are still required."
+      ]
+    },
+    {
+      "id": "M07",
+      "title": "Limit, Continuity and Differentiability",
+      "subject": "math",
+      "mappedChapterIds": [
+        "math-ch-diff-calc",
+        "math-ch-completion-advanced-depth"
+      ],
+      "status": "partial",
+      "granularity": "official_unit_heading",
+      "mappedConceptIds": [],
+      "assessmentEvidence": "not_audited",
+      "gaps": [
+        "Official unit has not yet been decomposed into every assessable syllabus bullet.",
+        "Concept-level mapping and checked assessment evidence are still required."
+      ]
+    },
+    {
+      "id": "M08",
+      "title": "Integral Calculus",
+      "subject": "math",
+      "mappedChapterIds": [
+        "math-ch-integral-calc",
+        "math-ch-completion-advanced-depth"
+      ],
+      "status": "partial",
+      "granularity": "official_unit_heading",
+      "mappedConceptIds": [],
+      "assessmentEvidence": "not_audited",
+      "gaps": [
+        "Official unit has not yet been decomposed into every assessable syllabus bullet.",
+        "Concept-level mapping and checked assessment evidence are still required."
+      ]
+    },
+    {
+      "id": "M09",
+      "title": "Differential Equations",
+      "subject": "math",
+      "mappedChapterIds": [
+        "math-ch-integral-calc",
+        "math-ch-completion-advanced-depth"
+      ],
+      "status": "partial",
+      "granularity": "official_unit_heading",
+      "mappedConceptIds": [],
+      "assessmentEvidence": "not_audited",
+      "gaps": [
+        "Official unit has not yet been decomposed into every assessable syllabus bullet.",
+        "Concept-level mapping and checked assessment evidence are still required."
+      ]
+    },
+    {
+      "id": "M10",
+      "title": "Coordinate Geometry",
+      "subject": "math",
+      "mappedChapterIds": [
+        "math-ch-conics-geo",
+        "math-ch-completion-depth"
+      ],
+      "status": "partial",
+      "granularity": "official_unit_heading",
+      "mappedConceptIds": [],
+      "assessmentEvidence": "not_audited",
+      "gaps": [
+        "Official unit has not yet been decomposed into every assessable syllabus bullet.",
+        "Concept-level mapping and checked assessment evidence are still required."
+      ]
+    },
+    {
+      "id": "M11",
+      "title": "Three Dimensional Geometry",
+      "subject": "math",
+      "mappedChapterIds": [
+        "math-ch-completion-advanced-depth"
+      ],
+      "status": "partial",
+      "granularity": "official_unit_heading",
+      "mappedConceptIds": [],
+      "assessmentEvidence": "not_audited",
+      "gaps": [
+        "Official unit has not yet been decomposed into every assessable syllabus bullet.",
+        "Concept-level mapping and checked assessment evidence are still required."
+      ]
+    },
+    {
+      "id": "M12",
+      "title": "Vector Algebra",
+      "subject": "math",
+      "mappedChapterIds": [
+        "math-ch-linalg",
+        "math-ch-completion-advanced-depth"
+      ],
+      "status": "partial",
+      "granularity": "official_unit_heading",
+      "mappedConceptIds": [],
+      "assessmentEvidence": "not_audited",
+      "gaps": [
+        "Official unit has not yet been decomposed into every assessable syllabus bullet.",
+        "Concept-level mapping and checked assessment evidence are still required."
+      ]
+    },
+    {
+      "id": "M13",
+      "title": "Statistics and Probability",
+      "subject": "math",
+      "mappedChapterIds": [
+        "math-ch-prob-stat",
+        "math-ch-completion-advanced-depth"
+      ],
+      "status": "partial",
+      "granularity": "official_unit_heading",
+      "mappedConceptIds": [],
+      "assessmentEvidence": "not_audited",
+      "gaps": [
+        "Official unit has not yet been decomposed into every assessable syllabus bullet.",
+        "Concept-level mapping and checked assessment evidence are still required."
+      ]
+    },
+    {
+      "id": "M14",
+      "title": "Trigonometry",
+      "subject": "math",
+      "mappedChapterIds": [
+        "math-ch-completion-foundations",
+        "math-ch-completion-core"
+      ],
+      "status": "partial",
+      "granularity": "official_unit_heading",
+      "mappedConceptIds": [],
+      "assessmentEvidence": "not_audited",
+      "gaps": [
+        "Official unit has not yet been decomposed into every assessable syllabus bullet.",
+        "Concept-level mapping and checked assessment evidence are still required."
+      ]
+    },
+    {
+      "id": "P01",
+      "title": "Units and Measurements",
+      "subject": "physics",
+      "mappedChapterIds": [
+        "physics-ch-measurement-vectors"
+      ],
+      "status": "partial",
+      "granularity": "official_unit_heading",
+      "mappedConceptIds": [],
+      "assessmentEvidence": "not_audited",
+      "gaps": [
+        "Official unit has not yet been decomposed into every assessable syllabus bullet.",
+        "Concept-level mapping and checked assessment evidence are still required."
+      ]
+    },
+    {
+      "id": "P02",
+      "title": "Kinematics",
+      "subject": "physics",
+      "mappedChapterIds": [
+        "physics-ch-kinematics-core",
+        "physics-ch-mechanics-core"
+      ],
+      "status": "partial",
+      "granularity": "official_unit_heading",
+      "mappedConceptIds": [],
+      "assessmentEvidence": "not_audited",
+      "gaps": [
+        "Official unit has not yet been decomposed into every assessable syllabus bullet.",
+        "Concept-level mapping and checked assessment evidence are still required."
+      ]
+    },
+    {
+      "id": "P03",
+      "title": "Laws of Motion",
+      "subject": "physics",
+      "mappedChapterIds": [
+        "physics-ch-mechanics-core",
+        "physics-ch-circular-dynamics"
+      ],
+      "status": "partial",
+      "granularity": "official_unit_heading",
+      "mappedConceptIds": [],
+      "assessmentEvidence": "not_audited",
+      "gaps": [
+        "Official unit has not yet been decomposed into every assessable syllabus bullet.",
+        "Concept-level mapping and checked assessment evidence are still required."
+      ]
+    },
+    {
+      "id": "P04",
+      "title": "Work, Energy and Power",
+      "subject": "physics",
+      "mappedChapterIds": [
+        "physics-ch-mechanics-core"
+      ],
+      "status": "partial",
+      "granularity": "official_unit_heading",
+      "mappedConceptIds": [],
+      "assessmentEvidence": "not_audited",
+      "gaps": [
+        "Official unit has not yet been decomposed into every assessable syllabus bullet.",
+        "Concept-level mapping and checked assessment evidence are still required."
+      ]
+    },
+    {
+      "id": "P05",
+      "title": "Rotational Motion",
+      "subject": "physics",
+      "mappedChapterIds": [
+        "physics-ch-rotation-gravitation"
+      ],
+      "status": "partial",
+      "granularity": "official_unit_heading",
+      "mappedConceptIds": [],
+      "assessmentEvidence": "not_audited",
+      "gaps": [
+        "Official unit has not yet been decomposed into every assessable syllabus bullet.",
+        "Concept-level mapping and checked assessment evidence are still required."
+      ]
+    },
+    {
+      "id": "P06",
+      "title": "Gravitation",
+      "subject": "physics",
+      "mappedChapterIds": [
+        "physics-ch-gravitation-core",
+        "physics-ch-rotation-gravitation"
+      ],
+      "status": "partial",
+      "granularity": "official_unit_heading",
+      "mappedConceptIds": [],
+      "assessmentEvidence": "not_audited",
+      "gaps": [
+        "Official unit has not yet been decomposed into every assessable syllabus bullet.",
+        "Concept-level mapping and checked assessment evidence are still required."
+      ]
+    },
+    {
+      "id": "P07",
+      "title": "Properties of Solids and Liquids",
+      "subject": "physics",
+      "mappedChapterIds": [
+        "physics-ch-fluids",
+        "physics-ch-thermal-transfer"
+      ],
+      "status": "partial",
+      "granularity": "official_unit_heading",
+      "mappedConceptIds": [],
+      "assessmentEvidence": "not_audited",
+      "gaps": [
+        "Official unit has not yet been decomposed into every assessable syllabus bullet.",
+        "Concept-level mapping and checked assessment evidence are still required."
+      ]
+    },
+    {
+      "id": "P08",
+      "title": "Thermodynamics",
+      "subject": "physics",
+      "mappedChapterIds": [
+        "physics-ch-thermal",
+        "physics-ch-thermal-transfer"
+      ],
+      "status": "partial",
+      "granularity": "official_unit_heading",
+      "mappedConceptIds": [],
+      "assessmentEvidence": "not_audited",
+      "gaps": [
+        "Official unit has not yet been decomposed into every assessable syllabus bullet.",
+        "Concept-level mapping and checked assessment evidence are still required."
+      ]
+    },
+    {
+      "id": "P09",
+      "title": "Kinetic Theory of Gases",
+      "subject": "physics",
+      "mappedChapterIds": [
+        "physics-ch-thermal"
+      ],
+      "status": "partial",
+      "granularity": "official_unit_heading",
+      "mappedConceptIds": [],
+      "assessmentEvidence": "not_audited",
+      "gaps": [
+        "Official unit has not yet been decomposed into every assessable syllabus bullet.",
+        "Concept-level mapping and checked assessment evidence are still required."
+      ]
+    },
+    {
+      "id": "P10",
+      "title": "Oscillations and Waves",
+      "subject": "physics",
+      "mappedChapterIds": [
+        "physics-ch-oscillations-waves",
+        "physics-ch-shm-waves-advanced",
+        "physics-ch-waves-sound"
+      ],
+      "status": "partial",
+      "granularity": "official_unit_heading",
+      "mappedConceptIds": [],
+      "assessmentEvidence": "not_audited",
+      "gaps": [
+        "Official unit has not yet been decomposed into every assessable syllabus bullet.",
+        "Concept-level mapping and checked assessment evidence are still required."
+      ]
+    },
+    {
+      "id": "P11",
+      "title": "Electrostatics",
+      "subject": "physics",
+      "mappedChapterIds": [
+        "physics-ch-electrostatics-core"
+      ],
+      "status": "partial",
+      "granularity": "official_unit_heading",
+      "mappedConceptIds": [],
+      "assessmentEvidence": "not_audited",
+      "gaps": [
+        "Official unit has not yet been decomposed into every assessable syllabus bullet.",
+        "Concept-level mapping and checked assessment evidence are still required."
+      ]
+    },
+    {
+      "id": "P12",
+      "title": "Current Electricity",
+      "subject": "physics",
+      "mappedChapterIds": [
+        "physics-ch-current-electricity"
+      ],
+      "status": "partial",
+      "granularity": "official_unit_heading",
+      "mappedConceptIds": [],
+      "assessmentEvidence": "not_audited",
+      "gaps": [
+        "Official unit has not yet been decomposed into every assessable syllabus bullet.",
+        "Concept-level mapping and checked assessment evidence are still required."
+      ]
+    },
+    {
+      "id": "P13",
+      "title": "Magnetic Effects of Current and Magnetism",
+      "subject": "physics",
+      "mappedChapterIds": [
+        "physics-ch-magnetism"
+      ],
+      "status": "partial",
+      "granularity": "official_unit_heading",
+      "mappedConceptIds": [],
+      "assessmentEvidence": "not_audited",
+      "gaps": [
+        "Official unit has not yet been decomposed into every assessable syllabus bullet.",
+        "Concept-level mapping and checked assessment evidence are still required."
+      ]
+    },
+    {
+      "id": "P14",
+      "title": "Electromagnetic Induction and Alternating Currents",
+      "subject": "physics",
+      "mappedChapterIds": [
+        "physics-ch-induction-ac",
+        "physics-ch-ac",
+        "physics-ch-em-induction-applications"
+      ],
+      "status": "partial",
+      "granularity": "official_unit_heading",
+      "mappedConceptIds": [],
+      "assessmentEvidence": "not_audited",
+      "gaps": [
+        "Official unit has not yet been decomposed into every assessable syllabus bullet.",
+        "Concept-level mapping and checked assessment evidence are still required."
+      ]
+    },
+    {
+      "id": "P15",
+      "title": "Electromagnetic Waves",
+      "subject": "physics",
+      "mappedChapterIds": [
+        "physics-ch-em-induction-applications"
+      ],
+      "status": "partial",
+      "granularity": "official_unit_heading",
+      "mappedConceptIds": [],
+      "assessmentEvidence": "not_audited",
+      "gaps": [
+        "Official unit has not yet been decomposed into every assessable syllabus bullet.",
+        "Concept-level mapping and checked assessment evidence are still required."
+      ]
+    },
+    {
+      "id": "P16",
+      "title": "Optics",
+      "subject": "physics",
+      "mappedChapterIds": [
+        "physics-ch-optics"
+      ],
+      "status": "partial",
+      "granularity": "official_unit_heading",
+      "mappedConceptIds": [],
+      "assessmentEvidence": "not_audited",
+      "gaps": [
+        "Official unit has not yet been decomposed into every assessable syllabus bullet.",
+        "Concept-level mapping and checked assessment evidence are still required."
+      ]
+    },
+    {
+      "id": "P17",
+      "title": "Dual Nature of Matter and Radiation",
+      "subject": "physics",
+      "mappedChapterIds": [
+        "physics-ch-modern-physics"
+      ],
+      "status": "partial",
+      "granularity": "official_unit_heading",
+      "mappedConceptIds": [],
+      "assessmentEvidence": "not_audited",
+      "gaps": [
+        "Official unit has not yet been decomposed into every assessable syllabus bullet.",
+        "Concept-level mapping and checked assessment evidence are still required."
+      ]
+    },
+    {
+      "id": "P18",
+      "title": "Atoms and Nuclei",
+      "subject": "physics",
+      "mappedChapterIds": [
+        "physics-ch-modern-physics"
+      ],
+      "status": "partial",
+      "granularity": "official_unit_heading",
+      "mappedConceptIds": [],
+      "assessmentEvidence": "not_audited",
+      "gaps": [
+        "Official unit has not yet been decomposed into every assessable syllabus bullet.",
+        "Concept-level mapping and checked assessment evidence are still required."
+      ]
+    },
+    {
+      "id": "P19",
+      "title": "Electronic Devices",
+      "subject": "physics",
+      "mappedChapterIds": [
+        "physics-ch-semiconductors"
+      ],
+      "status": "partial",
+      "granularity": "official_unit_heading",
+      "mappedConceptIds": [],
+      "assessmentEvidence": "not_audited",
+      "gaps": [
+        "Official unit has not yet been decomposed into every assessable syllabus bullet.",
+        "Concept-level mapping and checked assessment evidence are still required."
+      ]
+    },
+    {
+      "id": "P20",
+      "title": "Experimental Skills",
+      "subject": "physics",
+      "mappedChapterIds": [
+        "physics-ch-measurement-vectors",
+        "physics-ch-thermal-transfer",
+        "physics-ch-current-electricity",
+        "physics-ch-optics"
+      ],
+      "status": "partial",
+      "granularity": "official_unit_heading",
+      "mappedConceptIds": [],
+      "assessmentEvidence": "not_audited",
+      "gaps": [
+        "Official unit has not yet been decomposed into every assessable syllabus bullet.",
+        "Concept-level mapping and checked assessment evidence are still required."
+      ]
+    },
+    {
+      "id": "C01",
+      "title": "Some Basic Concepts in Chemistry",
+      "subject": "chemistry",
+      "mappedChapterIds": [
+        "chem-ch-stoichiometry-core"
+      ],
+      "status": "partial",
+      "granularity": "official_unit_heading",
+      "mappedConceptIds": [],
+      "assessmentEvidence": "not_audited",
+      "gaps": [
+        "Official unit has not yet been decomposed into every assessable syllabus bullet.",
+        "Concept-level mapping and checked assessment evidence are still required."
+      ]
+    },
+    {
+      "id": "C02",
+      "title": "Atomic Structure",
+      "subject": "chemistry",
+      "mappedChapterIds": [
+        "chem-ch-quantum-structure-detail"
+      ],
+      "status": "partial",
+      "granularity": "official_unit_heading",
+      "mappedConceptIds": [],
+      "assessmentEvidence": "not_audited",
+      "gaps": [
+        "Official unit has not yet been decomposed into every assessable syllabus bullet.",
+        "Concept-level mapping and checked assessment evidence are still required."
+      ]
+    },
+    {
+      "id": "C03",
+      "title": "Chemical Bonding and Molecular Structure",
+      "subject": "chemistry",
+      "mappedChapterIds": [
+        "chem-ch-atomic-bonding-extended"
+      ],
+      "status": "partial",
+      "granularity": "official_unit_heading",
+      "mappedConceptIds": [],
+      "assessmentEvidence": "not_audited",
+      "gaps": [
+        "Official unit has not yet been decomposed into every assessable syllabus bullet.",
+        "Concept-level mapping and checked assessment evidence are still required."
+      ]
+    },
+    {
+      "id": "C04",
+      "title": "Chemical Thermodynamics",
+      "subject": "chemistry",
+      "mappedChapterIds": [
+        "chem-ch-physical-chemistry-extended"
+      ],
+      "status": "partial",
+      "granularity": "official_unit_heading",
+      "mappedConceptIds": [],
+      "assessmentEvidence": "not_audited",
+      "gaps": [
+        "Official unit has not yet been decomposed into every assessable syllabus bullet.",
+        "Concept-level mapping and checked assessment evidence are still required."
+      ]
+    },
+    {
+      "id": "C05",
+      "title": "Solutions",
+      "subject": "chemistry",
+      "mappedChapterIds": [
+        "chem-ch-solutions-redox-extended"
+      ],
+      "status": "partial",
+      "granularity": "official_unit_heading",
+      "mappedConceptIds": [],
+      "assessmentEvidence": "not_audited",
+      "gaps": [
+        "Official unit has not yet been decomposed into every assessable syllabus bullet.",
+        "Concept-level mapping and checked assessment evidence are still required."
+      ]
+    },
+    {
+      "id": "C06",
+      "title": "Equilibrium",
+      "subject": "chemistry",
+      "mappedChapterIds": [
+        "chem-ch-chemical-equilibrium-core"
+      ],
+      "status": "partial",
+      "granularity": "official_unit_heading",
+      "mappedConceptIds": [],
+      "assessmentEvidence": "not_audited",
+      "gaps": [
+        "Official unit has not yet been decomposed into every assessable syllabus bullet.",
+        "Concept-level mapping and checked assessment evidence are still required."
+      ]
+    },
+    {
+      "id": "C07",
+      "title": "Redox Reactions and Electrochemistry",
+      "subject": "chemistry",
+      "mappedChapterIds": [
+        "chem-ch-solutions-redox-extended",
+        "chem-ch-electrochem-conductance-detail"
+      ],
+      "status": "partial",
+      "granularity": "official_unit_heading",
+      "mappedConceptIds": [],
+      "assessmentEvidence": "not_audited",
+      "gaps": [
+        "Official unit has not yet been decomposed into every assessable syllabus bullet.",
+        "Concept-level mapping and checked assessment evidence are still required."
+      ]
+    },
+    {
+      "id": "C08",
+      "title": "Chemical Kinetics",
+      "subject": "chemistry",
+      "mappedChapterIds": [
+        "chem-ch-physical-chemistry-extended"
+      ],
+      "status": "partial",
+      "granularity": "official_unit_heading",
+      "mappedConceptIds": [],
+      "assessmentEvidence": "not_audited",
+      "gaps": [
+        "Official unit has not yet been decomposed into every assessable syllabus bullet.",
+        "Concept-level mapping and checked assessment evidence are still required."
+      ]
+    },
+    {
+      "id": "C09",
+      "title": "Classification of Elements and Periodicity in Properties",
+      "subject": "chemistry",
+      "mappedChapterIds": [
+        "chem-ch-inorganic-chemistry-extended"
+      ],
+      "status": "partial",
+      "granularity": "official_unit_heading",
+      "mappedConceptIds": [],
+      "assessmentEvidence": "not_audited",
+      "gaps": [
+        "Official unit has not yet been decomposed into every assessable syllabus bullet.",
+        "Concept-level mapping and checked assessment evidence are still required."
+      ]
+    },
+    {
+      "id": "C10",
+      "title": "p-Block Elements",
+      "subject": "chemistry",
+      "mappedChapterIds": [
+        "chem-ch-inorganic-group-chemistry-detail"
+      ],
+      "status": "partial",
+      "granularity": "official_unit_heading",
+      "mappedConceptIds": [],
+      "assessmentEvidence": "not_audited",
+      "gaps": [
+        "Official unit has not yet been decomposed into every assessable syllabus bullet.",
+        "Concept-level mapping and checked assessment evidence are still required."
+      ]
+    },
+    {
+      "id": "C11",
+      "title": "d- and f-Block Elements",
+      "subject": "chemistry",
+      "mappedChapterIds": [
+        "chem-ch-inorganic-chemistry-extended"
+      ],
+      "status": "partial",
+      "granularity": "official_unit_heading",
+      "mappedConceptIds": [],
+      "assessmentEvidence": "not_audited",
+      "gaps": [
+        "Official unit has not yet been decomposed into every assessable syllabus bullet.",
+        "Concept-level mapping and checked assessment evidence are still required."
+      ]
+    },
+    {
+      "id": "C12",
+      "title": "Coordination Compounds",
+      "subject": "chemistry",
+      "mappedChapterIds": [
+        "chem-ch-inorganic-chemistry-extended"
+      ],
+      "status": "partial",
+      "granularity": "official_unit_heading",
+      "mappedConceptIds": [],
+      "assessmentEvidence": "not_audited",
+      "gaps": [
+        "Official unit has not yet been decomposed into every assessable syllabus bullet.",
+        "Concept-level mapping and checked assessment evidence are still required."
+      ]
+    },
+    {
+      "id": "C13",
+      "title": "Purification and Characterisation of Organic Compounds",
+      "subject": "chemistry",
+      "mappedChapterIds": [
+        "chem-ch-practical-analytical-extended"
+      ],
+      "status": "partial",
+      "granularity": "official_unit_heading",
+      "mappedConceptIds": [],
+      "assessmentEvidence": "not_audited",
+      "gaps": [
+        "Official unit has not yet been decomposed into every assessable syllabus bullet.",
+        "Concept-level mapping and checked assessment evidence are still required."
+      ]
+    },
+    {
+      "id": "C14",
+      "title": "Some Basic Principles of Organic Chemistry",
+      "subject": "chemistry",
+      "mappedChapterIds": [
+        "chem-ch-organic-reaction-framework"
+      ],
+      "status": "partial",
+      "granularity": "official_unit_heading",
+      "mappedConceptIds": [],
+      "assessmentEvidence": "not_audited",
+      "gaps": [
+        "Official unit has not yet been decomposed into every assessable syllabus bullet.",
+        "Concept-level mapping and checked assessment evidence are still required."
+      ]
+    },
+    {
+      "id": "C15",
+      "title": "Hydrocarbons",
+      "subject": "chemistry",
+      "mappedChapterIds": [
+        "chem-ch-organic-reaction-framework"
+      ],
+      "status": "partial",
+      "granularity": "official_unit_heading",
+      "mappedConceptIds": [],
+      "assessmentEvidence": "not_audited",
+      "gaps": [
+        "Official unit has not yet been decomposed into every assessable syllabus bullet.",
+        "Concept-level mapping and checked assessment evidence are still required."
+      ]
+    },
+    {
+      "id": "C16",
+      "title": "Organic Compounds Containing Halogens",
+      "subject": "chemistry",
+      "mappedChapterIds": [
+        "chem-ch-organic-reaction-detail"
+      ],
+      "status": "partial",
+      "granularity": "official_unit_heading",
+      "mappedConceptIds": [],
+      "assessmentEvidence": "not_audited",
+      "gaps": [
+        "Official unit has not yet been decomposed into every assessable syllabus bullet.",
+        "Concept-level mapping and checked assessment evidence are still required."
+      ]
+    },
+    {
+      "id": "C17",
+      "title": "Organic Compounds Containing Oxygen",
+      "subject": "chemistry",
+      "mappedChapterIds": [
+        "chem-ch-organic-reaction-detail"
+      ],
+      "status": "partial",
+      "granularity": "official_unit_heading",
+      "mappedConceptIds": [],
+      "assessmentEvidence": "not_audited",
+      "gaps": [
+        "Official unit has not yet been decomposed into every assessable syllabus bullet.",
+        "Concept-level mapping and checked assessment evidence are still required."
+      ]
+    },
+    {
+      "id": "C18",
+      "title": "Organic Compounds Containing Nitrogen",
+      "subject": "chemistry",
+      "mappedChapterIds": [
+        "chem-ch-organic-reaction-detail"
+      ],
+      "status": "partial",
+      "granularity": "official_unit_heading",
+      "mappedConceptIds": [],
+      "assessmentEvidence": "not_audited",
+      "gaps": [
+        "Official unit has not yet been decomposed into every assessable syllabus bullet.",
+        "Concept-level mapping and checked assessment evidence are still required."
+      ]
+    },
+    {
+      "id": "C19",
+      "title": "Biomolecules",
+      "subject": "chemistry",
+      "mappedChapterIds": [
+        "chem-ch-organic-reaction-detail"
+      ],
+      "status": "partial",
+      "granularity": "official_unit_heading",
+      "mappedConceptIds": [],
+      "assessmentEvidence": "not_audited",
+      "gaps": [
+        "Official unit has not yet been decomposed into every assessable syllabus bullet.",
+        "Concept-level mapping and checked assessment evidence are still required."
+      ]
+    },
+    {
+      "id": "C20",
+      "title": "Principles Related to Practical Chemistry",
+      "subject": "chemistry",
+      "mappedChapterIds": [
+        "chem-ch-practical-analytical-extended"
+      ],
+      "status": "partial",
+      "granularity": "official_unit_heading",
+      "mappedConceptIds": [],
+      "assessmentEvidence": "not_audited",
+      "gaps": [
+        "Official unit has not yet been decomposed into every assessable syllabus bullet.",
+        "Concept-level mapping and checked assessment evidence are still required."
+      ]
+    }
+  ]
+}

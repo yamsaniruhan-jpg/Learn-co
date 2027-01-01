@@ -190,16 +190,6 @@ router.post('/session/start', requireAuth, async (req: AuthenticatedRequest, res
 // ============================================
 // TIMED OLYMPIAD MOCK CONTEST ENDPOINTS
 // ============================================
-const activeContests = new Map<string, {
-  contestId: string;
-  userId: string;
-  track: OlympiadDiscipline;
-  title: string;
-  durationSeconds: number;
-  questionIds: string[];
-  startedAt: string;
-}>();
-
 const CONTEST_TITLES: Record<OlympiadDiscipline, string> = {
   imo: 'IMO / INMO Mathematics Olympiad Mock Contest',
   ipho: 'IPhO Physics Olympiad Mock Contest',
@@ -210,23 +200,10 @@ const CONTEST_TITLES: Record<OlympiadDiscipline, string> = {
   mixed: 'All-Olympiad Multi-Discipline Mock Contest',
 };
 
-const CONTEST_TTL_MS = 2 * 60 * 60 * 1000;
-
-function pruneExpiredContests() {
-  const cutoff = Date.now() - CONTEST_TTL_MS;
-  for (const [id, item] of activeContests.entries()) {
-    const startedMs = Date.parse(item.startedAt);
-    if (!Number.isFinite(startedMs) || startedMs < cutoff) {
-      activeContests.delete(id);
-    }
-  }
-}
-
 // POST /api/learning/contest/start
 router.post('/contest/start', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const userId = req.userId!;
-    pruneExpiredContests();
     if (!req.body || typeof req.body !== 'object' || Array.isArray(req.body)) {
       res.status(400).json({ error: 'A valid contest request object is required.', code: 'INVALID_CONTEST_REQUEST' });
       return;
@@ -270,19 +247,12 @@ router.post('/contest/start', requireAuth, async (req: AuthenticatedRequest, res
 
     const contestId = `contest-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
     const title = CONTEST_TITLES[track];
-    activeContests.set(contestId, {
-      contestId,
-      userId,
-      track,
-      title,
-      durationSeconds,
+    await Database.saveLearningContest({
+      contestId, userId, track, title, durationSeconds,
       questionIds: selected.map((q) => q.id),
       startedAt: new Date().toISOString(),
+      status: 'active',
     });
-    if (activeContests.size > 500) {
-      const oldest = activeContests.keys().next().value;
-      if (oldest) activeContests.delete(oldest);
-    }
 
     // Delayed grading: strip answer keys and step-by-step solutions until contest submission
     const sanitizedQuestions = selected.map(({ correctAnswer: _ca, explanation: _ex, stepByStepSolution: _st, ...rest }) => ({
@@ -300,6 +270,70 @@ router.post('/contest/start', requireAuth, async (req: AuthenticatedRequest, res
   } catch (err: any) {
     res.status(500).json({ error: err.message || 'Failed to launch Olympiad contest.' });
   }
+});
+
+// GET /api/learning/contest/active
+// Finds a learner's active contest after a page reload without requiring the client to retain its ID.
+router.get('/contest/active', requireAuth, (req: AuthenticatedRequest, res: Response) => {
+  const record = Database.getActiveLearningContestForUser(req.userId!);
+  if (!record) {
+    res.status(404).json({ error: 'No active contest found.', code: 'CONTEST_NOT_FOUND' });
+    return;
+  }
+  const timing = evaluateContestTiming(record.startedAt, record.durationSeconds);
+  if (timing.status !== 'active') {
+    void Database.saveLearningContest({ ...record, status: 'expired' });
+    res.status(410).json({ error: 'The contest time limit has expired.', code: 'CONTEST_EXPIRED' });
+    return;
+  }
+  res.json({
+    success: true,
+    contestId: record.contestId,
+    track: record.track,
+    title: record.title,
+    durationSeconds: record.durationSeconds,
+    startedAt: record.startedAt,
+    elapsedSeconds: timing.elapsedSeconds,
+    remainingSeconds: timing.remainingSeconds,
+  });
+});
+
+// GET /api/learning/contest/:contestId
+// Allows a learner to resume an active contest after a page refresh or server restart.
+router.get('/contest/:contestId', requireAuth, (req: AuthenticatedRequest, res: Response) => {
+  const record = Database.getLearningContest(req.params.contestId);
+  if (!record || record.status !== 'active') {
+    res.status(404).json({ error: 'Active contest not found.', code: 'CONTEST_NOT_FOUND' });
+    return;
+  }
+  if (record.userId !== req.userId) {
+    res.status(403).json({ error: 'Contest belongs to a different account.' });
+    return;
+  }
+  const timing = evaluateContestTiming(record.startedAt, record.durationSeconds);
+  if (timing.status !== 'active') {
+    void Database.saveLearningContest({ ...record, status: 'expired' });
+    res.status(410).json({ error: 'The contest time limit has expired.', code: 'CONTEST_EXPIRED' });
+    return;
+  }
+  const questions = record.questionIds.map((id) => findMasterQuestionById(id) || resolveParameterizedQuestionById(id));
+  if (questions.some((question) => !question)) {
+    res.status(409).json({ error: 'One or more contest questions are unavailable.', code: 'CONTEST_QUESTION_UNAVAILABLE' });
+    return;
+  }
+  res.json({
+    success: true,
+    contestId: record.contestId,
+    track: record.track,
+    title: record.title,
+    durationSeconds: record.durationSeconds,
+    startedAt: record.startedAt,
+    elapsedSeconds: timing.elapsedSeconds,
+    questions: questions.map((question) => {
+      const { correctAnswer: _answer, explanation: _explanation, stepByStepSolution: _steps, ...safe } = question!;
+      return safe;
+    }),
+  });
 });
 
 // POST /api/learning/contest/submit
@@ -323,8 +357,8 @@ router.post('/contest/submit', requireAuth, async (req: AuthenticatedRequest, re
       res.status(400).json({ error: 'timeSpentSeconds must be a number from 0 to 10800.', code: 'INVALID_CONTEST_TIME' });
       return;
     }
-    const record = activeContests.get(contestId);
-    if (!record) {
+    const record = Database.getLearningContest(contestId);
+    if (!record || record.status !== 'active') {
       res.status(404).json({ error: 'Contest not found or already submitted.', code: 'CONTEST_NOT_FOUND' });
       return;
     }
@@ -334,12 +368,12 @@ router.post('/contest/submit', requireAuth, async (req: AuthenticatedRequest, re
     }
     const contestTiming = evaluateContestTiming(record.startedAt, record.durationSeconds);
     if (contestTiming.status === 'invalid') {
-      activeContests.delete(record.contestId);
+      await Database.saveLearningContest({ ...record, status: 'expired' });
       res.status(410).json({ error: 'Contest timing data is no longer valid. Start a new contest.', code: 'CONTEST_TIMING_INVALID' });
       return;
     }
     if (contestTiming.status === 'expired') {
-      activeContests.delete(record.contestId);
+      await Database.saveLearningContest({ ...record, status: 'expired' });
       res.status(410).json({ error: 'The contest time limit has expired. Start a new contest.', code: 'CONTEST_EXPIRED' });
       return;
     }
@@ -370,7 +404,7 @@ router.post('/contest/submit', requireAuth, async (req: AuthenticatedRequest, re
     );
     // Atomically claim and remove the active contest before awaiting async grading
     // so concurrent POST /contest/submit calls cannot race and double-grade.
-    activeContests.delete(record.contestId);
+    await Database.saveLearningContest({ ...record, status: 'submitting' });
 
     // Only grade the exact set issued by /contest/start. Client-provided
     // questionIds must never select arbitrary bank items for XP.
@@ -433,8 +467,6 @@ router.post('/contest/submit', requireAuth, async (req: AuthenticatedRequest, re
     }
 
     invalidateUserAnalyticsCache(userId);
-    if (record) activeContests.delete(record.contestId);
-
     const totalQuestions = perQuestionReviews.length;
     const accuracy = totalQuestions > 0 ? Math.round((correctCount / totalQuestions) * 100) : 0;
     const medalTier =
@@ -445,6 +477,12 @@ router.post('/contest/submit', requireAuth, async (req: AuthenticatedRequest, re
 
     const gamification = Database.getGamification(userId);
     const quota = XpEngine.getDailyQuota(userId);
+    await Database.saveLearningContest({
+      ...record,
+      status: 'submitted',
+      submittedAt: new Date().toISOString(),
+      resultSummary: { totalQuestions, correctCount, accuracy, totalXpEarned },
+    });
 
     res.json({
       success: true,

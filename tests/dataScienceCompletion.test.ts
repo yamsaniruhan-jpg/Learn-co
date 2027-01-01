@@ -9,8 +9,8 @@ describe('Data Science completion curriculum', () => {
   it('registers the complete applied foundations chapter', () => {
     expect(chapter).toBeDefined();
     expect(chapter?.topics).toHaveLength(5);
-    expect(concepts).toHaveLength(15);
-    expect(new Set(concepts.map(item => item.id)).size).toBe(15);
+    expect(concepts).toHaveLength(18);
+    expect(new Set(concepts.map(item => item.id)).size).toBe(18);
   });
 
   it('provides theory, formulas, worked examples, pitfalls and diagnostics', () => {

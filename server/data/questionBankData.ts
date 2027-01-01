@@ -4236,6 +4236,24 @@ for (const subject of CURRICULUM_DATA) {
   }
 }
 
+ 
+// Keep the master bank free of repeated prompts within the same topic.
+// Static/verified records are retained first; duplicate generated variants are
+// discarded deterministically so a learner does not receive the same stem twice.
+const seenTopicStemKeys = new Set<string>();
+const deduplicatedQuestionBank = MASTER_QUESTION_BANK.filter((question) => {
+  const normalizedStem = String(question.questionText || '')
+    .replace(/^\[[^\]]+\]\s*/, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+  const key = `${question.topicId}::${normalizedStem}`;
+  if (seenTopicStemKeys.has(key)) return false;
+  seenTopicStemKeys.add(key);
+  return true;
+});
+MASTER_QUESTION_BANK.splice(0, MASTER_QUESTION_BANK.length, ...deduplicatedQuestionBank);
+
 export const MASTER_QUESTION_BY_ID = new Map<string, QuestionBankItem>(
   MASTER_QUESTION_BANK.map((q) => [q.id, q])
 );

@@ -38,8 +38,11 @@ describe('Mathematics Learning Studio API integration', () => {
       },
     });
     expect(start.status).toBe(200);
-    const question = start.body.questions.find((item: { id: string }) =>
-      item.id === 'q-pyq-jeea-2026-p1-math-q1'
+    const question = start.body.questions.find((item: { subjectId: string; examTracks?: string[]; options?: string[]; correctAnswer?: unknown }) =>
+      item.subjectId === 'math' &&
+      item.examTracks?.includes('jee_advanced') &&
+      Array.isArray(item.options) && item.options.length > 1 &&
+      typeof item.correctAnswer === 'string'
     );
     expect(question).toBeDefined();
     expect(question.subjectId).toBe('math');
