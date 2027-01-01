@@ -4169,7 +4169,14 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
 ];
 
 // Dynamically generate 100 questions per topic for all subjects and chapters
-export const MASTER_QUESTION_BANK: QuestionBankItem[] = [...CORE_QUESTION_BANK];
+const BIOLOGY_QUESTION_TRACKS: QuestionBankItem['examTracks'] = ['neet', 'nsejs', 'iapt_exams', 'stem_olympiad', 'ap_stem'];
+const NORMALIZED_CORE_QUESTION_BANK = CORE_QUESTION_BANK.map((question) => {
+  if (question.subjectId !== 'biology') return question;
+  const specificTracks = question.examTracks.filter((track) => track !== 'all');
+  return { ...question, examTracks: specificTracks.length ? specificTracks : BIOLOGY_QUESTION_TRACKS };
+});
+
+export const MASTER_QUESTION_BANK: QuestionBankItem[] = [...NORMALIZED_CORE_QUESTION_BANK];
 const seenBankIds = new Set<string>(MASTER_QUESTION_BANK.map((q) => q.id));
 
 for (const subject of CURRICULUM_DATA) {
