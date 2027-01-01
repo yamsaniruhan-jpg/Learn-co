@@ -34,7 +34,7 @@ describe('Physics expansion registration', () => {
         'concept-conduction-fourier',
         'concept-convection-radiation',
         'concept-heat-engine-efficiency',
-        'concept-entropy-second-law',
+        'physics-concept-entropy-second-law',
       ])
     );
   });
