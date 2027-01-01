@@ -218,7 +218,7 @@ export const VERIFIED_NSEB_HISTORICAL_BIOLOGY_PYQS: QuestionBankItem[] = [
     'pyq-nseb-2023-p21-q4', 2023, '21', 4,
     'https://iapt.org.in/images/nse_2023/NSEB_2023_Set_21.pdf?id=11',
     'https://mail.iapt.org.in/images/nse_2023/NSEB_2023_TENTATIVE_ANSWER_KEY.pdf?id=11',
-    'bio-ch-cell-bio', 'bio-topic-cell-structure', 'bio-concept-cell-organelles',
+    'bio-ch-cell-bio', 'bio-topic-cell-cycle', 'bio-concept-biomolecule-structure-function',
     'Which sequence gives the predominant cellular locations of chaperonins, spliceosomes and calcium-dependent protein kinases, respectively?',
     [
       'Nucleus; cytoplasm; nucleus.',
