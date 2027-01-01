@@ -66,6 +66,16 @@ describe('Biology curriculum content', () => {
     }
   });
 
+  it('maps every official NSEB PYQ to an existing Biology topic and concept', () => {
+    const topicIds = new Set(topics.map((topic) => topic.id));
+    const conceptIds = new Set(concepts.map((concept) => concept.id));
+    const sourced = [...VERIFIED_NSEB_2026_BIOLOGY_PYQS, ...VERIFIED_NSEB_HISTORICAL_BIOLOGY_PYQS];
+    for (const question of sourced) {
+      expect(topicIds.has(question.topicId), question.id + ' topic').toBe(true);
+      expect(conceptIds.has(question.conceptId), question.id + ' concept').toBe(true);
+    }
+  });
+
   it('includes historical NSEB PYQs with year-specific official paper and answer-key provenance', () => {
     expect(VERIFIED_NSEB_HISTORICAL_BIOLOGY_PYQS).toHaveLength(5);
     const ids = VERIFIED_NSEB_HISTORICAL_BIOLOGY_PYQS.map((question) => question.id);
