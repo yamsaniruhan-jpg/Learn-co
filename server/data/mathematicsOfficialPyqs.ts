@@ -130,4 +130,44 @@ export const VERIFIED_JEE_ADVANCED_2026_MATHEMATICS_PYQS: QuestionBankItem[] = [
     verificationStatus: 'verified',
     version: 1
   }
+,
+
+  {
+    id: 'q-pyq-jeea-2025-p1-math-q1',
+    subjectId: 'math',
+    examTracks: ['jee_advanced'],
+    chapterId: 'math-ch-olympiad-proof-depth',
+    topicId: 'math-topic-olympiad-proof-3',
+    subtopicId: 'math-sub-olympiad-proof-3',
+    conceptId: 'math-olymp-polynomial-roots',
+    difficulty: 'hard',
+    questionType: 'single_choice',
+    questionText: 'Let f and g be monic quartic polynomials whose coefficients of x are 10 and 3 respectively, and whose cubic coefficients are a₃ and b₃. Define h(x)=f(x+1)−g(x+2). If f(x) and g(x) are unequal for every real x, find the coefficient of x³ in h.',
+    options: ['8', '2', '−4', '−6'],
+    correctAnswer: '−4',
+    explanation: 'The difference f(x)−g(x) is a polynomial of degree at most three. Its linear coefficient is 7. Since it has no real zero, it cannot be a genuine cubic (every real cubic has a real root), so its cubic coefficient a₃−b₃ must be zero. The x³ coefficients in f(x+1) and g(x+2) are a₃+4 and b₃+8, respectively. Their difference is −4.',
+    stepByStepSolution: [
+      'Write f(x)−g(x)=(a₁−b₁)+7x+(a₂−b₂)x²+(a₃−b₃)x³.',
+      'A real polynomial of odd degree has at least one real root. The condition f(x)≠g(x) for every real x therefore forces the cubic coefficient to vanish: a₃=b₃.',
+      'In f(x+1), the x⁴ term contributes 4x³ and the a₃(x+1)³ term contributes a₃x³. Total coefficient: a₃+4.',
+      'In g(x+2), the x⁴ term contributes 8x³ and the b₃(x+2)³ term contributes b₃x³. Total coefficient: b₃+8.',
+      'Subtract: (a₃+4)−(b₃+8)=a₃−b₃−4=−4.'
+    ],
+    hints: ['First examine the degree and real roots of f−g.', 'Then expand only the terms that can contribute to x³ after shifting.'],
+    tags: ['JEE Advanced 2025', 'official PYQ', 'polynomial coefficients', 'proof'],
+    source: 'JEE Advanced 2025, Paper 1, Mathematics, Question 1 (editorially paraphrased)',
+    sourceType: 'official_pyq',
+    officialProvenance: {
+      issuingBody: 'Joint Admission Board, JEE Advanced 2025',
+      examName: 'JEE Advanced',
+      year: 2025,
+      paperOrSession: 'Paper 1',
+      questionNumber: 'Mathematics Q1',
+      officialSourceUrl: 'https://jeeadv.ac.in/past_qps/2025_1_English.pdf',
+      answerKeySourceUrl: 'https://www.jeeadv.ac.in/documents/p1_solutions_final.pdf',
+      verificationStatus: 'verified_official'
+    },
+    verificationStatus: 'verified',
+    version: 1
+  }
 ];
