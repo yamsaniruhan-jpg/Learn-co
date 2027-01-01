@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { MATHEMATICS_COMPLETION } from '../src/data/curricula/mathematicsCompletion';
+import { MATHEMATICS_SYLLABUS_GAPS } from '../src/data/curricula/mathematicsSyllabusGaps';
 
 describe('Mathematics curriculum completion', () => {
   test('adds a single consolidated Mathematics chapter with unique concept IDs', () => {
@@ -34,5 +35,32 @@ describe('Mathematics curriculum completion', () => {
     const concepts = MATHEMATICS_COMPLETION.flatMap(chapter => chapter.topics ?? [])
       .flatMap(topic => topic.subtopics.flatMap(subtopic => subtopic.concepts));
     expect(concepts.every(concept => !('officialProvenance' in concept))).toBe(true);
+  });
+});
+
+describe('Mathematics syllabus gap expansion', () => {
+  test('adds a separate consolidated depth chapter with unique concept IDs', () => {
+    expect(MATHEMATICS_SYLLABUS_GAPS).toHaveLength(1);
+    const addition = MATHEMATICS_SYLLABUS_GAPS[0];
+    expect(addition.subjectId).toBe('math');
+    expect(addition.newChapter?.id).toBe('math-ch-completion-depth');
+    const concepts = addition.topics?.flatMap(topic => topic.subtopics.flatMap(subtopic => subtopic.concepts)) ?? [];
+    expect(concepts.length).toBeGreaterThanOrEqual(12);
+    expect(new Set(concepts.map(item => item.id)).size).toBe(concepts.length);
+  });
+
+  test('every new depth concept has instructional and assessment structure', () => {
+    const concepts = MATHEMATICS_SYLLABUS_GAPS.flatMap(chapter => chapter.topics ?? [])
+      .flatMap(topic => topic.subtopics.flatMap(subtopic => subtopic.concepts));
+    for (const item of concepts) {
+      expect(item.formalDefinition.length).toBeGreaterThan(30);
+      expect(item.intuitiveExplanation.length).toBeGreaterThan(20);
+      expect(item.keyFormulas.length).toBeGreaterThan(0);
+      expect(item.workedExamples[0].stepByStepSolution.length).toBeGreaterThan(1);
+      expect(item.workedExamples[0].finalAnswer.length).toBeGreaterThan(0);
+      expect(item.commonPitfalls.length).toBeGreaterThan(0);
+      expect(item.miniCheckQuestion?.correctIndex).toBeGreaterThanOrEqual(0);
+      expect(item.miniCheckQuestion?.correctIndex).toBeLessThan(item.miniCheckQuestion!.options.length);
+    }
   });
 });
