@@ -1,5 +1,10 @@
-import { ArrowRight, Sparkles, Compass } from "lucide-react";
+import { ArrowRight, Sparkles, Compass, Download } from "lucide-react";
 import Reveal from "./Reveal";
+
+const APP_BADGES = [
+  { label: "App Store", sub: "Download on the" },
+  { label: "Google Play", sub: "Get it on" },
+];
 
 export default function FinalCta({ onLaunchApp, onExploreGuest }) {
   return (
@@ -24,6 +29,17 @@ export default function FinalCta({ onLaunchApp, onExploreGuest }) {
                   <Compass size={15} /> or explore a guest preview first
                 </button>
               )}
+              <div className="final-apps">
+                {APP_BADGES.map((b) => (
+                  <button type="button" key={b.label} className="app-badge" onClick={() => onLaunchApp?.("signup")}>
+                    <Download size={16} />
+                    <span>
+                      <small>{b.sub}</small>
+                      <strong>{b.label}</strong>
+                    </span>
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         </Reveal>

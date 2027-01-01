@@ -4,8 +4,10 @@ import { BrandLogo } from "../ui/BrandLogo";
 
 const LINKS = [
   { label: "Product", href: "#ecosystem" },
+  { label: "Sources", href: "#sources" },
+  { label: "Features", href: "#features" },
   { label: "How it works", href: "#workflow" },
-  { label: "Mentorship", href: "#mentorship" },
+  { label: "FAQ", href: "#faq" },
   { label: "Sign in", href: "#auth-portal" },
 ];
 
