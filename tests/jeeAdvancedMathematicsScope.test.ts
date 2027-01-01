@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { JEE_ADVANCED_MATHEMATICS_SCOPE, MATHEMATICS_OFFICIAL_PAPER_ARCHIVE } from '../src/data/curricula/jeeAdvancedMathematicsScope';
+import { JEE_ADVANCED_MATHEMATICS_SCOPE, JEE_ADVANCED_OFFICIAL_PAPER_REGISTER, MATHEMATICS_OFFICIAL_PAPER_ARCHIVE } from '../src/data/curricula/jeeAdvancedMathematicsScope';
 
 describe('JEE Advanced Mathematics official scope reference', () => {
   test('covers the published syllabus domains and clearly identifies its cycle', () => {
