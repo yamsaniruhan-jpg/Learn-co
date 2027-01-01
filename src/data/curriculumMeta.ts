@@ -122,6 +122,14 @@ export const EXAM_TRACKS: ExamTrack[] = [
     subjects: ['cs', 'math'],
   },
   {
+    id: 'ioitc',
+    name: 'IOI Training Camp (IOITC) — India',
+    shortName: 'IOITC',
+    description: 'Advanced preparation for the Indian IOI Training Camp selection pathway. IOITC is a training camp, not a separate written exam; preparation follows the official IOI informatics syllabus and Indian Computing Olympiad progression.',
+    badgeColor: 'bg-violet-100 text-violet-800 dark:bg-violet-950 dark:text-violet-300',
+    subjects: ['cs', 'math'],
+  },
+  {
     id: 'sat',
     name: 'SAT (Math & Evidence-Based Reading & Writing)',
     shortName: 'SAT',
