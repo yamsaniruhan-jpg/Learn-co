@@ -7,6 +7,7 @@ import { GLOBAL_EXAM_BIOLOGY_SYLLABUS_GAPS } from '../src/data/curricula/globalE
 import { NEET_BIOLOGY_DETAILED_COVERAGE } from '../src/data/curricula/neetBiologyDetailedCoverage';
 import { buildTopic } from '../src/data/curricula/curriculumExpansion';
 import { QuestionGeneratorEngine } from '../server/services/questionGeneratorEngine';
+import { MASTER_QUESTION_BANK } from '../server/data/questionBankData';
 import { VERIFIED_NSEB_2026_BIOLOGY_PYQS, VERIFIED_NSEB_HISTORICAL_BIOLOGY_PYQS } from '../server/data/biologyOfficialPyqs';
 import { BIOLOGY_OFFICIAL_SYLLABUS_MAP, BIOLOGY_SYLLABUS_CROSSWALK_CHAPTERS } from '../src/data/curricula/biologyOfficialSyllabusMap';
 
@@ -79,6 +80,18 @@ describe('Biology curriculum content', () => {
       expect(question.officialProvenance?.officialSourceUrl).toContain('iapt.org.in');
       expect(question.officialProvenance?.answerKeySourceUrl).toContain('iapt.org.in');
       expect(question.examTracks).toEqual(['iapt_exams', 'stem_olympiad']);
+    }
+  });
+
+  it('registers every sourced NSEB question in the master question bank exactly once', () => {
+    const sourced = [...VERIFIED_NSEB_2026_BIOLOGY_PYQS, ...VERIFIED_NSEB_HISTORICAL_BIOLOGY_PYQS];
+    const bankIds = MASTER_QUESTION_BANK.map((question) => question.id);
+    for (const question of sourced) {
+      expect(bankIds.filter((id) => id === question.id), question.id).toHaveLength(1);
+      const registered = MASTER_QUESTION_BANK.find((entry) => entry.id === question.id);
+      expect(registered?.subjectId).toBe('biology');
+      expect(registered?.sourceType).toBe('official_pyq');
+      expect(registered?.officialProvenance?.year).toBe(question.officialProvenance?.year);
     }
   });
 
