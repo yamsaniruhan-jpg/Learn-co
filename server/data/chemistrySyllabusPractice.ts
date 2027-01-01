@@ -1,4 +1,4 @@
-import type { QuestionBankItem } from '../../types/curriculum';
+import type { QuestionBankItem } from '../../src/types/curriculum';
 
 type Seed = Pick<QuestionBankItem,
   'id' | 'chapterId' | 'topicId' | 'conceptId' | 'difficulty' |
