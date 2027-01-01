@@ -197,7 +197,7 @@ export const VERIFIED_NSEC_2025_CHEMISTRY_PYQS: QuestionBankItem[] = [
 ];
 
 export const OFFICIAL_NSEC_CHEMISTRY_ARCHIVE = [
-  {year:2026,paperCode:'31',paperUrl:'https://iapt.org.in/wp-content/uploads/20261024683680768_876c0cad4e.pdf',answerKeyUrl:keyUrl,selectedQuestions:4},
+  {year:2026,paperCode:'31',paperUrl:paperUrl,answerKeyUrl:keyUrl,selectedQuestions:4},
   {year:2025,paperCode:'31',paperUrl:paper2025Url,answerKeyUrl:key2025Url,selectedQuestions:4},
   {year:2024,paperCode:'31',paperUrl:'https://iapt.org.in/wp-content/uploads/NSEC_-_2024_Set_31.pdf',answerKeyUrl:'https://iapt.org.in/wp-content/uploads/NSEC_-__2024_Final_Answer_Key.pdf',selectedQuestions:0}
 ] as const;
