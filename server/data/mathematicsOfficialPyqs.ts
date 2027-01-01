@@ -5,7 +5,7 @@ import { QuestionBankItem } from '../../src/types/curriculum';
  * the official paper and final key linked in officialProvenance.
  * The wording is intentionally not a verbatim reproduction.
  */
-export const VERIFIED_JEE_ADVANCED_2026_MATHEMATICS_PYQS: QuestionBankItem[] = [
+export const VERIFIED_JEE_ADVANCED_MATHEMATICS_PYQS: QuestionBankItem[] = [
   {
     id: 'q-pyq-jeea-2026-p1-math-q1',
     subjectId: 'math',
@@ -170,4 +170,89 @@ export const VERIFIED_JEE_ADVANCED_2026_MATHEMATICS_PYQS: QuestionBankItem[] = [
     verificationStatus: 'verified',
     version: 1
   }
+  ,
+  {
+    id: 'q-pyq-jeea-2024-p1-math-q1',
+    subjectId: 'math',
+    examTracks: ['jee_advanced'],
+    chapterId: 'math-ch-completion-core',
+    topicId: 'math-topic-completion-13',
+    subtopicId: 'math-sub-completion-13',
+    conceptId: 'math-completion-differential-equations',
+    difficulty: 'hard',
+    questionType: 'single_choice',
+    questionText: 'A continuously differentiable function f on (0,∞) satisfies f(1)=2 and, for every x>0, the limit as t approaches x of [t¹⁰f(x)−x¹⁰f(t)]/[t⁹−x⁹] equals 1. Which expression gives f(x)?',
+    options: [
+      '31/(11x) − (9/11)x¹⁰',
+      '9/(11x) + (13/11)x¹⁰',
+      '−9/(11x) + (31/11)x¹⁰',
+      '13/(11x) + (9/11)x¹⁰'
+    ],
+    correctAnswer: '9/(11x) + (13/11)x¹⁰',
+    explanation: 'Differentiate numerator and denominator with respect to t and take t→x. This gives 10xf(x)−x²f′(x)=9, or f′−10f/x=−9/x². The integrating factor is x⁻¹⁰. Using f(1)=2 fixes the integration constant at 13/11.',
+    stepByStepSolution: [
+      'Apply L’Hôpital’s rule in the variable t: [10t⁹f(x)−x¹⁰f′(t)]/[9t⁸].',
+      'Set t=x: (10xf(x)−x²f′(x))/9=1.',
+      'Rearrange to f′−(10/x)f=−9/x².',
+      'Use integrating factor x⁻¹⁰: d(fx⁻¹⁰)/dx=−9x⁻¹².',
+      'Integrate: f(x)x⁻¹⁰=(9/11)x⁻¹¹+C, hence f(x)=9/(11x)+Cx¹⁰.',
+      'Apply f(1)=2 to obtain C=13/11.'
+    ],
+    hints: ['Treat x as a constant and differentiate the limit quotient with respect to t.', 'The resulting relation is a first-order linear differential equation.'],
+    tags: ['JEE Advanced 2024', 'official PYQ', 'differential equations', 'L’Hôpital'],
+    source: 'JEE Advanced 2024, Paper 1, Mathematics, Question 1 (editorially paraphrased)',
+    sourceType: 'official_pyq',
+    officialProvenance: {
+      issuingBody: 'Joint Admission Board, JEE Advanced 2024',
+      examName: 'JEE Advanced',
+      year: 2024,
+      paperOrSession: 'Paper 1',
+      questionNumber: 'Mathematics Q1',
+      officialSourceUrl: 'https://jeeadv.ac.in/past_qps/2024_1_English.pdf',
+      answerKeySourceUrl: 'https://jeeadv.ac.in/documents/Paper1_English_2024_With_Final_Keys.pdf',
+      verificationStatus: 'verified_official'
+    },
+    verificationStatus: 'verified',
+    version: 1
+  },
+  {
+    id: 'q-pyq-jeea-2024-p1-math-q2',
+    subjectId: 'math',
+    examTracks: ['jee_advanced'],
+    chapterId: 'math-ch-completion-core',
+    topicId: 'math-topic-completion-4',
+    subtopicId: 'math-sub-completion-4',
+    conceptId: 'math-completion-probability',
+    difficulty: 'medium_hard',
+    questionType: 'single_choice',
+    questionText: 'A student answers every true/false quiz question. They always answer correctly when they know the answer and otherwise guess. The chance of a correct guess is 1/2. Given that an answer is correct, the probability it was guessed is 1/6. What is the probability that the student knew the answer?',
+    options: ['1/12', '1/7', '5/7', '5/12'],
+    correctAnswer: '5/7',
+    explanation: 'Let G mean guessed and K mean known. If P(G)=p, then P(G∩correct)=p/2 and P(correct)=1−p/2. The condition (p/2)/(1−p/2)=1/6 gives p=2/7, so P(K)=5/7.',
+    stepByStepSolution: [
+      'Let p=P(G), so P(K)=1−p.',
+      'A guessed answer is correct with probability 1/2, so P(G∩C)=p/2.',
+      'Known answers are always correct, hence P(C)=1−p+p/2=1−p/2.',
+      'Use P(G|C)=P(G∩C)/P(C)=1/6: (p/2)/(1−p/2)=1/6.',
+      'Solve 3p=1−p/2, giving p=2/7.',
+      'Therefore P(K)=1−p=5/7.'
+    ],
+    hints: ['Use total probability to express P(correct) in terms of P(guess).', 'Apply Bayes’ theorem to the conditional probability supplied.'],
+    tags: ['JEE Advanced 2024', 'official PYQ', 'Bayes theorem', 'conditional probability'],
+    source: 'JEE Advanced 2024, Paper 1, Mathematics, Question 2 (editorially paraphrased)',
+    sourceType: 'official_pyq',
+    officialProvenance: {
+      issuingBody: 'Joint Admission Board, JEE Advanced 2024',
+      examName: 'JEE Advanced',
+      year: 2024,
+      paperOrSession: 'Paper 1',
+      questionNumber: 'Mathematics Q2',
+      officialSourceUrl: 'https://jeeadv.ac.in/past_qps/2024_1_English.pdf',
+      answerKeySourceUrl: 'https://jeeadv.ac.in/documents/Paper1_English_2024_With_Final_Keys.pdf',
+      verificationStatus: 'verified_official'
+    },
+    verificationStatus: 'verified',
+    version: 1
+  }
+
 ];
