@@ -1,4 +1,5 @@
 name: Mathematics curriculum validation
+# Includes verified PYQ metadata, proof lessons and their integration contract.
 on:
   pull_request:
     paths:
