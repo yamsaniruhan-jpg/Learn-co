@@ -68,10 +68,10 @@ describe('Biology curriculum content', () => {
   });
 
   it('includes historical NSEB PYQs with year-specific official paper and answer-key provenance', () => {
-    expect(VERIFIED_NSEB_HISTORICAL_BIOLOGY_PYQS).toHaveLength(2);
+    expect(VERIFIED_NSEB_HISTORICAL_BIOLOGY_PYQS).toHaveLength(3);
     const ids = VERIFIED_NSEB_HISTORICAL_BIOLOGY_PYQS.map((question) => question.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(VERIFIED_NSEB_HISTORICAL_BIOLOGY_PYQS.map((question) => question.officialProvenance?.year).sort()).toEqual([2024, 2025]);
+    expect(VERIFIED_NSEB_HISTORICAL_BIOLOGY_PYQS.map((question) => question.officialProvenance?.year).sort()).toEqual([2023, 2024, 2025]);
     for (const question of VERIFIED_NSEB_HISTORICAL_BIOLOGY_PYQS) {
       expect(question.sourceType).toBe('official_pyq');
       expect(question.verificationStatus).toBe('verified');
