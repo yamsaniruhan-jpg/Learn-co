@@ -37,8 +37,16 @@ describe('Biology curriculum content', () => {
     const international = BIOLOGY_OFFICIAL_SYLLABUS_MAP.find((entry) => entry.track === 'stem_olympiad');
     expect(neet?.units).toHaveLength(10);
     expect(nseb?.units).toHaveLength(10);
-    expect(junior?.mapStatus).toBe('broad_level_alignment_only');
-    expect(international?.mapStatus).toBe('international_syllabus_review_pending');
+    expect(junior?.mapStatus).toBe('chapter_crosswalk');
+    expect(junior?.units).toHaveLength(6);
+    expect(junior?.scopeNote).toContain('Biology-only');
+    expect(international?.mapStatus).toBe('chapter_crosswalk');
+    expect(international?.units).toHaveLength(7);
+    expect(international?.units.reduce((sum, unit) => sum + (unit.weightPercent ?? 0), 0)).toBe(100);
+    expect(international?.practicalCompetencies?.length).toBeGreaterThanOrEqual(8);
+    expect(international?.practicalCompetencies?.every((competency) =>
+      competency.skills.length > 0 && competency.relatedChapterIds.length > 0
+    )).toBe(true);
   });
 
   it('includes only source-verified NSEB PYQs with complete provenance', () => {
