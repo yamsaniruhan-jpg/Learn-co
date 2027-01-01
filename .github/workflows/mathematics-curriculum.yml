@@ -1,12 +1,26 @@
 name: Mathematics curriculum validation
+# Focused regression suite for Mathematics scope, proof lessons, PYQ provenance and topic coverage.
 on:
   pull_request:
     paths:
       - 'src/data/curricula/mathematicsCompletion.ts'
       - 'src/data/curricula/mathematicsSyllabusGaps.ts'
       - 'src/data/curricula/mathematicsAdvancedDepth.ts'
+      - 'src/data/curricula/mathematicsOlympiadProofDepth.ts'
+      - 'server/data/mathematicsOfficialPyqs.ts'
+      - 'server/data/questionBankData.ts'
+      - 'server/services/questionSelectionEngine.ts'
+      - 'server/services/adaptiveAnalyticsEngine.ts'
+      - 'tests/mathematicsLearningIntegration.test.ts'
       - 'src/data/curriculumData.ts'
+      - 'server/data/mathematicsOfficialPyqs.ts'
+      - 'server/data/questionBankData.ts'
       - 'tests/mathematicsCurriculum.test.ts'
+      - 'tests/mathematicsLearningIntegration.test.ts'
+      - 'src/data/curricula/mathematicsOfficialScope.ts'
+      - 'src/data/curricula/jeeAdvancedMathematicsScope.ts'
+      - 'tests/mathematicsOfficialScope.test.ts'
+      - 'tests/jeeAdvancedMathematicsScope.test.ts'
       - '.github/workflows/mathematics-curriculum.yml'
   push:
     branches: [main]
@@ -24,4 +38,4 @@ jobs:
         with:
           bun-version: latest
       - run: bun install --frozen-lockfile
-      - run: bun run test -- tests/mathematicsCurriculum.test.ts
+      - run: bun run test -- tests/mathematicsCurriculum.test.ts tests/mathematicsOfficialScope.test.ts tests/jeeAdvancedMathematicsScope.test.ts tests/mathematicsLearningIntegration.test.ts
