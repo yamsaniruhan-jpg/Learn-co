@@ -10,7 +10,7 @@ import { buildTopic } from '../src/data/curricula/curriculumExpansion';
 import { CHEMISTRY_SYLLABUS_PRACTICE } from '../server/data/chemistrySyllabusPractice';
 import { VERIFIED_NSEC_2026_CHEMISTRY_PYQS, VERIFIED_NSEC_2025_CHEMISTRY_PYQS, OFFICIAL_NSEC_CHEMISTRY_ARCHIVE } from '../server/data/chemistryOfficialPyqs';
 import { GLOBAL_EXAM_ICHO_CHEMISTRY, ICHO_CHEMISTRY_PRACTICE } from '../src/data/curricula/ichoChemistryCompletion';
-import { QuestionSelectionEngine } from '../server/services/questionSelectionEngine';
+import { isIchoChemistryQuestion } from '../server/services/olympiadQuestionFilters';
 
 const additions = GLOBAL_EXAM_CHEMISTRY_SYLLABUS_GAPS;
 const addedConcepts = additions.flatMap((chapter) =>
