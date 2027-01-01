@@ -5,6 +5,7 @@ import { MATHEMATICS_ADVANCED_DEPTH } from '../src/data/curricula/mathematicsAdv
 import { MATHEMATICS_OLYMPIAD_PROOF_DEPTH } from '../src/data/curricula/mathematicsOlympiadProofDepth';
 import { MATHEMATICS_FOUNDATION_COMPLETION } from '../src/data/curricula/mathematicsFoundationCompletion';
 import { VERIFIED_JEE_ADVANCED_2026_MATHEMATICS_PYQS } from '../server/data/mathematicsOfficialPyqs';
+import { QuestionSelectionEngine } from '../server/services/questionSelectionEngine';
 
 describe('Mathematics verified PYQ and advanced-learning integration', () => {
   it('covers twelve previously thin JEE foundation areas with complete lesson structures', () => {
@@ -40,6 +41,7 @@ describe('Mathematics verified PYQ and advanced-learning integration', () => {
       ...MATHEMATICS_SYLLABUS_GAPS,
       ...MATHEMATICS_ADVANCED_DEPTH,
       ...MATHEMATICS_OLYMPIAD_PROOF_DEPTH,
+      ...MATHEMATICS_FOUNDATION_COMPLETION,
     ].flatMap((chapter) => chapter.topics ?? [])
       .flatMap((topic) => topic.subtopics.flatMap((subtopic) => subtopic.concepts));
     const conceptIds = new Set(concepts.map((concept) => concept.id));
@@ -55,6 +57,15 @@ describe('Mathematics verified PYQ and advanced-learning integration', () => {
       expect(question.stepByStepSolution.length).toBeGreaterThan(2);
       expect(question.hints.length).toBeGreaterThan(0);
     }
+  });
+
+  it('selects the registered JEE Advanced Mathematics PYQ through the real question-selection engine', () => {
+    const selected = QuestionSelectionEngine.selectPracticeSession('math-pyq-integration', {
+      subjectId: 'math', examTrack: 'jee_advanced', chapterId: 'math-ch-completion-advanced-depth',
+      conceptId: 'math-advanced-derivative-extrema', questionCount: 5, timed: false,
+    });
+    expect(selected.some((question) => question.id === 'q-pyq-jeea-2026-p1-math-q1')).toBe(true);
+    expect(selected.every((question) => question.subjectId === 'math')).toBe(true);
   });
 
   it('uses valid question IDs and subject/track scopes for all official Mathematics PYQs', () => {
