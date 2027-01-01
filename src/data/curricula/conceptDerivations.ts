@@ -60,6 +60,72 @@ export const CONCEPT_DERIVATIONS: Record<string, DerivationOrProof[]> = {
       examTracks: ['jee_advanced', 'ai_ml_foundations', 'stem_olympiad']
     }
   ],
+  'concept-average-instantaneous-velocity': [
+    {
+      id: 'derivation-average-velocity-from-position',
+      title: 'Instantaneous velocity as the derivative of position',
+      kind: 'derivation',
+      prerequisites: ['Position function', 'Limit of a difference quotient'],
+      steps: [
+        'Let the particle have position x(t) at time t.',
+        'Over a small time interval Δt, its average velocity is [x(t+Δt)−x(t)]/Δt.',
+        'Take the limit as Δt approaches zero, provided the limit exists.',
+        'By the definition of the derivative, the limiting ratio is dx/dt.',
+      ],
+      conclusion: 'The instantaneous velocity is v(t)=dx/dt; in vector form, v⃗(t)=dr⃗/dt.',
+      validityConditions: ['The position function is differentiable at the time considered.', 'The reference frame and coordinate convention are fixed.'],
+      examTracks: ['jee_main', 'jee_advanced', 'neet', 'nsejs', 'iapt_exams', 'ipho', 'stem_olympiad']
+    }
+  ],
+  'concept-instantaneous-acceleration': [
+    {
+      id: 'derivation-acceleration-second-derivative',
+      title: 'Acceleration as the second derivative of position',
+      kind: 'derivation',
+      prerequisites: ['Position function', 'Instantaneous velocity', 'Differentiation'],
+      steps: [
+        'Instantaneous velocity is v⃗(t)=d r⃗/dt.',
+        'Acceleration is defined as the time derivative of instantaneous velocity.',
+        'Differentiate the velocity relation with respect to time.',
+        'Obtain a⃗(t)=d v⃗/dt=d²r⃗/dt².',
+      ],
+      conclusion: 'Acceleration is the second time derivative of position, when the required derivatives exist.',
+      validityConditions: ['The position function is twice differentiable at the time considered.', 'The relation is stated in a fixed inertial reference frame for Newtonian mechanics.'],
+      examTracks: ['jee_main', 'jee_advanced', 'neet', 'nsejs', 'iapt_exams', 'ipho', 'stem_olympiad']
+    }
+  ],
+  'concept-kinematics-constant-acceleration': [
+    {
+      id: 'derivation-velocity-time-uniform-acceleration',
+      title: 'Velocity-time equation for constant acceleration',
+      kind: 'derivation',
+      prerequisites: ['Definition of acceleration', 'Definite integration'],
+      steps: [
+        'For constant acceleration a, write dv/dt=a.',
+        'Separate variables: dv=a dt.',
+        'Integrate from initial velocity u at t=0 to velocity v at time t.',
+        'This gives v−u=at.',
+      ],
+      conclusion: 'For constant acceleration, v=u+at.',
+      validityConditions: ['Acceleration is constant throughout the time interval.', 'The motion is described along one fixed axis, or component-wise in vector form.'],
+      examTracks: ['jee_main', 'jee_advanced', 'neet', 'nsejs', 'iapt_exams', 'ipho', 'stem_olympiad']
+    },
+    {
+      id: 'derivation-displacement-time-uniform-acceleration',
+      title: 'Displacement-time equation for constant acceleration',
+      kind: 'derivation',
+      prerequisites: ['Velocity-time equation', 'Integration'],
+      steps: [
+        'Use v=dx/dt=u+at for constant acceleration.',
+        'Rearrange to dx=(u+at)dt.',
+        'Integrate from x(0)=x₀ to x(t), and from time 0 to t.',
+        'The displacement s=x(t)−x₀ is ut+(1/2)at².',
+      ],
+      conclusion: 'For constant acceleration, s=ut+(1/2)at².',
+      validityConditions: ['Acceleration is constant over the interval.', 'Initial velocity u is measured at t=0.'],
+      examTracks: ['jee_main', 'jee_advanced', 'neet', 'nsejs', 'iapt_exams', 'ipho', 'stem_olympiad']
+    }
+  ],
   'concept-work-energy-theorem': [
     {
       id: 'derivation-work-energy-from-newton',
