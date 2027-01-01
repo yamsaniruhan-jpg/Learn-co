@@ -1,7 +1,7 @@
 import type { ChapterAddition } from './curriculumExpansion';
 import type { ConceptDetail, DifficultyLevel } from '../../types/curriculum';
 
-const TRACKS: ConceptDetail['examTracks'] = ['neet', 'nsejs', 'iapt_exams', 'stem_olympiad'];
+const TRACKS: ConceptDetail['examTracks'] = ['neet'];
 type Seed = Omit<ConceptDetail, 'subjectId' | 'chapterId' | 'topicId' | 'subtopicId'>;
 
 function c(id: string, title: string, summary: string, theory: string, intuition: string, problem: string, steps: string[], answer: string, prompt: string, options: string[], correctIndex: number, explanation: string, difficulty: DifficultyLevel = 'medium'): Seed {
