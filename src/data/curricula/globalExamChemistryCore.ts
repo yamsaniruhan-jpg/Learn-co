@@ -1,9 +1,10 @@
 import type { ChapterAddition } from './curriculumExpansion';
 import type { DerivationOrProof } from '../../types/curriculum';
 
-// Keep core Chemistry mapped only to the mainstream exam tracks currently represented by this curriculum tranche.
-// IAPT/NSEC, IChO and broader STEM Olympiad coverage must be added through separately verified mappings.
-const TRACKS = ['jee_main','jee_advanced','neet'] as const;
+// Mainstream entrance coverage plus IAPT senior-secondary Chemistry (NSEC), whose
+// 2026–27 booklet specifies Chemistry up to Class XII CBSE India. IChO-specific
+// depth remains separately mapped; this does not claim full IChO syllabus parity.
+const TRACKS = ['jee_main','jee_advanced','neet','iapt_exams'] as const;
 type Formula = { label:string; latex:string; explanation:string };
 function makeConcept(id:string,title:string,summary:string,theory:string,intuition:string,formulas:Formula[],observations:string[],problem:string,steps:string[],answer:string,trap:string,wrong:string,correct:string,counter:string,prompt:string,options:string[],correctIndex:number,explanation:string,difficulty:'easy'|'medium'|'medium_hard'|'hard'='medium') {
  return {id,title,summary,difficulty,estimatedMinutes:22,xpReward:40,examTracks:[...TRACKS],formalDefinition:theory,intuitiveExplanation:intuition,keyFormulas:formulas,keyObservations:observations,derivationsOrProofs:[] as DerivationOrProof[],workedExamples:[{id:'we-'+id,title:title+' — worked example',problemStatement:problem,difficulty,stepByStepSolution:steps,finalAnswer:answer,keyTakeaway:'Write the balanced model, state assumptions, then check units and limiting cases.'}],commonPitfalls:[{id:'cp-'+id,trapTitle:trap,flawedReasoning:wrong,correctConcept:correct,counterExample:counter}],prerequisites:[],relatedConcepts:[],miniCheckQuestion:{prompt,options,correctIndex,explanation}};
