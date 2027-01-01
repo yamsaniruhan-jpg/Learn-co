@@ -90,7 +90,8 @@ export class QuestionGeneratorEngine {
         ...item,
         id: `q-gen-${topicId}-${nextIndex}`,
         difficulty,
-        source: `Learn.co Concept-Grounded Generator (#${nextIndex})`,
+        source: `LearnCo authored concept-grounded practice (#${nextIndex}; not a previous-year question)`,
+        sourceType: 'learnco_authored',
       });
       nextIndex++;
     }
@@ -556,8 +557,9 @@ export class QuestionGeneratorEngine {
         `Check units, signs, and parameter values carefully.`,
       ],
       tags: [topicTitle, conceptTitle, subjectId, difficulty, modelTag],
-      source: `Learn.co Parameterized Topic Bank (#${seq})`,
-      verificationStatus: 'verified',
+      source: `LearnCo authored parameterized topic practice (#${seq}; not a previous-year question)`,
+      sourceType: 'learnco_authored',
+      verificationStatus: 'ai_synthesized',
       version: 1,
     };
   }
@@ -628,8 +630,9 @@ export class QuestionGeneratorEngine {
               concept.keyObservations[0] || `Eliminate informal or overly restrictive approximations.`,
             ],
             tags: [topicTitle, concept.title, subjectId, 'definition'],
-            source: 'Learn.co Concept Facet Bank',
-            verificationStatus: 'verified',
+            source: 'LearnCo authored concept-facet practice (not a previous-year question)',
+            sourceType: 'learnco_authored',
+            verificationStatus: 'ai_synthesized',
             version: 1,
           });
         }
@@ -683,8 +686,9 @@ export class QuestionGeneratorEngine {
               formula.explanation || `Verify signs and exponents carefully.`,
             ],
             tags: [topicTitle, concept.title, subjectId, 'formula'],
-            source: 'Learn.co Concept Facet Bank',
-            verificationStatus: 'verified',
+            source: 'LearnCo authored concept-facet practice (not a previous-year question)',
+            sourceType: 'learnco_authored',
+            verificationStatus: 'ai_synthesized',
             version: 1,
           });
         }
@@ -723,8 +727,9 @@ export class QuestionGeneratorEngine {
               `Test each statement against the definition of ${concept.title}.`,
             ],
             tags: [topicTitle, concept.title, subjectId, 'observations'],
-            source: 'Learn.co Concept Facet Bank',
-            verificationStatus: 'verified',
+            source: 'LearnCo authored concept-facet practice (not a previous-year question)',
+            sourceType: 'learnco_authored',
+            verificationStatus: 'ai_synthesized',
             version: 1,
           });
         }
@@ -756,8 +761,9 @@ export class QuestionGeneratorEngine {
             pit.counterExample || `Re-examine the exact hypotheses.`,
           ],
           tags: [topicTitle, concept.title, subjectId, 'pitfall'],
-          source: 'Learn.co Concept Facet Bank',
-          verificationStatus: 'verified',
+          source: 'LearnCo authored concept-facet practice (not a previous-year question)',
+          sourceType: 'learnco_authored',
+          verificationStatus: 'ai_synthesized',
           version: 1,
         });
 
@@ -790,8 +796,9 @@ export class QuestionGeneratorEngine {
             `Verify Reason (R) independently.`,
           ],
           tags: [topicTitle, concept.title, subjectId, 'assertion-reason'],
-          source: 'Learn.co Concept Facet Bank',
-          verificationStatus: 'verified',
+          source: 'LearnCo authored concept-facet practice (not a previous-year question)',
+          sourceType: 'learnco_authored',
+          verificationStatus: 'ai_synthesized',
           version: 1,
         });
       });
@@ -842,8 +849,9 @@ export class QuestionGeneratorEngine {
                 : 'Re-read the intuitive explanation and eliminate impossible options.',
             ],
             tags: [concept.title, subjectId, 'concept-check'],
-            source: 'Learn.co Concept Diagnostic',
-            verificationStatus: 'verified',
+            source: 'LearnCo authored concept diagnostic (not a previous-year question)',
+            sourceType: 'learnco_authored',
+            verificationStatus: 'ai_synthesized',
             version: 1,
           });
         }
@@ -875,7 +883,7 @@ export class QuestionGeneratorEngine {
             hints: example.stepByStepSolution.slice(0, 2),
             tags: [concept.title, subjectId, 'worked-example'],
             source: 'Learn.co Worked Example Bank',
-            verificationStatus: 'verified',
+            verificationStatus: 'ai_synthesized',
             version: 1,
           });
           return;
@@ -952,7 +960,7 @@ export class QuestionGeneratorEngine {
           hints: example.stepByStepSolution.slice(0, 2),
           tags: [concept.title, subjectId, 'worked-example'],
           source: 'Learn.co Worked Example Bank',
-          verificationStatus: 'verified',
+          verificationStatus: 'ai_synthesized',
           version: 1,
         });
       });
@@ -2084,7 +2092,7 @@ export class QuestionGeneratorEngine {
       hints,
       tags: [topicTitle, conceptTitle, subjectId, difficulty, `Model-${(m % 5) + 1}`],
       source: `Learn.co Multi-Model Generator (#${index})`,
-      verificationStatus: 'verified',
+      verificationStatus: 'ai_synthesized',
       version: 1,
     };
   }
