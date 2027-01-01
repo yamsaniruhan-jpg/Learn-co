@@ -9,7 +9,7 @@ const T: ExamTrackId[]=['jee_main','jee_advanced','neet','nsejs','iapt_exams','i
 const C=(...args:any[]):any=>{
  const [id,title,summary,theory,intuition,formulas,observations,...tail]=args;
  const arrays=tail.map((value:any,index:number)=>({value,index})).filter(x=>Array.isArray(x.value));
- const stepsAt=arrays.find(x=>x.index===1 && x.value.every((s:any)=>typeof s==='string' && /^(Use |Substitute|Identify |Since |The |Therefore|Convert |At |Find |Apply |Calculate|First |Next |Then )/.test(s)));
+ const stepsAt=arrays.find(x=>x.index===1 && x.value.every((s:any)=>typeof s==='string' && /^(Use |Substitute|Identify |Since |Therefore|Convert |Find |Apply |Calculate|First |Next |Then )/.test(s)));
  const offset=stepsAt ? 0 : 1;
  const steps=stepsAt?.value ?? arrays.find(x=>x.index===2)?.value ?? [];
  const optionsEntry=arrays[arrays.length-1];
