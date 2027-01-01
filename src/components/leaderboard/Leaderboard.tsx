@@ -693,7 +693,7 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({
             initial={{ opacity: 0, y: 28, scale: 0.94 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ type: 'spring', stiffness: 300, damping: 22 }}
-            className="order-1 md:order-2 md:-translate-y-2"
+            className="order-1 md:order-2 md:-translate-y-2 podium-entry"
           >
           <Card
             variant="elevated"
@@ -742,7 +742,7 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({
             initial={{ opacity: 0, y: 20, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ type: 'spring', stiffness: 320, damping: 24, delay: 0.14 }}
-            className="order-3"
+            className="order-3 podium-entry"
           >
           <Card
             variant={topThree[2].isCurrentUser ? 'elevated' : 'bordered'}
