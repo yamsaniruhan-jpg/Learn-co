@@ -96,50 +96,10 @@ export class QuestionGeneratorEngine {
       nextIndex++;
     }
 
-    // Fill remaining slots up to `count`, skipping duplicate stripped stems within the topic
-    let attempt = 0;
-    const maxAttempts = Math.max(count * 8, 320);
-    while (questions.length < count && attempt < maxAttempts) {
-      attempt++;
-      const slotIndex = nextIndex;
-      const difficulty = difficulties[(slotIndex - 1) % difficulties.length];
-      // Favour parameterised numerical / code_output / single_choice models once static boolean/AR slots are used
-      const typePool: QuestionTypeId[] =
-        attempt > types.length * 4
-          ? subjectId === 'cs' || subjectId === 'data_science'
-            ? ['numerical', 'code_output', 'single_choice']
-            : ['numerical', 'single_choice']
-          : types;
-      const questionType = typePool[(attempt - 1) % typePool.length];
-      const modelSlot = Math.floor((attempt - 1) / typePool.length);
-      const id = `q-gen-${topicId}-${slotIndex}`;
-      const concept = concepts.length > 0 ? concepts[(attempt - 1) % concepts.length] : undefined;
-
-      const candidate = this.buildTopicQuestionInstance(
-        id,
-        attempt * 13 + slotIndex,
-        modelSlot,
-        subjectId,
-        chapterId,
-        topicId,
-        topicTitle,
-        difficulty,
-        questionType,
-        concept
-      );
-      const stem = stripStemPrefix(candidate.questionText);
-      if (seenStems.has(stem)) continue;
-      seenStems.add(stem);
-      questions.push({
-        ...candidate,
-        id,
-      });
-      nextIndex++;
-    }
-
-    // Do not pad a topic with unrelated subject-wide templates merely to hit a
-    // numeric target. Return only concept/topic generator items that survived
-    // de-duplication; remaining coverage must be authored for the actual topic.
+    // Do not use subject-wide fallback templates here. They can produce (for example)
+    // calculus questions inside unrelated algebra topics or hashing questions inside
+    // unrelated CS topics. Topic banks must grow from mapped concepts and reviewed,
+    // topic-specific authored items; a smaller honest bank is safer than false coverage.
 
     return questions;
   }
