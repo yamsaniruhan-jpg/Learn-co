@@ -313,7 +313,8 @@ const BASE_CURRICULUM_DATA: SubjectCurriculum[] = [
                     topicId: 'math-topic-grad-fields',
                     subtopicId: 'math-sub-lagrange',
                     title: 'Lagrange Multipliers & Constrained Extrema',
-                    summary: 'Find extrema of multivariable functions subject to equality constraints where gradient vectors align: $\\nabla f = \\lambda \\nabla g$.',
+                    summary: 'Find extrema of multivariable functions subject to equality constraints where gradient vectors align: $
+abla f = \\lambda \\nabla g$.',
                     difficulty: 'hard',
                     estimatedMinutes: 16,
                     xpReward: 35,
