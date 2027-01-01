@@ -272,6 +272,32 @@ router.post('/contest/start', requireAuth, async (req: AuthenticatedRequest, res
   }
 });
 
+// GET /api/learning/contest/active
+// Finds a learner's active contest after a page reload without requiring the client to retain its ID.
+router.get('/contest/active', requireAuth, (req: AuthenticatedRequest, res: Response) => {
+  const record = Database.getActiveLearningContestForUser(req.userId!);
+  if (!record) {
+    res.status(404).json({ error: 'No active contest found.', code: 'CONTEST_NOT_FOUND' });
+    return;
+  }
+  const timing = evaluateContestTiming(record.startedAt, record.durationSeconds);
+  if (timing.status !== 'active') {
+    void Database.saveLearningContest({ ...record, status: 'expired' });
+    res.status(410).json({ error: 'The contest time limit has expired.', code: 'CONTEST_EXPIRED' });
+    return;
+  }
+  res.json({
+    success: true,
+    contestId: record.contestId,
+    track: record.track,
+    title: record.title,
+    durationSeconds: record.durationSeconds,
+    startedAt: record.startedAt,
+    elapsedSeconds: timing.elapsedSeconds,
+    remainingSeconds: timing.remainingSeconds,
+  });
+});
+
 // GET /api/learning/contest/:contestId
 // Allows a learner to resume an active contest after a page refresh or server restart.
 router.get('/contest/:contestId', requireAuth, (req: AuthenticatedRequest, res: Response) => {
