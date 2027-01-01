@@ -249,6 +249,9 @@ export interface QuestionBankItem {
   
   tags: string[];
   source: string;
+  sourceType?: 'official_pyq' | 'learnco_authored' | 'ai_generated' | 'creator_imported';
+  /** Present only for authentic past-paper questions; generated practice must not use this field. */
+  officialProvenance?: OfficialQuestionProvenance;
   verificationStatus: 'verified' | 'creator_imported' | 'ai_synthesized';
   version: number;
 }
