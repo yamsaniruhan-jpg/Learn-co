@@ -53,7 +53,14 @@ export type ExamTrackId =
   | 'ssat'
   | 'psat'
   | 'hiset'
-  | 'stat_olympiad';
+  | 'stat_olympiad'
+  | 'cbse'
+  | 'nsep'
+  | 'nsec'
+  | 'nseb'
+  | 'inpho'
+  | 'incho'
+  | 'inbo';
 
 export interface ExamTrack {
   id: ExamTrackId;

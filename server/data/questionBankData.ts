@@ -3945,12 +3945,16 @@ for (const subject of CURRICULUM_DATA) {
         topic.id
       );
 
+      // Target: 200 distinct, multi-model, parameterised questions per topic.
+      // The generator dedupes by stripped stem and draws from wide-parameter
+      // subject-authentic families (>1,000 unique combinations per subject),
+      // so the extra depth is genuine variety — not paraphrased filler.
       const topicGenerated = QuestionGeneratorEngine.generateQuestionsForTopic(
         topic.id,
         subject.id as any,
         chapter.id,
         topic.title,
-        100,
+        200,
         topicConcepts
       );
 
