@@ -95,9 +95,10 @@ export function buildGlobalExamConceptCoverage(): ConceptCoverageRecord[] {
                 formulas: nonEmpty(concept.keyFormulas)
                   ? 'present_unverified'
                   : 'missing',
-                // ConceptDetail currently has no derivation/proof field. Do not
-                // infer a derivation from a formula or mark this complete.
-                derivationsOrProofs: 'missing',
+                // Only explicit authored derivation/proof records count here.
+                derivationsOrProofs: nonEmpty(concept.derivationsOrProofs)
+                  ? 'present_unverified'
+                  : 'missing',
                 workedExamples: nonEmpty(concept.workedExamples)
                   ? 'present_unverified'
                   : 'missing',
