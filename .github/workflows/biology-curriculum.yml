@@ -6,6 +6,7 @@ on:
       - 'src/data/curricula/globalExamBiologyCore.ts'
       - 'src/data/curricula/globalExamBiologySyllabusGaps.ts'
       - 'src/data/curricula/neetBiologyDetailedCoverage.ts'
+      - 'src/data/curricula/biologyOfficialSyllabusMap.ts'
       - 'src/data/curricula/curriculumExpansion.ts'
       - 'server/services/questionGeneratorEngine.ts'
       - 'server/data/biologyOfficialPyqs.ts'
