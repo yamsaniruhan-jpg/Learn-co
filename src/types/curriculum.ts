@@ -148,7 +148,9 @@ export interface ConceptDetail {
   formalDefinition: string;
   intuitiveExplanation: string;
   keyFormulas: Array<{ label: string; latex: string; explanation: string }>;
-  keyObservations: string[];\n  /** Rigorous, concept-linked derivations and proofs; never inferred from formulas. */\n  derivationsOrProofs?: DerivationOrProof[];
+  keyObservations: string[];
+  /** Rigorous, concept-linked derivations and proofs; never inferred from formulas. */
+  derivationsOrProofs?: DerivationOrProof[];
   
   // Worked Examples & Pitfalls
   workedExamples: WorkedExample[];
