@@ -1,0 +1,92 @@
+import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { GLOBAL_EXAM_CHEMISTRY_CORE } from '../src/data/curricula/globalExamChemistryCore';
+import {
+  CHEMISTRY_SYLLABUS_REFERENCES,
+  GLOBAL_EXAM_CHEMISTRY_SYLLABUS_GAPS,
+} from '../src/data/curricula/globalExamChemistrySyllabusGaps';
+import { buildTopic } from '../src/data/curricula/curriculumExpansion';
+import { CHEMISTRY_SYLLABUS_PRACTICE } from '../server/data/chemistrySyllabusPractice';
+
+const additions = GLOBAL_EXAM_CHEMISTRY_SYLLABUS_GAPS;
+const addedConcepts = additions.flatMap((chapter) =>
+  (chapter.topics || []).flatMap((topic) =>
+    topic.subtopics.flatMap((subtopic) => subtopic.concepts)
+  )
+);
+
+describe('Chemistry syllabus expansion', () => {
+  it('adds all six identified JEE Advanced / senior-secondary chapter gaps', () => {
+    expect(additions).toHaveLength(6);
+    expect(additions.map((item) => item.newChapter?.id)).toEqual([
+      'chem-ch-states-matter',
+      'chem-ch-solid-state',
+      'chem-ch-surface-chemistry',
+      'chem-ch-hydrogen-sblock',
+      'chem-ch-metallurgy-environment',
+      'chem-ch-organic-aromatic-biomolecules',
+    ]);
+  });
+
+  it('builds well-formed curriculum topics with unique concept IDs', () => {
+    const ids = addedConcepts.map((concept) => concept.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const addition of additions) {
+      expect(addition.newChapter).toBeDefined();
+      for (const topic of addition.topics || []) {
+        const built = buildTopic('chemistry', addition.chapterId, topic);
+        expect(built.conceptCount).toBe(topic.subtopics.reduce((n, sub) => n + sub.concepts.length, 0));
+        for (const subtopic of built.subtopics) {
+          for (const concept of subtopic.concepts) {
+            expect(concept.formalDefinition.length).toBeGreaterThan(20);
+            expect(concept.intuitiveExplanation.length).toBeGreaterThan(10);
+            expect(concept.workedExamples[0]?.stepByStepSolution.length).toBeGreaterThan(0);
+            expect(concept.workedExamples[0]?.finalAnswer).toBeTruthy();
+            expect(concept.commonPitfalls.length).toBeGreaterThan(0);
+            expect(concept.miniCheckQuestion?.correctIndex).toBeGreaterThanOrEqual(0);
+            expect(concept.miniCheckQuestion?.correctIndex).toBeLessThan(concept.miniCheckQuestion?.options.length || 0);
+          }
+        }
+      }
+    }
+  });
+
+  it('keeps the core senior-secondary Chemistry concepts mapped to IAPT/NSEC', () => {
+    const core = GLOBAL_EXAM_CHEMISTRY_CORE.flatMap((chapter) =>
+      (chapter.topics || []).flatMap((topic) =>
+        topic.subtopics.flatMap((subtopic) => subtopic.concepts)
+      )
+    );
+    expect(core.length).toBeGreaterThanOrEqual(60);
+    expect(core.every((concept) => concept.examTracks.includes('iapt_exams'))).toBe(true);
+  });
+
+  it('provides one explicitly authored practice question for each new concept', () => {
+    const conceptIds = new Set(addedConcepts.map((concept) => concept.id));
+    const questions = CHEMISTRY_SYLLABUS_PRACTICE.filter((question) => conceptIds.has(question.conceptId));
+    expect(questions).toHaveLength(addedConcepts.length);
+    expect(new Set(questions.map((question) => question.id)).size).toBe(questions.length);
+    for (const question of questions) {
+      expect(question.sourceType).toBe('learnco_authored');
+      expect(question.source).toContain('not a previous-year question');
+      expect(question.officialProvenance).toBeUndefined();
+      expect(question.options).toContain(question.correctAnswer);
+      expect(question.stepByStepSolution.length).toBeGreaterThan(0);
+      expect(question.hints.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('records pending status rather than inventing unpublished 2027 syllabi', () => {
+    expect(CHEMISTRY_SYLLABUS_REFERENCES.find((item) => item.exam === 'JEE Advanced 2027')?.status).toBe('2027_syllabus_pending');
+    expect(CHEMISTRY_SYLLABUS_REFERENCES.find((item) => item.exam === 'NEET UG 2027')?.status).toBe('2027_syllabus_pending');
+  });
+
+  it('registers the expansion and practice bank in the application data pipeline', () => {
+    const root = fileURLToPath(new URL('../', import.meta.url));
+    const curriculumSource = readFileSync(root + 'src/data/curriculumData.ts', 'utf8');
+    const questionSource = readFileSync(root + 'server/data/questionBankData.ts', 'utf8');
+    expect(curriculumSource).toContain('GLOBAL_EXAM_CHEMISTRY_SYLLABUS_GAPS');
+    expect(questionSource).toContain('CHEMISTRY_SYLLABUS_PRACTICE');
+  });
+});
