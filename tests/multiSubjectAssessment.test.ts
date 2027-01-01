@@ -7,7 +7,10 @@ import { gradeQuestionAnswer } from '../src/utils/gradeAnswer';
 
 describe('English, Data Science and Computer Science assessments', () => {
   it('registers every authored topic question against a real curriculum concept', () => {
-    expect(MULTISUBJECT_TOPIC_QUESTIONS).toHaveLength(12);
+    expect(MULTISUBJECT_TOPIC_QUESTIONS).toHaveLength(30);
+    for (const subjectId of ['english', 'data_science', 'cs'] as const) {
+      expect(MULTISUBJECT_TOPIC_QUESTIONS.filter(question => question.subjectId === subjectId)).toHaveLength(10);
+    }
     const conceptIds = new Set(CURRICULUM_DATA.flatMap(subject =>
       subject.chapters.flatMap(chapter =>
         chapter.topics.flatMap(topic =>
