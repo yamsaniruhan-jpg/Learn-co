@@ -1420,6 +1420,38 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({ onNavigateToTab })
                   q: 'When should I use AMI Assistant, AI Tools Suite, or Achievers Hub?',
                   a: 'Use AMI Assistant for live two-way voice/camera coaching, cited web research, vision file analysis, persistent memory, and workflows. Use AI Tools Suite for quick difficulty-calibrated lessons, quizzes, notes, revision plans, and written proof grading. Use Achievers Hub when you want RPG boss battles, study/workout schedules, 6-language coding, and SM-2 flashcards.',
                 },
+                {
+                  q: 'Which English skills does LearnCo cover?',
+                  a: 'The English curriculum includes close reading, inference, authorial tone, rhetoric, grammar and syntax, vocabulary, literary analysis, academic composition, evidence evaluation, and research literacy. Open English in Learning Studio to browse its chapters and concepts.',
+                },
+                {
+                  q: 'How should I answer reading-comprehension inference questions?',
+                  a: 'Use only evidence supported by the passage. Separate what the author states from what can reasonably be inferred, avoid adding outside assumptions, and prefer the most precise answer that the text supports.',
+                },
+                {
+                  q: 'What is the difference between tone and mood?',
+                  a: 'Tone is the author’s attitude toward the subject or audience, conveyed through diction and structure. Mood is the atmosphere or feeling created for the reader.',
+                },
+                {
+                  q: 'How can I improve my vocabulary without memorising isolated word lists?',
+                  a: 'Study words in context, note roots and affixes, compare connotations and collocations, and revisit each word through spaced retrieval. Keep an example sentence that shows its meaning and register.',
+                },
+                {
+                  q: 'What makes an effective argumentative essay?',
+                  a: 'Build a focused, debatable thesis; organise claims in a logical sequence; support each claim with relevant evidence; explain how the evidence supports the reasoning; address counterarguments fairly; and cite borrowed ideas.',
+                },
+                {
+                  q: 'How do I paraphrase a source correctly?',
+                  a: 'Understand the original idea, set the source aside, restate the meaning in a genuinely new sentence structure, compare for accuracy, and cite the source. Replacing a few words with synonyms is not enough.',
+                },
+                {
+                  q: 'How can I analyse poetry?',
+                  a: 'Read the poem more than once. Examine speaker, situation, imagery, metaphor, sound, rhythm, form, line breaks, shifts, and recurring motifs. Support each interpretation with specific details from the poem.',
+                },
+                {
+                  q: 'Does the English practice bank contain official exam questions?',
+                  a: 'Questions labelled LearnCo-authored are original practice, not past-paper questions. A question should be described as an official previous-year question only when its paper and the issuing body’s final answer key are documented and verified.',
+                },
               ].map((item, idx) => (
                 <div
                   key={idx}
