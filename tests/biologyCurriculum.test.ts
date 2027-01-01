@@ -7,6 +7,7 @@ import { GLOBAL_EXAM_BIOLOGY_SYLLABUS_GAPS } from '../src/data/curricula/globalE
 import { NEET_BIOLOGY_DETAILED_COVERAGE } from '../src/data/curricula/neetBiologyDetailedCoverage';
 import { buildTopic } from '../src/data/curricula/curriculumExpansion';
 import { QuestionGeneratorEngine } from '../server/services/questionGeneratorEngine';
+import { VERIFIED_NSEB_2026_BIOLOGY_PYQS } from '../server/data/biologyOfficialPyqs';
 
 const additions = [
   ...GLOBAL_EXAM_BIOLOGY_CORE,
@@ -25,6 +26,24 @@ const concepts = topics.flatMap((topic) =>
 );
 
 describe('Biology curriculum content', () => {
+  it('includes only source-verified NSEB PYQs with complete provenance', () => {
+    expect(VERIFIED_NSEB_2026_BIOLOGY_PYQS).toHaveLength(8);
+    const ids = VERIFIED_NSEB_2026_BIOLOGY_PYQS.map((question) => question.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const question of VERIFIED_NSEB_2026_BIOLOGY_PYQS) {
+      expect(question.subjectId).toBe('biology');
+      expect(question.sourceType).toBe('official_pyq');
+      expect(question.verificationStatus).toBe('verified');
+      expect(question.officialProvenance?.verificationStatus).toBe('verified_official');
+      expect(question.officialProvenance?.issuingBody).toContain('Indian Association');
+      expect(question.officialProvenance?.year).toBe(2026);
+      expect(question.officialProvenance?.paperOrSession).toBe('Paper Code 21');
+      expect(question.officialProvenance?.officialSourceUrl).toContain('iapt.org.in');
+      expect(question.officialProvenance?.answerKeySourceUrl).toContain('iapt.org.in');
+      expect(question.examTracks).toEqual(['iapt_exams', 'stem_olympiad']);
+    }
+  });
+
   it('contains at least 100 newly authored, uniquely identified concepts', () => {
     const ids = concepts.map((concept) => concept.id);
     expect(ids.length).toBeGreaterThanOrEqual(100);
