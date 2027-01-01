@@ -28,7 +28,7 @@ const SEEDS:Seed[]=[
 ];
 export const MULTISUBJECT_TOPIC_QUESTIONS:QuestionBankItem[]=SEEDS.map(question);
 
-export const SUBJECT_ASSESSMENT_PRESETS:Record<SubjectId,Array<{id:string;title:string;description:string;config:PracticeSessionConfig}>>={
+export const SUBJECT_ASSESSMENT_PRESETS:Partial<Record<SubjectId,Array<{id:string;title:string;description:string;config:PracticeSessionConfig}>>={
  english:[
   {id:'english-diagnostic',title:'English Diagnostic',description:'Reading, reasoning and academic writing foundations.',config:{subjectId:'english',questionCount:10,timed:false,difficultyMode:'calibrated_ladder',mode:'standard'}},
   {id:'english-chapter-timed',title:'English Timed Assessment',description:'A focused timed assessment across the selected English syllabus.',config:{subjectId:'english',questionCount:20,timed:true,timeLimitSeconds:1800,difficultyMode:'adaptive',mode:'chapter_test'}},
