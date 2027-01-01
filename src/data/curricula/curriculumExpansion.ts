@@ -43,6 +43,7 @@ interface TopicSeed {
   estimatedHours: number;
   subtopics: SubtopicSeed[];
   /** Optional metadata accepted by imported chapter-topic seeds. */
+  newChapter?: ChapterAddition['newChapter'];
   subjectId?: SubjectId;
   chapterId?: string;
   examTracks?: ConceptDetail['examTracks'];

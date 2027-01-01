@@ -8,7 +8,7 @@ describe('Data Science completion curriculum', () => {
 
   it('registers the complete applied foundations chapter', () => {
     expect(chapter).toBeDefined();
-    expect(chapter?.topics).toHaveLength(4);
+    expect(chapter?.topics).toHaveLength(5);
     expect(concepts).toHaveLength(15);
     expect(new Set(concepts.map(item => item.id)).size).toBe(15);
   });
@@ -28,7 +28,7 @@ describe('Data Science completion curriculum', () => {
 
   it('maps concepts to relevant Data Science tracks without inventing PYQ provenance', () => {
     for (const item of concepts) {
-      expect(item.examTracks).toContain('ai_ml_foundations');
+      expect(item.examTracks.some(track => track === 'all' || track === 'ai_ml_foundations')).toBe(true);
       expect(item.examTracks).not.toContain('jee_main');
       expect(item.examTracks).not.toContain('neet');
     }

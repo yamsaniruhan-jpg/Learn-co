@@ -33,7 +33,7 @@ describe('Mathematics Learning Studio API integration', () => {
         examTrack: 'jee_advanced',
         chapterId: 'math-ch-completion-advanced-depth',
         conceptId: 'math-advanced-derivative-extrema',
-        questionCount: 5,
+        questionCount: 100,
         timed: false,
       },
     });
