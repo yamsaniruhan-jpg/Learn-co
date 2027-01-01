@@ -45,13 +45,13 @@ describe('Mathematics verified PYQ and advanced-learning integration', () => {
     ].flatMap((chapter) => chapter.topics ?? [])
       .flatMap((topic) => topic.subtopics.flatMap((subtopic) => subtopic.concepts));
     const conceptIds = new Set(concepts.map((concept) => concept.id));
-    expect(VERIFIED_JEE_ADVANCED_MATHEMATICS_PYQS).toHaveLength(6);
+    expect(VERIFIED_JEE_ADVANCED_MATHEMATICS_PYQS).toHaveLength(7);
     for (const question of VERIFIED_JEE_ADVANCED_MATHEMATICS_PYQS) {
       expect(conceptIds.has(question.conceptId), question.id).toBe(true);
       expect(question.sourceType).toBe('official_pyq');
       expect(question.verificationStatus).toBe('verified');
       expect(question.officialProvenance?.verificationStatus).toBe('verified_official');
-      expect([2024, 2025, 2026]).toContain(question.officialProvenance?.year);
+      expect([2023, 2024, 2025, 2026]).toContain(question.officialProvenance?.year);
       expect(question.officialProvenance?.officialSourceUrl).toContain('jeeadv.ac.in');
       expect(question.officialProvenance?.answerKeySourceUrl).toContain('jeeadv.ac.in');
       expect(question.stepByStepSolution.length).toBeGreaterThan(2);
