@@ -7,6 +7,7 @@ import { ICHO_CHEMISTRY_PRACTICE } from '../../src/data/curricula/ichoChemistryC
 import { VERIFIED_NSEB_2026_BIOLOGY_PYQS, VERIFIED_NSEB_HISTORICAL_BIOLOGY_PYQS } from './biologyOfficialPyqs';
 import { VERIFIED_JEE_ADVANCED_MATHEMATICS_PYQS } from './mathematicsOfficialPyqs';
 import { JEE_MAIN_PHYSICS_PRACTICE } from './jeeMainPhysicsPractice';
+import { cleanGeneratedQuestion } from './generatedQuestionCleanup';
 import { MULTISUBJECT_TOPIC_QUESTIONS } from './multiSubjectAssessmentBank';
 
 const CORE_QUESTION_BANK: QuestionBankItem[] = [
@@ -4205,25 +4206,25 @@ for (const subject of CURRICULUM_DATA) {
       // archetypes, so a learner opening "Epsilon-Delta Definition" used to be
       // handed a monotonicity question. These per-concept items give the
       // concept's own mini-check and worked examples real practice coverage.
-      // JEE Main gap topics use only authored questions and their own mini-checks:
-      // generated worked-example and template items have unreliable distractors there.
-      const authoredOnly = topic.id.startsWith('jm-topic-');
-
       const conceptBank = QuestionGeneratorEngine.generateQuestionsForConcepts(
         topicConcepts,
         subject.id as any,
         chapter.id,
         topic.id
-      ).filter((q) => !authoredOnly || q.id.endsWith('-check'));
+      );
 
-      const topicGenerated = authoredOnly ? [] : QuestionGeneratorEngine.generateQuestionsForTopic(
+      // Generate spares so cleanup can reject filler and duplicate distractors
+      // while retaining the platform floor of 200 questions per topic.
+      const topicGenerated = QuestionGeneratorEngine.generateQuestionsForTopic(
         topic.id,
         subject.id as any,
         chapter.id,
         topic.title,
-        100,
+        300,
         topicConcepts
-      );
+      )
+        .flatMap((q) => cleanGeneratedQuestion(q) ?? [])
+        .slice(0, 200);
 
       for (const q of conceptBank) {
         if (!seenBankIds.has(q.id)) {
