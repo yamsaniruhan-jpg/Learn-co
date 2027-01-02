@@ -1064,12 +1064,12 @@ export const StudyRoomsView: React.FC<StudyRoomsViewProps> = ({ onNavigateToTab 
       <div className="rounded-2xl bg-[#191536] dark:bg-surface text-white p-6 sm:p-8 elev-3 border border-brand dark:border-line flex flex-col lg:flex-row lg:items-center justify-between gap-6">
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#2A2452] dark:bg-subtle text-xs font-bold text-brand-text border border-tint-strong dark:border-line whitespace-nowrap">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#2A2452] dark:bg-subtle text-xs font-bold text-brand-text border border-tint-strong dark:border-line sm:whitespace-nowrap">
               <Users className="w-3.5 h-3.5 text-[#00B8A9]" />
               <span>Public & Private Study Rooms • Firebase Synced</span>
             </div>
             <div
-              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold border whitespace-nowrap ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold border sm:whitespace-nowrap ${
                 connectionState === 'connected'
                   ? 'bg-[#DDF7ED] dark:bg-[#0D2E23] text-emerald-900 dark:text-emerald-300 border-[#34B88A] dark:border-[#1E6F54]'
                   : 'bg-[#FFF0C7] dark:bg-[#2F2107] text-amber-900 dark:text-amber-300 border-[#E6B84D] dark:border-[#996B15]'

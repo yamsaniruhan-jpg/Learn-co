@@ -99,7 +99,7 @@
 .workspace-header::before { content: ''; position: absolute; inset: 0; z-index: -1; backdrop-filter: blur(16px); }
 .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; max-width: calc(var(--page-max) + var(--page-pad) * 2); height: calc(var(--topbar) - 1px); padding: 0 var(--page-pad); margin: auto; }
 .mobile-brand, .mobile-rail { display: none; }
-.search-launch { display: flex; align-items: center; width: min(42%, 420px); gap: 10px; padding: 0 12px 0 14px; height: 42px; border-radius: 12px; font-size: 14px; color: var(--color-text-muted); background: color-mix(in srgb, var(--color-bg-canvas) 82%, var(--color-bg-surface)); border: 1px solid var(--color-border); text-align: left; }
+.search-launch { display: flex; align-items: center; min-width: 0; width: min(42%, 420px); gap: 10px; padding: 0 12px 0 14px; height: 42px; border-radius: 12px; font-size: 14px; color: var(--color-text-muted); background: color-mix(in srgb, var(--color-bg-canvas) 82%, var(--color-bg-surface)); border: 1px solid var(--color-border); text-align: left; }
 .search-launch span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .search-launch:hover { border-color: var(--color-border-strong); color: var(--color-text-primary); background: var(--color-bg-surface); box-shadow: var(--elev-1); }
 .search-launch kbd { margin-left: auto; background: var(--color-bg-surface); border: 1px solid var(--color-border); color: var(--color-text-secondary); font: 550 12px var(--font-sans); white-space: nowrap; padding: 3px 7px; border-radius: 6px; }
