@@ -35,6 +35,9 @@ import { GLOBAL_EXAM_PHYSICS_COMPLETE_CORE } from './curricula/globalExamPhysics
 import { GLOBAL_EXAM_PHYSICS_REMAINDER } from './curricula/globalExamPhysicsRemainder';
 import { GLOBAL_EXAM_PHYSICS_FOUNDATIONS } from './curricula/globalExamPhysicsFoundations';
 import { GLOBAL_EXAM_PHYSICS_ADVANCED } from './curricula/globalExamPhysicsAdvanced';
+import { JEE_MAIN_PHYSICS_GAPS } from './curricula/jeeMainPhysicsGaps';
+import { JEE_MAIN_CHEMISTRY_GAPS } from './curricula/jeeMainChemistryGaps';
+import { JEE_MAIN_MATH_GAPS } from './curricula/jeeMainMathGaps';
 import { MATHEMATICS_COMPLETION } from './curricula/mathematicsCompletion';
 import { MATHEMATICS_SYLLABUS_GAPS } from './curricula/mathematicsSyllabusGaps';
 import { MATHEMATICS_ADVANCED_DEPTH } from './curricula/mathematicsAdvancedDepth';
@@ -2263,7 +2266,7 @@ export const CURRICULUM_DATA: SubjectCurriculum[] = [
 // is removed or reordered. Must run after the amplified-concept merge above so
 // newly added topics also receive their amplified concepts.
 applyCurriculumExpansion(
-  CURRICULUM_DATA, [...COMPUTER_SCIENCE_COMPLETION, ...CURRICULUM_EXPANSION, ...CURRICULUM_EXPANSION_2, ...CURRICULUM_EXPANSION_3, ...CURRICULUM_EXPANSION_4, ...CURRICULUM_EXPANSION_5, ...CURRICULUM_EXPANSION_6, ...OLYMPIAD_EXPANSION_7, ...COMPREHENSIVE_EXAM_EXPANSION_8, ...PLATFORM_COURSES_EXPANSION, ...COMPETITIVE_EXAM_EXPANSION, ...COMPETITIVE_EXAM_EXPANSION_2, ...GLOBAL_EXAM_PHYSICS_EXPANSION, ...GLOBAL_EXAM_KINEMATICS_EXPANSION, ...GLOBAL_EXAM_PHYSICS_COMPLETE_CORE, ...GLOBAL_EXAM_PHYSICS_REMAINDER, ...GLOBAL_EXAM_CHEMISTRY_CORE, ...GLOBAL_EXAM_CHEMISTRY_SYLLABUS_GAPS, ...GLOBAL_EXAM_ICHO_CHEMISTRY, ...GLOBAL_EXAM_BIOLOGY_CORE, ...GLOBAL_EXAM_BIOLOGY_DEPTH, ...GLOBAL_EXAM_BIOLOGY_SYLLABUS_GAPS, ...NEET_BIOLOGY_DETAILED_COVERAGE, ...GLOBAL_EXAM_PHYSICS_FOUNDATIONS, ...GLOBAL_EXAM_PHYSICS_ADVANCED, ...MATHEMATICS_COMPLETION, ...MATHEMATICS_SYLLABUS_GAPS, ...MATHEMATICS_ADVANCED_DEPTH, ...MATHEMATICS_OLYMPIAD_PROOF_DEPTH, ...MATHEMATICS_FOUNDATION_COMPLETION, ...DATA_SCIENCE_COMPLETION, ...ENGLISH_DEPTH_ADDITIONS, ...DATA_SCIENCE_DEPTH_ADDITIONS, ...COMPUTER_SCIENCE_DEPTH_ADDITIONS, ...ENGLISH_DEPTH_ADDITIONS_10, ...DATA_SCIENCE_DEPTH_ADDITIONS_10, ...COMPUTER_SCIENCE_DEPTH_ADDITIONS_10, ...ENGLISH_DEPTH_ADDITIONS_11, ...DATA_SCIENCE_DEPTH_ADDITIONS_11, ...COMPUTER_SCIENCE_DEPTH_ADDITIONS_11, ...ENGLISH_DEPTH_ADDITIONS_12, ...DATA_SCIENCE_DEPTH_ADDITIONS_12, ...COMPUTER_SCIENCE_DEPTH_ADDITIONS_12]);
+  CURRICULUM_DATA, [...COMPUTER_SCIENCE_COMPLETION, ...CURRICULUM_EXPANSION, ...CURRICULUM_EXPANSION_2, ...CURRICULUM_EXPANSION_3, ...CURRICULUM_EXPANSION_4, ...CURRICULUM_EXPANSION_5, ...CURRICULUM_EXPANSION_6, ...OLYMPIAD_EXPANSION_7, ...COMPREHENSIVE_EXAM_EXPANSION_8, ...PLATFORM_COURSES_EXPANSION, ...COMPETITIVE_EXAM_EXPANSION, ...COMPETITIVE_EXAM_EXPANSION_2, ...GLOBAL_EXAM_PHYSICS_EXPANSION, ...GLOBAL_EXAM_KINEMATICS_EXPANSION, ...GLOBAL_EXAM_PHYSICS_COMPLETE_CORE, ...GLOBAL_EXAM_PHYSICS_REMAINDER, ...GLOBAL_EXAM_CHEMISTRY_CORE, ...GLOBAL_EXAM_CHEMISTRY_SYLLABUS_GAPS, ...GLOBAL_EXAM_ICHO_CHEMISTRY, ...GLOBAL_EXAM_BIOLOGY_CORE, ...GLOBAL_EXAM_BIOLOGY_DEPTH, ...GLOBAL_EXAM_BIOLOGY_SYLLABUS_GAPS, ...NEET_BIOLOGY_DETAILED_COVERAGE, ...GLOBAL_EXAM_PHYSICS_FOUNDATIONS, ...GLOBAL_EXAM_PHYSICS_ADVANCED, ...JEE_MAIN_PHYSICS_GAPS, ...JEE_MAIN_CHEMISTRY_GAPS, ...MATHEMATICS_COMPLETION, ...MATHEMATICS_SYLLABUS_GAPS, ...MATHEMATICS_ADVANCED_DEPTH, ...MATHEMATICS_OLYMPIAD_PROOF_DEPTH, ...MATHEMATICS_FOUNDATION_COMPLETION, ...JEE_MAIN_MATH_GAPS, ...DATA_SCIENCE_COMPLETION, ...ENGLISH_DEPTH_ADDITIONS, ...DATA_SCIENCE_DEPTH_ADDITIONS, ...COMPUTER_SCIENCE_DEPTH_ADDITIONS, ...ENGLISH_DEPTH_ADDITIONS_10, ...DATA_SCIENCE_DEPTH_ADDITIONS_10, ...COMPUTER_SCIENCE_DEPTH_ADDITIONS_10, ...ENGLISH_DEPTH_ADDITIONS_11, ...DATA_SCIENCE_DEPTH_ADDITIONS_11, ...COMPUTER_SCIENCE_DEPTH_ADDITIONS_11, ...ENGLISH_DEPTH_ADDITIONS_12, ...DATA_SCIENCE_DEPTH_ADDITIONS_12, ...COMPUTER_SCIENCE_DEPTH_ADDITIONS_12]);
 
 // Explicitly tag the Appendix C baseline Chemistry concepts for IChO filtering.
 // Advanced fields remain separately tagged in the dedicated IChO chapter additions.
@@ -2311,87 +2314,6 @@ for (const subject of CURRICULUM_DATA) {
     }
   }
 }
-
-// Exam-track mapping pass: attach the dedicated Indian exam tracks
-// (CBSE board, NSEP/NSEC/NSEB national qualifiers, INPhO/INChO/INBO national
-// Olympiads) to the foundational and Olympiad chapters that legitimately
-// belong to each track. This is additive and idempotent: existing
-// examTracks arrays are never cleared, duplicate ids are skipped, and
-// 'all' always remains the first entry. Chapters are matched by id, so a
-// renamed or removed chapter simply contributes nothing rather than silently
-// mis-tagging concepts.
-const EXAM_TRACK_CHAPTER_MAP: Record<string, ExamTrackId[]> = {
-  // CBSE board curriculum — core secondary-school chapters across subjects.
-  'math-ch-conics-geo': ['cbse'],
-  'math-ch-diff-calc': ['cbse'],
-  'math-ch-integral-calc': ['cbse'],
-  'math-ch-linalg': ['cbse'],
-  'math-ch-number-theory': ['cbse'],
-  'math-ch-prob-stats': ['cbse'],
-  'math-ch-discrete-math': ['cbse'],
-  'phys-ch-mechanics': ['cbse', 'nsep', 'inpho'],
-  'phys-ch-electromagnetism': ['cbse', 'nsep', 'inpho'],
-  'phys-ch-thermo': ['cbse', 'nsep', 'inpho'],
-  'phys-ch-waves-optics': ['cbse', 'nsep', 'inpho'],
-  'phys-ch-quantum-modern': ['cbse', 'nsep', 'inpho'],
-  'phys-ch-circuits-ac': ['cbse', 'nsep'],
-  'phys-ch-astrophysics': ['nsep', 'inpho'],
-  'phys-ch-ipho-olympiad': ['nsep', 'inpho'],
-  'phys-ch-ipho-relativity-nsejs': ['nsep', 'inpho'],
-  'chem-ch-organic': ['cbse', 'nsec', 'incho'],
-  'chem-ch-kinetics-thermo': ['cbse', 'nsec', 'incho'],
-  'chem-ch-bonding-mo': ['cbse', 'nsec', 'incho'],
-  'chem-ch-electrochemistry': ['cbse', 'nsec', 'incho'],
-  'chem-ch-inorganic-coordination': ['cbse', 'nsec', 'incho'],
-  'chem-ch-metallurgy-polymers': ['cbse', 'nsec'],
-  'chem-ch-spectroscopy-quantum': ['cbse', 'nsec', 'incho'],
-  'chem-ch-icho-olympiad': ['nsec', 'incho'],
-  'chem-ch-icho-pericyclic-nsejs': ['nsec', 'incho'],
-  'bio-ch-genetics': ['cbse', 'nseb', 'inbo'],
-  'bio-ch-cell-bio': ['cbse', 'nseb', 'inbo'],
-  'bio-ch-evolution': ['cbse', 'nseb', 'inbo'],
-  'bio-ch-physiology': ['cbse', 'nseb', 'inbo'],
-  'bio-ch-ecology': ['cbse', 'nseb', 'inbo'],
-  'bio-ch-biotech-comp': ['cbse', 'nseb'],
-  'bio-ch-immunology-neuro': ['cbse', 'nseb', 'inbo'],
-  'bio-ch-ibho-ijso-olympiad': ['nseb', 'inbo'],
-  'bio-ch-ibo-phylogenetics-plant': ['nseb', 'inbo'],
-  'eng-ch-reading-rhetoric': ['cbse'],
-  'eng-ch-grammar-syntax': ['cbse'],
-  'eng-ch-vocab-etymology': ['cbse'],
-  'eng-ch-academic-composition': ['cbse'],
-  'eng-ch-literary-analysis': ['cbse'],
-};
-
-function applyExamTrackMapping(
-  data: SubjectCurriculum[]
-): void {
-  for (const subject of data) {
-    for (const chapter of subject.chapters) {
-      const tracksToAdd = EXAM_TRACK_CHAPTER_MAP[chapter.id];
-      if (!tracksToAdd) continue;
-      for (const topic of chapter.topics) {
-        for (const subtopic of topic.subtopics) {
-          for (const concept of subtopic.concepts) {
-            // Skip concepts that are deliberately scoped to a single, specific
-            // exam track (e.g. the NEET-only detailed Biology coverage). These
-            // are intentionally narrow and must not be broadened by the
-            // chapter-level mapping below.
-            if (concept.examTracks.length === 1 && concept.examTracks[0] !== 'all') continue;
-            const existing = new Set(concept.examTracks);
-            // Ensure 'all' stays first, then append any new tracks in order.
-            const additions = tracksToAdd.filter((t) => !existing.has(t));
-            if (additions.length > 0) {
-              concept.examTracks = [...concept.examTracks, ...additions];
-            }
-          }
-        }
-      }
-    }
-  }
-}
-
-applyExamTrackMapping(CURRICULUM_DATA);
 
 // Attach authored, assumption-aware derivations/proofs to their stable concept IDs.
 for (const subject of CURRICULUM_DATA) {
