@@ -20,7 +20,31 @@ import {
   CONCEPT_ENRICHMENT_4,
 } from './curricula/conceptEnrichment';
 
+import { COMPUTER_SCIENCE_COMPLETION } from './curricula/computerScienceCompletion';
+import { GLOBAL_EXAM_CHEMISTRY_CORE } from './curricula/globalExamChemistryCore';
+import { GLOBAL_EXAM_CHEMISTRY_SYLLABUS_GAPS } from './curricula/globalExamChemistrySyllabusGaps';
+import { GLOBAL_EXAM_ICHO_CHEMISTRY, ICHO_CORE_CONCEPT_IDS } from './curricula/ichoChemistryCompletion';
+import { GLOBAL_EXAM_BIOLOGY_CORE, GLOBAL_EXAM_BIOLOGY_DEPTH } from './curricula/globalExamBiologyCore';
+import { GLOBAL_EXAM_BIOLOGY_SYLLABUS_GAPS } from './curricula/globalExamBiologySyllabusGaps';
+import { NEET_BIOLOGY_DETAILED_COVERAGE } from './curricula/neetBiologyDetailedCoverage';
 import { EXAM_TRACKS } from './curriculumMeta';
+import { CONCEPT_DERIVATIONS } from './curricula/conceptDerivations';
+import { GLOBAL_EXAM_PHYSICS_EXPANSION } from './curricula/globalExamPhysicsExpansion';
+import { GLOBAL_EXAM_KINEMATICS_EXPANSION } from './curricula/globalExamKinematicsExpansion';
+import { GLOBAL_EXAM_PHYSICS_COMPLETE_CORE } from './curricula/globalExamPhysicsCompleteCore';
+import { GLOBAL_EXAM_PHYSICS_REMAINDER } from './curricula/globalExamPhysicsRemainder';
+import { GLOBAL_EXAM_PHYSICS_FOUNDATIONS } from './curricula/globalExamPhysicsFoundations';
+import { GLOBAL_EXAM_PHYSICS_ADVANCED } from './curricula/globalExamPhysicsAdvanced';
+import { MATHEMATICS_COMPLETION } from './curricula/mathematicsCompletion';
+import { MATHEMATICS_SYLLABUS_GAPS } from './curricula/mathematicsSyllabusGaps';
+import { MATHEMATICS_ADVANCED_DEPTH } from './curricula/mathematicsAdvancedDepth';
+import { MATHEMATICS_OLYMPIAD_PROOF_DEPTH } from './curricula/mathematicsOlympiadProofDepth';
+import { MATHEMATICS_FOUNDATION_COMPLETION } from './curricula/mathematicsFoundationCompletion';
+import { DATA_SCIENCE_COMPLETION } from './curricula/dataScienceCompletion';
+import { ENGLISH_DEPTH_ADDITIONS, DATA_SCIENCE_DEPTH_ADDITIONS, COMPUTER_SCIENCE_DEPTH_ADDITIONS } from './curricula/multiSubjectDepth9';
+import { ENGLISH_DEPTH_ADDITIONS_10, DATA_SCIENCE_DEPTH_ADDITIONS_10, COMPUTER_SCIENCE_DEPTH_ADDITIONS_10 } from './curricula/multiSubjectDepth10';
+import { ENGLISH_DEPTH_ADDITIONS_11, DATA_SCIENCE_DEPTH_ADDITIONS_11, COMPUTER_SCIENCE_DEPTH_ADDITIONS_11 } from './curricula/multiSubjectDepth11';
+import { ENGLISH_DEPTH_ADDITIONS_12, DATA_SCIENCE_DEPTH_ADDITIONS_12, COMPUTER_SCIENCE_DEPTH_ADDITIONS_12 } from './curricula/multiSubjectDepth12';
 export { EXAM_TRACKS };
 
 const BASE_CURRICULUM_DATA: SubjectCurriculum[] = [
@@ -1808,7 +1832,7 @@ const BASE_CURRICULUM_DATA: SubjectCurriculum[] = [
       {
         id: 'bio-ch-genetics',
         subjectId: 'biology',
-        examTracks: ['all', 'ap_stem', 'stem_olympiad'],
+        examTracks: ['neet', 'nsejs', 'iapt_exams', 'stem_olympiad', 'ap_stem'],
         title: 'Molecular Genetics & Central Dogma',
         sequenceOrder: 1,
         description: 'DNA replication, transcription, RNA processing, ribosomal translation, and gene expression regulation.',
@@ -1829,7 +1853,7 @@ const BASE_CURRICULUM_DATA: SubjectCurriculum[] = [
                   {
                     id: 'concept-central-dogma',
                     subjectId: 'biology',
-                    examTracks: ['all', 'ap_stem', 'stem_olympiad'],
+                    examTracks: ['neet', 'nsejs', 'iapt_exams', 'stem_olympiad', 'ap_stem'],
                     chapterId: 'bio-ch-genetics',
                     topicId: 'bio-topic-central-dogma',
                     subtopicId: 'bio-sub-translation',
@@ -1877,7 +1901,7 @@ const BASE_CURRICULUM_DATA: SubjectCurriculum[] = [
       {
         id: 'bio-ch-cell-bio',
         subjectId: 'biology',
-        examTracks: ['all', 'ap_stem', 'stem_olympiad'],
+        examTracks: ['neet', 'nsejs', 'iapt_exams', 'stem_olympiad', 'ap_stem'],
         title: 'Cell Biology & Cellular Energetics',
         sequenceOrder: 2,
         description: 'Membrane transport (osmosis/active transport), glycolysis, Krebs cycle, oxidative phosphorylation, and ATP synthase mechanics.',
@@ -1898,7 +1922,7 @@ const BASE_CURRICULUM_DATA: SubjectCurriculum[] = [
                   {
                     id: 'concept-cellular-respiration-atp',
                     subjectId: 'biology',
-                    examTracks: ['all', 'ap_stem', 'stem_olympiad'],
+                    examTracks: ['neet', 'nsejs', 'iapt_exams', 'stem_olympiad', 'ap_stem'],
                     chapterId: 'bio-ch-cell-bio',
                     topicId: 'bio-topic-respiration',
                     subtopicId: 'bio-sub-atp-synthase',
@@ -1931,7 +1955,7 @@ const BASE_CURRICULUM_DATA: SubjectCurriculum[] = [
       {
         id: 'bio-ch-evolution',
         subjectId: 'biology',
-        examTracks: ['all', 'ap_stem', 'stem_olympiad'],
+        examTracks: ['neet', 'nsejs', 'iapt_exams', 'stem_olympiad', 'ap_stem'],
         title: 'Evolutionary Biology & Population Genetics',
         sequenceOrder: 3,
         description: 'Natural selection, genetic drift, founder effect, Hardy-Weinberg equilibrium $p^2 + 2pq + q^2 = 1$, and speciation mechanisms.',
@@ -1952,7 +1976,7 @@ const BASE_CURRICULUM_DATA: SubjectCurriculum[] = [
                   {
                     id: 'concept-hardy-weinberg',
                     subjectId: 'biology',
-                    examTracks: ['all', 'ap_stem', 'stem_olympiad'],
+                    examTracks: ['neet', 'nsejs', 'iapt_exams', 'stem_olympiad', 'ap_stem'],
                     chapterId: 'bio-ch-evolution',
                     topicId: 'bio-topic-hardy-weinberg',
                     subtopicId: 'bio-sub-allele-freq',
@@ -1985,7 +2009,7 @@ const BASE_CURRICULUM_DATA: SubjectCurriculum[] = [
       {
         id: 'bio-ch-physiology',
         subjectId: 'biology',
-        examTracks: ['all', 'ap_stem', 'stem_olympiad'],
+        examTracks: ['neet', 'nsejs', 'iapt_exams', 'stem_olympiad', 'ap_stem'],
         title: 'Human Physiology & Neurobiology',
         sequenceOrder: 4,
         description: 'Action potential generation, voltage-gated ion channels, synaptic transmission, cardiac cycle, and endocrine homeostasis.',
@@ -2006,7 +2030,7 @@ const BASE_CURRICULUM_DATA: SubjectCurriculum[] = [
                   {
                     id: 'concept-action-potential-neuro',
                     subjectId: 'biology',
-                    examTracks: ['all', 'ap_stem', 'stem_olympiad'],
+                    examTracks: ['neet', 'nsejs', 'iapt_exams', 'stem_olympiad', 'ap_stem'],
                     chapterId: 'bio-ch-physiology',
                     topicId: 'bio-topic-neuro',
                     subtopicId: 'bio-sub-action-potential',
@@ -2039,7 +2063,7 @@ const BASE_CURRICULUM_DATA: SubjectCurriculum[] = [
       {
         id: 'bio-ch-ecology',
         subjectId: 'biology',
-        examTracks: ['all', 'ap_stem'],
+        examTracks: ['neet', 'nsejs', 'iapt_exams', 'stem_olympiad', 'ap_stem'],
         title: 'Ecology, Ecosystem Dynamics & Biodiversity',
         sequenceOrder: 5,
         description: 'Trophic energy pyramids, 10% efficiency rule, biogeochemical carbon/nitrogen cycles, carrying capacity $K$, and population dynamics.',
@@ -2060,7 +2084,7 @@ const BASE_CURRICULUM_DATA: SubjectCurriculum[] = [
                   {
                     id: 'concept-logistic-population-growth',
                     subjectId: 'biology',
-                    examTracks: ['all', 'ap_stem'],
+                    examTracks: ['neet', 'nsejs', 'iapt_exams', 'stem_olympiad', 'ap_stem'],
                     chapterId: 'bio-ch-ecology',
                     topicId: 'bio-topic-population-dynamics',
                     subtopicId: 'bio-sub-logistic-growth',
@@ -2093,7 +2117,7 @@ const BASE_CURRICULUM_DATA: SubjectCurriculum[] = [
       {
         id: 'bio-ch-biotech-comp',
         subjectId: 'biology',
-        examTracks: ['all', 'stem_olympiad', 'iapt_exams', 'ap_stem'],
+        examTracks: ['neet', 'nsejs', 'iapt_exams', 'stem_olympiad', 'ap_stem'],
         title: 'Biotechnology, CRISPR-Cas9 & Genetic Engineering',
         sequenceOrder: 6,
         description: 'Restriction endonucleases, PCR thermal cycling, plasmid vectors, CRISPR sgRNA targeted cleavage, and DNA sequencing.',
@@ -2114,7 +2138,7 @@ const BASE_CURRICULUM_DATA: SubjectCurriculum[] = [
                   {
                     id: 'concept-crispr-cas9-pcr',
                     subjectId: 'biology',
-                    examTracks: ['all', 'stem_olympiad', 'iapt_exams'],
+                    examTracks: ['neet', 'nsejs', 'iapt_exams', 'stem_olympiad', 'ap_stem'],
                     chapterId: 'bio-ch-biotech-comp',
                     topicId: 'bio-topic-crispr-pcr',
                     subtopicId: 'bio-sub-crispr-cas9',
@@ -2149,7 +2173,7 @@ const BASE_CURRICULUM_DATA: SubjectCurriculum[] = [
       {
         id: 'bio-ch-nsejs-foundations',
         subjectId: 'biology',
-        examTracks: ['all', 'nsejs', 'iapt_exams', 'stem_olympiad'],
+        examTracks: ['neet', 'nsejs', 'iapt_exams', 'stem_olympiad', 'ap_stem'],
         title: 'NSEJS Junior Biology & Cell Physiology Invariants',
         sequenceOrder: 7,
         description: 'Mitochondrial respiration, enzyme Michaelis-Menten kinetics, osmosis/water potential, and Mendelian dihybrid ratios.',
@@ -2170,7 +2194,7 @@ const BASE_CURRICULUM_DATA: SubjectCurriculum[] = [
                   {
                     id: 'concept-osmosis-water-potential',
                     subjectId: 'biology',
-                    examTracks: ['all', 'nsejs', 'iapt_exams'],
+                    examTracks: ['neet', 'nsejs', 'iapt_exams', 'stem_olympiad', 'ap_stem'],
                     chapterId: 'bio-ch-nsejs-foundations',
                     topicId: 'bio-topic-enzyme-osmosis',
                     subtopicId: 'bio-sub-osmosis-water-potential',
@@ -2238,7 +2262,26 @@ export const CURRICULUM_DATA: SubjectCurriculum[] = [
 // studyable end to end. Additive only — no shipped chapter, topic or concept
 // is removed or reordered. Must run after the amplified-concept merge above so
 // newly added topics also receive their amplified concepts.
-applyCurriculumExpansion(CURRICULUM_DATA, [...CURRICULUM_EXPANSION, ...CURRICULUM_EXPANSION_2, ...CURRICULUM_EXPANSION_3, ...CURRICULUM_EXPANSION_4, ...CURRICULUM_EXPANSION_5, ...CURRICULUM_EXPANSION_6, ...OLYMPIAD_EXPANSION_7, ...COMPREHENSIVE_EXAM_EXPANSION_8, ...PLATFORM_COURSES_EXPANSION, ...COMPETITIVE_EXAM_EXPANSION, ...COMPETITIVE_EXAM_EXPANSION_2]);
+applyCurriculumExpansion(
+  CURRICULUM_DATA, [...COMPUTER_SCIENCE_COMPLETION, ...CURRICULUM_EXPANSION, ...CURRICULUM_EXPANSION_2, ...CURRICULUM_EXPANSION_3, ...CURRICULUM_EXPANSION_4, ...CURRICULUM_EXPANSION_5, ...CURRICULUM_EXPANSION_6, ...OLYMPIAD_EXPANSION_7, ...COMPREHENSIVE_EXAM_EXPANSION_8, ...PLATFORM_COURSES_EXPANSION, ...COMPETITIVE_EXAM_EXPANSION, ...COMPETITIVE_EXAM_EXPANSION_2, ...GLOBAL_EXAM_PHYSICS_EXPANSION, ...GLOBAL_EXAM_KINEMATICS_EXPANSION, ...GLOBAL_EXAM_PHYSICS_COMPLETE_CORE, ...GLOBAL_EXAM_PHYSICS_REMAINDER, ...GLOBAL_EXAM_CHEMISTRY_CORE, ...GLOBAL_EXAM_CHEMISTRY_SYLLABUS_GAPS, ...GLOBAL_EXAM_ICHO_CHEMISTRY, ...GLOBAL_EXAM_BIOLOGY_CORE, ...GLOBAL_EXAM_BIOLOGY_DEPTH, ...GLOBAL_EXAM_BIOLOGY_SYLLABUS_GAPS, ...NEET_BIOLOGY_DETAILED_COVERAGE, ...GLOBAL_EXAM_PHYSICS_FOUNDATIONS, ...GLOBAL_EXAM_PHYSICS_ADVANCED, ...MATHEMATICS_COMPLETION, ...MATHEMATICS_SYLLABUS_GAPS, ...MATHEMATICS_ADVANCED_DEPTH, ...MATHEMATICS_OLYMPIAD_PROOF_DEPTH, ...MATHEMATICS_FOUNDATION_COMPLETION, ...DATA_SCIENCE_COMPLETION, ...ENGLISH_DEPTH_ADDITIONS, ...DATA_SCIENCE_DEPTH_ADDITIONS, ...COMPUTER_SCIENCE_DEPTH_ADDITIONS, ...ENGLISH_DEPTH_ADDITIONS_10, ...DATA_SCIENCE_DEPTH_ADDITIONS_10, ...COMPUTER_SCIENCE_DEPTH_ADDITIONS_10, ...ENGLISH_DEPTH_ADDITIONS_11, ...DATA_SCIENCE_DEPTH_ADDITIONS_11, ...COMPUTER_SCIENCE_DEPTH_ADDITIONS_11, ...ENGLISH_DEPTH_ADDITIONS_12, ...DATA_SCIENCE_DEPTH_ADDITIONS_12, ...COMPUTER_SCIENCE_DEPTH_ADDITIONS_12]);
+
+// Explicitly tag the Appendix C baseline Chemistry concepts for IChO filtering.
+// Advanced fields remain separately tagged in the dedicated IChO chapter additions.
+const ICHO_CORE_CONCEPT_ID_SET = new Set<string>(ICHO_CORE_CONCEPT_IDS);
+for (const subject of CURRICULUM_DATA) {
+  if (subject.id !== 'chemistry') continue;
+  for (const chapter of subject.chapters) {
+    for (const topic of chapter.topics) {
+      for (const subtopic of topic.subtopics) {
+        for (const concept of subtopic.concepts) {
+          if (ICHO_CORE_CONCEPT_ID_SET.has(concept.id) && !concept.examTracks.includes('icho')) {
+            concept.examTracks = [...concept.examTracks, 'icho'];
+          }
+        }
+      }
+    }
+  }
+}
 
 // Content-completeness pass: fill the worked-example / pitfall / mini-check
 // gaps on concepts that shipped summary-only. Only empty sections are filled;
@@ -2330,6 +2373,11 @@ function applyExamTrackMapping(
       for (const topic of chapter.topics) {
         for (const subtopic of topic.subtopics) {
           for (const concept of subtopic.concepts) {
+            // Skip concepts that are deliberately scoped to a single, specific
+            // exam track (e.g. the NEET-only detailed Biology coverage). These
+            // are intentionally narrow and must not be broadened by the
+            // chapter-level mapping below.
+            if (concept.examTracks.length === 1 && concept.examTracks[0] !== 'all') continue;
             const existing = new Set(concept.examTracks);
             // Ensure 'all' stays first, then append any new tracks in order.
             const additions = tracksToAdd.filter((t) => !existing.has(t));
@@ -2345,6 +2393,27 @@ function applyExamTrackMapping(
 
 applyExamTrackMapping(CURRICULUM_DATA);
 
+// Attach authored, assumption-aware derivations/proofs to their stable concept IDs.
+for (const subject of CURRICULUM_DATA) {
+  for (const chapter of subject.chapters) {
+    for (const topic of chapter.topics) {
+      for (const subtopic of topic.subtopics) {
+        for (const concept of subtopic.concepts) {
+          const derivations = CONCEPT_DERIVATIONS[concept.id];
+          if (derivations?.length) {
+            concept.derivationsOrProofs = [
+              ...(concept.derivationsOrProofs || []),
+              ...derivations.filter((item) =>
+                !(concept.derivationsOrProofs || []).some((existing) => existing.id === item.id)
+              ),
+            ];
+          }
+        }
+      }
+    }
+  }
+}
+
 // Recompute topic concept counts once every merge has run, so the UI never
 // displays a stale count.
 for (const subject of CURRICULUM_DATA) {
@@ -2358,3 +2427,15 @@ for (const subject of CURRICULUM_DATA) {
   }
 }
 
+
+// Multiple additive curriculum packs may introduce chapters with overlapping
+// sequence numbers. Preserve their declared relative order, then canonicalise
+// the final per-subject sequence so navigation and curriculum integrity agree.
+for (const subject of CURRICULUM_DATA) {
+  subject.chapters.sort((left, right) => left.sequenceOrder - right.sequenceOrder);
+  subject.chapters.forEach((chapter, index) => {
+    chapter.sequenceOrder = index + 1;
+  });
+}
+
+// Chemistry expansion is registered in the curriculum pipeline.

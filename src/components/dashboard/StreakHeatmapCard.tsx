@@ -1,4 +1,6 @@
-import React, { useMemo, useState } from 'react';
+import React, { useId, useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { AnimatedNumber } from '../ui/AnimatedNumber';
 import {
   Flame,
   Shield,
@@ -52,6 +54,7 @@ export const StreakHeatmapCard: React.FC<StreakHeatmapCardProps> = ({
   onOpenStreakModal,
 }) => {
   const now = useMemo(() => new Date(), []);
+  const toggleLayoutId = useId();
   const [viewMode, setViewMode] = useState<'calendar' | 'heatmap'>('calendar');
   const [cursorMonth, setCursorMonth] = useState<{ year: number; month: number }>(() => ({
     year: now.getFullYear(),
@@ -112,16 +115,16 @@ export const StreakHeatmapCard: React.FC<StreakHeatmapCardProps> = ({
       {/* Top Row: Streak Count, Brief Summary & View Switcher */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-8 h-8 rounded-xl bg-[#FFB84D] text-ink flex items-center justify-center shrink-0">
-            <Flame className="w-4 h-4 fill-[#2D2A4A]" />
+          <div className="w-8 h-8 rounded-xl bg-[#FFB84D] text-ink flex items-center justify-center shrink-0 streak-emblem">
+            <Flame className={`w-4 h-4 fill-[#2D2A4A] ${milestone.current > 0 ? 'streak-flame-live' : ''}`} />
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
               <h3 className="text-sm font-bold text-ink font-display tabular-nums">
-                {milestone.current}-Day Streak
+                <AnimatedNumber value={milestone.current} suffix="-Day" /> Streak
               </h3>
               <span className="text-caption text-ink-soft tabular-nums">
-                Best {milestone.longest}d · {activeDayCount}/84d · {freezeShields} freeze
+                Best <AnimatedNumber value={milestone.longest} suffix="d" /> · <AnimatedNumber value={activeDayCount} suffix="/84d" /> · <AnimatedNumber value={freezeShields} suffix=" freeze" />
               </span>
             </div>
             <p className="text-caption text-ink-soft truncate">
@@ -138,34 +141,36 @@ export const StreakHeatmapCard: React.FC<StreakHeatmapCardProps> = ({
             aria-label="Streak view mode"
             className="inline-flex items-center p-0.5 rounded-lg bg-subtle border border-line"
           >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={viewMode === 'calendar'}
-              onClick={() => setViewMode('calendar')}
-              className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-caption font-bold transition-colors cursor-pointer ${
-                viewMode === 'calendar'
-                  ? 'bg-surface text-ink shadow-xs'
-                  : 'text-ink-soft hover:text-ink'
-              }`}
-            >
-              <CalendarIcon className="w-3 h-3" />
-              <span>Calendar</span>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={viewMode === 'heatmap'}
-              onClick={() => setViewMode('heatmap')}
-              className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-caption font-bold transition-colors cursor-pointer ${
-                viewMode === 'heatmap'
-                  ? 'bg-surface text-ink shadow-xs'
-                  : 'text-ink-soft hover:text-ink'
-              }`}
-            >
-              <Grid className="w-3 h-3" />
-              <span>12 Weeks</span>
-            </button>
+            {(
+              [
+                { id: 'calendar', label: 'Calendar', icon: CalendarIcon },
+                { id: 'heatmap', label: '12 Weeks', icon: Grid },
+              ] as const
+            ).map(({ id, label, icon: Icon }) => {
+              const selected = viewMode === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  onClick={() => setViewMode(id)}
+                  className={`relative inline-flex items-center gap-1 px-2 py-1 rounded-md text-caption font-bold transition-colors cursor-pointer ${
+                    selected ? 'text-ink' : 'text-ink-soft hover:text-ink'
+                  }`}
+                >
+                  {selected && (
+                    <motion.span
+                      layoutId={`streak-mode-${toggleLayoutId}`}
+                      transition={{ type: 'spring', stiffness: 460, damping: 32 }}
+                      className="absolute inset-0 rounded-md bg-surface shadow-xs"
+                    />
+                  )}
+                  <Icon className="relative z-10 w-3 h-3" />
+                  <span className="relative z-10">{label}</span>
+                </button>
+              );
+            })}
           </div>
 
           {onOpenStreakModal && (
@@ -192,9 +197,11 @@ export const StreakHeatmapCard: React.FC<StreakHeatmapCardProps> = ({
         </div>
 
         <div className="w-full h-2.5 rounded-lg bg-subtle overflow-hidden border border-line">
-          <div
-            className="h-full rounded-lg bg-action transition-all duration-300"
-            style={{ width: `${Math.max(4, milestone.progressPercent)}%` }}
+          <motion.div
+            initial={{ width: 0 }}
+            animate={{ width: `${Math.max(4, milestone.progressPercent)}%` }}
+            transition={{ type: 'spring', stiffness: 120, damping: 20 }}
+            className="h-full rounded-lg bg-gradient-to-r from-action via-brand to-amber-400"
             role="progressbar"
             aria-label="Progress toward next streak milestone"
             aria-valuemin={0}
@@ -209,13 +216,13 @@ export const StreakHeatmapCard: React.FC<StreakHeatmapCardProps> = ({
             return (
               <span
                 key={`ms-${m}`}
-                className={
+                className={`streak-milestone-icon ${
                   reached
                     ? 'text-[#4CAF8E] dark:text-[#5AC29E] font-extrabold'
                     : m === milestone.nextMilestone
                     ? 'text-brand-text dark:text-[#A89CF7] font-extrabold'
                     : ''
-                }
+                }`}
               >
                 {reached ? `✓${m}d` : `${m}d`}
               </span>
@@ -226,8 +233,16 @@ export const StreakHeatmapCard: React.FC<StreakHeatmapCardProps> = ({
 
       {/* Calendar or 12-Week Grid Body (fits inside 375px with zero horizontal scroll) */}
       <div className="pt-2 border-t border-line space-y-2">
+        <AnimatePresence mode="wait" initial={false}>
         {viewMode === 'calendar' ? (
-          <div className="space-y-1.5">
+          <motion.div
+            key={`cal-${cursorMonth.year}-${cursorMonth.month}`}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+            className="space-y-1.5"
+          >
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5">
                 <span className="text-xs font-bold text-ink">
@@ -303,9 +318,16 @@ export const StreakHeatmapCard: React.FC<StreakHeatmapCardProps> = ({
                 );
               })}
             </div>
-          </div>
+          </motion.div>
         ) : (
-          <div className="space-y-1.5">
+          <motion.div
+            key="heatmap-12w"
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+            className="space-y-1.5"
+          >
             <div className="grid grid-cols-12 gap-1">
               {weeks.map((week, weekIdx) => (
                 <div key={`week-${weekIdx}`} className="flex flex-col gap-1 min-w-0">
@@ -346,8 +368,9 @@ export const StreakHeatmapCard: React.FC<StreakHeatmapCardProps> = ({
                 </div>
               ))}
             </div>
-          </div>
+          </motion.div>
         )}
+        </AnimatePresence>
 
         {/* Single-line Compact Telemetry Footer + Legend */}
         <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-caption text-ink-soft">

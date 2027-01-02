@@ -20,6 +20,12 @@ export type ExamTrackId =
   | 'ai_ml_foundations'
   | 'general_stem'
   | 'imo'
+  | 'egmo'
+  | 'bmo'
+  | 'ipho'
+  | 'icho'
+  | 'ioi'
+  | 'ioitc'
   | 'sat'
   | 'act'
   | 'ioict'
@@ -110,6 +116,28 @@ export type InteractiveWidgetType =
   | 'dna_transcription'
   | 'vector_projection';
 
+export interface DerivationOrProof {
+  id: string;
+  title: string;
+  kind: 'derivation' | 'proof';
+  prerequisites: string[];
+  steps: string[];
+  conclusion: string;
+  validityConditions: string[];
+  examTracks: ExamTrackId[];
+}
+
+export interface OfficialQuestionProvenance {
+  issuingBody: string;
+  examName: string;
+  year: number;
+  paperOrSession?: string;
+  questionNumber?: string;
+  officialSourceUrl: string;
+  answerKeySourceUrl?: string;
+  verificationStatus: 'verified_official' | 'source_pending' | 'unverified';
+}
+
 export interface ConceptDetail {
   id: string;
   subjectId: SubjectId;
@@ -128,6 +156,8 @@ export interface ConceptDetail {
   intuitiveExplanation: string;
   keyFormulas: Array<{ label: string; latex: string; explanation: string }>;
   keyObservations: string[];
+  /** Rigorous, concept-linked derivations and proofs; never inferred from formulas. */
+  derivationsOrProofs?: DerivationOrProof[];
   
   // Worked Examples & Pitfalls
   workedExamples: WorkedExample[];
@@ -137,8 +167,8 @@ export interface ConceptDetail {
   interactiveWidget?: InteractiveWidgetType;
   
   // Graph Navigation
-  prerequisites: Array<{ id: string; title: string; subjectId: SubjectId }>;
-  relatedConcepts: Array<{ id: string; title: string; subjectId: SubjectId }>;
+  prerequisites: Array<{ id: string; title: string; subjectId: SubjectId; examTracks?: ExamTrackId[] }>;
+  relatedConcepts: Array<{ id: string; title: string; subjectId: SubjectId; examTracks?: ExamTrackId[] }>;
   
   // Diagnostic mini-check
   miniCheckQuestion?: {
@@ -226,6 +256,9 @@ export interface QuestionBankItem {
   
   tags: string[];
   source: string;
+  sourceType?: 'official_pyq' | 'learnco_authored' | 'ai_generated' | 'creator_imported';
+  /** Present only for authentic past-paper questions; generated practice must not use this field. */
+  officialProvenance?: OfficialQuestionProvenance;
   verificationStatus: 'verified' | 'creator_imported' | 'ai_synthesized';
   /**
    * Present only on genuine historical past-paper (PYQ) questions. When set,

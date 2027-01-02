@@ -247,6 +247,89 @@
 @keyframes lift-in { from { opacity: .15; transform: translateY(6px); } }
 @keyframes grow-bar { from { transform: scaleX(0); } }
 @keyframes slide-in { from { opacity: .15; transform: translateX(24px); } }
+@keyframes flame-flicker {
+  0%, 100% { transform: scale(1) rotate(-2deg); filter: drop-shadow(0 0 0 rgba(251, 146, 60, 0)); }
+  25% { transform: scale(1.08, 1.12) rotate(2deg); filter: drop-shadow(0 0 6px rgba(251, 146, 60, 0.55)); }
+  50% { transform: scale(0.97, 1.04) rotate(-1deg); filter: drop-shadow(0 0 4px rgba(245, 158, 11, 0.45)); }
+  75% { transform: scale(1.06, 1.1) rotate(1.5deg); filter: drop-shadow(0 0 8px rgba(249, 115, 22, 0.6)); }
+}
+@keyframes streak-pop {
+  0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.55); }
+  35% { transform: scale(1.16); box-shadow: 0 0 0 10px rgba(249, 115, 22, 0); }
+  70% { transform: scale(0.97); }
+  100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(249, 115, 22, 0); }
+}
+@keyframes badge-shimmer {
+  0% { transform: translateX(-120%) skewX(-20deg); }
+  60%, 100% { transform: translateX(240%) skewX(-20deg); }
+}
+@keyframes rank-rise {
+  0% { opacity: 0; transform: translateY(10px) scale(0.86); }
+  60% { opacity: 1; transform: translateY(-2px) scale(1.06); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes trophy-float {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-4px) rotate(3deg); }
+}
+@keyframes tab-content-enter {
+  0% { opacity: 0; transform: translateY(8px) scale(0.994); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes tab-pop {
+  0% { transform: scale(0.96); }
+  60% { transform: scale(1.03); }
+  100% { transform: scale(1); }
+}
+@keyframes row-promo-glow {
+  0% { background-color: rgba(16, 185, 129, 0.24); }
+  100% { background-color: transparent; }
+}
+
+@utility streak-flame-live {
+  animation: flame-flicker 1.9s ease-in-out infinite;
+  transform-origin: 50% 85%;
+  will-change: transform, filter;
+}
+@utility streak-pop {
+  animation: streak-pop 650ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@utility rank-rise {
+  animation: rank-rise 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@utility trophy-float {
+  animation: trophy-float 2.8s ease-in-out infinite;
+}
+@utility tab-panel-enter {
+  animation: tab-content-enter 250ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@utility row-promo-glow {
+  animation: row-promo-glow 1.6s ease-out;
+}
+.promo-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+.promo-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  animation: badge-shimmer 4.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* Crisp micro-spring pop on every tab switch across the app */
+[role='tablist'] [role='tab'] {
+  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, box-shadow 180ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+[role='tablist'] [role='tab'][aria-selected='true'] {
+  animation: tab-pop 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+[role='tabpanel'] {
+  animation: tab-content-enter 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
 
 @layer components {
   .brand-lockup { display: inline-flex; align-items: center; gap: .48rem; color: var(--color-text-primary); font-weight: 800; letter-spacing: -.058em; line-height: 1; user-select: none; }
@@ -405,3 +488,61 @@
 .market-stars { display: inline-flex; align-items: center; gap: 1px; color: var(--color-border-strong); }
 .market-stars .lucide-star { fill: transparent; }
 .market-stars .lucide-star.is-filled { color: #D97706; fill: #F59E0B; }
+
+
+/* Small, non-layout-shifting feedback for changing progress metrics. */
+@keyframes metric-highlight {
+  0% { text-shadow: 0 0 0 rgba(108, 92, 231, 0); }
+  45% { text-shadow: 0 0 12px rgba(108, 92, 231, 0.28); }
+  100% { text-shadow: 0 0 0 rgba(108, 92, 231, 0); }
+}
+.metric-highlight { animation: metric-highlight 560ms ease-out; }
+
+
+/* Premium motion layer: energetic feedback with layout-safe transforms. */
+@keyframes podium-aura {
+  0%, 100% { opacity: .32; transform: scale(.92); }
+  50% { opacity: .72; transform: scale(1.06); }
+}
+@keyframes podium-sheen {
+  0% { transform: translateX(-150%) rotate(12deg); opacity: 0; }
+  18% { opacity: .7; }
+  55%, 100% { transform: translateX(240%) rotate(12deg); opacity: 0; }
+}
+@keyframes streak-orbit {
+  0% { transform: scale(.72); opacity: .7; }
+  100% { transform: scale(1.55); opacity: 0; }
+}
+@keyframes milestone-glint {
+  0%, 100% { filter: drop-shadow(0 0 0 rgba(251,191,36,0)); }
+  50% { filter: drop-shadow(0 0 7px rgba(251,191,36,.72)); }
+}
+@keyframes promotion-arrow {
+  0%, 100% { transform: translateY(1px); }
+  50% { transform: translateY(-4px); }
+}
+.podium-entry { position: relative; isolation: isolate; }
+.podium-entry > * { position: relative; z-index: 1; }
+.podium-entry::before {
+  content: ''; position: absolute; z-index: 0; inset: 14% 8% 2%;
+  border-radius: 24px; background: radial-gradient(ellipse, rgba(167,139,250,.20), transparent 70%);
+  opacity: .5; pointer-events: none; animation: podium-aura 3.4s ease-in-out infinite;
+}
+.podium-entry::after {
+  content: ''; position: absolute; z-index: 2; top: 0; bottom: 0; left: -35%; width: 32%;
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,.22), transparent);
+  pointer-events: none; animation: podium-sheen 5.8s ease-in-out infinite;
+}
+.podium-entry:nth-child(2)::after { animation-delay: .8s; }
+.podium-entry:nth-child(3)::after { animation-delay: 1.6s; }
+.streak-emblem { position: relative; isolation: isolate; }
+.streak-emblem::after {
+  content: ''; position: absolute; inset: -3px; border: 1px solid rgba(249,115,22,.58);
+  border-radius: inherit; pointer-events: none; animation: streak-orbit 2.2s ease-out infinite;
+}
+.streak-milestone-icon { animation: milestone-glint 2.4s ease-in-out infinite; }
+.promotion-arrow-motion { animation: promotion-arrow 850ms ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .podium-entry::before, .podium-entry::after, .streak-emblem::after,
+  .streak-milestone-icon, .promotion-arrow-motion { animation: none !important; }
+}

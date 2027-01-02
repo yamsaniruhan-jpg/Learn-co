@@ -42,6 +42,11 @@ interface TopicSeed {
   description: string;
   estimatedHours: number;
   subtopics: SubtopicSeed[];
+  /** Optional metadata accepted by imported chapter-topic seeds. */
+  newChapter?: ChapterAddition['newChapter'];
+  subjectId?: SubjectId;
+  chapterId?: string;
+  examTracks?: ConceptDetail['examTracks'];
 }
 
 export interface ChapterAddition {
@@ -59,17 +64,24 @@ export interface ChapterAddition {
 }
 
 const ALL: ConceptDetail['examTracks'] = ['all'];
+const BIOLOGY_TRACKS: ConceptDetail['examTracks'] = ['neet', 'nsejs', 'iapt_exams', 'stem_olympiad', 'ap_stem'];
+
+function resolveExamTracks(subjectId: SubjectId, configured?: ConceptDetail['examTracks']): ConceptDetail['examTracks'] {
+  if (subjectId !== 'biology') return configured ?? ALL;
+  const specific = (configured ?? BIOLOGY_TRACKS).filter((track) => track !== 'all');
+  return specific.length ? specific : BIOLOGY_TRACKS;
+}
 
 /** Build a fully-formed TopicItem from a compact seed. */
 export function buildTopic(subjectId: SubjectId, chapterId: string, seed: TopicSeed): TopicItem {
-  const subtopics = seed.subtopics.map((subtopic) => {
+  const subtopics = (Array.isArray(seed.subtopics) ? seed.subtopics : []).map((subtopic) => {
     const concepts: ConceptDetail[] = subtopic.concepts.map((concept) => ({
       ...concept,
       subjectId,
       chapterId,
       topicId: seed.id,
       subtopicId: subtopic.id,
-      examTracks: concept.examTracks ?? ALL,
+      examTracks: resolveExamTracks(subjectId, concept.examTracks),
     }));
 
     return {
@@ -1510,7 +1522,7 @@ export function applyCurriculumExpansion(
       chapter = {
         id: addition.newChapter.id,
         subjectId: addition.subjectId,
-        examTracks: addition.examTracks ?? ALL,
+        examTracks: resolveExamTracks(addition.subjectId, addition.examTracks),
         title: addition.newChapter.title,
         sequenceOrder: addition.newChapter.sequenceOrder,
         description: addition.newChapter.description,
@@ -1525,6 +1537,7 @@ export function applyCurriculumExpansion(
 
     for (const topicSeed of addition.topics ?? []) {
       // Never duplicate a topic id; the expansion is idempotent.
+      if (!topicSeed.id || !topicSeed.title || !Array.isArray(topicSeed.subtopics)) continue;
       if (chapter.topics.some((existing) => existing.id === topicSeed.id)) continue;
       chapter.topics.push(buildTopic(addition.subjectId, chapter.id, topicSeed));
       topicsAdded += 1;

@@ -1,5 +1,6 @@
 import { createPortal } from 'react-dom';
 import React, { useState } from 'react';
+import { motion } from 'motion/react';
 import { PanelLeftClose, PanelLeftOpen, Settings2, LayoutGrid, ChevronRight, LogIn, CircleHelp, ArrowRight } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { calculateLevelFromXp } from '../../types/auth';
@@ -7,6 +8,7 @@ import { FEATURES_BY_ID } from '../../utils/navigationFeatures';
 import { BrandLogo } from '../ui/BrandLogo';
 import { Progress } from '../ui/Progress';
 import { MobileAllTabsNav } from './MobileAllTabsNav';
+import { useLanguage } from '../../i18n/LanguageContext';
 
 interface SidebarProps {
   activeTab: string;
@@ -18,10 +20,11 @@ interface SidebarProps {
 }
 
 const primary = ['dashboard', 'learn', 'copilot', 'practice', 'planner', 'intelligence'];
-const tools = ['create', 'saved', 'focus', 'study-rooms'];
+const tools = ['create', 'study-studio', 'saved', 'focus', 'study-rooms'];
 
 function SidebarInner({ activeTab, setActiveTab, dailyAllowanceRemaining, onSettings, onSignIn, onOpenGuide }: SidebarProps) {
   const { isAuthenticated, user, gamification } = useAuth();
+  const { t } = useLanguage();
   const [collapsed, setCollapsed] = useState(() => {
     try { return localStorage.getItem('learnco:compact') === 'true'; } catch { return false; }
   });
@@ -31,11 +34,21 @@ function SidebarInner({ activeTab, setActiveTab, dailyAllowanceRemaining, onSett
   const extra = ![...primary, ...tools, 'profile'].includes(activeTab) ? FEATURES_BY_ID.get(activeTab) : undefined;
   function item(id: string) {
     const { icon: Icon, label } = FEATURES_BY_ID.get(id)!;
+    const translated = t(`nav.${id}`, label);
+    const active = activeTab === id;
     return (
-      <button key={id} type="button" aria-current={activeTab === id ? 'page' : undefined}
-        className="rail-item" title={label} aria-label={label} onClick={() => setActiveTab(id)}>
-        <Icon size={20} /><span>{label}</span>
-        {id === 'copilot' && <span className="rail-ai">AI</span>}
+      <button key={id} type="button" aria-current={active ? 'page' : undefined}
+        className="rail-item" title={translated} aria-label={translated} onClick={() => setActiveTab(id)}>
+        {active && (
+          <motion.span
+            layoutId="sidebar-active-pill"
+            aria-hidden="true"
+            transition={{ type: 'spring', stiffness: 460, damping: 34 }}
+            className="sidebar-active-pill"
+          />
+        )}
+        <Icon size={20} className="relative z-10" /><span className="relative z-10">{translated}</span>
+        {id === 'copilot' && <span className="rail-ai relative z-10">AI</span>}
       </button>
     );
   }
@@ -54,12 +67,12 @@ function SidebarInner({ activeTab, setActiveTab, dailyAllowanceRemaining, onSett
       <div className="rail-content scrollbar-hide">
         <nav aria-label="Workspace" className="rail-nav">{primary.map(item)}</nav>
         <div className="rail-divider" />
-        <span className="rail-caption">Study tools</span>
+        <span className="rail-caption">{t('nav.studyTools', 'Study tools')}</span>
         <nav aria-label="Study tools" className="rail-nav">
           {tools.map(item)}
-          <button type="button" className="rail-item" aria-label="More tools" title="More tools" aria-haspopup="dialog"
+          <button type="button" className="rail-item" aria-label={t('nav.moreTools', 'More tools')} title={t('nav.moreTools', 'More tools')} aria-haspopup="dialog"
             aria-expanded={moreOpen} onClick={() => setMoreOpen(true)}>
-            <LayoutGrid size={20}/><span>More tools</span><ChevronRight className="ml-auto rail-more" size={16}/>
+            <LayoutGrid size={20}/><span>{t('nav.moreTools', 'More tools')}</span><ChevronRight className="ms-auto rail-more rtl:rotate-180" size={16}/>
           </button>
           {extra && item(extra.id)}
         </nav>
@@ -78,9 +91,9 @@ function SidebarInner({ activeTab, setActiveTab, dailyAllowanceRemaining, onSett
               <span className="rail-login">Sign in to save progress <ArrowRight size={14} /></span>
             </button>
           )}
-          <button type="button" className="rail-item" onClick={onSettings} title="Settings" aria-label="Settings" aria-current={activeTab === 'profile' ? 'page' : undefined}><Settings2 size={20} /><span>Settings</span></button>
-          <button type="button" className="rail-item" onClick={onOpenGuide} title="Help & support" aria-label="Help & support"><CircleHelp size={20} /><span>Help & support</span></button>
-          {!isAuthenticated && <button type="button" className="rail-item rail-compact-signin" onClick={onSignIn} aria-label="Sign in" title="Sign in"><LogIn size={20}/></button>}
+          <button type="button" className="rail-item" onClick={onSettings} title={t('nav.settings', 'Settings')} aria-label={t('nav.settings', 'Settings')} aria-current={activeTab === 'profile' ? 'page' : undefined}><Settings2 size={20} /><span>{t('nav.settings', 'Settings')}</span></button>
+          <button type="button" className="rail-item" onClick={onOpenGuide} title={t('nav.help', 'Help & support')} aria-label={t('nav.help', 'Help & support')}><CircleHelp size={20} /><span>{t('nav.help', 'Help & support')}</span></button>
+          {!isAuthenticated && <button type="button" className="rail-item rail-compact-signin" onClick={onSignIn} aria-label={t('topbar.signIn', 'Sign in')} title={t('topbar.signIn', 'Sign in')}><LogIn size={20}/></button>}
         </div>
       </div>
       {moreOpen && createPortal(<MobileAllTabsNav desktop activeTab={activeTab} setActiveTab={setActiveTab}

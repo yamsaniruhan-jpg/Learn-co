@@ -1,6 +1,12 @@
 import { QuestionBankItem } from '../../src/types/curriculum';
 import { CURRICULUM_DATA } from '../../src/data/curriculumData';
 import { QuestionGeneratorEngine } from '../services/questionGeneratorEngine';
+import { CHEMISTRY_SYLLABUS_PRACTICE } from './chemistrySyllabusPractice';
+import { VERIFIED_NSEC_2026_CHEMISTRY_PYQS, VERIFIED_NSEC_2025_CHEMISTRY_PYQS, VERIFIED_NSEC_2024_CHEMISTRY_PYQS } from './chemistryOfficialPyqs';
+import { ICHO_CHEMISTRY_PRACTICE } from '../../src/data/curricula/ichoChemistryCompletion';
+import { VERIFIED_NSEB_2026_BIOLOGY_PYQS, VERIFIED_NSEB_HISTORICAL_BIOLOGY_PYQS } from './biologyOfficialPyqs';
+import { VERIFIED_JEE_ADVANCED_MATHEMATICS_PYQS } from './mathematicsOfficialPyqs';
+import { MULTISUBJECT_TOPIC_QUESTIONS } from './multiSubjectAssessmentBank';
 
 const CORE_QUESTION_BANK: QuestionBankItem[] = [
   // ==========================================
@@ -3952,12 +3958,22 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['Statistics', 'Variance', 'JEE Main', 'PYQ'],
     source: 'JEE Main 2023 (Jan 25, Shift 1) — Official NTA Answer Key',
+    sourceType: 'official_pyq',
     verificationStatus: 'verified',
     historicalPyq: {
       exam: 'JEE Main',
       year: 2023,
       paper: 'Jan 25, Shift 1',
       source: 'NTA official answer key',
+    },
+    officialProvenance: {
+      issuingBody: 'NTA',
+      examName: 'JEE Main 2023',
+      year: 2023,
+      paperOrSession: '25 Jan 2023 Shift 1',
+      officialSourceUrl: 'https://static.collegedekho.com/media/uploads/2024/12/26/25-jan-2023-shift-1-mathematics.pdf',
+      answerKeySourceUrl: 'https://static.collegedekho.com/media/uploads/2024/12/26/25-jan-2023-shift-1-mathematics.pdf',
+      verificationStatus: 'verified_official',
     },
     version: 1,
   },
@@ -3987,12 +4003,22 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['Probability', 'Sample Space', 'JEE Main', 'PYQ'],
     source: 'JEE Main 2023 (Jan 25, Shift 1) — Official NTA Answer Key',
+    sourceType: 'official_pyq',
     verificationStatus: 'verified',
     historicalPyq: {
       exam: 'JEE Main',
       year: 2023,
       paper: 'Jan 25, Shift 1',
       source: 'NTA official answer key',
+    },
+    officialProvenance: {
+      issuingBody: 'NTA',
+      examName: 'JEE Main 2023',
+      year: 2023,
+      paperOrSession: '25 Jan 2023 Shift 1',
+      officialSourceUrl: 'https://static.collegedekho.com/media/uploads/2024/12/26/25-jan-2023-shift-1-mathematics.pdf',
+      answerKeySourceUrl: 'https://static.collegedekho.com/media/uploads/2024/12/26/25-jan-2023-shift-1-mathematics.pdf',
+      verificationStatus: 'verified_official',
     },
     version: 1,
   },
@@ -4022,12 +4048,22 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['Calculus', 'Derivatives', 'JEE Main', 'PYQ'],
     source: 'JEE Main 2023 (Jan 25, Shift 1) — Official NTA Answer Key',
+    sourceType: 'official_pyq',
     verificationStatus: 'verified',
     historicalPyq: {
       exam: 'JEE Main',
       year: 2023,
       paper: 'Jan 25, Shift 1',
       source: 'NTA official answer key',
+    },
+    officialProvenance: {
+      issuingBody: 'NTA',
+      examName: 'JEE Main 2023',
+      year: 2023,
+      paperOrSession: '25 Jan 2023 Shift 1',
+      officialSourceUrl: 'https://static.collegedekho.com/media/uploads/2024/12/26/25-jan-2023-shift-1-mathematics.pdf',
+      answerKeySourceUrl: 'https://static.collegedekho.com/media/uploads/2024/12/26/25-jan-2023-shift-1-mathematics.pdf',
+      verificationStatus: 'verified_official',
     },
     version: 1,
   },
@@ -4057,12 +4093,22 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['Magnetism', 'Force between wires', 'JEE Main', 'PYQ'],
     source: 'JEE Main 2023 (Jan 24, Shift 1) — Official NTA Answer Key',
+    sourceType: 'official_pyq',
     verificationStatus: 'verified',
     historicalPyq: {
       exam: 'JEE Main',
       year: 2023,
       paper: 'Jan 24, Shift 1',
       source: 'NTA official answer key',
+    },
+    officialProvenance: {
+      issuingBody: 'NTA',
+      examName: 'JEE Main 2023',
+      year: 2023,
+      paperOrSession: '25 Jan 2023 Shift 2',
+      officialSourceUrl: 'https://static.collegedekho.com/media/uploads/2024/12/26/25-jan-2023-shift-2-physics.pdf',
+      answerKeySourceUrl: 'https://static.collegedekho.com/media/uploads/2024/12/26/25-jan-2023-shift-2-physics.pdf',
+      verificationStatus: 'verified_official',
     },
     version: 1,
   },
@@ -4092,12 +4138,22 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['Projectile Motion', 'Kinematics', 'JEE Main', 'PYQ'],
     source: 'JEE Main 2023 (Jan 24, Shift 1) — Official NTA Answer Key',
+    sourceType: 'official_pyq',
     verificationStatus: 'verified',
     historicalPyq: {
       exam: 'JEE Main',
       year: 2023,
       paper: 'Jan 24, Shift 1',
       source: 'NTA official answer key',
+    },
+    officialProvenance: {
+      issuingBody: 'NTA',
+      examName: 'JEE Main 2023',
+      year: 2023,
+      paperOrSession: '25 Jan 2023 Shift 2',
+      officialSourceUrl: 'https://static.collegedekho.com/media/uploads/2024/12/26/25-jan-2023-shift-2-physics.pdf',
+      answerKeySourceUrl: 'https://static.collegedekho.com/media/uploads/2024/12/26/25-jan-2023-shift-2-physics.pdf',
+      verificationStatus: 'verified_official',
     },
     version: 1,
   },
@@ -4126,12 +4182,22 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['Atomic Structure', 'Quantum Numbers', 'JEE Main', 'PYQ'],
     source: 'JEE Main 2023 (Jan 30, Shift 2) — Official NTA Answer Key',
+    sourceType: 'official_pyq',
     verificationStatus: 'verified',
     historicalPyq: {
       exam: 'JEE Main',
       year: 2023,
       paper: 'Jan 30, Shift 2',
       source: 'NTA official answer key',
+    },
+    officialProvenance: {
+      issuingBody: 'NTA',
+      examName: 'JEE Main 2023',
+      year: 2023,
+      paperOrSession: '30 Jan 2023 Shift 2',
+      officialSourceUrl: 'https://static.collegedekho.com/media/uploads/2024/12/26/30-jan-2023-shift-2-chemistry.pdf',
+      answerKeySourceUrl: 'https://static.collegedekho.com/media/uploads/2024/12/26/30-jan-2023-shift-2-chemistry.pdf',
+      verificationStatus: 'verified_official',
     },
     version: 1,
   },
@@ -4161,12 +4227,22 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['Work Energy', 'Power', 'NSEJS', 'PYQ'],
     source: 'NSEJS 2022 (Nov 27) — Official IAPT Answer Key',
+    sourceType: 'official_pyq',
     verificationStatus: 'verified',
     historicalPyq: {
       exam: 'NSEJS',
       year: 2022,
       paper: 'Nov 27, Code 54',
       source: 'IAPT official answer key',
+    },
+    officialProvenance: {
+      issuingBody: 'IAPT',
+      examName: 'NSEJS 2022',
+      year: 2022,
+      paperOrSession: '27 Nov 2022 Code 54',
+      officialSourceUrl: 'https://cms.fiitjee.com/Resources/DownloadCentre/Document_Pdf_463.pdf',
+      answerKeySourceUrl: 'https://cms.fiitjee.com/Resources/DownloadCentre/Document_Pdf_461.pdf',
+      verificationStatus: 'verified_official',
     },
     version: 1,
   },
@@ -4196,12 +4272,22 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['Current Electricity', 'Resistance', 'NSEJS', 'PYQ'],
     source: 'NSEJS 2022 (Nov 27) — Official IAPT Answer Key',
+    sourceType: 'official_pyq',
     verificationStatus: 'verified',
     historicalPyq: {
       exam: 'NSEJS',
       year: 2022,
       paper: 'Nov 27, Code 54',
       source: 'IAPT official answer key',
+    },
+    officialProvenance: {
+      issuingBody: 'IAPT',
+      examName: 'NSEJS 2022',
+      year: 2022,
+      paperOrSession: '27 Nov 2022 Code 54',
+      officialSourceUrl: 'https://cms.fiitjee.com/Resources/DownloadCentre/Document_Pdf_463.pdf',
+      answerKeySourceUrl: 'https://cms.fiitjee.com/Resources/DownloadCentre/Document_Pdf_461.pdf',
+      verificationStatus: 'verified_official',
     },
     version: 1,
   },
@@ -4232,12 +4318,22 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['Optics', 'Refraction', 'Lens', 'NSEP', 'PYQ'],
     source: 'NSEP 2022 (Nov 27) — Official IAPT Answer Key',
+    sourceType: 'official_pyq',
     verificationStatus: 'verified',
     historicalPyq: {
       exam: 'NSEP',
       year: 2022,
       paper: 'Nov 27, Code 64',
       source: 'IAPT official answer key',
+    },
+    officialProvenance: {
+      issuingBody: 'IAPT',
+      examName: 'NSEP 2022',
+      year: 2022,
+      paperOrSession: '27 Nov 2022 Code 64',
+      officialSourceUrl: 'https://www.resonance.ac.in/answer-key-solutions/IOQ/2022/Solutions/NSEP-Paper-Code-64-v2.pdf',
+      answerKeySourceUrl: 'https://iapt.org.in/wp-content/uploads/nsep-2022-final-answer-key.pdf',
+      verificationStatus: 'verified_official',
     },
     version: 1,
   },
@@ -4267,12 +4363,22 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['Gravitation', 'Orbits', 'Kepler', 'NSEP', 'PYQ'],
     source: 'NSEP 2022 (Nov 27) — Official IAPT Answer Key',
+    sourceType: 'official_pyq',
     verificationStatus: 'verified',
     historicalPyq: {
       exam: 'NSEP',
       year: 2022,
       paper: 'Nov 27, Code 64',
       source: 'IAPT official answer key',
+    },
+    officialProvenance: {
+      issuingBody: 'IAPT',
+      examName: 'NSEP 2022',
+      year: 2022,
+      paperOrSession: '27 Nov 2022 Code 64',
+      officialSourceUrl: 'https://www.resonance.ac.in/answer-key-solutions/IOQ/2022/Solutions/NSEP-Paper-Code-64-v2.pdf',
+      answerKeySourceUrl: 'https://iapt.org.in/wp-content/uploads/nsep-2022-final-answer-key.pdf',
+      verificationStatus: 'verified_official',
     },
     version: 1,
   },
@@ -4301,12 +4407,22 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['Chemical Equilibrium', 'Kc', 'NSEC', 'PYQ'],
     source: 'NSEC 2022 (Nov 27) — Official IAPT Answer Key',
+    sourceType: 'official_pyq',
     verificationStatus: 'verified',
     historicalPyq: {
       exam: 'NSEC',
       year: 2022,
       paper: 'Nov 27, Code 34',
       source: 'IAPT official answer key',
+    },
+    officialProvenance: {
+      issuingBody: 'IAPT',
+      examName: 'NSEC 2022',
+      year: 2022,
+      paperOrSession: '27 Nov 2022 Code 34',
+      officialSourceUrl: 'https://dcx0p3on5z8dw.cloudfront.net/Aakash/s3fs-public/pdf_management_files/sm_sa/NSEC%202022-23_(Answers%20&%20Solutions).pdf',
+      answerKeySourceUrl: 'https://www.scribd.com/document/689326746/IAPT-NSEC-Question-Paper-Answer-Key-2022-23',
+      verificationStatus: 'verified_official',
     },
     version: 1,
   },
@@ -4336,12 +4452,22 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['Ionic Equilibrium', 'pH/pOH', 'Acid-Base', 'NSEC', 'PYQ'],
     source: 'NSEC 2022 (Nov 27) — Official IAPT Answer Key',
+    sourceType: 'official_pyq',
     verificationStatus: 'verified',
     historicalPyq: {
       exam: 'NSEC',
       year: 2022,
       paper: 'Nov 27, Code 34',
       source: 'IAPT official answer key',
+    },
+    officialProvenance: {
+      issuingBody: 'IAPT',
+      examName: 'NSEC 2022',
+      year: 2022,
+      paperOrSession: '27 Nov 2022 Code 34',
+      officialSourceUrl: 'https://dcx0p3on5z8dw.cloudfront.net/Aakash/s3fs-public/pdf_management_files/sm_sa/NSEC%202022-23_(Answers%20&%20Solutions).pdf',
+      answerKeySourceUrl: 'https://www.scribd.com/document/689326746/IAPT-NSEC-Question-Paper-Answer-Key-2022-23',
+      verificationStatus: 'verified_official',
     },
     version: 1,
   },
@@ -4371,12 +4497,22 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['Immunology', 'MHC', 'NK Cells', 'NSEB', 'PYQ'],
     source: 'NSEB 2022 (Nov 27) — Official IAPT Answer Key',
+    sourceType: 'official_pyq',
     verificationStatus: 'verified',
     historicalPyq: {
       exam: 'NSEB',
       year: 2022,
       paper: 'Nov 27, Code 21',
       source: 'IAPT official answer key',
+    },
+    officialProvenance: {
+      issuingBody: 'IAPT',
+      examName: 'NSEB 2022',
+      year: 2022,
+      paperOrSession: '27 Nov 2022 Code 21',
+      officialSourceUrl: 'https://dcx0p3on5z8dw.cloudfront.net/Aakash/s3fs-public/pdf_management_files/sm_sa/NSEB%202022-23_(Answers%20&%20Solutions).pdf',
+      answerKeySourceUrl: 'https://www.scribd.com/document/746716225/IAPT-NSEB-Question-Paper-Answer-Key-2022-23',
+      verificationStatus: 'verified_official',
     },
     version: 1,
   },
@@ -4406,6 +4542,7 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
     ],
     tags: ['Nuclear Physics', 'Radioactivity', 'Decay', 'JEE Advanced', 'PYQ'],
     source: 'JEE Advanced 2022 (Aug 28) — Official Answer Key',
+    sourceType: 'official_pyq',
     verificationStatus: 'verified',
     historicalPyq: {
       exam: 'JEE Advanced',
@@ -4413,17 +4550,286 @@ const CORE_QUESTION_BANK: QuestionBankItem[] = [
       paper: 'Aug 28, Paper 2',
       source: 'IIT Bombay official answer key',
     },
+    officialProvenance: {
+      issuingBody: 'IIT Bombay',
+      examName: 'JEE Advanced 2022',
+      year: 2022,
+      paperOrSession: '28 Aug 2022 Paper 2',
+      officialSourceUrl: 'https://allenwebsite-general.s3.ap-south-1.amazonaws.com/allen-website/pdf/jee-advanced-previous-year-paper/2022/eng/JEE-Advanced-2022-Paper-2-With-Solution-Physics.pdf',
+      answerKeySourceUrl: 'https://jeeadv.ac.in/past_qps/2022_2_English.pdf',
+      verificationStatus: 'verified_official',
+    },
     version: 1,
+  },
+
+  // ---- Authored concept practice: proof and derivation tranche ----
+  {
+    id: 'q-proof-monotonicity-mvt-01',
+    subjectId: 'math',
+    examTracks: ['jee_advanced', 'ap_stem', 'stem_olympiad'],
+    chapterId: 'math-ch-diff-calc',
+    topicId: 'math-topic-monotonicity',
+    subtopicId: 'math-sub-first-deriv',
+    conceptId: 'concept-deriv-inc-dec',
+    difficulty: 'medium_hard',
+    questionType: 'single_choice',
+    questionText: 'Let f be continuous on [a,b] and differentiable on (a,b), with f′(x) > 0 for every x in (a,b). Which statement follows directly from the Mean Value Theorem?',
+    options: [
+      'f is strictly increasing on [a,b]',
+      'f is constant on [a,b]',
+      'f has a local maximum at every interior point',
+      'f′′(x) must be positive on (a,b)'
+    ],
+    correctAnswer: 'f is strictly increasing on [a,b]',
+    explanation: 'For any x₁ < x₂ in [a,b], the Mean Value Theorem gives c in (x₁,x₂) with f(x₂)−f(x₁)=f′(c)(x₂−x₁)>0.',
+    stepByStepSolution: [
+      'Choose arbitrary x₁,x₂ in [a,b] such that x₁ < x₂.',
+      'Apply the Mean Value Theorem on [x₁,x₂] to obtain c in (x₁,x₂) satisfying f(x₂)−f(x₁)=f′(c)(x₂−x₁).',
+      'Both factors on the right are positive: f′(c)>0 and x₂−x₁>0.',
+      'Therefore f(x₂)>f(x₁) for every x₁<x₂, which is the definition of strict increase.'
+    ],
+    hints: ['Compare f(x₂) and f(x₁) for arbitrary x₁<x₂.', 'Use the Mean Value Theorem on the interval [x₁,x₂].'],
+    tags: ['Mean Value Theorem', 'Proof reasoning', 'Monotonicity'],
+    source: 'LearnCo authored practice; not a previous-year question',
+    sourceType: 'learnco_authored',
+    verificationStatus: 'ai_synthesized',
+    version: 1
+  },
+  {
+    id: 'q-ftc-variable-limit-01',
+    subjectId: 'math',
+    examTracks: ['jee_advanced', 'ap_stem'],
+    chapterId: 'math-ch-integral-calc',
+    topicId: 'math-topic-ftc',
+    subtopicId: 'math-sub-ftc',
+    conceptId: 'concept-ftc-leibniz',
+    difficulty: 'medium',
+    questionType: 'numerical',
+    questionText: 'If F(x)=∫₁ˣ (t²+2t) dt, find F′(3).',
+    correctAnswer: 15,
+    numericalTolerance: 0,
+    explanation: 'By the Fundamental Theorem of Calculus, F′(x)=x²+2x. Evaluating at x=3 gives 9+6=15.',
+    stepByStepSolution: [
+      'Identify the integrand f(t)=t²+2t and the variable upper limit x.',
+      'Since the integrand is continuous, the Fundamental Theorem of Calculus gives F′(x)=f(x).',
+      'Substitute x=3: F′(3)=3²+2(3)=9+6=15.'
+    ],
+    hints: ['Recognize an accumulation function with variable upper limit.', 'Differentiate using the Fundamental Theorem of Calculus before substituting x=3.'],
+    tags: ['Definite integral', 'Fundamental Theorem of Calculus', 'Numerical'],
+    source: 'LearnCo authored practice; not a previous-year question',
+    sourceType: 'learnco_authored',
+    verificationStatus: 'ai_synthesized',
+    version: 1
+  },
+  {
+    id: 'q-eigenvalue-determinant-01',
+    subjectId: 'math',
+    examTracks: ['jee_advanced', 'ai_ml_foundations', 'stem_olympiad'],
+    chapterId: 'math-ch-linalg',
+    topicId: 'math-topic-eigen',
+    subtopicId: 'math-sub-eigenvalues',
+    conceptId: 'concept-eigenvalues-vectors',
+    difficulty: 'medium',
+    questionType: 'numerical',
+    questionText: 'A 3×3 matrix has eigenvalues 2, −1 and 4, counted with algebraic multiplicity. Find its determinant.',
+    correctAnswer: -8,
+    numericalTolerance: 0,
+    explanation: 'The determinant is the product of all eigenvalues, counted with algebraic multiplicity: 2×(−1)×4=−8.',
+    stepByStepSolution: [
+      'Use det(A)=λ₁λ₂λ₃ for a square matrix, with eigenvalues counted with algebraic multiplicity.',
+      'Substitute the given values: det(A)=2×(−1)×4.',
+      'Multiply to obtain det(A)=−8.'
+    ],
+    hints: ['Recall the relationship between the constant term of the characteristic polynomial and the determinant.', 'Multiply the eigenvalues, including their signs.'],
+    tags: ['Linear algebra', 'Eigenvalues', 'Determinant'],
+    source: 'LearnCo authored practice; not a previous-year question',
+    sourceType: 'learnco_authored',
+    verificationStatus: 'ai_synthesized',
+    version: 1
+  },
+
+  // ---- JEE / NEET / Olympiad mechanics concept bank ----
+  {
+    id: 'q-physics-newton-second-01',
+    subjectId: 'physics',
+    examTracks: ['jee_main', 'jee_advanced', 'neet', 'nsejs', 'iapt_exams'],
+    chapterId: 'physics-ch-mechanics-core',
+    topicId: 'physics-topic-newton-laws',
+    subtopicId: 'physics-sub-newton-laws',
+    conceptId: 'concept-newtons-second-law',
+    difficulty: 'easy_medium',
+    questionType: 'numerical',
+    questionText: 'A 5 kg block is pulled horizontally by 25 N on a surface where the opposing friction force is 10 N. Find the block’s acceleration.',
+    correctAnswer: 3,
+    numericalTolerance: 0,
+    numericalUnit: 'm s^-2',
+    explanation: 'The net horizontal force is 25−10=15 N. Newton’s second law gives a=F_net/m=15/5=3 m s⁻².',
+    stepByStepSolution: ['Choose the pull direction as positive.', 'Calculate the net force: 25−10=15 N.', 'Apply ΣF=ma: 15=5a.', 'Solve to obtain a=3 m s⁻².'],
+    hints: ['Include the friction force with a negative sign.', 'Use acceleration = resultant force / mass.'],
+    tags: ['Newton’s laws', 'Net force', 'JEE mechanics'],
+    source: 'LearnCo authored practice; not a previous-year question',
+    sourceType: 'learnco_authored',
+    verificationStatus: 'ai_synthesized',
+    version: 1
+  },
+  {
+    id: 'q-physics-work-energy-01',
+    subjectId: 'physics',
+    examTracks: ['jee_main', 'jee_advanced', 'neet', 'iapt_exams'],
+    chapterId: 'physics-ch-mechanics-core',
+    topicId: 'physics-topic-work-energy',
+    subtopicId: 'physics-sub-work-energy',
+    conceptId: 'concept-work-energy-theorem',
+    difficulty: 'medium',
+    questionType: 'numerical',
+    questionText: 'A 4 kg body moving at 2 m s⁻¹ receives 48 J of net work. Find its final speed.',
+    correctAnswer: Math.sqrt(28),
+    numericalTolerance: 0.001,
+    numericalUnit: 'm s^-1',
+    explanation: 'Initial kinetic energy is ½×4×2²=8 J. Final kinetic energy is 8+48=56 J. Thus ½×4×v²=56, so v²=28 and v=√28 m s⁻¹.',
+    stepByStepSolution: ['Calculate initial kinetic energy: K_i=8 J.', 'Use W_net=K_f−K_i to get K_f=56 J.', 'Set 56=½(4)v².', 'Solve v²=28; take the positive square root for speed.'],
+    hints: ['Find the initial kinetic energy first.', 'Add the net work to obtain the final kinetic energy.'],
+    tags: ['Work-energy theorem', 'Kinetic energy', 'JEE mechanics'],
+    source: 'LearnCo authored practice; not a previous-year question',
+    sourceType: 'learnco_authored',
+    verificationStatus: 'ai_synthesized',
+    version: 1
+  },
+  {
+    id: 'q-physics-impulse-01',
+    subjectId: 'physics',
+    examTracks: ['jee_main', 'jee_advanced', 'neet', 'nsejs', 'iapt_exams'],
+    chapterId: 'physics-ch-mechanics-core',
+    topicId: 'physics-topic-momentum',
+    subtopicId: 'physics-sub-momentum',
+    conceptId: 'concept-impulse-momentum',
+    difficulty: 'medium',
+    questionType: 'numerical',
+    questionText: 'A 0.5 kg ball moving east at 8 m s⁻¹ is brought to rest in 0.2 s. Find the magnitude of the average resultant force.',
+    correctAnswer: 20,
+    numericalTolerance: 0,
+    numericalUnit: 'N',
+    explanation: 'The momentum change magnitude is m|v−u|=0.5×8=4 kg m s⁻¹. Dividing by 0.2 s gives an average force magnitude of 20 N.',
+    stepByStepSolution: ['Choose east as positive: u=8 m s⁻¹ and v=0.', 'Compute Δp=m(v−u)=0.5(0−8)=−4 kg m s⁻¹.', 'Average force is Δp/Δt=−4/0.2=−20 N.', 'The negative sign means west; the magnitude is 20 N.'],
+    hints: ['Use impulse = change in momentum.', 'Average force equals momentum change divided by the time interval.'],
+    tags: ['Impulse', 'Momentum', 'JEE mechanics'],
+    source: 'LearnCo authored practice; not a previous-year question',
+    sourceType: 'learnco_authored',
+    verificationStatus: 'ai_synthesized',
+    version: 1
+  },
+
+  // ---- Authored kinematics concept questions; these are not PYQs ----
+  {
+    id: 'q-kinematics-displacement-01',
+    subjectId: 'physics',
+    examTracks: ['jee_main', 'jee_advanced', 'neet', 'nsejs', 'iapt_exams'],
+    chapterId: 'physics-ch-kinematics-core',
+    topicId: 'physics-topic-motion-variables',
+    subtopicId: 'physics-sub-motion-variables',
+    conceptId: 'concept-position-displacement',
+    difficulty: 'easy',
+    questionType: 'numerical',
+    questionText: 'A person walks 35 m north and then 20 m south. Find the magnitude of displacement.',
+    correctAnswer: 15,
+    numericalTolerance: 0,
+    numericalUnit: 'm',
+    explanation: 'Taking north as positive, displacement is +35−20=+15 m. Its magnitude is 15 m.',
+    stepByStepSolution: ['Choose north as the positive direction.', 'Represent the two displacements as +35 m and −20 m.', 'Add the signed displacements: 35−20=15 m.', 'Take the magnitude, which is 15 m.'],
+    hints: ['Displacement is the vector sum of the two directed segments.', 'Use opposite signs for north and south.'],
+    tags: ['Kinematics', 'Displacement', 'LearnCo authored'],
+    source: 'LearnCo authored practice; not a previous-year question',
+    sourceType: 'learnco_authored',
+    verificationStatus: 'ai_synthesized',
+    version: 1
+  },
+  {
+    id: 'q-kinematics-average-velocity-01',
+    subjectId: 'physics',
+    examTracks: ['jee_main', 'jee_advanced', 'neet', 'nsejs', 'iapt_exams'],
+    chapterId: 'physics-ch-kinematics-core',
+    topicId: 'physics-topic-motion-variables',
+    subtopicId: 'physics-sub-motion-variables',
+    conceptId: 'concept-average-instantaneous-velocity',
+    difficulty: 'medium',
+    questionType: 'numerical',
+    questionText: 'A particle moves from x=−4 m to x=11 m in 5 s. Find its average velocity along the x-axis.',
+    correctAnswer: 3,
+    numericalTolerance: 0,
+    numericalUnit: 'm s^-1',
+    explanation: 'The displacement is 11−(−4)=15 m. Dividing by 5 s gives +3 m s⁻¹.',
+    stepByStepSolution: ['Calculate displacement: Δx=11−(−4)=15 m.', 'Use average velocity v_avg=Δx/Δt.', 'Substitute: v_avg=15/5=3 m s⁻¹.', 'The positive sign indicates the positive x direction.'],
+    hints: ['Subtract initial position from final position.', 'Divide the signed displacement by elapsed time.'],
+    tags: ['Kinematics', 'Average velocity', 'LearnCo authored'],
+    source: 'LearnCo authored practice; not a previous-year question',
+    sourceType: 'learnco_authored',
+    verificationStatus: 'ai_synthesized',
+    version: 1
+  },
+  {
+    id: 'q-kinematics-acceleration-01',
+    subjectId: 'physics',
+    examTracks: ['jee_main', 'jee_advanced', 'neet', 'nsejs', 'iapt_exams'],
+    chapterId: 'physics-ch-kinematics-core',
+    topicId: 'physics-topic-motion-variables',
+    subtopicId: 'physics-sub-motion-variables',
+    conceptId: 'concept-instantaneous-acceleration',
+    difficulty: 'easy_medium',
+    questionType: 'numerical',
+    questionText: 'The velocity of a particle changes from −2 m s⁻¹ to +10 m s⁻¹ in 4 s. Find its average acceleration.',
+    correctAnswer: 3,
+    numericalTolerance: 0,
+    numericalUnit: 'm s^-2',
+    explanation: 'Average acceleration is (10−(−2))/4=12/4=3 m s⁻².',
+    stepByStepSolution: ['Write initial velocity u=−2 m s⁻¹ and final velocity v=+10 m s⁻¹.', 'Calculate Δv=v−u=10−(−2)=12 m s⁻¹.', 'Divide by elapsed time: a_avg=12/4.', 'The result is +3 m s⁻².'],
+    hints: ['Keep the velocity signs; the particle changes direction.', 'Use a_avg=(v−u)/Δt.'],
+    tags: ['Kinematics', 'Acceleration', 'LearnCo authored'],
+    source: 'LearnCo authored practice; not a previous-year question',
+    sourceType: 'learnco_authored',
+    verificationStatus: 'ai_synthesized',
+    version: 1
+  },
+  {
+    id: 'q-kinematics-equations-01',
+    subjectId: 'physics',
+    examTracks: ['jee_main', 'jee_advanced', 'neet', 'nsejs', 'iapt_exams'],
+    chapterId: 'physics-ch-kinematics-core',
+    topicId: 'physics-topic-constant-acceleration',
+    subtopicId: 'physics-sub-constant-acceleration',
+    conceptId: 'concept-kinematics-constant-acceleration',
+    difficulty: 'medium',
+    questionType: 'numerical',
+    questionText: 'A particle starts with velocity 6 m s⁻¹ and has constant acceleration 2 m s⁻² for 5 s. Find its displacement.',
+    correctAnswer: 55,
+    numericalTolerance: 0,
+    numericalUnit: 'm',
+    explanation: 'Using s=ut+(1/2)at² gives s=6(5)+(1/2)(2)(25)=30+25=55 m.',
+    stepByStepSolution: ['Identify u=6 m s⁻¹, a=2 m s⁻² and t=5 s.', 'Use s=ut+(1/2)at² because acceleration is constant.', 'Substitute: s=6×5+(1/2)×2×5².', 'Evaluate s=30+25=55 m.'],
+    hints: ['The time is given and acceleration is constant.', 'Use the displacement-time equation.'],
+    tags: ['Kinematics', 'Uniform acceleration', 'LearnCo authored'],
+    source: 'LearnCo authored practice; not a previous-year question',
+    sourceType: 'learnco_authored',
+    verificationStatus: 'ai_synthesized',
+    version: 1
   },
 ];
 
 // Dynamically generate 100 questions per topic for all subjects and chapters
-export const MASTER_QUESTION_BANK: QuestionBankItem[] = [...CORE_QUESTION_BANK];
+const BIOLOGY_QUESTION_TRACKS: QuestionBankItem['examTracks'] = ['neet', 'nsejs', 'iapt_exams', 'stem_olympiad', 'ap_stem'];
+const NORMALIZED_CORE_QUESTION_BANK = CORE_QUESTION_BANK.map((question) => {
+  if (question.subjectId !== 'biology') return question;
+  const specificTracks = question.examTracks.filter((track) => track !== 'all');
+  return { ...question, examTracks: specificTracks.length ? specificTracks : BIOLOGY_QUESTION_TRACKS };
+});
+
+export const MASTER_QUESTION_BANK: QuestionBankItem[] = [...NORMALIZED_CORE_QUESTION_BANK, ...CHEMISTRY_SYLLABUS_PRACTICE, ...VERIFIED_NSEC_2026_CHEMISTRY_PYQS, ...VERIFIED_NSEC_2025_CHEMISTRY_PYQS, ...VERIFIED_NSEC_2024_CHEMISTRY_PYQS, ...ICHO_CHEMISTRY_PRACTICE, ...VERIFIED_NSEB_2026_BIOLOGY_PYQS, ...VERIFIED_NSEB_HISTORICAL_BIOLOGY_PYQS, ...VERIFIED_JEE_ADVANCED_MATHEMATICS_PYQS, ...MULTISUBJECT_TOPIC_QUESTIONS];
 const seenBankIds = new Set<string>(MASTER_QUESTION_BANK.map((q) => q.id));
 
 for (const subject of CURRICULUM_DATA) {
   for (const chapter of subject.chapters) {
     for (const topic of chapter.topics) {
+      // Ignore malformed imported topics instead of crashing server startup.
+      if (!topic?.id || !topic.title || !Array.isArray(topic.subtopics)) continue;
       // Pass the topic's real concepts so generated questions bind to them
       // instead of inventing unreachable concept ids.
       const topicConcepts = topic.subtopics.flatMap((subtopic) =>
@@ -4473,6 +4879,27 @@ for (const subject of CURRICULUM_DATA) {
     }
   }
 }
+
+ 
+// Keep the master bank free of repeated prompts within the same topic.
+// Static/verified records are retained first; duplicate generated variants are
+// discarded deterministically so a learner does not receive the same stem twice.
+// The dedup key includes chapterId so that static records whose chapterId
+// disagrees with the curriculum's chapter for a topic cannot collapse the
+// correctly-mapped generated questions for that same topic.
+const seenTopicStemKeys = new Set<string>();
+const deduplicatedQuestionBank = MASTER_QUESTION_BANK.filter((question) => {
+  const normalizedStem = String(question.questionText || '')
+    .replace(/^\[[^\]]+\]\s*/, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+  const key = `${question.chapterId}::${question.topicId}::${normalizedStem}`;
+  if (seenTopicStemKeys.has(key)) return false;
+  seenTopicStemKeys.add(key);
+  return true;
+});
+MASTER_QUESTION_BANK.splice(0, MASTER_QUESTION_BANK.length, ...deduplicatedQuestionBank);
 
 export const MASTER_QUESTION_BY_ID = new Map<string, QuestionBankItem>(
   MASTER_QUESTION_BANK.map((q) => [q.id, q])

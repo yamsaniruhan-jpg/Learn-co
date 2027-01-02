@@ -129,6 +129,19 @@ import type {
 } from '../src/types/aiCost';
 export { hashSessionToken };
 
+export interface LearningContestRecord {
+  contestId: string;
+  userId: string;
+  track: string;
+  title: string;
+  durationSeconds: number;
+  questionIds: string[];
+  startedAt: string;
+  status: 'active' | 'submitting' | 'submitted' | 'expired';
+  submittedAt?: string;
+  resultSummary?: { totalQuestions: number; correctCount: number; accuracy: number; totalXpEarned: number };
+}
+
 export interface AuditLogEntry {
   id: string;
   timestamp: string;
@@ -190,6 +203,7 @@ export interface DatabaseState {
   aiQuestionBank: Record<string, ReusableQuestionEntry>;
   auditLogs: AuditLogEntry[];
   notifications: any[];
+  learningContests: Record<string, LearningContestRecord>;
 }
 
 const DB_FILE_PATH = process.env.LEARNCO_DB_FILE ? path.resolve(process.env.LEARNCO_DB_FILE) : path.join(process.cwd(), '.learnco_db.json');
@@ -255,6 +269,7 @@ let memoryDb: DatabaseState = {
   aiQuestionBank: {},
   auditLogs: [],
   notifications: [],
+  learningContests: {},
 };
 
 // Mutex lock for thread-safe operations on user records with timeout safety
@@ -490,7 +505,7 @@ export function loadDbFromDisk() {
         // Restore all persisted state, not just profiles and a subset of resources.
         for (const key of ['attemptsById', 'creatorResourceVersions', 'creatorJobs',
           'copilotConversations', 'copilotMessages', 'mentorProfiles', 'mentorApplications', 'mentorshipRequests',
-          'mentorshipRelationships', 'mentorshipGoals', 'mentorshipTasks', 'mentorshipSessions',
+          'mentorshipRelationships', 'mentorshipGoals', 'mentorshipTasks', 'learningContests', 'mentorshipSessions',
           'mentorshipMessages', 'studyScheduleSettings', 'studyPlanVersions', 'studyActiveSessions'] as const) {
           if (parsed[key] && typeof parsed[key] === 'object' && !Array.isArray(parsed[key])) {
             (memoryDb as any)[key] = { ...memoryDb[key], ...parsed[key] };
@@ -748,16 +763,16 @@ export class Database {
     void persistMistakeToSql(mistake);
   }
 
-  static persistAttemptToSql(
+  static async persistAttemptToSql(
     attempt: QuestionAttemptRecord,
     gamification?: UserGamification | null,
     xpTx?: XPTransaction | null,
     mistake?: MistakeRecord | null
-  ): void {
+  ): Promise<void> {
     attemptsIndex.len = -1;
     if (xpTx) xpTxIndex.len = -1;
     if (mistake) mistakesIndex.len = -1;
-    void persistPracticeAttemptAtomicToSql(attempt, gamification, xpTx, mistake);
+    await persistPracticeAttemptAtomicToSql(attempt, gamification, xpTx, mistake);
   }
 
   static cacheResolvedSqlIdentity(resolved: {
@@ -5556,6 +5571,29 @@ export class Database {
     saveDbToDisk();
     void persistDomainRecordToSql('gamification_extras', extras.userId, extras.userId, extras as unknown as Record<string, any>);
     return extras;
+  }
+
+  static getLearningContest(contestId: string): LearningContestRecord | null {
+    return memoryDb.learningContests?.[contestId] || null;
+  }
+
+  static getActiveLearningContestForUser(userId: string): LearningContestRecord | null {
+    return Object.values(memoryDb.learningContests || {})
+      .filter((record) => record.userId === userId && record.status === 'active')
+      .sort((a, b) => Date.parse(b.startedAt) - Date.parse(a.startedAt))[0] || null;
+  }
+
+  static async saveLearningContest(record: LearningContestRecord): Promise<void> {
+    if (!memoryDb.learningContests) memoryDb.learningContests = {};
+    memoryDb.learningContests[record.contestId] = record;
+    saveDbToDisk();
+    await persistDomainRecordToSql('learning_contest', record.contestId, record.userId, record as unknown as Record<string, any>);
+  }
+
+  static async deleteLearningContest(contestId: string): Promise<void> {
+    if (memoryDb.learningContests) delete memoryDb.learningContests[contestId];
+    saveDbToDisk();
+    await deleteDomainRecordFromSql('learning_contest', contestId);
   }
 
   // ==================== AI COST GOVERNANCE, CREDITS, CACHE & BANK ====================

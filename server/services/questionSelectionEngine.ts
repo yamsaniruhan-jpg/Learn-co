@@ -1,4 +1,5 @@
 import { MASTER_QUESTION_BANK } from '../data/questionBankData';
+import { isIchoChemistryQuestion } from './olympiadQuestionFilters';
 import { CURRICULUM_DATA } from '../../src/data/curriculumData';
 import { Database } from '../db';
 import {
@@ -85,8 +86,17 @@ export class QuestionSelectionEngine {
     // Filter by track if specified
     if (config.examTrack && config.examTrack !== 'all') {
       candidatePool = candidatePool.filter(
-        (q) => q.examTracks.includes(config.examTrack!) || q.examTracks.includes('all')
+        (q) =>
+          q.examTracks.includes(config.examTrack!) ||
+          (config.examTrack === 'ioitc' && q.examTracks.includes('ioi')) ||
+          q.examTracks.includes('all')
       );
+    }
+
+    // IOITC is a specialised training-camp pathway. Never silently substitute
+    // unrelated general CS questions when no IOI-tagged material is available.
+    if (config.examTrack === 'ioitc' && candidatePool.length === 0) {
+      return [];
     }
 
     // Filter by chapter/topic/subtopic/concept if specified
@@ -546,10 +556,7 @@ export class QuestionSelectionEngine {
       if (track === 'icho') {
         return (
           q.subjectId === 'chemistry' &&
-          (q.examTracks.includes('iapt_exams') ||
-            q.examTracks.includes('stem_olympiad') ||
-            q.chapterId.includes('icho') ||
-            q.difficulty !== 'easy')
+          isIchoChemistryQuestion(q)
         );
       }
       if (track === 'ibho') {
@@ -608,10 +615,10 @@ export class QuestionSelectionEngine {
     // Mix ~40% fresh parameterized quantitative Olympiad items + ~60% unseen bank items
     const paramTarget = Math.max(2, Math.ceil(questionCount * 0.4));
     const bankTarget = Math.max(0, questionCount - paramTarget);
-    const chosenBank = dedupedBank.slice(0, bankTarget);
+    const chosenBank = dedupedBank.slice(0, track === 'icho' ? questionCount : bankTarget);
     chosenBank.forEach((q) => seenIds.add(q.id));
 
-    const neededParam = questionCount - chosenBank.length;
+    const neededParam = track === 'icho' ? 0 : questionCount - chosenBank.length;
     const paramItems = generateFreshParameterizedQuestions({
       count: neededParam,
       olympiadDiscipline: track,

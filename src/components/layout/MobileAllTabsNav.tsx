@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { motion } from 'motion/react';
 import { Download, Grid2x2Plus, Loader2 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { PWAInstallButton } from '../pwa/PWAInstallButton';
@@ -44,13 +45,30 @@ function MobileAllTabsNavInner({activeTab, setActiveTab, dailyAllowanceRemaining
       {!desktop && <nav aria-label="Mobile feature navigation" className="mobile-rail">
         {primary.map(id => {
           const {shortLabel, icon: Icon} = FEATURES_BY_ID.get(id)!;
-          return <button key={id} type="button" onClick={() => select(id)} aria-current={activeTab === id ? 'page' : undefined}>
-            <Icon size={21}/><span>{id === 'copilot' ? 'AI tutor' : shortLabel}</span>
+          const isActive = activeTab === id;
+          return <button key={id} type="button" className="relative" onClick={() => select(id)} aria-current={isActive ? 'page' : undefined}>
+            {isActive && (
+              <motion.span
+                layoutId="mobile-rail-active"
+                aria-hidden="true"
+                transition={{ type: 'spring', stiffness: 480, damping: 34 }}
+                className="mobile-rail-pill"
+              />
+            )}
+            <Icon size={21} className="relative z-10"/><span className="relative z-10">{id === 'copilot' ? 'AI tutor' : shortLabel}</span>
           </button>;
         })}
-        <button type="button" onClick={() => setIsOpen(true)} aria-haspopup="dialog" aria-expanded={isOpen}
+        <button type="button" className="relative" onClick={() => setIsOpen(true)} aria-haspopup="dialog" aria-expanded={isOpen}
           aria-current={!primary.includes(activeTab) ? 'page' : undefined}>
-          <Grid2x2Plus size={21} /><span>More</span>
+          {!primary.includes(activeTab) && (
+            <motion.span
+              layoutId="mobile-rail-active"
+              aria-hidden="true"
+              transition={{ type: 'spring', stiffness: 480, damping: 34 }}
+              className="mobile-rail-pill"
+            />
+          )}
+          <Grid2x2Plus size={21} className="relative z-10" /><span className="relative z-10">More</span>
         </button>
       </nav>}
       <Dialog isOpen={isOpen} onClose={close} title="All tools" maxWidth="4xl">

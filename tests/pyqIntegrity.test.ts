@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { MASTER_QUESTION_BANK } from '../server/data/questionBankData';
+import type { QuestionBankItem } from '../src/types/curriculum';
 
 /**
  * Historical past-paper question (PYQ) integrity tests.
@@ -8,37 +9,61 @@ import { MASTER_QUESTION_BANK } from '../server/data/questionBankData';
  * and AI-synthesized questions, and verify that every PYQ carries the metadata
  * and an answer key that is internally consistent with its worked solution.
  *
- * A PYQ must:
- *   - carry a `historicalPyq` metadata block (exam, year, paper, source);
- *   - be verificationStatus 'verified' (checked against an official key);
- *   - map to a real curriculum concept (no orphaned question);
- *   - have a correctAnswer that matches its own explanation.
+ * A PYQ must be verificationStatus 'verified' (checked against an official key)
+ * and carry official provenance through one of two schemas:
+ *   - the `historicalPyq` metadata block (exam, year, paper, source); or
+ *   - `sourceType: 'official_pyq'` plus an `officialProvenance` block
+ *     (issuingBody, examName, year, officialSourceUrl, verificationStatus).
  *
- * No AI-generated question may carry `historicalPyq`, and no non-PYQ question
- * may claim 'verified'.
+ * No AI-generated or LearnCo-authored question may carry PYQ metadata, and no
+ * non-PYQ question may claim 'verified'.
  */
+
+/** A question is a genuine PYQ if it carries either provenance schema. */
+function isPyq(q: QuestionBankItem): boolean {
+  return Boolean(q.historicalPyq) ||
+    (q.sourceType === 'official_pyq' && Boolean(q.officialProvenance));
+}
+
 describe('historical PYQ integrity & separation', () => {
-  const pyqs = MASTER_QUESTION_BANK.filter((q) => q.historicalPyq);
+  const pyqs = MASTER_QUESTION_BANK.filter(isPyq);
 
   it('has at least one genuine verified PYQ per supported exam track', () => {
     expect(pyqs.length).toBeGreaterThanOrEqual(5);
-    const exams = new Set(pyqs.map((q) => q.historicalPyq!.exam));
+    const exams = new Set<string>();
+    for (const q of pyqs) {
+      exams.add(q.historicalPyq?.exam || q.officialProvenance?.examName || 'unknown');
+    }
     expect(exams.size).toBeGreaterThanOrEqual(2);
   });
 
   it('every PYQ is verificationStatus verified and carries complete metadata', () => {
     for (const q of pyqs) {
       expect(q.verificationStatus).toBe('verified');
-      expect(q.historicalPyq).toBeTruthy();
-      expect(q.historicalPyq!.exam).toBeTruthy();
-      expect(typeof q.historicalPyq!.year).toBe('number');
-      expect(q.historicalPyq!.year).toBeGreaterThan(2000);
-      expect(q.historicalPyq!.source).toBeTruthy();
+      // At least one provenance schema must be present and complete.
+      if (q.historicalPyq) {
+        expect(q.historicalPyq.exam).toBeTruthy();
+        expect(typeof q.historicalPyq.year).toBe('number');
+        expect(q.historicalPyq.year).toBeGreaterThan(2000);
+        expect(q.historicalPyq.source).toBeTruthy();
+      }
+      if (q.officialProvenance) {
+        expect(q.officialProvenance.issuingBody).toBeTruthy();
+        expect(q.officialProvenance.examName).toBeTruthy();
+        expect(typeof q.officialProvenance.year).toBe('number');
+        expect(q.officialProvenance.year).toBeGreaterThan(2000);
+        expect(q.officialProvenance.officialSourceUrl).toBeTruthy();
+        expect(q.officialProvenance.verificationStatus).toBe('verified_official');
+      }
+      expect(
+        Boolean(q.historicalPyq) || Boolean(q.officialProvenance),
+        `${q.id} must carry at least one provenance schema`
+      ).toBe(true);
     }
   });
 
   it('no AI-synthesized or creator-imported question carries PYQ metadata', () => {
-    const nonPyqs = MASTER_QUESTION_BANK.filter((q) => !q.historicalPyq);
+    const nonPyqs = MASTER_QUESTION_BANK.filter((q) => !isPyq(q));
     for (const q of nonPyqs) {
       expect(q.verificationStatus).not.toBe('verified');
     }
@@ -46,7 +71,7 @@ describe('historical PYQ integrity & separation', () => {
 
   it('no non-PYQ question claims a verified status', () => {
     const falselyVerified = MASTER_QUESTION_BANK.filter(
-      (q) => q.verificationStatus === 'verified' && !q.historicalPyq
+      (q) => q.verificationStatus === 'verified' && !isPyq(q)
     );
     expect(falselyVerified.map((q) => q.id)).toEqual([]);
   });

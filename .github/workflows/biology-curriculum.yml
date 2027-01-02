@@ -1,0 +1,44 @@
+name: Biology curriculum validation
+
+on:
+  pull_request:
+    paths:
+      - 'src/data/curricula/globalExamBiologyCore.ts'
+      - 'src/data/curricula/globalExamBiologySyllabusGaps.ts'
+      - 'src/data/curricula/neetBiologyDetailedCoverage.ts'
+      - 'src/data/curricula/biologyOfficialSyllabusMap.ts'
+      - 'src/data/curricula/curriculumExpansion.ts'
+      - 'server/services/questionGeneratorEngine.ts'
+      - 'server/data/biologyOfficialPyqs.ts'
+      - 'server/data/questionBankData.ts'
+      - 'tests/biologyCurriculum.test.ts'
+      - '.github/workflows/biology-curriculum.yml'
+  push:
+    branches:
+      - curriculum/biology-completion
+      - curriculum/biology-pyq-olympiad-completion
+    paths:
+      - 'src/data/curricula/globalExamBiologyCore.ts'
+      - 'src/data/curricula/globalExamBiologySyllabusGaps.ts'
+      - 'src/data/curricula/neetBiologyDetailedCoverage.ts'
+      - 'src/data/curricula/biologyOfficialSyllabusMap.ts'
+      - 'server/data/biologyOfficialPyqs.ts'
+      - 'server/data/questionBankData.ts'
+      - 'src/data/curricula/curriculumExpansion.ts'
+      - 'server/services/questionGeneratorEngine.ts'
+      - 'tests/biologyCurriculum.test.ts'
+      - '.github/workflows/biology-curriculum.yml'
+
+jobs:
+  biology-curriculum:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.15.0'
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: .bun-version
+      - run: bun install --frozen-lockfile
+      - run: bun run test -- tests/biologyCurriculum.test.ts

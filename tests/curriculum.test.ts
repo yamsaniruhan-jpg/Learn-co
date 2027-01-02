@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { CURRICULUM_DATA } from '../src/data/curriculumData';
 import { MASTER_QUESTION_BANK } from '../server/data/questionBankData';
+import { CHEMISTRY_SYLLABUS_REFERENCES } from '../src/data/curricula/globalExamChemistrySyllabusGaps';
 import {
   buildCurriculumIndex,
   validateCurriculum,
@@ -139,6 +140,47 @@ describe('curriculum depth', () => {
   });
 });
 
+describe('Biology exam-track and syllabus coverage', () => {
+  const biology = CURRICULUM_DATA.find((subject) => subject.id === 'biology');
+  const biologyEntries = index.all.filter((entry) => entry.subjectId === 'biology');
+  const neetEntries = biologyEntries.filter((entry) => entry.concept.examTracks.includes('neet'));
+
+  it('does not expose Biology curriculum concepts to JEE tracks', () => {
+    const incorrectlyTagged = biologyEntries.filter((entry) =>
+      entry.concept.examTracks.includes('jee_main' as any) ||
+      entry.concept.examTracks.includes('jee_advanced' as any)
+    );
+    expect(incorrectlyTagged.map((entry) => entry.concept.id)).toEqual([]);
+  });
+
+  it('contains the detailed NEET Biology unit coverage', () => {
+    expect(biology).toBeDefined();
+    const titles = neetEntries.map((entry) => entry.concept.title.toLowerCase()).join(' | ');
+    for (const expected of [
+      'non-chordate phyla', 'chordate classes', 'animal tissues', 'frog:',
+      'insect:', 'seed germination', 'respiratory quotient', 'respiratory volumes',
+      'lymph, cardiac output and ecg', 'modes of excretion', 'dialysis',
+      'endocrine glands', 'gametogenesis', 'pollen–pistil interaction',
+      'polygenic inheritance', 'chromosomal disorders', 'lac operon',
+      'evidence for evolution', 'human diseases', 'transgenic animals', 'biopiracy'
+    ]) expect(titles).toContain(expected);
+  });
+
+  it('keeps NEET-only detail concepts scoped to NEET', () => {
+    const detailed = neetEntries.filter((entry) => entry.concept.id.startsWith('bio-neet-'));
+    expect(detailed.length).toBeGreaterThanOrEqual(20);
+    expect(detailed.every((entry) => entry.concept.examTracks.length === 1 && entry.concept.examTracks[0] === 'neet')).toBe(true);
+  });
+
+  it('provides question-bank coverage for the detailed Biology concepts', () => {
+    const missing = neetEntries
+      .filter((entry) => entry.concept.id.startsWith('bio-neet-'))
+      .filter((entry) => !MASTER_QUESTION_BANK.some((question) => question.conceptId === entry.concept.id))
+      .map((entry) => entry.concept.id);
+    expect(missing).toEqual([]);
+  });
+});
+
 describe('concept content quality', () => {
   it('gives each concept at least one worked example with a final answer', () => {
     const missing = index.all
@@ -184,5 +226,49 @@ describe('concept content quality', () => {
       .map((entry) => entry.concept.id);
 
     expect(bad).toEqual([]);
+  });
+});
+
+
+describe('Chemistry syllabus completion', () => {
+  const chemistry = CURRICULUM_DATA.find((subject) => subject.id === 'chemistry');
+  const chemistryEntries = index.all.filter((entry) => entry.subjectId === 'chemistry');
+
+  it('adds the missing gases, solids, surface, s-block, metallurgy and biomolecule units', () => {
+    const titles = (chemistry?.chapters || []).map((chapter) => chapter.title.toLowerCase()).join(' | ');
+    for (const expected of [
+      'states of matter: gases and liquids',
+      'solid state and crystal structures',
+      'surface chemistry and colloids',
+      'hydrogen and s-block elements',
+      'metallurgy, qualitative analysis and environmental chemistry',
+      'aromatic chemistry and biomolecules'
+    ]) expect(titles).toContain(expected);
+  });
+
+  it('maps the senior-secondary core to IAPT/NSEC without claiming complete IChO parity', () => {
+    const core = chemistryEntries.filter((entry) => entry.concept.id.startsWith('chem-concept-'));
+    expect(core.length).toBeGreaterThanOrEqual(60);
+    expect(core.every((entry) => entry.concept.examTracks.includes('iapt_exams'))).toBe(true);
+    expect(CHEMISTRY_SYLLABUS_REFERENCES.find((item) => item.exam === 'JEE Advanced 2027')?.status).toBe('2027_syllabus_pending');
+  });
+
+  it('provides linked authored practice for every new Chemistry concept', () => {
+    const added = chemistryEntries.filter((entry) => entry.concept.id.startsWith('chem-gap-'));
+    expect(added.length).toBeGreaterThanOrEqual(15);
+    const missing = added.filter((entry) =>
+      !MASTER_QUESTION_BANK.some((question) => question.conceptId === entry.concept.id)
+    );
+    expect(missing.map((entry) => entry.concept.id)).toEqual([]);
+  });
+
+  it('labels the new Chemistry bank items as LearnCo-authored rather than official PYQs', () => {
+    const authored = MASTER_QUESTION_BANK.filter((question) => question.id.startsWith('chem-practice-'));
+    expect(authored.length).toBeGreaterThanOrEqual(15);
+    expect(authored.every((question) =>
+      question.sourceType === 'learnco_authored' &&
+      question.source.includes('not a previous-year question') &&
+      !question.officialProvenance
+    )).toBe(true);
   });
 });

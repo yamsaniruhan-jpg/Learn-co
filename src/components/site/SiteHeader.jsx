@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Menu, X, Moon, Sun, ArrowRight, Sparkles } from "lucide-react";
 import { BrandLogo } from "../ui/BrandLogo";
+import { LanguageSwitcher } from "../layout/LanguageSwitcher";
 
 const LINKS = [
   { label: "Product", href: "#ecosystem" },
@@ -63,6 +64,7 @@ export default function SiteHeader({ onLaunchApp, isDarkMode = false, onToggleTh
         </nav>
 
         <div className="site-actions">
+          <LanguageSwitcher compact />
           {onToggleTheme && (
             <button type="button" className="icon-button" onClick={onToggleTheme} aria-label="Toggle color theme" title={isDarkMode ? "Light mode" : "Dark mode"}>
               {isDarkMode ? <Sun size={19} /> : <Moon size={19} />}

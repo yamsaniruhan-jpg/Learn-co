@@ -1,5 +1,26 @@
+import { resolveLanguage } from '../i18n/languages';
+
 export const CSRF_COOKIE_NAME = 'learnco_csrf';
 export const CSRF_HEADER_NAME = 'X-CSRF-Token';
+export const LANGUAGE_HEADER_NAME = 'X-LearnCo-Language';
+
+function getActiveLanguageHeaderValue(): string | null {
+  try {
+    if (typeof localStorage === 'undefined') return null;
+    const saved = localStorage.getItem('learnco_language');
+    if (!saved) return null;
+    const lang = resolveLanguage(saved);
+    if (!lang || lang.code.toLowerCase() === 'en' || lang.name.toLowerCase() === 'english') {
+      return null;
+    }
+    const clean = lang.name.trim().slice(0, 60);
+    if (!clean) return null;
+    // HTTP headers must be ISO-8859-1 safe; encode custom non-ASCII language names.
+    return /^[\x20-\x7E]+$/.test(clean) ? clean : `enc:${encodeURIComponent(clean)}`;
+  } catch {
+    return null;
+  }
+}
 
 export function getCsrfToken(): string | null {
   if (typeof document === 'undefined') return null;
@@ -45,6 +66,10 @@ export function buildApiHeaders(
   const csrf = getCsrfToken();
   if (csrf) {
     headers[CSRF_HEADER_NAME] = csrf;
+  }
+  const langHeader = getActiveLanguageHeaderValue();
+  if (langHeader) {
+    headers[LANGUAGE_HEADER_NAME] = langHeader;
   }
   if (extra) {
     Object.assign(headers, extra);

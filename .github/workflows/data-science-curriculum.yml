@@ -1,0 +1,25 @@
+name: Data Science Curriculum
+on:
+  pull_request:
+    paths:
+      - 'src/data/curricula/dataScienceCompletion.ts'
+      - 'src/data/curriculumData.ts'
+      - 'tests/dataScienceCompletion.test.ts'
+      - '.github/workflows/data-science-curriculum.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'src/data/curricula/dataScienceCompletion.ts'
+      - 'src/data/curriculumData.ts'
+      - 'tests/dataScienceCompletion.test.ts'
+      - '.github/workflows/data-science-curriculum.yml'
+jobs:
+  data-science-curriculum:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - run: bun install --frozen-lockfile
+      - run: bun run test -- tests/dataScienceCompletion.test.ts

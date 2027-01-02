@@ -242,13 +242,25 @@ export default defineConfig(() => {
       }),
     ],
     optimizeDeps: {
+      holdUntilCrawlEnd: true,
+      entries: ['index.html', 'src/**/*.{ts,tsx,js,jsx}'],
       include: [
         'react',
+        'react/jsx-runtime',
+        'react/jsx-dev-runtime',
         'react-dom',
+        'react-dom/client',
         'lucide-react',
         'recharts',
         'katex',
         'motion/react',
+        'canvas-confetti',
+        'highlight.js/lib/common',
+        'react-markdown',
+        'remark-gfm',
+        'three',
+        'three/examples/jsm/controls/OrbitControls.js',
+        'three/examples/jsm/environments/RoomEnvironment.js',
         'firebase/app',
         'firebase/auth',
         'firebase/firestore',
@@ -256,6 +268,7 @@ export default defineConfig(() => {
       ],
     },
     resolve: {
+      dedupe: ['react', 'react-dom'],
       // `@` points at the project root (matches the tsconfig `paths` mapping).
       alias: {
         '@': path.resolve(__dirname, '.'),

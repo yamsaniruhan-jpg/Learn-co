@@ -20,6 +20,19 @@ const achieversTabs = new Set([
   'flashcards',
 ] as const);
 const aiToolTabs = new Set(['teacher', 'doubt', 'quiz', 'notes', 'revision', 'evaluator'] as const);
+const studyStudioTabs = new Set([
+  'sets',
+  'workspace',
+  'mindmap',
+  'podcast',
+  'lecture',
+  'quiz',
+  'exam',
+  'flashcards',
+  'essay',
+  'explainer',
+  'arcade',
+] as const);
 
 export type AmiSubRoute = 'live' | 'agents' | 'research' | 'vision' | 'memory' | 'workflows' | 'simulator';
 export type AchieversSubRoute =
@@ -32,6 +45,18 @@ export type AchieversSubRoute =
   | 'coding'
   | 'flashcards';
 export type AiToolSubRoute = 'teacher' | 'doubt' | 'quiz' | 'notes' | 'revision' | 'evaluator';
+export type StudyStudioSubRoute =
+  | 'sets'
+  | 'workspace'
+  | 'mindmap'
+  | 'podcast'
+  | 'lecture'
+  | 'quiz'
+  | 'exam'
+  | 'flashcards'
+  | 'essay'
+  | 'explainer'
+  | 'arcade';
 
 export interface WorkspaceRouteOptions {
   subjectId?: SubjectId;
@@ -42,6 +67,7 @@ export interface WorkspaceRouteOptions {
   amiTab?: AmiSubRoute;
   achieversTab?: AchieversSubRoute;
   aiTool?: AiToolSubRoute;
+  studyStudioTab?: StudyStudioSubRoute;
 }
 
 function readRoute() {
@@ -58,6 +84,7 @@ function readRoute() {
       amiTab: undefined,
       achieversTab: undefined,
       aiTool: undefined,
+      studyStudioTab: undefined,
       publicPage: true,
     };
   }
@@ -84,6 +111,10 @@ function readRoute() {
       : undefined;
   const aiTool =
     tab === 'ai-tools' && aiToolTabs.has(second as any) ? (second as AiToolSubRoute) : undefined;
+  const studyStudioTab =
+    tab === 'study-studio' && studyStudioTabs.has(second as any)
+      ? (second as StudyStudioSubRoute)
+      : undefined;
 
   return {
     tab: FEATURES_BY_ID.has(tab) || accountViews.has(tab) ? tab : 'dashboard',
@@ -95,6 +126,7 @@ function readRoute() {
     amiTab,
     achieversTab,
     aiTool,
+    studyStudioTab,
     publicPage: publicAnchors.has(name),
   };
 }
@@ -121,6 +153,9 @@ function buildRouteHash(tab: string, options?: WorkspaceRouteOptions): string {
   }
   if (tab === 'ai-tools' && options?.aiTool && aiToolTabs.has(options.aiTool)) {
     return `#ai-tools/${options.aiTool}`;
+  }
+  if (tab === 'study-studio' && options?.studyStudioTab && studyStudioTabs.has(options.studyStudioTab)) {
+    return `#study-studio/${options.studyStudioTab}`;
   }
   return `#${tab}`;
 }

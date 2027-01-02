@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, Suspense, lazy } from 'react';
+import { MotionConfig, motion } from 'motion/react';
 import type { PracticeNavigationContext } from './components/practice/PracticeView';
 import type { FormulaInspectionData } from './components/common/FormulaInspectorModal';
 import './styles/workspace.css';
@@ -14,6 +15,7 @@ import { BrandLogo } from './components/ui/BrandLogo';
 import { PWAInstallButton } from './components/pwa/PWAInstallButton';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { LevelUpModal } from './components/common/LevelUpModal';
+import { StreakCelebrationOverlay } from './components/common/StreakCelebrationOverlay';
 import { awardXp } from './utils/xpManager';
 import { useLocalPractice } from './utils/localPractice';
 import { useLocalNotifications } from './utils/localNotifications';
@@ -156,6 +158,10 @@ const SimulationsHubView = lazyNamed(
 const AchieversHubView = lazyNamed(
   () => import('./components/achievers/AchieversHubView'),
   'AchieversHubView'
+);
+const StudyStudioView = lazyNamed(
+  () => import('./components/studio/StudyStudioView'),
+  'StudyStudioView'
 );
 const UserGuideView = lazyNamed(
   () => import('./components/guide/UserGuideView'),
@@ -709,6 +715,7 @@ export default function App() {
   }
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="workspace">
       <a
         href="#main-content"
@@ -753,7 +760,14 @@ export default function App() {
             <ErrorBoundary key={`${activeTab}:${practiceAccountId ?? 'guest'}`} fallbackTitle="This page couldn’t load"
               fallbackMessage="Your workspace is still available. Try reloading this page.">
             <Suspense fallback={<ScreenSkeleton label="Opening workspace…" />}>
-              <div className="route-content">
+              <motion.div
+                key={activeTab}
+                initial={{ opacity: 0, y: 10, scale: 0.994 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+                className="route-content"
+                style={{ transformOrigin: 'top center', willChange: 'opacity, transform' }}
+              >
               {activeTab === 'dashboard' && (
                 <DashboardView
                   user={effectiveLegacyUser}
@@ -882,6 +896,14 @@ export default function App() {
                 />
               )}
 
+              {activeTab === 'study-studio' && (
+                <StudyStudioView
+                  initialSubTab={route.studyStudioTab}
+                  onChangeSubTab={(studyStudioTab) => setActiveTab('study-studio', { studyStudioTab })}
+                  onOpenAuthModal={openSignIn}
+                />
+              )}
+
               {activeTab === 'planner' && <PlannerView />}
 
               {activeTab === 'marketplace' && <Marketplace key={practiceAccountId} />}
@@ -974,7 +996,7 @@ export default function App() {
                   onNavigateToTab={(tab) => setActiveTab(tab)}
                 />
               )}
-              </div>
+              </motion.div>
             </Suspense>
           </ErrorBoundary>
         </main>
@@ -1152,6 +1174,8 @@ export default function App() {
         </Suspense>
       </ErrorBoundary>
       <LevelUpModal />
+      <StreakCelebrationOverlay />
     </div>
+    </MotionConfig>
   );
 }

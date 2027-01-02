@@ -19,6 +19,8 @@ import studyRoomRoutes from "./server/routes/studyRoomRoutes";
 import { studyRoomHub } from "./server/services/studyRoomHub";
 import amiRoutes from "./server/routes/amiRoutes";
 import achieversRoutes from "./server/routes/achieversRoutes";
+import studyStudioRoutes from "./server/routes/studyStudioRoutes";
+import i18nRoutes from "./server/routes/i18nRoutes";
 import { amiLiveHub } from "./server/services/amiLiveHub";
 import gamificationStudioRoutes from "./server/routes/gamificationStudioRoutes";
 import adminAiRoutes from "./server/routes/adminAiRoutes";
@@ -130,7 +132,7 @@ export async function createApp() {
       },
       credentials: true,
       methods: ["GET", "POST", "PUT", "DELETE", "PATCH"],
-      allowedHeaders: ["Content-Type", "Authorization", "X-CSRF-Token"],
+      allowedHeaders: ["Content-Type", "Authorization", "X-CSRF-Token", "X-LearnCo-Language"],
     })
   );
 
@@ -154,6 +156,7 @@ export async function createApp() {
   app.post("/api/ami/transcribe", largeUploadJsonParser);
   app.post("/api/achievers/form-check", largeUploadJsonParser);
   app.post("/api/achievers/scan-textbook", largeUploadJsonParser);
+  app.post("/api/study-studio/lecture/transcribe", largeUploadJsonParser);
   app.post("/api/user/avatar", avatarUploadJsonParser);
   app.use((req, res, next) => {
     // Normalize so trailing-slash / case variants (e.g. /api/creator/generate/)
@@ -171,6 +174,7 @@ export async function createApp() {
           normalizedPath === "/api/ami/transcribe" ||
           normalizedPath === "/api/achievers/form-check" ||
           normalizedPath === "/api/achievers/scan-textbook" ||
+          normalizedPath === "/api/study-studio/lecture/transcribe" ||
           normalizedPath === "/api/user/avatar")) ||
       (req.method === "PUT" && /^\/api\/creator\/resources\/[^/]+$/.test(normalizedPath))
     ) {
@@ -323,6 +327,8 @@ export async function createApp() {
   app.use("/api/study-rooms", studyRoomRoutes);
   app.use("/api/ami", amiRoutes);
   app.use("/api/achievers", achieversRoutes);
+  app.use("/api/study-studio", studyStudioRoutes);
+  app.use("/api/i18n", i18nRoutes);
   app.use("/api/admin/ai", adminAiRoutes);
 
   // Unknown API paths must return JSON, never the SPA shell.
