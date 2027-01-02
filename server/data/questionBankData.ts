@@ -6,6 +6,7 @@ import { VERIFIED_NSEC_2026_CHEMISTRY_PYQS, VERIFIED_NSEC_2025_CHEMISTRY_PYQS, V
 import { ICHO_CHEMISTRY_PRACTICE } from '../../src/data/curricula/ichoChemistryCompletion';
 import { VERIFIED_NSEB_2026_BIOLOGY_PYQS, VERIFIED_NSEB_HISTORICAL_BIOLOGY_PYQS } from './biologyOfficialPyqs';
 import { VERIFIED_JEE_ADVANCED_MATHEMATICS_PYQS } from './mathematicsOfficialPyqs';
+import { JEE_MAIN_PHYSICS_PRACTICE } from './jeeMainPhysicsPractice';
 import { MULTISUBJECT_TOPIC_QUESTIONS } from './multiSubjectAssessmentBank';
 
 const CORE_QUESTION_BANK: QuestionBankItem[] = [
@@ -4182,7 +4183,7 @@ const NORMALIZED_CORE_QUESTION_BANK = CORE_QUESTION_BANK.map((question) => {
   return { ...question, examTracks: specificTracks.length ? specificTracks : BIOLOGY_QUESTION_TRACKS };
 });
 
-export const MASTER_QUESTION_BANK: QuestionBankItem[] = [...NORMALIZED_CORE_QUESTION_BANK, ...CHEMISTRY_SYLLABUS_PRACTICE, ...VERIFIED_NSEC_2026_CHEMISTRY_PYQS, ...VERIFIED_NSEC_2025_CHEMISTRY_PYQS, ...VERIFIED_NSEC_2024_CHEMISTRY_PYQS, ...ICHO_CHEMISTRY_PRACTICE, ...VERIFIED_NSEB_2026_BIOLOGY_PYQS, ...VERIFIED_NSEB_HISTORICAL_BIOLOGY_PYQS, ...VERIFIED_JEE_ADVANCED_MATHEMATICS_PYQS, ...MULTISUBJECT_TOPIC_QUESTIONS];
+export const MASTER_QUESTION_BANK: QuestionBankItem[] = [...NORMALIZED_CORE_QUESTION_BANK, ...CHEMISTRY_SYLLABUS_PRACTICE, ...VERIFIED_NSEC_2026_CHEMISTRY_PYQS, ...VERIFIED_NSEC_2025_CHEMISTRY_PYQS, ...VERIFIED_NSEC_2024_CHEMISTRY_PYQS, ...ICHO_CHEMISTRY_PRACTICE, ...VERIFIED_NSEB_2026_BIOLOGY_PYQS, ...VERIFIED_NSEB_HISTORICAL_BIOLOGY_PYQS, ...VERIFIED_JEE_ADVANCED_MATHEMATICS_PYQS, ...MULTISUBJECT_TOPIC_QUESTIONS, ...JEE_MAIN_PHYSICS_PRACTICE];
 const seenBankIds = new Set<string>(MASTER_QUESTION_BANK.map((q) => q.id));
 
 for (const subject of CURRICULUM_DATA) {
@@ -4204,14 +4205,18 @@ for (const subject of CURRICULUM_DATA) {
       // archetypes, so a learner opening "Epsilon-Delta Definition" used to be
       // handed a monotonicity question. These per-concept items give the
       // concept's own mini-check and worked examples real practice coverage.
+      // JEE Main gap topics use only authored questions and their own mini-checks:
+      // generated worked-example and template items have unreliable distractors there.
+      const authoredOnly = topic.id.startsWith('jm-topic-');
+
       const conceptBank = QuestionGeneratorEngine.generateQuestionsForConcepts(
         topicConcepts,
         subject.id as any,
         chapter.id,
         topic.id
-      );
+      ).filter((q) => !authoredOnly || q.id.endsWith('-check'));
 
-      const topicGenerated = QuestionGeneratorEngine.generateQuestionsForTopic(
+      const topicGenerated = authoredOnly ? [] : QuestionGeneratorEngine.generateQuestionsForTopic(
         topic.id,
         subject.id as any,
         chapter.id,

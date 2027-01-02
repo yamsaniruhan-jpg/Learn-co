@@ -24,3 +24,19 @@ describe('JEE Main physics gap lessons', () => {
     }
   });
 });
+
+describe('JEE Main physics practice', () => {
+  it('serves only the mini-check and two authored questions per lesson', async () => {
+    const { MASTER_QUESTION_BANK } = await import('../server/data/questionBankData');
+    for (const { id } of authored) {
+      const items = MASTER_QUESTION_BANK.filter((q) => q.conceptId === id);
+      expect(items.map((q) => q.id).sort(), id).toEqual(
+        [`${id}-practice-1`, `${id}-practice-2`, `q-concept-${id}-check`].sort(),
+      );
+      for (const q of items) {
+        expect(new Set(q.options).size, q.id).toBe(4);
+        expect(q.options, q.id).toContain(q.correctAnswer);
+      }
+    }
+  });
+});
