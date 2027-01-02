@@ -59,7 +59,14 @@ export type ExamTrackId =
   | 'ssat'
   | 'psat'
   | 'hiset'
-  | 'stat_olympiad';
+  | 'stat_olympiad'
+  | 'cbse'
+  | 'nsep'
+  | 'nsec'
+  | 'nseb'
+  | 'inpho'
+  | 'incho'
+  | 'inbo';
 
 export interface ExamTrack {
   id: ExamTrackId;
@@ -253,6 +260,19 @@ export interface QuestionBankItem {
   /** Present only for authentic past-paper questions; generated practice must not use this field. */
   officialProvenance?: OfficialQuestionProvenance;
   verificationStatus: 'verified' | 'creator_imported' | 'ai_synthesized';
+  /**
+   * Present only on genuine historical past-paper (PYQ) questions. When set,
+   * the question is a real question from a named exam (year/paper) and its
+   * verificationStatus is 'verified' against an official answer key. This
+   * field is the authoritative marker that separates historical PYQs from
+   * LearnCo-authored and AI-synthesized questions.
+   */
+  historicalPyq?: {
+    exam: string;
+    year: number;
+    paper?: string;
+    source: string;
+  };
   version: number;
 }
 

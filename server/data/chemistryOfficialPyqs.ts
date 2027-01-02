@@ -23,11 +23,11 @@ export const VERIFIED_NSEC_2026_CHEMISTRY_PYQS: QuestionBankItem[] = [
       'A = KMnO₄; B = Mn₃O₄; C = MnO₂'
     ],
     correctAnswer: 'A = KMnO₄; B = K₂MnO₄; C = MnO₂',
-    explanation: 'The selected assignment is option (a), as recorded in the IAPT/ACT final answer key for Paper Code 31, Question 2.',
+    explanation: 'The correct assignment is A = KMnO₄; B = K₂MnO₄; C = MnO₂, as recorded in the IAPT/ACT final answer key for Paper Code 31, Question 2 (option (a)).',
     stepByStepSolution: [
       'Identify the source paper as NSEC 2026, Paper Code 31, Question 2.',
       'Check the final, not tentative, IAPT/ACT answer key.',
-      'The final key records option (a): KMnO₄, K₂MnO₄ and MnO₂.'
+      'The final key records option (a): A = KMnO₄; B = K₂MnO₄; C = MnO₂.'
     ],
     hints: ['Use the final answer key; the tentative key is not the final authority.'],
     tags: ['NSEC 2026', 'Inorganic chemistry', 'Redox', 'Official PYQ'],
@@ -84,11 +84,11 @@ export const VERIFIED_NSEC_2026_CHEMISTRY_PYQS: QuestionBankItem[] = [
       'Octahedral with a plane of symmetry'
     ],
     correctAnswer: 'Tetrahedral, lacking a plane of symmetry; the forms are non-superimposable',
-    explanation: 'The official key selects option (b), describing a chiral tetrahedral arrangement.',
+    explanation: 'The official key selects option (b): Tetrahedral, lacking a plane of symmetry; the forms are non-superimposable, describing a chiral tetrahedral arrangement.',
     stepByStepSolution: [
       'Recognise that non-superimposable mirror-related forms indicate chirality.',
       'A tetrahedral arrangement can be chiral when its ligand environment lacks the relevant symmetry plane.',
-      'The IAPT/ACT final key records option (b).'
+      'The IAPT/ACT final key records option (b): Tetrahedral, lacking a plane of symmetry; the forms are non-superimposable.'
     ],
     hints: ['Connect non-superimposability with molecular chirality and symmetry.'],
     tags: ['NSEC 2026', 'Coordination chemistry', 'Stereochemistry', 'Official PYQ'],
@@ -117,7 +117,7 @@ export const VERIFIED_NSEC_2026_CHEMISTRY_PYQS: QuestionBankItem[] = [
       'Completely ionic B–N bonds'
     ],
     correctAnswer: 'Polar B–N bonds',
-    explanation: 'The B–N bonds are polar because boron and nitrogen have different electronegativities; this makes borazine more susceptible to hydrolysis than benzene.',
+    explanation: 'The answer is Polar B–N bonds: the B–N bonds are polar because boron and nitrogen have different electronegativities; this makes borazine more susceptible to hydrolysis than benzene.',
     stepByStepSolution: [
       'Compare the electronegativities of boron and nitrogen.',
       'The B–N bonds are polar, unlike the largely non-polar C–C framework of benzene.',
@@ -184,14 +184,14 @@ export const VERIFIED_NSEC_2025_CHEMISTRY_PYQS: QuestionBankItem[] = [
     'nsec-2025-31-q10','10','chem-ch-quantum-structure-detail','chem-topic-atomic-models','chem-concept-molecular-orbital-bond-order',
     'For the species O₂⁺, O₂⁻, CO and O₂²⁻, which sequence gives their bond orders in that order?',
     ['3, 1.5, 3, 1','2, 2.5, 1, 1','1.5, 2.5, 3, 2','2.5, 1.5, 3, 1'],'2.5, 1.5, 3, 1',
-    'The final key gives option (d). MO electron counting gives bond orders 2.5 for O₂⁺ and 1.5 for O₂⁻; CO has bond order 3 and peroxide O₂²⁻ has bond order 1.',
+    'The final key gives option (d): 2.5, 1.5, 3, 1. MO electron counting gives bond orders 2.5 for O₂⁺ and 1.5 for O₂⁻; CO has bond order 3 and peroxide O₂²⁻ has bond order 1.',
     ['Apply the molecular-orbital bond-order expression (bonding electrons − antibonding electrons)/2.','Removing one electron from O₂ increases bond order to 2.5; adding one lowers it to 1.5.','CO is conventionally assigned bond order 3, while O₂²⁻ has bond order 1.','The resulting sequence is 2.5, 1.5, 3, 1.']
   ),
   nsec2025Question(
     'nsec-2025-31-q12','12','chem-ch-practical-analytical-extended','chem-topic-volumetric-qualitative','chem-concept-qualitative-inorganic-analysis',
     'A 1.25 g sample containing 1.25 g CaCO₃ is made up to 1.00 L. A 10.0 mL aliquot is titrated with 0.0198 M EDTA in a 1:1 Ca²⁺:EDTA reaction. What pair matches the calculated EDTA volume and sample concentration?',
     ['6.31 mL and 0.125 M','10.00 mL and 0.0125 M','6.31 mL and 0.0125 M','10.00 mL and 0.125 M'],'6.31 mL and 0.0125 M',
-    'The final key gives option (c). The 1.25 g CaCO₃ in 1.00 L corresponds to 0.0125 mol L⁻¹. A 10.0 mL aliquot contains 1.25×10⁻⁴ mol, requiring 6.31 mL of 0.0198 M EDTA.',
+    'The final key gives option (c): 6.31 mL and 0.0125 M. The 1.25 g CaCO₃ in 1.00 L corresponds to 0.0125 mol L⁻¹. A 10.0 mL aliquot contains 1.25×10⁻⁴ mol, requiring 6.31 mL of 0.0198 M EDTA.',
     ['Calculate total CaCO₃ amount: 1.25 g / 100.0 g mol⁻¹ = 0.0125 mol.','Divide by 1.00 L to obtain 0.0125 M.','The 10.0 mL aliquot contains 1.25×10⁻⁴ mol.','For 1:1 complexation, V= n/C = 0.000125/0.0198 L ≈ 6.31 mL.']
   )
 ];
@@ -215,7 +215,7 @@ export const VERIFIED_NSEC_2024_CHEMISTRY_PYQS: QuestionBankItem[] = [
     questionText: 'For a first-order reaction, lowering the temperature from 25 °C to −10 °C decreases the rate constant by a factor of 8.2. If the half-life at 25 °C is 3.2 h, what is the half-life at −10 °C?',
     options: ['12.8 h','19.8 h','26.2 h','23.4 min'],
     correctAnswer: '26.2 h',
-    explanation: 'The final NSEC 2024 Paper Code 31 key gives option (c). For a first-order reaction, t₁/₂ = ln 2/k, so an 8.2-fold decrease in k increases the half-life by 8.2.',
+    explanation: 'The final NSEC 2024 Paper Code 31 key gives option (c): 26.2 h. For a first-order reaction, t₁/₂ = ln 2/k, so an 8.2-fold decrease in k increases the half-life by 8.2.',
     stepByStepSolution: [
       'For a first-order reaction, half-life is inversely proportional to the rate constant.',
       'The rate constant becomes 1/8.2 of its original value.',
@@ -242,7 +242,7 @@ export const VERIFIED_NSEC_2024_CHEMISTRY_PYQS: QuestionBankItem[] = [
     questionText: 'An ideal-gas equilibrium is A + B ⇌ C + D. The system initially contains only A and B. Which mole relation must hold at equilibrium, regardless of the initial A:B ratio?',
     options: ['n(C)=n(A)','n(C)+n(D)=n(A)+n(B)','n(C)=n(D)','n(A)=n(B)'],
     correctAnswer: 'n(C)=n(D)',
-    explanation: 'The final NSEC 2024 Paper Code 31 key gives option (c). Starting with no C or D, the forward extent creates C and D in equal stoichiometric amounts.',
+    explanation: 'The final NSEC 2024 Paper Code 31 key gives option (c): n(C)=n(D). Starting with no C or D, the forward extent creates C and D in equal stoichiometric amounts.',
     stepByStepSolution: [
       'Let the forward extent of reaction be ξ.',
       'Because the stoichiometric coefficients of C and D are both +1, n(C)=ξ and n(D)=ξ.',

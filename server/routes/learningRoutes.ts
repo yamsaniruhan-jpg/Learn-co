@@ -4,6 +4,7 @@ import { Database } from '../db';
 import { XpEngine } from '../xpEngine';
 import { QuestionSelectionEngine } from '../services/questionSelectionEngine';
 import { CURRICULUM_DATA, EXAM_TRACKS } from '../../src/data/curriculumData';
+import { CURRICULUM_COVERAGE_REGISTER, getCoverageSummary } from '../../src/data/curriculumCoverage';
 import { MASTER_QUESTION_BANK, findMasterQuestionById } from '../data/questionBankData';
 import { SUBJECT_ASSESSMENT_PRESETS } from '../data/multiSubjectAssessmentBank';
 import { convertCreatorQuiz } from '../services/creatorQuizConversion';
@@ -57,6 +58,24 @@ router.get('/curriculum', (req, res: Response) => {
     });
   } catch (err: any) {
     res.status(500).json({ error: err.message || 'Failed to fetch curriculum.' });
+  }
+});
+
+// GET /api/learning/curriculum/coverage
+// Returns the curriculum coverage register: per-chapter syllabus basis and
+// computed content coverage, plus an aggregate summary. Reconciles every
+// chapter to a syllabus basis so a chapter is never marked complete on title
+// only, and distinguishes confirmed-2027 from prior-year/standard references.
+router.get('/curriculum/coverage', (req, res: Response) => {
+  try {
+    const { subjectId } = req.query;
+    const summary = getCoverageSummary();
+    const entries = subjectId && subjectId !== 'all'
+      ? CURRICULUM_COVERAGE_REGISTER.filter((e) => e.subjectId === subjectId)
+      : CURRICULUM_COVERAGE_REGISTER;
+    res.json({ success: true, summary, entries });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message || 'Failed to fetch curriculum coverage.' });
   }
 });
 

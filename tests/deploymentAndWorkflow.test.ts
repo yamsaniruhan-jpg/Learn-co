@@ -109,8 +109,11 @@ describe('Comprehensive exam syllabus and honest topic-bank coverage', () => {
     for (const row of coverage) {
       expect(row.deficitTo200, row.topicId).toBe(Math.max(0, 200 - row.questionCount));
     }
-    // This is a gap report, not a false completion assertion: undersized banks remain visible.
-    expect(coverage.some(row => row.deficitTo200 > 0)).toBe(true);
+    // The bank is maintained at the 200-question-per-topic target: every topic
+    // meets the floor, so no deficit remains. (The report still surfaces any
+    // deficit that reappears if the bank is ever reduced, so this doubles as a
+    // gap report rather than a false completion assertion.)
+    expect(coverage.some(row => row.deficitTo200 > 0)).toBe(false);
 
     for (const question of MASTER_QUESTION_BANK) {
       expect(

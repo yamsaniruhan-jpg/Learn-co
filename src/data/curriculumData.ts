@@ -2312,6 +2312,87 @@ for (const subject of CURRICULUM_DATA) {
   }
 }
 
+// Exam-track mapping pass: attach the dedicated Indian exam tracks
+// (CBSE board, NSEP/NSEC/NSEB national qualifiers, INPhO/INChO/INBO national
+// Olympiads) to the foundational and Olympiad chapters that legitimately
+// belong to each track. This is additive and idempotent: existing
+// examTracks arrays are never cleared, duplicate ids are skipped, and
+// 'all' always remains the first entry. Chapters are matched by id, so a
+// renamed or removed chapter simply contributes nothing rather than silently
+// mis-tagging concepts.
+const EXAM_TRACK_CHAPTER_MAP: Record<string, ExamTrackId[]> = {
+  // CBSE board curriculum — core secondary-school chapters across subjects.
+  'math-ch-conics-geo': ['cbse'],
+  'math-ch-diff-calc': ['cbse'],
+  'math-ch-integral-calc': ['cbse'],
+  'math-ch-linalg': ['cbse'],
+  'math-ch-number-theory': ['cbse'],
+  'math-ch-prob-stats': ['cbse'],
+  'math-ch-discrete-math': ['cbse'],
+  'phys-ch-mechanics': ['cbse', 'nsep', 'inpho'],
+  'phys-ch-electromagnetism': ['cbse', 'nsep', 'inpho'],
+  'phys-ch-thermo': ['cbse', 'nsep', 'inpho'],
+  'phys-ch-waves-optics': ['cbse', 'nsep', 'inpho'],
+  'phys-ch-quantum-modern': ['cbse', 'nsep', 'inpho'],
+  'phys-ch-circuits-ac': ['cbse', 'nsep'],
+  'phys-ch-astrophysics': ['nsep', 'inpho'],
+  'phys-ch-ipho-olympiad': ['nsep', 'inpho'],
+  'phys-ch-ipho-relativity-nsejs': ['nsep', 'inpho'],
+  'chem-ch-organic': ['cbse', 'nsec', 'incho'],
+  'chem-ch-kinetics-thermo': ['cbse', 'nsec', 'incho'],
+  'chem-ch-bonding-mo': ['cbse', 'nsec', 'incho'],
+  'chem-ch-electrochemistry': ['cbse', 'nsec', 'incho'],
+  'chem-ch-inorganic-coordination': ['cbse', 'nsec', 'incho'],
+  'chem-ch-metallurgy-polymers': ['cbse', 'nsec'],
+  'chem-ch-spectroscopy-quantum': ['cbse', 'nsec', 'incho'],
+  'chem-ch-icho-olympiad': ['nsec', 'incho'],
+  'chem-ch-icho-pericyclic-nsejs': ['nsec', 'incho'],
+  'bio-ch-genetics': ['cbse', 'nseb', 'inbo'],
+  'bio-ch-cell-bio': ['cbse', 'nseb', 'inbo'],
+  'bio-ch-evolution': ['cbse', 'nseb', 'inbo'],
+  'bio-ch-physiology': ['cbse', 'nseb', 'inbo'],
+  'bio-ch-ecology': ['cbse', 'nseb', 'inbo'],
+  'bio-ch-biotech-comp': ['cbse', 'nseb'],
+  'bio-ch-immunology-neuro': ['cbse', 'nseb', 'inbo'],
+  'bio-ch-ibho-ijso-olympiad': ['nseb', 'inbo'],
+  'bio-ch-ibo-phylogenetics-plant': ['nseb', 'inbo'],
+  'eng-ch-reading-rhetoric': ['cbse'],
+  'eng-ch-grammar-syntax': ['cbse'],
+  'eng-ch-vocab-etymology': ['cbse'],
+  'eng-ch-academic-composition': ['cbse'],
+  'eng-ch-literary-analysis': ['cbse'],
+};
+
+function applyExamTrackMapping(
+  data: SubjectCurriculum[]
+): void {
+  for (const subject of data) {
+    for (const chapter of subject.chapters) {
+      const tracksToAdd = EXAM_TRACK_CHAPTER_MAP[chapter.id];
+      if (!tracksToAdd) continue;
+      for (const topic of chapter.topics) {
+        for (const subtopic of topic.subtopics) {
+          for (const concept of subtopic.concepts) {
+            // Skip concepts that are deliberately scoped to a single, specific
+            // exam track (e.g. the NEET-only detailed Biology coverage). These
+            // are intentionally narrow and must not be broadened by the
+            // chapter-level mapping below.
+            if (concept.examTracks.length === 1 && concept.examTracks[0] !== 'all') continue;
+            const existing = new Set(concept.examTracks);
+            // Ensure 'all' stays first, then append any new tracks in order.
+            const additions = tracksToAdd.filter((t) => !existing.has(t));
+            if (additions.length > 0) {
+              concept.examTracks = [...concept.examTracks, ...additions];
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+applyExamTrackMapping(CURRICULUM_DATA);
+
 // Attach authored, assumption-aware derivations/proofs to their stable concept IDs.
 for (const subject of CURRICULUM_DATA) {
   for (const chapter of subject.chapters) {

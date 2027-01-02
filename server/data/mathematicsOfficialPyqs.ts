@@ -24,7 +24,7 @@ export const VERIFIED_JEE_ADVANCED_MATHEMATICS_PYQS: QuestionBankItem[] = [
       'f has neither a local maximum nor a local minimum'
     ],
     correctAnswer: 'f has neither a local maximum nor a local minimum',
-    explanation: 'Differentiate: f′(x)=(ln x+2)/(2√x)−1. Put t=√x>0. Then the sign of f′ is the sign of ln(t)+1−t, which is ≤0 by ln t≤t−1, with equality only at t=1. Thus f′ is non-positive and does not change sign at x=1; f is strictly decreasing and has no local extremum.',
+    explanation: 'The answer is f has neither a local maximum nor a local minimum. Differentiate: f′(x)=(ln x+2)/(2√x)−1. Put t=√x>0. Then the sign of f′ is the sign of ln(t)+1−t, which is ≤0 by ln t≤t−1, with equality only at t=1. Thus f′ is non-positive and does not change sign at x=1; f is strictly decreasing and has no local extremum.',
     stepByStepSolution: [
       'Differentiate using the product rule: d(√x ln x)/dx=(ln x+2)/(2√x).',
       'Set t=√x, so ln x=2 ln t and 2√x=2t. Hence f′(x)=(ln t+1−t)/t.',
@@ -67,7 +67,7 @@ export const VERIFIED_JEE_ADVANCED_MATHEMATICS_PYQS: QuestionBankItem[] = [
       '[[1,1,1],[-1,1,2],[0,2,3]]'
     ],
     correctAnswer: '[[1,1,1],[2,3,4],[1,2,1]]',
-    explanation: 'A matrix is obtainable from the identity by elementary row operations exactly when it is invertible, equivalently its determinant is nonzero. The four determinants are 0, −2, 0 and 0 respectively, so only option B qualifies.',
+    explanation: 'The answer is [[1,1,1],[2,3,4],[1,2,1]]. A matrix is obtainable from the identity by elementary row operations exactly when it is invertible, equivalently its determinant is nonzero. The four determinants are 0, −2, 0 and 0 respectively, so only option B qualifies.',
     stepByStepSolution: [
       'Elementary row operations preserve invertibility: each is multiplication by an invertible elementary matrix.',
       'For option B, expand the determinant along the first row: (3−8)−(2−4)+(4−3)=−5+2+1=−2.',
@@ -189,7 +189,7 @@ export const VERIFIED_JEE_ADVANCED_MATHEMATICS_PYQS: QuestionBankItem[] = [
       '13/(11x) + (9/11)x¹⁰'
     ],
     correctAnswer: '9/(11x) + (13/11)x¹⁰',
-    explanation: 'Differentiate numerator and denominator with respect to t and take t→x. This gives 10xf(x)−x²f′(x)=9, or f′−10f/x=−9/x². The integrating factor is x⁻¹⁰. Using f(1)=2 fixes the integration constant at 13/11.',
+    explanation: 'The answer is 9/(11x) + (13/11)x¹⁰. Differentiate numerator and denominator with respect to t and take t→x. This gives 10xf(x)−x²f′(x)=9, or f′−10f/x=−9/x². The integrating factor is x⁻¹⁰. Using f(1)=2 fixes the integration constant at 13/11.',
     stepByStepSolution: [
       'Apply L’Hôpital’s rule in the variable t: [10t⁹f(x)−x¹⁰f′(t)]/[9t⁸].',
       'Set t=x: (10xf(x)−x²f′(x))/9=1.',
@@ -278,7 +278,7 @@ export const VERIFIED_JEE_ADVANCED_MATHEMATICS_PYQS: QuestionBankItem[] = [
       'There are at most 120 continuous functions from S to T.',
       'Every continuous function from S to T is differentiable.'
     ],
-    explanation: 'S is infinite while T is finite, so arbitrary assignments give infinitely many functions. A strictly increasing map from S to a four-element ordered set is impossible because S contains arbitrarily many ordered points. Since each connected interval component must map continuously into a discrete finite set, a continuous map is constant on each of the three components. There are 4³=64 such maps, and each is differentiable at every point of S with derivative zero.',
+    explanation: 'The correct answers are There are infinitely many functions from S to T.,There are at most 120 continuous functions from S to T.,Every continuous function from S to T is differentiable. S is infinite while T is finite, so arbitrary assignments give infinitely many functions. A strictly increasing map from S to a four-element ordered set is impossible because S contains arbitrarily many ordered points. Since each connected interval component must map continuously into a discrete finite set, a continuous map is constant on each of the three components. There are 4³=64 such maps, and each is differentiable at every point of S with derivative zero.',
     stepByStepSolution: [
       'S contains infinitely many elements, so varying the image of points across S produces infinitely many functions S→T.',
       'A strictly increasing function would need distinct increasing images for any five ordered points of S, but T has only four elements. Thus statement B is false.',
