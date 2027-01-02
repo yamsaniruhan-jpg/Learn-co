@@ -404,8 +404,8 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({
     <div className={`space-y-5 animate-in fade-in duration-200 ${className}`}>
       {/* 1. Header with Title & Stage Ladder Launcher */}
       {(!compact || title) && (
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="space-y-1">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="space-y-1 flex-1 min-w-[min(100%,16rem)]">
             <div className="flex flex-wrap items-center gap-2">
               <span className="px-2 py-0.5 rounded-lg bg-[#FFF0C7] dark:bg-[#2F2107] border border-[#E6B84D] dark:border-[#996B15] text-amber-800 dark:text-amber-300 font-bold text-xs flex items-center gap-1 whitespace-nowrap">
                 <Trophy className="w-3.5 h-3.5" />
@@ -427,7 +427,7 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({
           </div>
 
           {/* Quick Refresh & Ladder Trigger */}
-          <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={() => setIsStagesModalOpen(true)}
               className="min-h-[44px] px-4 py-2 rounded-xl bg-action hover:bg-action-hover dark:hover:bg-action-hover text-white border border-action text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap"
@@ -557,7 +557,7 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({
         </div>
 
         {/* Right Filter & Search Controls */}
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 max-w-full">
           {/* Subject Filter Dropdown */}
           <div className="relative">
             <select
@@ -577,7 +577,7 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({
 
           {/* Search Scholar Input */}
           {showSearch && (
-            <div className="relative flex-1 sm:w-52">
+            <div className="relative flex-1 min-w-[min(100%,10rem)] sm:max-w-52">
               <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-ink-soft" />
               <input
                 type="text"
