@@ -398,6 +398,21 @@ service cloud.firestore {
     }
 
     // Collaborative Study Rooms (Public & Private)
+    // A room participant may cast or change only their own poll vote.
+    // Poll identity, prompt, options and creator metadata remain host-controlled.
+    function isParticipantPollVoteUpdate(previousPoll, nextPoll, uid) {
+      return previousPoll is map
+        && nextPoll is map
+        && previousPoll.id == nextPoll.id
+        && previousPoll.question == nextPoll.question
+        && previousPoll.options == nextPoll.options
+        && previousPoll.createdBy == nextPoll.createdBy
+        && previousPoll.createdAt == nextPoll.createdAt
+        && previousPoll.votes is map
+        && nextPoll.votes is map
+        && nextPoll.votes.diff(previousPoll.votes).affectedKeys().hasOnly([uid]);
+    }
+
     match /study_rooms/{roomId} {
       allow get: if isValidId(roomId) && (
         resource.data.visibility == 'public' ||
@@ -421,7 +436,7 @@ service cloud.firestore {
         && request.resource.data.createdAt == resource.data.createdAt
         && (
           (resource.data.hostUid == request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'topic', 'color', 'timer', 'activePoll', 'updatedAt'])) ||
-          ((resource.data.visibility == 'public' || exists(/databases/$(database)/documents/study_rooms/$(roomId)/members/$(request.auth.uid))) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['timer', 'activePoll', 'updatedAt']))
+          ((resource.data.visibility == 'public' || exists(/databases/$(database)/documents/study_rooms/$(roomId)/members/$(request.auth.uid))) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['timer', 'activePoll', 'updatedAt']) && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['activePoll']) || isParticipantPollVoteUpdate(resource.data.activePoll, request.resource.data.activePoll, request.auth.uid)))
         );
       allow delete: if isAuthenticated() && isValidId(roomId) && resource.data.hostUid == request.auth.uid;
 
