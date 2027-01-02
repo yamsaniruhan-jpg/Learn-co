@@ -6,7 +6,7 @@ const rules = readFileSync('firestore.rules', 'utf8');
 describe('Firestore study-room poll authorization policy', () => {
   it('limits non-host poll changes to the authenticated participant vote key', () => {
     expect(rules).toMatch(/function isParticipantPollVoteUpdate\(previousPoll, nextPoll, uid\)/);
-    expect(rules).toMatch(/previousPoll\.votes\.diff\(nextPoll\.votes\)\.affectedKeys\(\)\.hasOnly\(\[uid\]\)/);
+    expect(rules).toMatch(/nextPoll\.votes\.diff\(previousPoll\.votes\)\.affectedKeys\(\)\.hasOnly\(\[uid\]\)/);
     expect(rules).toMatch(/!request\.resource\.data\.diff\(resource\.data\)\.affectedKeys\(\)\.hasAny\(\['activePoll'\]\)\s*\|\|\s*isParticipantPollVoteUpdate\(resource\.data\.activePoll, request\.resource\.data\.activePoll, request\.auth\.uid\)/);
   });
 
