@@ -6,6 +6,7 @@ import { VERIFIED_NSEC_2026_CHEMISTRY_PYQS, VERIFIED_NSEC_2025_CHEMISTRY_PYQS, V
 import { ICHO_CHEMISTRY_PRACTICE } from '../../src/data/curricula/ichoChemistryCompletion';
 import { VERIFIED_NSEB_2026_BIOLOGY_PYQS, VERIFIED_NSEB_HISTORICAL_BIOLOGY_PYQS } from './biologyOfficialPyqs';
 import { VERIFIED_JEE_ADVANCED_MATHEMATICS_PYQS } from './mathematicsOfficialPyqs';
+import { cleanGeneratedQuestion } from './generatedQuestionCleanup';
 import { MULTISUBJECT_TOPIC_QUESTIONS } from './multiSubjectAssessmentBank';
 
 const CORE_QUESTION_BANK: QuestionBankItem[] = [
@@ -4855,14 +4856,17 @@ for (const subject of CURRICULUM_DATA) {
       // The generator dedupes by stripped stem and draws from wide-parameter
       // subject-authentic families (>1,000 unique combinations per subject),
       // so the extra depth is genuine variety — not paraphrased filler.
+      // Generate spares so that questions rejected by the cleanup are replaced.
       const topicGenerated = QuestionGeneratorEngine.generateQuestionsForTopic(
         topic.id,
         subject.id as any,
         chapter.id,
         topic.title,
-        200,
+        300,
         topicConcepts
-      );
+      )
+        .flatMap((q) => cleanGeneratedQuestion(q) ?? [])
+        .slice(0, 200);
 
       for (const q of conceptBank) {
         if (!seenBankIds.has(q.id)) {
@@ -4888,7 +4892,7 @@ for (const subject of CURRICULUM_DATA) {
 // disagrees with the curriculum's chapter for a topic cannot collapse the
 // correctly-mapped generated questions for that same topic.
 const seenTopicStemKeys = new Set<string>();
-const deduplicatedQuestionBank = MASTER_QUESTION_BANK.filter((question) => {
+const deduplicatedQuestionBank = MASTER_QUESTION_BANK.flatMap((q) => cleanGeneratedQuestion(q) ?? []).filter((question) => {
   const normalizedStem = String(question.questionText || '')
     .replace(/^\[[^\]]+\]\s*/, '')
     .replace(/\s+/g, ' ')
